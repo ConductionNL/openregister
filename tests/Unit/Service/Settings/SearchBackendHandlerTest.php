@@ -168,4 +168,19 @@ class SearchBackendHandlerTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->handler->setAccentInsensitive(enabled: false);
 	}//end testWithoutDependenciesFoldingIsOffAndCannotBeStored()
-}
+	/**
+	 * A probe that throws reads as unsupported instead of failing the settings page.
+	 *
+	 * @return void
+	 */
+	public function testAFailingProbeReadsAsUnsupported(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willThrowException(new \RuntimeException('no connection'));
+		$handler = new SearchBackendHandler(db: $db, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(
+			['enabled' => false, 'available' => false, 'reason' => MagicUnaccentProbe::REASON_UNSUPPORTED],
+			$handler->accentInsensitive()
+		);
+	}//end testAFailingProbeReadsAsUnsupported()
+}//end class

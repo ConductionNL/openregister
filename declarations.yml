@@ -1,0 +1,335 @@
+# Answers to the EU Cloud Sovereignty Framework questions that the Common Ground
+# Checker cannot measure. The answers are company-wide for Conduction apps.
+# Format: https://rubenvdlinde.github.io/CommonGroundChecker/docs/declarations/
+
+schema-version: "1.0"
+last-reviewed: "2026-12-09"
+declared-by: "Conduction B.V."
+
+csf:
+  # SOV-1
+  # EU/EEA legal entity control: Entirely within the EU
+  SOV-1.1:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://conduction.nl/contact/
+        title: "Conduction B.V., Amsterdam, KvK 76741850"
+  # Change of Control Risk: Very unlikely
+  SOV-1.2:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Control Over Roadmap: Public channels only
+  SOV-1.3:
+    answer: 2
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/issues
+        title: "Public issue tracker"
+  # Financial independence from non-EU capital: Entirely EU-based funding
+  SOV-1.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # EU economic contribution: Fully in the EU
+  SOV-1.5:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://conduction.nl/contact/
+        title: "Conduction B.V., based in Amsterdam"
+  # Participation in EU strategic programs: No clear participation
+  SOV-1.6:
+    answer: 1
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "No participation in EU strategic programmes."
+  # Alignment with EU industrial strategies: Bold ambition and dedicated means
+  SOV-1.7:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Resilience to Cut-off: Full autonomy and continuity
+  SOV-1.8:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/LICENSE
+        title: "EUPL-1.2 licence"
+      - url: https://codeberg.org/Conduction/openregister
+        title: "Public mirror on Codeberg (EU)"
+      - url: https://apps.nextcloud.com/apps/openregister
+        title: "Nextcloud App Store"
+  # SOV-2
+  # Primary Legal Jurisdiction: Exclusively EU law
+  SOV-2.1:
+    answer: 3
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://conduction.nl/contact/
+        title: "Conduction B.V., a Dutch private company"
+  # Extraterritorial Laws: Legal structures shielding from foreign law
+  SOV-2.2:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Data Access Pathways: Always rejected
+  SOV-2.3:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Export Control Restrictions: Cannot be exposed to restrictions towards EU MSs or international organisations
+  SOV-2.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # IP Holder Jurisdiction: Fully under EU law
+  SOV-2.6:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/LICENSE
+        title: "EUPL-1.2 licence"
+      - url: https://github.com/ConductionNL/openregister/blob/main/publiccode.yml
+        title: "publiccode.yml"
+  # SOV-3
+  # Customer control over encryption keys: Customer exclusive control
+  SOV-3.1:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Transparent data flows & access logs: Real-time oversight and independent auditability
+  SOV-3.2:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/docs/features/versioning-and-audit.md
+        title: "Versioning and audit trail"
+      - url: https://github.com/ConductionNL/openregister/blob/main/docs/tutorials/user/06-view-audit-trail.md
+        title: "View the audit trail"
+  # Secure deletion & proof of erasure od data: Irreversible deletion enforced and independently verified
+  SOV-3.3:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Data location strictly in EU/EEA: All data exclusively in the EU
+  SOV-3.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # AI services: EU-led AI possible (EU models supported as default)
+  SOV-3.5:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # SOV-4
+  # Ability to Operate Without Foreign Dependencies: Entire stack managed and supported by a fully EU-based team
+  SOV-4.2:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Skill Availability: 100% EU staff with clearance
+  SOV-4.3:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Support Channels: All support staff in the EU with security clearance
+  SOV-4.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Subcontractor & Suppliers jurisdiction: Full autonomy and continuity
+  SOV-4.6:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://codeberg.org/Conduction/openregister
+        title: "Public mirror on Codeberg (EU)"
+  # SOV-5
+  # Origin of Software (all): Exclusively designed and maintained by EU teams
+  SOV-5.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://conduction.nl/about/
+        title: "Built and maintained by Conduction in Amsterdam"
+      - url: https://github.com/ConductionNL/openregister/blob/main/publiccode.yml
+        title: "publiccode.yml"
+  # Origin of Software (all): EU control, non-EU execution (GitHub Actions)
+  SOV-5.5:
+    answer: 2
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/.github/workflows/release.yml
+        title: "Release build on GitHub Actions"
+  # Supply Chain Transparency: Most suppliers can be audited
+  SOV-5.7:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/SECURITY.md
+        title: "SBOM policy in SECURITY.md"
+  # SOV-6
+  # Open Source Availability: Open source with significant EU contributions, handover possible
+  SOV-6.3:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/LICENSE
+        title: "EUPL-1.2 licence"
+      - url: https://codeberg.org/Conduction/openregister
+        title: "Public mirror on Codeberg (EU)"
+  # Service Architecture Transparency: Customers can contribute
+  SOV-6.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/CONTRIBUTING.md
+        title: "Contribution guide"
+  # SOV-7
+  # Security Certification: No Common Criteria certification (EAL0)
+  SOV-7.1:
+    answer: 1
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "No Common Criteria certification."
+  # EU Regulatory compliance: Partial compliance to most well-known EU regulations
+  SOV-7.2:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://conduction.nl/quality/
+        title: "ISO 27001:2022 and ISO 9001:2015 certified"
+      - url: https://conduction.nl/privacy/
+        title: "Privacy policy under the GDPR"
+  # EU-based SOC & incident handling: Incident lifecycle exclusively in the EU
+  SOV-7.3:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    note: "Evidence to follow."
+  # Control over security monitoring/logging: Immutable tamper-proof logs stored in the EU
+  SOV-7.4:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/docs/features/versioning-and-audit.md
+        title: "Hash-chained, tamper-evident audit trail"
+  # Disclosure of incidents: Partial: monitored reporting flow with internal SLAs, CSIRT notification
+  SOV-7.5:
+    answer: 4
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/SECURITY.md
+        title: "Security policy and vulnerability reporting"
+      - url: https://conduction.nl/terms/
+        title: "Service level agreement with incident response times"
+  # Maintenance Autonomy: Full autonomy
+  SOV-7.6:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister/blob/main/LICENSE
+        title: "EUPL-1.2 licence"
+      - url: https://github.com/ConductionNL/openregister/releases
+        title: "Releases"
+  # Auditability: Full control by any independent entity
+  SOV-7.7:
+    answer: 5
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    valid-until: "2027-12-09"
+    evidence:
+      - url: https://github.com/ConductionNL/openregister
+        title: "Public source repository"
+      - url: https://github.com/ConductionNL/openregister/blob/main/LICENSE
+        title: "EUPL-1.2 licence"
+  # SOV-8
+  # Energy efficiency: Belongs to whoever hosts Nextcloud
+  SOV-8.1:
+    answer: "not-applicable"
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    note: "Belongs to whoever hosts Nextcloud."
+  # Hardware reuse & recycling: Belongs to whoever hosts Nextcloud
+  SOV-8.2:
+    answer: "not-applicable"
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    note: "Belongs to whoever hosts Nextcloud."
+  # Environmental impact reporting: Belongs to the hosting party
+  SOV-8.3:
+    answer: "not-applicable"
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    note: "Belongs to the hosting party."
+  # Energy supplies: Belongs to whoever hosts Nextcloud
+  SOV-8.4:
+    answer: "not-applicable"
+    declared-by: "Conduction B.V."
+    declared-at: "2026-12-09"
+    note: "Belongs to whoever hosts Nextcloud."

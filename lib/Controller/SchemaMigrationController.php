@@ -168,7 +168,7 @@ class SchemaMigrationController extends Controller {
 			return new JSONResponse(['error' => 'Both "property" and "to" are required'], 422);
 		}
 
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
+		$definition = ($schema->getProperties()[$property] ?? null);
 		if (is_array($definition) === false) {
 			return new JSONResponse(['error' => sprintf('The schema has no property "%s"', $property)], 404);
 		}

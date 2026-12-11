@@ -414,7 +414,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 			// register or schema whose id is not yet materialised would be
 			// passed as null, which its signature refuses.
 			$target = new ObjectFindTarget(register: $table->register, schema: $table->schema);
-			$this->storage->writer->saveObject(data: $row, options: new ObjectSaveOptions(target: $target));
+			$this->storage->writer->save(data: $row, options: new ObjectSaveOptions(target: $target));
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -583,10 +583,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
-			if (is_array($data) === true) {
-				$rows[] = $data;
-			}
+			$rows[] = $object->getObject();
 		}
 
 		return $rows;

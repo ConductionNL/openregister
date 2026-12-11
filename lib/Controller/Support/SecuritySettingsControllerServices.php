@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\RateLimitResetInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,11 +32,11 @@ final class SecuritySettingsControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param RateLimitResetInterface $securityService Security service.
+	 * @param RequestSecurityInterface $securityService Security service.
 	 * @param LoggerInterface $logger Logger
 	 */
 	public function __construct(
-		public readonly RateLimitResetInterface $securityService,
+		public readonly RequestSecurityInterface $securityService,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

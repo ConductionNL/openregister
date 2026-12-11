@@ -202,6 +202,9 @@ class McpProtocolService {
 			return null;
 		}
 
+		// Sliding expiry: a session in use stays alive, one left idle for SESSION_TTL ends (#4478).
+		$this->sessions()->set(key: $sessionId, value: $userId, ttl: self::SESSION_TTL);
+
 		return (string)$userId;
 	}//end validateSession()
 

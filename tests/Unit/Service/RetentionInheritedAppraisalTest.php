@@ -127,7 +127,7 @@ class RetentionInheritedAppraisalTest extends TestCase {
 		}
 
 		return new RetentionService(
-			new RetentionStores($catalog, $this->createMock(AuditTrailMapper::class)),
+			new RetentionStores(objectMapper: $catalog->tables(), schemaMapper: $catalog->schemas(), registerMapper: $catalog->registers(), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->createMock(ObjectRetentionHandler::class),
 				new RetentionRowScanner(new RetentionScanStores(db: $this->createMock(IDBConnection::class), catalog: $catalog), $this->logger),

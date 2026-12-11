@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Controller\Settings;
 use Exception;
 use OCA\OpenRegister\Controller\Support\SecuritySettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\RateLimitResetInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -43,9 +43,9 @@ class SecuritySettingsController extends Controller {
 	/**
 	 * Security service.
 	 *
-	 * @var RateLimitResetInterface
+	 * @var RequestSecurityInterface
 	 */
-	private readonly RateLimitResetInterface $securityService;
+	private readonly RequestSecurityInterface $securityService;
 
 	/**
 	 * Logger.

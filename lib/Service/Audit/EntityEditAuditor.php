@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCA\OpenRegister\Service\WriteCause;
@@ -426,7 +427,7 @@ final class EntityEditAuditor {
 			return [];
 		}
 
-		return array_map('strval', array_keys(($entity->getProperties() ?? [])));
+		return array_map('strval', array_keys($entity->getProperties()));
 	}//end propertyNames()
 
 	/**

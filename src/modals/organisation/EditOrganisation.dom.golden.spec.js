@@ -10,6 +10,8 @@ import { flushPromises, mount } from '@vue/test-utils'
  */
 import EditOrganisation from './EditOrganisation.vue'
 
+// Rendered as an administrator: the Special rights tab is editable.
+jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'admin', isAdmin: true }) }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		vars ? `${text} ${JSON.stringify(vars)}` : text,

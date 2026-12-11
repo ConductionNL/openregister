@@ -67,6 +67,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 		'isTerminal' => ['type' => 'boolean'],
 		'lastAction' => ['type' => 'string'],
 		'outcome' => ['type' => 'string'],
+		'outcomes' => ['type' => 'array', 'items' => ['type' => 'string']],
 		'priority' => ['type' => 'string'],
 		'performerType' => ['type' => 'string'],
 		'assignee' => ['type' => 'string'],

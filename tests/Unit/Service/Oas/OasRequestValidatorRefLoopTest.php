@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 final class OasRequestValidatorRefLoopTest extends TestCase {
 	use EndsWithinSeconds;

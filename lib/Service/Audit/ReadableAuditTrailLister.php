@@ -43,11 +43,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Throwable;
 
 /**
@@ -97,14 +96,14 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface        $auditTrailMapper Reads the candidate rows.
-	 * @param MagicMapperInterface             $objectMapper     Locates an entry's object across the magic tables.
+	 * @param ObjectReaderInterface            $objectMapper     Locates an entry's object across the magic tables.
 	 * @param ObjectHistoryForReaders $history          Reads each object and redacts its entries as its history does,
 	 *                                                  and holds the rule on who may see read entries.
 	 * @param ReadableAuditCursor     $cursors          Seals the raw-trail offset a client is handed.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectMapper,
 		private readonly ObjectHistoryForReaders $history,
 		private readonly ReadableAuditCursor $cursors,
 	) {
@@ -151,7 +150,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	/**
 	 * The query a page is walked under.
 	 *
-	 * @param array       $filters Column filters, as `AuditTrailMapper::findAll()` takes them.
+	 * @param array       $filters Column filters, as `AuditTrailMapperInterface::findAll()` takes them.
 	 * @param string|null $search  Optional free-text term.
 	 *
 	 * @return AuditTrailQuery The query, to hand to {@see page()}.
@@ -249,7 +248,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	private function appliedFilters(array $filters): array {
 		return array_intersect_key(
 			$this->history->readerColumns(columns: $filters),
-			array_flip(AuditTrailMapper::QUERY_COLUMNS)
+			array_flip(AuditTrailMapperInterface::QUERY_COLUMNS)
 		);
 	}//end appliedFilters()
 
@@ -370,7 +369,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 */
 	private function locate(array $uuids): array {
 		try {
-			return $this->objectMapper->findMultipleAcrossAllMagicTables(uuids: $uuids, includeDeleted: false);
+			return $this->objectMapper->findMultiple(ids: $uuids);
 		} catch (Throwable $e) {
 			// Fail closed: an unresolvable batch means nothing is readable,
 			// which hides rows rather than showing them.

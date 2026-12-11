@@ -68,6 +68,7 @@ interface FederatedConfigServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When no type owns the id.
 	 * @throws RuntimeException When the source is not allowlisted.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When a type's install guard refuses the bundle for this caller.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares

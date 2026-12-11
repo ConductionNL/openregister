@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class RequestAndPlanObjectsTest extends TestCase {
 

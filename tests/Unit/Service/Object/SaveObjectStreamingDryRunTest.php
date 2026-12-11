@@ -49,6 +49,10 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SaveObjectStreamingDryRunTest extends TestCase {
 

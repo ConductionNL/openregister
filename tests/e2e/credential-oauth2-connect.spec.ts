@@ -16,8 +16,9 @@
  *    uniform answer each time and never a hint of which check failed;
  * 3. the provider list offers the OAuth2 providers and says which of them need a
  *    server address;
- * 4. the personal settings page shows the connected-accounts panel with its
- *    status chips and its reconnect action.
+ *
+ * The connected-accounts panel (a UI) is tested in
+ * tests/e2e/ci/oauth2-connections-panel.spec.ts.
  *
  * Scenarios about the exchange itself, the relay, and re-authorisation are pinned
  * by PHPUnit instead: each needs either a provider that will issue a real code or
@@ -30,7 +31,6 @@
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-re-authorisation-overrides-the-same-credential
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-disconnecting-revokes-upstream-where-it-can-and-disables-locally
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
- * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-person-can-connect-see-and-repair-a-connection-from-user-settings
  */
 import { expect, test } from '@playwright/test'
 
@@ -41,9 +41,6 @@ const AUTH = { username: ADMIN, password: PASSWORD }
 const METADATA_PATH = '/apps/openregister/oauth2/client-metadata.json'
 const CALLBACK_PATH = '/apps/openregister/oauth2/callback'
 const PROVIDERS_PATH = '/apps/openregister/api/credentials/providers'
-// The user settings dialog; App.vue opens it on this hash (no form in
-// Nextcloud's personal settings since 11 Oct 2026).
-const SETTINGS_PATH = '/apps/openregister/#user-settings'
 
 test.describe('OAuth2 client metadata', () => {
 	test('is public and identifies itself by its own URL', async ({
@@ -123,49 +120,6 @@ test.describe('the provider list', () => {
 	})
 })
 
-test.describe('the connected-accounts panel', () => {
-	test('shows the connect action on personal settings', async ({ page }) => {
-		await page.goto(SETTINGS_PATH)
-
-		const section = page.getByTestId('oauth2-connections-section')
-		await expect(section).toBeVisible()
-		await expect(page.getByTestId('oauth2-connect-button')).toBeVisible()
-		await expect(page.getByTestId('oauth2-provider-select')).toBeVisible()
-	})
-
-	test('offers a reconnect action on a connection that needs one', async ({
-		page,
-	}) => {
-		await page.goto(SETTINGS_PATH)
-
-		const relinkChips = page.locator('[data-testid^="oauth2-status-"]', {
-			hasText: 'Relink needed',
-		})
-		const count = await relinkChips.count()
-		test.skip(count === 0, 'no connection on this instance is in relink_needed')
-
-		const credentialId = await relinkChips
-			.first()
-			.evaluate((element) =>
-				element.getAttribute('data-testid')?.replace('oauth2-status-', ''),
-			)
-		await expect(
-			page.getByTestId(`oauth2-reconnect-${credentialId}`),
-		).toBeVisible()
-	})
-
-	test('shows no token anywhere on the panel', async ({ page }) => {
-		await page.goto(SETTINGS_PATH)
-		await expect(page.getByTestId('oauth2-connections-section')).toBeVisible()
-
-		const panelText = await page
-			.getByTestId('oauth2-connections-section')
-			.innerText()
-		expect(panelText).not.toContain('Bearer ')
-		expect(panelText).not.toContain('refresh_token')
-		expect(panelText).not.toContain('access_token')
-	})
-})
 
 /**
  * Basic-auth header, matching the other API-driven specs in this directory.

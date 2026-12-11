@@ -54,6 +54,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
 class DeclaredGroupRightsTest extends TestCase {
 

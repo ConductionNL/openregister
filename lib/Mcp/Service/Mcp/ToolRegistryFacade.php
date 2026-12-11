@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\Service\Mcp;
 
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
+use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
 use Psr\Log\LoggerInterface;
 
@@ -400,9 +401,10 @@ class ToolRegistryFacade {
 		try {
 			$result = $tool->executeFunction($toolId, $arguments);
 
+			// A tool that answers an MCP error envelope failed, though it did not throw.
 			return [
 				'result' => $result,
-				'isError' => false,
+				'isError' => McpToolErrorEnvelope::isError(result: $result),
 			];
 		} catch (\Throwable $e) {
 			// Catch \Throwable, not \Exception: a TypeError from a malformed

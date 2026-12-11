@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Feedback
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class TemplateExportApiCallMappersMigratedTest extends TestCase {
 

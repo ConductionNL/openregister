@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
 final class Version1Date20261121150000Test extends TestCase {
 

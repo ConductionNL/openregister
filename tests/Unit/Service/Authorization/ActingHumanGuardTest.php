@@ -65,6 +65,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses \OCA\OpenRegister\Db\DelegationGrant
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ActingHumanGuardTest extends TestCase {
 
@@ -177,7 +180,11 @@ class ActingHumanGuardTest extends TestCase {
 
 		$this->guard()->assertMayWrite(schema: $this->schema());
 
-		self::assertSame(['actingUser' => 'm.jansen', 'actorVia' => 'consumer-uuid'], $this->context->toArray());
+		// The grant relied on is named too, so the row alone answers who allowed the write.
+		self::assertSame(
+			['actingUser' => 'm.jansen', 'actorVia' => 'consumer-uuid', 'delegationGrant' => 'grant-m.jansen'],
+			$this->context->toArray()
+		);
 
 		// The audit row the write produces carries the pair inside its sealed summary.
 		$container = $this->createMock(ContainerInterface::class);
@@ -189,7 +196,7 @@ class ActingHumanGuardTest extends TestCase {
 		(new TokenAttribution(container: $container))->apply(auditTrail: $row);
 
 		self::assertSame(
-			['purpose' => 'kept', 'actingUser' => 'm.jansen', 'actorVia' => 'consumer-uuid'],
+			['purpose' => 'kept', 'actingUser' => 'm.jansen', 'actorVia' => 'consumer-uuid', 'delegationGrant' => 'grant-m.jansen'],
 			$row->getResultSummary()
 		);
 	}//end testADelegatedWriteIsAcceptedAndRecorded()
@@ -346,6 +353,7 @@ class ActingHumanGuardTest extends TestCase {
 		$grant->setStatus(DelegationGrant::STATUS_GRANTED);
 		$grant->setGrantedBy($actingAs);
 		$grant->setScope([]);
+		$grant->setUuid('grant-'.$actingAs);
 
 		return $grant;
 	}//end grant()

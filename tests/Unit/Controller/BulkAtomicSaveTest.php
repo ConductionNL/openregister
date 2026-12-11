@@ -66,6 +66,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
 class BulkAtomicSaveTest extends TestCase {
 

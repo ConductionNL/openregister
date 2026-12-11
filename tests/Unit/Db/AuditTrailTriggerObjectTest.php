@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  */
 class AuditTrailTriggerObjectTest extends TestCase {
 

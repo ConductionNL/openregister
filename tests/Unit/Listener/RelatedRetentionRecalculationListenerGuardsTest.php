@@ -38,6 +38,9 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
  */
 class RelatedRetentionRecalculationListenerGuardsTest extends TestCase {
 

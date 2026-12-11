@@ -64,7 +64,7 @@ final class NamedConditionCheck {
 
 		$refusal = (new NamedConditionLibrary())->refusalFor(
 			annotation: $annotation,
-			usingNodes: self::conditionNodes(schema: $schema, configuration: $configuration)
+			usingNodes: $this->conditionNodes(schema: $schema, configuration: $configuration)
 		);
 		if ($refusal !== null) {
 			(new AnnotationFaults(schema: $schema, key: NamedConditionLibrary::ANNOTATION))->refuseWith(messages: [$refusal]);
@@ -80,8 +80,9 @@ final class NamedConditionCheck {
 	 * @return array<string, mixed> Condition nodes by rule id.
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	public static function conditionNodes(Schema $schema, array $configuration): array {
+	public function conditionNodes(Schema $schema, array $configuration): array {
 		$slug = (string)($schema->getSlug() ?? '');
 		$lifecycle = ($configuration['x-openregister-lifecycle'] ?? []);
 		if (is_array($lifecycle) === false) {

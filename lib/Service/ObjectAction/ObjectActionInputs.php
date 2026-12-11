@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 
 /**
  * Resolves, validates and digests action inputs.
@@ -52,10 +52,10 @@ class ObjectActionInputs {
 	/**
 	 * Constructor.
 	 *
-	 * @param OasRequestValidator $validator The JSON Schema validator request bodies use.
+	 * @param OasRequestValidatorInterface $validator The JSON Schema validator request bodies use.
 	 */
 	public function __construct(
-		private readonly OasRequestValidator $validator,
+		private readonly OasRequestValidatorInterface $validator,
 	) {
 	}//end __construct()
 

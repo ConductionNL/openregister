@@ -5,7 +5,7 @@
 # line listed here is untouched by the NC 35 change; what changed is the API the
 # analyser compares it against. Real NC 35 breaks surfaced by the same bump were
 # fixed in code instead (e.g. Version1Date20260831120000::addTaskIndexes() now
-# documents `ITable|Table`). Kept separate from phpstan-baseline.neon so the
+# documents `ITable|Table`). Kept in its own file so the
 # reason travels with the entries, the same way phpstan-baseline-nc34-ocp.neon
 # does for the 31 -> 34 bump.
 #
@@ -20,7 +20,7 @@
 #     OCP 35 types IL10N::t() as returning non-empty-string, so the 403 error
 #     body's inferred type changed from `array{error: string}` to
 #     `array{error: non-empty-string}`. Same pre-existing return-type mismatch as
-#     the `array{error: string}` entries it replaces in phpstan-baseline.neon.
+#     the `array{error: string}` entries the former general baseline held.
 #
 #   Version1Date20251106000000.php (10)
 #     On NC 35 ISchemaWrapper hands out OCP\DB\Schema\ITable / IColumn wrappers.

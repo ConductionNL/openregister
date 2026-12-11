@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(ImportReportTemplatesRegister::class)]
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
 class ImportReportTemplatesRegisterTest extends TestCase {
 
 	public function testTheShippedDescriptorDeclaresTheReportTemplatesSchema(): void {

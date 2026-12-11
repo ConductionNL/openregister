@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\SchemaRunMapper;
 use OCA\OpenRegister\Db\SchemaRunStoreInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface;
@@ -73,9 +74,9 @@ final class C07JobInterfaceBindingsTest extends TestCase {
 		MasterRecomputeService::class => [MasterRecomputeInterface::class, CoreServiceBindings::class],
 		SchemaMigrationService::class => [SchemaBatchMigratorInterface::class, CoreServiceBindings::class],
 		SchemaRunMapper::class => [SchemaRunStoreInterface::class, DbRegistrar::class],
-		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, ContractBindings::class],
+		SourceFetcherRegistry::class => [SourceFetcherLookupInterface::class, IntegrationWiring::class],
 		StateHistoryRebuild::class => [StateHistoryRebuildInterface::class, CoreServiceBindings::class],
-		SyncScheduleService::class => [SyncScheduleInterface::class, ContractBindings::class],
+		SyncScheduleService::class => [SyncScheduleInterface::class, IntegrationWiring::class],
 	];
 
 	/**

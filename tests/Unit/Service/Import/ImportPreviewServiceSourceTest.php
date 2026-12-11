@@ -17,9 +17,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRowMapper;
@@ -38,12 +37,12 @@ use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
-use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
 
 /**
  * Register and schema references, the every-50-rows checkpoint and the staged copy's removal.
@@ -54,8 +53,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Service\Import\ConflictPolicy
  * @uses \OCA\OpenRegister\Service\Import\ImportDestination
  * @uses \OCA\OpenRegister\Service\Import\ImportPreviewMatching
@@ -68,6 +67,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Import\MatchResolver
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\Import\SourceRowReader
+ * @uses \OCA\OpenRegister\Service\Import\Provenance
  */
 class ImportPreviewServiceSourceTest extends TestCase {
 
@@ -121,11 +121,19 @@ class ImportPreviewServiceSourceTest extends TestCase {
 	private ImportPreviewService $service;
 
 	/**
+	 * The store's logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * Build the service over mocked boundaries.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->previewMapper = $this->createMock(ImportPreviewMapper::class);
 		$this->previewMapper->method('createFromArray')->willReturnCallback(
 			function (array $data): ImportPreview {
@@ -149,13 +157,13 @@ class ImportPreviewServiceSourceTest extends TestCase {
 
 		$importService = $this->createMock(ImportService::class);
 		$importService->method('transformCsvRow')->willReturnCallback(static fn (array $row): array => $row);
-		$validator = $this->createMock(ObjectValidatorInterface::class);
-		$validator->method('validateObject')->willReturn(new ValidationResult(null));
+		$validator = $this->createMock(ObjectWriterInterface::class);
+		$validator->method('validate')->willReturn(new ValidationResult(null));
 		$matchResolver = $this->createMock(MatchResolver::class);
 		$matchResolver->method('matchesOf')->willReturn([]);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($this->previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			new ImportPreviewStore($this->previewMapper, $rowMapper, new SourceRowReader(), $this->logger),
 			new ImportPreviewMatching(
 				$matchResolver,
 				$this->createMock(MappingEngine::class),
@@ -163,7 +171,8 @@ class ImportPreviewServiceSourceTest extends TestCase {
 				$importService
 			),
 			new ImportPreviewTargets(
-				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$this->registerMapper,
+				$this->schemaMapper,
 				$validator,
 				$this->createMock(ObjectOperationsInterface::class)
 			)
@@ -177,6 +186,7 @@ class ImportPreviewServiceSourceTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			if (is_file($file) === true) {
 				unlink($file);
@@ -364,4 +374,28 @@ class ImportPreviewServiceSourceTest extends TestCase {
 		$this->assertNull($preview->getSourcePath());
 
 	}//end testAStagedPathWithoutAFileIsForgotten()
+
+	/**
+	 * A staged source that cannot be removed is logged, and its path is still forgotten.
+	 *
+	 * @return void
+	 */
+	public function testAStagedSourceThatCannotBeRemovedIsLoggedAndForgotten(): void {
+		$path    = $this->csv(2, SourceRowReader::STAGE_PREFIX);
+		$preview = $this->pending($path);
+		FunctionShadow::override(
+			'unlink',
+			static fn (array $args, callable $real): mixed => $args[0] === $path ? false : $real(...$args)
+		);
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with('[ImportPreviewService] The staged source could not be removed', ['previewId' => 7]);
+
+		$this->service->runPreview($preview);
+
+		$this->assertFileExists($path);
+		$this->assertNull($preview->getSourcePath());
+		$this->assertSame([ImportPreview::STATE_PREVIEWED, 2, null], end($this->persisted));
+
+	}//end testAStagedSourceThatCannotBeRemovedIsLoggedAndForgotten()
 }//end class

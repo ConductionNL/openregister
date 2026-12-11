@@ -64,7 +64,7 @@ final class LifecycleCreate {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function data(): array {
-		return ($this->object()->getObject() ?? []);
+		return ($this->object()->getObject());
 	}//end data()
 
 	/**

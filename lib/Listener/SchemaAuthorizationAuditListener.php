@@ -24,14 +24,12 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -58,14 +56,12 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $mapper      The audit trail.
-	 * @param IUserSession              $userSession The session, for the actor.
-	 * @param LoggerInterface           $logger      The logger.
+	 * @param AuditRowWriter  $writer      Writes the row to the audit trail; a failure is logged, never thrown.
+	 * @param IUserSession    $userSession The session, for the actor.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $mapper,
+		private readonly AuditRowWriter $writer,
 		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -89,7 +85,7 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 			return;
 		}
 
-		(new AuditRowWriter(mapper: $this->mapper, logger: $this->logger))->write(
+		$this->writer->write(
 			rows: [$this->row(schema: $event->getNewSchema(), before: $before, after: $after)],
 			failure: '[SchemaAuthorizationAuditListener] Could not record an authorisation change; the schema itself was saved'
 		);

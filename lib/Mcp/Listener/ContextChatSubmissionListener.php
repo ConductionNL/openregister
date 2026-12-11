@@ -524,7 +524,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @return string The title.
 	 */
 	private function resolveTitle(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		$name = ($data['name'] ?? $object->getName() ?? null);
 		if (is_string($name) === true && $name !== '') {
@@ -552,7 +552,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
 	private function renderContent(ContextChatCandidate $candidate): string {
-		$data = ($candidate->object->getObject() ?? []);
+		$data = $candidate->object->getObject();
 		$writeOnly = $candidate->schema->getWriteOnlyProperties();
 		$lines = [];
 

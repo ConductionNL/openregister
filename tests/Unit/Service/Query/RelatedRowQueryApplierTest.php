@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class RelatedRowQueryApplierTest extends TestCase {
 

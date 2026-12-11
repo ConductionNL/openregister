@@ -106,6 +106,7 @@ class DuplicateDismissalExclusionTest extends TestCase {
 		$this->service = new DuplicateDetectionService(
 			$this->objectService,
 			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
+			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper),
 			$this->dismissals,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)
@@ -181,6 +182,33 @@ class DuplicateDismissalExclusionTest extends TestCase {
 
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1)));
 	}//end testADismissedPairIsNotOffered()
+
+	/**
+	 * The page asks by numeric id, a dismissal is stored by slug: the list
+	 * must read the dismissals under the slugs whichever reference it got,
+	 * or a pair dismissed over the API is offered again on the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 */
+	public function testAListReadByIdFindsTheDismissalStoredBySlug(): void {
+		$objects = $this->pair();
+		$this->objectService->method('findAll')->willReturn($objects);
+
+		$fingerprint = $this->service->pairFingerprint(
+			payloads: [$objects[0]->getObject(), $objects[1]->getObject()],
+			rules: $this->rules
+		);
+
+		$this->dismissals->expects($this->once())->method('activeFor')
+			->with('reg', 'party')
+			->willReturn([DismissedPairStore::key('aaa', 'bbb') => ['fingerprint' => $fingerprint]]);
+
+		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1)));
+		$this->assertSame(['reg', 'party'], $this->service->dismissalScope(register: 1, schema: 1));
+		$this->assertSame(['reg', 'party'], $this->service->dismissalScope(register: 'reg', schema: 'party'));
+	}//end testAListReadByIdFindsTheDismissalStoredBySlug()
 
 	/**
 	 * A changed record is a new question, so the pair is offered again.

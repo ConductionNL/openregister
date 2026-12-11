@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
  * A form opens to visitors only when it says so, and its fields come from the form or its destination.
  *
  * @covers \OCA\OpenRegister\Service\Form\PublicFormDefinition
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class PublicFormDefinitionTest extends TestCase {
 

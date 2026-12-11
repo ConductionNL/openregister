@@ -106,7 +106,8 @@ class GraphQLResolverRelationsTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$this->createMock(PermissionHandler::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$this->createMock(TranslationHandler::class),

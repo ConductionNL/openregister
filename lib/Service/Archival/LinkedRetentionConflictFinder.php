@@ -320,7 +320,7 @@ class LinkedRetentionConflictFinder {
 			return false;
 		}
 
-		$value = (($linked->getObject() ?? [])[$relation] ?? null);
+		$value = ($linked->getObject()[$relation] ?? null);
 		$pointed = array_map('strval', (array) $value);
 
 		return in_array((string) $entry->getUuid(), $pointed, true);
@@ -368,7 +368,7 @@ class LinkedRetentionConflictFinder {
 	 */
 	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
 		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);
-		$data  = ($linked->getObject() ?? []);
+		$data  = $linked->getObject();
 		foreach ([$source->fieldName, ...$source->additionalFieldNames] as $field) {
 			foreach ((array) ($data[$field] ?? []) as $value) {
 				if (is_array($value) === true) {

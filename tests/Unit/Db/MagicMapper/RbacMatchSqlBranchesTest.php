@@ -45,6 +45,8 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class RbacMatchSqlBranchesTest extends TestCase {
 

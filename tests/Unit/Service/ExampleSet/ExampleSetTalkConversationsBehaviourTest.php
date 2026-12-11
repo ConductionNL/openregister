@@ -51,6 +51,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  */
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 
@@ -70,7 +72,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 	private function subject(): ExampleSetTalkConversations {
 		$services  = [
 			ExampleSetTalkStore::class     => $this->talk,
-			TalkLinkMapperInterface::class => $this->links,
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->links, $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class)),
 			ObjectOperationsInterface::class            => $this->objects,
 		];
 		$container = $this->createMock(ContainerInterface::class);

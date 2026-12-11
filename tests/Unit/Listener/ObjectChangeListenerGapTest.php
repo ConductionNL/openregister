@@ -8,6 +8,7 @@ use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface;
 use OCA\OpenRegister\Listener\ObjectChangeListener;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
@@ -38,6 +39,7 @@ class ObjectChangeListenerGapTest extends TestCase {
 			$this->settingsService,
 			$this->jobList,
 			$this->logger,
+			$this->inlineDeferral(),
 		);
 	}
 
@@ -144,5 +146,15 @@ class ObjectChangeListenerGapTest extends TestCase {
 			->with(99, false);
 
 		$this->listener->handle($event);
+	}
+
+	/**
+	 * A deferral with the kill switch on (`listenerDeferral=inline`): the
+	 * listener queues one job per object, the behaviour these tests record.
+	 */
+	private function inlineDeferral(): ObjectExtractionDeferralInterface {
+		$deferral = $this->createStub(ObjectExtractionDeferralInterface::class);
+		$deferral->method('isDeferralEnabled')->willReturn(false);
+		return $deferral;
 	}
 }

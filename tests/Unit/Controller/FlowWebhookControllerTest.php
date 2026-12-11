@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
 use OCP\AppFramework\Http;
 use OCP\ICache;
+use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCP\ICacheFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -101,6 +102,20 @@ class FlowWebhookControllerTest extends TestCase {
 	 */
 	private FlowRunAdvancerInterface&MockObject $advancer;
 
+	/**
+	 * The durable delivery store, or null to use only the cache.
+	 *
+	 * @var IdempotentAnswerStoreInterface|null
+	 */
+	private ?IdempotentAnswerStoreInterface $deliveries = null;
+
+	/**
+	 * Whether a distributed cache is configured.
+	 *
+	 * @var bool
+	 */
+	private bool $distributed = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->headers = [];
@@ -110,6 +125,8 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->secret = self::SECRET;
 		$this->runs = $this->createMock(FlowRunServiceInterface::class);
 		$this->advancer = $this->createMock(FlowRunAdvancerInterface::class);
+		$this->deliveries = null;
+		$this->distributed = false;
 	}//end setUp()
 
 	/**
@@ -153,6 +170,7 @@ class FlowWebhookControllerTest extends TestCase {
 		);
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
+		$caches->method('isAvailable')->willReturnCallback(fn (): bool => $this->distributed);
 
 		$parts = $this->createMock(IncomingRequestParts::class);
 		$parts->method('httpMethod')->willReturn('POST');
@@ -161,7 +179,7 @@ class FlowWebhookControllerTest extends TestCase {
 			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
 		);
 
-		return new FlowWebhookController('openregister', $request, new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts), $secrets, $flows, $this->runs, $caches, new NullLogger(), $this->advancer);
+		return new FlowWebhookController('openregister', $request, new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts), $secrets, $flows, $this->runs, $caches, new NullLogger(), $this->advancer, $this->deliveries);
 	}//end controller()
 
 	/**
@@ -256,6 +274,50 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_ACCEPTED, $retry->getStatus());
 		$this->assertSame(['runId' => 'R1'], $retry->getData());
 	}//end testARepeatedDeliveryReturnsTheFirstRun()
+
+	public function testARepeatedDeliveryIsRememberedWithoutADistributedCache(): void {
+		// A plain install has no distributed cache: the null cache forgets every id, so the
+		// durable store must answer the repeat, or each retry silently queues a new run.
+		$this->deliveries = new class implements IdempotentAnswerStoreInterface {
+			/** @var array<string, array{binding: string, answer: array<mixed>}> */
+			public array $kept = [];
+
+			public function bindingFor(string $subject, array $payload): string {
+				return $subject;
+			}
+
+			public function tryReserve(string $scope, string $key): bool {
+				return true;
+			}
+
+			public function release(string $scope, string $key): void {
+			}
+
+			public function remembered(string $scope, string $key, string $binding): array {
+				$entry = ($this->kept[$scope . '/' . $key] ?? null);
+				if ($entry === null) {
+					return ['state' => self::NONE, 'answer' => null];
+				}
+
+				return ['state' => self::REMEMBERED, 'answer' => $entry['answer']];
+			}
+
+			public function remember(string $scope, string $key, string $binding, array $answer): void {
+				$this->kept[$scope . '/' . $key] = ['binding' => $binding, 'answer' => $answer];
+			}
+		};
+		$this->sign();
+		$this->headers['X-Delivery-Id'] = '7f3a';
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$first = $this->controller()->receive(token: self::TOKEN);
+		$retry = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(['runId' => 'R1'], $first->getData());
+		$this->assertSame(['runId' => 'R1'], $retry->getData());
+		$this->assertSame([], $this->cache, 'the null cache is not where the id lives');
+		$this->assertCount(1, $this->deliveries->kept);
+	}//end testARepeatedDeliveryIsRememberedWithoutADistributedCache()
 
 	public function testABodyOverOneMegabyteIsRefused(): void {
 		$body = '"' . str_repeat('x', FlowWebhookController::MAX_BODY) . '"';

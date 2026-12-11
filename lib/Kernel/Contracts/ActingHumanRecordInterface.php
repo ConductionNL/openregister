@@ -35,7 +35,7 @@ interface ActingHumanRecordInterface {
 	/**
 	 * The verified acting user and the token or Consumer id, or null when none was verified.
 	 *
-	 * @return array{actingUser: string, actorVia: string}|null The pair.
+	 * @return array{actingUser: string, actorVia: string, delegationGrant?: string}|null The pair.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\FlowTimerEventMapper;
 use OCA\OpenRegister\Db\FlowTimerEventMapperInterface;
 use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\FormLinkMapperInterface;
+use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\SchemaRunEntryMapper;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,7 +63,7 @@ final class F05DbMapperInterfaceBindingsTest extends TestCase {
 		ExportProfileMapper::class => [ExportProfileMapperInterface::class, ConfigurationMapperRegistrar::class],
 		FlowStreamMapper::class => [FlowStreamMapperInterface::class, ProcessesMapperRegistrar::class],
 		FlowTimerEventMapper::class => [FlowTimerEventMapperInterface::class, ProcessesMapperRegistrar::class],
-		FormLinkMapper::class => [FormLinkMapperInterface::class, ProcessesMapperRegistrar::class],
+		FormLinkMapper::class => [FormLinkMapperInterface::class, IntegrationsMapperRegistrar::class],
 		SchemaRunEntryMapper::class => [SchemaRunEntryMapperInterface::class, DbRegistrar::class],
 	];
 

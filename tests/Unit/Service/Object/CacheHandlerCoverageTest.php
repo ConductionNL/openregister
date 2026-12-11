@@ -806,4 +806,46 @@ class CacheHandlerCoverageTest extends TestCase {
 		$this->assertSame(1, $handler->getStats()['name_warmups']);
 	}
 
+	// =========================================================================
+	// Tenant scope of the object cache, eviction, and an unnamed organisation
+	// =========================================================================
+
+	public function testAnOrganisationLookupThatFailsScopesTheObjectCacheToNoOrganisation(): void {
+		$handler = $this->createHandler(false, false);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->organisationMapper->method('getActiveOrganisationWithFallback')->willThrowException(new \RuntimeException('db down'));
+		$entity = $this->createObjectEntity(1, 'uuid-1');
+		$this->setProperty($handler, 'objectCache', ['__no_org__|uuid-1' => $entity]);
+
+		$this->assertSame($entity, $handler->getObject('uuid-1'));
+	}
+
+	public function testATinyCacheEvictsAtLeastItsOldestEntry(): void {
+		$handler = $this->createHandler(false, true);
+		$this->setProperty($handler, 'maxCacheSize', 2);
+		$first = $this->createObjectEntity(1, 'uuid-1');
+		$second = $this->createObjectEntity(2, 'uuid-2');
+		$third = $this->createObjectEntity(3, 'uuid-3');
+		$this->objectMapper->method('find')->willReturnOnConsecutiveCalls($first, $second, $third);
+
+		$handler->getObject('uuid-1');
+		$handler->getObject('uuid-2');
+		$handler->getObject('uuid-3');
+
+		$ref = new ReflectionClass(CacheHandler::class);
+		$cache = $ref->getProperty('objectCache')->getValue($handler);
+		$this->assertArrayNotHasKey('__no_org__|uuid-1', $cache);
+		$this->assertArrayHasKey('__no_org__|uuid-3', $cache);
+	}
+
+	public function testAnOrganisationWithoutNameOrUuidAnswersNoName(): void {
+		$handler = $this->createHandler(false, false);
+		$organisation = new \OCA\OpenRegister\Db\Organisation();
+		$this->organisationMapper->expects($this->once())->method('findByUuid')->with('org-x')->willReturn($organisation);
+
+		$this->assertNull($handler->getSingleObjectName('org-x'));
+		$this->assertSame(0, $handler->getStats()['name_cache_size']);
+	}
 }

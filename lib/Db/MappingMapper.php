@@ -59,7 +59,6 @@ use Symfony\Component\Uid\Uuid;
  * @method Mapping insert(Entity $entity)
  * @method Mapping update(Entity $entity)
  * @method Mapping insertOrUpdate(Entity $entity)
- * @method Mapping delete(Entity $entity)
  * @method Mapping findEntity(IQueryBuilder $query)
  * @method list<Mapping> findEntities(IQueryBuilder $query)
  *

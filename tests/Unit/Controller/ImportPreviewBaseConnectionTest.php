@@ -50,6 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ImportPreviewBaseConnectionTest extends TestCase {
 
 	/**

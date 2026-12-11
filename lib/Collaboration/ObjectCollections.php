@@ -99,19 +99,17 @@ class ObjectCollections {
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.
 	 *
+	 * Delegates to {@see ObjectResourceId::fromObject()}.
+	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return string|null The id.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function resourceId(ObjectEntity $object): ?string {
-		$id = (string)$object->getRegister() . '/' . (string)$object->getSchema() . '/' . (string)$object->getUuid();
-		if (ObjectResourceProvider::parse(resourceId: $id) === null) {
-			return null;
-		}
-
-		return $id;
+		return ObjectResourceId::fromObject(object: $object);
 	}//end resourceId()
 
 	/**

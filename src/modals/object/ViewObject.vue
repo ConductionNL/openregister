@@ -447,7 +447,7 @@ import {
 															class="json-value"
 															>{{ formatValue(propertyValue(key, value)) }}</pre>
 														<span
-															v-else-if="isValidDate(propertyValue(key, value))"
+															v-else-if="displaysAsDate(propertyValue(key, value), currentSchema?.properties?.[key])"
 															:title="`Date: ${new Date(propertyValue(key, value)).toISOString()}${editedSuffix(key)}`"
 															>{{
 																new Date(
@@ -966,6 +966,13 @@ import {
 								</AppTab>
 							</template>
 						</AppTabs>
+						<NcNoteCard
+							v-if="error"
+							type="error"
+							class="note-card"
+							data-testid="view-object-save-error">
+							<p>{{ error }}</p>
+						</NcNoteCard>
 					</div>
 				</div>
 			</div>
@@ -1014,7 +1021,9 @@ import {
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { getRequestToken } from '@nextcloud/auth'
 import { showWarning } from '@nextcloud/dialogs'
+import { generateUrl } from '@nextcloud/router'
 import {
 	NcActionButton,
 	NcActions,
@@ -1072,6 +1081,7 @@ import {
 import {
 	convertInputValue,
 	defaultValueFor,
+	displaysAsDate,
 	inputTypeFor,
 	isValidDate,
 	isValidPropertyValue,
@@ -1113,7 +1123,8 @@ function localTimeOrNotSet(value) {
  * @return {string} 'Valid', 'Invalid' or 'Not validated'
  */
 function validationText(self) {
-	if (self?.validation === null) {
+	// An object-source (virtual) row has no @self block (#2722).
+	if (!self || self.validation === null) {
 		return 'Not validated'
 	}
 	return self.validation ? 'Valid' : 'Invalid'
@@ -2146,6 +2157,15 @@ export default {
 		},
 
 		/**
+		 * @param {unknown} value The value to show.
+		 * @param {object} [property] The schema property.
+		 * @spec exclude display helper choosing the date rendering
+		 */
+		displaysAsDate(value, property) {
+			return displaysAsDate(value, property)
+		},
+
+		/**
 		 * @param {unknown} val
 		 * @spec exclude display helper formatting value as JSON
 		 */
@@ -2181,6 +2201,54 @@ export default {
 			this.jsonData = JSON.stringify(initialData, null, 2)
 			if (objectStore.objectItem) {
 				this.fetchObjectFiles(objectStore.objectItem)
+				this.loadAllTranslations(objectStore.objectItem)
+			}
+		},
+
+		/**
+		 * Put every language of the record's translatable fields in the form.
+		 * The record as the page holds it carries one negotiated string per
+		 * translatable field (the reader's language, or its fallback), which
+		 * the editor reads as the default language's value: an English reader
+		 * saw the English text in the NL row, and saving wrote it over the
+		 * Dutch. The record is read again with `_translations=all` and each
+		 * translatable field takes its `{lang: value}` map, unless the user
+		 * already changed it.
+		 *
+		 * @param {object} item The record.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/register-i18n/spec.md#scenario-edit-translations-via-language-tabs
+		 */
+		async loadAllTranslations(item) {
+			const registerId = idOf(item['@self']?.register)
+			const schemaId = idOf(item['@self']?.schema)
+			const objectId = item['@self']?.id || item?.id
+			const translatable = Object.entries(this.currentSchema?.properties || {})
+				.filter(([, property]) => property?.translatable === true)
+				.map(([key]) => key)
+			if (!registerId || !schemaId || !objectId || translatable.length === 0 || this.registerLanguages.length < 2) {
+				return
+			}
+			const before = this.formData
+			const original = { ...before }
+			try {
+				const response = await fetch(generateUrl(`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`), {
+					headers: { Accept: 'application/json', requesttoken: getRequestToken() || '' },
+				})
+				if (!response.ok) return
+				const all = await response.json()
+				if (this.formData !== before) return
+				const next = { ...this.formData }
+				for (const key of translatable) {
+					const value = all?.[key]
+					if (value && typeof value === 'object' && !Array.isArray(value) && next[key] === original[key]) {
+						next[key] = value
+					}
+				}
+				this.formData = next
+				this.jsonData = JSON.stringify(next, null, 2)
+			} catch {
+				// Keep the record as the page holds it.
 			}
 		},
 
@@ -2319,7 +2387,12 @@ export default {
 				this.currentRegister.id,
 			)
 			const data = await objectStore.saveObject(type, dataToSave)
-			if (data) objectStore.setObjectItem(data)
+			if (!data) {
+				// The store answers a refused save with null and keeps the
+				// server's reason (naming the property) until its next request.
+				throw new Error(objectStore.errors?.[type]?.message || t('openregister', 'Failed to save object'))
+			}
+			objectStore.setObjectItem(data)
 			await objectStore.refreshObjectList({
 				register: this.currentRegister.id,
 				schema: this.currentSchema.id,

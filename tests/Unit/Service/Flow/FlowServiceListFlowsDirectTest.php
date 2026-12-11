@@ -60,6 +60,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDispatch
  * @uses   \OCA\OpenRegister\Service\Flow\FlowServicePlatform
+ * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
  */
 final class FlowServiceListFlowsDirectTest extends TestCase {
 

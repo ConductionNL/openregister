@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use Throwable;
 
 /**
@@ -68,6 +70,8 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function mask(array $entries): array {
+		// One read for every schema schemaOf() finds below.
+		$this->schemaMapper->preloadUnfiltered(ids: $this->unreadSchemaIdsOf(entries: $entries));
 		foreach ($entries as $key => $entry) {
 			$row = $this->maskedRow(entry: $entry);
 			if ($row !== null) {
@@ -79,6 +83,33 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	}//end mask()
 
 	/**
+	 * The numeric schema ids the entries name that schemaOf() has not read yet, each once.
+	 *
+	 * @param array<int, mixed> $entries Audit entries (AuditTrail entities or arrays).
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private function unreadSchemaIdsOf(array $entries): array {
+		$ids = [];
+		foreach ($entries as $entry) {
+			$schemaId = null;
+			if ($entry instanceof AuditRecordInterface) {
+				$schemaId = $entry->getSchema();
+			} else if (is_array($entry) === true) {
+				$schemaId = ($entry['schema'] ?? null);
+			}
+
+			if (is_numeric($schemaId) === true && array_key_exists((string)$schemaId, $this->schemas) === false) {
+				$ids[(int)$schemaId] = (int)$schemaId;
+			}
+		}
+
+		return array_values($ids);
+	}//end unreadSchemaIdsOf()
+
+	/**
 	 * One entry as an array with its explicit-reveal values masked, or null when it is left as it is.
 	 *
 	 * @param mixed $entry An AuditTrail entity or an array.
@@ -87,7 +118,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 */
 	private function maskedRow(mixed $entry): ?array {
 		$row = self::rowOf(entry: $entry);
-		if (is_array($row) === false || self::isSettingsChange(row: $row) === true) {
+		if (is_array($row) === false || self::isAdministrativeChange(row: $row) === true) {
 			return null;
 		}
 
@@ -100,24 +131,34 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	}//end maskedRow()
 
 	/**
-	 * Whether the row records a settings change (`settings.*`).
+	 * Whether the row records an administrative change: a definition or a token, not a record.
 	 *
-	 * Such a row is no object's history: it names an app and a setting, not a
-	 * schema, and its secret values were masked when it was written
-	 * (`x-openregister-secret`, settings-change-audit 1.2). Masking it here as
-	 * a schema-less object row would hide which setting changed.
+	 * A settings change (`settings.*`) names an app and a setting, and its
+	 * secret values were masked when it was written (`x-openregister-secret`,
+	 * settings-change-audit 1.2). A schema, register or organisation change
+	 * (`schema.*`, `register.*`, `organisation.*`) carries the definition's
+	 * slug, title and changed paths, and an API token change (`api-token.*`)
+	 * carries the token's name and owner, never its value. None of them holds a
+	 * record's field values, which is all explicit-reveal masks. Masking such a
+	 * row as a schema-less object row would hide which definition or token
+	 * changed: a deleted schema's own entry read `*****` for its slug.
 	 *
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
-	private static function isSettingsChange(array $row): bool {
+	private static function isAdministrativeChange(array $row): bool {
 		$action = ($row['action'] ?? null);
+		if (is_string($action) === false) {
+			return false;
+		}
 
-		return is_string($action) === true && str_starts_with($action, 'settings.') === true;
-	}//end isSettingsChange()
+		return AuditCategory::forAction(action: $action) === AuditCategory::ADMINISTRATIVE
+			|| str_starts_with($action, 'api-token.') === true;
+	}//end isAdministrativeChange()
 
 	/**
 	 * The entry as its serialised form when it is an entity, else as it is.
@@ -205,11 +246,11 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 			return self::maskEveryChange(changed: $changed);
 		}
 
-		if (ExplicitReveal::explicitProperties(schema: $schema) === []) {
+		if (ExplicitRevealRules::explicitProperties(schema: $schema) === []) {
 			return null;
 		}
 
-		return ExplicitReveal::maskChanges(schema: $schema, changed: $changed);
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
 	}//end maskChanged()
 
 	/**

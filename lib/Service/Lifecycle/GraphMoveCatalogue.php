@@ -351,7 +351,7 @@ final class GraphMoveCatalogue {
 			return false;
 		}
 
-		$data = ($sibling->getObject() ?? []);
+		$data = $sibling->getObject();
 		foreach ($target as $property => $value) {
 			if (array_key_exists((string)$property, $data) === false || $data[(string)$property] !== $value) {
 				return false;

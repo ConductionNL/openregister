@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
@@ -899,7 +899,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	private function sharingService(IUserSession $session): ObjectSharingService {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getId')->willReturn(55);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($folder);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturnCallback(function (IUser $user): array {

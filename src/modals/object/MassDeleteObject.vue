@@ -21,14 +21,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 			t('openregister', 'No objects are currently selected for deletion.')
 		"
 		:success="success"
-		:successText="
-			n(
-				'openregister',
-				'Object successfully deleted',
-				'Objects successfully deleted',
-				objectStore.selectedObjects.length,
-			)
-		"
+		:successText="successText"
 		:error="error"
 		:loading="loading"
 		:actionLabel="t('openregister', 'Delete')"
@@ -81,6 +74,7 @@ export default {
 	data() {
 		return {
 			success: null,
+			successText: '',
 			loading: false,
 			error: false,
 			result: null,
@@ -122,11 +116,21 @@ export default {
 				.massDeleteObject(this.selectedObjects.map((obj) => obj.id))
 				.then((result) => {
 					this.result = result
-					this.success = result.successfulIds.length > 0
-					this.error = result.failedIds.length > 0
-					if (result.successfulIds.length > 0) {
+					const deleted = result.successfulIds.length
+					const failed = result.failedIds.length
+					this.success = deleted > 0
+					this.successText = t('openregister', 'Objects deleted: {count}', {
+						count: deleted,
+					})
+					this.error = failed > 0
+						? t('openregister', 'Objects failed: {count}', { count: failed })
+						: false
+					if (deleted > 0) {
 						refreshObjectLists()
-
+					}
+					// With a failure the dialog stays open so the user sees both
+					// counts; it closes on its own only when every object went.
+					if (deleted > 0 && failed === 0) {
 						// Close immediately rather than after a 2s delay. The selection is
 						// already empty at this point, so leaving the dialog mounted let the
 						// template fall back to its "no objects selected" state — an empty

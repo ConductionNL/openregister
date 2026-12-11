@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
 use OCA\OpenRegister\Service\CaseTokenService;
 use OCA\OpenRegister\Service\CaseTokenServiceInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\FederationShareService;
@@ -67,9 +67,9 @@ final class C01SharingInterfaceBindingsTest extends TestCase {
 		AccessLinkService::class => [AccessLinkServiceInterface::class, CoreServiceBindings::class],
 		AppointmentAttendeeService::class => [AppointmentAttendeeServiceInterface::class, ProcessesServiceBindings::class],
 		CalendarFeedTokenService::class => [CalendarFeedTokenServiceInterface::class, ProcessesServiceBindings::class],
-		CaseTokenService::class => [CaseTokenServiceInterface::class, ContractBindings::class],
+		CaseTokenService::class => [CaseTokenServiceInterface::class, IntegrationWiring::class],
 		FederatedShareMapper::class => [FederatedShareMapperInterface::class, IntegrationsMapperRegistrar::class],
-		FederationShareService::class => [FederationShareServiceInterface::class, ContractBindings::class],
+		FederationShareService::class => [FederationShareServiceInterface::class, IntegrationWiring::class],
 	];
 
 	/**

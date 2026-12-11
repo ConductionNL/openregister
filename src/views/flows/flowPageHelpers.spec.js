@@ -1,5 +1,5 @@
 import * as flowDetail from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel } from './flowPageHelpers.js'
+import { flowPageHelpers, flowVersionLabel, flowVersionRetiredStatus } from './flowPageHelpers.js'
 
 /**
  * @spec exclude Unit test of the flow page helpers.
@@ -33,5 +33,27 @@ describe('flowVersionLabel', () => {
 	it('is empty without a version', () => {
 		expect(flowVersionLabel(versions, null)).toBe('')
 		expect(flowVersionLabel(versions, undefined)).toBe('')
+	})
+})
+
+describe('flowVersionRetiredStatus', () => {
+	const versions = [
+		{ version: 1, status: 'deprecated' },
+		{ version: 2, status: 'published' },
+		{ version: 3, status: 'draft' },
+		{ version: 4 },
+	]
+
+	it('names a deprecated version or a draft the run is pinned to', () => {
+		expect(flowVersionRetiredStatus(versions, 1)).toBe('deprecated')
+		expect(flowVersionRetiredStatus(versions, 3)).toBe('draft')
+	})
+
+	it('is empty for the published version, an unlisted or statusless version, or no version', () => {
+		expect(flowVersionRetiredStatus(versions, 2)).toBe('')
+		expect(flowVersionRetiredStatus(versions, 4)).toBe('')
+		expect(flowVersionRetiredStatus(versions, 9)).toBe('')
+		expect(flowVersionRetiredStatus(versions, null)).toBe('')
+		expect(flowVersionRetiredStatus(versions, undefined)).toBe('')
 	})
 })

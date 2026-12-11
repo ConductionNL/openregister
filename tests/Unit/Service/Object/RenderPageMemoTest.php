@@ -31,6 +31,10 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Service\Object\RenderPageMemo
  * @uses   \OCA\OpenRegister\Service\Object\RenderObject
  * @uses   \OCA\OpenRegister\Service\Object\PageRender
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Service\Object\RenderPath
+ * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
+ * @uses \OCA\OpenRegister\Service\Object\RenderRequest
  */
 class RenderPageMemoTest extends TestCase
 {

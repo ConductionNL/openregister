@@ -206,6 +206,8 @@ graph LR
 - **Immediate**: Process during upload (may slow down uploads)
 - **Manual Only**: Only extract when manually triggered via Actions menu
 
+The extraction mode also applies to OpenRegister objects. In **Background Job** mode, objects saved one by one in one run, for example by a flow, are extracted in batches of at most 100 objects per background job. A large harvest therefore no longer fills the job queue with one job per object. A bulk save without events, such as an import with the default settings, raises no object events, so its objects are not extracted. To change the batch size, run `occ config:app:set openregister textExtractionChunkSize --value=<number> --type=integer`.
+
 #### Supported File Types
 Configure which file types should be processed:
 - **Documents**: PDF, DOCX, DOC, XLSX, XLS, PPTX, ODT, RTF
@@ -358,6 +360,10 @@ graph TB
 - **Recursive Character**: Split intelligently at paragraph/sentence boundaries (better context preservation)
 
 **Chunk Overlap**: Portions of text shared between adjacent chunks to maintain context across boundaries (typically 10-20% of chunk size).
+
+## Aggregation fallback row cap
+
+Charts, report widgets and statistics count in the database wherever they can. On the few paths that count in PHP instead, one read loads at most 10 000 objects, and the answer is marked `truncated` when it hits that limit. The limit keeps one request from using unbounded memory. To change it, run `occ config:app:set openregister aggregationFallbackRowCap --value=<number> --type=integer`. Values below 1 count as 1.
 
 ## Separation of Concerns
 

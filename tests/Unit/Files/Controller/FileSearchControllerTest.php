@@ -9,7 +9,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 class FileSearchControllerTest extends TestCase {
 	private FileSearchController $controller;
 	private IRequest&MockObject $request;
-	private VectorizationService&MockObject $vectorService;
+	private VectorSearchInterface&MockObject $vectorService;
 	private ChunkMapper&MockObject $chunkMapper;
 	private LoggerInterface&MockObject $logger;
 
@@ -37,7 +37,7 @@ class FileSearchControllerTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->vectorService = $this->createMock(VectorizationService::class);
+		$this->vectorService = $this->createMock(VectorSearchInterface::class);
 		$this->chunkMapper = $this->createMock(ChunkMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 

@@ -91,3 +91,26 @@ describe('DeleteObject::deleteObject (golden)', () => {
 		}
 	}
 })
+
+describe('DeleteObject::leaveDeletedObject (openregister#774)', () => {
+	const cases = [
+		['the detail page of the deleted object', { name: 'objectDetail', params: { register: 'r', schema: 's', id: 'o1' } }, true],
+		['the detail page of another object', { name: 'objectDetail', params: { register: 'r', schema: 's', id: 'o9' } }, false],
+		['the objects list', { name: 'objects', params: {} }, false],
+		['no route', undefined, false],
+	]
+	for (const [label, route, leaves] of cases) {
+		it(`on ${label} ${leaves ? 'goes back to the list' : 'stays'}`, () => {
+			const ctx = context()
+			const replace = jest.fn()
+			ctx.$route = route
+			ctx.$router = { replace }
+			objectStore.setObjectItem = jest.fn()
+
+			ctx.leaveDeletedObject('o1')
+
+			expect(replace.mock.calls).toEqual(leaves ? [[{ path: '/objects' }]] : [])
+			expect(objectStore.setObjectItem.mock.calls).toEqual(leaves ? [[null]] : [])
+		})
+	}
+})

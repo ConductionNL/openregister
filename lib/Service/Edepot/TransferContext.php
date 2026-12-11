@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use DateTime;
-
 /**
  * The transfer, package format, transport and moment one delivery was confirmed.
  *
@@ -52,19 +50,22 @@ final class TransferContext {
 	}//end __construct()
 
 	/**
-	 * The context of a delivery that has just come back.
+	 * The context of a delivery confirmed at the given moment.
+	 *
+	 * The caller reads the clock, so this named constructor stays a pure function of its arguments.
 	 *
 	 * @param array<string,mixed> $transferList  The transfer list.
 	 * @param string              $transportName The transport used.
+	 * @param string              $confirmedAt   The confirmation timestamp (ISO 8601).
 	 *
-	 * @return self The context, dated now.
+	 * @return self The context.
 	 */
-	public static function now(array $transferList, string $transportName): self {
+	public static function confirmed(array $transferList, string $transportName, string $confirmedAt): self {
 		return new self(
 			transferUuid: ($transferList['uuid'] ?? null),
 			packageFormat: self::formatOf(transferList: $transferList),
 			transportName: $transportName,
-			confirmedAt: (new DateTime())->format('c')
+			confirmedAt: $confirmedAt
 		);
 	}//end now()
 

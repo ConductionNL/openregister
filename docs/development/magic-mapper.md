@@ -105,7 +105,7 @@ $register->getSchemasWithMagicMapping(): array
 
 ### 3. Table Structure
 
-**Table Naming:** 'oc_openregister_table_{registerId}_{schemaId}'
+**Table Naming:** `oc_openregister_table_{registerId}_{schemaId}`
 
 **Metadata Columns:** All ObjectEntity properties prefixed with underscore ('_')
 - '_id' (bigint, primary key, auto-increment)
@@ -405,7 +405,7 @@ Magic Mapper automatically indexes:
 - Unique identifiers (uuid)
 - Foreign keys (register, schema, organisation, owner)
 - Timestamps (created, updated, published)
-- Short strings (<= 100 chars)
+- Short strings (up to 100 chars)
 
 For custom indexes on specific properties, consider direct database indexes after table creation.
 
@@ -477,8 +477,6 @@ $magicMapper->clearCache($registerId, $schemaId);
 
 ## Related Documentation
 
-- [Magic Mapper Implementation Status](../../MAGIC_MAPPER_IMPLEMENTATION_STATUS.md)
-- [Magic Mapper Migration Guide](../../MAGIC_MAPPER_MIGRATION_GUIDE.md)
 - [Objects Feature Documentation](../Features/objects.md)
 - [Schema Documentation](../Features/schemas.md)
 - [Register Documentation](../Features/registers.md)

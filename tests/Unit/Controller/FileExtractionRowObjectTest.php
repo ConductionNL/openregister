@@ -30,7 +30,7 @@ use OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 class FileExtractionRowObjectTest extends TestCase {
 
@@ -142,7 +143,7 @@ class FileExtractionRowObjectTest extends TestCase {
 				),
 				domain: new FileExtractionDomain(
 					textExtractor: $this->createMock(TextExtractionService::class),
-					vectorizationService: $this->createMock(VectorizationService::class),
+					vectorizationService: $this->createMock(VectorIndexInterface::class),
 					riskLevelService: $this->createMock(RiskLevelService::class)
 				),
 				platform: new FileExtractionPlatform(rootFolder: $this->rootFolder, userSession: $session, groupManager: $groups)
@@ -178,4 +179,30 @@ class FileExtractionRowObjectTest extends TestCase {
 			self::assertArrayNotHasKey('objectUuid', $row);
 		}
 	}//end testWithoutAFinderTheRowsAreUnchanged()
+
+	/**
+	 * A file that is gone, or whose lookup fails, names no object and does not break the listing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableFileNamesNoObject(): void {
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->rootFolder->expects(self::exactly(2))->method('getFirstNodeById')->willReturnCallback(
+			static function (int $id): ?File {
+				if ($id === 42) {
+					return null;
+				}
+
+				throw new \RuntimeException('storage unavailable');
+			}
+		);
+		$this->objectFinder->expects(self::never())->method('findAcrossAllSources');
+
+		$rows = $this->controller(finder: $this->objectFinder)->index()->getData()['data'];
+
+		self::assertSame([42, 43], array_column($rows, 'id'));
+		foreach ($rows as $row) {
+			self::assertArrayNotHasKey('objectUuid', $row);
+		}
+	}//end testAMissingOrUnreadableFileNamesNoObject()
 }//end class

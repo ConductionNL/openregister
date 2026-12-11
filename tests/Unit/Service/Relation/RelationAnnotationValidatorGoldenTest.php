@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationAnnotationValidatorGoldenTest extends TestCase {
 

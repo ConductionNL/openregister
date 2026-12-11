@@ -15,7 +15,7 @@ use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,8 +46,8 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
     /** @var MessageMapperInterface&MockObject */
     private MessageMapperInterface $messageMapper;
 
-    /** @var SettingsServiceInterface&MockObject */
-    private SettingsServiceInterface $settings;
+    /** @var AppSettingsInterface&MockObject */
+    private AppSettingsInterface $settings;
 
     /** @var LoggerInterface&MockObject */
     private LoggerInterface $logger;
@@ -59,7 +59,7 @@ class ConversationManagementHandlerCharacterisationTest extends TestCase
     {
         $this->conversationMapper = $this->createMock(ConversationMapper::class);
         $this->messageMapper      = $this->createMock(MessageMapperInterface::class);
-        $this->settings           = $this->createMock(SettingsServiceInterface::class);
+        $this->settings           = $this->createMock(AppSettingsInterface::class);
         $this->logger             = $this->createMock(LoggerInterface::class);
         $this->logged             = [];
         foreach (['info', 'warning', 'error'] as $level) {

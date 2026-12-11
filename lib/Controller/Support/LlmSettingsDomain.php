@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
 
 /**
@@ -36,14 +36,14 @@ final class LlmSettingsDomain {
 	 * Bundle the services.
 	 *
 	 * @param AppSettingsInterface          $settingsService      Settings service.
-	 * @param VectorizationServiceInterface $vectorizationService Vectorization service.
+	 * @param EmbeddingAdministrationInterface $vectorizationService Vectorization service.
 	 * @param ConnectionReporterInterface            $connectionReporter   Reports the saved provider to integriq's connection registry.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		public readonly AppSettingsInterface $settingsService,
-		public readonly VectorizationServiceInterface $vectorizationService,
+		public readonly EmbeddingAdministrationInterface $vectorizationService,
 		public readonly ConnectionReporterInterface $connectionReporter,
 	) {
 	}//end __construct()

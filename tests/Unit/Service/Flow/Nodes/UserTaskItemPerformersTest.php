@@ -151,4 +151,15 @@ class UserTaskItemPerformersTest extends TestCase {
 		$this->assertSame($config, UserTaskItemPerformers::resolve(config: $config, items: self::items()));
 		$this->assertSame(['assignee' => ''], UserTaskItemPerformers::resolve(config: ['assignee' => '{{ x }}'], items: []));
 	}//end testAConfigWithoutPlaceholdersIsUnchanged()
+
+	/**
+	 * A performer value that is neither text nor a list carries no placeholder and stays as configured.
+	 *
+	 * @return void
+	 */
+	public function testANonTextPerformerValueIsNotTemplated(): void {
+		$config = ['assignee' => 42, 'candidateGroups' => null];
+
+		$this->assertSame($config, UserTaskItemPerformers::resolve(config: $config, items: self::items()));
+	}//end testANonTextPerformerValueIsNotTemplated()
 }//end class

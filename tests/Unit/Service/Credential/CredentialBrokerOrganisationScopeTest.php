@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class CredentialBrokerOrganisationScopeTest extends TestCase {
 	private const UUID = 'cred-org-1';

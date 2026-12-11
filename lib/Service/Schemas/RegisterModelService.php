@@ -112,7 +112,7 @@ class RegisterModelService {
 	 */
 	private function propertyEdges(string $from, Schema $schema): array {
 		$edges = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array($property) === false) {
 				continue;
 			}
@@ -301,7 +301,7 @@ class RegisterModelService {
 	 */
 	private static function node(Schema $schema, bool $external): array {
 		$properties = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$type = null;
 			if (is_array($property) === true) {
 				$type = self::text(value: ($property['type'] ?? null));

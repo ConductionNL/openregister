@@ -130,6 +130,20 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 
 	/**
+	 * The answer to a packId on an Excel import.
+	 *
+	 * @var string
+	 */
+	private const PACK_EXCEL_GUIDANCE = 'packId is not yet supported for Excel imports; use CSV or JSON with a migration pack instead.';
+
+	/**
+	 * The answer to a packId on a configuration bundle import.
+	 *
+	 * @var string
+	 */
+	private const PACK_BUNDLE_GUIDANCE = 'packId only applies to CSV/JSON row imports, not configuration bundle imports.';
+
+	/**
 	 * The boolean import flags and their defaults.
 	 *
 	 * @var array<string, bool>
@@ -1027,7 +1041,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, Schema> The schemas.
 	 */
 	private function schemasOf(Register $register): array {
-		$ids = array_values(array_filter(($register->getSchemas() ?? []), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
+		$ids = array_values(array_filter($register->getSchemas(), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
 		if ($ids === []) {
 			return [];
 		}
@@ -1567,7 +1581,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importAllowedUpload(array $target): JSONResponse {
-		$options = $this->readImportOptions();
+		$options = $this->readImportOptions(type: (string)$target['type']);
 		if ($options instanceof JSONResponse) {
 			return $options;
 		}
@@ -1714,16 +1728,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * A `packId` resolves a stored MigrationPack by its slug; ImportService maps
 	 * every row through it. `dryRun` maps and validates every row and saves nothing.
 	 *
+	 * A `packId` on an import type that takes no pack (Excel, a configuration
+	 * bundle) is answered with that type's guidance before the pack is looked
+	 * up, so an unknown pack on such a file still says what to do instead.
+	 *
+	 * @param string $type The resolved import type (excel, csv, json, configuration)
+	 *
 	 * @return array|JSONResponse The options, or a 400 response for an unknown pack
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
-	private function readImportOptions(): array|JSONResponse {
+	private function readImportOptions(string $type=''): array|JSONResponse {
 		$options = $this->importFlags() + ['pack' => null];
 
 		$packId = $this->request->getParam('packId');
 		if ($this->isBlank(value: $packId) === true) {
 			return $options;
+		}
+
+		$guidance = $this->packGuidance(type: $type);
+		if ($guidance !== null) {
+			return new JSONResponse(data: ['error' => $guidance], statusCode: 400);
 		}
 
 		try {
@@ -1734,6 +1760,27 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return $options;
 	}//end readImportOptions()
+
+	/**
+	 * The guidance for a `packId` on an import type that takes no pack, or null.
+	 *
+	 * @param string $type The resolved import type
+	 *
+	 * @return string|null The guidance, or null when the type takes a pack
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 */
+	private function packGuidance(string $type): ?string {
+		if ($type === 'excel') {
+			return self::PACK_EXCEL_GUIDANCE;
+		}
+
+		if ($type === 'configuration') {
+			return self::PACK_BUNDLE_GUIDANCE;
+		}
+
+		return null;
+	}//end packGuidance()
 
 	/**
 	 * The import flags the request sets, each with its default.
@@ -1887,7 +1934,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	private function importExcel(array $options): array|JSONResponse {
 		if ($options['pack'] !== null) {
 			return new JSONResponse(
-				data: ['error' => 'packId is not yet supported for Excel imports; use CSV or JSON with a migration pack instead.'],
+				data: ['error' => self::PACK_EXCEL_GUIDANCE],
 				statusCode: 400
 			);
 		}
@@ -2082,7 +2129,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function importConfigurationBundle(array $options): array|JSONResponse {
 		if ($options['pack'] !== null) {
-			return new JSONResponse(data: ['error' => 'packId only applies to CSV/JSON row imports, not configuration bundle imports.'], statusCode: 400);
+			return new JSONResponse(data: ['error' => self::PACK_BUNDLE_GUIDANCE], statusCode: 400);
 		}
 
 		$bundle = $this->allowedBundle(options: $options);
@@ -2239,7 +2286,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		}
 
 		$register = $this->registerService->find($id);
-		$mergedSchemaArray = array_merge($register->getSchemas() ?? [], $createdSchemas);
+		$mergedSchemaArray = array_merge($register->getSchemas(), $createdSchemas);
 		$register->setSchemas(array_keys(array_flip($mergedSchemaArray)));
 		$this->registerService->updateFromArray(id: $id, data: $register->jsonSerialize());
 	}//end addCreatedSchemasToRegister()
@@ -2434,7 +2481,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 					'objects' => $objects,
 					'logs' => $this->auditLogStats(registerId: (int)$register->getId()),
 					'files' => ['total' => 0, 'size' => 0],
-					'schemas' => count($register->getSchemas() ?? []),
+					'schemas' => count($register->getSchemas()),
 				]
 			);
 		} catch (DoesNotExistException $e) {

@@ -11,7 +11,8 @@
 The report prints the totals (exposed LOC and violation degree, with the SIG rating each gives), the
 communication lines per component pair with their weight, the exposed modules per component, the
 violated pairs, and the module edges that break ADR-013 Rule 1: an edge between two different
-non-Kernel components, or from a Kernel file to a non-Kernel component.
+non-Kernel components, or from a Kernel file to a non-Kernel component. An edge into a contract
+under lib/Kernel/Contracts/ is allowed, also when an area owns that port.
 
 The components are the `components:` block of sigrid.components.yaml when the tree has it, else
 tests/Unit/Architecture/fixtures/components.yaml (a copy of the block the lanes are measured with),
@@ -41,6 +42,8 @@ BASELINE = os.path.join(ARCH, "component-dependency-baseline.json")
 FIXTURE_COMPONENTS = os.path.join(ARCH, "fixtures", "components.yaml")
 FIXTURE_SAMPLE = os.path.join(ARCH, "fixtures", "component-deps")
 KERNEL = "Kernel"
+# A port in lib/Kernel/Contracts/ is the allowed way into another component, whichever area owns it.
+CONTRACTS = "lib/Kernel/Contracts/"
 APPINFO_PREFIX = "lib/AppInfo/"
 APPINFO_NAME = re.compile(r"OpenRegister\\+AppInfo\\+")
 
@@ -540,7 +543,7 @@ def analyse(tool, app, yaml_path):
     total = sum(loc.values()) or 1
     exposed_loc = sum(loc[x] for x in exposed)
     edges = sorted((s, t) for s, ts in deps.items() for t in ts)
-    forbidden = [(s, t) for s, t in edges if comp(s) != comp(t) and comp(t) != KERNEL]
+    forbidden = [(s, t) for s, t in edges if comp(s) != comp(t) and comp(t) != KERNEL and not t.startswith(CONTRACTS)]
     return dict(deps=deps, comp=comp, loc=loc, exposed=exposed, lines=lines, degree=degree, kinds=kinds,
                 violated=violated, total=total, exposed_loc=exposed_loc, edges=edges, forbidden=forbidden,
                 independence=tool.interpolate(exposed_loc / total, tool.rating_caps("component_independence")),

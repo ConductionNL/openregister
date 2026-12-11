@@ -37,6 +37,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 
 /**
  * Golden tests for McpResourcesService::listResources() and the URI parsing of readResource().
@@ -101,7 +102,8 @@ class McpResourcesServiceGoldenTest extends TestCase {
 		$this->service = new McpResourcesService(
 			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
 			$this->objectService,
-			$logger
+			$logger,
+			new ExplicitReveal()
 		);
 	}//end setUp()
 

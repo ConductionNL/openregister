@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -139,23 +140,19 @@ final class FileTransfer {
 	}//end successStatus()
 
 	/**
-	 * The status of a failed transfer, read from the failure's message.
+	 * The status of a failed transfer, by the failure's type, never its wording (#14260).
 	 *
 	 * @param Exception $e The failure.
 	 *
-	 * @return int 404 when something was not found, 423 when a moved file is locked, 400 otherwise.
+	 * @return int A file handler refusal's own status (404 missing, 423 locked, ...), 400 otherwise.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function failureStatus(Exception $e): int {
-		if (str_contains($e->getMessage(), 'not found') === true) {
-			return 404;
+		if ($e instanceof FileActionRefusedException) {
+			return $e->getHttpStatus();
 		}
 
-		if ($this->move === true && str_contains($e->getMessage(), 'locked') === true) {
-			return 423;
-		}
-
-		return 400;
+		return FileActionRefusedException::INVALID;
 	}//end failureStatus()
 }//end class

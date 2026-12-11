@@ -105,7 +105,7 @@ final class ObjectWriteMatchFilters {
 	 */
 	public function __construct(ObjectWritePlan $plan, private readonly IL10N $l10n) {
 		$this->all = ['register' => $plan->register->getId(), 'schema' => $plan->schema->getId()];
-		$this->properties = ($plan->schema->getProperties() ?? []);
+		$this->properties = $plan->schema->getProperties();
 	}//end __construct()
 
 	/**

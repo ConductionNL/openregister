@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
@@ -326,7 +327,7 @@ class MergeService implements ObjectMergerInterface {
 		$savedOperation = $this->persistOperation(run: $run, decisions: $decisions);
 		$this->announceMerge(run: $run, operation: $savedOperation);
 
-		$operationData       = ($savedOperation->getObject() ?? []);
+		$operationData       = $savedOperation->getObject();
 		$operationData['id'] = $savedOperation->getUuid();
 		$operationData['references'] = $run->movedReferences;
 		$operationData['skippedReferences'] = $run->skippedReferences;
@@ -796,7 +797,7 @@ class MergeService implements ObjectMergerInterface {
 			)
 		);
 
-		$result = ($savedOperation->getObject() ?? []);
+		$result = $savedOperation->getObject();
 		$result['id'] = $savedOperation->getUuid();
 		$result['keptReferenceEdits'] = $keptReferenceEdits;
 
@@ -955,7 +956,7 @@ class MergeService implements ObjectMergerInterface {
 
 		$objects = [];
 		foreach ([$fromUuid => $from, $intoUuid => $into] as $uuid => $entity) {
-			$data = ($entity->getObject() ?? []);
+			$data = $entity->getObject();
 			$objects[$uuid] = $data;
 		}
 
@@ -965,7 +966,7 @@ class MergeService implements ObjectMergerInterface {
 
 		$sourceLinks = [];
 		if ($sourceLinkField !== '') {
-			$fromData = ($from->getObject() ?? []);
+			$fromData = $from->getObject();
 			$raw = ($fromData[$sourceLinkField] ?? []);
 			if (is_array($raw) === true) {
 				foreach ($raw as $entry) {
@@ -1021,8 +1022,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
 	private function relinkSourceRecords(MergePair $pair): array {
-		$fromData        = ($pair->fromObject->getObject() ?? []);
-		$intoData        = ($pair->intoObject->getObject() ?? []);
+		$fromData        = $pair->fromObject->getObject();
+		$intoData        = $pair->intoObject->getObject();
 		$sourceLinkField = (string)($pair->config['sourceLinkField'] ?? '');
 		if ($sourceLinkField === '') {
 			return ['intoData' => $intoData, 'count' => 0];
@@ -1100,7 +1101,7 @@ class MergeService implements ObjectMergerInterface {
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
+			$data = $object->getObject();
 			if ((string)($data[$referenceField] ?? '') !== $fromUuid) {
 				continue;
 			}
@@ -1142,27 +1143,17 @@ class MergeService implements ObjectMergerInterface {
 	 * normalise the untouched date fields or the save fails. Recurses into
 	 * nested arrays; leaves all non-date strings untouched.
 	 *
+	 * Delegates to {@see RoundTripDates::normalise()}.
+	 *
 	 * @param array<string, mixed> $data Object payload.
 	 *
 	 * @return array<string, mixed> Payload with space-format dates converted to ISO.
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseRoundTripDates(array $data): array {
-		foreach ($data as $key => $value) {
-			if (is_array($value) === true) {
-				$data[$key] = self::normaliseRoundTripDates(data: $value);
-				continue;
-			}
-
-			if (is_string($value) === true
-				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $value) === 1
-			) {
-				$data[$key] = str_replace(' ', 'T', $value) . '+00:00';
-			}
-		}
-
-		return $data;
+		return RoundTripDates::normalise(data: $data);
 	}//end normaliseRoundTripDates()
 
 	/**
@@ -1180,7 +1171,7 @@ class MergeService implements ObjectMergerInterface {
 	private function recomputeSurvivor(MergePair $pair): array {
 		return $this->resolver->resolve(
 			request: new GoldenRecordRequest(
-				sourceRecords: $this->survivorSources(pair: $pair, intoData: ($pair->intoObject->getObject() ?? [])),
+				sourceRecords: $this->survivorSources(pair: $pair, intoData: $pair->intoObject->getObject()),
 				config: $this->getSurvivorshipConfig(schema: $pair->schema),
 				trust: $this->survivorTrust(pair: $pair)
 			)
@@ -1213,7 +1204,7 @@ class MergeService implements ObjectMergerInterface {
 			),
 			$this->sourceRecordResolver->resolveSources(
 				master: new MasterRecord(
-					data: ($pair->fromObject->getObject() ?? []),
+					data: $pair->fromObject->getObject(),
 					uuid: (string)$pair->fromObject->getUuid(),
 					register: (string)$pair->fromObject->getRegister()
 				),
@@ -1406,7 +1397,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function guardFullyReadable(MergePair $pair): void {
 		$schema = $pair->schema;
-		if ($schema === null || $schema->hasPropertyAuthorization() === false) {
+		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			return;
 		}
 
@@ -1453,7 +1444,7 @@ class MergeService implements ObjectMergerInterface {
 			return [];
 		}
 
-		$data = ($raw->getObject() ?? []);
+		$data = $raw->getObject();
 		$record = $raw->getMatchEnvelope();
 
 		$unreadable = [];
@@ -1565,8 +1556,8 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
 	private function fieldChoices(MergePair $pair, array $goldenRecord): array {
-		$fromData = ($pair->fromObject->getObject() ?? []);
-		$intoData = ($pair->intoObject->getObject() ?? []);
+		$fromData = $pair->fromObject->getObject();
+		$intoData = $pair->intoObject->getObject();
 		$excluded = $this->machineryFields(
 			config: $pair->config,
 			survivorshipConfig: $this->getSurvivorshipConfig(schema: $pair->schema)
@@ -1846,7 +1837,7 @@ class MergeService implements ObjectMergerInterface {
 		$rows = [];
 		foreach ($objects as $object) {
 			if ($object instanceof ObjectEntity) {
-				$rows[] = ($object->getObject() ?? []);
+				$rows[] = $object->getObject();
 			}
 		}
 

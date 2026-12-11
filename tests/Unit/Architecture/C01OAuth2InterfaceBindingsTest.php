@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepositoryInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectService;
@@ -58,12 +58,12 @@ final class C01OAuth2InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		OAuth2ConnectService::class => [OAuth2ConnectServiceInterface::class, ContractBindings::class],
-		OAuth2ConnectionRepository::class => [OAuth2ConnectionRepositoryInterface::class, ContractBindings::class],
-		OAuth2Endpoints::class => [OAuth2EndpointsInterface::class, ContractBindings::class],
-		OAuth2InstanceClient::class => [OAuth2InstanceClientInterface::class, ContractBindings::class],
-		OAuth2RelayGuard::class => [OAuth2RelayGuardInterface::class, ContractBindings::class],
-		OAuth2StateService::class => [OAuth2StateServiceInterface::class, ContractBindings::class],
+		OAuth2ConnectService::class => [OAuth2ConnectServiceInterface::class, IntegrationWiring::class],
+		OAuth2ConnectionRepository::class => [OAuth2ConnectionRepositoryInterface::class, IntegrationWiring::class],
+		OAuth2Endpoints::class => [OAuth2EndpointsInterface::class, IntegrationWiring::class],
+		OAuth2InstanceClient::class => [OAuth2InstanceClientInterface::class, IntegrationWiring::class],
+		OAuth2RelayGuard::class => [OAuth2RelayGuardInterface::class, IntegrationWiring::class],
+		OAuth2StateService::class => [OAuth2StateServiceInterface::class, IntegrationWiring::class],
 	];
 
 	/**

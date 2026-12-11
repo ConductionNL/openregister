@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +50,11 @@ class UrlFileFetcherTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->opener = $this->createMock(UrlStreamOpener::class);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	/**
@@ -182,5 +188,38 @@ class UrlFileFetcherTest extends TestCase {
 		} catch (UrlFetchRefused $refusal) {
 			$this->assertSame(UrlFetchRefused::REFUSED_ADDRESS, $refusal->reason);
 		}
+	}
+
+	public function testAReadThatFailsKeepsWhatWasReadSoFar(): void {
+		$this->serve(200, str_repeat('x', 20000));
+		$reads = 0;
+		FunctionShadow::override(
+			'fread',
+			static function (array $args, callable $real) use (&$reads): mixed {
+				$reads++;
+				return $reads === 1 ? $real(...$args) : false;
+			}
+		);
+
+		$body = (new UrlFileFetcher($this->opener))->fetch(self::PUBLIC_URL, 100000);
+
+		$this->assertSame(2, $reads, 'the read stops at the failed chunk');
+		$this->assertGreaterThan(0, strlen($body));
+		$this->assertLessThan(20000, strlen($body));
+		$this->assertSame(str_repeat('x', strlen($body)), $body);
+	}
+
+	public function testAReadThatTimesOutIsATimeout(): void {
+		$stream = $this->serve(200, '%PDF-1.4 besluit');
+		FunctionShadow::override(
+			'stream_get_meta_data',
+			static fn (array $args, callable $real): array => ['timed_out' => true] + $real(...$args)
+		);
+
+		$refusal = $this->refusal(self::PUBLIC_URL);
+
+		$this->assertSame(UrlFetchRefused::TIMEOUT, $refusal->reason);
+		$this->assertSame('The URL stopped answering in time.', $refusal->getMessage());
+		$this->assertFalse(is_resource($stream), 'the stream is closed');
 	}
 }

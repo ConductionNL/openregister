@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\OpenRegister\Service\Form\JourneyAuthoringValidator;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\AllErrorsObjectSchema
  * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
+ * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
@@ -55,8 +57,19 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
  * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
 class FormBodyValidatorTest extends TestCase {
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * The recorded fixture.
@@ -216,4 +229,24 @@ class FormBodyValidatorTest extends TestCase {
 		$this->assertStringContainsString('telefoon', $findings[0]['message']);
 		$this->assertStringContainsString('contact', $findings[0]['message']);
 	}//end testAnUnknownWritesPropertyIsRefused()
+
+	/**
+	 * A vendored schema that cannot be read, or that has no $id, refuses validation with the fix to run.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableVendoredSchemaRefusesValidation(): void {
+		foreach ([false, '[]', '{"type": "object"}'] as $raw) {
+			FunctionShadow::override(
+				'file_get_contents',
+				static fn (array $args, callable $real): string|false => ($args[0] === FormBodyValidator::SCHEMA_FILE) ? $raw : $real(...$args)
+			);
+			try {
+				(new FormBodyValidator())->validate(config: ['smartPaste' => ['enabled' => true]]);
+				$this->fail('Validated against an unusable schema: ' . var_export($raw, true));
+			} catch (\RuntimeException $e) {
+				$this->assertSame('The manifest schema is missing; run scripts/sync-manifest-schema.sh.', $e->getMessage());
+			}
+		}
+	}//end testAnUnusableVendoredSchemaRefusesValidation()
 }//end class

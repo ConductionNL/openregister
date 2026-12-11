@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\CapturedTime
  * @uses \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Service\TimeManagerRows
+ * @uses \OCA\OpenRegister\Db\TimeTrackerLink
  */
 class TimeEntryCaptureServiceTest extends TestCase {
 

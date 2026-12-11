@@ -58,7 +58,7 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_calendar_links') === false) {
-			return null;
+			return $schema;
 		}
 
 		$table   = $schema->getTable('openregister_calendar_links');
@@ -71,7 +71,7 @@ class Version1Date20261207080000 extends TargetedMigrationStep {
 		}
 
 		if ($changed === false) {
-			return null;
+			return $schema;
 		}
 
 		$output->info('Added public_summary and public_location to openregister_calendar_links');

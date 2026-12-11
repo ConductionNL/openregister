@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  */
 final class AuditTrailRevertMarksTest extends TestCase {
 

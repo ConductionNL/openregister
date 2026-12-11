@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 
 use DateTime;
 use Exception;
@@ -139,6 +138,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * during object rendering or validation.
 	 *
 	 * @return bool True if at least one property has non-empty authorization
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool;
 
@@ -148,6 +152,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * @param string $propertyName The name of the property
 	 *
 	 * @return array|null The authorization rules or null if none defined
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array;
 
@@ -155,6 +164,11 @@ interface SchemaInterface extends JsonSerializable {
 	 * Get all properties that have authorization rules defined.
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
+	 *
+	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
+	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every Core caller in openregister
+	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array;
 
@@ -253,65 +267,6 @@ interface SchemaInterface extends JsonSerializable {
 	public function getJsonFields(): array;
 
 	/**
-	 * Validate the authorization structure for RBAC
-	 *
-	 * Validates that the authorization array follows the correct structure:
-	 * - Keys are either CRUD actions (create, read, update, delete) or
-	 *   reserved cascade flags (e.g. inheritFromPublic)
-	 * - Action values must be arrays of group IDs (strings); reserved flag
-	 *   values must be booleans
-	 * - Group IDs must be non-empty strings
-	 *
-	 * Also validates property-level authorization if any properties have authorization defined.
-	 *
-	 * @throws \InvalidArgumentException If the authorization structure is invalid
-	 *
-	 * @return true True if the authorization structure is valid
-	 *
-	 * @psalm-suppress PossiblyUnusedReturnValue
-	 *
-	 * @deprecated Ask the Core `Db\Schema\AuthorizationRulesValidator` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function validateAuthorization(): bool;
-
-	/**
-	 * Check if a user group has permission for a specific CRUD action
-	 *
-	 * Rules:
-	 * - If no authorization is set, all groups have all permissions
-	 * - If authorization is set but action is not specified, all groups have permission for that action
-	 * - The 'admin' group always has all permissions
-	 * - Object owner always has all permissions for their specific objects
-	 *
-	 * TODO: Extend this method to support property-level permission checks
-	 * Add optional $propertyName parameter to check property-specific authorization.
-	 * When $propertyName is provided, check the property's authorization array first,
-	 * then fall back to schema-level authorization if no property-level authorization exists.
-	 *
-	 * @param GrantQuery $query The group and CRUD action (create, read, update, delete) asked for, the
-	 *                         actor (user, user group, active organisation) and the object (owner,
-	 *                         data for conditional matches, organisation).
-	 *
-	 * @return bool True if the group has permission for the action
-	 *
-	 * @deprecated This is a pre-unification duplicate of the RBAC matcher. The
-	 *             canonical evaluators are {@see \OCA\OpenRegister\Service\Object\PermissionHandlerInterface::hasPermission()}
-	 *             (PHP-side) and {@see \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::applyRbacFilters()}
-	 *             (SQL-side), both of which delegate conditional match evaluation
-	 *             to {@see \OCA\OpenRegister\Service\ConditionMatcher}. This method
-	 *             has no production callers (only test coverage via
-	 *             BasicCrudTest/RbacTest/RbacComprehensiveTest) and is retained
-	 *             solely to avoid churning the test suite in the #1336 unification
-	 *             change. Scheduled for removal in a follow-up cleanup; do not
-	 *             add new callers.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Conditional authorization rules require multiple checks
-	 * @SuppressWarnings(PHPMD.NPathComplexity)      Match condition evaluation creates multiple paths
-	 */
-	public function hasPermission(GrantQuery $query): bool;
-
-	/**
 	 * Get all groups that have permission for a specific action
 	 *
 	 * @param string $action The CRUD action to check
@@ -380,23 +335,6 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return void
 	 */
 	public function setIcon(?string $icon): void;
-
-	/**
-	 * The names an upsert may use as its key.
-	 *
-	 * These are the schema's uniqueness constraints with action `refuse`,
-	 * the legacy `unique` key included and named by its properties joined
-	 * with `+`. A `report` constraint allows duplicates on purpose, so it
-	 * never identifies one record.
-	 *
-	 * @return array<int, string> The constraint names, in declaration order.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 *
-	 * @deprecated Ask the Core `UniqueConstraintEvaluator::upsertKeys()` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
-	 */
-	public function getUpsertKeys(): array;
 
 	/**
 	 * Get the configuration for the schema
@@ -535,9 +473,11 @@ interface SchemaInterface extends JsonSerializable {
 	 *   placeholders; non-string values pass through verbatim. Only schemas
 	 *   declaring this template get a create-from-email button.
 	 *
-	 * @param array|string|null $configuration The configuration array/string to validate and set
+	 * The setter only stores. The values above are checked when SchemaMapper
+	 * writes the schema: a refused value then fails that write, and the
+	 * configuration set before this call stays.
 	 *
-	 * @throws \InvalidArgumentException If configuration contains invalid values
+	 * @param array|string|null $configuration The configuration array or JSON text to set
 	 *
 	 * @return void
 	 */
@@ -556,32 +496,43 @@ interface SchemaInterface extends JsonSerializable {
 	public function consumeDroppedAnnotationKeys(): array;
 
 	/**
-	 * The roles a person can hold on an object of this schema, [] when the schema declares none.
+	 * The configuration write the Core check has not settled yet, or null when there is none.
 	 *
-	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
+	 * @return array{check: string, configuration: array|null, before: array|null}|null
 	 *
-	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
-	 *
-	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `linkRoles` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function getLinkRoles(): array;
+	public function uncheckedConfiguration(): ?array;
 
 	/**
-	 * The kinds of party an object of this schema accepts, [] when it declares none.
+	 * Store the configuration the Core check settled on, with the keys it dropped.
 	 *
-	 * A schema that declares none keeps its reference properties and behaves
-	 * as it did before the party model: the picker offers everything and the
-	 * validator refuses nothing.
+	 * @param array|null         $configuration The checked configuration, or what was there before a refusal.
+	 * @param array<int, string> $droppedKeys   The annotation keys the check dropped.
 	 *
-	 * @return array<int, array{key: string, label: string, description?: string, roles?: array<int, string>}> The vocabulary.
+	 * @return void
 	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 *
-	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `partyKinds` instead; every openregister caller does.
-	 *             Kept until no app calls it, then removed in a separate change.
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function getPartyKinds(): array;
+	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void;
+
+	/**
+	 * Whether a hydrated authorization block waits for the Core check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function authorizationUnchecked(): bool;
+
+	/**
+	 * Record that the Core check accepted the authorization block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function acceptCheckedAuthorization(): void;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

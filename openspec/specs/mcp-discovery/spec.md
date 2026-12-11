@@ -296,23 +296,37 @@ The system SHALL handle JSON-RPC notifications (requests without an `id` field) 
 - **THEN** all MUST receive HTTP 202 regardless of the notification method name
 
 ### Requirement: MCP Authentication via Nextcloud
-The MCP standard endpoint SHALL require Nextcloud authentication (Basic Auth or session cookies) enforced by the framework. The `McpServerController` is annotated with `@NoAdminRequired` and `@NoCSRFRequired` but NOT `@PublicPage`, ensuring only authenticated Nextcloud users can access it.
+The MCP standard endpoint SHALL require Nextcloud authentication: an app password over Basic auth, a session, or an OAuth 2.1 Bearer token that Nextcloud accepts (the `oauth2` app, or `oidc` with `user_oidc` bearer validation). `McpServerController::handle()` is annotated with `@NoAdminRequired` and `@NoCSRFRequired`, and NOT with `@PublicPage` or `@CORS`: on a CORS route Nextcloud logs the caller out and accepts HTTP Basic only, which shuts out the hosted MCP clients that speak only OAuth 2.1 (openregister#4374). The caller is read from `IUserSession` at request time.
 
 #### Scenario: Basic Auth grants access
 - **GIVEN** a client sends `POST /api/mcp` with `Authorization: Basic base64(admin:admin)`
 - **WHEN** Nextcloud validates the credentials
-- **THEN** the request MUST be processed by `McpServerController::handle()`
-- **AND** the `$userId` constructor parameter MUST be populated with the authenticated user ID
+- **THEN** the request MUST be processed by `McpServerController::handle()` as that user
 
-#### Scenario: Missing authentication is rejected by framework
-- **GIVEN** a client sends `POST /api/mcp` with no authentication headers
-- **WHEN** the Nextcloud middleware checks authentication
-- **THEN** the request MUST be rejected with HTTP 401 before reaching the controller
+#### Scenario: A Bearer token Nextcloud accepts grants access
+- **GIVEN** an OAuth 2.1 client sends `POST /api/mcp` with `Authorization: Bearer <token>` that Nextcloud resolves to a user
+- **WHEN** the request reaches the controller
+- **THEN** it MUST be processed as that user, and MUST NOT be refused with `CORS requires basic auth`
+- @e2e exclude needs an OAuth provider app; covered by PHPUnit (the route carries no `@CORS`)
 
-#### Scenario: CORS is enabled for cross-origin MCP clients
-- **GIVEN** the `handle()` method is annotated with `@CORS`
-- **WHEN** a cross-origin MCP client (e.g., Claude Code running in a browser) sends a preflight OPTIONS request
-- **THEN** the Nextcloud CORS middleware MUST return appropriate CORS headers
+#### Scenario: Missing authentication answers 401 with the challenges
+- **GIVEN** a client sends `POST /api/mcp` with no credentials
+- **THEN** the response MUST be HTTP 401 with a JSON-RPC error
+- **AND** `WWW-Authenticate` MUST offer `Basic realm="Nextcloud"`, preceded by `Bearer resource_metadata="<metadata URL>"` when an authorization server is known
+
+### Requirement: MCP protected-resource metadata (REQ-MCP-AUTH-001)
+The app SHALL serve RFC 9728 protected-resource metadata for the MCP endpoint at the public route `GET /api/mcp/oauth-protected-resource`, so a hosted MCP client discovers where to get a token without web-server configuration. The document carries `resource` (the absolute MCP endpoint URL), `authorization_servers`, `bearer_methods_supported: ["header"]` and `resource_name`. The authorization servers come from the app setting `mcp_oauth_authorization_servers` (comma separated http(s) URLs; anything else is dropped); without it, the instance's own base URL is named when the `oidc` app is enabled. With neither, the route answers 404 and the 401 challenge offers Basic only.
+
+#### Scenario: the oidc app makes the instance the authorization server
+- **GIVEN** the `oidc` app is enabled and `mcp_oauth_authorization_servers` is empty
+- **WHEN** a client sends `GET /api/mcp/oauth-protected-resource` without credentials
+- **THEN** the response MUST be 200 with `authorization_servers` holding the instance base URL
+- @e2e exclude needs the oidc app; covered by PHPUnit
+
+#### Scenario: no authorization server known
+- **GIVEN** the setting is empty and the `oidc` app is not enabled
+- **THEN** `GET /api/mcp/oauth-protected-resource` MUST answer 404
+- @e2e exclude covered by PHPUnit
 
 ### Requirement: MCP Audit Logging
 All MCP protocol operations SHALL be logged via `Psr\Log\LoggerInterface` for debugging and operational visibility. Tool calls, session lifecycle events, and errors MUST produce structured log entries.

@@ -141,6 +141,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class AssessmentOwnershipTest extends TestCase {
 

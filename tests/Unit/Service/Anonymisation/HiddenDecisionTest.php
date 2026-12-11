@@ -293,7 +293,7 @@ class HiddenDecisionTest extends TestCase {
 	/**
 	 * Every controller that serialises an entity relation goes through the filter.
 	 *
-	 * A controller that injects the relation mapper and serialises what it
+	 * A controller that injects the relation store (the mapper or its Files port) and serialises what it
 	 * reads (`$r->jsonSerialize()`, `$relation->jsonSerialize()`,
 	 * `$decided['relation']->jsonSerialize()`) must also name DecisionVisibility.
 	 * The two known endpoints must be found, so a scan that matches nothing fails.
@@ -305,7 +305,7 @@ class HiddenDecisionTest extends TestCase {
 		$unfiltered = [];
 		foreach (glob(__DIR__ . '/../../../../lib/{,*/}Controller/{,*/}*Controller.php', GLOB_BRACE) as $path) {
 			$source = (string)file_get_contents($path);
-			if (str_contains($source, 'EntityRelationMapper') === false
+			if (preg_match('/EntityRelationMapper|EntityMentionDecisionsInterface/', $source) !== 1
 				|| preg_match('/(\$r|\$relation\w*|\[\'relation\'\])->jsonSerialize\(\)|decisionVisibility->present/', $source) !== 1
 			) {
 				continue;

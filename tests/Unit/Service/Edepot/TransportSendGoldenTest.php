@@ -232,15 +232,15 @@ class TransportSendGoldenTest extends TestCase {
 			],
 			'oc: job created, id, configured app' => [
 				[$json(200, ['id' => 'j'])],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'appId' => 'openconnector']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'appId' => 'openconnector', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: no job id' => [
 				[$json(200, [])],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: transport exception' => [
 				[$down],
-				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->send($this->sip, ['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: missing file' => [
 				[],
@@ -248,15 +248,15 @@ class TransportSendGoldenTest extends TestCase {
 			],
 			'oc: connection test falls through a 404' => [
 				[new Response(404), new Response(200)],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: connection test both 404' => [
 				[new Response(404), new Response(404)],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'oc: connection test down' => [
 				[$down],
-				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1']),
+				fn ($c, $l) => $oc($c, $l)->testConnection(['sourceId' => 's-1', 'baseUrl' => 'http://localhost:8080']),
 			],
 			'sftp: missing file' => [
 				[],

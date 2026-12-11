@@ -57,6 +57,7 @@ use Twig\TwigFunction;
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
  * @uses \OCA\OpenRegister\Service\MappingRun
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class MappingServiceSandboxGoldenTest extends TestCase {
 

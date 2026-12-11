@@ -31,7 +31,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Notifications\Db\Message;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 
 /**
  * Class FeedbackMapper
@@ -40,8 +39,6 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
  *
  * @template-extends QBMapper<Feedback>
  *
- * @method Feedback insert(Entity $entity)
- * @method Feedback update(Entity $entity)
  * @method Feedback insertOrUpdate(Entity $entity)
  * @method Feedback delete(Entity $entity)
  * @method Feedback find(int|string $id)

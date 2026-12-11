@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 
@@ -173,6 +174,32 @@ interface PropertyRbacHandlerInterface {
 	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRules;
 
 	/**
+	 * Every property of the schema that declares an authorization block, by name.
+	 *
+	 * The same map as the deprecated `Schema::getPropertiesWithAuthorization()`,
+	 * so an area above Core reads it without the entity constructing a Core class.
+	 *
+	 * @param Schema $schema The schema whose properties are read.
+	 *
+	 * @return array<string, array<string, mixed>> The authorization block per property name.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function propertyAuthorizations(Schema $schema): array;
+
+	/**
+	 * The properties a write may not change, for a write described by the Core port value.
+	 *
+	 * @param Schema        $schema The schema the object belongs to.
+	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
+	 *
+	 * @return array<int, string> The refused property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array;
+
+	/**
 	 * Whether the current user is in the admin group.
 	 *
 	 * @return bool True if user is in admin group
@@ -180,4 +207,19 @@ interface PropertyRbacHandlerInterface {
 	 * @spec exclude Trivial admin-group membership check helper; no business logic.
 	 */
 	public function isAdmin(): bool;
+
+	/**
+	 * Whether a summary over this property's values (a grouping, a count per value) may be shown to the caller.
+	 *
+	 * Refused for a property shown only on an explicit reveal outside a trusted context, and for a governed
+	 * property the caller's read rule does not admit; fails closed.
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether the summary may be shown.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummariseValues(?Schema $schema, string $property): bool;
 }//end interface

@@ -39,6 +39,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\TmloService
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TmloServiceTest extends TestCase {
 

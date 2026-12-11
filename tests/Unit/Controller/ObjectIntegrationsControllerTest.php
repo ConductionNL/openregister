@@ -165,6 +165,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
 		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
+		?SchemaMapper $schemaMapper = null,
 	): ObjectIntegrationsController {
 		$request = $request ?? $this->createMock(IRequest::class);
 		return new ObjectIntegrationsController(
@@ -173,7 +174,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				domain: new ObjectIntegrationsDomain(
 					registry: $registry,
 					objectService: $objectService ?? $this->accessibleObjectService(),
-					schemaMapper: $this->createMock(SchemaMapper::class)
+					schemaMapper: $schemaMapper ?? $this->createMock(SchemaMapper::class)
 				),
 				access: new ObjectIntegrationsAccess(
 					visibility: $visibility ?? $this->passThroughVisibility(),
@@ -403,6 +404,37 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(['_limit' => '5'], $stub->listCalled['filters']);
 	}//end testIndexDispatchesAndReturnsItems()
 
+	public function testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal']);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn($schema);
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['results']);
+		$this->assertSame([], $stub->listCalled);
+	}//end testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider()
+
+	public function testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willThrowException(new \RuntimeException('no schema'));
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], $response->getData()['items']);
+	}//end testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual()
+
 	public function testIndexPassesThroughProviderEnvelope(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(
@@ -605,6 +637,24 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testARefusedCreateNeverReachesTheKeyStore()
+
+	public function testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('o-uuid');
+		$objectService->method('getObject')->willReturn($object);
+		$objectService->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['title' => 'X']), objectService: $objectService, permissions: $permissions);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->create('r', 's', 'o', 'stub')->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights()
 
 	public function testAnItemOfAnotherObjectAnswers404(): void {
 		$provider = new class('stub') extends _ControllerStubProvider {

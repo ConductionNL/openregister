@@ -26,10 +26,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ShippedDivergenceSourceInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
+use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -45,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorPath
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution
  */
 final class ShippedDivergenceReportTest extends TestCase {
 
@@ -88,7 +91,7 @@ final class ShippedDivergenceReportTest extends TestCase {
 	 *
 	 * @return ShippedDivergenceReport The report.
 	 */
-	private function report(?array $baseline, ?Schema $schema): ShippedDivergenceReport {
+	private function report(?array $baseline, ?Schema $schema, ?LocalEditAttribution $attribution=null): ShippedDivergenceReport {
 		$store = $this->createMock(ShippedBaselineStore::class);
 		$store->method('read')->willReturnCallback(
 			static fn (string $subject): ?array => ($subject === 'schema:learner-profile' ? $baseline : null)
@@ -109,7 +112,12 @@ final class ShippedDivergenceReportTest extends TestCase {
 			);
 		}
 
-		return new ShippedDivergenceReport(schemas: $schemas, baselines: $store, comparator: new DivergenceComparator(parts: new DescriptorParts()));
+		return new ShippedDivergenceReport(
+			schemas: $schemas,
+			baselines: $store,
+			comparator: new DivergenceComparator(parts: new DescriptorParts()),
+			attribution: $attribution
+		);
 	}//end report()
 
 	/**
@@ -185,4 +193,31 @@ final class ShippedDivergenceReportTest extends TestCase {
 		$this->assertNull($this->report(baseline: $this->baseline(), schema: null)->forSubject(subject: 'register:zaken'));
 		$this->assertSame(ShippedBaselineStore::KEY_SCHEMA, ShippedDivergenceSourceInterface::BASELINE_KEY);
 	}//end testNoBaselineGoneSchemaAndOtherSubjects()
+	/**
+	 * Each locally edited property names who changed it and when, read from the schema's edits on the trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
+	 */
+	public function testLocallyEditedPropertiesNameWhoAndWhen(): void {
+		$live = self::SHIPPED['properties'];
+		$live['level']['title'] = 'Niveau';
+		$live['email']['format'] = 'idn-email';
+
+		$history = $this->createMock(SchemaEditHistoryInterface::class);
+		$history->method('recentEdits')->willReturn(
+			[['user' => 'noor', 'userName' => 'Noor', 'at' => '2026-12-02T09:30:00+00:00', 'cause' => 'person', 'paths' => ['properties.level.title']]]
+		);
+
+		$report = $this->report(
+			baseline: $this->baseline(),
+			schema: $this->schema(properties: $live),
+			attribution: new LocalEditAttribution(history: $history, logger: new \Psr\Log\NullLogger())
+		)->forSubject(subject: 'schema:learner-profile');
+
+		$byPath = array_column($report['divergences'], null, 'path');
+		$this->assertSame(['noor', '2026-12-02T09:30:00+00:00'], [$byPath['properties.level.title']['changedBy'], $byPath['properties.level.title']['changedAt']]);
+		$this->assertArrayNotHasKey('changedBy', $byPath['properties.email.format'], 'an edit the trail does not hold names nobody');
+	}//end testLocallyEditedPropertiesNameWhoAndWhen()
 }//end class

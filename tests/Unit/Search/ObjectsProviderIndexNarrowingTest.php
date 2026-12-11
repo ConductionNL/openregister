@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -102,7 +103,7 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 					return [];
 				}
 			);
-			$fileArm = new FileHitSearch($chunks, $this->createMock(FileOwnerLookupInterface::class), $objectService, $logger);
+			$fileArm = new FileHitSearch($chunks, $this->createMock(FileOwnerLookupInterface::class), new OneServiceContainer(ObjectOperationsInterface::class, $objectService), $logger);
 		}
 
 		$state = $this->createMock(SearchIndexState::class);
@@ -113,7 +114,7 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 		$store->method('candidateSchemas')->willReturn($candidates);
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $this->createMock(ObjectSearchResultFormatterInterface::class), $logger),
 			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
@@ -172,6 +173,18 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 
 	public function testTheFlagOffOpensEverySchema(): void {
 		$this->provider(candidates: [6], enabled: false)->search($this->createMock(IUser::class), $this->query('kapvergunning'));
+
+		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
+	}
+
+	public function testAQueryWithoutATermFilterIsNotNarrowed(): void {
+		$query = $this->createMock(ISearchQuery::class);
+		$query->method('getTerm')->willReturn('kapvergunning');
+		$query->method('getLimit')->willReturn(25);
+		$query->method('getCursor')->willReturn(null);
+		$query->method('getFilter')->willReturn(null);
+
+		$this->provider(candidates: [6])->search($this->createMock(IUser::class), $query);
 
 		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
 	}

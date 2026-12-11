@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -77,7 +77,7 @@ final class ObjectShareReaderUnreadableFolderTest extends TestCase {
 	 * @return ObjectShareReader The reader.
 	 */
 	private function reader(callable $folder): ObjectShareReader {
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturnCallback($folder);
 		$folders->method('getNodeById')->willReturnCallback($folder);
 

@@ -25,13 +25,19 @@ namespace OCA\OpenRegister\Files\Db;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCP\IUser;
 
 /**
  * Every public method of EntityRelationMapper. Callers depend on this interface, not on the class.
+ *
+ * It extends the Files port EntityMentionDecisionsInterface, which other areas ask in Kernel types;
+ * here the same methods return the stored EntityRelation row.
  */
-interface EntityRelationMapperInterface {
+interface EntityRelationMapperInterface extends EntityMentionDecisionsInterface {
 
 	/**
 	 * Find a single entity relation by its primary id.
@@ -306,17 +312,29 @@ interface EntityRelationMapperInterface {
 	 * timestamp, the subject (table + row id), and only the fields that
 	 * actually changed.
 	 *
-	 * @param DecisionMetadataEdit $edit The pre-loaded relation row (callers handle find/404), the
-	 *                                   whitelist keys with new values and the optional explicit acting
-	 *                                   user; without one it falls back to the session user, and without
-	 *                                   a session user the audit entry records the actor as 'system'.
+	 * Takes either a DecisionMetadataEdit, or the relation, the fields and the acting user as the port
+	 * declares them; a relation that is not the stored row is read by its id first.
+	 *
+	 * @param DecisionMetadataEdit|EntityRelationInterface $edit       The pre-loaded relation row (callers handle
+	 *                                                                 find/404), the whitelist keys with new values
+	 *                                                                 and the optional explicit acting user; or the
+	 *                                                                 relation alone, with $fields and $actingUser.
+	 * @param array<string, mixed>|null                    $fields     The decision fields, when $edit is a relation.
+	 * @param IUser|null                                   $actingUser The acting user, when $edit is a relation;
+	 *                                                                 without one it falls back to the session user,
+	 *                                                                 and without a session user the audit entry
+	 *                                                                 records the actor as 'system'.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
 	 * @throws CustomValidationException When a whitelist or shape violation
 	 *                                   is detected.
 	 */
-	public function updateDecisionMetadata(DecisionMetadataEdit $edit): EntityRelation;
+	public function updateDecisionMetadata(
+		DecisionMetadataEdit|EntityRelationInterface $edit,
+		?array $fields = null,
+		?IUser $actingUser = null,
+	): EntityRelation;
 
 	/**
 	 * Link a relation to its current decision object.
@@ -329,10 +347,12 @@ interface EntityRelationMapperInterface {
 	 * the stored link is still `$expectedUuid` (null: none), so two reviewers
 	 * taking a first decision at once cannot both link theirs.
 	 *
-	 * @param EntityRelation $relation     The relation.
-	 * @param string         $decisionUuid The decision's uuid.
-	 * @param string|null    $expectedUuid The link the caller read before deciding; only read when guarded.
-	 * @param bool           $guarded      Whether to write only while the stored link is still `$expectedUuid`.
+	 * A relation that is not the stored row is read by its id first.
+	 *
+	 * @param EntityRelationInterface $relation     The relation.
+	 * @param string                  $decisionUuid The decision's uuid.
+	 * @param string|null             $expectedUuid The link the caller read before deciding; only read when guarded.
+	 * @param bool                    $guarded      Whether to write only while the stored link is still `$expectedUuid`.
 	 *
 	 * @return EntityRelation The stored relation.
 	 *
@@ -343,7 +363,12 @@ interface EntityRelationMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
-	public function linkDecision(EntityRelation $relation, string $decisionUuid, ?string $expectedUuid = null, bool $guarded = false): EntityRelation;
+	public function linkDecision(
+		EntityRelationInterface $relation,
+		string $decisionUuid,
+		?string $expectedUuid = null,
+		bool $guarded = false,
+	): EntityRelation;
 
 	/**
 	 * Insert through the mapper (QBMapper).

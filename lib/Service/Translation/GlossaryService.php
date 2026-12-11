@@ -165,15 +165,18 @@ class GlossaryService {
 	 * Whether a glossary text occurs in a translation, compared with Unicode
 	 * case folding.
 	 *
+	 * Delegates to {@see GlossaryMatch::contains()}.
+	 *
 	 * @param string $needle   The expected text.
 	 * @param string $haystack The translation.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function contains(string $needle, string $haystack): bool {
-		return str_contains(mb_convert_case($haystack, MB_CASE_FOLD), mb_convert_case($needle, MB_CASE_FOLD));
+		return GlossaryMatch::contains(needle: $needle, haystack: $haystack);
 	}//end contains()
 
 	/**

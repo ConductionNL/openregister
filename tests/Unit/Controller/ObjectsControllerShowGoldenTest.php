@@ -90,6 +90,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class ObjectsControllerShowGoldenTest extends TestCase {
 	use AdminFollowsGroups;

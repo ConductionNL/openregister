@@ -433,9 +433,17 @@ class UserControllerA24GoldenTest extends TestCase {
 		$this->securityService->expects($this->never())->method('recordSuccessfulLogin');
 		$this->userSession->expects($this->never())->method('setUser');
 
-		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $this->controller->login());
+		$response = $this->controller->login();
+		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $response);
+		$this->assertTrue($response->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $response->getThrottleMetadata());
 	}
 
+	/**
+	 * Re-recorded deliberately (stable2.1 3bc4424689f78d3885acac73a3f286dca69add43):
+	 * a disabled account now answers exactly like a wrong password, throttled;
+	 * the reason stays in the failed-attempt record.
+	 */
 	public function testDisabledAccountIsRefusedWith401AndRecorded(): void {
 		$this->loginWith(self::valid());
 		$this->userManager->method('checkPassword')->willReturn($this->user('alice', false));
@@ -443,7 +451,10 @@ class UserControllerA24GoldenTest extends TestCase {
 			->with(new FailedAttempt('alice', '10.0.0.1', 'account_disabled'));
 		$this->userSession->expects($this->never())->method('setUser');
 
-		$this->assertOutcome(401, ['error' => 'Account is disabled'], true, $this->controller->login());
+		$response = $this->controller->login();
+		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $response);
+		$this->assertTrue($response->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $response->getThrottleMetadata());
 	}
 
 	public function testValidLoginRecordsSuccessThenCreatesTheSession(): void {

@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -86,7 +87,7 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		$this->formatter = new ObjectPreviewFormatter(
 			$urls,
 			$l10n,
-			new ObjectPreviewSources($this->objects, $this->deepLinks, $this->schemas, $this->registers),
+			new ObjectPreviewSources(new OneServiceContainer(ObjectOperationsInterface::class, $this->objects), $this->deepLinks, $this->schemas, $this->registers),
 			$this->logger
 		);
 	}

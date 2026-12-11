@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Service\Flow\FlowRunCommit;
+use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
-#[CoversClass(FlowRunCommit::class)]
+#[CoversClass(FlowRunValues::class)]
 final class FlowRunMarkingNormaliseTest extends TestCase {
 
 	/**
@@ -54,6 +54,6 @@ final class FlowRunMarkingNormaliseTest extends TestCase {
 	 */
 	#[DataProvider('markings')]
 	public function testAStoredMarkingIsNormalised(mixed $places, array $expected): void {
-		$this->assertSame($expected, FlowRunCommit::normaliseMarking(places: $places));
+		$this->assertSame($expected, FlowRunValues::normaliseMarking(places: $places));
 	}//end testAStoredMarkingIsNormalised()
 }//end class

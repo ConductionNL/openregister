@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class AggregateVisibilityRevealTest extends TestCase {
 

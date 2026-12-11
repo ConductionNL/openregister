@@ -71,6 +71,7 @@ class TalkGatewayCurrentManager {
  * @uses   \OCA\OpenRegister\Service\TalkLink\TalkSession
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TalkGatewayUserScopedLookupTest extends TestCase {
 

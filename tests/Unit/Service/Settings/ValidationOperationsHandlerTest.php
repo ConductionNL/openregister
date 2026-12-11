@@ -14,13 +14,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Object\ValidateObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Opis\JsonSchema\ValidationResult;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
 
 /**
  * Unit tests for ValidationOperationsHandler
@@ -31,8 +35,8 @@ class ValidationOperationsHandlerTest extends TestCase {
 	/** @var ValidationOperationsHandler */
 	private ValidationOperationsHandler $handler;
 
-	/** @var ValidateObject&MockObject */
-	private ValidateObject $validateHandler;
+	/** @var ObjectWriterInterface&MockObject */
+	private ObjectWriterInterface $validateHandler;
 
 	/** @var SchemaMapper&MockObject */
 	private SchemaMapper $schemaMapper;
@@ -51,7 +55,7 @@ class ValidationOperationsHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->validateHandler = $this->createMock(ValidateObject::class);
+		$this->validateHandler = $this->createMock(ObjectWriterInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->container = $this->createMock(IAppContainer::class);
@@ -187,4 +191,33 @@ class ValidationOperationsHandlerTest extends TestCase {
 			$result['summary']['error_count']
 		);
 	}
+
+	/**
+	 * Without a writer given, the handler loads the Core object writer from the container on first use and
+	 * validates the object's body against its own schema through it.
+	 *
+	 * @return void
+	 */
+	public function testValidatesThroughTheLazilyLoadedObjectWriter(): void {
+		$object = new ObjectEntity();
+		$object->setSchema('7');
+		$object->setObject(['title' => 'x']);
+
+		$schema = new Schema();
+		$this->schemaMapper->expects($this->once())->method('find')->with(7)->willReturn($schema);
+
+		$result = new ValidationResult(null);
+		$writer = $this->createMock(ObjectWriterInterface::class);
+		$writer->expects($this->once())->method('validate')
+			->with($object->getObject(), $schema)
+			->willReturn($result);
+		$this->container->expects($this->once())->method('get')
+			->with(ObjectWriterInterface::class)
+			->willReturn($writer);
+
+		$handler = new ValidationOperationsHandler(null, $this->schemaMapper, $this->logger, $this->container);
+
+		$validate = new ReflectionMethod(ValidationOperationsHandler::class, 'validateAgainstSchema');
+		$this->assertSame($result, $validate->invoke($handler, $object));
+	}//end testValidatesThroughTheLazilyLoadedObjectWriter()
 }

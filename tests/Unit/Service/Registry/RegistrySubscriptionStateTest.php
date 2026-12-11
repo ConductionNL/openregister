@@ -60,6 +60,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * @uses \OCA\OpenRegister\Service\Registry\InboundUpdateRun
  * @uses \OCA\OpenRegister\Service\Registry\RegistryIdentity
  * @uses \OCA\OpenRegister\Service\Registry\RegistryInboundServices
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectPatch
  */
 class RegistrySubscriptionStateTest extends TestCase {
 

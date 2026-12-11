@@ -107,7 +107,7 @@ class ViewBoundIds {
 			return $register;
 		}
 
-		foreach (($found->getSchemas() ?? []) as $schemaId) {
+		foreach ($found->getSchemas() as $schemaId) {
 			$schemaIds[] = (int) $schemaId;
 		}
 

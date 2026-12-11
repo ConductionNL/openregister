@@ -32,6 +32,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
@@ -107,7 +109,8 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * Sets retention period and self-clearing flag if provided.
 	 *
 	 * @param SearchTrailMapperInterface $searchTrailMapper Mapper for search trail database operations
-	 * @param RegisterSchemaMappers $mappers The register and schema mappers.
+	 * @param RegisterMapperInterface $registerMapper Names the registers of the trails.
+	 * @param SchemaMapperInterface $schemaMapper Names the schemas of the trails.
 	 * @param int|null $retentionDays Optional retention period in days (default: 365)
 	 * @param bool|null $selfClearing Optional flag to enable/disable self-clearing
 	 *                                (default: false, use cron jobs instead)
@@ -116,14 +119,15 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		RegisterSchemaMappers $mappers,
+		RegisterMapperInterface $registerMapper,
+		SchemaMapperInterface $schemaMapper,
 		?int $retentionDays = null,
 		?bool $selfClearing = null,
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
 		$this->queryConfig = new SearchTrailQueryConfig();
-		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $mappers->registerMapper, schemaMapper: $mappers->schemaMapper);
+		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $registerMapper, schemaMapper: $schemaMapper);
 		$this->statistics = new SearchTrailStatistics();
 		$this->activityInsights = new SearchTrailActivityInsights();
 		$this->userAgentParser = new SearchTrailUserAgentParser();

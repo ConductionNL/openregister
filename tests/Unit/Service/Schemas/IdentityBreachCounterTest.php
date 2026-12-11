@@ -103,6 +103,17 @@ class IdentityBreachCounterTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAScanThatReachesTheCapSaysAtLeastAndSkipsWhatIsNoObject(): void {
+		$objects = array_fill(0, IdentityBreachCounter::SCAN_CAP - 1, ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']);
+		$objects[] = 'not an object';
+
+		$warning = $this->counter(objects: $objects)->warningFor(schema: self::schema(), priorConfig: null);
+
+		$this->assertTrue($warning['capped']);
+		$this->assertSame(IdentityBreachCounter::SCAN_CAP - 2, $warning['breaches']);
+		$this->assertStringStartsWith('At least '.(IdentityBreachCounter::SCAN_CAP - 2).' existing object(s)', $warning['message']);
+	}//end testAScanThatReachesTheCapSaysAtLeastAndSkipsWhatIsNoObject()
+
 	public function testUniqueDataGivesNoWarning(): void {
 		$warning = $this->counter(objects: [['gemeentecode' => '0363', 'zaaknummer' => 'Z-1'], ['gemeentecode' => '0599', 'zaaknummer' => 'Z-1']])
 			->warningFor(schema: self::schema(), priorConfig: null);

@@ -34,6 +34,7 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob
  * @uses   \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
 final class SchemaChangeNoticeJobTest extends TestCase {
 

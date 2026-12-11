@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\CollectiveLinkServiceInterface;
 use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\ContactServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CospendLinkService;
 use OCA\OpenRegister\Service\CospendLinkServiceInterface;
 use OCA\OpenRegister\Service\DeckCardService;
@@ -71,20 +72,20 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string, 2: string}>
 	 */
 	private const CASES = [
-		ActivityFilterService::class => [ActivityFilterServiceInterface::class, ContractBindings::class, 'Service'],
-		AnalyticsLinkService::class => [AnalyticsLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		ActivityFilterService::class => [ActivityFilterServiceInterface::class, IntegrationWiring::class, 'Service'],
+		AnalyticsLinkService::class => [AnalyticsLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		AppRegisterImportRunner::class => [AppRegisterImportRunnerInterface::class, ContractBindings::class, 'Service'],
-		BookmarkLinkService::class => [BookmarkLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		BookmarkLinkService::class => [BookmarkLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		BulkTranslationService::class => [BulkTranslationServiceInterface::class, ContractBindings::class, 'Service'],
-		CalendarLinkService::class => [CalendarLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		CollectiveLinkService::class => [CollectiveLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		ContactService::class => [ContactServiceInterface::class, ContractBindings::class, 'Service'],
-		CospendLinkService::class => [CospendLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		DeckCardService::class => [DeckCardServiceInterface::class, ContractBindings::class, 'Service'],
-		DeckLinkService::class => [DeckLinkServiceInterface::class, ContractBindings::class, 'Service'],
+		CalendarLinkService::class => [CalendarLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		CollectiveLinkService::class => [CollectiveLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		ContactService::class => [ContactServiceInterface::class, IntegrationWiring::class, 'Service'],
+		CospendLinkService::class => [CospendLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		DeckCardService::class => [DeckCardServiceInterface::class, IntegrationWiring::class, 'Service'],
+		DeckLinkService::class => [DeckLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
 		DemoDataService::class => [DemoDataServiceInterface::class, ContractBindings::class, 'Service'],
-		EmailLinkService::class => [EmailLinkServiceInterface::class, ContractBindings::class, 'Service'],
-		EndpointService::class => [EndpointServiceInterface::class, ContractBindings::class, 'Service'],
+		EmailLinkService::class => [EmailLinkServiceInterface::class, IntegrationWiring::class, 'Service'],
+		EndpointService::class => [EndpointServiceInterface::class, IntegrationWiring::class, 'Service'],
 	];
 
 	/**

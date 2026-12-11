@@ -459,6 +459,31 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **AND** the same change on an object already nominated at its terminal state is refused with 409
 - @e2e exclude {asserted in tests/Unit/Service/RetentionClassificationOverrideTest.php}
 
+### Requirement: An archivist sets one record's selectielijst category through the API
+
+`PUT /api/archival/objects/{id}/classification` SHALL let a member of the `archivaris` group, or an admin, give one record its own selectielijst category (openregister#2030), so an app such as a retention engine can set or override it without a schema property. The body SHALL carry `classification` (a category, or null to remove an earlier assignment) and a non-blank `reason`. The category SHALL match a selectielijst row. It SHALL be kept in the record's retention block under `classificationAssignment` with the actor, the reason and the time, and SHALL win over the record's override property and the schema's category for retention, nomination and routing. The nomination SHALL be derived again at once (trigger `reclassify`, with the actor and reason), and the act SHALL be written to the audit trail as `archival.classification_changed`.
+
+#### Scenario: an archivist assigns a category
+
+- **GIVEN** a record of a schema with category `1.1`, and selectielijst rows `1.1` (P5Y, destroy) and `2.3` (P20Y, retain)
+- **WHEN** an archivist sends `{"classification": "2.3", "reason": "besluit 12"}`
+- **THEN** the answer is 200 with the category and the new nomination, which names row `2.3` and trigger `reclassify`
+- **AND** the record's retention holds `classificationAssignment.classification` `2.3`, a later nomination at its terminal state still names row `2.3`, and the audit trail has `archival.classification_changed` with the reason
+- @e2e exclude {asserted in tests/Unit/Controller/ArchivalClassifyTest.php and tests/Unit/Service/Archival/ArchivalNominationServiceTest.php}
+
+#### Scenario: what is refused
+
+- **WHEN** the caller is not an archivist or admin (403), is not signed in (401), sends no reason (400), sends a category that is not text (400), names a record that does not exist (404), or names a category without a selectielijst row (400, naming it)
+- **THEN** nothing is written
+- **AND** a record whose schema declares no archiving answers 409 and keeps its retention block as it was
+- @e2e exclude {asserted in tests/Unit/Controller/ArchivalClassifyTest.php}
+
+#### Scenario: removing the assignment
+
+- **WHEN** an archivist sends `{"classification": null, "reason": "teruggedraaid"}`
+- **THEN** the assignment is removed and the nomination is derived again from the record's override property or the schema's category
+- @e2e exclude {asserted in tests/Unit/Service/Archival/ArchivalNominationServiceTest.php}
+
 ### Requirement: An archivist lists the records under an active legal hold
 
 `GET /api/archival/legal-holds` SHALL list every record whose `retention.legalHold` is active, across the magic tables and the legacy blob table, each with its active holds. A released hold SHALL NOT be listed. When the scan stops at its cap the answer SHALL say `truncated: true`. Only an archivist or an administrator SHALL get the list.

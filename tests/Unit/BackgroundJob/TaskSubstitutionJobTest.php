@@ -40,6 +40,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class TaskSubstitutionJobTest extends TestCase {
 

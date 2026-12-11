@@ -36,13 +36,12 @@ use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\AppFramework\Controller;
@@ -87,13 +86,6 @@ class RetentionController extends Controller {
 	private readonly ArchivalSettingsInterface $settingsHandler;
 
 	/**
-	 * Save object service
-	 *
-	 * @var SaveObjectWriterInterface
-	 */
-	private readonly SaveObjectWriterInterface $saveObject;
-
-	/**
 	 * Object mapper
 	 *
 	 * @var MagicMapperInterface
@@ -110,9 +102,9 @@ class RetentionController extends Controller {
 	/**
 	 * Audit trail mapper
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditMapper;
+	private readonly ObjectAuditRecorderInterface $auditMapper;
 
 	/**
 	 * Withholds entries a reviewer decided against
@@ -155,7 +147,6 @@ class RetentionController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
-		$this->saveObject = $services->domain->saveObject;
 		$this->objectMapper = $services->mappers->objectMapper;
 		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->auditMapper = $services->mappers->auditMapper;
@@ -285,8 +276,8 @@ class RetentionController extends Controller {
 		$this->jobList->add(DestructionExecutionJobInterface::JOB_CLASS, [DestructionExecutionJobInterface::ARGUMENT_LIST_UUID => $approval->id]);
 		$objectCount = count($approval->listData['objects']);
 		$excludedCount = count($approval->listData['excluded'] ?? []);
-		$this->auditMapper->recordObjectEvent(
-			event: new ObjectAuditEvent(
+		$this->auditMapper->writeObjectEvent(
+			entry: new ObjectAuditEntry(
 				object: $listObject,
 				action: 'archival.destruction_approved',
 				context: ['approvedBy' => $approval->userId, 'objectCount' => $objectCount, 'excluded' => $excludedCount]
@@ -431,8 +422,8 @@ class RetentionController extends Controller {
 			$this->objectMapper->update($object);
 
 			// Create audit trail.
-			$this->auditMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
+			$this->auditMapper->writeObjectEvent(
+				entry: new ObjectAuditEntry(
 					object: $object,
 					action: 'archival.legal_hold_placed',
 					context: ['reason' => $reason]
@@ -477,8 +468,8 @@ class RetentionController extends Controller {
 			$this->objectMapper->update($object);
 
 			// Create audit trail.
-			$this->auditMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
+			$this->auditMapper->writeObjectEvent(
+				entry: new ObjectAuditEntry(
 					object: $object,
 					action: 'archival.legal_hold_released',
 					context: ['reason' => $reason]

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -116,8 +117,8 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			'registerMapper' => $this->registerMapper,
 			'userSession' => $userSession,
 			'groupManager' => $groupManager,
-			'logger' => $this->createMock(LoggerInterface::class),
-			'auditTrailMapper' => $this->createMock(AuditTrailMapper::class),
+			'logger' => $logger = $this->createMock(LoggerInterface::class),
+			'eventDispatcher' => new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
 			'mountCache' => $this->createMock(IUserMountCache::class),
 			'folderRecorder' => $this->recorder,
 			'fileService' => $fileService,
@@ -129,7 +130,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $userSession,
 			groupManager: $groupManager,
 			logger: $this->collaborators['logger'],
-			auditTrailMapper: $this->collaborators['auditTrailMapper'],
+			eventDispatcher: $this->collaborators['eventDispatcher'],
 			mountCache: $this->collaborators['mountCache'],
 			folderRecorder: $this->recorder
 		);
@@ -286,7 +287,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);
@@ -330,7 +331,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);
@@ -366,7 +367,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);

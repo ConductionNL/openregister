@@ -127,9 +127,27 @@ class TaskObjectAdapter extends ObjectEntity {
 			'isTerminal' => (bool)$task->getIsTerminal(),
 			'lastAction' => $task->getLastAction(),
 			'outcome' => $task->getOutcome(),
+			'outcomes' => self::offeredOutcomes(task: $task),
 			'priority' => $task->getPriority(),
 		];
 	}//end stateFields()
+
+	/**
+	 * The outcomes the task offers, as its metadata declares them; empty when
+	 * it declares none (then any outcome is accepted).
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function offeredOutcomes(TaskInterface $task): array {
+		$declared = (($task->getMetadata() ?? [])['outcomes'] ?? []);
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		return array_values(array_filter(array_map('strval', $declared), static fn (string $outcome): bool => $outcome !== ''));
+	}//end offeredOutcomes()
 
 	/**
 	 * Who performs, may claim, asked for and watches the task.

@@ -39,6 +39,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class MagicMetadataColumnHealerBehaviourTest extends TestCase {
 

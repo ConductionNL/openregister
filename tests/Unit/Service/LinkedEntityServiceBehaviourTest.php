@@ -125,6 +125,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->magicMapper = $this->createMock(MagicMapper::class);
+		// By default the caller may read every linked row; the per-row filter (#1534) is tested on its own.
+		$this->magicMapper->method('filterReadableUuids')->willReturnArgument(2);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->organisationMapper = $this->createMock(OrganisationMapperInterface::class);
@@ -421,4 +423,65 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 
 		$this->assertSame([], $this->service()->reverseLookup('notes', 'n-9'));
 	}//end testTheCircuitBreakerStopsAfterFiftyTables()
+
+	/**
+	 * #1534: the unscoped scan hands the caller only the linked rows the object
+	 * read path admits; a caller who may read none gets nothing, and the drop is logged.
+	 *
+	 * @return void
+	 */
+	public function testTheReverseLookupKeepsOnlyRowsTheCallerMayRead(): void {
+		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$this->registry->method('isValidIntegrationId')->willReturn(true);
+		$declaring = $this->schema(id: 4, types: ['notes']);
+		$this->schemaMapper->method('findAll')->willReturn([$declaring]);
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$this->organisationMapper->method('findAll')->willReturn([]);
+		$rows = [];
+		foreach (['own-1' => '2', 'other-1' => '2', 'other-2' => '3'] as $uuid => $register) {
+			$row = new ObjectEntity();
+			$row->setUuid($uuid);
+			$row->setName($uuid);
+			$row->setRegister($register);
+			$rows[] = $row;
+		}
+
+		$this->magicMapper->method('findByLinkedEntity')->willReturn($rows);
+		$asked = [];
+		$this->magicMapper->method('filterReadableUuids')->willReturnCallback(
+			function (int $registerId, int $schemaId, array $uuids) use (&$asked): array {
+				$asked[] = [$registerId, $schemaId, $uuids];
+				return array_values(array_intersect($uuids, ['own-1']));
+			}
+		);
+		$this->logger->expects($this->once())->method('info')->with(
+			'[LinkedEntityService] Reverse lookup left out linked rows the caller may not read',
+			['type' => 'notes', 'entityId' => 'n-9', 'schema' => 4, 'dropped' => 2]
+		);
+
+		$result = $this->service()->reverseLookup('notes', 'n-9');
+
+		$this->assertSame(['own-1'], array_column($result, 'uuid'));
+		$this->assertSame([[2, 4, ['own-1', 'other-1']], [3, 4, ['other-2']]], $asked, 'asked per register table');
+	}//end testTheReverseLookupKeepsOnlyRowsTheCallerMayRead()
+
+	/**
+	 * #1534: a caller who may read no linked row gets no row and no schema.
+	 *
+	 * @return void
+	 */
+	public function testANonReaderGetsNothingFromTheReverseLookup(): void {
+		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$this->registry->method('isValidIntegrationId')->willReturn(true);
+		$this->schemaMapper->method('findAll')->willReturn([$this->schema(id: 4, types: ['notes'])]);
+		$this->registerMapper->method('findAll')->willReturn([]);
+		$this->organisationMapper->method('findAll')->willReturn([]);
+		$row = new ObjectEntity();
+		$row->setUuid('other-1');
+		$row->setRegister('3');
+		$this->magicMapper->method('findByLinkedEntity')->willReturn([$row]);
+		$this->magicMapper->method('filterReadableUuids')->willReturn([]);
+
+		$this->assertSame([], $this->service()->reverseLookup('notes', 'n-9'));
+	}//end testANonReaderGetsNothingFromTheReverseLookup()
 }//end class

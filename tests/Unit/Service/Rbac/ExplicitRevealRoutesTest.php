@@ -104,6 +104,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class ExplicitRevealRoutesTest extends TestCase {
 
@@ -212,7 +213,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
-		$reader = $this->bare(AccessLinkReader::class, ['sources' => $sources, 'filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class)]);
+		$reader = $this->bare(AccessLinkReader::class, ['sources' => $sources, 'filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class), 'masks' => new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()]);
 		$object = new ObjectEntity();
 		$object->setSchema('7');
 		$object->setObject(['citizenServiceNumber' => self::BSN]);

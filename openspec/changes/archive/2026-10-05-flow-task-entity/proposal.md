@@ -58,9 +58,10 @@ merely differ, they CONFLICT:
   conflated, though only openconnector actually auto-transitions on one.
 
 The cost is already being paid in bugs, not in tidiness:
-`procest/lib/Service/Transitions/CreateTaskHandler.php:76` writes
+`procest/lib/Service/Transitions/CreateTaskHandler.php:76` wrote
 `status:'open'` into a schema whose enum has no `open`, so every
-flow-spawned procest task is out-of-enum. And **three fleet schemas store
+flow-spawned procest task was out-of-enum (since fixed in
+ConductionNL/dossiq#1326, one app's copy of a defect the others still carry). And **three fleet schemas store
 `overdue` as a status value** — a clock-derived fact written by hand, so
 decidesk's `actionOverdue` notification, which filters
 `taskStatus:'overdue'`, fires only if something remembered to write it.

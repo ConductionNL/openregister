@@ -223,9 +223,6 @@ class ApplyRuleAction implements ApplyRuleActionInterface {
 	 */
 	private function replay(BulkStep $step, RuleDescriptor $rule): BulkActionResult {
 		$current = $step->object->getObject();
-		if (is_array($current) === false) {
-			$current = [];
-		}
 
 		try {
 			// No SequenceContext: a replay must never reserve a running number.

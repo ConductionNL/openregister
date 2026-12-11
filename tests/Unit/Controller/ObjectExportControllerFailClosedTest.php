@@ -59,6 +59,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
  * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
  * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  */
 class ObjectExportControllerFailClosedTest extends TestCase {
 
@@ -206,7 +208,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 	 */
 	private function granting(): ExportRightService {
 		$right = $this->createMock(ExportRightService::class);
-		$right->method('refusalFor')->willReturn(null);
+		$right->method('refusalForFilteredList')->willReturn(null);
 
 		return $right;
 	}//end granting()
@@ -345,7 +347,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->resolvable();
 		$this->asking('csv');
 		$right = $this->createMock(ExportRightService::class);
-		$right->method('refusalFor')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
+		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
 		$this->containerWith([ExportRightService::class => $right]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
@@ -354,4 +356,28 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('export-right-missing', $response->getData()['rule']);
 	}//end testARefusalWithoutARecorderIsStillAnswered()
+
+	/**
+	 * #3976: an export of a purpose-bound schema without a usable purpose is refused before any row is read.
+	 *
+	 * @return void
+	 */
+	public function testAPurposeBoundSchemaRefusesTheExportWithoutAPurpose(): void {
+		$this->signedIn();
+		$this->resolvable();
+		$this->asking('csv');
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->method('enforce')->willThrowException(
+			new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'doelbinding', reason: 'No processing purpose was declared for this read.', purpose: null)
+		);
+		$this->container->method('has')->willReturnCallback(
+			static fn (string $id): bool => $id === \OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class
+		);
+		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $this->granting()]);
+		$this->exportService->expects($this->never())->method('exportToCsv');
+
+		$response = $this->controller->export('1', '2', $this->objectService);
+
+		$this->assertSame(403, $response->getStatus());
+	}//end testAPurposeBoundSchemaRefusesTheExportWithoutAPurpose()
 }//end class

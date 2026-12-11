@@ -25,14 +25,17 @@ namespace OCA\OpenRegister\Service\Handoff;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 
 /**
  * Execute, list and drain declared semantic-object handoffs.
  *
  * Declares only the methods the controller, the queue-drain job and the
- * handoff listeners call; the engine's internals stay on the class.
+ * handoff listeners call; the engine's internals stay on the class. Running
+ * one handoff is the Kernel port it extends, widened here by the queue-drain
+ * arguments.
  */
-interface HandoffServiceInterface {
+interface HandoffServiceInterface extends ObjectHandoffInterface {
 
 	/**
 	 * Report, per declared handoff on the object's schema, whether it can run.
@@ -75,6 +78,21 @@ interface HandoffServiceInterface {
 		bool $deferred = false,
 		?string $correlationId = null,
 	): array;
+
+	/**
+	 * Execute a declared handoff unattended, as the app that declared it.
+	 *
+	 * @param string $appId     The declaring app's id.
+	 * @param string $register  The source register slug or id.
+	 * @param string $schema    The source schema slug or id.
+	 * @param string $id        The source object id/uuid.
+	 * @param string $handoffId The declared handoff entry id.
+	 *
+	 * @return array<string, mixed> The executed result.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
 
 	/**
 	 * Drain parked queue entries whose kind now resolves to a provider.

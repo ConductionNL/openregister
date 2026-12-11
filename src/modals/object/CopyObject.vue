@@ -112,6 +112,18 @@ export default {
 		},
 	},
 
+	/**
+	 * The modal host mounts this dialog only once it is open, so the watcher
+	 * above never sees the dialog open: start with the default name here.
+	 *
+	 * @spec openspec/specs/entity-management-modals/spec.md#a-modal-mounts-when-opened-and-unmounts-when-closed
+	 */
+	mounted() {
+		if (navigationStore.dialog === 'copyObject') {
+			this.copyName = this.defaultCopyName
+		}
+	},
+
 	methods: {
 		/**
 		 * @spec openspec/specs/entity-management-modals/spec.md

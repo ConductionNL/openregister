@@ -114,6 +114,14 @@ class CalculationsControllerTrialRequestsTest extends TestCase {
 		}
 	}
 
+	public function testASampleTrialThatFailsAnswers422WithItsReason(): void {
+		$response = $this->controller(['calculation' => ['type' => 'integer', 'expression' => ['no-such-operator' => [1]]], 'object' => []])->evaluate();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertFalse($response->getData()['ok']);
+		$this->assertSame('calculation-unknown-op', $response->getData()['error']['code']);
+	}
+
 	public function testASampleThatIsNotAnObjectIsTriedAsAnEmptySample(): void {
 		$calculation = ['type' => 'integer', 'expression' => ['+' => [1, 1]]];
 

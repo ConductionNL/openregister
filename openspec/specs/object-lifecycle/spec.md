@@ -3419,6 +3419,20 @@ and the row SHALL stay as stored. A caller that asked to fail SHALL get
 - **THEN** it throws `ObjectExistsException` and only `ObjectCreatingEvent` was dispatched
 - @e2e exclude {covered by `MagicMapperInsertRaceGuardTest::testAnInsertThatMustNotUpdateStillRefuses`}
 
+#### Scenario: a claim on an identifier a soft-deleted object holds says so
+
+A soft-deleted object keeps its identifier so it can be restored, so every read
+reports it absent while a claim on that identifier is refused. The refusal SHALL
+say that a deleted object holds the identifier and how to free it (restore it,
+destroy it from the trash, or delete a claim with `permanent: true`), and
+`ObjectExistsException::isHeldByDeletedObject()` SHALL be true. A live holder keeps
+the plain `already exists` refusal (openregister#2492).
+
+- **GIVEN** an object with a given uuid that was soft-deleted
+- **WHEN** a create that asked to fail claims that uuid
+- **THEN** it throws `ObjectExistsException` with status 409, naming the deleted holder and `permanent: true`
+- @e2e exclude {covered by `MagicMapperClaimOverTombstoneTest::testATombstoneHolderIsNamedWithTheWayToFreeTheIdentifier`}
+
 ### Requirement: A save over a soft-deleted object is judged against the stored object
 
 When a save with RBAC on names the uuid of a soft-deleted object, the system
@@ -4530,3 +4544,61 @@ leave the declared inputs.
 - **linked-entity-types** — `RelationHandler` and `RelationCascadeHandler` resolve and cascade linked entity relations
 - **faceting-configuration** — `FacetHandler` builds facet aggregations from queried object sets
 - **zoeken-filteren** — `SearchQueryHandler` and `QueryHandler` translate search parameters into database queries
+
+### Requirement: ObjectTransitionedEvent carries the register and schema slugs by default
+
+`ObjectTransitionedEvent` documents its `register` and `schema` as slugs. The
+transition engine SHALL advertise the slugs unless the instance sets the
+app-config key `transition_event_slug_contract` to `no`, in which case it
+SHALL advertise the numeric ids as before. A slug that does not resolve, or is
+empty, SHALL fall back to the id; a move never fails on the lookup. On upgrade
+the repair step `AdoptTransitionEventSlugContract` SHALL write `yes` on an
+instance that never set the key, saying in the upgrade output how to opt out,
+and SHALL leave a set value unchanged (Ruben, 8 Dec 2026, #4075).
+
+#### Scenario: An instance that never chose gets slugs
+- **GIVEN** an instance without `transition_event_slug_contract`
+- **WHEN** an object of register `zaken`, schema `zaak` transitions
+- **THEN** the event carries `zaken` and `zaak`
+
+#### Scenario: An instance that opted out keeps the ids
+- **GIVEN** `transition_event_slug_contract` is `no`
+- **WHEN** an object transitions
+- **THEN** the event carries the numeric register and schema ids
+
+#### Scenario: The upgrade writes the default down once
+- **GIVEN** an instance without the key
+- **WHEN** the repair step runs
+- **THEN** the key is `yes` and the output names the opt-out command
+- **AND** a second run, or an instance that set `no`, changes nothing
+
+### Requirement: A system-owned property is written only by the backend
+
+A schema property MAY declare `"x-openregister-system-owned": true` for a value
+that only the backend writes: a lifecycle state a transition moves, an actor stamp,
+a counter a job maintains, a value a flow derives. A write through the object API
+(create, update, patch, by id or by key) SHALL be refused with the object API's
+400, carrying a violation `{property, rule: 'systemOwned', message}`, when it sets
+such a property on create or changes it on update, whoever the caller is,
+administrators included. Sending back the value the property already has is not a
+change. Every other write SHALL write it freely: a flow, a transition, a job, a
+command, and every save that the client's own save causes (a cascade, a flow fired
+by the save's event). Unlike `readOnly`, the backend needs no elevation to write it;
+unlike property `authorization`, an administrator cannot bypass it. Decision
+(#2644/#3596, 8 Dec 2026): new keyword `x-openregister-system-owned`.
+
+#### Scenario: A client cannot publish a decision by writing the field
+- **GIVEN** a schema whose `isPublished` is system-owned and a stored decision with `isPublished: false`
+- **WHEN** an administrator updates the decision through the object API with `isPublished: true`
+- **THEN** the write MUST be refused with 400 and a `systemOwned` violation on `isPublished`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
+
+#### Scenario: A client sends the object back unchanged
+- **WHEN** a client updates the title and sends `isPublished` with its stored value
+- **THEN** the write MUST succeed
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
+
+#### Scenario: A flow publishes the decision
+- **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
+- **THEN** the write MUST succeed
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}

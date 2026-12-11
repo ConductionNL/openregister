@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Import\BundleObjectRouting;
+use OCA\OpenRegister\Service\Import\CsvControlBytes;
 use OCA\OpenRegister\Service\Import\DryRunBatch;
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
 use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
@@ -173,16 +174,15 @@ class ImportService implements ObjectImporterInterface {
 	 *       per-object outcomes)
 	 */
 	public function softDeleteByImportJobId(string $importJobId): array {
-		$auditRows = $this->stores->auditTrailMapper->findByImportJobId(importJobId: $importJobId, action: 'create');
-		$report = [
+		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
+		$report      = [
 			'importJobId' => $importJobId,
-			'candidates' => count($auditRows),
+			'candidates' => count($objectUuids),
 			'softDeleted' => [],
 			'errors' => [],
 		];
 
-		foreach ($auditRows as $row) {
-			$objectUuid = $row->getObjectUuid();
+		foreach ($objectUuids as $objectUuid) {
 			if ($objectUuid === null || $objectUuid === '') {
 				continue;
 			}
@@ -452,7 +452,23 @@ class ImportService implements ObjectImporterInterface {
 		$reader->setReadDataOnly(true);
 		$reader->setDelimiter(',');
 		$reader->setEnclosure('"');
-		$sheet = $reader->load($filePath)->getActiveSheet();
+
+		// Control bytes make the reader refuse the whole file; read a cleaned copy instead (#2725).
+		$clean = CsvControlBytes::cleanCopy(filePath: $filePath);
+		try {
+			$sheet = $reader->load($clean['path'] ?? $filePath)->getActiveSheet();
+		} finally {
+			if ($clean !== null) {
+				unlink($clean['path']);
+			}
+		}
+
+		if ($clean !== null) {
+			$this->runtime->logger->info(
+				message: '[ImportService] Removed control bytes from the CSV file before import',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'removed' => $clean['removed']]
+			);
+		}
 
 		$sheetSummary = $this->processCsvSheet(sheet: $sheet, import: $import);
 		$sheetSummary['schema'] = self::schemaSummary(schema: $import['schema']);
@@ -544,6 +560,11 @@ class ImportService implements ObjectImporterInterface {
 				decoded: $decoded,
 				target: ['schema' => $job['schema'], 'registerSlug' => $job['registerSlug']]
 			);
+		} else if ($job['schema'] === null && $this->isRegisterBundle(decoded: $decoded) === true) {
+			$job['bundleSchemas'] = $this->bundleSchemasInRegister(decoded: $decoded, register: $job['register']);
+			if (count($job['bundleSchemas']) === 1) {
+				$job['schema'] = array_values($job['bundleSchemas'])[0];
+			}
 		}
 
 		if ($job['schema'] === null && count($job['bundleSchemas']) < 2) {
@@ -700,6 +721,69 @@ class ImportService implements ObjectImporterInterface {
 
 		return $this->autoCreateRegisterFromBundle(bundle: $decoded, schemaHint: $target['schema']);
 	}//end registerFromBundle()
+
+	/**
+	 * The schemas of the register imported into that a register bundle names, by slug.
+	 *
+	 * A configuration export imported from a register's own Import names its
+	 * schemas by slug (in `components.schemas` and each object's
+	 * `@self.schema`); each is matched among that register's schemas only,
+	 * never created and never taken from another register. Objects naming a
+	 * slug the register lacks are reported as unassigned by the bundle run.
+	 *
+	 * @param array<mixed> $decoded  The decoded bundle.
+	 * @param mixed        $register The register imported into.
+	 *
+	 * @return array<string, Schema> The register's schemas the bundle names, by slug.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 */
+	private function bundleSchemasInRegister(array $decoded, mixed $register): array {
+		$lookup = new SchemaRefInRegister(schemas: $this->stores->schemaMapper);
+		$found  = [];
+		foreach (self::bundleSchemaSlugs(decoded: $decoded) as $slug) {
+			$schema = $lookup->findInRegister(schemaRef: $slug, register: $register);
+			if ($schema !== null) {
+				$found[$slug] = $schema;
+			}
+		}
+
+		return $found;
+	}//end bundleSchemasInRegister()
+
+	/**
+	 * The schema slugs a register bundle names: its schema entries and its objects' `@self.schema`.
+	 *
+	 * @param array<mixed> $decoded The decoded bundle.
+	 *
+	 * @return list<string> The distinct slugs.
+	 */
+	private static function bundleSchemaSlugs(array $decoded): array {
+		$slugs = [];
+		foreach (($decoded['components']['schemas'] ?? []) as $key => $schema) {
+			$slug = $key;
+			if (is_array($schema) === true && isset($schema['slug']) === true) {
+				$slug = $schema['slug'];
+			}
+
+			if (is_string($slug) === true && $slug !== '') {
+				$slugs[$slug] = true;
+			}
+		}
+
+		foreach (($decoded['components']['objects'] ?? []) as $object) {
+			$named = null;
+			if (is_array($object) === true) {
+				$named = ($object['@self']['schema'] ?? null);
+			}
+
+			if (is_string($named) === true && $named !== '') {
+				$slugs[$named] = true;
+			}
+		}
+
+		return array_keys($slugs);
+	}//end bundleSchemaSlugs()
 
 	/**
 	 * Whether a decoded JSON document is a register bundle: an object (not a
@@ -947,7 +1031,6 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-			$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
 
 			// Initialize sheet summary even if no schema found.
 			$summary[$schemaSlug] = [
@@ -1235,7 +1318,7 @@ class ImportService implements ObjectImporterInterface {
 		if ($import['dryRun'] === true) {
 			return $this->buildDryRunSummary(
 				summary: $summary,
-				batch: new DryRunBatch(objects: $parsed['objects'], schema: $import['schema'], startTime: $startTime)
+				batch: new DryRunBatch(objects: $parsed['objects'], schema: $import['schema'], startTime: $startTime, rows: $parsed['rows'])
 			);
 		}
 
@@ -1257,12 +1340,12 @@ class ImportService implements ObjectImporterInterface {
 	 * @param MappedSheet $sheet The worksheet to parse, with its column mapping
 	 * @param array       $parse The import options
 	 *
-	 * @return array{objects: list<array>, errors: list<array>} The objects and the mapping errors
+	 * @return array{objects: list<array>, errors: list<array>, rows: list<int>} The objects, the mapping errors and each object's spreadsheet row
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
 	private function parseCsvRows(MappedSheet $sheet, array $parse): array {
-		$parsed = ['objects' => [], 'errors' => []];
+		$parsed = ['objects' => [], 'errors' => [], 'rows' => []];
 		$table = new RegisterSchema(register: $parse['register'], schema: $parse['schema']);
 		$highestRow = $sheet->sheet->getHighestRow();
 		for ($row = 2; $row <= $highestRow; $row++) {
@@ -1321,6 +1404,7 @@ class ImportService implements ObjectImporterInterface {
 
 		$target = new RowImportTarget(table: $line['table'], importer: $parse['currentUser']);
 		$parsed['objects'][] = $this->transformCsvRow(rowData: $rowData, target: $target);
+		$parsed['rows'][]    = $line['row'];
 	}//end parseCsvRow()
 
 	/**
@@ -1551,7 +1635,7 @@ class ImportService implements ObjectImporterInterface {
 		$summary['invalidRows'] = 0;
 
 		foreach ($batch->objects as $index => $object) {
-			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
+			$result = $this->stores->validator->validate(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
 			$tally = 'invalidRows';
@@ -1564,6 +1648,9 @@ class ImportService implements ObjectImporterInterface {
 			$rowErrors = [];
 			if ($isValid === false) {
 				$rowErrors = [$this->stores->validator->generateErrorMessage(result: $result)];
+				// A row that would be refused is an error of the check too, so the
+				// import dialog's Errors column counts it and names its row.
+				$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $rowErrors[0]);
 			}
 
 			$summary['rows'][] = [
@@ -1584,6 +1671,30 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end buildDryRunSummary()
+
+	/**
+	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.
+	 *
+	 * @param DryRunBatch $batch   The batch the row is in.
+	 * @param int         $index   The row's index in the batch.
+	 * @param string      $message Why it would be refused.
+	 *
+	 * @return array<string, mixed> The error, with `row` when the source has rows.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
+	 */
+	private function dryRunError(DryRunBatch $batch, int $index, string $message): array {
+		$error = [
+			'object' => $batch->objects[$index] ?? [],
+			'error'  => $message,
+			'type'   => 'ValidationException',
+		];
+		if (isset($batch->rows[$index]) === true) {
+			$error = ['row' => $batch->rows[$index]] + $error;
+		}
+
+		return $error;
+	}//end dryRunError()
 
 	/**
 	 * Transform a CSV row to object format for batch saving, for one register and schema.
@@ -1713,7 +1824,7 @@ class ImportService implements ObjectImporterInterface {
 	private function cachedSchemaProperties(Schema $schema): array {
 		$schemaIdKey = (string)$schema->getId();
 		if (isset($this->schemaPropertiesCache[$schemaIdKey]) === false) {
-			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties() ?? [];
+			$this->schemaPropertiesCache[$schemaIdKey] = $schema->getProperties();
 		}
 
 		return $this->schemaPropertiesCache[$schemaIdKey];

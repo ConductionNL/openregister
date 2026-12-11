@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -65,9 +65,9 @@ class TimelineVisibilityServiceTest extends TestCase {
 	/**
 	 * Audit trail mapper mock.
 	 *
-	 * @var AuditTrailMapper&MockObject
+	 * @var ObjectAuditRecorderInterface&MockObject
 	 */
-	private AuditTrailMapper&MockObject $auditTrailMapper;
+	private ObjectAuditRecorderInterface&MockObject $auditTrailMapper;
 
 	/**
 	 * User session mock.
@@ -95,7 +95,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = $this->createMock(ObjectAuditRecorderInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -263,7 +263,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 	public function testMakingANotePublicIsAudited(): void {
 		$object = $this->object();
 		$this->auditTrailMapper->expects($this->once())
-			->method('recordObjectEvent')
+			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([
 				$object,
 				TimelineVisibilityService::AUDIT_ACTION,
@@ -274,7 +274,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	public function testAFlagThatDidNotMoveWritesNothing(): void {
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$this->assertFalse(
 			$this->service->auditNoteMove(object: $this->object(), move: new NoteVisibilityMove(noteId: 42, from: 'internal', to: 'internal'))
@@ -282,7 +282,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	public function testALostAuditEntryIsLoggedRatherThanThrown(): void {
-		$this->auditTrailMapper->method('recordObjectEvent')
+		$this->auditTrailMapper->method('writeObjectEvent')
 			->willThrowException(new \RuntimeException('trail unavailable'));
 		$this->logger->expects($this->once())->method('error');
 
@@ -294,14 +294,14 @@ class TimelineVisibilityServiceTest extends TestCase {
 	public function testATimelineEventIsWrittenOnTheObjectsTrail(): void {
 		$object = $this->object();
 		$this->auditTrailMapper->expects($this->once())
-			->method('recordObjectEvent')
+			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([$object, 'timeline.entry.withdrawn', ['entry' => 'entry-1', 'reason' => 'wrongly filed']]));
 
 		$this->assertTrue($this->service->auditTimelineEvent(object: $object, action: 'timeline.entry.withdrawn', context: ['entry' => 'entry-1', 'reason' => 'wrongly filed']));
 	}
 
 	public function testALostTimelineEventIsLoggedRatherThanThrown(): void {
-		$this->auditTrailMapper->method('recordObjectEvent')
+		$this->auditTrailMapper->method('writeObjectEvent')
 			->willThrowException(new \RuntimeException('trail unavailable'));
 		$this->logger->expects($this->once())->method('warning');
 

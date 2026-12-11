@@ -150,7 +150,7 @@ final class AnonymisationCandidates {
 
 		return [
 			'uuid'         => (string)$object->getUuid(),
-			'payload'      => ($object->getObject() ?? []),
+			'payload'      => ($object->getObject()),
 			'annotation'   => $this->profileBlock(schema: $schema),
 			'profileName'  => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
 			'marker'       => $marker,

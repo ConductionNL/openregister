@@ -144,10 +144,10 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	private function documentOf(ObjectEntity $newObject, ?ObjectEntity $oldObject): array {
 		$before = null;
 		if ($oldObject !== null) {
-			$before = ($oldObject->getObject() ?? []);
+			$before = $oldObject->getObject();
 		}
 
-		return (new TransitionDocument())->build(after: ($newObject->getObject() ?? []), before: $before);
+		return (new TransitionDocument())->build(after: $newObject->getObject(), before: $before);
 	}//end documentOf()
 
 	/**

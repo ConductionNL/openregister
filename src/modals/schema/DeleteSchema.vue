@@ -49,9 +49,20 @@ import {
  * @return {object|undefined} The register
  */
 function registerHoldingSchema() {
-	return registerStore.registerList.find((reg) =>
-		reg.schemas.includes(schemaStore.schemaItem.id),
-	)
+	return registerStore.registerList.find(registerHolds)
+}
+
+/**
+ * Whether a register holds the selected schema. The register list is read
+ * with `_extend[]=schemas`, so `schemas` holds schema objects there and ids
+ * elsewhere; both are matched, by id as a string.
+ *
+ * @param {object} reg The register
+ * @return {boolean} True when the register lists the selected schema
+ */
+function registerHolds(reg) {
+	const id = String(schemaStore.schemaItem.id)
+	return (reg.schemas || []).some((schema) => String(schema?.id ?? schema) === id)
 }
 
 export default {
@@ -102,7 +113,7 @@ export default {
 		 */
 		async collectFromRegisters() {
 			for (const reg of registerStore.registerList) {
-				if (reg.schemas.includes(schemaStore.schemaItem.id)) {
+				if (registerHolds(reg)) {
 					await this.collectFromRegister(reg)
 				}
 			}

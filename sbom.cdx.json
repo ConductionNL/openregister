@@ -12,17 +12,17 @@
       {
         "vendor": "cyclonedx",
         "name": "cyclonedx-php-composer",
-        "version": "v6.2.0",
+        "version": "v7.0.0",
         "externalReferences": [
           {
             "type": "distribution",
-            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/934440a5ef7c3c3cdb58c3c3d389d412630ccbf6",
-            "comment": "dist reference: 934440a5ef7c3c3cdb58c3c3d389d412630ccbf6"
+            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-composer/zipball/39706996613e0f01661421d23337c9cedb499f84",
+            "comment": "dist reference: 39706996613e0f01661421d23337c9cedb499f84"
           },
           {
             "type": "vcs",
             "url": "https://github.com/CycloneDX/cyclonedx-php-composer.git",
-            "comment": "source reference: 934440a5ef7c3c3cdb58c3c3d389d412630ccbf6"
+            "comment": "source reference: 39706996613e0f01661421d23337c9cedb499f84"
           },
           {
             "type": "website",
@@ -44,17 +44,17 @@
       {
         "vendor": "cyclonedx",
         "name": "cyclonedx-library",
-        "version": "v4.0.0",
+        "version": "v5.1.0",
         "externalReferences": [
           {
             "type": "distribution",
-            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/c95a371894c4e32bea42bfa024f2ab5092cbb292",
-            "comment": "dist reference: c95a371894c4e32bea42bfa024f2ab5092cbb292"
+            "url": "https://api.github.com/repos/CycloneDX/cyclonedx-php-library/zipball/67afe06a53fb28e5c80437b24474fd60cac4b29e",
+            "comment": "dist reference: 67afe06a53fb28e5c80437b24474fd60cac4b29e"
           },
           {
             "type": "vcs",
             "url": "https://github.com/CycloneDX/cyclonedx-php-library.git",
-            "comment": "source reference: c95a371894c4e32bea42bfa024f2ab5092cbb292"
+            "comment": "source reference: 67afe06a53fb28e5c80437b24474fd60cac4b29e"
           },
           {
             "type": "website",
@@ -339,23 +339,28 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/610eaf69967b1c53fac49d00355115dd7e052f6b",
-          "comment": "dist reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/305d78a1f5fa29e48d5ad568a420e8922f4387a9",
+          "comment": "dist reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "type": "vcs",
           "url": "https://github.com/ConductionNL/sapp.git",
-          "comment": "source reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "comment": "source reference: 305d78a1f5fa29e48d5ad568a420e8922f4387a9"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/ConductionNL/sapp/tree/feat/chained-filter-text-replace",
+          "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
+          "value": "305d78a1f5fa29e48d5ad568a420e8922f4387a9"
         },
         {
           "name": "cdx:composer:package:type",
@@ -409,110 +414,6 @@
         {
           "name": "cdx:composer:package:sourceReference",
           "value": "4189372ffeff09bf14f731f67a9de90c7b413ebe"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "elastic/transport-9.0.1.0",
-      "type": "library",
-      "name": "transport",
-      "version": "v9.0.1",
-      "group": "elastic",
-      "description": "HTTP transport PHP library for Elastic products",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/elastic/transport@v9.0.1",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/elastic/elastic-transport-php/zipball/3488b9d070e220f2a1ebdb500e6c588069f1897f",
-          "comment": "dist reference: 3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elastic-transport-php.git",
-          "comment": "source reference: 3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/elastic/elastic-transport-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elastic-transport-php/tree/v9.0.1",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "3488b9d070e220f2a1ebdb500e6c588069f1897f"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "elasticsearch/elasticsearch-9.5.0.0",
-      "type": "library",
-      "name": "elasticsearch",
-      "version": "v9.5.0",
-      "group": "elasticsearch",
-      "description": "PHP Client for Elasticsearch",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/elasticsearch/elasticsearch@v9.5.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/elastic/elasticsearch-php/zipball/6fe5f99ea3a8b697f8c098399cc84d2339a9508d",
-          "comment": "dist reference: 6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elasticsearch-php.git",
-          "comment": "source reference: 6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/elastic/elasticsearch-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/elastic/elasticsearch-php/tree/v9.5.0",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "6fe5f99ea3a8b697f8c098399cc84d2339a9508d"
         },
         {
           "name": "cdx:composer:package:type",
@@ -955,10 +856,10 @@
       ]
     },
     {
-      "bom-ref": "minishlink/web-push-11.0.0.0",
+      "bom-ref": "minishlink/web-push-11.0.1.0",
       "type": "library",
       "name": "web-push",
-      "version": "v11.0.0",
+      "version": "v11.0.1",
       "group": "minishlink",
       "description": "Web Push library for PHP",
       "author": "Louis Lagrange",
@@ -969,17 +870,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/minishlink/web-push@v11.0.0",
+      "purl": "pkg:composer/minishlink/web-push@v11.0.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/web-push-libs/web-push-php/zipball/f8410afb73486ab895bb4792b879bdca62025b47",
-          "comment": "dist reference: f8410afb73486ab895bb4792b879bdca62025b47"
+          "url": "https://api.github.com/repos/web-push-libs/web-push-php/zipball/86eda6680ac9ad7650cb9f6198a4240387d14a59",
+          "comment": "dist reference: 86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "type": "vcs",
           "url": "https://github.com/web-push-libs/web-push-php.git",
-          "comment": "source reference: f8410afb73486ab895bb4792b879bdca62025b47"
+          "comment": "source reference: 86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "type": "website",
@@ -993,202 +894,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-push-libs/web-push-php/tree/v11.0.0",
+          "url": "https://github.com/web-push-libs/web-push-php/tree/v11.0.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "f8410afb73486ab895bb4792b879bdca62025b47"
+          "value": "86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "f8410afb73486ab895bb4792b879bdca62025b47"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "nyholm/psr7-1.8.2.0",
-      "type": "library",
-      "name": "psr7",
-      "version": "1.8.2",
-      "group": "nyholm",
-      "description": "A fast PHP7 implementation of PSR-7",
-      "author": "Tobias Nyholm, Martijn van der Ven",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/nyholm/psr7@1.8.2",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/Nyholm/psr7/zipball/a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
-          "comment": "dist reference: a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/Nyholm/psr7.git",
-          "comment": "source reference: a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "type": "website",
-          "url": "https://tnyholm.se",
-          "comment": "as detected from Composer manifest 'homepage'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/Nyholm/psr7/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/Nyholm/psr7/tree/1.8.2",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "open-telemetry/api-1.10.0.0",
-      "type": "library",
-      "name": "api",
-      "version": "1.10.0",
-      "group": "open-telemetry",
-      "description": "API for OpenTelemetry PHP.",
-      "author": "opentelemetry-php contributors",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:composer/open-telemetry/api@1.10.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/opentelemetry-php/api/zipball/7c029c4a6fd457094a20569bf98f93d95e9a7559",
-          "comment": "dist reference: 7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/opentelemetry-php/api.git",
-          "comment": "source reference: 7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "type": "chat",
-          "url": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
-          "comment": "as detected from Composer manifest 'support.chat'"
-        },
-        {
-          "type": "documentation",
-          "url": "https://opentelemetry.io/docs/languages/php",
-          "comment": "as detected from Composer manifest 'support.docs'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/open-telemetry/opentelemetry-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-telemetry/opentelemetry-php",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "7c029c4a6fd457094a20569bf98f93d95e9a7559"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "open-telemetry/context-1.5.0.0",
-      "type": "library",
-      "name": "context",
-      "version": "1.5.0",
-      "group": "open-telemetry",
-      "description": "Context implementation for OpenTelemetry PHP.",
-      "author": "opentelemetry-php contributors",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:composer/open-telemetry/context@1.5.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/opentelemetry-php/context/zipball/3c414b246e0dabb7d6145404e6a5e4536ca18d07",
-          "comment": "dist reference: 3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/opentelemetry-php/context.git",
-          "comment": "source reference: 3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "type": "chat",
-          "url": "https://app.slack.com/client/T08PSQ7BQ/C01NFPCV44V",
-          "comment": "as detected from Composer manifest 'support.chat'"
-        },
-        {
-          "type": "documentation",
-          "url": "https://opentelemetry.io/docs/languages/php",
-          "comment": "as detected from Composer manifest 'support.docs'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/open-telemetry/opentelemetry-php/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/open-telemetry/opentelemetry-php",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "3c414b246e0dabb7d6145404e6a5e4536ca18d07"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "3c414b246e0dabb7d6145404e6a5e4536ca18d07"
+          "value": "86eda6680ac9ad7650cb9f6198a4240387d14a59"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2643,10 +2360,10 @@
       ]
     },
     {
-      "bom-ref": "spomky-labs/pki-framework-1.6.3.0",
+      "bom-ref": "spomky-labs/pki-framework-1.6.4.0",
       "type": "library",
       "name": "pki-framework",
-      "version": "1.6.3",
+      "version": "1.6.4",
       "group": "spomky-labs",
       "description": "A PHP framework for managing Public Key Infrastructures. It comprises X.509 public key certificates, attribute certificates, certification requests and certification path validation.",
       "author": "Joni Eskelinen, Florent Morselli",
@@ -2657,17 +2374,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/spomky-labs/pki-framework@1.6.3",
+      "purl": "pkg:composer/spomky-labs/pki-framework@1.6.4",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/792e909d4e387adffe3c4f404451c7d57a3d2022",
-          "comment": "dist reference: 792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "url": "https://api.github.com/repos/Spomky-Labs/pki-framework/zipball/7768557b0dfce77f4be5fa45085fedf195b3b589",
+          "comment": "dist reference: 7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "type": "vcs",
           "url": "https://github.com/Spomky-Labs/pki-framework.git",
-          "comment": "source reference: 792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "comment": "source reference: 7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "type": "website",
@@ -2681,18 +2398,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.3",
+          "url": "https://github.com/Spomky-Labs/pki-framework/tree/1.6.4",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "value": "7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "792e909d4e387adffe3c4f404451c7d57a3d2022"
+          "value": "7768557b0dfce77f4be5fa45085fedf195b3b589"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3019,10 +2736,10 @@
       ]
     },
     {
-      "bom-ref": "symfony/polyfill-php83-1.43.0.0",
+      "bom-ref": "symfony/polyfill-php83-1.44.1.0",
       "type": "library",
       "name": "polyfill-php83",
-      "version": "v1.43.0",
+      "version": "v1.44.1",
       "group": "symfony",
       "description": "Symfony polyfill backporting some PHP 8.3+ features to lower PHP versions",
       "author": "Nicolas Grekas, Symfony Community",
@@ -3033,17 +2750,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/symfony/polyfill-php83@v1.43.0",
+      "purl": "pkg:composer/symfony/polyfill-php83@v1.44.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-          "comment": "dist reference: 80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+          "comment": "dist reference: 8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "type": "vcs",
           "url": "https://github.com/symfony/polyfill-php83.git",
-          "comment": "source reference: 80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "comment": "source reference: 8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "type": "website",
@@ -3052,18 +2769,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/symfony/polyfill-php83/tree/v1.43.0",
+          "url": "https://github.com/symfony/polyfill-php83/tree/v1.44.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "value": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+          "value": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3501,10 +3218,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-library-4.3.0.0",
+      "bom-ref": "web-token/jwt-library-4.3.1.0",
       "type": "library",
       "name": "jwt-library",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "JWT library",
       "author": "Florent Morselli, All contributors",
@@ -3515,17 +3232,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-library@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-library@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/62e5cad9675b9147522ad8d09e1addbea0887708",
-          "comment": "dist reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
+          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/f04599474d46d782106b9656f3d4a89aa8868794",
+          "comment": "dist reference: f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "type": "vcs",
           "url": "https://github.com/web-token/jwt-library.git",
-          "comment": "source reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
+          "comment": "source reference: f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "type": "website",
@@ -3534,18 +3251,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-library/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-library/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
+          "value": "f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
+          "value": "f04599474d46d782106b9656f3d4a89aa8868794"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3554,10 +3271,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-rsa15-4.3.0.0",
+      "bom-ref": "web-token/jwt-rsa15-4.3.1.0",
       "type": "library",
       "name": "jwt-rsa15",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
       "author": "Florent Morselli, All contributors",
@@ -3568,7 +3285,7 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-rsa15@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-rsa15@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
@@ -3587,7 +3304,7 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-rsa15/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-rsa15/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
@@ -3607,10 +3324,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-unsecured-4.3.0.0",
+      "bom-ref": "web-token/jwt-unsecured-4.3.1.0",
       "type": "library",
       "name": "jwt-unsecured",
-      "version": "4.3.0",
+      "version": "4.3.1",
       "group": "web-token",
       "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
       "author": "Florent Morselli, All contributors",
@@ -3621,7 +3338,7 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-unsecured@4.3.0",
+      "purl": "pkg:composer/web-token/jwt-unsecured@4.3.1",
       "externalReferences": [
         {
           "type": "distribution",
@@ -3640,7 +3357,7 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-unsecured/tree/4.3.0",
+          "url": "https://github.com/web-token/jwt-unsecured/tree/4.3.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
@@ -3660,10 +3377,10 @@
       ]
     },
     {
-      "bom-ref": "webonyx/graphql-php-15.39.0.0",
+      "bom-ref": "webonyx/graphql-php-15.52.1.0",
       "type": "library",
       "name": "graphql-php",
-      "version": "v15.39.0",
+      "version": "v15.52.1",
       "group": "webonyx",
       "description": "A PHP port of GraphQL reference implementation",
       "licenses": [
@@ -3673,17 +3390,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/webonyx/graphql-php@v15.39.0",
+      "purl": "pkg:composer/webonyx/graphql-php@v15.52.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/efa6b239d48f9ebe37ac0407d04a091b3685a869",
-          "comment": "dist reference: efa6b239d48f9ebe37ac0407d04a091b3685a869"
+          "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/c173db0f9d454b43c400dd82de0f52b285ff8915",
+          "comment": "dist reference: c173db0f9d454b43c400dd82de0f52b285ff8915"
         },
         {
           "type": "vcs",
           "url": "https://github.com/webonyx/graphql-php.git",
-          "comment": "source reference: efa6b239d48f9ebe37ac0407d04a091b3685a869"
+          "comment": "source reference: c173db0f9d454b43c400dd82de0f52b285ff8915"
         },
         {
           "type": "website",
@@ -3697,18 +3414,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/webonyx/graphql-php/tree/v15.39.0",
+          "url": "https://github.com/webonyx/graphql-php/tree/v15.52.1",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "efa6b239d48f9ebe37ac0407d04a091b3685a869"
+          "value": "c173db0f9d454b43c400dd82de0f52b285ff8915"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "efa6b239d48f9ebe37ac0407d04a091b3685a869"
+          "value": "c173db0f9d454b43c400dd82de0f52b285ff8915"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3941,8 +3658,8 @@
       "type": "library",
       "name": "helper-string-parser",
       "group": "@babel",
-      "version": "7.29.15",
-      "bom-ref": "openregister@1.0.0|@babel/helper-string-parser@7.29.15",
+      "version": "7.29.17",
+      "bom-ref": "openregister@1.0.0|@babel/helper-string-parser@7.29.17",
       "licenses": [
         {
           "license": {
@@ -3950,15 +3667,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.15",
+      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.17",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.15.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.17.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0b616e6a94362a1d4e9d51c0a0b8b9ac3dc6049f0239bf50eb4f53e871292ea681028e7ad0f0cfe4ec4113974223f87de753013bff9b094614e5267ef19955fb"
+              "content": "898e65bea1617e0317a78a38cd669db3836f4195e2cc1c730a80033ce80531c3309355de7c074125b73d8b5cbde1a7e5639ee5a248ce8d14dadc038e5bd47b05"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3975,8 +3692,8 @@
       "type": "library",
       "name": "helper-validator-identifier",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "openregister@1.0.0|@babel/helper-validator-identifier@7.29.7",
+      "version": "7.29.17",
+      "bom-ref": "openregister@1.0.0|@babel/helper-validator-identifier@7.29.17",
       "licenses": [
         {
           "license": {
@@ -3984,15 +3701,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.7",
+      "purl": "pkg:npm/%40babel/helper-validator-identifier@7.29.17",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16"
+              "content": "006fa894b07eb5e2a1910d9660979a66a27034b8ed593cf5c1a4083ffb446084f3573a5d1cb3fb217c7673f6c7d894ec34282f5a592a742bfdd7171bf25ba5f1"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4735,8 +4452,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.284.0",
-      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.284.0",
+      "version": "2.312.0-dev.106",
+      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.312.0-dev.106",
       "licenses": [
         {
           "license": {
@@ -4744,15 +4461,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.284.0",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.106",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.284.0.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.106.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fcaa2e45dbbcc8ebddce1e94b1bdbb97e28ac127734bb5e962aece7e0da25b3ab1b7983793a4c26f028d8c39eb406118d79fe2fb387c8e2df05317e7e1cf7eb6"
+              "content": "cbac0ff92046d9d6524b624319122bd3d6a772da2404de3ced5424b1831e2099119a2dc8d06e6ddaa1856c7d0020075a2ef476038c029ae8552f843f735151cd"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4762,42 +4479,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@conduction/nextcloud-vue"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "dialogs",
-          "group": "@nextcloud",
-          "version": "7.6.0",
-          "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.284.0|@nextcloud/dialogs@7.6.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "AGPL-3.0-or-later"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40nextcloud/dialogs@7.6.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@nextcloud/dialogs/-/dialogs-7.6.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "b3a3d90cd8a82be8966d59bf636bad96958308aaa5c5f874a1468e9224166b166af23e5442c875888d5b2809e109116535cff22a68f510e5413114361031a435"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@conduction/nextcloud-vue/node_modules/@nextcloud/dialogs"
-            }
-          ]
         }
       ]
     },
@@ -5093,6 +4774,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/aix-ppc64"
         }
@@ -5127,6 +4812,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm64"
@@ -5163,6 +4852,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm"
         }
@@ -5197,6 +4890,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-x64"
@@ -5233,6 +4930,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-arm64"
         }
@@ -5267,6 +4968,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-x64"
@@ -5303,6 +5008,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-arm64"
         }
@@ -5337,6 +5046,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-x64"
@@ -5373,6 +5086,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm64"
         }
@@ -5407,6 +5124,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm"
@@ -5443,6 +5164,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ia32"
         }
@@ -5477,6 +5202,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-loong64"
@@ -5513,6 +5242,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-mips64el"
         }
@@ -5547,6 +5280,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ppc64"
@@ -5583,6 +5320,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-riscv64"
         }
@@ -5617,6 +5358,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-s390x"
@@ -5653,6 +5398,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-x64"
         }
@@ -5687,6 +5436,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-arm64"
@@ -5723,6 +5476,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-x64"
         }
@@ -5757,6 +5514,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-arm64"
@@ -5793,6 +5554,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-x64"
         }
@@ -5827,6 +5592,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openharmony-arm64"
@@ -5863,6 +5632,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/sunos-x64"
         }
@@ -5897,6 +5670,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-arm64"
@@ -5933,6 +5710,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-ia32"
         }
@@ -5967,6 +5748,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-x64"
@@ -6092,8 +5877,8 @@
       "type": "library",
       "name": "config-array",
       "group": "@eslint",
-      "version": "0.23.6",
-      "bom-ref": "openregister@1.0.0|@eslint/config-array@0.23.6",
+      "version": "0.23.7",
+      "bom-ref": "openregister@1.0.0|@eslint/config-array@0.23.7",
       "licenses": [
         {
           "license": {
@@ -6101,15 +5886,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40eslint/config-array@0.23.6",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.6.tgz",
+          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5ab4c7ee78a823d40f6383591a7b32c2679cb3025d81eab804233beaaa24f558234cedbd66053352f72e24b54f61540ce2e0db68f054d0cdf747d0c8c48f17df"
+              "content": "231d6d9998c0eff3a613b44e01f3917bcde1567aa50f32e96551c58c742de66bcb9b5534dea31ec696b12aa1482f7eb6415df64a83da66a98a42bded76a158db"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -7802,6 +7587,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/lzma-linux-x64-gnu"
@@ -9749,6 +9538,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm-eabi"
         }
@@ -9783,6 +9576,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm64"
@@ -9819,6 +9616,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-arm64"
         }
@@ -9853,6 +9654,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-x64"
@@ -9889,6 +9694,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-arm64"
         }
@@ -9923,6 +9732,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-x64"
@@ -9959,6 +9772,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-gnueabihf"
         }
@@ -9993,6 +9810,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-musleabihf"
@@ -10029,6 +9850,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-gnu"
         }
@@ -10063,6 +9888,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-musl"
@@ -10099,6 +9928,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-gnu"
         }
@@ -10133,6 +9966,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-musl"
@@ -10169,6 +10006,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-gnu"
         }
@@ -10203,6 +10044,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-musl"
@@ -10239,6 +10084,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-gnu"
         }
@@ -10273,6 +10122,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-musl"
@@ -10309,6 +10162,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-s390x-gnu"
         }
@@ -10343,6 +10200,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-gnu"
@@ -10379,6 +10240,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-musl"
         }
@@ -10413,6 +10278,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openbsd-x64"
@@ -10449,6 +10318,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openharmony-arm64"
         }
@@ -10483,6 +10356,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-arm64-msvc"
@@ -10519,6 +10396,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-ia32-msvc"
         }
@@ -10554,6 +10435,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-gnu"
         }
@@ -10588,6 +10473,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-msvc"
@@ -11462,40 +11351,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@types/sizzle"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toastify-js",
-      "group": "@types",
-      "version": "1.12.4",
-      "bom-ref": "openregister@1.0.0|@types/toastify-js@1.12.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40types/toastify-js@1.12.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@types/toastify-js/-/toastify-js-1.12.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "cdf647538b4a7df3c29d945eee98effde14acd3547a3329ec0508a6828d9e201629ca809473fedd1b91988c0972713e1bff66878318d39e443d3d47491067f9f"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@types/toastify-js"
         }
       ]
     },
@@ -12396,8 +12251,8 @@
       "type": "library",
       "name": "compiler-core",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/compiler-core@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/compiler-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12405,15 +12260,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-core@3.5.46",
+      "purl": "pkg:npm/%40vue/compiler-core@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c9bf8df3f9a005ca1ea8224f572248fc3dcea612eb48c5e707765050d9912d4ff57ec316e1b15f74958d8bda088fbf8403750b28a90fedbfd50a97184187a2b9"
+              "content": "c5b50a5ed3f1f71338f2076919ab68cf133276ac300b1c1adcddc7447d9bb03c25c20c153cf018e4e7fb6639fdb51b9fd5b422f48acd114bdfae203bc5800b84"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12430,8 +12285,8 @@
       "type": "library",
       "name": "compiler-dom",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/compiler-dom@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/compiler-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12439,15 +12294,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-dom@3.5.46",
+      "purl": "pkg:npm/%40vue/compiler-dom@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "063de5092c370d09c3443c70d75e57a9d2c3774fb5f0d7ed96077c3974861beb9def8871248135ede62b33e556810ad332cbc96cb87d1f37f6324c00cebbb7e9"
+              "content": "152472317908a3ea9f60d0141693e2a52bd7cec6c7eee43670870d224e3f929712c28cb6a2c208ad5cae3cd1b5bd6e809ef7fa914f0e89bfa262cda1051a2290"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12464,8 +12319,8 @@
       "type": "library",
       "name": "compiler-sfc",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/compiler-sfc@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/compiler-sfc@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12473,15 +12328,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.46",
+      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "86352f3311a1f902207a0c24b1fa7a05105895e13f6bcbde647bd347ab1afa8f9b3381d4f969eb5199613745fea4372c97c2e1c266eeef6c4fbcb324dd7530a2"
+              "content": "4f60d18bb26d7e070772bb3c027c779d1d380d798dbf243adc7eb30160a0292c9ba99245947f94d40ead3306a916bc492d90bb7e494b0cff02f41c48b8b9c72d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12498,7 +12353,7 @@
           "type": "library",
           "name": "magic-string",
           "version": "0.30.21",
-          "bom-ref": "openregister@1.0.0|@vue/compiler-sfc@3.5.46|magic-string@0.30.21",
+          "bom-ref": "openregister@1.0.0|@vue/compiler-sfc@3.5.47|magic-string@0.30.21",
           "licenses": [
             {
               "license": {
@@ -12533,8 +12388,8 @@
       "type": "library",
       "name": "compiler-ssr",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/compiler-ssr@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/compiler-ssr@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12542,15 +12397,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.46",
+      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a9e6c284bdda3f49b593e4e549ff9f656bcec007f77e50428b9a3e9f4d72911dc35f899321685e165b66a22435dbecfaebfe1c19e5ea6c1d8feec3d690685035"
+              "content": "ec293ed9e2247ed082c3fd3b19a18984fa07e5407618b98fe17433e418f2572b8bd0210ac34590bcb55bd224dd84cb1275cbdc59f2930befd37ff34918e6b6ef"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12669,8 +12524,8 @@
       "type": "library",
       "name": "reactivity",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/reactivity@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/reactivity@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12678,15 +12533,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/reactivity@3.5.46",
+      "purl": "pkg:npm/%40vue/reactivity@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "f851ed613bc6c601685f7a11b3bb28cfa2478b31afe74436e9624de8f5ad5ee4cb5d17e47d4a4351346ea1303f92265556df0d31e329b0f40b87d87ef917948d"
+              "content": "ea2baca473b29fdc9e9ea87010b42239e05af895f76e92d569dc20f1cc0d92c96a70e2591ee494b1b17b114c3dda757889f2a367317bf044272d3847c0e9df00"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12703,8 +12558,8 @@
       "type": "library",
       "name": "runtime-core",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/runtime-core@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/runtime-core@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12712,15 +12567,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-core@3.5.46",
+      "purl": "pkg:npm/%40vue/runtime-core@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "78953328051a1c09ad9f2b3f97da9db8fcd49c1ad83249ac094ed337ebdb48e4a99bc91c1134fb9da70ac483b83017a3fd788eada573abe952799bfba35fff8d"
+              "content": "85de688e2ff4625075e1de242ef99af278fdab496d62e58b4bd3a2ec804d76a84d4cf371ce63118b88917c8e97ec8eae7fa6bb1ad0fb3d961d1996fff5fbe2c7"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12737,8 +12592,8 @@
       "type": "library",
       "name": "runtime-dom",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/runtime-dom@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/runtime-dom@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12746,15 +12601,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-dom@3.5.46",
+      "purl": "pkg:npm/%40vue/runtime-dom@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e8bee56c1bd74d804516322ddb96b4a607699a7dcdb3c46a52735589b4731786e0ca2589bea3a12845793176162a50adb5913768678937c9af7a8fba22b20a5c"
+              "content": "b8449096c825016178d25912b8ef589ada3e3426a058fd436cba59a4cbd734257e0000eac6e1f969ac49aeecbffd8bb2d15b76b61ff6e4f61c11ac0f97762707"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12771,8 +12626,8 @@
       "type": "library",
       "name": "server-renderer",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/server-renderer@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/server-renderer@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12780,15 +12635,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/server-renderer@3.5.46",
+      "purl": "pkg:npm/%40vue/server-renderer@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e2673461644473a399e690c28a0bca3c3cc8515f9a722887f76cafc934bac5a1c7c56ffcd2b31c790427d75a587bb384101b76610818591f7317c405df418951"
+              "content": "5a81ed3888b49acbd693ce75e744dc08459d29f78470f3b6c28f324349568b551688d8e25568bee5929884ee201dee03e4d6f4b81541cd924eb497d2f8902cb4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12805,8 +12660,8 @@
       "type": "library",
       "name": "shared",
       "group": "@vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|@vue/shared@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|@vue/shared@3.5.47",
       "licenses": [
         {
           "license": {
@@ -12814,15 +12669,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/shared@3.5.46",
+      "purl": "pkg:npm/%40vue/shared@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3f559e3db7731eb7087225ad998d889bd10585d6a4777ad9c58aaf6a539add27e8c6d177e50f148668f5b4a9fa6d63f8bad70ea4df1aa3a06825422dab451ffa"
+              "content": "32b201880a163c4b3d3418366449538216943037e954bf996e8830df5b1a63dbe61d74a106770e014cee62401501245607702c0e1802727f0bf4b0c6ecb7b3d9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17365,8 +17220,8 @@
     {
       "type": "library",
       "name": "eslint",
-      "version": "10.15.0",
-      "bom-ref": "openregister@1.0.0|eslint@10.15.0",
+      "version": "10.16.0",
+      "bom-ref": "openregister@1.0.0|eslint@10.16.0",
       "licenses": [
         {
           "license": {
@@ -17374,15 +17229,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/eslint@10.15.0",
+      "purl": "pkg:npm/eslint@10.16.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
+          "url": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb95a0e29fb37b7b06d5612b62050eff71f521021f141ca6554034168fd74de04e2d2e9440851e929489f2c751927eceef08e1f386f9e70feba2a6af1f669272"
+              "content": "5eedcf44b1bfc02699599db482413151c36a2f69965ac5d347e2e59f74a87f863d5ae03aefc7c7f61ae543c07a50dc1b4e7b0a74374160e7768f1b7271755319"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17403,7 +17258,7 @@
           "type": "library",
           "name": "ajv",
           "version": "6.15.0",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|ajv@6.15.0",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|ajv@6.15.0",
           "licenses": [
             {
               "license": {
@@ -17440,7 +17295,7 @@
           "type": "library",
           "name": "eslint-visitor-keys",
           "version": "5.0.1",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|eslint-visitor-keys@5.0.1",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|eslint-visitor-keys@5.0.1",
           "licenses": [
             {
               "license": {
@@ -17477,7 +17332,7 @@
           "type": "library",
           "name": "espree",
           "version": "11.2.0",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|espree@11.2.0",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|espree@11.2.0",
           "licenses": [
             {
               "license": {
@@ -17514,7 +17369,7 @@
           "type": "library",
           "name": "json-schema-traverse",
           "version": "0.4.1",
-          "bom-ref": "openregister@1.0.0|eslint@10.15.0|json-schema-traverse@0.4.1",
+          "bom-ref": "openregister@1.0.0|eslint@10.16.0|json-schema-traverse@0.4.1",
           "licenses": [
             {
               "license": {
@@ -18549,6 +18404,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
@@ -25680,8 +25539,8 @@
     {
       "type": "library",
       "name": "source-map-js",
-      "version": "1.2.4",
-      "bom-ref": "openregister@1.0.0|source-map-js@1.2.4",
+      "version": "1.3.0",
+      "bom-ref": "openregister@1.0.0|source-map-js@1.3.0",
       "licenses": [
         {
           "license": {
@@ -25689,15 +25548,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/source-map-js@1.2.4",
+      "purl": "pkg:npm/source-map-js@1.3.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.4.tgz",
+          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "27b66332f1ddf4ed5f713ff9574f5059a69297605b5b1dc5e8ed3cb2975ef3635a99ff540741b145520f88d6d5b1d2a4a22cc7892a53a1da37be9d9b032f7530"
+              "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -27005,39 +26864,6 @@
               "value": "node_modules/tinyglobby/node_modules/picomatch"
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "toastify-js",
-      "version": "1.12.0",
-      "bom-ref": "openregister@1.0.0|toastify-js@1.12.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/toastify-js@1.12.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/toastify-js/-/toastify-js-1.12.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "1de30708ef722cfbcff64d1aa4649d3d45ab51b2e7c5428d173814a19a753c708ba65a085ffe03490ed5f07db979ffa1e223bd9f485eec899f72776737a9c3ad"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/toastify-js"
         }
       ]
     },
@@ -28639,8 +28465,8 @@
     {
       "type": "library",
       "name": "vue",
-      "version": "3.5.46",
-      "bom-ref": "openregister@1.0.0|vue@3.5.46",
+      "version": "3.5.47",
+      "bom-ref": "openregister@1.0.0|vue@3.5.47",
       "licenses": [
         {
           "license": {
@@ -28648,15 +28474,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue@3.5.46",
+      "purl": "pkg:npm/vue@3.5.47",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue/-/vue-3.5.46.tgz",
+          "url": "https://registry.npmjs.org/vue/-/vue-3.5.47.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d245b90a07e330f06a987d79f34e3d49a1359aeb9fa7e2bf672af0bd2130af0624cba401ef32f6cbc9177ebba778a6fd3b5d9e874c4024be82552a736fda342a"
+              "content": "79bd965f6f18f3de6ef704955435ebe69be2a476f753cc12bd8aa84f9514a86e627663634f5ebd0439e18a039f9043fecc8ea70d59e11ea660ac446927dd0cd3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -29460,27 +29286,6 @@
       "ref": "dragonmantank/cron-expression-3.6.1.0"
     },
     {
-      "ref": "elastic/transport-9.0.1.0",
-      "dependsOn": [
-        "nyholm/psr7-1.8.2.0",
-        "open-telemetry/api-1.10.0.0",
-        "php-http/httplug-2.4.1.0",
-        "psr/http-client-1.0.3.0",
-        "psr/http-factory-1.1.0.0",
-        "psr/http-message-2.0.0.0",
-        "psr/log-3.0.2.0"
-      ]
-    },
-    {
-      "ref": "elasticsearch/elasticsearch-9.5.0.0",
-      "dependsOn": [
-        "elastic/transport-9.0.1.0",
-        "psr/http-client-1.0.3.0",
-        "psr/http-message-2.0.0.0",
-        "psr/log-3.0.2.0"
-      ]
-    },
-    {
       "ref": "guzzlehttp/guzzle-7.17.0.0",
       "dependsOn": [
         "guzzlehttp/promises-2.6.2.0",
@@ -29522,7 +29327,7 @@
       "ref": "markbaker/matrix-3.0.1.0"
     },
     {
-      "ref": "minishlink/web-push-11.0.0.0",
+      "ref": "minishlink/web-push-11.0.1.0",
       "dependsOn": [
         "php-http/httplug-2.4.1.0",
         "psr/http-client-1.0.3.0",
@@ -29530,29 +29335,8 @@
         "psr/http-message-2.0.0.0",
         "psr/log-3.0.2.0",
         "spomky-labs/base64url-2.0.4.0",
-        "symfony/polyfill-php83-1.43.0.0",
-        "web-token/jwt-library-4.3.0.0"
-      ]
-    },
-    {
-      "ref": "nyholm/psr7-1.8.2.0",
-      "dependsOn": [
-        "psr/http-factory-1.1.0.0",
-        "psr/http-message-2.0.0.0"
-      ]
-    },
-    {
-      "ref": "open-telemetry/api-1.10.0.0",
-      "dependsOn": [
-        "open-telemetry/context-1.5.0.0",
-        "psr/log-3.0.2.0",
-        "symfony/polyfill-php82-1.43.0.0"
-      ]
-    },
-    {
-      "ref": "open-telemetry/context-1.5.0.0",
-      "dependsOn": [
-        "symfony/polyfill-php82-1.43.0.0"
+        "symfony/polyfill-php83-1.44.1.0",
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
@@ -29684,7 +29468,7 @@
       "ref": "spomky-labs/base64url-2.0.4.0"
     },
     {
-      "ref": "spomky-labs/pki-framework-1.6.3.0",
+      "ref": "spomky-labs/pki-framework-1.6.4.0",
       "dependsOn": [
         "brick/math-1.0.0.0"
       ]
@@ -29708,7 +29492,7 @@
       "ref": "symfony/polyfill-php82-1.43.0.0"
     },
     {
-      "ref": "symfony/polyfill-php83-1.43.0.0"
+      "ref": "symfony/polyfill-php83-1.44.1.0"
     },
     {
       "ref": "symfony/polyfill-uuid-1.37.0.0"
@@ -29765,30 +29549,30 @@
       ]
     },
     {
-      "ref": "web-token/jwt-library-4.3.0.0",
+      "ref": "web-token/jwt-library-4.3.1.0",
       "dependsOn": [
         "brick/math-1.0.0.0",
         "psr/clock-1.0.0.0",
-        "spomky-labs/pki-framework-1.6.3.0",
+        "spomky-labs/pki-framework-1.6.4.0",
         "symfony/deprecation-contracts-3.8.1.0",
-        "web-token/jwt-rsa15-4.3.0.0",
-        "web-token/jwt-unsecured-4.3.0.0"
+        "web-token/jwt-rsa15-4.3.1.0",
+        "web-token/jwt-unsecured-4.3.1.0"
       ]
     },
     {
-      "ref": "web-token/jwt-rsa15-4.3.0.0",
+      "ref": "web-token/jwt-rsa15-4.3.1.0",
       "dependsOn": [
-        "web-token/jwt-library-4.3.0.0"
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
-      "ref": "web-token/jwt-unsecured-4.3.0.0",
+      "ref": "web-token/jwt-unsecured-4.3.1.0",
       "dependsOn": [
-        "web-token/jwt-library-4.3.0.0"
+        "web-token/jwt-library-4.3.1.0"
       ]
     },
     {
-      "ref": "webonyx/graphql-php-15.39.0.0"
+      "ref": "webonyx/graphql-php-15.52.1.0"
     },
     {
       "ref": "yethee/tiktoken-0.10.0.0",
@@ -29826,10 +29610,9 @@
         "adbario/php-dot-notation-3.6.0.0",
         "ddn/sapp-dev-feat/chained-filter-text-replace",
         "dragonmantank/cron-expression-3.6.1.0",
-        "elasticsearch/elasticsearch-9.5.0.0",
         "guzzlehttp/guzzle-7.17.0.0",
         "jwadhams/json-logic-php-1.5.1.0",
-        "minishlink/web-push-11.0.0.0",
+        "minishlink/web-push-11.0.1.0",
         "opis/json-schema-2.6.3.0",
         "phpoffice/phpspreadsheet-5.12.0.0",
         "phpseclib/phpseclib-4.0.4.0",
@@ -29843,8 +29626,8 @@
         "symfony/yaml-7.4.24.0",
         "theodo-group/llphant-1.10.12.0",
         "twig/twig-3.31.1.0",
-        "web-token/jwt-library-4.3.0.0",
-        "webonyx/graphql-php-15.39.0.0",
+        "web-token/jwt-library-4.3.1.0",
+        "webonyx/graphql-php-15.52.1.0",
         "zbateson/mail-mime-parser-3.0.9.0"
       ]
     }

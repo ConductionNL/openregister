@@ -7,6 +7,7 @@
  * directly against a synthetic `this` context rather than mounting.
  */
 
+import { showError as mockShowError } from '@nextcloud/dialogs'
 // Mock the store singletons the component imports so we can assert dispatches.
 import { reactive } from 'vue'
 import SearchIndex from './SearchIndex.vue'
@@ -284,6 +285,20 @@ describe('SearchIndex — presentation dispatch (REQ-VIEW-PRES-05)', () => {
 			})
 
 			expect(rejectMove).toHaveBeenCalledWith('obj-3', expect.any(String))
+		})
+	})
+
+	describe('handleKanbanMoveRejected (REQ-VIEW-KANBAN-03)', () => {
+		it('shows the server\'s reason to the user', () => {
+			mockShowError.mockClear()
+			methodCall('handleKanbanMoveRejected', {}, { reason: 'No transition allows moving "status" from "done" to "todo".' })
+			expect(mockShowError).toHaveBeenCalledWith('No transition allows moving "status" from "done" to "todo".')
+		})
+
+		it('shows a generic reason when the server gave none', () => {
+			mockShowError.mockClear()
+			methodCall('handleKanbanMoveRejected', {}, {})
+			expect(mockShowError).toHaveBeenCalledWith('The move was rejected by the server.')
 		})
 	})
 

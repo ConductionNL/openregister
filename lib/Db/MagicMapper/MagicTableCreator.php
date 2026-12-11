@@ -130,7 +130,12 @@ final class MagicTableCreator {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function definition(MagicTableDdl $ddl, array $column): string {
-		$sql = new MagicColumnSql(isPostgres: $ddl->isPostgres, jsonAsText: $ddl->isMariaDb, orderedJsonAsText: $ddl->reordersJsonKeys);
+		$sql = new MagicColumnSql(
+			isPostgres: $ddl->isPostgres,
+			jsonAsText: $ddl->isMariaDb,
+			orderedJsonAsText: $ddl->reordersJsonKeys,
+			isSqlite: $ddl->isSqlite
+		);
 		$colName = $sql->quote(name: $column['name']);
 		$def = $colName . ' ' . $sql->type(type: $column['type'], column: $column);
 

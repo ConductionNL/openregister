@@ -1,10 +1,12 @@
 import { getCurrentUser } from '@nextcloud/auth'
+import { loadState } from '@nextcloud/initial-state'
 import { mount } from '@vue/test-utils'
 import MainMenu from './MainMenu.vue'
 import { organisationStore } from '../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s) => `[${app}] ${s}` }))
 jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn() }))
+jest.mock('@nextcloud/initial-state', () => ({ __esModule: true, loadState: jest.fn((app, key, fallback) => fallback) }))
 jest.mock('../store/store.js', () => {
 	const { reactive } = require('vue')
 	return { __esModule: true, organisationStore: reactive({ activeOrganisation: null }) }
@@ -61,6 +63,10 @@ describe('MainMenu', () => {
 		expect(mountMenu().wrapper.find('button.org').text()).toBe('[openregister] No organisation')
 	})
 
+	it('marks its nav as the one the app root blurs', () => {
+		expect(nav(mountMenu().wrapper).classes()).toContain('cn-app-root__nav')
+	})
+
 	it('navigates to the dashboard from the primary action', async () => {
 		const { wrapper, push } = mountMenu()
 		await wrapper.find('button.org').trigger('click')
@@ -73,8 +79,17 @@ describe('MainMenu', () => {
 		expect(props.isAdmin).toBe(true)
 		expect(props.manifest).toEqual({
 			menu: [{ id: 'dashboard' }],
-			runtime: { user: { locale: 'nl', isAdmin: true }, flag: true },
+			runtime: { user: { locale: 'nl', isAdmin: true }, app: { featuresRoadmapEnabled: true }, flag: true },
 		})
+	})
+
+	it('tells the nav the Features & roadmap entry is off when the administrator turned it off', () => {
+		loadState.mockImplementation((app, key, fallback) => (key === 'features_roadmap_disabled' ? true : fallback))
+		try {
+			expect(nav(mountMenu().wrapper).props().manifest.runtime.app.featuresRoadmapEnabled).toBe(false)
+		} finally {
+			loadState.mockImplementation((app, key, fallback) => fallback)
+		}
 	})
 
 	it.each([
@@ -92,7 +107,7 @@ describe('MainMenu', () => {
 	it('builds a runtime user when the manifest has no runtime', () => {
 		const { wrapper } = mountMenu()
 		wrapper.vm.manifest = { menu: [] }
-		expect(wrapper.vm.navManifest).toEqual({ menu: [], runtime: { user: { isAdmin: false } } })
+		expect(wrapper.vm.navManifest).toEqual({ menu: [], runtime: { user: { isAdmin: false }, app: { featuresRoadmapEnabled: true } } })
 	})
 
 	it('translates menu keys in the openregister domain', () => {

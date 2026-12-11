@@ -6,7 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { canTranslate, draftedAndSkipped, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, draftedAndSkipped, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
 
 describe('objectTranslation', () => {
 	it('reads the translatable properties in schema order', () => {
@@ -35,6 +35,28 @@ describe('objectTranslation', () => {
 
 		expect(updated).toEqual({ id: 'u', title: { nl: 'Vergunning', de: 'Genehmigung', en: 'Permit' }, body: { nl: 'Tekst', en: 'Text' }, code: 'A1' })
 		expect(object.title).toEqual({ nl: 'Vergunning', de: 'Genehmigung' })
+	})
+
+	it('builds on every language of the record, not the reader\'s negotiated strings', () => {
+		// An English reader's page holds the negotiated English text; the record holds nl and de too.
+		const page = { id: 'u', title: 'Permit', body: 'Text', code: 'A1' }
+		const all = { id: 'u', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', de: 'Text DE' }, code: 'A1' }
+		const base = withAllLanguages(page, all, ['title', 'body'])
+
+		expect(base).toEqual({ id: 'u', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', de: 'Text DE' }, code: 'A1' })
+		expect(withTranslations(base, { to: 'fr', translated: { title: 'Permis' } })).toEqual({
+			id: 'u',
+			title: { nl: 'Vergunning', en: 'Permit', fr: 'Permis' },
+			body: { nl: 'Tekst', de: 'Text DE' },
+			code: 'A1',
+		})
+		expect(page.title).toBe('Permit')
+	})
+
+	it('keeps a field the full read does not hold as a map, and has nothing to build on without the read', () => {
+		expect(withAllLanguages({ title: 'Oud' }, { title: 'Oud' }, ['title'])).toEqual({ title: 'Oud' })
+		expect(withAllLanguages({ title: 'Oud' }, null, ['title'])).toBeNull()
+		expect(withAllLanguages(null, { title: { nl: 'x' } }, ['title'])).toBeNull()
 	})
 
 	it('gives an empty field only its new slot', () => {

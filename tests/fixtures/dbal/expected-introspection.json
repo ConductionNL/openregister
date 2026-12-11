@@ -33,7 +33,8 @@
                     },
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 }
             },
             "required": [
@@ -79,7 +80,8 @@
                     },
                     "objectConfiguration": {
                         "handling": "related-object"
-                    }
+                    },
+                    "x-openregister-inverse": true
                 }
             },
             "required": [

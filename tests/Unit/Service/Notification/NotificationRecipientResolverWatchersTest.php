@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUserManager;
@@ -59,9 +59,9 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	/**
 	 * The RBAC evaluator, mocked.
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectAccessInterface
 	 */
-	private PermissionHandlerInterface $permissions;
+	private ObjectAccessInterface $permissions;
 
 	/**
 	 * Build the fixtures.
@@ -73,7 +73,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 		$this->object->setUuid('uuid-case-1');
 
 		$this->watchers = $this->createMock(ObjectWatchersInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 	}//end setUp()
 
 	/**
@@ -89,7 +89,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 					return $this->watchers;
 				}
 
-				if ($id === PermissionHandlerInterface::class) {
+				if ($id === ObjectAccessInterface::class) {
 					return $this->permissions;
 				}
 

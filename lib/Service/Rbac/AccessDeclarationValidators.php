@@ -91,16 +91,30 @@ final class AccessDeclarationValidators {
 	/**
 	 * The parent property a schema's hierarchy names, or null when it declares none.
 	 *
-	 * Read by the same reader access inheritance uses, so the tree presentation
-	 * of a saved view and access inheritance agree on one declaration.
+	 * The one reader of the annotation's parent key, shared by access
+	 * inheritance (HierarchyGrantExpander::declarationFor(), through its
+	 * parentPropertyOf()) and the tree presentation of a saved view, so a
+	 * hierarchy is declared once for both. `parent` wins over the older
+	 * `parentField` spelling.
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return string|null The parent property, or null without a hierarchy.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function hierarchyParentOf(Schema $schema): ?string {
-		return HierarchyGrantExpander::parentPropertyOf(schema: $schema);
+		$block = (($schema->getConfiguration() ?? [])[self::HIERARCHY_ANNOTATION] ?? null);
+		if (is_array($block) === false) {
+			return null;
+		}
+
+		$parent = trim((string)($block['parent'] ?? ($block['parentField'] ?? '')));
+		if ($parent === '') {
+			return null;
+		}
+
+		return $parent;
 	}//end hierarchyParentOf()
 }//end class

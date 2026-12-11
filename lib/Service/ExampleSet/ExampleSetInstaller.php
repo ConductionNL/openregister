@@ -384,7 +384,15 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$run         = new ExampleSetInstallRun(plan: $plan, record: $this->objects->record->read(set: (string) $plan['set']));
 		$terms       = new ExampleSetAccountTerms(set: $run->set(), adopt: $request->adopt, password: $request->password);
 		$accounts    = new ExampleSetAccountsInstall(plan: $plan, terms: $terms);
-		$run->report = array_merge($report, $this->setup->people->install(install: $accounts, record: $run->record));
+		$run->report = $report;
+		// A refresh (`--refresh`, the daily refresh) rewrites the set's data only.
+		// Accounts, groups, memberships and sub-admin rights are made on install;
+		// re-making them here would hand back what an admin took away since.
+		// What is gone is reported under `missing` (proven()).
+		if ($run->refresh() === false) {
+			$run->report = array_merge($report, $this->setup->people->install(install: $accounts, record: $run->record));
+		}
+
 		$run->base   = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
 		// A grant goes only to a group this set created (ExampleSetGrants).
 		$run->base['setGroups'] = $run->record['groups'];

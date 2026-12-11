@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
@@ -42,9 +44,53 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Every public method of AuditTrailMapper. Callers depend on this interface, not on the class.
  *
- * It extends the Core port through which Core records an action on one object.
+ * It extends the Core port through which Core records an action on one object, and the Core port
+ * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
+ * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface {
+
+	/**
+	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
+	 *
+	 * @var string[]
+	 */
+	public const QUERY_COLUMNS = [
+		'id',
+		'uuid',
+		'schema',
+		'register',
+		'object',
+		'object_uuid',
+		'action',
+		'changed',
+		'user',
+		'user_name',
+		'session',
+		'request',
+		'ip_address',
+		'version',
+		'created',
+		// Flow attribution. Absent from this allowlist a filter is
+		// not rejected — it is silently DROPPED by the `continue`
+		// in findTrail(), so `?flow_run=<uuid>` would return the whole
+		// unfiltered audit trail with a 200 and read as a run that
+		// had touched everything on the instance.
+		'flow_run',
+		'flow_node',
+		'flow_step',
+		// The cause and its run. Absent from this allowlist a
+		// filter is not rejected, it is silently DROPPED by the
+		// `continue` in findTrail() — so `?cause=import` would answer the
+		// WHOLE unfiltered trail with a 200 and read as a load
+		// that had touched everything on the instance.
+		'cause',
+		'cause_run',
+		// REQ-HSA-011: the list reads one category at a time. Absent from
+		// this allowlist the filter would be dropped and the administrative
+		// rows mixed into the record history.
+		'category',
+	];
 
 	/**
 	 * The most changes one slug backfill entry lists; the rest is in the log.
@@ -644,17 +690,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
-
-	/**
-	 * Clear all audit trail logs (not just expired ones)
-	 *
-	 * This method deletes all audit trail logs from the database
-	 *
-	 * @return bool True if any logs were deleted, false otherwise
-	 *
-	 * @throws \Exception If the deletion fails
-	 */
-	public function clearAllLogs(): bool;
 
 	/**
 	 * Set expiry dates for audit trails based on retention period in milliseconds

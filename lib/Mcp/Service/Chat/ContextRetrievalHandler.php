@@ -31,7 +31,7 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
@@ -68,7 +68,7 @@ class ContextRetrievalHandler {
 	/**
 	 * Constructor
 	 *
-	 * @param VectorEmbeddingsInterface $vectorService Vector embeddings service.
+	 * @param VectorSearchInterface $vectorService Vector embeddings service.
 	 * @param ObjectOperationsInterface $objectService Object service for database search.
 	 * @param LoggerInterface $logger Logger.
 	 *
@@ -77,7 +77,7 @@ class ContextRetrievalHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
-		private readonly VectorEmbeddingsInterface $vectorService,
+		private readonly VectorSearchInterface $vectorService,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
@@ -290,12 +290,14 @@ class ContextRetrievalHandler {
 			return $this->arrayResults(results: $results, searchMode: $settings['searchMode']);
 		}
 
-		$results = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit);
-		if ($settings['searchMode'] === 'hybrid') {
-			$request = new HybridSearchRequest(query: $query, keywordResults: $results, limit: $fetchLimit);
-			$hybrid  = $this->vectorService->hybridSearch(request: $request);
-			$results = $hybrid['results'] ?? [];
+		if ($settings['searchMode'] !== 'hybrid') {
+			return $this->arrayResults(results: $this->searchKeywordOnly(query: $query, _limit: $fetchLimit), searchMode: $settings['searchMode']);
 		}
+
+		// The keyword half is widened as far as the vector half (openregister#14264).
+		$keyword = $this->searchKeywordOnly(query: $query, _limit: $fetchLimit * HybridSearchRequest::CANDIDATE_FACTOR);
+		$hybrid  = $this->vectorService->hybridSearch(request: new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $fetchLimit));
+		$results = $hybrid['results'] ?? [];
 
 		return $this->arrayResults(results: $results, searchMode: $settings['searchMode']);
 	}//end searchResults()

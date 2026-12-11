@@ -53,6 +53,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Object\Correction
  * @uses \OCA\OpenRegister\Service\Object\CorrectionAuditing
  * @uses \OCA\OpenRegister\Service\Object\CorrectionTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class CorrectionServiceGoldenTest extends TestCase {
 

@@ -426,3 +426,4 @@ that number is read, so "done" is a measurement rather than an opinion.
       store on the instance the measurement was taken on, which the sandbox
       cannot reach, and a purge deletes production data, so it is Ruben's
       call. DECISION (lane) in COORDINATOR-QUEUE.md: not purged from here.
+  - 7 Dec 2026, laptop demo host (localhost-1; Ruben's 7 Dec decision approves the purge, local first): the purge command exists as integriq's `occ integriq:events:purge-recursion` (dry run unless --apply; scoped to the three recursion `source` values and the messages whose event is gone). Dry run on the laptop stack (NC 34.0.0 + PG 16, integriq development ea71a83f, zuiddrecht example set): Events 0 (0 generated from events, 0 genuine), Messages 0, Orphan messages 0, so there is nothing to apply here. Open: the production dry-run count logged in COORDINATOR-QUEUE.md, then --apply, from a host that reaches production.

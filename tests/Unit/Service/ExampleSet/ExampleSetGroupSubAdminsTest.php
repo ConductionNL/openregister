@@ -188,4 +188,66 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 		$this->assertNotSame('created', $report['memberships']['cases-handlers / esra.demir']);
 		$this->assertNotSame('created', $report['subAdmins']['cases-handlers / sanne.devries']);
 	}//end testARefusedMembershipAndSubAdminAreDroppedWithTheirReason()
+
+	/**
+	 * A sub-admin on a group that exists and the set did not create is skipped, not granted:
+	 * the rest of the set installs and the skipped grant is named under `missing` (decided
+	 * 8 Dec 2026; refusing the whole set left dossiq's KvK set uninstallable).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	public function testASubAdminOnAGroupTheSetDidNotCreateIsSkipped(): void {
+		$this->handlers(subAdmins: ['sanne']);
+		$this->accounts->groups['cases-handlers'] = ['someone'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame(expected: [], actual: $report['refusals']);
+		$this->assertSame(expected: [], actual: ($this->accounts->subAdmins['cases-handlers'] ?? []));
+		$this->assertSame(expected: 'skipped', actual: $report['subAdmins']['cases-handlers / sanne.devries']);
+		$this->assertContains(
+			needle: 'sub-admin cases-handlers / sanne.devries: not granted, the group exists and this set did not create it',
+			haystack: $report['missing']
+		);
+		$this->assertSame(expected: 'created', actual: $report['memberships']['cases-handlers / esra.demir']);
+		$this->assertFalse(condition: $report['ok']);
+	}//end testASubAdminOnAGroupTheSetDidNotCreateIsSkipped()
+
+	/**
+	 * A skipped grant is recorded once, however often the set is installed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	public function testASkippedGrantIsRecordedOnce(): void {
+		$this->handlers(subAdmins: ['sanne']);
+		$this->accounts->groups['cases-handlers'] = ['someone'];
+
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$missing = array_filter($report['missing'], static fn (string $line): bool => str_starts_with($line, 'sub-admin cases-handlers'));
+		$this->assertCount(expectedCount: 1, haystack: $missing);
+	}//end testASkippedGrantIsRecordedOnce()
+
+	/**
+	 * Members are still added to a fragment group that exists before the set runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function testMembersJoinAGroupThatExistedBeforeTheSet(): void {
+		$this->handlers(subAdmins: []);
+		$this->accounts->groups['cases-handlers'] = ['someone'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame(expected: 'created', actual: $report['memberships']['cases-handlers / esra.demir']);
+		$this->assertContains(needle: 'esra.demir', haystack: $this->accounts->groups['cases-handlers']);
+	}//end testMembersJoinAGroupThatExistedBeforeTheSet()
 }//end class

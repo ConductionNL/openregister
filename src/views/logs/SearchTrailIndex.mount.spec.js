@@ -13,6 +13,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import SearchTrailIndex from './SearchTrailIndex.vue'
 import { searchTrailStore } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text),
 	translatePlural: (app, one) => one,

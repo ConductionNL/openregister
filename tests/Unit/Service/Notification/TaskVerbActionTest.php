@@ -95,9 +95,11 @@ class TaskVerbActionTest extends TestCase {
 	 * Drive the real dispatcher over the real task rule set and capture the
 	 * actions it hands the notifier for the assignee.
 	 *
+	 * @param array<string, mixed>|null $metadata The task's metadata, e.g. the outcomes it offers.
+	 *
 	 * @return array<int, array<string, mixed>> The resolved `_actions`.
 	 */
-	private function resolvedActionsForAssignment(): array {
+	private function resolvedActionsForAssignment(?array $metadata = null): array {
 		$captured = null;
 		$notification = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $method) {
@@ -178,6 +180,9 @@ class TaskVerbActionTest extends TestCase {
 		$task->setLastAction('assign');
 		$task->setPerformerType(Task::PERFORMER_USER);
 		$task->setAssignee('approver');
+		if ($metadata !== null) {
+			$task->setMetadata($metadata);
+		}
 
 		$rules = new TaskNotificationRules();
 		// Only the assignment rule, so one notification is emitted.
@@ -203,6 +208,24 @@ class TaskVerbActionTest extends TestCase {
 		// A rejecting outcome needs a comment: the button opens the form.
 		$this->assertSame('GET', $actions[1]['method']);
 		$this->assertSame('https://cloud.example/openregister.task.open/t-approve', $actions[1]['url']);
+	}
+
+	public function testAnOutcomeTheTaskDoesNotOfferOpensTheTaskInstead(): void {
+		// An advisory step offers 'advised', not 'approved': a one-click
+		// 'approved' would be refused, so the button opens the task form.
+		$actions = $this->resolvedActionsForAssignment(['outcomes' => ['advised', 'rejected', 'returned']]);
+
+		$this->assertCount(2, $actions);
+		$this->assertSame('GET', $actions[0]['method']);
+		$this->assertSame('https://cloud.example/openregister.task.open/t-approve', $actions[0]['url']);
+		$this->assertSame('GET', $actions[1]['method']);
+	}
+
+	public function testAnOfferedOutcomeStaysAOneClickPost(): void {
+		$actions = $this->resolvedActionsForAssignment(['outcomes' => ['approved', 'rejected']]);
+
+		$this->assertSame('POST', $actions[0]['method']);
+		$this->assertSame('https://cloud.example/openregister.task.complete/t-approve?outcome=approved', $actions[0]['url']);
 	}
 
 	public function testTheNotifierRendersTheMethodItWasHanded(): void {

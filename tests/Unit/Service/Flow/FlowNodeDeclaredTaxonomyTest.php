@@ -91,6 +91,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
  */
@@ -141,6 +142,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 
 			// Integrations. Reading a source is a serviceTask.
 			'HarvestSourceNode' => ['serviceTask', 'integrations'],
+			'McpClientNode' => ['serviceTask', 'integrations'],
 
 			// Logic. Branches and joins are gateways; reshaping is a scriptTask.
 			'SwitchNode' => ['gateway', 'logic'],

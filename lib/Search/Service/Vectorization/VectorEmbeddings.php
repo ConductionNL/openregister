@@ -28,7 +28,9 @@ namespace OCA\OpenRegister\Search\Service\Vectorization;
 use Exception;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion;
@@ -49,18 +51,18 @@ use Psr\Log\LoggerInterface;
  * @category Service
  * @package  OCA\OpenRegister\Service\Vectorization
  */
-class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorInterface {
+class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorInterface, VectorSearchInterface, EmbeddingAdministrationInterface {
 	/**
 	 * Constructor
 	 *
 	 * @param IDBConnection $db Database connection
-	 * @param SettingsServiceInterface $settingsService Settings service
+	 * @param AppSettingsInterface $settingsService The app settings (LLM settings)
 	 * @param VectorEmbeddingHandlers $handlers The generation, storage, search and statistics handlers
 	 * @param LoggerInterface $logger PSR-3 logger
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly VectorEmbeddingHandlers $handlers,
 		private readonly LoggerInterface $logger,
 	) {

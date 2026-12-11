@@ -13,6 +13,7 @@ import {
 	<NcAppContent>
 		<CnIndexPage
 			ref="indexPage"
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Registers')"
 			:description="
 				t(
@@ -305,6 +306,17 @@ export default {
 		ManagedBadge,
 		RegisterSchemaCard,
 		NlGovConformanceDialog,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {

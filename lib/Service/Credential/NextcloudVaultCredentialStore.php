@@ -43,8 +43,10 @@ use OCP\Security\ICredentialsManager;
 
 /**
  * Per-user encrypted-vault implementation of the credential secret store.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
-class NextcloudVaultCredentialStore implements CredentialStore {
+class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader {
 	/**
 	 * Vault key prefix for a credential secret (namespaced under the app).
 	 *
@@ -107,6 +109,8 @@ class NextcloudVaultCredentialStore implements CredentialStore {
 	 *
 	 * @return string|null The raw secret, or null when absent / not a string.
 	 *
+	 * @throws CredentialAccessDeniedException When a personal credential is asked for without a session user.
+	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function get(string $uuid, string $scope = 'personal'): ?string {
@@ -121,6 +125,25 @@ class NextcloudVaultCredentialStore implements CredentialStore {
 
 		return null;
 	}//end get()
+
+	/**
+	 * The vault holds one opaque string per credential, so its only field is `key`.
+	 *
+	 * @param string $uuid  The owning `credential` object's UUID.
+	 * @param string $scope The credential scope (`personal`|`organisation`).
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The `key` field, or null when absent.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function getFields(string $uuid, string $scope = 'personal'): ?array {
+		$value = $this->get(uuid: $uuid, scope: $scope);
+		if ($value === null) {
+			return null;
+		}
+
+		return [self::FIELD_KEY => ['value' => $value, 'secret' => true]];
+	}//end getFields()
 
 	/**
 	 * Delete the secret for a credential from its scope's vault owner.
@@ -148,18 +171,33 @@ class NextcloudVaultCredentialStore implements CredentialStore {
 	 * the pre-existing behaviour. Keeping this the ONLY place the mapping is made
 	 * guarantees write and read cannot drift (design D2).
 	 *
+	 * A personal credential without a session user has no owner to read it
+	 * under. It fails closed with an explicit refusal (#2718) instead of
+	 * falling back to the system identity, the organisation namespace, where
+	 * it would silently miss (or, written, land in the shared namespace).
+	 * Background callers act through the broker's actingUserId paths.
+	 *
 	 * @param string $scope The credential scope (`personal`|`organisation`).
 	 *
 	 * @return string The vault owner id (system identity or current user id).
 	 *
-	 * @spec openspec/specs/credential-broker/spec.md
+	 * @throws CredentialAccessDeniedException When a personal credential is asked for without a session user.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function vaultOwner(string $scope): string {
 		if ($scope === self::SCOPE_ORGANISATION) {
 			return self::SYSTEM_IDENTITY;
 		}
 
-		return $this->currentUserId();
+		$uid = $this->currentUserId();
+		if ($uid === self::SYSTEM_IDENTITY) {
+			throw new CredentialAccessDeniedException(
+				message: 'A personal credential cannot be read or stored without a signed-in user; pass the acting user.'
+			);
+		}
+
+		return $uid;
 	}//end vaultOwner()
 
 	/**

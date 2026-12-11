@@ -48,6 +48,8 @@ use Psr\Log\AbstractLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
  *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
+ * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  */
 class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 

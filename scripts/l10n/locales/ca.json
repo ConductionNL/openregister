@@ -640,6 +640,7 @@
 		"GitHub token not configured, search disabled": "TERM-TOKEN: `El testimoni de GitHub no està configurat` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
 		"GitLab token not configured, search disabled": "TERM-TOKEN: `El testimoni de GitLab no està configurat` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
 		"Personal token": "TERM-TOKEN: `Testimoni personal` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
-		"Token split": "TERM-TOKEN: `Divisió per testimonis` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12)."
+		"Token split": "TERM-TOKEN: `Divisió per testimonis` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
+		"External images and content are blocked to protect your privacy.": "REGISTER: informal possessive teva -> vostra (#14269 slipped; ca prose is formal)"
 	}
 }

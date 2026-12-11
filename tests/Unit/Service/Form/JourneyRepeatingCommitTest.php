@@ -37,6 +37,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Form\FormSubmitter
  * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
  * @uses   \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class JourneyRepeatingCommitTest extends TestCase {
 
@@ -110,9 +113,9 @@ final class JourneyRepeatingCommitTest extends TestCase {
 	}//end step()
 
 	public function testAnyRepeatsOnlyForANonEmptyForEachName(): void {
-		$this->assertTrue(JourneyRepeatingCommit::anyRepeats([['as' => 'a'], ['forEach' => 'lines']]));
-		$this->assertFalse(JourneyRepeatingCommit::anyRepeats([['as' => 'a'], ['forEach' => '  '], ['forEach' => ['lines']]]));
-		$this->assertFalse(JourneyRepeatingCommit::anyRepeats([]));
+		$this->assertTrue($this->service()->anyRepeats([['as' => 'a'], ['forEach' => 'lines']]));
+		$this->assertFalse($this->service()->anyRepeats([['as' => 'a'], ['forEach' => '  '], ['forEach' => ['lines']]]));
+		$this->assertFalse($this->service()->anyRepeats([]));
 	}//end testAnyRepeatsOnlyForANonEmptyForEachName()
 
 	public function testTheBundleIsCommittedFirstAndEachItemOnItsOwnUnderIt(): void {

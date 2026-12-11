@@ -88,6 +88,13 @@ report the refusal rather than installing part of the bundle.
 - **THEN** the install is tracked on the Configuration the first install created, at the new version
 - **AND** no second Configuration for that set is created
 
+#### Scenario: A type that wrote nothing is not reported as installed
+
+- **GIVEN** a bundle whose owning type returns an empty `installed` list
+- **WHEN** an administrator installs it
+- **THEN** the report names the type with status `nothing-installed` and the message `The install ran, but the bundle wrote nothing.`
+- **AND** it does not report the type as `installed`
+
 ## MODIFIED Requirements
 
 ### Requirement: A store descriptor MUST carry every per-app parameter

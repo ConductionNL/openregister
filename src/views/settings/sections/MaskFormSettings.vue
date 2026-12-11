@@ -50,7 +50,7 @@ import { COUNTED_FORMS, DEFAULT_KEEP, MASK_FORM_TYPES, maskFormsFromRows, rowsFr
 /**
  * Per detected type, the form the anonymised copy shows.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+ * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
  */
 export default {
 	name: 'MaskFormSettings',
@@ -75,7 +75,7 @@ export default {
 		 * Take over the stored mask forms when they change.
 		 *
 		 * @param {object} stored The stored mask forms
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		value(stored) {
 			this.rows = rowsFromMaskForms(stored)
@@ -90,7 +90,7 @@ export default {
 		 *
 		 * @param {string} type The entity type
 		 * @return {string} The label
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		typeLabel(type) {
 			const entry = MASK_FORM_TYPES.find((candidate) => candidate.type === type)
@@ -102,7 +102,7 @@ export default {
 		 *
 		 * @param {string} type The entity type
 		 * @return {Array<{id: string, label: string}>} The options
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		optionsFor(type) {
 			const labels = {
@@ -120,7 +120,7 @@ export default {
 		 *
 		 * @param {object} row The row
 		 * @return {object} The option
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		optionFor(row) {
 			return this.optionsFor(row.type).find((option) => option.id === row.form)
@@ -131,7 +131,7 @@ export default {
 		 *
 		 * @param {string} form The form
 		 * @return {boolean} True for first and last
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		counted(form) {
 			return COUNTED_FORMS.includes(form)
@@ -143,7 +143,7 @@ export default {
 		 * @param {object} row The row
 		 * @param {object|null} option The chosen option
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		setForm(row, option) {
 			if (!option) {
@@ -162,7 +162,7 @@ export default {
 		 * @param {object} row The row
 		 * @param {string} value The typed count
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		setKeep(row, value) {
 			const keep = Number.parseInt(value, 10)
@@ -177,7 +177,7 @@ export default {
 		 * Emit the map the rows describe.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		emitChange() {
 			/**

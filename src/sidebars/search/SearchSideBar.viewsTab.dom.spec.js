@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * The rendered Views tab and active facet filters of the search sidebar:
  * which saved views it lists, in what order and with which badges, what its
@@ -9,7 +10,12 @@
  */
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnIndexSidebar: {
 		name: 'CnIndexSidebar',
@@ -181,7 +187,6 @@ beforeEach(() => {
 	globalThis.OC = {
 		getCurrentUser: () => ({ uid: 'me' }),
 		requestToken: 'tok',
-		Notification: { showTemporary: jest.fn() },
 	}
 	globalThis.fetch = jest.fn()
 })
@@ -342,7 +347,7 @@ describe('search sidebar views tab', () => {
 			body: JSON.stringify({ favoredBy: ['other'] }),
 		})
 		expect(stores.viewsStore.fetchViews).toHaveBeenCalledTimes(1)
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Removed from favorites')
+		expect(showSuccess).toHaveBeenCalledWith('Removed from favorites')
 	})
 })
 

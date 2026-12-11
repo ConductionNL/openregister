@@ -152,7 +152,7 @@ class FlowRunControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Make getActiveOrganisation() answer with an organisation of this uuid.
+	 * Make getActiveOrganisation() and activeOrganisationUuid() answer with an organisation of this uuid.
 	 *
 	 * @param string|null $uuid The organisation uuid, or null for "no active organisation".
 	 *
@@ -161,12 +161,14 @@ class FlowRunControllerTest extends TestCase {
 	private function activeOrganisation(?string $uuid): void {
 		if ($uuid === null) {
 			$this->organisations->method('getActiveOrganisation')->willReturn(null);
+			$this->organisations->method('activeOrganisationUuid')->willReturn(null);
 			return;
 		}
 
 		$organisation = new Organisation();
 		$organisation->setUuid($uuid);
 		$this->organisations->method('getActiveOrganisation')->willReturn($organisation);
+		$this->organisations->method('activeOrganisationUuid')->willReturn($uuid);
 	}//end activeOrganisation()
 
 	/**
@@ -564,6 +566,75 @@ class FlowRunControllerTest extends TestCase {
 
 		$this->controller->index();
 	}
+
+	/**
+	 * A cross-flow list is served as light rows, with how each run ended.
+	 *
+	 * A run's log holds every step's full input and output; 200 whole runs of
+	 * a synchronization flow exhausted the memory limit and the page stayed
+	 * empty. The list asks the mapper for light rows and leaves the working
+	 * state out of the response.
+	 *
+	 * @return void
+	 */
+	public function testACrossFlowListServesLightRowsWithAnOutcome(): void {
+		$this->params(['flowIds' => 'flow-a,flow-b']);
+
+		$stopped = new FlowRun();
+		$stopped->setId(7);
+		$stopped->setUuid('run-stopped');
+		$stopped->setFlowId('flow-a');
+		$stopped->setStatus('stopped');
+		$failed = new FlowRun();
+		$failed->setId(8);
+		$failed->setUuid('run-failed');
+		$failed->setFlowId('flow-b');
+		$failed->setStatus('failed');
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($stopped, $failed): array {
+				$this->assertSame(FlowRunMapper::LIGHT_COLUMNS, $args[0]->columns);
+				return [$stopped, $failed];
+			});
+		$this->mapper->expects($this->exactly(2))
+			->method('outcomeOf')
+			->willReturnCallback(static fn (FlowRun $run): string => $run->getId() === 7 ? 'completed' : (string)$run->getStatus());
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame(['completed', 'failed'], array_column($rows, 'outcome'));
+		foreach (['marking', 'placeItems', 'items', 'context', 'log'] as $heavy) {
+			$this->assertArrayNotHasKey($heavy, $rows[0]);
+		}
+	}//end testACrossFlowListServesLightRowsWithAnOutcome()
+
+	/**
+	 * One flow's history keeps whole runs: its canvas reads their logs.
+	 *
+	 * @return void
+	 */
+	public function testOneFlowsHistoryKeepsWholeRuns(): void {
+		$this->params(['flowId' => 'flow-a']);
+
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setStatus('completed');
+		$run->setLog([['transition' => 'end']]);
+
+		$this->mapper->expects($this->once())
+			->method('findAllRuns')
+			->willReturnCallback(function (...$args) use ($run): array {
+				$this->assertSame(['*'], $args[0]->columns);
+				return [$run];
+			});
+		$this->mapper->expects($this->never())->method('outcomeOf');
+
+		$rows = $this->controller->index()->getData()['results'];
+
+		$this->assertSame([['transition' => 'end']], $rows[0]['log']);
+		$this->assertSame('completed', $rows[0]['outcome']);
+	}//end testOneFlowsHistoryKeepsWholeRuns()
 
 	/**
 	 * A `since` with a UTC offset is bound as the UTC instant it names.

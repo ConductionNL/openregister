@@ -44,6 +44,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister
  * @covers \OCA\OpenRegister\Repair\AbstractRegisterImportStep
  * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
+ * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
 class ImportTranslationGlossaryRegisterTest extends TestCase {
 

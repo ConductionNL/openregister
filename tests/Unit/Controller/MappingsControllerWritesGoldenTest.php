@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\MappingService;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\MappingsControllerFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -91,7 +91,7 @@ class MappingsControllerWritesGoldenTest extends TestCase {
 			$this->createMock(IAppConfig::class),
 			$mapper,
 			$this->createMock(MappingService::class),
-			$this->createMock(OrganisationService::class),
+			$this->createMock(TenancyInterface::class),
 			$logger
 		);
 	}

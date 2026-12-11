@@ -30,6 +30,12 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\DestructionCheckJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
@@ -221,7 +227,13 @@ class DestructionCheckJobListCreationTest extends TestCase {
 			ArchivalSettingsInterface::class => $settings,
 			IAppConfig::class                      => $appConfig,
 			SaveObject::class                      => $saver,
-			SaveObjectWriterInterface::class       => $saver,
+			ObjectWriterInterface::class           => new ObjectWrites(
+				mapper: $this->createMock(MagicObjectWriterInterface::class),
+				saver: $saver,
+				validator: $this->createMock(ObjectValidatorInterface::class),
+				runLocks: $this->createMock(RunLockReleaseInterface::class),
+				masters: $this->createMock(MasterRecomputeInterface::class)
+			),
 			INotificationManager::class            => $this->notifications(),
 			IGroupManager::class                   => $this->archivists(),
 		];

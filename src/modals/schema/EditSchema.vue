@@ -23,7 +23,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
 			:catalogueVocabulary="catalogueVocabulary"
-			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || 0"
+			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || objectCount"
 			showExtendSchema
 			showAnalyzeProperties
 			showValidateObjects
@@ -128,6 +128,7 @@ import { NcButton } from '@nextcloud/vue'
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 // Imported under another name: the template compiler binds an import before a computed of the same name.
 import { catalogueVocabulary as vocabularyOfTheCatalogue } from '../../services/schemaCatalogue.js'
+import { schemaObjectCount } from './schemaObjectCount.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -178,6 +179,10 @@ export default {
 		CnDialog,
 		NcButton,
 	},
+
+	// The schema page opens this editor on a schema read without its stats, so
+	// the count the Delete objects and Delete buttons depend on is read here.
+	mixins: [schemaObjectCount],
 
 	data() {
 		return {
@@ -260,12 +265,23 @@ export default {
 	 * @spec exclude Vue lifecycle hook loading initial modal data
 	 */
 	mounted() {
+		if (schemaStore.schemaItem?.id) {
+			this.loadObjectCount()
+		}
 		this.loadRegistersAndSchemas()
 		this.loadUserGroups()
 		this.fetchAvailableTags()
 	},
 
 	methods: {
+		/**
+		 * A failed object count needs nothing more here: the mixin marks it in
+		 * countFailed, and the server still refuses to delete a populated schema.
+		 *
+		 * @spec exclude Modal data-load plumbing — the mixin's failure hook.
+		 */
+		logCountFailure() {},
+
 		/**
 		 * @spec exclude form-state loader for registers and schemas
 		 */

@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -38,7 +39,7 @@ use OCP\IURLGenerator;
  *
  * @spec openspec/specs/json-ld-output/spec.md
  */
-class JsonLdContextService implements JsonLdContextServiceInterface {
+class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIriCheckInterface {
 
 	/**
 	 * The OpenRegister metadata namespace IRI. Used for the `or:` prefix that
@@ -755,18 +756,17 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 * Whether a value is an absolute IRI (it has a scheme), for callers without
 	 * an instance, such as schema-save validation. The same rule as isAbsoluteIri().
 	 *
+	 * Delegates to {@see AbsoluteIri::matches()}.
+	 *
 	 * @param mixed $value The candidate value.
 	 *
 	 * @return bool True when the value is a non-empty string with a scheme.
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function isAbsoluteIriValue(mixed $value): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		return preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $value) === 1;
+		return AbsoluteIri::matches(value: $value);
 	}//end isAbsoluteIriValue()
 
 	/**

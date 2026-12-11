@@ -26,14 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\RetentionController;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\HoldOrder;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RetentionControllerFactory;
@@ -54,8 +53,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\RetentionDomain
  * @uses \OCA\OpenRegister\Controller\Support\RetentionMappers
  * @uses \OCA\OpenRegister\Controller\Support\RetentionPlatform
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\HoldOrder
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
@@ -126,7 +125,6 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			$request,
 			$this->retentionService,
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$this->objectMapper,
 			$this->createMock(SchemaMapper::class),
 			$this->auditMapper,
@@ -179,8 +177,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			))
 			->willReturn($this->object);
 		$this->objectMapper->expects($this->once())->method('update')->with($this->identicalTo($this->object));
-		$this->auditMapper->expects($this->once())->method('recordObjectEvent')->with($this->callback(
-			fn (ObjectAuditEvent $event): bool => $event->object === $this->object
+		$this->auditMapper->expects($this->once())->method('writeObjectEvent')->with($this->callback(
+			fn (ObjectAuditEntry $event): bool => $event->object === $this->object
 				&& $event->action === 'archival.legal_hold_placed'
 				&& $event->context === ['reason' => 'Lawsuit 12']
 		));
@@ -225,7 +223,7 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$controller = $this->controller(['objectId' => 'gone', 'reason' => 'Lawsuit 12']);
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('Object not found'));
 		$this->retentionService->expects($this->never())->method('placeHold');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$response = $controller->placeLegalHold();
 
@@ -254,8 +252,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 			))
 			->willReturn($this->object);
 		$this->objectMapper->expects($this->once())->method('update')->with($this->identicalTo($this->object));
-		$this->auditMapper->expects($this->once())->method('recordObjectEvent')->with($this->callback(
-			static fn (ObjectAuditEvent $event): bool => $event->action === 'archival.legal_hold_released'
+		$this->auditMapper->expects($this->once())->method('writeObjectEvent')->with($this->callback(
+			static fn (ObjectAuditEntry $event): bool => $event->action === 'archival.legal_hold_released'
 				&& $event->context === ['reason' => 'Case closed']
 		));
 
@@ -270,7 +268,7 @@ class RetentionControllerLegalHoldTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($this->object);
 		$this->retentionService->method('releaseHold')->willThrowException(new \RuntimeException('Another matter still holds this object'));
 		$this->objectMapper->expects($this->never())->method('update');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$response = $controller->releaseLegalHold('obj-1');
 

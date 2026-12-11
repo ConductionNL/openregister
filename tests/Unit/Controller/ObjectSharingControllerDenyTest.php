@@ -69,6 +69,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
+ * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
  */
 final class ObjectSharingControllerDenyTest extends TestCase {
 

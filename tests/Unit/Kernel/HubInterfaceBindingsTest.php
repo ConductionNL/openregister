@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceRegistrar;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * that type-hints the class get the same object.
  *
  * @covers \OCA\OpenRegister\Service\ContractBindings
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
  * @covers \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  * @covers \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses   \OCA\OpenRegister\Notifications\NotificationsRegistrar
@@ -53,6 +55,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses \OCA\OpenRegister\Search\SearchWiring
  * @uses \OCA\OpenRegister\Db\DbRegistrar
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
  */
 class HubInterfaceBindingsTest extends TestCase {
 
@@ -88,6 +94,7 @@ class HubInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceResolvesToItsImplementation(string $interface, string $implementation): void {
 		$context = new RecordingRegistrationContext();
 		ContractBindings::register(context: $context);
+		IntegrationWiring::register(context: $context);
 		ProcessesServiceRegistrar::register(context: $context);
 		ServiceRegistrar::register(context: $context);
 		NotificationsRegistrar::register(context: $context);

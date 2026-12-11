@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
-use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -34,7 +34,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\ReplyThreadService
- * @covers \OCA\OpenRegister\Db\EmailLink
+ * @covers \OCA\OpenRegister\Db\RfcMessageIdColumn
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
@@ -157,10 +157,10 @@ class ReplyThreadServiceTest extends TestCase {
 	}//end testNoMatchIsANamedAnswer()
 
 	public function testAMessageIdTheColumnCannotHoldIsNotStored(): void {
-		$this->assertSame('<a@x>', EmailLink::storableMessageId(messageId: '<a@x>'));
-		$this->assertSame(str_repeat('a', 255), EmailLink::storableMessageId(messageId: str_repeat('a', 255)));
-		$this->assertNull(EmailLink::storableMessageId(messageId: str_repeat('a', 256)));
-		$this->assertNull(EmailLink::storableMessageId(messageId: ''));
-		$this->assertNull(EmailLink::storableMessageId(messageId: null));
+		$this->assertSame('<a@x>', RfcMessageIdColumn::storable(messageId: '<a@x>'));
+		$this->assertSame(str_repeat('a', 255), RfcMessageIdColumn::storable(messageId: str_repeat('a', 255)));
+		$this->assertNull(RfcMessageIdColumn::storable(messageId: str_repeat('a', 256)));
+		$this->assertNull(RfcMessageIdColumn::storable(messageId: ''));
+		$this->assertNull(RfcMessageIdColumn::storable(messageId: null));
 	}//end testAMessageIdTheColumnCannotHoldIsNotStored()
 }//end class

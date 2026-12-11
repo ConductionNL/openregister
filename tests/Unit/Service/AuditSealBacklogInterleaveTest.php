@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(AuditHashService::class)]
 #[UsesClass(AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class AuditSealBacklogInterleaveTest extends TestCase {
 
 	/**

@@ -127,10 +127,10 @@ class ImportedSchemaShapeTest extends TestCase {
 				'type' => 'object',
 				'required' => ['properties'],
 				'properties' => [
-					'title' => ['type' => 'string'],
-					'description' => ['type' => 'string'],
-					'slug' => ['type' => 'string'],
-					'properties' => ['type' => 'object'],
+					'title' => ['type' => ['string', 'null']],
+					'description' => ['type' => ['string', 'null']],
+					'slug' => ['type' => ['string', 'null']],
+					'properties' => ['anyOf' => [['type' => 'object'], ['type' => 'array', 'maxItems' => 0]]],
 					'required' => ['type' => 'array', 'items' => ['type' => 'string']],
 				],
 			]

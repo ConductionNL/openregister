@@ -71,7 +71,7 @@ class TaskPoolRecipientResolver implements RecipientResolverInterface {
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function resolve(ObjectEntity $object, array $context): array {
-		$payload = ($object->getObject() ?? []);
+		$payload = $object->getObject();
 
 		$uids = array_merge(
 			$this->groupMembers(groupIds: (array)($payload['candidateGroups'] ?? [])),

@@ -23,12 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,21 +35,17 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\NoteVersionService
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class NoteVersionServiceLockAuditTest extends TestCase {
 
 	public function testALockIsRecordedOnTheObjectWithWhoAndWhen(): void {
 		$recorded = null;
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->expects($this->once())->method('recordObjectEvent')->willReturnCallback(
-			function (ObjectAuditEvent $event) use (&$recorded): AuditTrail {
-				$recorded = $event;
-				return new AuditTrail();
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->expects($this->once())->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $entry) use (&$recorded): void {
+				$recorded = $entry;
 			}
 		);
 		$object = new ObjectEntity();
@@ -60,11 +55,14 @@ class NoteVersionServiceLockAuditTest extends TestCase {
 		$this->assertSame($object, $recorded->object);
 		$this->assertSame('note.locked', $recorded->action);
 		$this->assertSame(['noteId' => 12, 'lockedBy' => 'sanne', 'lockedAt' => '2026-11-13T10:00:00+00:00'], $recorded->context);
+		// No explicit actor: the recorder attributes the session user, as recordObjectEvent() did.
+		$this->assertNull($recorded->actorId);
+		$this->assertNull($recorded->actorName);
 	}
 
 	public function testALostLockEntryIsLoggedAsALockAndReportedFalse(): void {
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('recordObjectEvent')->willThrowException(new RuntimeException('audit table locked'));
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->method('writeObjectEvent')->willThrowException(new RuntimeException('audit table locked'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('[NoteVersionService] Note 12 was locked but the audit entry could not be written', $this->arrayHasKey('exception'));
@@ -74,8 +72,8 @@ class NoteVersionServiceLockAuditTest extends TestCase {
 	}
 
 	public function testALostEditEntryStillSaysEdited(): void {
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('recordObjectEvent')->willThrowException(new RuntimeException('audit table locked'));
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->method('writeObjectEvent')->willThrowException(new RuntimeException('audit table locked'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('[NoteVersionService] Note 12 was edited but the audit entry could not be written', $this->arrayHasKey('exception'));

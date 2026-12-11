@@ -105,12 +105,12 @@ class ReferenceFacetConfigTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReferenceFacetAcrossSeveralSchemasIsRefused(): void {
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: ['status' => ['type' => 'terms']]);
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: 'extend');
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: null);
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: ['status' => ['type' => 'terms']]);
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: 'extend');
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: null);
 
 		$this->expectException(RelatedRowFilterNotSupportedException::class);
 		$this->expectExceptionMessage("'_facets[_ref]' is not supported on a facet request across several schemas; narrow it to one schema.");
-		ReferenceFacetConfig::refuseAcrossSchemas(facetConfig: ['_ref' => ['aanvrager' => ['woonplaats']]]);
+		(new ReferenceFacetConfig())->refuseAcrossSchemas(facetConfig: ['_ref' => ['aanvrager' => ['woonplaats']]]);
 	}//end testAReferenceFacetAcrossSeveralSchemasIsRefused()
 }//end class

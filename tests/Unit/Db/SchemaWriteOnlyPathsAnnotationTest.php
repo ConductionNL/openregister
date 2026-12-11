@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 
@@ -77,6 +79,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 
 		$this->assertTrue($schema->hasWriteOnlyPaths());
 		$this->assertSame(
@@ -93,6 +96,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 	public function testASchemaWithoutTheAnnotationHasNoPaths(): void {
 		$schema = $this->schema();
 		$schema->setConfiguration(['objectNameField' => 'name']);
+		CheckedSchema::settled($schema);
 
 		$this->assertFalse($schema->hasWriteOnlyPaths());
 		$this->assertSame([], $schema->getWriteOnlyPaths());
@@ -115,6 +119,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 		$schema->setConfiguration(
 			[Schema::WRITEONLY_PATHS_ANNOTATION => ['configuratio.authentication.keys']]
 		);
+		CheckedSchema::settled($schema);
 	}
 
 	/**
@@ -138,6 +143,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 				Schema::WRITEONLY_PATHS_ANNOTATION => ['configuration..keys'],
 			]
 		);
+		CheckedSchema::settled($schema);
 	}
 
 	/**
@@ -154,6 +160,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 		$schema->setConfiguration(
 			[Schema::WRITEONLY_PATHS_ANNOTATION => ['configuration' => 'authentication.keys']]
 		);
+		CheckedSchema::settled($schema);
 	}
 
 	/**
@@ -168,6 +175,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 		$this->expectExceptionMessageMatches('/non-empty strings/');
 
 		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => [42]]);
+		CheckedSchema::settled($schema);
 	}
 
 	/**
@@ -186,6 +194,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 		$this->expectExceptionMessageMatches('/empty segment/');
 
 		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => [$path]]);
+		CheckedSchema::settled($schema);
 	}
 
 	/**
@@ -211,6 +220,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 	public function testASingleSegmentPathIsAccepted(): void {
 		$schema = $this->schema();
 		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => ['configuration']]);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['configuration'], $schema->getWriteOnlyPaths());
 	}
@@ -230,6 +240,7 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 
 		$this->assertSame(['configuration.authentication.keys'], $schema->getWriteOnlyPaths());
 	}

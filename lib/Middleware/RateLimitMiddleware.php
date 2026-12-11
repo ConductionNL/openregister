@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCA\OpenRegister\Service\FailedAttempt;
-use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,12 +65,12 @@ class RateLimitMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param InboundCall                   $call            The request, session, route annotations and logger.
-	 * @param InboundAuthRateLimitInterface $securityService The security service
+	 * @param InboundCall              $call            The request, session, route annotations and logger.
+	 * @param RequestSecurityInterface $securityService The security service
 	 */
 	public function __construct(
 		private readonly InboundCall $call,
-		private readonly InboundAuthRateLimitInterface $securityService,
+		private readonly RequestSecurityInterface $securityService,
 	) {
 	}//end __construct()
 

@@ -95,4 +95,10 @@ class RedactionPdfRouteReaderTest extends TestCase {
 
 		$this->assertStringContainsString("stream\nplain text\nendstream", $regions[RedactionLeakRoute::TEXT_UNDER_MARK]);
 	}//end testAStreamThatIsNotFlateIsLeftAsItIs()
+
+	public function testAnUnterminatedXmpPacketIsReadToTheEndOfTheDocument(): void {
+		$regions = (new RedactionPdfRouteReader())->regions("%PDF-1.7\n<x:xmpmeta>Jan Jansen\n%%EOF");
+
+		$this->assertSame("<x:xmpmeta>jan jansen\n%%eof", $regions[RedactionLeakRoute::XMP]);
+	}//end testAnUnterminatedXmpPacketIsReadToTheEndOfTheDocument()
 }//end class

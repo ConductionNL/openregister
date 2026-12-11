@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export\Odt;
 
-use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
 
 /**
@@ -40,11 +40,11 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param NcOfficeConverterInterface $officeConverter Office server conversion to PDF.
+	 * @param OfficeDocumentConversionInterface $officeConverter Office server conversion to PDF.
 	 * @param OdtWriterInterface         $odtWriter       Writes the HTML as an ODT.
 	 */
 	public function __construct(
-		private readonly NcOfficeConverterInterface $officeConverter,
+		private readonly OfficeDocumentConversionInterface $officeConverter,
 		private readonly OdtWriterInterface $odtWriter,
 	) {
 	}//end __construct()

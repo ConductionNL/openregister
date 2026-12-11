@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
+use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Service\Object\PlannedAccountsCheck;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
@@ -564,16 +564,16 @@ class ExampleSetStore {
 	/**
 	 * The lifecycle action context, which tells the lifecycle guard that a write sets declared state; null when absent.
 	 *
-	 * @return LifecycleActionContext|null
+	 * @return DeclaredStateWritesInterface|null
 	 */
-	private function lifecycleActions(): ?LifecycleActionContext {
+	private function lifecycleActions(): ?DeclaredStateWritesInterface {
 		try {
-			$actions = $this->container->get(LifecycleActionContext::class);
+			$actions = $this->container->get(DeclaredStateWritesInterface::class);
 		} catch (Throwable) {
 			return null;
 		}
 
-		if ($actions instanceof LifecycleActionContext) {
+		if ($actions instanceof DeclaredStateWritesInterface) {
 			return $actions;
 		}
 

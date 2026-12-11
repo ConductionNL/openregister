@@ -455,6 +455,26 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testAFilledLinkLandsOnSelf()
 
 	/**
+	 * A rendered object whose name has a translation for this reader is
+	 * served under that name; without one it keeps its stored name.
+	 *
+	 * @return void
+	 */
+	public function testTheRenderedNameFollowsItsTranslation(): void {
+		$this->givenSchema();
+		$this->translationHandler->method('translatedName')->willReturnCallback(
+			static fn (array $stored, array $resolved, Schema $schema, ?string $name): ?string => ($name === 'Bike shed' ? 'Fietsenhok' : null)
+		);
+		$translated = $this->entity();
+		$translated->setName('Bike shed');
+		$untranslated = $this->entity();
+		$untranslated->setName('Z-1');
+
+		$this->assertSame('Fietsenhok', $this->render()->renderEntity(entity: $translated)->getName());
+		$this->assertSame('Z-1', $this->render()->renderEntity(entity: $untranslated)->getName());
+	}//end testTheRenderedNameFollowsItsTranslation()
+
+	/**
 	 * No declared link, or none that can be filled, leaves no key behind.
 	 *
 	 * @return void

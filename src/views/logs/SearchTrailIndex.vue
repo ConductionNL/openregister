@@ -199,6 +199,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
  */
+import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcAppContent,
 	NcCheckboxRadioSwitch,
@@ -438,9 +439,8 @@ export default {
 				await searchTrailStore.refreshSearchTrailList()
 			} catch (error) {
 				console.error('Error loading search trails:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Error loading search trails'),
-					{ type: 'error' },
 				)
 			}
 		},
@@ -533,11 +533,10 @@ export default {
 			})
 
 			// Show notification
-			OC.Notification.showTemporary(
+			showInfo(
 				this.t('openregister', 'Rerunning search: {searchTerm}', {
 					searchTerm: searchTrail.searchTerm,
 				}),
-				{ type: 'info' },
 			)
 		},
 
@@ -578,11 +577,10 @@ export default {
 				await this.cleanedUp(await this.requestCleanup())
 			} catch (error) {
 				console.error('Error during cleanup:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Cleanup failed: {error}', {
 						error: error.message,
 					}),
-					{ type: 'error' },
 				)
 			}
 		},
@@ -612,13 +610,12 @@ export default {
 		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 		 */
 		async cleanedUp(result) {
-			OC.Notification.showTemporary(
+			showSuccess(
 				this.t(
 					'openregister',
 					'Cleanup completed successfully. Deleted {count} entries.',
 					{ count: result.deletedCount || 0 },
 				),
-				{ type: 'success' },
 			)
 			await this.loadSearchTrails()
 		},
@@ -751,11 +748,10 @@ export default {
 				await this.bulkDeleted(await this.requestBulkDelete())
 			} catch (error) {
 				console.error('Error deleting search trails:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Error deleting search trails: {error}', {
 						error: error.message,
 					}),
-					{ type: 'error' },
 				)
 			}
 		},
@@ -770,13 +766,12 @@ export default {
 		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 		 */
 		async bulkDeleted(result) {
-			OC.Notification.showTemporary(
+			showSuccess(
 				result.message
 					|| this.t(
 						'openregister',
 						'Selected search trails deleted successfully',
 					),
-				{ type: 'success' },
 			)
 			this.selectedSearchTrails = []
 			await this.loadSearchTrails()

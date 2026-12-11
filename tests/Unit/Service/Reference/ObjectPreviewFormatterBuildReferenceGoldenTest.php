@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -52,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/object-preview-build-reference-golden.json';
@@ -185,7 +189,7 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper

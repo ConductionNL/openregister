@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -67,6 +68,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
  * @uses \OCA\OpenRegister\Search\SearchScopeTargets
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ContentSearchFileHitsTest extends TestCase {
 
@@ -249,11 +253,11 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		$fileArm = null;
 		if ($withFileArm === true) {
-			$fileArm = new FileHitSearch($chunkMapper, $files, $objects, $logger);
+			$fileArm = new FileHitSearch($chunkMapper, $files, new OneServiceContainer(ObjectOperationsInterface::class, $objects), $logger);
 		}
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $formatter, $logger),
 			new SearchScopeCatalog(catalog: $catalog, logger: $logger),

@@ -77,7 +77,7 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 	 *
 	 * @return CommentNoteObjectSourceProvider The provider under test.
 	 */
-	private function provider(array $comments, array $objects = [], bool $loggedIn = true, bool $dbFails = false): CommentNoteObjectSourceProvider {
+	private function provider(array $comments, array $objects = [], bool $loggedIn = true, bool $dbFails = false, bool $lookupFails = false): CommentNoteObjectSourceProvider {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(fn (string $app): bool => $app === 'comments');
 
@@ -119,8 +119,12 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$reader = $this->createMock(MagicCrossTableReaderInterface::class);
-		$reader->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids) use ($objects): array {
+		$reader->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids) use ($objects, $lookupFails): array {
 			$this->lookedUp[] = $uuids;
+			if ($lookupFails === true) {
+				throw new RuntimeException('magic tables unreadable');
+			}
+
 			return array_values(array_filter($objects, fn (ObjectEntity $o): bool => in_array($o->getUuid(), $uuids, true)));
 		});
 
@@ -271,4 +275,23 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		$this->assertSame('notes-source', $provider->getId());
 		$this->assertTrue($provider->isEnabled());
 	}//end testIdAndGate()
+	/**
+	 * A failing object lookup costs only the titles: the notes still come back.
+	 *
+	 * @return void
+	 */
+	public function testAFailingObjectLookupStillListsTheNotes(): void {
+		$provider = $this->provider(
+			comments: [['id' => 42, 'message' => 'Notitie', 'object_id' => 'case-1', 'creation_timestamp' => '2026-12-03 09:15:00']],
+			objects: [self::object(uuid: 'case-1', name: 'Zaak')],
+			lookupFails: true
+		);
+
+		$rows = array_map(fn (ObjectEntity $o): array => $o->getObject(), $provider->findAll($this->source()));
+
+		$this->assertCount(1, $rows);
+		$this->assertSame('Notitie', $rows[0]['message']);
+		$this->assertSame('', $rows[0]['objectTitle']);
+		$this->assertSame([['case-1']], $this->lookedUp);
+	}//end testAFailingObjectLookupStillListsTheNotes()
 }//end class

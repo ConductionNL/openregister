@@ -94,7 +94,7 @@ final class TransferResultProcessor {
 	 *
 	 * @return string|null The error.
 	 */
-	public static function firstError(array $results): ?string {
+	public function firstError(array $results): ?string {
 		return (self::errorsOf(results: $results)[0] ?? null);
 	}//end firstError()
 

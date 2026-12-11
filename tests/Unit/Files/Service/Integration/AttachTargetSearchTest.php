@@ -237,4 +237,24 @@ class AttachTargetSearchTest extends TestCase {
 
 		$this->assertSame(['targets' => [], 'results' => []], $this->search()->find(search: 'x'));
 	}//end testARegisterWithoutSchemasIsNotLookedInto()
+	public function testAFullFirstSchemaStopsTheSearchAndIdlessRowsAreDropped(): void {
+		$this->arrange([$this->schema(1, 'case'), $this->schema(2, 'permit')], ['case' => true, 'permit' => true]);
+
+		$rows = [['@self' => ['id' => ''], 'name' => 'Geen id']];
+		for ($i = 0; $i < AttachTargetFilter::MAX_RESULTS; $i++) {
+			$rows[] = ['id' => 'u-' . $i, 'title' => 'Zaak ' . $i];
+		}
+
+		$this->objects->expects($this->once())
+			->method('searchObjectsPaginated')
+			->with($this->callback(fn (array $q): bool => $q['@self']['schema'] === 1))
+			->willReturn(['results' => $rows]);
+
+		$answer = $this->search()->find(search: 'zaak');
+
+		$this->assertCount(AttachTargetFilter::MAX_RESULTS, $answer['results']);
+		$this->assertSame('u-0', $answer['results'][0]['objectUuid']);
+		$this->assertSame('Zaak 0', $answer['results'][0]['title']);
+		$this->assertNotContains('Geen id', array_column($answer['results'], 'title'));
+	}//end testAFullFirstSchemaStopsTheSearchAndIdlessRowsAreDropped()
 }//end class

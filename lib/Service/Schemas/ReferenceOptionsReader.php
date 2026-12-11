@@ -74,7 +74,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 */
 	public function plan(Schema $schema, ReferencePick $pick): array {
 		$property   = $pick->property;
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$config     = ($properties[$property] ?? null);
 
 		if (is_array($config) === false) {

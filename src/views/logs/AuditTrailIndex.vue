@@ -7,6 +7,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Audit trails')"
 			:description="
 				t(
@@ -377,6 +378,17 @@ export default {
 			selection: 'selectedAuditTrails',
 		}),
 	],
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
+	},
 
 	data() {
 		return {

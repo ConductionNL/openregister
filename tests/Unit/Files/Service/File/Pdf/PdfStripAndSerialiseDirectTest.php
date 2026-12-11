@@ -109,7 +109,7 @@ final class PdfStripAndSerialiseDirectTest extends TestCase {
 	}//end testAPdfWithoutActiveContentIsLeftAlone()
 
 	public function testTheTrailerNamesTheCatalog(): void {
-		$trailer = PdfReachableSerialiser::trailerOf(self::activeDocument());
+		$trailer = (new PdfReachableSerialiser())->trailerOf(self::activeDocument());
 
 		$this->assertStringContainsString('1 0 R', (string) $trailer['Root']);
 	}//end testTheTrailerNamesTheCatalog()

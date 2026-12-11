@@ -167,7 +167,7 @@ class ObjectMembership {
 	 * @return string One of the outcome constants.
 	 */
 	private function change(ObjectEntity $object, int $collectionId, IUser $actor, bool $adding): string {
-		$resourceId = ObjectCollections::resourceId(object: $object);
+		$resourceId = ObjectResourceId::fromObject(object: $object);
 		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
 			return self::NOT_JOINABLE;
 		}

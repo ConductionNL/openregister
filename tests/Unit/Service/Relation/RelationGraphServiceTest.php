@@ -47,6 +47,13 @@ use Psr\Log\LoggerInterface;
  */
 class RelationGraphServiceTest extends TestCase {
 	/**
+	 * Every uuid the object store was asked for, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $reads = [];
+
+	/**
 	 * Build a graph service over a fixed chain of objects.
 	 *
 	 * Each object references the next, so depth is the only thing that decides
@@ -69,6 +76,7 @@ class RelationGraphServiceTest extends TestCase {
 		$objectMapper->method('find')->willReturnCallback(
 			function (mixed $identifier) use ($chain): ObjectEntity {
 				$uuid = (string)$identifier;
+				$this->reads[] = $uuid;
 				if (isset($chain[$uuid]) === false) {
 					throw new \RuntimeException('no such object');
 				}
@@ -143,6 +151,25 @@ class RelationGraphServiceTest extends TestCase {
 		$this->assertFalse($graph['truncated']);
 		$this->assertNull($graph['truncatedBy']);
 	}//end testADepthTwoRequestReturnsTheObjectsAndTheirTypedEdges()
+
+	/**
+	 * One walk reads each object from the store once, however often the walk
+	 * meets it as a node, an edge end or the frontier (#3975 finding 7); the
+	 * next walk reads afresh.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function testAWalkReadsEachObjectOnce(): void {
+		$service = $this->service(['a' => ['b', 'c'], 'b' => ['c', 'a'], 'c' => ['a'], 'gone' => []]);
+
+		$service->graph(rootUuid: 'a', options: new GraphExportOptions(depth: 3));
+
+		$this->assertSame(array_values(array_unique($this->reads)), $this->reads, 'no uuid may be read twice in one walk');
+
+		$first = count($this->reads);
+		$service->graph(rootUuid: 'a', options: new GraphExportOptions(depth: 3));
+		$this->assertSame(2 * $first, count($this->reads), 'a second walk does not reuse the first one\'s objects');
+	}//end testAWalkReadsEachObjectOnce()
 
 	/**
 	 * A walk that still had somewhere to go says so, even within the ceiling.

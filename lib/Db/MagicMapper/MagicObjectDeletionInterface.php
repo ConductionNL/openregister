@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HookStoppedException;
 
@@ -124,6 +125,20 @@ interface MagicObjectDeletionInterface {
 	 * @return int The number of objects deleted.
 	 */
 	public function deleteObjectsBySchema(Register $register, Schema $schema, bool $hardDelete): int;
+
+	/**
+	 * Delete every object of a register+schema table (deleteObjectsBySchema() takes the pair apart).
+	 *
+	 * @param RegisterSchema $table      The register and schema whose table to empty.
+	 * @param bool           $hardDelete Remove the rows instead of marking them deleted.
+	 *
+	 * @throws Exception If deletion fails.
+	 *
+	 * @return int The number of objects deleted.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int;
 
 	/**
 	 * Hard-delete the rows of a register+schema table whose `_expires` has passed.

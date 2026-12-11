@@ -53,6 +53,37 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private array $broken = [];
 
 	/**
+	 * Filtered schema preloads asked of the schema mapper.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $preloaded = [];
+
+	/** @var bool Whether the schema bulk read throws. */
+	private bool $preloadFails = false;
+
+	/**
+	 * Table names the retention probe reports as holding a row; null: every table.
+	 *
+	 * @var array<int, string>|null
+	 */
+	private ?array $probeHolding = null;
+
+	/**
+	 * Whether the retention probe fails.
+	 *
+	 * @var bool
+	 */
+	private bool $probeFails = false;
+
+	/**
+	 * Probe statements prepared.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $probes = [];
+
+	/**
 	 * A scanner over $this->rows.
 	 *
 	 * @param array<int, mixed>|null $registers The registers findAll returns, or null to throw.
@@ -62,6 +93,25 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private function scanner(?array $registers): RetentionRowScanner {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
+		$db->method('prepare')->willReturnCallback(function (string $sql): \OCP\DB\IPreparedStatement {
+			$this->probes[] = $sql;
+			if ($this->probeFails === true) {
+				throw new Exception('probe not supported');
+			}
+
+			$rows = [];
+			preg_match_all('/SELECT (\\d+) AS probe_index FROM \\(SELECT 1 AS held FROM (\\S+) /', $sql, $arms, PREG_SET_ORDER);
+			foreach ($arms as [, $index, $table]) {
+				if ($this->probeHolding === null || in_array($table, $this->probeHolding, true) === true) {
+					$rows[] = ['probe_index' => $index];
+				}
+			}
+
+			$rows[] = false;
+			$stmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+			$stmt->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
+			return $stmt;
+		});
 
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		if ($registers === null) {
@@ -71,6 +121,12 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		}
 
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
+		$schemaMapper->method('preloadFiltered')->willReturnCallback(function (array $ids): void {
+			$this->preloaded[] = $ids;
+			if ($this->preloadFails === true) {
+				throw new Exception('bulk read down');
+			}
+		});
 		$schemaMapper->method('find')->willReturnCallback(
 			static function ($id): Schema {
 				if ((int)$id === 99) {
@@ -127,6 +183,8 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		$state = ['select' => '', 'table' => '', 'where' => '', 'offset' => 0, 'limit' => 0];
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $column): string => $column);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getTableName')->willReturnCallback(static fn (string $table): string => $table);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column): string => $column);
 		foreach (['select', 'from', 'where', 'setFirstResult', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnCallback(
 				static function ($value) use ($qb, $method, &$state): IQueryBuilder {
@@ -179,6 +237,109 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		return array_map(static fn (int $id): array => ['_id' => $id], range(1, $count));
 	}//end magicRows()
 
+	/**
+	 * Every register schema is preloaded once, before the tables are located.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterSchemasArePreloadedOnceBeforeTheWalk(): void {
+		$this->scanner($this->registers())->scan(static fn (ObjectEntity $object): bool => true, 10);
+
+		$this->assertCount(1, $this->preloaded);
+		$expected = [];
+		foreach ($this->registers() as $register) {
+			try {
+				foreach (($register->getSchemas() ?? []) as $id) {
+					if (is_numeric($id) === true) {
+						$expected[(int)$id] = (int)$id;
+					}
+				}
+			} catch (\Throwable) {
+				continue;
+			}
+		}
+
+		$this->assertSame(array_values($expected), $this->preloaded[0]);
+	}
+
+	/**
+	 * Only the tables the probe says hold a retention row are paged; the answer is the same.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 *
+	 * @return void
+	 */
+	public function testOnlyTablesHoldingARetentionRowArePaged(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$all = $this->scanner($this->registers())->scan($accept, 100);
+		$pagedAll = $this->queries;
+
+		$this->queries = [];
+		$this->probes = [];
+		$this->probeHolding = ['magic_4'];
+		$held = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertCount(1, $this->probes);
+		$this->assertSame(
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $all['objects']),
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $held['objects'])
+		);
+		$this->assertSame($all['scanned'], $held['scanned']);
+		$this->assertLessThan(count($pagedAll), count($this->queries));
+	}
+
+	/**
+	 * A probe that cannot run leaves every table to be paged, with the same answer.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 *
+	 * @return void
+	 */
+	public function testAFailingProbePagesEveryTable(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$all = $this->scanner($this->registers())->scan($accept, 100);
+		$pagedAll = $this->queries;
+
+		$this->queries = [];
+		$this->probeFails = true;
+		$failed = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertSame($pagedAll, $this->queries);
+		$this->assertSame($all['scanned'], $failed['scanned']);
+		$this->assertCount(count($all['objects']), $failed['objects']);
+	}
+
+	/**
+	 * A failing schema bulk read does not fail the scan: each schema is read on its own, as before the preload.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testAFailingSchemaBulkReadFallsBackToEachSchemasOwnRead(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$preloaded = $this->scanner($this->registers())->scan($accept, 100);
+		$paged = $this->queries;
+
+		$this->queries = [];
+		$this->logged = [];
+		$this->preloadFails = true;
+		$fallback = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertSame($paged, $this->queries);
+		$this->assertSame($preloaded['scanned'], $fallback['scanned']);
+		$this->assertCount(count($preloaded['objects']), $fallback['objects']);
+		$this->assertContains(
+			['debug', '[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: bulk read down', ['app' => 'openregister']],
+			$this->logged
+		);
+	}
+
 	public function testItReadsEveryTableOnceAndPagesThroughThem(): void {
 		$this->rows['openregister_objects'] = [['id' => 1, 'uuid' => 'legacy-1', 'retention' => '{"a":1}'], ['id' => 2, 'uuid' => 'legacy-2']];
 		$this->rows['magic_1'] = $this->magicRows(1001);
@@ -214,6 +375,35 @@ class RetentionRowScannerGoldenTest extends TestCase {
 			$this->logged
 		);
 	}//end testItReadsEveryTableOnceAndPagesThroughThem()
+
+	/**
+	 * A callable that is not a Closure (an invokable object) decides the same way.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function testAnInvokableObjectAsTheAcceptCallableDecidesTheMatches(): void {
+		$this->rows['openregister_objects'] = [['id' => 1, 'uuid' => 'keep-1'], ['id' => 2, 'uuid' => 'drop-2'], ['id' => 3, 'uuid' => 'keep-3']];
+
+		$accept = new class {
+			/** @var array<int, string> The uuids asked about. */
+			public array $asked = [];
+
+			public function __invoke(ObjectEntity $object): bool {
+				$this->asked[] = (string)$object->getUuid();
+				return str_starts_with((string)$object->getUuid(), 'keep-');
+			}
+		};
+
+		$result = $this->scanner([])->scan(accept: $accept, maxMatches: 10);
+
+		$this->assertSame(expected: ['keep-1', 'drop-2', 'keep-3'], actual: $accept->asked);
+		$this->assertSame(
+			expected: ['keep-1', 'keep-3'],
+			actual: array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $result['objects'])
+		);
+		$this->assertSame(expected: 3, actual: $result['scanned']);
+		$this->assertFalse(condition: $result['truncated']);
+	}//end testAnInvokableObjectAsTheAcceptCallableDecidesTheMatches()
 
 	public function testTheCapStopsTheRunMidPageAndSaysSo(): void {
 		$this->rows['magic_1'] = $this->magicRows(20);

@@ -73,7 +73,7 @@ final class ScheduledReminders {
 
 		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->businessTime());
 		$key  = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: $uuid);
-		$data = (array)($object->getObject() ?? []);
+		$data = (array)($object->getObject());
 
 		try {
 			$stored   = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $key));
@@ -116,7 +116,7 @@ final class ScheduledReminders {
 		}
 
 		$stopWhen = $plan->stopWhen();
-		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject() ?? []), now: $fire->nowDt);
+		$target   = new ScheduledFilterTarget(objectData: (array)($object->getObject()), now: $fire->nowDt, types: $fire->types);
 		if ($stopWhen !== null && $this->sources->filterEvaluator->matchesTarget(filter: $stopWhen, target: $target) === true) {
 			$stopped = new ReminderProgress(fingerprint: $progress->fingerprint, sent: $progress->sent, stopped: $plan->stopReason());
 			$this->record(key: $key, fire: $fire, progress: $stopped, dispatched: false);

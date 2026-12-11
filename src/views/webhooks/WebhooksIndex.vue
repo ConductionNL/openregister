@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -98,14 +98,25 @@
 			</ListTableStates>
 		</div>
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<WebhooksSidebar
-				v-model:search="searchQuery"
-				v-model:enabled="enabledFilter"
-				@update:search="handleSearchUpdate"
-				@update:enabled="handleEnabledUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="webhooks-filter-sidebar"
+				:name="t('openregister', 'Webhooks')"
+				@update:open="sidebarOpen = $event">
+				<WebhooksSidebar
+					v-model:search="searchQuery"
+					v-model:enabled="enabledFilter"
+					@update:search="handleSearchUpdate"
+					@update:enabled="handleEnabledUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -120,6 +131,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppContent,
+	NcAppSidebar,
 	NcButton,
 } from '@nextcloud/vue'
 import DeleteOutline from 'vue-material-design-icons/DeleteOutline.vue'
@@ -187,6 +199,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcButton,
 		ListTableStates,
 		Webhook,

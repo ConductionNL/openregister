@@ -302,7 +302,7 @@ class SyncRecordResolver {
 		$payload = ($local?->getObject() ?? []);
 		unset($payload['@self'], $payload['id']);
 
-		$protected = HarvestPipelineService::protectedFieldsOf(source: $source);
+		$protected = HarvestSourceRules::protectedFieldsOf(source: $source);
 		foreach ($fields as $property => $side) {
 			if ($side !== 'harvested' || in_array($property, $protected, true) === true) {
 				continue;
@@ -318,7 +318,7 @@ class SyncRecordResolver {
 
 		// The provenance properties only: guarded() over an empty payload yields
 		// just those, so the local values of protected fields stay as they are.
-		return array_replace($payload, HarvestPipelineService::guarded(source: $source, payload: [], externalId: $externalId));
+		return array_replace($payload, HarvestSourceRules::guarded(source: $source, payload: [], externalId: $externalId));
 	}//end merged()
 
 	/**

@@ -40,7 +40,8 @@ use Throwable;
  *
  * A word's width is the distance to the next word on its line. The last word of
  * a line has no next word, so it takes the line's widest character width per
- * character, plus a margin. A box errs on the large side: a burn that covers a
+ * character, plus a margin. Every word also starts one character to the left of
+ * where the layer puts it. A box errs on the large side: a burn that covers a
  * little white is safe, one that misses a character is not.
  */
 class PdfTextLayerWords {
@@ -143,8 +144,13 @@ class PdfTextLayerWords {
 				continue;
 			}
 
+			// An OCR engine's word box can start at the word's second glyph (Tesseract
+			// left a BSN's leading 1 outside its box), so every word also reaches one
+			// character to its left.
+			$lead = $this->charWidthOf(runs: $runs, index: $index);
 			foreach ($this->split(run: $run, width: $width) as [$token, $tokenRun, $tokenWidth]) {
-				$box = $this->box(run: $tokenRun, width: $tokenWidth, size: $size);
+				$tokenRun['x'] -= $lead;
+				$box = $this->box(run: $tokenRun, width: ($tokenWidth + $lead), size: $size);
 				if ($box['w'] > 0.0 && $box['h'] > 0.0) {
 					$words[] = ['text' => $token, 'page' => $page, 'box' => $box];
 				}

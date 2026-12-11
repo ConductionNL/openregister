@@ -16,6 +16,7 @@ import {
 	selectionPlugin,
 } from '@conduction/nextcloud-vue'
 import { getActivePinia } from 'pinia'
+import { ensureTypeWithSlugs, slugsOfPair } from '../objectTypeSlugs.js'
 import { useRegisterStore } from './register.js'
 import { useSchemaStore } from './schema.js'
 
@@ -37,6 +38,27 @@ function listScope(pinia, options) {
 		throw new Error('Register and schema are required.')
 	}
 	return { registerId, schemaId }
+}
+
+/**
+ * The canonical slugs of a register/schema pair, from the register and schema
+ * stores when they hold that pair: handed to registerObjectType() so a live
+ * subscription to the type does not read the register and schema again just
+ * to learn them (nextcloud-vue liveUpdates' lazy slug fetch).
+ *
+ * @param {object} pinia The active pinia.
+ * @param {string|number} registerId The register id.
+ * @param {string|number} schemaId The schema id.
+ * @return {{registerSlug?: string, schemaSlug?: string}} The slugs the stores know.
+ * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ */
+export function knownTypeSlugs(pinia, registerId, schemaId) {
+	return slugsOfPair(
+		useRegisterStore(pinia).registerItem,
+		useSchemaStore(pinia).schemaItem,
+		registerId,
+		schemaId,
+	)
 }
 
 // The refresh options an object list passes on, and the query parameter each becomes.
@@ -192,9 +214,7 @@ function openregisterObjectPlugin() {
 				if (!pinia) return { response: null, data: {} }
 				const { registerId, schemaId } = listScope(pinia, options)
 				const type = `${registerId}-${schemaId}`
-				if (!this.objectTypes.includes(type)) {
-					this.registerObjectType(type, schemaId, registerId)
-				}
+				ensureTypeWithSlugs(this, type, schemaId, registerId, knownTypeSlugs(pinia, registerId, schemaId))
 				const results = await this.fetchCollection(
 					type,
 					listParams(this.filters, options),

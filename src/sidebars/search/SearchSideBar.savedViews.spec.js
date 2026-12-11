@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * The search sidebar's saved views: applying, saving, updating, loading,
  * deleting and favouriting a view, and the facet filters it carries. Each
@@ -8,7 +9,12 @@
  * @copyright 2026 Conduction B.V.
  */
 import SearchSideBar from './SearchSideBar.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -70,15 +76,12 @@ function sidebar(state = {}) {
 	return vm
 }
 
-let showTemporary
 let consoleError
 
 beforeEach(() => {
 	jest.clearAllMocks()
 	viewsStore.activeView = null
-	showTemporary = jest.fn()
 	global.OC = {
-		Notification: { showTemporary },
 		getCurrentUser: () => ({ uid: 'ann' }),
 		requestToken: 'tok',
 	}
@@ -159,7 +162,7 @@ describe('SearchSideBar saving a view', () => {
 		expect(vm.viewName).toBe('')
 		expect(vm.viewIsPublic).toBe(false)
 		expect(vm.showSaveForm).toBe(false)
-		expect(showTemporary).toHaveBeenCalledWith('View saved successfully!')
+		expect(showSuccess).toHaveBeenCalledWith('View saved successfully!')
 	})
 
 	it('does nothing without a name and reports a failed save', async () => {
@@ -168,7 +171,7 @@ describe('SearchSideBar saving a view', () => {
 
 		viewsStore.createView.mockRejectedValue(new Error('quota'))
 		await sidebar({ viewName: 'x' }).saveView()
-		expect(showTemporary).toHaveBeenCalledWith('Failed to save view: quota')
+		expect(showError).toHaveBeenCalledWith('Failed to save view: quota')
 	})
 
 	it('cancels the save form', () => {
@@ -186,7 +189,7 @@ describe('SearchSideBar updating the active view', () => {
 		await vm.updateActiveView()
 		expect(viewsStore.updateView).toHaveBeenCalledWith(4, expect.objectContaining({ name: 'New', description: 'keep', isPublic: true }))
 		expect(vm.activeViewName).toBe('New')
-		expect(showTemporary).toHaveBeenCalledWith('View updated successfully!')
+		expect(showSuccess).toHaveBeenCalledWith('View updated successfully!')
 	})
 
 	it('needs an active view and a name, and reports a failed update', async () => {
@@ -198,7 +201,7 @@ describe('SearchSideBar updating the active view', () => {
 		viewsStore.updateView.mockRejectedValue(new Error('locked'))
 		await sidebar({ activeViewName: 'x' }).updateActiveView()
 		expect(viewsStore.updateView).toHaveBeenCalledWith('u-1', expect.anything())
-		expect(showTemporary).toHaveBeenCalledWith('Failed to update view: locked')
+		expect(showError).toHaveBeenCalledWith('Failed to update view: locked')
 	})
 
 	it('opens the edit and delete dialogs only with an active view', () => {
@@ -238,7 +241,7 @@ describe('SearchSideBar loading and deleting views', () => {
 	it('reports a view that fails to load', async () => {
 		viewsStore.fetchView.mockRejectedValue(new Error('404'))
 		await sidebar().loadView({ id: 1 })
-		expect(showTemporary).toHaveBeenCalledWith('Failed to load view: 404')
+		expect(showError).toHaveBeenCalledWith('Failed to load view: 404')
 	})
 
 	it('marks the active view by id or uuid', () => {
@@ -283,26 +286,26 @@ describe('SearchSideBar favourites', () => {
 		expect(init.method).toBe('PATCH')
 		expect(init.headers.requesttoken).toBe('tok')
 		expect(JSON.parse(init.body)).toEqual({ favoredBy: ['bob', 'ann'] })
-		expect(showTemporary).toHaveBeenCalledWith('Added to favorites')
+		expect(showSuccess).toHaveBeenCalledWith('Added to favorites')
 	})
 
 	it('removes the current user from the favourites', async () => {
 		global.fetch.mockResolvedValue({ ok: true })
 		await sidebar().toggleFavorite({ uuid: 'u', favoredBy: ['ann', 'bob'] })
 		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ favoredBy: ['bob'] })
-		expect(showTemporary).toHaveBeenCalledWith('Removed from favorites')
+		expect(showSuccess).toHaveBeenCalledWith('Removed from favorites')
 	})
 
 	it('refuses anonymous users and reports a failed request', async () => {
 		global.OC.getCurrentUser = () => null
 		await sidebar().toggleFavorite({ id: 1 })
 		expect(global.fetch).not.toHaveBeenCalled()
-		expect(showTemporary).toHaveBeenCalledWith('You must be logged in to favorite views')
+		expect(showError).toHaveBeenCalledWith('You must be logged in to favorite views')
 
 		global.OC.getCurrentUser = () => ({ uid: 'ann' })
 		global.fetch.mockResolvedValue({ ok: false })
 		await sidebar().toggleFavorite({ id: 1 })
-		expect(showTemporary).toHaveBeenLastCalledWith('Failed to update favorite status')
+		expect(showError).toHaveBeenLastCalledWith('Failed to update favorite status')
 		expect(viewsStore.fetchViews).not.toHaveBeenCalled()
 	})
 })

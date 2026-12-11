@@ -224,7 +224,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 		$run->object = $object;
 		$run->schema = $schema;
 		$run->config = $config;
-		$run->data   = ($object->getObject() ?? []);
+		$run->data   = $object->getObject();
 
 		$sourceRecords = $this->sourcesOf(run: $run);
 		if ($this->shouldPreserveGoldenRecord(run: $run, sourceRecords: $sourceRecords) === true) {
@@ -495,6 +495,6 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	private static function payloadsOf(array $objects): array {
 		$entities = array_filter($objects, static fn (mixed $object): bool => $object instanceof ObjectEntity);
 
-		return array_values(array_map(static fn (ObjectEntity $object): array => ($object->getObject() ?? []), $entities));
+		return array_values(array_map(static fn (ObjectEntity $object): array => ($object->getObject()), $entities));
 	}//end payloadsOf()
 }//end class

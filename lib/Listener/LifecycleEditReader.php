@@ -207,8 +207,8 @@ class LifecycleEditReader {
 		}
 
 		$field = $declaration->field();
-		$from = (($stored->getObject() ?? [])[$field] ?? null);
-		$target = (($saved->getObject() ?? [])[$field] ?? null);
+		$from = ($stored->getObject()[$field] ?? null);
+		$target = ($saved->getObject()[$field] ?? null);
 		if (is_string($from) === false || is_string($target) === false || $target === '' || $from === $target) {
 			return null;
 		}

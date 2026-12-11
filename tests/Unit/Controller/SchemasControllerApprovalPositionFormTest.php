@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\SchemaService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
+use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCA\OpenRegister\Service\Task\TaskFormSources;
@@ -77,7 +78,7 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 			apps: $this->createMock(IAppManager::class),
 			l10n: $l10n
 		);
-		$guard = new ApprovalPositionFormGuard(forms: $reader, l10n: $l10n);
+		$guard = new ApprovalPositionFormGuard(forms: $reader, l10n: $l10n, configurationCheck: new ConfigurationCheck());
 
 		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('admin');

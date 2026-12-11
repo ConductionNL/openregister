@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
  * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
  * @uses \OCA\OpenRegister\Search\Db\View
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 final class EntityEditAuditListenerTest extends TestCase {
 

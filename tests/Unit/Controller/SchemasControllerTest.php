@@ -2432,8 +2432,9 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An unsupported match operator is refused with 400 naming the operator, not a bare 500 (#4162).
 	 *
-	 * The exception is the real one: the mapper double hydrates a real Schema,
-	 * which is where the save path validates the authorization block.
+	 * The exception is the real one: the mapper double hydrates a real Schema and
+	 * runs the Core check on it, as createFromArray() does, which is where the save
+	 * path validates the authorization block.
 	 */
 	public function testCreateRefusesAnUnsupportedMatchOperatorWith400NamingIt(): void {
 		$payload = [
@@ -2443,7 +2444,7 @@ class SchemasControllerTest extends TestCase {
 		];
 		$this->request->method('getParams')->willReturn($payload);
 		$this->schemaMapper->method('createFromArray')->willReturnCallback(
-			static fn (array $data) => (new \OCA\OpenRegister\Db\Schema())->hydrate($data)
+			static fn (array $data) => \OCA\OpenRegister\Tests\Support\CheckedSchema::settled((new \OCA\OpenRegister\Db\Schema())->hydrate($data))
 		);
 
 		$result = $this->controller->create();
@@ -2460,7 +2461,7 @@ class SchemasControllerTest extends TestCase {
 			['authorization' => ['read' => [['group' => 'authenticated', 'match' => ['status' => ['$in' => 'open']]]]]]
 		);
 		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
-			static fn (int $id, array $data) => (new \OCA\OpenRegister\Db\Schema())->hydrate($data)
+			static fn (int $id, array $data) => \OCA\OpenRegister\Tests\Support\CheckedSchema::settled((new \OCA\OpenRegister\Db\Schema())->hydrate($data))
 		);
 
 		$result = $this->controller->update(1);

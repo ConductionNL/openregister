@@ -91,11 +91,13 @@ final class ExpressionDefaultDeclarations {
 	 * @param mixed $expression The declared expression.
 	 *
 	 * @return bool True when the engine could run it.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function isWellFormed(mixed $expression): bool {
 		return is_array($expression) === true
 			&& $expression !== []
-			&& ConditionDialect::isWellFormedAst(node: $expression) === true;
+			&& ConditionAst::isWellFormed(node: $expression) === true;
 	}//end isWellFormed()
 
 	/**

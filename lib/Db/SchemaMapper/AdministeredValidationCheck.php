@@ -55,7 +55,7 @@ final class AdministeredValidationCheck {
 		}
 
 		$declared = [];
-		foreach (array_keys(($schema->getProperties() ?? [])) as $property) {
+		foreach (array_keys($schema->getProperties()) as $property) {
 			$declared[] = (string)$property;
 		}
 

@@ -54,6 +54,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
  * @uses \OCA\OpenRegister\Mcp\ToolDocblock
  * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationAuditGoldenTest extends TestCase
 {

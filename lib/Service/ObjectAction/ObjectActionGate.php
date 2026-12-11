@@ -190,7 +190,7 @@ class ObjectActionGate {
 			return true;
 		}
 
-		$value = (($object->getObject() ?? [])[$field] ?? null);
+		$value = ($object->getObject()[$field] ?? null);
 
 		return in_array($value, [null, '', []], true);
 	}//end selfAssignOpen()
@@ -240,7 +240,7 @@ class ObjectActionGate {
 		return FlowExpression::isTrue(
 			logic: $invocation->definition->when,
 			data: [
-				'object' => ($object->getObject() ?? []),
+				'object' => ($object->getObject()),
 				'user' => ['id' => $this->userId()],
 				'inputs' => $invocation->inputs,
 			]

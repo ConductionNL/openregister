@@ -230,18 +230,19 @@ describe('MassDeleteObject', () => {
 		const ctx = dialog()
 		ctx.deleteObject()
 		await flush()
-		expect(ctx).toMatchObject({ success: false, error: true, loading: false })
+		expect(ctx).toMatchObject({ success: false, error: 'Objects failed: {count}', loading: false })
 		expect(objectStore.refetchSearchCollection).not.toHaveBeenCalled()
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
-	it('reports both outcomes on a partial delete and still closes', async () => {
+	it('reports both outcomes on a partial delete and stays open', async () => {
 		objectStore.massDeleteObject = jest.fn(() => Promise.resolve({ successfulIds: ['a'], failedIds: ['b'] }))
 		const ctx = dialog()
 		ctx.deleteObject()
 		await flush()
-		expect(ctx).toMatchObject({ success: true, error: true })
-		expect(navigationStore.setDialog).toHaveBeenCalledWith(false)
+		expect(ctx).toMatchObject({ success: true, successText: 'Objects deleted: {count}', error: 'Objects failed: {count}' })
+		expect(objectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
+		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
 	it('shows the reason a delete was refused', async () => {

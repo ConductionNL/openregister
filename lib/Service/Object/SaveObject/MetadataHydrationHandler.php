@@ -140,7 +140,7 @@ class MetadataHydrationHandler {
 			$data = $data['object'];
 		}
 
-		return new TemplateSource(data: $data, schemaProperties: $schema->getProperties() ?? []);
+		return new TemplateSource(data: $data, schemaProperties: $schema->getProperties());
 	}//end businessSource()
 
 	/**

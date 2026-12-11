@@ -29,8 +29,8 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
 use OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions;
 use OCA\OpenRegister\Service\RecordTemplate\TemplateChange;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
@@ -65,9 +65,9 @@ class RecordTemplatesController extends Controller {
 	/**
 	 * Names the caller and their groups.
 	 *
-	 * @var ViewerReachResolverInterface
+	 * @var ViewerReachInterface
 	 */
-	private readonly ViewerReachResolverInterface $viewers;
+	private readonly ViewerReachInterface $viewers;
 
 	/**
 	 * Logger.

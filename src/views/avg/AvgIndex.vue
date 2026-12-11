@@ -683,7 +683,39 @@
 										</span>
 									</dd>
 								</div>
+								<div v-if="selectedCase.extendedUntil">
+									<dt>
+										{{ t('openregister', 'Extension reason') }}
+									</dt>
+									<dd>{{ selectedCase.extensionReason || '—' }}</dd>
+								</div>
 							</dl>
+							<p v-if="selectedCase.extendedUntil" class="caseHint">
+								{{
+									t(
+										'openregister',
+										'The deadline was extended once and cannot be extended again.',
+									)
+								}}
+							</p>
+							<div v-else class="caseInlineForm">
+								<NcTextField
+									v-model="extensionReasonDraft"
+									:label="
+										t('openregister', 'Reason for the extension')
+									" />
+								<NcButton
+									variant="secondary"
+									:disabled="loading || !extensionReasonDraft.trim()"
+									@click="runExtendDeadline">
+									<template #icon>
+										<ClockOutline :size="20" />
+									</template>
+									{{
+										t('openregister', 'Extend deadline by two months')
+									}}
+								</NcButton>
+							</div>
 						</div>
 
 						<!-- Lifecycle transitions -->
@@ -1140,6 +1172,7 @@ export default {
 			},
 
 			regulatorReferenceDraft: '',
+			extensionReasonDraft: '',
 			denialDialogOpen: false,
 			redactionDialogOpen: false,
 			identityResult: null,
@@ -1352,7 +1385,8 @@ export default {
 		availableTransitions() {
 			const status = this.selectedCase?.status
 			if (!status) return []
-			return CASE_LIFECYCLE_TRANSITIONS.filter((tr) =>
+			const transitions = avgStore.getCaseTransitions ?? CASE_LIFECYCLE_TRANSITIONS
+			return transitions.filter((tr) =>
 				tr.from.includes(status),
 			)
 		},
@@ -1665,6 +1699,10 @@ export default {
 			if (this.caseFilters.status) params.status = this.caseFilters.status
 			if (this.caseFilters.handler) params.handler = this.caseFilters.handler
 			if (this.caseFilters.overdue) params.isOverdue = 'true'
+			// The schema's lifecycle drives the buttons; read once, never rejects.
+			if (!avgStore.caseLifecycle && typeof avgStore.fetchCaseLifecycle === 'function') {
+				avgStore.fetchCaseLifecycle()
+			}
 			try {
 				await Promise.all([
 					avgStore.fetchCases(params),
@@ -1690,6 +1728,7 @@ export default {
 			this.identityResult = null
 			this.escalateResult = null
 			this.regulatorReferenceDraft = ''
+			this.extensionReasonDraft = ''
 			try {
 				await avgStore.fetchCase(this.selectedCaseId)
 				await avgStore.fetchActivePolicyPack({
@@ -1872,6 +1911,24 @@ export default {
 				await this.reloadSelectedCase()
 			} catch (e) {
 				// server refusal (e.g. guard) surfaced via store error
+			}
+		},
+
+		/**
+		 * Extend the case's legal deadline once by two months, with the typed reason.
+		 *
+		 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-single-extension-adds-two-months
+		 * @return {Promise<void>}
+		 */
+		async runExtendDeadline() {
+			const reason = this.extensionReasonDraft.trim()
+			if (!reason) return
+			try {
+				await avgStore.extendDeadline(this.selectedCaseId, reason)
+				this.extensionReasonDraft = ''
+				await this.reloadSelectedCase()
+			} catch {
+				// surfaced via store error
 			}
 		},
 

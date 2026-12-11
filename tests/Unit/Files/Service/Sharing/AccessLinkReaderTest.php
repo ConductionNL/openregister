@@ -113,7 +113,8 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}
 
@@ -178,7 +179,8 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 
 		$this->objects->method('find')->willReturn($this->object());
@@ -532,7 +534,8 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}
 

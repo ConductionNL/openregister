@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\QualityAuditRunMapper
  * @uses   \OCA\OpenRegister\Db\QualityAuditRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class QualityAuditRunMapperTableTest extends TestCase {
 

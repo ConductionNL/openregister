@@ -69,8 +69,19 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
+		$rendered = [];
+		foreach ($samples as $sample) {
+			$rendered[$sample->name] = true;
+		}
+
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
+				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
+				if (isset($rendered[$sample->name]) === true) {
+					continue;
+				}
+
+				$rendered[$sample->name] = true;
 				$samples[] = $sample;
 			}
 		}

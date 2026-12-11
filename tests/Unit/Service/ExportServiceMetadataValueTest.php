@@ -23,6 +23,7 @@ use ReflectionClass;
  * and the legacy `_<field>`), for every value shape the metadata array holds.
  *
  * @covers \OCA\OpenRegister\Service\ExportService
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExportServiceMetadataValueTest extends TestCase {
 	private const METADATA = [

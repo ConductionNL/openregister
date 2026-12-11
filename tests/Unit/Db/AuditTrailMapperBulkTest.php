@@ -159,12 +159,13 @@ class AuditTrailMapperBulkTest extends TestCase {
 		$this->assertSame('org-a', ($trail->getResultSummary() ?? [])['organisationContext'] ?? null);
 	}//end testBuildAuditTrailKeepsTheTokenBesideTheOrganisationContext()
 
-	public function testBuildAuditTrailForDeleteProducesEmptyChangeSet(): void {
+	public function testBuildAuditTrailForDeleteRecordsWhatWasDeleted(): void {
 		$trail = $this->mapper->buildEntry(change: new AuditedChange(old: $this->makeObject('obj-1'), new: null, action: 'delete'));
 
 		$this->assertSame('delete', $trail->getAction());
 		$this->assertSame('obj-1', $trail->getObjectUuid());
-		$this->assertSame([], $trail->getChanged());
+		// #4299: once the row is purged the entry still says what was deleted.
+		$this->assertSame(['id' => ['old' => 'obj-1', 'new' => null], 'name' => ['old' => 'thing', 'new' => null]], $trail->getChanged());
 		$this->assertNotNull($trail->getUuid());
 		$this->assertGreaterThanOrEqual(14, $trail->getSize());
 

@@ -1408,7 +1408,7 @@
         ],
         [
             "container.get",
-            "OCA\\OpenRegister\\Service\\ObjectService"
+            "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface"
         ],
         [
             "save",
@@ -2057,7 +2057,7 @@
         ],
         [
             "container.get",
-            "OCA\\OpenRegister\\Service\\ObjectService"
+            "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface"
         ],
         [
             "save",
@@ -2233,7 +2233,7 @@
         ],
         [
             "container.get",
-            "OCA\\OpenRegister\\Service\\ObjectService"
+            "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface"
         ],
         [
             "save",
@@ -2436,7 +2436,7 @@
         ],
         [
             "container.get",
-            "OCA\\OpenRegister\\Service\\ObjectService"
+            "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface"
         ],
         [
             "save",

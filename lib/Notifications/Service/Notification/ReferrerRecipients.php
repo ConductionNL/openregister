@@ -225,7 +225,7 @@ class ReferrerRecipients {
 	 * @return bool
 	 */
 	private static function pointsAt(ObjectEntity $row, string $property, string $uuid): bool {
-		$value = (($row->getObject() ?? [])[$property] ?? null);
+		$value = ($row->getObject()[$property] ?? null);
 		if (is_array($value) === true) {
 			return in_array($uuid, $value, true);
 		}

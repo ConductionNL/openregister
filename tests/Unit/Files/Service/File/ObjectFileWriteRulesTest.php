@@ -201,4 +201,27 @@ final class ObjectFileWriteRulesTest extends TestCase {
 		self::assertNull($scope->mayAddBeside(fileId: self::FILE_ID));
 		self::assertTrue($this->caller($scope)->objectAllowsAddingBeside(fileId: self::FILE_ID));
 	}//end testAFileOfNoObjectKeepsTheCallersOwnAccess()
+
+	public function testAnOwnerLookupThatFailsRefusesAddingBeside(): void {
+		$lookup = $this->createMock(ManagedFileOwnerLookup::class);
+		$lookup->method('find')->willThrowException(new \RuntimeException('database gone'));
+		$access = $this->access(read: true, update: true, addFiles: true);
+		$access->expects(self::never())->method('mayChangeFiles');
+		$scope = new FileChangeScope(fileOwners: new ReviewPolicyFileOwners(rootFolder: $this->root(), owners: $lookup), objectFileAccess: $access);
+
+		self::assertFalse($scope->mayAddBeside(fileId: self::FILE_ID));
+		self::assertFalse($this->caller($scope)->objectAllowsAddingBeside(fileId: self::FILE_ID));
+	}//end testAnOwnerLookupThatFailsRefusesAddingBeside()
+	public function testChangingAnObjectFileFollowsTheObjectsRuleNotTheCallersTree(): void {
+		$may = fn (bool $addFiles): bool => $this->caller(
+			new FileChangeScope(
+				fileOwners: $this->owners(object: new ObjectEntity()),
+				objectFileAccess: $this->access(read: true, update: $addFiles, addFiles: $addFiles)
+			)
+		)->mayChange(fileId: self::FILE_ID);
+
+		// The caller's own tree holds nothing, so only the object's verdict can say yes.
+		self::assertTrue($may(true));
+		self::assertFalse($may(false));
+	}//end testChangingAnObjectFileFollowsTheObjectsRuleNotTheCallersTree()
 }//end class

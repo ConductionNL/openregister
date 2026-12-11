@@ -7,10 +7,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
+use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
 use OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex
  */
 class ChunkVectorizationJobGoldenTest extends TestCase
 {
@@ -299,8 +301,14 @@ class ChunkVectorizationJobGoldenTest extends TestCase
         $this->registerService(IAppConfig::class, fn () => $config);
         $this->registerService(ChunkStoreInterface::class, fn () => $mapper);
         $this->registerService(EmbeddingGeneratorInterface::class, fn () => $embeddings);
-        $this->registerService(VectorStorageHandlerInterface::class, fn () => $storage);
-        $this->registerService(ChunkVectorFactoryInterface::class, fn () => new ChunkVectorFactory());
+        $this->registerService(
+            VectorIndexInterface::class,
+            fn () => new ChunkVectorIndex(
+                vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+                vectors: new ChunkVectorFactory(),
+                storage: $storage
+            )
+        );
     }//end wire()
 
     /**

@@ -527,4 +527,47 @@ class LifecycleValidationListenerTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame(['in_parafering', 'indienen', 'alice'], $seen);
 	}//end testAPayloadGuardStillReceivesThePayload()
+
+	/**
+	 * #4074: a self-transition the engine names (succeeded -> succeeded) runs its
+	 * guard; a plain save that leaves the state alone is not judged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testANamedSelfTransitionRunsItsGuardAndAPlainSaveDoesNot(): void {
+		$this->schemaWithLifecycle([
+			'field' => 'lifecycle',
+			'initial' => 'running',
+			'transitions' => [
+				'succeed' => ['from' => 'running', 'to' => 'succeeded'],
+				'recordFeedback' => ['from' => ['succeeded'], 'to' => 'succeeded', 'requires' => 'learniq.feedbackGuard', 'authorization' => ['coordinators']],
+			],
+		]);
+		$this->loginAs('alice');
+		$context  = new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext();
+		$listener = new LifecycleValidationListener(
+			new LifecycleTransitionAccess(new \OCA\OpenRegister\Listener\LifecycleEditReader(new \OCA\OpenRegister\Service\Lifecycle\SchemaReading($this->schemaMapper, $this->logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver($context)), $this->userSession, $this->permissionHandler),
+			new LifecycleTransitionChecks($this->guardRegistry, $this->createMock(LifecycleConditionEvaluator::class), new \OCA\OpenRegister\Service\Rules\ConditionTracer(dialect: $this->realConditionDialect())),
+			$this->createMock(\OCA\OpenRegister\Service\Rules\RuleRunRecorder::class)
+		);
+
+		$this->permissionHandler->method('isTransitionAuthorized')->willReturn(true);
+		$guard = $this->createMock(LifecycleGuardInterface::class);
+		$guard->expects($this->once())->method('check')->willReturn(GuardResult::deny('Only the coordinator records feedback.'));
+		$this->registerGuard('learniq.feedbackGuard', $guard);
+
+		$plain = $this->event('lifecycle', 'succeeded', 'succeeded');
+		$plain->getNewObject()->setUuid('job-1');
+		$listener->handle($plain);
+		$this->assertFalse($plain->isPropagationStopped(), 'a plain save names no transition');
+
+		$context->declare(uuid: 'job-1', action: 'recordFeedback');
+		$named = $this->event('lifecycle', 'succeeded', 'succeeded');
+		$named->getNewObject()->setUuid('job-1');
+		$listener->handle($named);
+		$this->assertTrue($named->isPropagationStopped(), 'the self-transition is judged');
+		$this->assertSame('lifecycle-guard-denied', $named->getErrors()['code']);
+	}//end testANamedSelfTransitionRunsItsGuardAndAPlainSaveDoesNot()
 }//end class

@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * The facet controls and favourite toggle of the search sidebar: what
  * picking a facet value, toggling an available facet, resetting the filters
@@ -9,7 +10,12 @@
  */
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnIndexSidebar: {
 		name: 'CnIndexSidebar',
@@ -171,7 +177,6 @@ beforeEach(() => {
 	globalThis.OC = {
 		getCurrentUser: () => ({ uid: 'me' }),
 		requestToken: 'tok',
-		Notification: { showTemporary: jest.fn() },
 	}
 	globalThis.fetch = jest.fn()
 })
@@ -297,7 +302,7 @@ describe('search sidebar favourite toggle', () => {
 			body: JSON.stringify({ favoredBy: ['other', 'me'] }),
 		})
 		expect(stores.viewsStore.fetchViews).toHaveBeenCalledTimes(1)
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Added to favorites')
+		expect(showSuccess).toHaveBeenCalledWith('Added to favorites')
 	})
 
 	it('refuses a favourite without a signed-in user', async () => {
@@ -308,7 +313,7 @@ describe('search sidebar favourite toggle', () => {
 		await settle()
 
 		expect(globalThis.fetch).not.toHaveBeenCalled()
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('You must be logged in to favorite views')
+		expect(showError).toHaveBeenCalledWith('You must be logged in to favorite views')
 	})
 
 	it('reports a favourite the server refuses', async () => {
@@ -319,6 +324,6 @@ describe('search sidebar favourite toggle', () => {
 		await settle()
 
 		expect(stores.viewsStore.fetchViews).not.toHaveBeenCalled()
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Failed to update favorite status')
+		expect(showError).toHaveBeenCalledWith('Failed to update favorite status')
 	})
 })

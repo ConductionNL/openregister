@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -109,5 +110,39 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 			->willReturn(1);
 
 		$this->store->delete('uuid-1', 'organisation');
+	}
+
+	/**
+	 * #2718: without a session user a personal credential fails closed instead of reading the system namespace.
+	 */
+	public function testPersonalScopeWithoutASessionFailsClosed(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$store = new NextcloudVaultCredentialStore($this->vault, $session);
+		$this->vault->expects($this->never())->method('retrieve');
+		$this->vault->expects($this->never())->method('store');
+
+		$refused = 0;
+		foreach ([fn () => $store->get('uuid-1'), fn () => $store->get('uuid-1', 'personal'), fn () => $store->put('uuid-1', 'x')] as $call) {
+			try {
+				$call();
+			} catch (CredentialAccessDeniedException) {
+				$refused++;
+			}
+		}
+
+		$this->assertSame(3, $refused);
+	}
+
+	/**
+	 * An organisation credential still reads the system identity without a session.
+	 */
+	public function testOrganisationScopeWithoutASessionStillReadsSystemIdentity(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$store = new NextcloudVaultCredentialStore($this->vault, $session);
+		$this->vault->method('retrieve')->with('', 'openregister/credential/uuid-1')->willReturn('sekret');
+
+		$this->assertSame('sekret', $store->get('uuid-1', 'organisation'));
 	}
 }//end class

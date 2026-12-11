@@ -48,6 +48,13 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Calculation\ReferencePointer
  * @uses \OCA\OpenRegister\Service\Calculation\ReferencedChange
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
  */
 class ReferencedCalculationRefresherTest extends TestCase {
 
@@ -119,6 +126,14 @@ class ReferencedCalculationRefresherTest extends TestCase {
 				array_combine($ids, $ids)
 			)
 		);
+		$schemas->method('findAllWithConfigurationKey')->willReturnCallback(
+			callback: static fn (string $key): array => array_values(
+				array_filter(
+					[self::caseTypeSchema(), self::caseSchema()],
+					static fn (Schema $schema): bool => array_key_exists($key, ($schema->getConfiguration() ?? []))
+				)
+			)
+		);
 
 		$case = new ObjectEntity();
 		$case->setUuid('case-1');
@@ -145,7 +160,8 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $rows),
 			$container,
-			new NullLogger()
+			new NullLogger(),
+			types: new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 	}//end refresher()
 

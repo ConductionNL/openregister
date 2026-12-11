@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -54,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class ReferenceCardFormattingTest extends TestCase {
 
@@ -114,7 +116,7 @@ final class ReferenceCardFormattingTest extends TestCase {
 		$this->formatter = new ObjectPreviewFormatter(
 			$urls,
 			$l10n,
-			new ObjectPreviewSources($this->objects, $deepLinks, $this->schemas, $registers),
+			new ObjectPreviewSources(new OneServiceContainer(ObjectOperationsInterface::class, $this->objects), $deepLinks, $this->schemas, $registers),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()

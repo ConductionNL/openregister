@@ -182,6 +182,27 @@ class ObjectScopeResolverTest extends TestCase {
 	}//end testMariadbPredicateUsesJsonExtract()
 
 	/**
+	 * SQLite has no JSON_UNQUOTE: its predicate reads the key with JSON_EXTRACT alone.
+	 *
+	 * Before this, every non-admin read of an object on SQLite answered 500
+	 * ("no such function: JSON_UNQUOTE"), including the events and contacts tabs (#1414).
+	 *
+	 * @return void
+	 */
+	public function testSqlitePredicateHasNoJsonUnquote(): void {
+		foreach ([false, true] as $defaultPrivate) {
+			$sql = $this->resolver->notPrivateSql(
+				column: new AuthorizationColumn(name: '_authorization', isPostgres: false, isSqlite: true),
+				defaultPrivate: $defaultPrivate
+			);
+
+			$this->assertStringContainsString(needle: "JSON_EXTRACT(_authorization, '$.scope')", haystack: $sql);
+			$this->assertStringNotContainsString(needle: 'JSON_UNQUOTE', haystack: $sql);
+			$this->assertStringNotContainsString(needle: '->>', haystack: $sql);
+		}
+	}//end testSqlitePredicateHasNoJsonUnquote()
+
+	/**
 	 * Under a private DEFAULT the null short-circuit must be absent — an
 	 * unwritten column means private there, so admitting it would invert the
 	 * default and expose every object of a private-by-default schema.

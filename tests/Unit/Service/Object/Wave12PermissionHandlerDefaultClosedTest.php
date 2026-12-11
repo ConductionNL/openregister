@@ -73,6 +73,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
  * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
  */
 class Wave12PermissionHandlerDefaultClosedTest extends TestCase {
 

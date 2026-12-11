@@ -35,6 +35,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCA\OpenRegister\Service\AppPrincipalContext;
+use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapper;
@@ -1288,13 +1290,127 @@ class HandoffServiceTest extends TestCase {
 	}//end availabilityWithBinding()
 
 	/**
+	 * An unattended run outside ObjectService::runForOrganisationAsApp() is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testUnattendedRunOutsideAnAppScopeIsRefused(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->objectService->expects($this->never())->method('find');
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(NotAuthorizedException::class);
+		AppPrincipalContext::run('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+	}//end testUnattendedRunOutsideAnAppScopeIsRefused()
+
+	/**
+	 * Another app's scope does not open the lane for this app.
+	 *
+	 * @return void
+	 */
+	public function testUnattendedRunAsAnotherAppIsRefused(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->objectService->expects($this->never())->method('find');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->inAppScope('pipelinq', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+	}//end testUnattendedRunAsAnotherAppIsRefused()
+
+	/**
+	 * A handoff entry that does not name the app is refused before any write.
+	 *
+	 * @return void
+	 */
+	public function testUnattendedRunOfAnEntryThatDoesNotNameTheAppIsRefused(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'pipelinq']);
+		$this->objectService->method('find')->willReturn($this->sourceObject());
+		$this->objectService->expects($this->never())->method('saveObject');
+		$this->permissionHandler->expects($this->never())->method('checkPermission');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+	}//end testUnattendedRunOfAnEntryThatDoesNotNameTheAppIsRefused()
+
+	/**
+	 * The declared app runs the handoff: its rules are asked for read, update and create, and both audit rows name it.
+	 *
+	 * @return void
+	 */
+	public function testTheDeclaredAppRunsTheHandoffAndIsAudited(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->wireProvider();
+		$source = $this->sourceObject();
+		$this->objectService->method('find')->willReturn($source);
+		$target = $this->targetObject();
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static fn (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $options->uuid === 'src-uuid' ? $source : $target
+		);
+		$rawEntities = ['src-uuid' => $this->rawEntity('src-uuid'), 'tgt-uuid' => $this->rawEntity('tgt-uuid')];
+		$this->objectMapper->method('find')->willReturnCallback(static fn ($identifier) => $rawEntities[$identifier]);
+		$this->objectMapper->method('update')->willReturnArgument(0);
+
+		$admitted = [];
+		$this->permissionHandler->method('checkPermission')->willReturnCallback(
+			static function (Schema $schema, string $action) use (&$admitted): void {
+				$admitted[$action] = AppPrincipalContext::admits(verb: $action);
+			}
+		);
+		$contexts = [];
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+			static function (ObjectEntity $object, string $action, array $context = []) use (&$contexts) {
+				$contexts[] = $context;
+				return new \OCA\OpenRegister\Db\AuditTrail();
+			}
+		));
+
+		$result = $this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+
+		$this->assertSame('executed', $result['status']);
+		$this->assertSame(['update' => true, 'create' => true], $admitted);
+		$this->assertCount(2, $contexts);
+		$this->assertSame(['app:openconnector', 'app:openconnector'], array_column($contexts, 'actor'));
+		$this->assertFalse(AppPrincipalContext::admits(verb: 'update'), 'the widened scope closes with the run');
+	}//end testTheDeclaredAppRunsTheHandoffAndIsAudited()
+
+	/**
+	 * An unattended run is never parked: nobody would drain it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnattendedRunWithoutAProviderIsNotParked(): void {
+		$this->wireSourceSchema(whenUnavailable: 'queue', unattended: ['app' => 'openconnector']);
+		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->objectService->method('find')->willReturn($this->sourceObject());
+		$this->queueMapper->expects($this->never())->method('insert');
+
+		try {
+			$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+			$this->fail('Expected HandoffException');
+		} catch (HandoffException $e) {
+			$this->assertSame(HandoffException::PROVIDER_UNAVAILABLE, $e->getErrorCode());
+		}
+	}//end testAnUnattendedRunWithoutAProviderIsNotParked()
+
+	/**
+	 * Run an operation as ObjectService::runForOrganisationAsApp() would scope it.
+	 *
+	 * @param string   $appId     The acting app.
+	 * @param callable $operation The operation.
+	 *
+	 * @return mixed
+	 */
+	private function inAppScope(string $appId, callable $operation): mixed {
+		return OrganisationContext::run('org-uuid', static fn () => AppPrincipalContext::run($appId, $operation));
+	}//end inAppScope()
+
+	/**
 	 * Wire the source schema (id 12) into the schema mapper's find().
 	 *
 	 * @param string $whenUnavailable The degradation mode to declare.
 	 *
 	 * @return Schema The source schema.
 	 */
-	private function wireSourceSchema(string $whenUnavailable = 'hide'): Schema {
+	private function wireSourceSchema(string $whenUnavailable = 'hide', ?array $unattended = null): Schema {
 		$schema = new Schema();
 		$schema->setId(12);
 		$schema->setSlug('request');
@@ -1333,7 +1449,7 @@ class HandoffServiceTest extends TestCase {
 							'source' => ['provenance' => true],
 						],
 						'onSuccess' => ['set' => ['status' => 'handed-off']],
-					],
+					] + ($unattended === null ? [] : ['unattended' => $unattended]),
 				],
 			]
 		);

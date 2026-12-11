@@ -96,7 +96,7 @@ final class AutoTransitionDecider {
 			return null;
 		}
 
-		$write = new AutoTransitionWrite(objectData: ($object->getObject() ?? []), previous: $previous, schemaSlug: $declaration[1]);
+		$write = new AutoTransitionWrite(objectData: $object->getObject(), previous: $previous, schemaSlug: $declaration[1]);
 		$candidate = $this->selector->select(annotation: $declaration[0], write: $write);
 		if ($candidate === null) {
 			return null;

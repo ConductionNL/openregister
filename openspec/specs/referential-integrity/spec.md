@@ -833,3 +833,23 @@ stored as a reference URL that ends in the object's uuid.
 - **Activity app integration** (pending): Register cascade deletions as activity events so the Activity stream shows "Object X was deleted (cascade from Object Y deletion)".
 
 **Recommendation**: Remaining work priorities: (1) integrate `IEventDispatcher` for cascade-deleted objects; (2) add UI for `onDelete` configuration in schema editor; (3) add deletion confirmation dialog showing `DeletionAnalysis` preview (cascade count, affected objects); (4) complete `cascadeSingleObject()` and `handleInverseRelationsWriteBack()` via event system to break circular dependency with ObjectService.
+
+### Requirement: Drafts take no part in RESTRICT, CASCADE or SET_NULL
+
+An object with lifecycle status `draft` SHALL NOT be counted as a reference by
+the deletion walk: it SHALL NOT block a RESTRICT delete, a CASCADE SHALL NOT
+delete it, and a SET_NULL SHALL NOT clear its reference (Ruben, 8 Dec 2026,
+#4709). This holds for both lookups, the reference by `$ref` and the reference
+by key. A draft is often another user's and hidden from the caller, so a 409
+naming it would name an object the caller cannot open. A magic table without a
+`_status` column holds no drafts and is read without the draft condition.
+
+#### Scenario: Another user's draft does not block a RESTRICT delete
+- **GIVEN** user A's draft cites code `X` through a RESTRICT relation
+- **WHEN** user B deletes `X`
+- **THEN** the delete is not refused because of the draft
+
+#### Scenario: A CASCADE does not reach into a draft
+- **GIVEN** a draft cites an object through a CASCADE relation
+- **WHEN** the object is deleted
+- **THEN** the draft is not deleted with it

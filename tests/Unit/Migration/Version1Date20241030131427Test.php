@@ -44,7 +44,6 @@ class Version1Date20241030131427Test extends TestCase {
 				'add openregister_schemas.hard_validation ' . Types::BOOLEAN,
 				'default false',
 				'add openregister_schemas.archive ' . Types::JSON,
-				"default '{}'",
 				'add openregister_schemas.source ' . Types::STRING,
 				"default ''",
 				'notnull false',

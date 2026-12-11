@@ -190,6 +190,35 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 	}
 
+	/**
+	 * #3976: an administrator's read of a purpose-bound object's history needs the purpose the object GET needs.
+	 *
+	 * @return void
+	 */
+	public function testObjectsRefusesAnAdministratorWithoutAPurpose(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
+		$history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg1', 'schema1')
+			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+		$this->logService->expects($this->never())->method('getLogs');
+		$controller = AuditTrailControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->logService,
+			$this->auditTrailMapper,
+			$this->auditHashService,
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ReadableAuditTrailLister::class),
+			new \OCA\OpenRegister\Service\Audit\AuditTrailPageService(new AuditExportSource($this->pageQuery, $this->logService), $this->jobList),
+			$history
+		);
+
+		$result = $controller->objects('reg1', 'schema1', 'obj1');
+
+		$this->assertEquals(403, $result->getStatus());
+	}//end testObjectsRefusesAnAdministratorWithoutAPurpose()
+
 	public function testObjectsInvalidArgument(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->logService->method('getLogs')
@@ -616,34 +645,12 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	public function testClearAllSuccess(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(true);
-
+	public function testClearAllIsRefusedWith405(): void {
+		// #1774: the audit trail is never cleared, like destroy() and destroyMultiple().
 		$result = $this->controller->clearAll();
 
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllNoExpired(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(false);
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllException(): void {
-		$this->auditTrailMapper->method('clearAllLogs')
-			->willThrowException(new \Exception('Clear failed'));
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(500, $result->getStatus());
-		$this->assertSame(['error' => 'Internal server error'], $result->getData());
+		$this->assertEquals(405, $result->getStatus());
+		$this->assertSame(['error' => 'Audit trail entries cannot be deleted'], $result->getData());
 	}
 
 	public function testDestroyMultipleWithArrayIds(): void {
@@ -725,7 +732,7 @@ class AuditTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('for administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testStatisticsReturns401WhenAnonymous(): void {
@@ -841,17 +848,17 @@ class AuditTrailControllerTest extends TestCase {
 	}
 
 	/**
-	 * Wiping the whole audit trail is admin-only: anonymous is 401, a member 403, and nothing is cleared.
+	 * Nobody clears the audit trail: anonymous, a member and an admin all get 405 (#1774).
 	 *
 	 * @return void
 	 */
-	public function testClearAllIsRefusedToAnonymousAndNonAdminWithoutClearing(): void {
+	public function testClearAllIsRefusedToEveryCaller(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
-		$this->auditTrailMapper->expects($this->never())->method('clearAllLogs');
 
-		$this->assertSame(401, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
-		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, true)->clearAll()->getStatus());
 	}
 
 	/**

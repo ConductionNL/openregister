@@ -127,3 +127,28 @@ The magic-table column of a schema property of `type: string` with `translatable
 - **WHEN** its column is mapped
 - **THEN** the column SHALL be VARCHAR(30)
 - @e2e exclude {column mapping has no screen of its own; covered by MagicSchemaColumnsTranslatableStringTest}
+
+### Requirement: The catalogue of a magic table is read on SQLite too (REQ-MTC-005)
+
+SQLite has no `information_schema`. Every read of the magic tables' catalogue
+that an object write, a list or the trash makes SHALL answer on SQLite from
+SQLite's own catalogue (`sqlite_master` for the tables and their indexes,
+`pragma_table_info()` for a table's columns), in the shape the
+`information_schema` read answers on MySQL, MariaDB and PostgreSQL: which
+tables exist, which columns a table has with their type, size, nullability
+and default, and the precision and scale of a decimal column. MySQL, MariaDB
+and PostgreSQL SHALL keep their `information_schema` read.
+
+#### Scenario: an object is saved on SQLite
+
+- **GIVEN** a Nextcloud on SQLite with a register and a schema with a string, an integer and a date property
+- **WHEN** an object is created, updated, listed and deleted, and the trash statistics are asked
+- **THEN** the create answers 201, the update 200, the list returns the object, the delete 204 and the statistics count it, with no "no such table: information_schema" in the log
+- @e2e exclude {needs a Nextcloud on SQLite; checked live on NC 34.0.6 + SQLite and covered by SqliteCatalogueTest against a real SQLite database}
+
+#### Scenario: a decimal column's size on SQLite
+
+- **GIVEN** a magic table on SQLite with a column declared `NUMERIC(20, 6)` and one declared `VARCHAR(255)`
+- **WHEN** its columns are read
+- **THEN** the decimal column answers precision 20 and scale 6, and the string column a maximum length of 255
+- @e2e exclude {catalogue read has no screen of its own; covered by SqliteCatalogueTest}

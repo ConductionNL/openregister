@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
+use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 
 /**
  * Checks `inheritAppraisalFrom` against the schema's own properties.
@@ -97,7 +97,7 @@ class RetentionAnnotationValidator {
 			return [sprintf("%s names '%s', which is not a property of this schema.", self::KEY, $name)];
 		}
 
-		if (RelationAnnotationValidator::isReferenceProperty(property: $properties[$name]) === false) {
+		if (RelationPropertyShape::isReferenceProperty(property: $properties[$name]) === false) {
 			return [sprintf("%s names '%s', which does not reference other objects.", self::KEY, $name)];
 		}
 

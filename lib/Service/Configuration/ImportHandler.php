@@ -54,10 +54,11 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
@@ -149,6 +150,13 @@ class ImportHandler {
 	 * @var array<string, list<array{family: string, schema: string, messages: list<string>}>>
 	 */
 	private array $discardedAnnotations = [];
+
+	/**
+	 * Per schema slug, the warning for an `x-property-rbac` declaration nothing enforces (#4064).
+	 *
+	 * @var array<string, array{family: string, schema: string, messages: list<string>}>
+	 */
+	private array $unenforcedRbac = [];
 
 	/**
 	 * Per schema id, the uuid of every seed object this seed pass stored or found, by its slug.
@@ -284,9 +292,9 @@ class ImportHandler {
 	/**
 	 * Optional provisioner that gives every register an app import returns its Files folder.
 	 *
-	 * @var RegisterFolderProvisionerInterface|null
+	 * @var RegisterFolderProvisioningInterface|null
 	 */
-	private ?RegisterFolderProvisionerInterface $folderProvisioner = null;
+	private ?RegisterFolderProvisioningInterface $folderProvisioner = null;
 
 	/**
 	 * Optional user session for tasks/notes that require a logged-in actor.
@@ -382,6 +390,13 @@ class ImportHandler {
 	private ShippedSeedContent $shippedContent;
 
 	/**
+	 * Keeps the administrator's fields of a seed object as stored (integriq#2459).
+	 *
+	 * @var AdministratorOwnedFields
+	 */
+	private AdministratorOwnedFields $administratorOwned;
+
+	/**
 	 * Creates the files, notes and tasks of a seed object.
 	 *
 	 * @var SeedRelatedItems
@@ -432,6 +447,13 @@ class ImportHandler {
 	private readonly ?SchemaImportInstaller $schemaInstaller;
 
 	/**
+	 * What a schema write stores a configuration as, for comparing an import with the stored schema.
+	 *
+	 * @var SchemaConfigurationCheckInterface|null
+	 */
+	private readonly ?SchemaConfigurationCheckInterface $configurationCheck;
+
+	/**
 	 * What pass 1 of the running import wrote, so pass 2 does not write the same definition again.
 	 *
 	 * @var FirstPassWrites
@@ -464,10 +486,12 @@ class ImportHandler {
 		$this->appConfig = $records->appConfig;
 		$this->importJobRecorder = $records->importJobs;
 		$this->schemaInstaller = $schemaSteps->installer;
+		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
 		$this->appDataPath = $appDataPath;
 		$this->objectService = $objectService;
 		$this->shippedContent = new ShippedSeedContent();
+		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
@@ -532,27 +556,27 @@ class ImportHandler {
 	}//end setSlugHandler()
 
 	/**
-	 * Inject the FileService used by seed-related-items to attach files.
+	 * Inject the file writer seed-related-items attaches files with (FileService implements it).
 	 *
-	 * @param FileService|null $fileService Optional file service.
+	 * @param StoredFileWriterInterface|null $fileService Optional file writer.
 	 *
 	 * @return void
 	 */
-	public function setFileService(?FileService $fileService): void {
+	public function setFileService(?StoredFileWriterInterface $fileService): void {
 		$this->relatedItems->useFileService($fileService);
 	}//end setFileService()
 
 	/**
 	 * Inject the provisioner importFromApp() uses to give imported registers their folder.
 	 *
-	 * @param RegisterFolderProvisionerInterface|null $provisioner Optional provisioner; without it the
-	 *                                                             first upload makes the folder instead.
+	 * @param RegisterFolderProvisioningInterface|null $provisioner Optional provisioner; without it the
+	 *                                                              first upload makes the folder instead.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-an-app-imported-register-has-its-files-folder-when-the-import-returns-req-rfai-001
 	 */
-	public function setRegisterFolderProvisioner(?RegisterFolderProvisionerInterface $provisioner): void {
+	public function setRegisterFolderProvisioner(?RegisterFolderProvisioningInterface $provisioner): void {
 		$this->folderProvisioner = $provisioner;
 	}//end setRegisterFolderProvisioner()
 
@@ -1133,7 +1157,7 @@ class ImportHandler {
 	private function withUnionedSchemaIds(Register $register, array $data): array {
 		if (isset($data['schemas']) === true && is_array($data['schemas']) === true) {
 			$existingSchemaIds = $register->getSchemas();
-			if (is_array($existingSchemaIds) === true && $existingSchemaIds !== []) {
+			if ($existingSchemaIds !== []) {
 				$data['schemas'] = $this->unionSchemaIds(
 					currentIds: $existingSchemaIds,
 					incomingIds: $data['schemas']
@@ -1243,9 +1267,6 @@ class ImportHandler {
 		}
 
 		$currentIds = $register->getSchemas();
-		if (is_array($currentIds) === false) {
-			$currentIds = [];
-		}
 
 		$merged = $this->unionSchemaIds(currentIds: $currentIds, incomingIds: $importedSchemaIds);
 
@@ -1377,7 +1398,7 @@ class ImportHandler {
 	 * @return bool True when the properties, the required list, the authorization or the annotations differ.
 	 */
 	private function schemaContentDiffers(array $data, Schema $existing): bool {
-		return (new ImportedSchemaComparison())->differs(data: $data, existing: $existing);
+		return (new ImportedSchemaComparison(configurationCheck: $this->configurationCheck))->differs(data: $data, existing: $existing);
 	}//end schemaContentDiffers()
 
 	/**
@@ -1671,6 +1692,7 @@ class ImportHandler {
 		$options = $definition->options;
 		$this->schemaShape->assertShape(data: $data);
 		$this->schemaShape->assertSlug(data: $data);
+		$this->noteUnenforcedRbac(data: $data);
 
 		try {
 			unset($data['id'], $data['uuid'], $data['organisation']);
@@ -2088,8 +2110,9 @@ class ImportHandler {
 		$id = $update->existing->getId();
 		$eventsBefore = $this->schemaMapper->updateEventCount(schemaId: (int)$id);
 		$schema = $this->schemaMapper->updateFromArray(id: $id, object: $update->data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->installWhenNoEventFired(schema: $schema, eventsBefore: $eventsBefore);
 
 		return $schema;
@@ -2172,27 +2195,68 @@ class ImportHandler {
 	 */
 	private function createImportedSchema(array $data, SchemaImportOptions $options): Schema {
 		$schema = $this->schemaMapper->createFromArray($data);
+		$fromData = $this->schemaMapper->discardedAnnotations();
 		$this->shippedBaseline->recordCreated(data: $data, options: $options);
 
 		$schema = $this->schemaMapper->update($this->withImportOwnership(schema: $schema, options: $options));
-		$this->noteDiscardedAnnotations(schema: $schema);
+		$this->noteDiscardedAnnotations(schema: $schema, fromData: $fromData);
 		$this->firstPass->remember(schemaId: $schema->getId(), definition: $data);
 
 		return $schema;
 	}//end createImportedSchema()
 
 	/**
-	 * Keep what the schema's last save ignored; a later save of the same schema replaces it.
+	 * Keep what the schema's saves ignored; a later import of the same schema replaces it.
 	 *
-	 * @param Schema $schema The schema just saved.
+	 * The import saves a schema twice: from its data, then with its ownership. A key
+	 * the first save dropped is gone before the second, so only the first names it
+	 * (openregister#3985); both lists are kept, each entry once.
+	 *
+	 * @param Schema $schema   The schema just saved.
+	 * @param array  $fromData What the save from the imported data ignored.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
-	private function noteDiscardedAnnotations(Schema $schema): void {
-		$this->discardedAnnotations[(string)$schema->getSlug()] = $this->schemaMapper->discardedAnnotations();
+	private function noteDiscardedAnnotations(Schema $schema, array $fromData=[]): void {
+		$slug    = (string)$schema->getSlug();
+		$entries = [];
+		foreach ($this->schemaMapper->discardedAnnotations() as $entry) {
+			$entries[json_encode($entry)] = $entry;
+		}
+
+		// Only what the first save said about this schema: never another schema's list.
+		foreach ($fromData as $entry) {
+			if (($entry['schema'] ?? null) === $slug) {
+				$entries[json_encode($entry)] ??= $entry;
+			}
+		}
+
+		$this->discardedAnnotations[$slug] = array_values($entries);
 	}//end noteDiscardedAnnotations()
+
+	/**
+	 * Warn about an `x-property-rbac` declaration, which OpenRegister does not enforce.
+	 *
+	 * @param array<string, mixed> $data The schema definition as imported.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-warns-about-x-property-rbac-which-is-not-enforced
+	 */
+	private function noteUnenforcedRbac(array $data): void {
+		$warning = (new UnenforcedRbacDeclarations())->warning(data: $data);
+		if ($warning === null) {
+			return;
+		}
+
+		$this->unenforcedRbac[$warning['schema']] = $warning;
+		$this->logger->warning(
+			message: '[ImportHandler] ' . implode(' ', $warning['messages']),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schema' => $warning['schema']]
+		);
+	}//end noteUnenforcedRbac()
 
 	/**
 	 * Set the import's owner and application on a schema, where given.
@@ -2556,7 +2620,7 @@ class ImportHandler {
 		$this->importComponents(run: $run);
 		$this->finishImport(run: $run);
 		$this->reconcileGroups();
-		$run->result['warnings'] = array_merge([], ...array_values($this->discardedAnnotations));
+		$run->result['warnings'] = array_merge(array_merge([], ...array_values($this->discardedAnnotations)), array_values($this->unenforcedRbac));
 
 		return $run->result;
 	}//end runImport()
@@ -2653,6 +2717,7 @@ class ImportHandler {
 		$this->schemasMap = [];
 		$run->result = self::EMPTY_IMPORT_RESULT;
 		$this->discardedAnnotations = [];
+		$this->unenforcedRbac = [];
 
 		// PER-REGISTER SLUG-UNIQUENESS (openspec/changes/per-register-schema-slug-uniqueness):
 		// computed ONCE, from the RAW (pre-mutation) `components.registers.*.schemas` slug
@@ -3973,6 +4038,8 @@ class ImportHandler {
 			return $this->followShippedContent(seed: $seed, listed: $listed);
 		}
 
+		// The administrator's fields keep their stored values (integriq#2459).
+		$listed['data'] = $this->keepAdministratorOwned(seed: $seed, shipped: $objectData, stored: $existing);
 		$object = $this->saveListedObject(seed: $seed, save: $listed);
 		$this->rememberShippedVersion(seed: $seed, version: (string)$listed['importedVersion']);
 		$this->rememberShippedContent(seed: $seed, shipped: $objectData);
@@ -4005,6 +4072,7 @@ class ImportHandler {
 		$shipped = new ShippedSeed(content: $listed['data'], remembered: $remembered);
 		$follow  = $this->shippedContent->updateFrom(stored: $listed['existing'], shipped: $shipped);
 		if ($follow !== null) {
+			$follow = $this->keepAdministratorOwned(seed: $seed, shipped: $follow, stored: $listed['existing']);
 			$object = $this->saveListedObject(seed: $seed, save: ['data' => $follow, 'uuid' => $listed['uuid']]);
 			$this->rememberShippedContent(seed: $seed, shipped: $listed['data']);
 			return $object;
@@ -4030,6 +4098,25 @@ class ImportHandler {
 		);
 		return null;
 	}//end followShippedContent()
+
+	/**
+	 * The object to write over a stored seed, with the administrator's fields as stored.
+	 *
+	 * @param ListedSeed           $seed    The listed object's target.
+	 * @param array<string, mixed> $shipped The object to write.
+	 * @param array<string, mixed> $stored  The stored object.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function keepAdministratorOwned(ListedSeed $seed, array $shipped, array $stored): array {
+		return $this->administratorOwned->keep(
+			shipped: $shipped,
+			stored: $stored,
+			properties: $seed->schema->getProperties()
+		);
+	}//end keepAdministratorOwned()
 
 	/**
 	 * The ledger of the versions the seed objects were last shipped at.
@@ -5269,7 +5356,7 @@ class ImportHandler {
 		$newSlugToId = $this->importedSchemaIdsBySlug(schemas: $details['schemas']);
 
 		$kept = [];
-		foreach ($register->getSchemas() ?? [] as $currentId) {
+		foreach ($register->getSchemas() as $currentId) {
 			$currentId = (int)$currentId;
 			$shadowed = $this->shadowedListing(schemaId: $currentId, newSlugToId: $newSlugToId);
 			if ($shadowed === null) {
@@ -5710,9 +5797,6 @@ class ImportHandler {
 	 */
 	private function withoutSeedMetadataKeys(array $objectData, Schema $schema): array {
 		$declared = $schema->getProperties();
-		if (is_array($declared) === false) {
-			$declared = [];
-		}
 
 		foreach (['uuid', 'slug'] as $metaKey) {
 			if (array_key_exists($metaKey, $declared) === false) {

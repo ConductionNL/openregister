@@ -358,6 +358,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			</NcCheckboxRadioSwitch>
 
 			<NcCheckboxRadioSwitch
+				v-if="properties.type === 'string'"
+				v-model="properties.translatable"
+				:disabled="loading">
+				{{ t('openregister', 'Translatable') }}
+			</NcCheckboxRadioSwitch>
+
+			<NcCheckboxRadioSwitch
 				v-model="properties.deprecated"
 				:disabled="loading">
 				{{ t('openregister', 'Deprecated') }}
@@ -2308,6 +2315,13 @@ export default {
 			}
 
 			this.dropUnsetNumbers(newSchemaItem.properties[this.propertyTitle])
+
+			// Only a string property is translatable, and only when switched on:
+			// an untouched property keeps its stored shape.
+			// @spec openspec/specs/register-i18n/spec.md#scenario-translatable-flag-in-schema-ui-editor
+			if (this.properties.type !== 'string' || this.properties.translatable !== true) {
+				delete newSchemaItem.properties[this.propertyTitle].translatable
+			}
 
 			if (this.properties.required === false) {
 				this.dropFromRequired(newSchemaItem)

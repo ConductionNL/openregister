@@ -78,6 +78,12 @@ use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 
 /**
  * Who may take an unassigned object, and what the action may write.
@@ -309,7 +315,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 
 		return new ObjectActionRunner(
 			$checks,
-			new ObjectActionWriters($this->createMock(TransitionEngine::class), new ObjectActionSelfAssign($objects, $session)),
+			new ObjectActionWriters($this->createMock(TransitionEngine::class), new ObjectActionSelfAssign($objects, $session, $this->writes())),
 			$recorder,
 			new ObjectActionFlowRun(new ObjectActionFlowEngines($this->createMock(ObjectActionStepsFlow::class), $this->createMock(FlowService::class), $this->createMock(MacroActionResolver::class)), $checks->inputs, $recorder, new NullLogger())
 		);
@@ -773,7 +779,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 
 		try {
-			(new ObjectActionSelfAssign($objects, $session))->assign(object: self::object(assignee: null), definition: $definition);
+			(new ObjectActionSelfAssign($objects, $session, $this->writes()))->assign(object: self::object(assignee: null), definition: $definition);
 			$this->fail('the failed write must still fail');
 		} catch (\RuntimeException $e) {
 			$this->assertSame('validation failed', $e->getMessage());
@@ -917,4 +923,19 @@ class ObjectActionSelfAssignTest extends TestCase {
 		);
 	}//end testASelectionOffersTheActionToTheGrantedCallerOnly()
 
+
+	/**
+	 * The Core writer port as Core builds it, so the empty-property claim is the real one.
+	 *
+	 * @return ObjectWrites
+	 */
+	private function writes(): ObjectWrites {
+		return new ObjectWrites(
+			$this->createMock(MagicObjectWriterInterface::class),
+			$this->createMock(SaveObjectWriterInterface::class),
+			$this->createMock(ObjectValidatorInterface::class),
+			$this->createMock(RunLockReleaseInterface::class),
+			$this->createMock(MasterRecomputeInterface::class)
+		);
+	}//end writes()
 }//end class

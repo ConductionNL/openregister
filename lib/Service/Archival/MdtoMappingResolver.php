@@ -179,10 +179,7 @@ class MdtoMappingResolver {
 	 * @return array<string, mixed> The row.
 	 */
 	private function recordRow(ObjectEntity $object): array {
-		$row = ($object->getObject() ?? []);
-		if (is_array($row) === false) {
-			return [];
-		}
+		$row = $object->getObject();
 
 		return $row;
 	}//end recordRow()

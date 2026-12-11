@@ -42,6 +42,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\RegisterSchemaLinkageRepairService
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
  */
 class RegisterSchemaLinkageRepairEvidenceTest extends TestCase {
 

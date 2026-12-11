@@ -148,6 +148,19 @@ class HandoffAnnotationValidatorTest extends TestCase {
 	}//end testWhenUnavailableModes()
 
 	/**
+	 * `unattended` names one valid app id, or is absent.
+	 *
+	 * @return void
+	 */
+	public function testUnattendedNamesOneApp(): void {
+		$this->assertSame([], $this->validator->validate($this->shape(overrides: ['unattended' => ['app' => 'openconnector']])));
+
+		foreach ([true, 'openconnector', ['app' => 'Not An App'], []] as $bad) {
+			$this->assertContains('handoff-bad-unattended', $this->codes($this->shape(overrides: ['unattended' => $bad])));
+		}
+	}//end testUnattendedNamesOneApp()
+
+	/**
 	 * Lifecycle triggers: valid state accepted; unknown state and missing
 	 * lifecycle annotation rejected.
 	 *

@@ -19,16 +19,19 @@ MUST NOT store the message or call a model.
 - **GIVEN** an agent of organisation `org-agent`, whose `agent_use` lists `ai-users`
 - **WHEN** a user in group `ai-users` sends a chat message in a conversation with that agent
 - **THEN** the message is answered
+- @e2e exclude answering a chat message calls a configured language model (a paid provider token the sandbox and CI do not have, EXTERNAL); covered by ChatSpecialRightsTest::testAgentUseIsReadFromTheAgentsOrganisation and ChatServiceMissingRightInTest::testAgentUseIsReadFromTheAgentsOrganisation
 
 #### Scenario: A non-holder is refused with 403
 - **GIVEN** the same agent
 - **WHEN** a user in group `staff` only sends a chat message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `agent_use`
 - **AND** no model is called
+- @e2e exclude an API status on POST /api/chat/send (API contracts are Newman's); covered by ChatSpecialRightsTest::testANonHolderOfAgentUseIsRefusedWith403
 
 #### Scenario: A non-holder cannot open an MCP session as the agent
 - **WHEN** that user sends MCP `initialize` with `agent` set to the agent's uuid
 - **THEN** the answer is a JSON-RPC error naming `agent_use`, and no session is created
+- @e2e exclude an MCP JSON-RPC exchange with no screen; covered by McpAgentLimitsTest::testAUserWithoutAgentUseIsRefusedAtInitialize
 
 ### Requirement: Having a language model called needs the special right llm_use (REQ-OSR-002)
 
@@ -44,6 +47,7 @@ with an `error` frame of code `forbidden` naming the right.
 - **WHEN** a user in group `staff` only sends a message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `llm_use`
 - **AND** the message is not stored and no model is called
+- @e2e exclude an API status, and 'no model call' is not visible in a browser; covered by ChatSpecialRightsTest::testANonHolderOfLlmUseIsRefusedWith403AndNoModelIsCalled
 
 ### Requirement: How a right a caller uses is read (REQ-OSR-003)
 
@@ -67,11 +71,13 @@ For `agent_use` and `llm_use`:
 - **GIVEN** `llm_use` is `[]` in the conversation's organisation
 - **WHEN** an administrator sends a chat message
 - **THEN** the message is answered
+- @e2e exclude answering a chat message calls a configured language model (a paid provider token the sandbox and CI do not have, EXTERNAL); covered by ChatSpecialRightsTest::testAnAdministratorIsNotRefused and OrganisationSpecialRightsUseTest::testAnAdministratorMayWithoutBeingListed
 
 #### Scenario: Everyone means every signed-in user
 - **GIVEN** `agent_use` is `["*"]`
 - **WHEN** a user in no group runs the agent
 - **THEN** the user may
+- @e2e exclude running an agent calls a configured language model (EXTERNAL); covered by OrganisationSpecialRightsUseTest::testEveryoneAdmitsEverySignedInUserIncludingOneInNoGroup
 
 ### Requirement: The upgrade that starts enforcing refuses nobody (REQ-OSR-004)
 
@@ -87,11 +93,13 @@ upgrade and MUST leave the step to run again on the next upgrade.
 - **WHEN** the upgrade runs the step registered in `appinfo/info.xml`
 - **THEN** that user may chat in each of them
 - **AND** `["ai-users"]` became `["ai-users", "*"]`
+- @e2e exclude a repair step run at upgrade has no screen; covered by OpenSpecialRightsToEveryoneTest::testAfterTheUpgradeEveryUserWhoCouldChatStillCan and ChatSpecialRightsTest::testAnOrganisationAfterTheUpgradeRefusesNobody
 
 #### Scenario: A narrowed right is not reopened
 - **GIVEN** the step ran, and an administrator then set `llm_use` back to `["ai-users"]`
 - **WHEN** a later upgrade runs
 - **THEN** `llm_use` stays `["ai-users"]`
+- @e2e exclude a repair step run at upgrade has no screen; covered by OpenSpecialRightsToEveryoneTest::testALaterUpgradeDoesNotReopenARightAnAdministratorNarrowed
 
 ### Requirement: object_publish and dashboard_view are retired (REQ-OSR-006)
 
@@ -104,6 +112,7 @@ whose stored block still carries them MUST load and be served unchanged.
 - **GIVEN** an organisation whose stored block holds `object_publish: ["*"]` and `dashboard_view: ["*"]`
 - **WHEN** it is loaded, and a member saves it with those keys left out
 - **THEN** it loads, the save is not refused, and `llm_use` is answered as before
+- @e2e exclude the legacy stored block can only be planted in the database, not through a screen; covered by OrganisationSpecialRightsUseTest::testARetiredRightStillStoredLoadsAndIsNotAnswered
 
 ### Requirement: Search does not need llm_use (REQ-OSR-007)
 

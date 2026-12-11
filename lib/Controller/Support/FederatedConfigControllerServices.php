@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Config\FederatedConfigAccessInterface;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
+use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCP\IConfig;
 
 /**
@@ -39,6 +40,7 @@ final class FederatedConfigControllerServices {
 	 * @param FederatedConfigAccessInterface $access Per-org publish/install gating.
 	 * @param ControllerSession $session Session, group manager and logger.
 	 * @param IConfig $config Reads the user's chosen store credential.
+	 * @param SettingsAuditTrail|null $auditTrail Puts a trust-configuration change on the audit trail.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
@@ -47,6 +49,7 @@ final class FederatedConfigControllerServices {
 		public readonly FederatedConfigAccessInterface $access,
 		public readonly ControllerSession $session,
 		public readonly IConfig $config,
+		public readonly ?SettingsAuditTrail $auditTrail = null,
 	) {
 	}//end __construct()
 }//end class

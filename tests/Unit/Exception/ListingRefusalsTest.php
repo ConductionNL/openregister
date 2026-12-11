@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Exception\PortalPropertyRefusedException;
-use OCA\OpenRegister\Middleware\OasValidationFailureException;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
@@ -91,18 +90,6 @@ final class ListingRefusalsTest extends TestCase {
 		$this->assertSame('This decision belongs to another reviewer.', (new DecisionOwnedException([]))->getMessage());
 	}//end testAnOwnedDecisionNamesItsReviewer()
 
-	/**
-	 * An OAS validation failure keeps its errors under one fixed sentence.
-	 *
-	 * @return void
-	 */
-	public function testAnOasFailureKeepsItsErrors(): void {
-		$errors    = [['path' => '/titel', 'message' => 'must be a string']];
-		$exception = new OasValidationFailureException($errors);
-
-		$this->assertSame('OAS request validation failed', $exception->getMessage());
-		$this->assertSame($errors, $exception->getErrors());
-	}//end testAnOasFailureKeepsItsErrors()
 
 	/**
 	 * A portal property refusal names every property and that nothing was

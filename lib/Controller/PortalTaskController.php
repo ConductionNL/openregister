@@ -63,6 +63,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
@@ -158,6 +159,7 @@ class PortalTaskController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function index(int $limit = 25, int $offset = 0): JSONResponse {
 		return $this->asSubject(
 			action: fn (PortalSubject $subject): JSONResponse => new JSONResponse(
@@ -178,6 +180,7 @@ class PortalTaskController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function show(string $uuid): JSONResponse {
 		return $this->asSubject(
 			action: fn (PortalSubject $subject): JSONResponse => new JSONResponse(
@@ -203,6 +206,7 @@ class PortalTaskController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function complete(string $uuid, string $outcome = PortalTaskServiceInterface::DEFAULT_OUTCOME, ?string $comment = null): JSONResponse {
 		$completion = ['uuid' => $uuid, 'outcome' => $outcome, 'comment' => $comment];
 		return $this->asSubject(action: fn (PortalSubject $subject): JSONResponse => $this->completeAs(subject: $subject, completion: $completion));

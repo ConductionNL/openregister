@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  */
 class FlowTimerDefinitionStoreTest extends TestCase {
 

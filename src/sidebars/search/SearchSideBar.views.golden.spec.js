@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * Golden record of what the search sidebar saves as a view and offers in its
  * register and schema pickers.
@@ -8,7 +9,12 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 import { registerStore, schemaStore, viewsStore } from '../../store/store.js'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -71,7 +77,7 @@ const CONFIGURATION = {
 describe('SearchSideBar saved views', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
-		globalThis.OC = { Notification: { showTemporary: jest.fn() } }
+		globalThis.OC = {}
 		jest.spyOn(console, 'error').mockImplementation(() => {})
 		viewsStore.activeView = null
 	})
@@ -101,7 +107,7 @@ describe('SearchSideBar saved views', () => {
 		expect(vm.activeViewName).toBe('Mine')
 		expect(vm.showSaveForm).toBe(false)
 		expect(vm.viewIsPublic).toBe(false)
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith(
+		expect(showSuccess).toHaveBeenCalledWith(
 			'View saved successfully!',
 		)
 	})
@@ -113,7 +119,7 @@ describe('SearchSideBar saved views', () => {
 
 		await vm.saveView()
 
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith(
+		expect(showError).toHaveBeenCalledWith(
 			'Failed to save view: nope',
 		)
 	})
@@ -149,7 +155,7 @@ describe('SearchSideBar saved views', () => {
 			configuration: CONFIGURATION,
 		})
 		expect(vm.activeViewName).toBe('New')
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith(
+		expect(showSuccess).toHaveBeenCalledWith(
 			'View updated successfully!',
 		)
 	})

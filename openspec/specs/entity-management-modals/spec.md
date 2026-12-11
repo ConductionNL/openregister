@@ -52,6 +52,13 @@ Every `Delete{Entity}.vue` modal (e.g. `DeleteApplication.vue`, `DeleteConfigura
 - **THEN** the modal MUST call `sourceStore.deleteSource(sourceStore.sourceItem)`
 - **AND** on success it MUST call `closeDialog()` which sets `navigationStore.setDialog(null)`
 
+#### Scenario: Deleting the object whose page is open leaves that page
+- **GIVEN** the user is on `/objects/:register/:schema/:id` and deletes that object through `DeleteObject.vue`
+- **WHEN** the store reports the delete succeeded
+- **THEN** the modal MUST clear `objectStore.objectItem` and replace the route with `/objects`, so the browser no longer holds a url that names a deleted object (openregister#774)
+- **AND** a delete started from another page or for another object MUST leave the route as it is
+- @e2e exclude client-side routing; covered by Jest (DeleteObject.golden.spec.js)
+
 #### Scenario: Copy single object names the duplicate
 - **GIVEN** the user opens `CopyObject.vue` for object `abc-123` and enters a new name
 - **WHEN** `copyObject()` runs
@@ -80,7 +87,6 @@ Bulk-operation modals (`MassDeleteObject.vue`, `MassCopyObjects.vue`, `MassValid
 - **AND** if the staged selection is empty the modal MUST close immediately
 
 #### Scenario: Bulk delete reports partial success
-@e2e exclude bulk partial-failure (mixed deleted/failed result) needs an orchestrated backend failure — covered by PHPUnit; not deterministically reproducible via the UI
 - **GIVEN** the user submits a mass-delete over 50 objects and the backend returns `{deleted: 47, failed: 3}`
 - **WHEN** the bulk modal resolves
 - **THEN** the success banner MUST report both the success count (47) and the failure count (3)

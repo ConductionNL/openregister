@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Task\TaskBlockerGuard
+ * @uses \OCA\OpenRegister\Db\Task
  */
 final class TaskBlockerGuardDirectTest extends TestCase {
 

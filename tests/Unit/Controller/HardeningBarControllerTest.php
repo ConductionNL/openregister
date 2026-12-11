@@ -86,6 +86,20 @@ class HardeningBarControllerTest extends TestCase {
 	}//end testABarIsMadeWithTheReason()
 
 	/**
+	 * A bar is lifted by the session's administrator, and the answer says so.
+	 *
+	 * @return void
+	 */
+	public function testABarIsLiftedByTheAdministrator(): void {
+		$bars = $this->createMock(PrincipalBars::class);
+		$bars->expects($this->once())->method('lift')->with('piet', 'admin')->willReturn(true);
+
+		$response = $this->controller(bars: $bars)->lift(userId: 'piet');
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['userId' => 'piet', 'lifted' => true], $response->getData());
+	}//end testABarIsLiftedByTheAdministrator()
+
+	/**
 	 * Without elevation, for an unknown account, or without a reason the bar is refused.
 	 *
 	 * @return void

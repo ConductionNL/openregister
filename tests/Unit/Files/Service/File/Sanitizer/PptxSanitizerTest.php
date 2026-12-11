@@ -36,6 +36,7 @@ use ZipArchive;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @covers \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
@@ -43,6 +44,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  */
 class PptxSanitizerTest extends TestCase {
 

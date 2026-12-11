@@ -61,6 +61,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  */
 class FlowNodePreflightRegressionTest extends TestCase {
 	use FiltersFlowLevelFindings;

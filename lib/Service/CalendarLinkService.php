@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use Sabre\VObject\Component;
+use Sabre\VObject\Document;
 use Sabre\VObject\Reader;
 use Throwable;
 
@@ -466,8 +467,43 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 			$merged->addXorEvent(event: $event, calendarUri: $calendarMap[(int)($event['calendarId'] ?? 0)] ?? '');
 		}
 
-		return $merged->rows();
+		if ($userId === null) {
+			return $merged->rows();
+		}
+
+		return $this->visibleToUser(rows: $merged->rows(), calendarMap: $calendarMap);
 	}//end getLinkedEvents()
+
+	/**
+	 * Leave out the link-table rows on a calendar the user cannot see.
+	 *
+	 * The link table is shared by every user of the object, the calendars are
+	 * not: a meeting in someone else's own calendar is theirs (integration-calendar,
+	 * permission inheritance). The X-OR-* scan already reads only the user's own
+	 * and shared calendars, so `xor-only` and `both` rows are visible by
+	 * construction. A row without a calendar id cannot be judged and stays.
+	 *
+	 * @param array<int,array<string,mixed>> $rows        Merged rows.
+	 * @param array<int,string>              $calendarMap The user's calendars, id => uri.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function visibleToUser(array $rows, array $calendarMap): array {
+		$visible = [];
+		foreach ($rows as $row) {
+			$calendarId = $row['calendarId'] ?? null;
+			if (($row['source'] ?? '') === 'link-table'
+				&& $calendarId !== null && $calendarId !== ''
+				&& isset($calendarMap[(int)$calendarId]) === false
+			) {
+				continue;
+			}
+
+			$visible[] = $row;
+		}
+
+		return $visible;
+	}//end visibleToUser()
 
 	/**
 	 * The legacy X-OR-* tagged events of an object; none when the scan fails.
@@ -728,7 +764,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 		}
 
 		try {
-			return $scan->pickerRow(vevent: Reader::read($calendarData)->VEVENT, objectUri: (string)$object['uri']);
+			return $scan->pickerRow(vevent: $this->firstVevent(document: Reader::read($calendarData)), objectUri: (string)$object['uri']);
 		} catch (Throwable $e) {
 			$this->runtime->logger->warning(
 				'Failed to parse calendar event for picker: ' . $e->getMessage(),
@@ -817,7 +853,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 */
 	private function parseVeventObjectForLocate(string $calendarData, string $expectedUid): ?array {
 		try {
-			$vevent = Reader::read($calendarData)->VEVENT;
+			$vevent = $this->firstVevent(document: Reader::read($calendarData));
 			if ($this->hasUid(vevent: $vevent, expectedUid: $expectedUid) === false) {
 				return null;
 			}
@@ -969,4 +1005,20 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 
 		return false;
 	}//end componentListContainsVevent()
+
+	/**
+	 * The first VEVENT of a parsed iCalendar document, or null when it has none.
+	 *
+	 * @param Document $document The parsed document.
+	 *
+	 * @return mixed The VEVENT component.
+	 */
+	private function firstVevent(Document $document): mixed {
+		$events = $document->select('VEVENT');
+		if ($events === []) {
+			return null;
+		}
+
+		return current($events);
+	}//end firstVevent()
 }//end class

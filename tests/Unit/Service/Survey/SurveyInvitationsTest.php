@@ -50,6 +50,15 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
 class SurveyInvitationsTest extends TestCase {
 
 	/**

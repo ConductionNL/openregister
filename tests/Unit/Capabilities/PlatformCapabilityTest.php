@@ -28,8 +28,9 @@ use OCA\OpenRegister\Capabilities\PlatformCapability;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +65,16 @@ class PlatformCapabilityTest extends TestCase {
 	];
 
 	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
 	 * The capability over the given registrations, or a registry that throws.
 	 *
 	 * @param array<string, DeepLinkRegistration>|null $registrations The registrations; null makes the registry throw.
@@ -72,11 +83,11 @@ class PlatformCapabilityTest extends TestCase {
 	 * @return PlatformCapability
 	 */
 	private function capability(?array $registrations, ?LoggerInterface $logger=null): PlatformCapability {
-		$api = $this->createMock(ApiCapabilitiesServiceInterface::class);
+		$api = $this->createMock(ApiVersionsInterface::class);
+		// The session capabilities are not on the port, so the public block cannot reach them.
 		$api->method('publicCapabilities')->willReturn(self::API);
-		$api->expects($this->never())->method('sessionCapabilities');
 
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		if ($registrations === null) {
 			$deepLinks->method('registrations')->willThrowException(new RuntimeException('registry down'));
 		} else {
@@ -303,4 +314,23 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['deepLinks']);
 		self::assertSame(self::API['limits'], $platform['limits']);
 	}//end testABrokenRegistryCostsOnlyTheAppBlocks()
+
+	/**
+	 * A pattern that cannot be cut into segments is kept out: unchecked, it might name the data model.
+	 *
+	 * @return void
+	 */
+	public function testAPatternThatCannotBeSplitIsLeftOut(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: ['zaken::zaak' => $this->registration('dossiq', 'zaken', 'zaak', '/apps/dossiq/#/cases/{uuid}')]
+			)
+		);
+
+		self::assertSame(['dossiq'], array_keys($platform['apps']));
+		self::assertSame([], $platform['apps']['dossiq']['deepLinks']);
+		self::assertSame([], $platform['deepLinks']);
+	}//end testAPatternThatCannotBeSplitIsLeftOut()
 }//end class

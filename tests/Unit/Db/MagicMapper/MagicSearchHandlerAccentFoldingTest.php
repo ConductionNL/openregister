@@ -93,6 +93,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * @uses   \OCA\OpenRegister\Service\Search\SearchTokenStream
  * @uses   \OCA\OpenRegister\Service\Search\TokenizeRun
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 

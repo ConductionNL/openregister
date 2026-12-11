@@ -5,7 +5,9 @@ import {
 	importAnswer,
 	loggedRequest,
 	objectAnswer,
+	readInFlight,
 	sendJson,
+	shareInFlight,
 	withoutReadOnly,
 } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
@@ -394,16 +396,30 @@ export const useRegisterStore = defineStore('register', {
 		 * @param id
 		 * @spec exclude Thin API passthrough — GET /api/registers/{id}; observable contract owned by the register lifecycle backend capability.
 		 */
-		async getRegister(id) {
-			const endpoint = `/index.php/apps/openregister/api/v1/registers/${id}`
-			try {
-				const data = await getJson(endpoint)
-				this.setRegisterItem(data)
-				return data
-			} catch (err) {
-				console.error(err)
-				throw err
-			}
+		getRegister(id) {
+			// Shared while in flight: the object page asks for the register its
+			// list context is already reading (registerRead).
+			return shareInFlight(`register:${id}`, async () => {
+				const endpoint = `/index.php/apps/openregister/api/v1/registers/${id}`
+				try {
+					const data = await getJson(endpoint)
+					this.setRegisterItem(data)
+					return data
+				} catch (err) {
+					console.error(err)
+					throw err
+				}
+			})
+		},
+		/**
+		 * The getRegister() read of this register that is in flight, or null.
+		 *
+		 * @param {string|number} id The register id, as getRegister() was called.
+		 * @return {Promise<object>|null} The read.
+		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 */
+		registerRead(id) {
+			return readInFlight(`register:${id}`)
 		},
 		// New function to get register statistics
 		/**

@@ -97,7 +97,7 @@ class ExportKeyDirectory {
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
+			$data = $object->getObject();
 			if (($data['provider'] ?? null) !== BrokeredKeys::EXPORT_PROVIDER || ($data['organisation'] ?? null) !== $organisation) {
 				continue;
 			}

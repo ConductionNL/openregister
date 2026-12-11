@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -111,15 +111,15 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 		$object = $this->caseObject(assignee: null);
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->with('uuid-case-1')->willReturn(['copy-1']);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
-		$audit->expects(self::once())->method('recordObjectEvent')->with(AuditTrailEvents::matching([
+		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit->expects(self::once())->method('writeObjectEvent')->with(AuditTrailEvents::matching([
 			$object,
 			ContentReportService::ACTION_REMOVAL_NAMED,
 			[
 				'contentReports' => ['copy-1'],
 				'reason' => 'reported content removed; the copies taken at filing time survive it',
 			]
-		]))->willReturn(new \OCA\OpenRegister\Db\AuditTrail());
+		]));
 
 		(new ContentReportRemovalListener($reports, $audit, new NullLogger()))->handle(new ObjectDeletedEvent($object));
 	}//end testARemovalOfReportedContentIsAudited()
@@ -132,8 +132,8 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 	public function testNothingElseIsAudited(): void {
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->willReturn([]);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
-		$audit->expects(self::never())->method('recordObjectEvent');
+		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit->expects(self::never())->method('writeObjectEvent');
 		$listener = new ContentReportRemovalListener($reports, $audit, new NullLogger());
 
 		$listener->handle(new ObjectDeletedEvent($this->caseObject(assignee: null)));

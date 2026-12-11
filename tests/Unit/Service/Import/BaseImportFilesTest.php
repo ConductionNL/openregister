@@ -143,6 +143,27 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame(['count' => 0, 'bytes' => 0], BaseImportFiles::declared(table: new BaseTable(name: 'Leeg', columns: [], rows: [])));
 	}
 
+	public function testATableWithoutAnAttachmentColumnAttachesNothing(): void {
+		$table = new BaseTable(name: 'Leeg', columns: [new BaseColumn(name: 'Naam', type: BaseColumn::TYPE_STRING)], rows: ['1' => ['Naam' => 'x']]);
+
+		$this->assertSame(['files' => 0, 'bytes' => 0, 'skipped' => []], $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: ''));
+		$this->assertSame([], $this->written);
+	}
+
+	public function testAFileMissingFromTheArchiveWithoutAnAddressIsSkipped(): void {
+		$archive = $this->archive(['export/files/other.pdf' => 'x']);
+		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => 'weg.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $archive);
+
+		$this->assertSame(0, $outcome['files']);
+		$this->assertSame(
+			['row' => '1', 'file' => 'weg.pdf', 'reason' => BaseImportFiles::NOT_WRITTEN, 'message' => 'The export holds no copy of this file and names no address to fetch it from.'],
+			$outcome['skipped'][0]
+		);
+		$this->assertSame([], $this->fetched);
+	}
+
 	/**
 	 * A table of two rows with an attachment column.
 	 *

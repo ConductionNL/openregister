@@ -83,7 +83,7 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	 */
 	private function schemasBySlug(Register $register): array {
 		$bySlug = [];
-		foreach ($this->schemaMapper->findMultiple(ids: ($register->getSchemas() ?? [])) as $schema) {
+		foreach ($this->schemaMapper->findMultiple(ids: $register->getSchemas()) as $schema) {
 			$bySlug[(string)$schema->getSlug()] = $schema;
 		}
 

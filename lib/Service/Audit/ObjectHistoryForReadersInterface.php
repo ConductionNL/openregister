@@ -32,4 +32,21 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
  * ReadableObjectHistoryInterface, which the object API asks.
  */
 interface ObjectHistoryForReadersInterface extends ReadableObjectHistoryInterface {
+	/**
+	 * Run the doelbinding guard for the register and schema a route names, for an administrator's read.
+	 *
+	 * An administrator's read of one object's history answers that object's data as the object
+	 * GET does, so it needs the purpose the object GET needs (#3976). A register or schema that
+	 * does not resolve is left to the route, which answers it as it did before.
+	 *
+	 * @param string $register The register slug, uuid or id from the path.
+	 * @param string $schema   The schema slug, uuid or id from the path.
+	 *
+	 * @return void
+	 *
+	 * @throws PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	public function enforcePurposeOnRoute(string $register, string $schema): void;
 }//end interface

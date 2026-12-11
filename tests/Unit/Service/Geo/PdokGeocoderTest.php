@@ -106,6 +106,18 @@ class PdokGeocoderTest extends TestCase {
 		$this->assertNull($geocoder->reverseGeocode(5.0, 52.0));
 	}//end testGracefulDegradationWhenOpenConnectorMissing()
 
+	public function testAnAppManagerThatFailsReadsAsNotAvailable(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method($this->anything())->willThrowException(new \RuntimeException('App store unreachable.'));
+		$geocoder = new PdokGeocoder(
+			appManager: $appManager,
+			container: $this->createMock(ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertFalse($geocoder->isAvailable());
+	}//end testAnAppManagerThatFailsReadsAsNotAvailable()
+
 	public function testGracefulDegradationOnTransportFailure(): void {
 		// Transport throws -> degrade to empty / null, never propagate.
 		$geocoder = $this->geocoder(function ($url, $params) {

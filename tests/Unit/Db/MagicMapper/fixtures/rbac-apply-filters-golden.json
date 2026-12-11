@@ -242,8 +242,10 @@
     "anonymous evaluation / none / read / no table": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -261,17 +263,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
             }
         ]
     },
     "anonymous evaluation / none / read / openregister_table_1_2": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -289,17 +307,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
             }
         ]
     },
     "anonymous evaluation / none / update / no table": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -317,17 +351,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "update",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "anonymous evaluation / none / update / openregister_table_1_2": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -345,17 +395,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "update",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "anonymous evaluation / empty / read / no table": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -373,17 +439,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
             }
         ]
     },
     "anonymous evaluation / empty / read / openregister_table_1_2": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -401,17 +483,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
             }
         ]
     },
     "anonymous evaluation / empty / update / no table": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -429,17 +527,33 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "update",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "anonymous evaluation / empty / update / openregister_table_1_2": {
         "queries": [
             "#1 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-            "#1 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-            "#1 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+            "#1 param :p1 = 1, 2",
+            "#1 param :p2 = 0, 2",
+            "#1 expr.eq(:p1, :p2, NULL)",
+            "#1 andWhere(eq(:p1, :p2, NULL))"
         ],
         "logs": [
             {
@@ -457,9 +571,23 @@
                 }
             },
             {
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "update",
+                    "cause": "absent-default"
+                }
+            },
+            {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },

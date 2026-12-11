@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\MigrateSchemaApplicationCommand;
-use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -39,8 +39,8 @@ class MigrateSchemaApplicationCommandDryRunTest extends TestCase {
 	 * @return array{0: int, 1: string}
 	 */
 	private function dryRun(array $collisions): array {
-		$migrator = $this->createMock(SchemaApplicationMigratorInterface::class);
-		$migrator->method('countFor')->willReturnCallback(
+		$migrator = $this->createMock(SchemaEvolutionInterface::class);
+		$migrator->method('countOwnedBy')->willReturnCallback(
 			static function (string $table, string $application): int {
 				if ($application !== 'procest') {
 					return 0;
@@ -53,8 +53,8 @@ class MigrateSchemaApplicationCommandDryRunTest extends TestCase {
 				return 2;
 			}
 		);
-		$migrator->method('collidingSlugs')->willReturn($collisions);
-		$migrator->expects($this->never())->method('migrate');
+		$migrator->method('collidingSlugsOnRename')->willReturn($collisions);
+		$migrator->expects($this->never())->method('moveApplication');
 
 		$tester = new CommandTester(new MigrateSchemaApplicationCommand($migrator));
 		$code   = $tester->execute(['from' => 'procest', 'to' => 'dossiq', '--dry-run' => true]);

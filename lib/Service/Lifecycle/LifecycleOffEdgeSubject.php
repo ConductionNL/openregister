@@ -70,7 +70,7 @@ final class LifecycleOffEdgeSubject {
 			throw new LifecycleOffEdgeRefusedException(reason: 'the object\'s schema declares no lifecycle.');
 		}
 
-		return ['object' => $object, 'annotation' => $annotation, 'properties' => ($schema->getProperties() ?? [])];
+		return ['object' => $object, 'annotation' => $annotation, 'properties' => ($schema->getProperties())];
 	}//end read()
 
 	/**

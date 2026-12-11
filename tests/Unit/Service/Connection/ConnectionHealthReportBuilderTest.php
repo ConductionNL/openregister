@@ -284,6 +284,43 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 	}//end testAHitCapIsStated()
 
 	/**
+	 * A full page of connections says there are more, so a capped list is never read as the whole registry.
+	 *
+	 * @return void
+	 */
+	public function testAConnectionCapIsStated(): void {
+		$connections = array_fill(0, ConnectionHealthReportBuilder::CONNECTION_CAP, ['app' => 'a', 'key' => 'c', 'status' => 'configured']);
+
+		$report = $this->build(['app_connection' => $connections]);
+
+		$this->assertContains('1000 connections shown; there are more.', $report->lines);
+		$this->assertNotContains('5000 runs shown; more ran.', $report->lines);
+	}//end testAConnectionCapIsStated()
+
+	/**
+	 * A run whose start is missing or unreadable is neither counted in the period nor reported stuck: the report
+	 * cannot say when it ran, so it does not guess.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutAReadableStartIsNeitherCountedNorStuck(): void {
+		$report = $this->build(
+			[
+				'synchronization_run' => [
+					$this->runRow(sync: 'sync-a', status: 'running', started: ''),
+					$this->runRow(sync: 'sync-b', status: 'running', started: 'not a moment'),
+				],
+			]
+		);
+
+		$this->assertSame(0, $report->attention);
+		$this->assertContains('No scheduled pulls ran in this period.', $report->lines);
+		foreach ($report->lines as $line) {
+			$this->assertStringNotContainsString('stuck', $line);
+		}
+	}//end testARunWithoutAReadableStartIsNeitherCountedNorStuck()
+
+	/**
 	 * Without the connection registry the build fails rather than reporting all clear.
 	 *
 	 * @return void

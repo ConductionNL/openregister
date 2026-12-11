@@ -98,9 +98,9 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$schema->setSlug('client');
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('findAll')->willReturn([$register]);
+		$registerMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$register]));
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('findAll')->willReturn([$schema]);
+		$schemaMapper->method('getIdToSlugMap')->willReturn(self::slugMap([$schema]));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
@@ -215,6 +215,26 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$this->assertSame([['View', self::BASE . '/apps/pipelinq/clients/c-1']], $this->actionLinks);
 	}//end testAClaimedSchemaLinksToTheOwningApp()
 
+	public function testAnAbsoluteOwnedLinkIsKeptAsItIs(): void {
+		$registry = $this->makeRegistry();
+		$registry->add(registration: new DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'pipelinq', schemaSlug: 'client', urlTemplate: 'https://crm.example/clients/{uuid}'));
+
+		$this->makeNotifier($registry)->prepare(
+			$this->makeNotification(
+				[
+					'_text' => 'Client changed: Acme',
+					'registerId' => 7,
+					'schemaId' => 12,
+					'objectUuid' => 'c-1',
+				]
+			),
+			'en'
+		);
+
+		$this->assertSame('https://crm.example/clients/c-1', $this->notificationLink);
+		$this->assertSame([['View', 'https://crm.example/clients/c-1']], $this->actionLinks);
+	}//end testAnAbsoluteOwnedLinkIsKeptAsItIs()
+
 	public function testAnUnclaimedSchemaLinksToTheOpenRegisterObjectView(): void {
 		$this->makeNotifier($this->makeRegistry())->prepare(
 			$this->makeNotification(
@@ -275,6 +295,22 @@ class AnnotationNotifierLinkTest extends TestCase {
 
 		$this->assertSame([['Open client', self::BASE . '/apps/pipelinq/clients/c-1']], $this->actionLinks);
 	}//end testADeclaredActionWithARelativeDeepLinkIsMadeAbsolute()
+
+	/**
+	 * The id->slug map a mapper's getIdToSlugMap() returns for these rows.
+	 *
+	 * @param list<\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema> $rows The rows.
+	 *
+	 * @return array<int, string|null>
+	 */
+	private static function slugMap(array $rows): array {
+		$map = [];
+		foreach ($rows as $row) {
+			$map[$row->getId()] = $row->getSlug();
+		}
+
+		return $map;
+	}//end slugMap()
 
 	/**
 	 * A registry where pipelinq's 'client' schema is claimed by planninq with a property route.

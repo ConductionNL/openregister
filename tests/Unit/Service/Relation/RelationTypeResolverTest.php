@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationTypeResolverTest extends TestCase {
 	private RelationTypeResolver $resolver;

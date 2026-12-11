@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -96,7 +98,7 @@ class SearchResultCardTest extends TestCase {
 			$urls,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)

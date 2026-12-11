@@ -17,12 +17,14 @@
 
 namespace OCA\OpenRegister\Service\Settings;
 
+use DateInterval;
 use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
+use Throwable;
 
 /**
  * Normalises the anonymisation settings a save stores, so an unknown capacity,
@@ -95,6 +97,8 @@ final class AnonymisationSettingsNormaliser
 	 * @param array<string, mixed> $settings The settings to store.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function withNormalisedFlags(array $settings): array {
 		if (array_key_exists(FileSettingsHandler::REQUIRE_REVIEW_KEY, $settings) === true) {
@@ -107,7 +111,7 @@ final class AnonymisationSettingsNormaliser
 
 		if (array_key_exists(FileSettingsHandler::ORIGINAL_RETENTION_KEY, $settings) === true) {
 			$retention = $settings[FileSettingsHandler::ORIGINAL_RETENTION_KEY];
-			$settings[FileSettingsHandler::ORIGINAL_RETENTION_KEY] = FileSettingsHandler::normaliseRetention(value: $retention);
+			$settings[FileSettingsHandler::ORIGINAL_RETENTION_KEY] = self::normaliseRetention(value: $retention);
 		}
 
 		return $settings;
@@ -138,4 +142,29 @@ final class AnonymisationSettingsNormaliser
 
 		return $settings;
 	}//end withNormalisedSources()
+
+	/**
+	 * A retention as stored: an ISO 8601 duration that reads, else `keep`,
+	 * so a value that cannot be read never deletes anything.
+	 *
+	 * @param mixed $value The submitted or stored value.
+	 *
+	 * @return string `keep` or the duration.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public static function normaliseRetention(mixed $value): string {
+		if (is_string($value) === false || preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $value) !== 1) {
+			return FileSettingsHandler::ORIGINAL_RETENTION_KEEP;
+		}
+
+		try {
+			new DateInterval($value);
+		} catch (Throwable $unreadable) {
+			return FileSettingsHandler::ORIGINAL_RETENTION_KEEP;
+		}
+
+		return $value;
+	}//end normaliseRetention()
 }//end class

@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
@@ -183,7 +185,13 @@ class FlowMessagingServiceTest extends TestCase {
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
 		$this->appConfig->method('getValueInt')->willReturnCallback(
-			fn (string $app, string $key, int $default = 0): int => (int)($this->appValues[$key] ?? $default)
+			function (string $app, string $key, int $default = 0): int {
+				if (($this->appValues[$key] ?? null) === 'unreadable') {
+					throw new RuntimeException('app config down');
+				}
+
+				return (int)($this->appValues[$key] ?? $default);
+			}
 		);
 
 		$this->userManager = $this->createMock(IUserManager::class);
@@ -248,38 +256,42 @@ class FlowMessagingServiceTest extends TestCase {
 
 		return new FlowMessagingService(
 			channels: new FlowMessagingChannels(
-				channelPolicy: $this->channelPolicy(),
-				ncSender: new NcNotificationSender(
+				messages: new MessageChannels(
+					emailSender: new EmailSender(
+					userManager: $this->userManager,
+					mailer: $this->mailer,
+					logger: $logger,
+					channelPolicy: $this->channelPolicy()
+				),
+					inAppSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $logger,
 					userManager: $this->userManager,
 					jobList: $this->jobList,
 					channelPolicy: $this->channelPolicy()
 				),
-				emailSender: new EmailSender(
-					userManager: $this->userManager,
-					mailer: $this->mailer,
-					logger: $logger,
-					channelPolicy: $this->channelPolicy()
-				),
-				talkSender: $this->talkSender
+					talkSender: $this->talkSender,
+					channelPolicy: $this->channelPolicy(),
+					templating: new NotificationTemplating(logger: $logger)
+				)
 			),
 			recipients: new FlowMessagingRecipients(
-				recipientResolver: new NotificationRecipientResolver(
+				audience: new MessageAudience(
+					recipients: new NotificationRecipientResolver(
 					userManager: $this->userManager,
 					groupManager: $this->groupManager,
 					logger: $logger
 				),
-				preferences: new NotificationPreferenceService(
+					preferences: new NotificationPreferenceService(
 					config: $this->config,
 					schemaMapper: $this->createMock(SchemaMapper::class),
 					logger: $logger
 				),
-				rateLimiter: $this->rateLimiter(),
+					rateLimiter: $this->rateLimiter()
+				),
 				userManager: $this->userManager
 			),
 			platform: new FlowMessagingPlatform(
-				templating: new NotificationTemplating(logger: $logger),
 				appConfig: $this->appConfig,
 				logger: $logger,
 				eventDispatcher: $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class)
@@ -421,6 +433,15 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: null), stepName: 'openregister.send-notification'));
 	}//end testMissingActingUserFailsTheStepAndSendsNothing()
 
+	public function testAnActingUserWithoutAnAccountFailsTheStepAndSendsNothing(): void {
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('This flow run\'s acting identity "nobody" (runAs) is not a user account; nothing was sent.');
+
+		$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['bob'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: ' nobody '), stepName: 'openregister.send-notification'));
+	}//end testAnActingUserWithoutAnAccountFailsTheStepAndSendsNothing()
+
 	public function testDisabledActingUserFailsTheStepAndSendsNothing(): void {
 		$this->users['ghosted'] = false;
 		$this->notificationManager->expects($this->never())->method('notify');
@@ -535,6 +556,32 @@ class FlowMessagingServiceTest extends TestCase {
 			$this->assertStringContainsString('25', $e->getMessage());
 		}
 	}//end testExplodingRecipientListIsRefusedBeforeAnythingSends()
+
+	public function testAnUnreadableRecipientBoundFallsBackToTheDefault(): void {
+		$this->appValues[FlowMessagingService::CONFIG_RECIPIENT_BOUND] = 'unreadable';
+		$members = [];
+		for ($i = 0; $i < 26; $i++) {
+			$uid = sprintf('member%02d', $i);
+			$this->users[$uid] = true;
+			$member = $this->createMock(IUser::class);
+			$member->method('getUID')->willReturn($uid);
+			$members[] = $member;
+		}
+
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn($members);
+		$this->groupManager->method('groupExists')->willReturn(true);
+		$this->groupManager->method('get')->willReturn($group);
+		$this->notificationManager->expects($this->never())->method('notify');
+
+		try {
+			$this->makeService()->notify(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['recipients' => ['everyone'], 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(), stepName: 'openregister.send-notification'));
+			$this->fail('26 recipients exceed the default bound.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('26', $e->getMessage());
+			$this->assertStringContainsString('25', $e->getMessage());
+		}
+	}//end testAnUnreadableRecipientBoundFallsBackToTheDefault()
 
 	public function testRecipientBoundIsAppConfigRaisable(): void {
 		$this->appValues[FlowMessagingService::CONFIG_RECIPIENT_BOUND] = '2';

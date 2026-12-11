@@ -34,6 +34,7 @@ import type { APIRequestContext } from '@playwright/test'
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import { execSync } from 'child_process'
 import * as path from 'path'
+import { occPrefix } from '../occ-prefix.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
@@ -58,8 +59,7 @@ async function create(request: APIRequestContext, url: string, data: Record<stri
  * @return The output, or null
  */
 function occ(args: string): string | null {
-	const prefix = process.env.OR_OCC
-		?? (process.env.NC_CONTAINER ? `docker exec -u www-data ${process.env.NC_CONTAINER} php occ` : null)
+	const prefix = occPrefix()
 	if (prefix === null) {
 		return null
 	}

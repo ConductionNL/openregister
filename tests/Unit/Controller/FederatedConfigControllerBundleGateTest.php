@@ -153,6 +153,29 @@ class FederatedConfigControllerBundleGateTest extends TestCase {
 	}//end testAnInstallRefusedForACrossingRuleIsAForbidden()
 
 	/**
+	 * A bundle refused because it would change a register or schema the caller
+	 * may not manage, or because it seeds objects, answers 403, not 500.
+	 *
+	 * @return void
+	 */
+	public function testAnInstallRefusedByTheManageGuardIsAForbidden(): void {
+		$this->access->method('canInstall')->willReturn(true);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['type' => 'demo.type', 'repo' => 'o/r', 'path' => 'b.json'][$key] ?? $default)
+		);
+		$this->service->method('fetchBundle')->willReturn(['type' => 'demo.type']);
+		$this->service->method('install')->willThrowException(
+			new \OCA\OpenRegister\Exception\NotAuthorizedException('Only an administrator may install a bundle that seeds objects')
+		);
+
+		$response = $this->controller->install();
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'Only an administrator may install a bundle that seeds objects'], $response->getData());
+
+	}//end testAnInstallRefusedByTheManageGuardIsAForbidden()
+
+	/**
 	 * A blank type is a 400 and nothing is packaged.
 	 *
 	 * @return void

@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
@@ -63,14 +62,7 @@ class RetentionServiceHoldAndSweepGoldenTest extends TestCase {
 		$this->rowScanner = $this->createMock(RetentionRowScanner::class);
 
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new SchemaCatalog(
-					registers: $this->createMock(RegisterMapper::class),
-					schemas: $this->createMock(SchemaMapper::class),
-					tables: $this->createMock(MagicMapper::class)
-				),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $this->createMock(MagicMapper::class), schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->createMock(ObjectRetentionHandler::class),
 				$this->rowScanner,

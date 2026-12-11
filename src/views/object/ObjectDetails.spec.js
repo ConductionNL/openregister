@@ -36,8 +36,8 @@ jest.mock('../../components/object-relations/RelationsTab.vue', () => mockModule
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setTransferData: jest.fn(), setDialog: jest.fn() },
 	objectStore: {},
-	registerStore: { registerItem: null },
-	schemaStore: { schemaItem: null },
+	registerStore: { registerItem: null, registerRead: jest.fn(() => null) },
+	schemaStore: { schemaItem: null, schemaRead: jest.fn(() => null) },
 }))
 
 /**
@@ -115,6 +115,7 @@ function page(overrides = {}) {
 		...overrides,
 	}
 	ctx.saveTranslations = (result) => methods.saveTranslations.call(ctx, result)
+	ctx.allLanguagesOf = (target) => methods.allLanguagesOf.call(ctx, target)
 	return ctx
 }
 
@@ -134,6 +135,8 @@ const translatableSchema = { title: { type: 'string', translatable: true }, code
 describe('the Translate action', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
+		registerStore.registerRead.mockImplementation(() => null)
+		schemaStore.schemaRead.mockImplementation(() => null)
 		getCurrentUser.mockReturnValue({ isAdmin: true })
 		registerStore.registerItem = null
 		schemaStore.schemaItem = null
@@ -159,6 +162,16 @@ describe('the Translate action', () => {
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/3')
 		expect(ctx.translation.languages).toEqual(['nl', 'en'])
+	})
+
+	it('🔴 waits for the register and schema reads the page has in flight instead of reading them again', async () => {
+		registerStore.registerRead.mockImplementation((id) => (String(id) === '3' ? Promise.resolve({ id: 3, languages: ['nl', 'en'] }) : null))
+		schemaStore.schemaRead.mockImplementation((id) => (String(id) === '7' ? Promise.resolve({ id: 7, properties: translatableSchema }) : null))
+		const ctx = page()
+		await methods.loadTranslationFacts.call(ctx)
+
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(ctx.translation).toEqual({ key: '3-7', languages: ['nl', 'en'], translatable: ['title'] })
 	})
 
 	it('is shown to an administrator for a multi-language register and a translatable property', async () => {
@@ -235,13 +248,40 @@ describe('the Translate action', () => {
 			saveObject: jest.fn().mockResolvedValue(saved),
 			setObjectItem: jest.fn(),
 		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning', de: 'Genehmigung' }, code: 'A1' } })
 		const ctx = page({ translation: { key: '3-7', languages: ['nl', 'en'], translatable: ['title'] } })
 		methods.openTranslate.call(ctx)
 		await navigationStore.setTransferData.mock.calls[0][0].onTranslated({ from: 'nl', to: 'en', translated: { title: 'Permit' }, skipped: {} })
 
-		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', { id: 'uuid-1', title: { nl: 'Vergunning', en: 'Permit' }, code: 'A1' })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/3/7/uuid-1', { params: { _translations: 'all' } })
+		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', { id: 'uuid-1', title: { nl: 'Vergunning', de: 'Genehmigung', en: 'Permit' }, code: 'A1' })
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith(saved)
 		expect(showError).not.toHaveBeenCalled()
+	})
+
+	it('🔴 an English reader\'s page does not become the Dutch value, and saves nothing without the full read', async () => {
+		Object.assign(objectStore, {
+			objectItem: { id: 'uuid-1', title: 'Permit', body: 'Text' },
+			objectTypes: ['3-7'],
+			registerObjectType: jest.fn(),
+			saveObject: jest.fn().mockResolvedValue({ id: 'uuid-1' }),
+			setObjectItem: jest.fn(),
+		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', en: 'Text' } } })
+		const ctx = page({ translation: { key: '3-7', languages: ['nl', 'en', 'de'], translatable: ['title', 'body'] } })
+		await methods.saveTranslations.call(ctx, { from: 'nl', to: 'de', translated: { title: 'Genehmigung' }, skipped: {} })
+
+		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', {
+			id: 'uuid-1',
+			title: { nl: 'Vergunning', en: 'Permit', de: 'Genehmigung' },
+			body: { nl: 'Tekst', en: 'Text' },
+		})
+
+		objectStore.saveObject.mockClear()
+		axios.get.mockRejectedValue(new Error('404'))
+		await methods.saveTranslations.call(ctx, { from: 'nl', to: 'de', translated: { title: 'Genehmigung' }, skipped: {} })
+		expect(objectStore.saveObject).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledWith('The translations could not be saved on the object.')
 	})
 
 	it('saves nothing when nothing was translated, and says so when the save fails', async () => {
@@ -252,6 +292,7 @@ describe('the Translate action', () => {
 			saveObject: jest.fn().mockResolvedValue(null),
 			setObjectItem: jest.fn(),
 		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning' } } })
 		const ctx = page()
 		await methods.saveTranslations.call(ctx, { to: 'en', translated: {}, skipped: { title: 'no-source-value' } })
 		expect(objectStore.saveObject).not.toHaveBeenCalled()

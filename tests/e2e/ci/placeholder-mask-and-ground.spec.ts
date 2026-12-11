@@ -4,7 +4,7 @@
  *
  * A MASK FORM AND A GROUND IN THE ANONYMISED COPY — end to end.
  *
- * openspec/changes/anonymisation-placeholder-id-scope task 9.5 (rows 4.18,
+ * openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope task 9.5 (rows 4.18,
  * 4.28). An administrator sets IBANs to "keep the last characters" (four) on
  * the file configuration page. A detection then gets a ground through
  * `PATCH /api/entity-relations/{id}`, the document is anonymised, and the
@@ -13,6 +13,11 @@
  * The fixture is a text file: the PDF, DOCX and ODT output modes print the
  * same mask and ground through the same placeholder build, which
  * `PlaceholderGroundTest::testEveryOutputModePrintsTheGround` proves per mode.
+ *
+ * The two tests run in series and together drive one scenario: the choice is
+ * made on the page, and the next anonymised document masks IBANs that way.
+ *
+ * @e2e entity-relation-grondslagen::a-mask-form-is-set-from-the-file-configuration-page
  *
  * HERMETIC BY CONSTRUCTION. Detection uses the built-in regex method. The
  * spec uploads its own file, and afterAll deletes it and its copy and puts

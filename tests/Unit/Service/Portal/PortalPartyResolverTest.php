@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Exception\PortalPartyNotFoundException
  * @uses \OCA\OpenRegister\Service\Portal\PortalCase
  * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class PortalPartyResolverTest extends TestCase {
 

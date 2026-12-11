@@ -78,7 +78,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public function maskForms(): array;
 

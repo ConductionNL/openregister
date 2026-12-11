@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\EndpointServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -375,7 +376,7 @@ class EndpointsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test result or error
 	 *
-	 * @psalm-return JSONResponse<int,
+	 * @psalm-return JSONResponse<Http::STATUS_*,
 	 *     array{error?: string, success?: bool, message?: string,
 	 *     statusCode?: int, response?: mixed},
 	 *     array<never, never>>
@@ -503,7 +504,7 @@ class EndpointsController extends Controller {
 	public function allLogs(): JSONResponse {
 		try {
 			$endpointId = $this->request->getParam('endpoint_id');
-			if ($endpointId === null || $endpointId === '' || $endpointId === '0') {
+			if (in_array($endpointId, [null, '', '0'], true) === true) {
 				return $this->logPage(endpointId: null);
 			}
 
@@ -560,6 +561,13 @@ class EndpointsController extends Controller {
 	private function createEndpoint(array $data): JSONResponse {
 		if ($this->isBlank(value: ($data['name'] ?? null)) === true || $this->isBlank(value: ($data['endpoint'] ?? null)) === true) {
 			return new JSONResponse(data: ['error' => 'Name and endpoint path are required'], statusCode: 400);
+		}
+
+		// A target type without a dispatcher would answer 501 on every call (#1851).
+		$targetType = (string)($data['targetType'] ?? '');
+		if (isset(EndpointServiceInterface::UNBUILT_TARGETS[$targetType]) === true) {
+			$error = 'Target type "' . $targetType . '" cannot run yet; an endpoint with it would do nothing';
+			return new JSONResponse(data: ['error' => $error], statusCode: 422);
 		}
 
 		$endpoint = $this->endpointMapper->createFromArray($data);

@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -160,6 +162,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 			'preset scope restored' => [['object' => ['title' => 'x'], 'preset' => true]],
 			'preset scope restored on failure' => [['object' => ['title' => 'x'], 'preset' => true, 'invalid' => true]],
 			'invalid on update' => [['object' => ['title' => 'x'], 'uuid' => 'u-1', 'existing' => ['title' => 'Old'], 'invalid' => true]],
+			'trusted organisation' => [['object' => ['title' => 'x', '@self' => ['organisation' => 'org-payload']], 'rbac' => false, 'multi' => false, 'organisation' => 'org-share']],
 			'generated uuid with failIfExists and every flag off' => [['object' => ['title' => 'x'], 'generateUuid' => 'gen-3', 'failIfExists' => true, 'rbac' => false, 'multi' => false, 'validation' => false, 'silent' => true]],
 		];
 	}//end cases()
@@ -197,7 +200,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 					extend: array_key_exists('extend', $case) === true ? $case['extend'] : [],
 					uploadedFiles: ($case['files'] ?? null),
 					policy: new SavePolicy(silent: ($case['silent'] ?? false), validation: ($case['validation'] ?? true), failIfExists: ($case['failIfExists'] ?? false), dedupOverride: ($case['dedup'] ?? false)),
-					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false))
+					actor: new SaveActor(currentUser: $user, owner: ($case['owner'] ?? null), unowned: ($case['unowned'] ?? false), organisation: ($case['organisation'] ?? null))
 				),
 				_rbac: ($case['rbac'] ?? true),
 				_multitenancy: ($case['multi'] ?? true)
@@ -274,7 +277,7 @@ class ObjectServiceSaveObjectGoldenTest extends TestCase {
 						]),
 						$this->createStub(IL10N::class),
 						new ObjectPreviewSources(
-							objectService: $this->createStub(ObjectService::class),
+							container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createStub(ObjectService::class)),
 							deepLinkRegistry: $this->createStub(DeepLinkRegistryService::class),
 							schemaMapper: $this->createStub(SchemaMapper::class),
 							registerMapper: $this->createStub(RegisterMapper::class)

@@ -33,9 +33,8 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\EmailLink;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -230,24 +229,24 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 			return ['error' => 'no object "'.(string) $data['object'].'" to link the mail to', 'entry' => null];
 		}
 
-		return $this->insert(link: $this->newLink(row: $row, object: $object));
+		return $this->insert(fields: $this->newLink(row: $row, object: $object));
 	}//end write()
 
 	/**
 	 * Store the link, recording its id, or why the insert failed.
 	 *
-	 * @param EmailLink $link The link to store.
+	 * @param array<string, mixed> $fields The link's fields.
 	 *
 	 * @return array{error: string, entry: array{id: string}|null} The record entry, or why the write failed.
 	 */
-	private function insert(EmailLink $link): array {
+	private function insert(array $fields): array {
 		try {
-			$saved = $this->mapper()->insert($link);
+			$linkId = $this->links()->seed(kind: 'email', fields: $fields);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
-		return ['error' => '', 'entry' => ['id' => (string) $saved->getId()]];
+		return ['error' => '', 'entry' => ['id' => $linkId]];
 	}//end insert()
 
 	/**
@@ -257,41 +256,43 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *                              the link's key in the fragment and the filled link fields.
 	 * @param ObjectEntity  $object The object.
 	 *
-	 * @return EmailLink
+	 * @return array<string, mixed> The link's fields.
 	 */
-	private function newLink(ExampleSetRow $row, ObjectEntity $object): EmailLink {
+	private function newLink(ExampleSetRow $row, ObjectEntity $object): array {
 		$app  = $row->app;
 		$data = $row->data;
-		$link = new EmailLink();
-		$link->setObjectUuid((string) $data['object']);
-		$link->setRegisterId((int) $object->getRegister());
-		$link->setSchemaId((int) $object->getSchema());
-		$this->setMail(link: $link, data: $data);
-		$link->setMetadata((string) json_encode($this->metadata(source: 'example-set:'.$app.'/'.$row->key, data: $data)));
-		$link->setLinkedBy((string) ($data['linkedBy'] ?? $app));
-		$link->setLinkedAt(new DateTime());
 
-		return $link;
+		return [
+			'objectUuid' => (string) $data['object'],
+			'registerId' => (int) $object->getRegister(),
+			'schemaId' => (int) $object->getSchema(),
+			...$this->mail(data: $data),
+			'metadata' => (string) json_encode($this->metadata(source: 'example-set:'.$app.'/'.$row->key, data: $data)),
+			'linkedBy' => (string) ($data['linkedBy'] ?? $app),
+			'linkedAt' => new DateTime(),
+		];
 	}//end newLink()
 
 	/**
-	 * Put the mail the link names on it: its ids, subject, sender and date.
+	 * The mail the link names: its ids, subject, sender and date.
 	 *
-	 * @param EmailLink            $link The link.
 	 * @param array<string, mixed> $data The filled link fields.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The link's mail fields.
 	 */
-	private function setMail(EmailLink $link, array $data): void {
+	private function mail(array $data): array {
 		$ids = ($this->mailIds(data: $data) ?? [0, 0]);
-		$link->setMailAccountId($ids[0]);
-		$link->setMailMessageId($ids[1]);
-		$link->setMailMessageUid($this->stringOrNull(value: ($data['messageId'] ?? null)));
-		$link->setSubject((string) $data['subject']);
-		$link->setSender($this->stringOrNull(value: ($data['sender'] ?? null)));
-		$link->setSenderName($this->stringOrNull(value: ($data['senderName'] ?? null)));
-		$link->setMailDate($this->moment(value: ($data['mailDate'] ?? null)));
-	}//end setMail()
+
+		return [
+			'mailAccountId' => $ids[0],
+			'mailMessageId' => $ids[1],
+			'mailMessageUid' => $this->stringOrNull(value: ($data['messageId'] ?? null)),
+			'subject' => (string) $data['subject'],
+			'sender' => $this->stringOrNull(value: ($data['sender'] ?? null)),
+			'senderName' => $this->stringOrNull(value: ($data['senderName'] ?? null)),
+			'mailDate' => $this->moment(value: ($data['mailDate'] ?? null)),
+		];
+	}//end mail()
 
 	/**
 	 * The link's metadata: where it came from, and the details the row sets.
@@ -323,12 +324,10 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 */
 	public function lost(array $entry): bool {
 		try {
-			$this->mapper()->find((int) $entry['id']);
+			return $this->links()->isSeeded(kind: 'email', linkId: (string) $entry['id']) === false;
 		} catch (Throwable) {
 			return true;
 		}
-
-		return false;
 	}//end lost()
 
 	/**
@@ -342,10 +341,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 */
 	public function revert(array $entry): string {
 		try {
-			$mapper = $this->mapper();
-			$mapper->delete($mapper->find((int) $entry['id']));
-		} catch (DoesNotExistException) {
-			return 'removed';
+			$this->links()->unseed(kind: 'email', linkId: (string) $entry['id']);
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -416,11 +412,11 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	}//end moment()
 
 	/**
-	 * The email link mapper.
+	 * The object links the set seeds.
 	 *
-	 * @return EmailLinkMapperInterface
+	 * @return ObjectLinkSeedsInterface
 	 */
-	private function mapper(): EmailLinkMapperInterface {
-		return $this->container->get(EmailLinkMapperInterface::class);
-	}//end mapper()
+	private function links(): ObjectLinkSeedsInterface {
+		return $this->container->get(ObjectLinkSeedsInterface::class);
+	}//end links()
 }//end class

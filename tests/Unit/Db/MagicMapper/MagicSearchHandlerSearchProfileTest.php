@@ -42,6 +42,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 final class MagicSearchHandlerSearchProfileTest extends TestCase {
 

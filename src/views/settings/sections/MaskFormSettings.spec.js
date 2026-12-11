@@ -6,7 +6,7 @@ import MaskFormSettings from './MaskFormSettings.vue'
  * type, the rows become the map to save, and the section sends it on save
  * only once someone changed it.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+ * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

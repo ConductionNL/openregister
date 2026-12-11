@@ -80,6 +80,13 @@ class DeletedController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
+	 * How many users the top deleters list names at most.
+	 *
+	 * @var int
+	 */
+	private const TOP_DELETERS = 10;
+
+	/**
 	 * Special parameters and system fields that are never a listing filter.
 	 *
 	 * @var list<string>
@@ -552,9 +559,12 @@ class DeletedController extends Controller {
 			$deletedThisWeek = $counts['since']['week'];
 			$deletedToday    = $counts['since']['today'];
 
-			// Calculate oldest deletion (placeholder for now).
+			// The oldest deletion comes from the same walk; an empty trash is 0 days old.
 			$oldestDays = 0;
-			// TODO: Calculate actual oldest deletion.
+			if ($counts['oldest'] !== null) {
+				$oldestDays = (int) $counts['oldest']->diff(new DateTimeImmutable())->days;
+			}
+
 			return new JSONResponse(
 				data: [
 					'totalDeleted' => $totalDeleted,
@@ -578,6 +588,7 @@ class DeletedController extends Controller {
 	 * @return JSONResponse JSON response with top deleters data
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function topDeleters(): JSONResponse {
 		// SEC-CTRL: admin-only — cross-user deletion analytics (usernames are
@@ -587,19 +598,44 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			// TODO: Implement aggregation query to get top deleters from deleted objects.
-			// For now, return mock data structure.
-			$topDeleters = [
-				['user' => 'admin', 'count' => 0],
-				['user' => 'user1', 'count' => 0],
-				['user' => 'user2', 'count' => 0],
-			];
+			// The admin reads the whole trash: one walk over every table's
+			// deleted markers, counted per deleting user.
+			$counts = $this->services->store->objectEntityMapper->countDeletedSinceAcrossAllMagicTables(
+				since: [],
+				_rbac: false,
+				_multitenancy: false
+			);
 
-			return new JSONResponse(data: $topDeleters);
+			return new JSONResponse(data: self::rankDeleters(byDeleter: $counts['byDeleter']));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to get top deleters');
 		}
 	}//end topDeleters()
+
+	/**
+	 * The users who deleted the most objects, most first, at most TOP_DELETERS of them.
+	 *
+	 * Users with the same count are ordered by name, so the list is stable.
+	 *
+	 * @param array<string, int> $byDeleter The deleted objects per deleting user.
+	 *
+	 * @return list<array{user: string, count: int}>
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
+	 */
+	private static function rankDeleters(array $byDeleter): array {
+		$ranked = [];
+		foreach ($byDeleter as $user => $count) {
+			$ranked[] = ['user' => (string) $user, 'count' => $count];
+		}
+
+		usort(
+			$ranked,
+			static fn (array $left, array $right): int => [$right['count'], $left['user']] <=> [$left['count'], $right['user']]
+		);
+
+		return array_slice($ranked, 0, self::TOP_DELETERS);
+	}//end rankDeleters()
 
 	/**
 	 * Restore a deleted object

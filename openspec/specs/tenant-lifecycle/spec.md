@@ -308,3 +308,17 @@ which before this the update ignored (b-opencatalogi, 28 November 2026).
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends a new name
 - **THEN** the answer is 200 and the organisation carries the new name
+
+### Requirement: The organisations page shows each organisation's lifecycle status
+
+The organisations page's Status column SHALL show the organisation's lifecycle status (Provisioning, Active, Suspended,
+Being removed, Archived, Retained; Active when none is stored), as the board OrOrganisations does. Whether it is the
+reader's active organisation SHALL stay the badge in the name column. Suspended and provisioning SHALL read as a
+warning, being removed as an error.
+
+#### Scenario: Oostwold is suspended
+
+- **GIVEN** Werkvoorzieningsschap Oostwold suspended over PUT /api/organisations/{uuid}/suspend
+- **WHEN** an administrator opens Organisations
+- **THEN** Oostwold's Status reads Suspended, and an organisation with no stored status reads Active
+- @e2e exclude page state checked by Jest OrganisationsIndex.methods.spec.js (lifecycle status column) and live on NC34

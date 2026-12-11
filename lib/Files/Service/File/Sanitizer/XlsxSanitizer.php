@@ -76,6 +76,13 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	private readonly OoxmlCommonParts $common;
 
 	/**
+	 * Reads the package off disk.
+	 *
+	 * @var OoxmlPackageReader
+	 */
+	private readonly OoxmlPackageReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $sentinel The sentinel applied to scrubbed metadata.
@@ -86,6 +93,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
 		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
+		$this->reader = new OoxmlPackageReader();
 	}//end __construct()
 
 	/**
@@ -127,7 +135,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$package = OoxmlPackage::read(path: $sourcePath);
+		$package = $this->reader->read(path: $sourcePath);
 		$counts  = ['sheets' => 0, 'rows' => 0, 'columns' => 0, 'comments' => 0, 'revisions' => 0];
 
 		$counts['sheets'] = $this->removeHiddenSheets(package: $package);

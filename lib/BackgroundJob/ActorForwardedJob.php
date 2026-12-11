@@ -44,6 +44,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use Generator;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -68,6 +69,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @param IUserManager $userManager Resolver for the captured user id.
 	 * @param OrganisationServiceInterface $organisation Active-organisation resolver (drift detection).
 	 * @param LoggerInterface $logger PSR logger (shared with subclasses).
+	 * @param DeferredEntryStore|null $entryStore Store of entries too large for a job's arguments (openregister#4707).
 	 *
 	 * @return void
 	 */
@@ -77,6 +79,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		private readonly IUserManager $userManager,
 		private readonly OrganisationServiceInterface $organisation,
 		protected readonly LoggerInterface $logger,
+		private readonly ?DeferredEntryStore $entryStore = null,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -103,6 +106,58 @@ abstract class ActorForwardedJob extends QueuedJob {
 	}//end liveEntries()
 
 	/**
+	 * The context with every entry that was stored aside put back in its place.
+	 *
+	 * An entry too large for a job's arguments travels as a stub
+	 * (openregister#4707). An entry that can no longer be read is left out
+	 * and logged; the job's other entries still run.
+	 *
+	 * @param DeferredListenerContext $context The context as the job received it.
+	 *
+	 * @return DeferredListenerContext
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
+		$entries = $context->getEntries();
+		$stubs   = array_filter($entries, static fn (array $entry): bool => DeferredEntryStore::isStub(entry: $entry));
+		if (count($stubs) === 0) {
+			return $context;
+		}
+
+		$store    = $this->deferredEntryStore();
+		$restored = [];
+		foreach ($entries as $entry) {
+			if (DeferredEntryStore::isStub(entry: $entry) === false) {
+				$restored[] = $entry;
+				continue;
+			}
+
+			$full = $store?->take(stub: $entry);
+			if ($full === null) {
+				$this->logger->error(
+					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => static::class, 'uuid' => (string)($entry['uuid'] ?? '')]
+				);
+				continue;
+			}
+
+			$restored[] = $full;
+		}
+
+		return $context->withEntries(entries: $restored);
+	}//end withEntriesStoredAside()
+
+	/**
+	 * The store oversized entries are kept in, null when the job was built without one.
+	 *
+	 * @return DeferredEntryStore|null
+	 */
+	protected function deferredEntryStore(): ?DeferredEntryStore {
+		return $this->entryStore;
+	}//end deferredEntryStore()
+
+	/**
 	 * Re-establish the captured actor, run the deferred work, restore.
 	 *
 	 * @param array<string, mixed> $argument Serialized DeferredListenerContext.
@@ -114,7 +169,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	protected function run($argument): void {
-		$context = DeferredListenerContext::fromJobArguments($argument);
+		$context = $this->withEntriesStoredAside(context: DeferredListenerContext::fromJobArguments($argument));
 		if (count($context->getEntries()) === 0) {
 			$this->logger->info(
 				message: '[ActorForwardedJob] Job carried no entries — nothing to do',

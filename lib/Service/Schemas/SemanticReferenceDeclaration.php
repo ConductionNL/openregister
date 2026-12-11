@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
+use OCA\OpenRegister\Service\JsonLd\AbsoluteIri;
 
 /**
  * `referenceSemanticType` names the canonical type a reference points at
@@ -85,6 +85,7 @@ final class SemanticReferenceDeclaration {
 	 * @throws SemanticReferenceException When the type is not an absolute IRI or the app hint is not a string.
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
 		if (array_key_exists(self::APP_HINT, $property) === true
@@ -103,7 +104,7 @@ final class SemanticReferenceDeclaration {
 			throw self::refusal(message: sprintf(self::MSG_NOT_A_STRING, self::ANNOTATION, $path), key: self::ANNOTATION, path: $path);
 		}
 
-		if (JsonLdContextService::isAbsoluteIriValue(value: $type) === false) {
+		if (AbsoluteIri::matches(value: $type) === false) {
 			throw self::refusal(message: sprintf(self::MSG_NOT_AN_IRI, self::ANNOTATION, $path, $type), key: self::ANNOTATION, path: $path);
 		}
 	}//end assert()

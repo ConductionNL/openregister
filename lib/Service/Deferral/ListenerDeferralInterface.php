@@ -22,32 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deferral;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface as DeferralPort;
+
 /**
  * Deferring listener work to actor-forwarded chunk jobs.
  *
- * Declares only what listeners outside lib/Service use. ContractBindings
+ * DEFAULT_CHUNK_SIZE and isDeferralEnabled() come from the Core port it
+ * extends. Declares only what listeners outside lib/Service use. ContractBindings
  * binds it to ListenerDeferralService, so every listener resolves the same
  * shared instance and its buffers coalesce.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-interface ListenerDeferralInterface {
-
-	/**
-	 * Default maximum entries per enqueued job.
-	 *
-	 * @var int
-	 */
-	public const DEFAULT_CHUNK_SIZE = 100;
-
-	/**
-	 * Whether deferral is enabled on this instance.
-	 *
-	 * @return bool True when listener work should be deferred to jobs.
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	public function isDeferralEnabled(): bool;
+interface ListenerDeferralInterface extends DeferralPort {
 
 	/**
 	 * Buffer one entry for a deferred job class.

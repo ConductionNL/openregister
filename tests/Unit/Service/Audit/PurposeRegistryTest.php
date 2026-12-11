@@ -168,4 +168,24 @@ final class PurposeRegistryTest extends TestCase {
 		self::assertTrue($registry->hasAdministeredPurposes());
 		self::assertSame([], $registry->usablePurposes());
 	}//end testUsablePurposesLeavesOutTheUnboundOnes()
+
+	public function testAPurposeWithoutAnActivityCodeIsBoundThroughItsActivityUuid(): void {
+		$purpose = $this->purpose(activity: '');
+		$activity = $this->activity();
+		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities->expects($this->once())->method('resolveReference')->with('activity-uuid')->willReturn($activity);
+		$registry = new PurposeRegistry($this->createMock(ProcessingPurposeMapper::class), $activities);
+
+		self::assertSame($activity, $registry->boundActivity($purpose));
+	}//end testAPurposeWithoutAnActivityCodeIsBoundThroughItsActivityUuid()
+
+	public function testAPurposeNamingNoActivityAtAllIsUnboundWithoutALookup(): void {
+		$purpose = $this->purpose(activity: '');
+		$purpose->setActivityUuid(null);
+		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities->expects($this->never())->method('resolveReference');
+		$registry = new PurposeRegistry($this->createMock(ProcessingPurposeMapper::class), $activities);
+
+		self::assertNull($registry->boundActivity($purpose));
+	}//end testAPurposeNamingNoActivityAtAllIsUnboundWithoutALookup()
 }//end class

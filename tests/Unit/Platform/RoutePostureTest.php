@@ -46,6 +46,14 @@ final class RoutePostureTest extends TestCase {
 	private const TOKEN = 'a token in the URL, refused when unknown, expired or revoked';
 
 	/**
+	 * A remote share's token in a request header, refused when unknown, not a remote share,
+	 * without read permission or expired; every refusal is the same 404 and is brute-force throttled.
+	 *
+	 * @var string
+	 */
+	private const HEADER_TOKEN = 'a remote share token in a request header, refused when unknown, not remote, unreadable or expired, throttled';
+
+	/**
 	 * A server-to-server assertion the method verifies before it acts.
 	 *
 	 * @var string
@@ -176,7 +184,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\ObjectsController::create' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroy' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroyByKey' => self::OBJECT_RULE,
-		'Controller\\ObjectsController::geoSearch' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::index' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::objects' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::patch' => self::OBJECT_RULE,
@@ -191,8 +198,10 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\PortalTaskController::index' => self::SIGNATURE,
 		'Controller\\PortalTaskController::show' => self::SIGNATURE,
 		'Controller\\PublicFormPageController::show' => self::PUBLISHED_FORM,
+		'Controller\\RemoteObjectGrantController::object' => self::HEADER_TOKEN,
 		'Controller\\RegistersController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\RegistersController::show' => self::PUBLIC_DOCUMENT,
+		'Controller\\RemoteObjectGrantController::object' => self::TOKEN,
 		'Controller\\SchemasController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::resolveByImplements' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::show' => self::PUBLIC_DOCUMENT,
@@ -226,8 +235,10 @@ final class RoutePostureTest extends TestCase {
 		'Files\\Controller\\FilesController::update' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::updateLabels' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::verifyDigest' => self::PUBLISHED_FILE,
+		'Mcp\\Controller\\McpServerController::protectedResource' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexBadge' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexIcon' => self::PUBLIC_DOCUMENT,
+		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
 		'Search\\Controller\\GraphQLController::execute' => self::OBJECT_RULE,
 	];
 

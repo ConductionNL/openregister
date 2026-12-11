@@ -251,7 +251,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: $this->name(item: $table), columns: $columns, rows: $rows, views: BaseTable::viewNames(views: ($table['views'] ?? [])));
+		return new BaseTable(name: $this->name(item: $table), columns: $columns, rows: $rows, views: BaseViewNames::of(views: ($table['views'] ?? [])));
 	}//end table()
 
 	/**

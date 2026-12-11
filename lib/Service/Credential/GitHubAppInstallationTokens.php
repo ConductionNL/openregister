@@ -1,0 +1,367 @@
+<?php
+
+/**
+ * Mints GitHub App installation tokens from a custodied App private key.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Credential
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://github.com/ConductionNL/openregister
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Credential;
+
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\Http\Client\IClientService;
+use OCP\ICache;
+use OCP\ICacheFactory;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Turns the stored document of a `github-app` credential into a one-hour installation token.
+ *
+ * The stored secret is a JSON document: `appId`, `installationId`, `privateKey` (PEM),
+ * `repositories` (repository names) and `permissions` (name => read|write). On every
+ * resolve the broker signs a ten-minute RS256 JWT with the private key, exchanges it at
+ * `POST /app/installations/{id}/access_tokens` and hands back only the installation token.
+ * The private key never leaves OpenRegister (openregister#2281).
+ *
+ * The narrowing is sent on EVERY mint and is required: GitHub answers a mint without
+ * `repositories` or `permissions` with the installation's full grant, so a document
+ * that leaves either out is refused instead. `workflows` is refused outright, since a
+ * credential that can edit .github/workflows gets code execution on the forge's runners.
+ *
+ * A token is cached (local cache, keyed by credential and document hash) until five
+ * minutes before GitHub says it expires.
+ *
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
+ */
+final class GitHubAppInstallationTokens {
+
+	/**
+	 * The catalogue kind this class serves.
+	 */
+	public const KIND = 'github-app-installation';
+
+	/**
+	 * GitHub's REST API host; the mint call is host-locked to it.
+	 */
+	private const API = 'https://api.github.com';
+
+	/**
+	 * Lifetime of the App JWT, in seconds (GitHub allows at most ten minutes).
+	 */
+	private const JWT_TTL = 540;
+
+	/**
+	 * Back-dating of the JWT's `iat`, in seconds, for clock drift (GitHub's own advice).
+	 */
+	private const JWT_SKEW = 60;
+
+	/**
+	 * A cached token is reused only while it has more than this many seconds left.
+	 */
+	private const REUSE_MARGIN = 300;
+
+	/**
+	 * Permissions a minted token may never carry.
+	 */
+	private const FORBIDDEN_PERMISSIONS = ['workflows'];
+
+	/**
+	 * The local cache, created on first use.
+	 *
+	 * @var ICache|null
+	 */
+	private ?ICache $cache = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IClientService  $clientService HTTP client factory for the mint call.
+	 * @param ICacheFactory   $cacheFactory  Cache factory for minted tokens.
+	 * @param ITimeFactory    $timeFactory   Clock for the JWT claims and token expiry.
+	 * @param LoggerInterface $logger        Logger; never receives a key or a token.
+	 */
+	public function __construct(
+		private readonly IClientService $clientService,
+		private readonly ICacheFactory $cacheFactory,
+		private readonly ITimeFactory $timeFactory,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Mint (or reuse) an installation token for a stored `github-app` document.
+	 *
+	 * @param string $document     The stored secret: the JSON document described on the class.
+	 * @param string $credentialId The credential uuid (cache key and log context).
+	 *
+	 * @return string The installation token, valid for at most one hour.
+	 *
+	 * @throws CredentialAccessDeniedException When the document is not a usable, narrowed App credential.
+	 * @throws CredentialUpstreamException When GitHub does not issue a token.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
+	 */
+	public function tokenFor(string $document, string $credentialId): string {
+		$config   = $this->parse(document: $document, credentialId: $credentialId);
+		$cacheKey = 'gh-app-' . hash('sha256', $credentialId . "\0" . $document);
+		$cached   = $this->cache()->get($cacheKey);
+		$now      = $this->timeFactory->getTime();
+		if (is_array($cached) === true
+			&& is_string($cached['token'] ?? null) === true
+			&& (int)($cached['expires'] ?? 0) - self::REUSE_MARGIN > $now
+		) {
+			return $cached['token'];
+		}
+
+		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
+		$ttl = $expires - self::REUSE_MARGIN - $now;
+		if ($ttl > 0) {
+			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
+		}
+
+		return $token;
+	}//end tokenFor()
+
+	/**
+	 * Validate the stored document; refuse anything that would mint an un-narrowed token.
+	 *
+	 * @param string $document     The stored JSON document.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return array{appId: string, installationId: string, privateKey: string, repositories: list<string>, permissions: array<string, string>}
+	 *
+	 * @throws CredentialAccessDeniedException When a field is missing or not allowed.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
+	 */
+	public function parse(string $document, string $credentialId): array {
+		$data = json_decode($document, true);
+		if (is_array($data) === false) {
+			$this->refuse(reason: 'the stored document is not JSON', credentialId: $credentialId);
+		}
+
+		$appId          = trim((string)($data['appId'] ?? ''));
+		$installationId = trim((string)($data['installationId'] ?? ''));
+		$privateKey     = (string)($data['privateKey'] ?? '');
+		if ($appId === '' || preg_match('/^[A-Za-z0-9.]+$/', $appId) !== 1) {
+			$this->refuse(reason: 'appId is missing', credentialId: $credentialId);
+		}
+
+		if (preg_match('/^[0-9]+$/', $installationId) !== 1) {
+			$this->refuse(reason: 'installationId must be numeric', credentialId: $credentialId);
+		}
+
+		if (str_contains($privateKey, 'PRIVATE KEY') === false) {
+			$this->refuse(reason: 'privateKey is not a PEM private key', credentialId: $credentialId);
+		}
+
+		return [
+			'appId'          => $appId,
+			'installationId' => $installationId,
+			'privateKey'     => $privateKey,
+			'repositories'   => $this->repositoriesOf(value: $data['repositories'] ?? null, credentialId: $credentialId),
+			'permissions'    => $this->permissionsOf(value: $data['permissions'] ?? null, credentialId: $credentialId),
+		];
+	}//end parse()
+
+	/**
+	 * The repository names a token is narrowed to: at least one, names only.
+	 *
+	 * @param mixed  $value        The document's `repositories` value.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return list<string>
+	 */
+	private function repositoriesOf(mixed $value, string $credentialId): array {
+		if (is_array($value) === false || $value === []) {
+			$this->refuse(reason: 'repositories must name at least one repository', credentialId: $credentialId);
+		}
+
+		$names = [];
+		foreach ($value as $name) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z0-9._-]+$/', $name) !== 1) {
+				$this->refuse(reason: 'repositories holds an entry that is not a repository name', credentialId: $credentialId);
+			}
+
+			$names[] = $name;
+		}
+
+		return array_values(array_unique($names));
+	}//end repositoriesOf()
+
+	/**
+	 * The permissions a token is narrowed to: at least one, read or write, never `workflows`.
+	 *
+	 * @param mixed  $value        The document's `permissions` value.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return array<string, string>
+	 */
+	private function permissionsOf(mixed $value, string $credentialId): array {
+		if (is_array($value) === false || $value === [] || array_is_list($value) === true) {
+			$this->refuse(reason: 'permissions must name at least one permission', credentialId: $credentialId);
+		}
+
+		$permissions = [];
+		foreach ($value as $name => $level) {
+			$name = (string)$name;
+			if (in_array($name, self::FORBIDDEN_PERMISSIONS, true) === true) {
+				$this->refuse(reason: 'the ' . $name . ' permission is never minted', credentialId: $credentialId);
+			}
+
+			if (preg_match('/^[a-z_]+$/', $name) !== 1 || in_array($level, ['read', 'write'], true) === false) {
+				$this->refuse(reason: 'permissions holds an entry that is not name => read|write', credentialId: $credentialId);
+			}
+
+			$permissions[$name] = $level;
+		}
+
+		return $permissions;
+	}//end permissionsOf()
+
+	/**
+	 * Sign the App JWT and exchange it for an installation token.
+	 *
+	 * @param array<string, mixed> $config       The parsed document (see parse()).
+	 * @param string               $credentialId The credential uuid (log context).
+	 * @param int                  $now          The current time.
+	 *
+	 * @return array{0: string, 1: int} The token and its expiry (unix time).
+	 *
+	 * @throws CredentialUpstreamException When GitHub does not issue a token.
+	 */
+	private function mint(array $config, string $credentialId, int $now): array {
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId, now: $now);
+		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
+
+		try {
+			$response = $this->clientService->newClient()->post(
+				$url,
+				[
+					'headers' => [
+						'Accept'               => 'application/vnd.github+json',
+						'Authorization'        => 'Bearer ' . $jwt,
+						'X-GitHub-Api-Version' => '2022-11-28',
+					],
+					'json'    => [
+						'repositories' => $config['repositories'],
+						'permissions'  => $config['permissions'],
+					],
+					'timeout' => 20,
+				]
+			);
+			$decoded  = json_decode((string)$response->getBody(), true);
+		} catch (Throwable $throwable) {
+			$this->logger->warning(
+				'[GitHubAppInstallationTokens] mint refused by GitHub',
+				['credential' => $credentialId, 'error' => get_class($throwable)]
+			);
+			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
+		}
+
+		if (is_array($decoded) === false) {
+			$decoded = [];
+		}
+
+		$token   = $decoded['token'] ?? null;
+		$expires = strtotime((string)($decoded['expires_at'] ?? ''));
+		if (is_string($token) === false || $token === '') {
+			$this->logger->warning('[GitHubAppInstallationTokens] mint answered without a token', ['credential' => $credentialId]);
+			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
+		}
+
+		if ($expires === false) {
+			$expires = $now + 3600;
+		}
+
+		return [$token, $expires];
+	}//end mint()
+
+	/**
+	 * Build and sign the App's RS256 JWT (`iss` = app id, nine-minute lifetime).
+	 *
+	 * @param array{appId: string, privateKey: string} $config       The parsed document.
+	 * @param string                                   $credentialId The credential uuid (log context).
+	 * @param int                                      $now          The current time.
+	 *
+	 * @return string The compact JWT.
+	 *
+	 * @throws CredentialAccessDeniedException When the private key cannot sign.
+	 */
+	private function appJwt(array $config, string $credentialId, int $now): string {
+		$header  = $this->base64Url(value: (string)json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
+		$payload = $this->base64Url(
+			value: (string)json_encode(
+				[
+					'iat' => $now - self::JWT_SKEW,
+					'exp' => $now + self::JWT_TTL,
+					'iss' => $config['appId'],
+				]
+			)
+		);
+		$input   = $header . '.' . $payload;
+
+		$key = openssl_pkey_get_private($config['privateKey']);
+		if ($key === false) {
+			$this->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);
+		}
+
+		$signature = '';
+		if (openssl_sign($input, $signature, $key, OPENSSL_ALGO_SHA256) === false) {
+			$this->refuse(reason: 'privateKey cannot sign', credentialId: $credentialId);
+		}
+
+		return $input . '.' . $this->base64Url(value: $signature);
+	}//end appJwt()
+
+	/**
+	 * Base64url without padding.
+	 *
+	 * @param string $value The bytes to encode.
+	 *
+	 * @return string
+	 */
+	private function base64Url(string $value): string {
+		return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+	}//end base64Url()
+
+	/**
+	 * The local cache for minted tokens.
+	 *
+	 * @return ICache
+	 */
+	private function cache(): ICache {
+		if ($this->cache === null) {
+			$this->cache = $this->cacheFactory->createLocal('openregister-github-app');
+		}
+
+		return $this->cache;
+	}//end cache()
+
+	/**
+	 * Log why a document is refused (never its content) and deny.
+	 *
+	 * @param string $reason       What is wrong with the document.
+	 * @param string $credentialId The credential uuid.
+	 *
+	 * @return never
+	 *
+	 * @throws CredentialAccessDeniedException Always.
+	 */
+	private function refuse(string $reason, string $credentialId): never {
+		$this->logger->warning('[GitHubAppInstallationTokens] refused: ' . $reason, ['credential' => $credentialId]);
+		throw new CredentialAccessDeniedException(message: 'Request not permitted');
+	}//end refuse()
+}//end class

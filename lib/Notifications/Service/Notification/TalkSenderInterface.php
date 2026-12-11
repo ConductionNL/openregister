@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
+
 /**
  * Every public method of TalkSender. Callers depend on this interface, not on the class.
  */
 interface TalkSenderInterface {
 
-	public const OUTCOME_KILL_SWITCH = 'kill-switch';
+	public const OUTCOME_KILL_SWITCH = MessageChannelsInterface::OUTCOME_KILL_SWITCH;
 
 	/**
 	 * Post a chat message to a Talk conversation AS a user.

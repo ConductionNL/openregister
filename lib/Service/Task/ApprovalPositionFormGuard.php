@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations;
 use OCP\IL10N;
 use Throwable;
@@ -55,12 +56,14 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskFormReader $forms Parses a form record and names unrenderable fields.
-	 * @param IL10N          $l10n  Translations, for refusals an author reads.
+	 * @param TaskFormReader                    $forms              Parses a form record and names unrenderable fields.
+	 * @param IL10N                             $l10n               Translations, for refusals an author reads.
+	 * @param SchemaConfigurationCheckInterface $configurationCheck What a schema write stores the body's configuration as.
 	 */
 	public function __construct(
 		private readonly TaskFormReader $forms,
 		private readonly IL10N $l10n,
+		private readonly SchemaConfigurationCheckInterface $configurationCheck,
 	) {
 	}//end __construct()
 
@@ -165,7 +168,12 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		$schema->setSlug(trim((string)($data['slug'] ?? '')));
 		$schema->setProperties((array)($data['properties'] ?? []));
 		try {
-			$schema->setConfiguration((array)($data['configuration'] ?? []));
+			$schema->setConfiguration(
+				$this->configurationCheck->checked(
+					configuration: (array)($data['configuration'] ?? []),
+					properties: (array)($data['properties'] ?? [])
+				) ?? []
+			);
 		} catch (Throwable) {
 			// A configuration the vocabulary refuses is answered by the save
 			// itself; only a lifecycle action form needs it here, and that

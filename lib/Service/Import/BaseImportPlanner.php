@@ -119,7 +119,7 @@ class BaseImportPlanner {
 			'proposal' => $this->proposer->propose(set: $set),
 			'tables' => array_map(static fn (BaseTable $table): int => count($table->rows), $set->tables),
 			'views' => array_map(static fn (BaseTable $table): array => $table->views, $set->tables),
-			'attachments' => array_map(static fn (BaseTable $table): array => BaseImportFiles::declared(table: $table), $set->tables),
+			'attachments' => array_map(static fn (BaseTable $table): array => BaseAttachments::declaredIn(table: $table), $set->tables),
 			'order' => $order['order'],
 			'deferredLinks' => $order['deferred'],
 			'history' => BaseHistoryTables::summary(set: $read, history: $history),

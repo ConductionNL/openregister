@@ -639,7 +639,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		// register holds no objects", so the flow would report success over a
 		// silently unreachable dataset.
 		if (is_numeric($identifier) === false) {
-			$registerSchemaIds = (array)($register->getSchemas() ?? []);
+			$registerSchemaIds = (array)($register->getSchemas());
 			$scoped            = $this->sources->schemas->findBySlugInIds(
 				slug: $identifier,
 				schemaIds: $registerSchemaIds

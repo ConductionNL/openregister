@@ -49,7 +49,7 @@ use OCA\OpenRegister\Event\PersonLinkedEvent;
 use OCA\OpenRegister\Event\PersonUnlinkedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -147,7 +147,7 @@ class SlotOccupantAuditListener implements IEventListener {
 		$object = $this->readObject(objectUuid: $objectUuid);
 		$slots = [];
 		if ($object !== null) {
-			$slots = PartyRoleSlotResolver::slotsNamedIn(block: $object->getAuthorization());
+			$slots = PartyRoleSlots::slotsNamedIn(block: $object->getAuthorization());
 			if ($slots === []) {
 				// No slot on this object: the role grants nobody anything, so
 				// changing its occupant moved no access.

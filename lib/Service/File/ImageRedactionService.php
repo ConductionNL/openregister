@@ -32,7 +32,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 use Symfony\Component\Uid\Uuid;
@@ -128,6 +128,9 @@ class ImageRedactionService {
 		foreach ($this->detectors->all() as $name => $detector) {
 			$run = $this->runDetector(detector: $detector, pages: $pages);
 			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
+			if ($run['classes'] !== null) {
+				$statuses[$name]['classes'] = $run['classes'];
+			}
 			foreach ($run['regions'] as $region) {
 				$regions[] = $this->storeDetectorRegion(
 					region: $region,
@@ -216,6 +219,7 @@ class ImageRedactionService {
 			'objectDetection' => $outcome['objectDetection'],
 			'objectDetectionReason' => $outcome['objectDetectionReason'],
 			'detectors' => $outcome['detectors'],
+			'checkedClasses' => $outcome['checkedClasses'],
 			'regions' => count($outcome['regions']),
 		];
 		$run = new AnonymisationLog();
@@ -322,10 +326,17 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
-
-		return $media->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->mediaBurner()->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
 	}//end burnOfficeMedia()
+
+	/**
+	 * The media burner: the injected one, else the default over this service's image burner.
+	 *
+	 * @return OfficeMediaBurner
+	 */
+	private function mediaBurner(): OfficeMediaBurner {
+		return ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
+	}//end mediaBurner()
 
 	/**
 	 * Whether a type is a document whose embedded images this seam burns: DOCX, ODT or PDF.
@@ -337,7 +348,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
-		return OfficeMediaBurner::handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
+		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
 	}//end burnsEmbeddedImages()
 
 	/**
@@ -364,7 +375,7 @@ class ImageRedactionService {
 			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
-		if (OfficeMediaBurner::handles(mimeType: $mimeType) === false) {
+		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files hold no images this seam burns.', $mimeType));
 		}
 
@@ -481,13 +492,14 @@ class ImageRedactionService {
 	 * @param IImageRegionDetector                                                $detector The detector.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages    The images, from pagesOf().
 	 *
-	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
+	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} The run.
+	 *   `classes`: checked on every page; null when unsaid.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	private function runDetector(IImageRegionDetector $detector, array $pages): array {
 		if ($detector->isInstalled() === false) {
-			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => [], 'classes' => null];
 		}
 
 		$images = ($pages['images'] ?? []);
@@ -496,10 +508,13 @@ class ImageRedactionService {
 		}
 
 		if ($images === []) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => [], 'classes' => null];
 		}
 
 		$regions = [];
+		// Classes checked on every page: the intersection; unknown as soon as one page does not say.
+		$classes = null;
+		$classesKnown = true;
 		try {
 			foreach ($images as $page => $bytes) {
 				$onPage = null;
@@ -509,6 +524,13 @@ class ImageRedactionService {
 
 				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
 				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
+				if (isset($answer['detector']['classes']) === false) {
+					$classesKnown = false;
+				} else if ($classes === null) {
+					$classes = $answer['detector']['classes'];
+				} else {
+					$classes = array_values(array_intersect($classes, $answer['detector']['classes']));
+				}
 				foreach ($answer['regions'] as $region) {
 					$found = ImageRegion::fromDetector(region: $region, source: $source);
 					if ($onPage !== null) {
@@ -525,10 +547,14 @@ class ImageRedactionService {
 				}
 			}
 		} catch (Throwable $e) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
 		}
 
-		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions];
+		if ($classesKnown === false) {
+			$classes = null;
+		}
+
+		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions, 'classes' => $classes];
 	}//end runDetector()
 
 	/**
@@ -572,6 +598,8 @@ class ImageRedactionService {
 	 * @param string|null $organisation The organisation the file belongs to; looked up and stamped within it.
 	 *
 	 * @return GdprEntity The entity.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function regionEntity(ImageRegion $region, ?string $organisation=null): GdprEntity {
 		$value = sprintf(
@@ -593,7 +621,7 @@ class ImageRedactionService {
 		$entity->setOrganisation($organisation);
 		$entity->setType($region->entityType);
 		$entity->setValue($value);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $region->entityType));
+		$entity->setCategory(EntityCategory::forType(type: $region->entityType));
 		$entity->setDetectedAt(new DateTime());
 		$entity->setUpdatedAt(new DateTime());
 

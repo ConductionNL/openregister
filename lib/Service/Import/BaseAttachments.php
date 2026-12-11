@@ -114,6 +114,33 @@ final class BaseAttachments {
 	}//end listOf()
 
 	/**
+	 * The attachments of a table: how many and how many bytes the export declares.
+	 *
+	 * @param BaseTable $table The source table.
+	 *
+	 * @return array{count: int, bytes: int}
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	public static function declaredIn(BaseTable $table): array {
+		$declared = ['count' => 0, 'bytes' => 0];
+		foreach ($table->columns as $column) {
+			if ($column->type !== BaseColumn::TYPE_FILE) {
+				continue;
+			}
+
+			foreach ($table->rows as $values) {
+				foreach (self::listOf(cell: ($values[$column->name] ?? null)) as $file) {
+					$declared['count']++;
+					$declared['bytes'] += $file['size'];
+				}
+			}
+		}
+
+		return $declared;
+	}//end declaredIn()
+
+	/**
 	 * The attachment's name, else its archive entry's file name, else its URL's.
 	 *
 	 * @param array{name: string, size: int, mime: string, url: string, entry: string} $attachment The attachment.

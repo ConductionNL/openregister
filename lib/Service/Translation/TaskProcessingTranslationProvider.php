@@ -217,6 +217,8 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 * @param string                     $output  The translation.
 	 *
 	 * @return list<string>
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function missingTerms(array $entries, string $output): array {
 		$missing = [];
@@ -226,7 +228,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 				$expected = $entry['term'];
 			}
 
-			if (GlossaryService::contains(needle: $expected, haystack: $output) === false) {
+			if (GlossaryMatch::contains(needle: $expected, haystack: $output) === false) {
 				$missing[] = $entry['term'];
 			}
 		}

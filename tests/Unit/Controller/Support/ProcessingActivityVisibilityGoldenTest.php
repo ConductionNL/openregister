@@ -28,7 +28,7 @@ use OCA\OpenRegister\Controller\Support\ProcessingActivityViewer;
 use OCA\OpenRegister\Controller\Support\ProcessingActivityVisibility;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use PHPUnit\Framework\TestCase;
 
 class ProcessingActivityVisibilityGoldenTest extends TestCase {
@@ -39,7 +39,7 @@ class ProcessingActivityVisibilityGoldenTest extends TestCase {
 	}
 
 	private function visibility(?string $activeUuid): ProcessingActivityVisibility {
-		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations = $this->createMock(TenancyInterface::class);
 		$organisation  = null;
 		if ($activeUuid !== null) {
 			$organisation = new Organisation();

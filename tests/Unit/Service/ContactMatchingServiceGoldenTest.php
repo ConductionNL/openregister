@@ -44,6 +44,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Kernel\Contracts\ContactDetails
  * @uses \OCA\OpenRegister\Service\ContactMatchingMappers
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ContactMatchingServiceGoldenTest extends TestCase {
 

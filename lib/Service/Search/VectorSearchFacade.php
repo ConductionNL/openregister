@@ -181,7 +181,7 @@ class VectorSearchFacade {
 		// scope) cannot lift a readable one's rank.
 		$keyword = $this->filter->readable(
 			results: self::inFiles(
-				results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool)),
+				results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool * HybridSearchRequest::CANDIDATE_FACTOR)),
 				fileIds: $fileIds
 			)
 		);

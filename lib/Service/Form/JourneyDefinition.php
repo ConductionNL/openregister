@@ -39,9 +39,35 @@ final class JourneyDefinition {
 	/**
 	 * The step types a journey accepts.
 	 *
+	 * A `payment` step (ADR-085 Decision 8) hands the object an earlier step
+	 * wrote to the app that owns the money; its outcome is that app's, so the
+	 * step asks for no fields and writes nothing of its own.
+	 *
 	 * @var list<string>
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
-	public const STEP_TYPES = ['form', 'review', 'confirmation'];
+	public const STEP_TYPES = ['form', 'review', 'confirmation', 'payment'];
+
+	/**
+	 * The gates a `payment` step accepts: `required` holds the run until the
+	 * provider reports the fee settled, `optional` lets the filer continue.
+	 *
+	 * @var list<string>
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public const PAYMENT_GATES = ['required', 'optional'];
+
+	/**
+	 * The keys a `payment` step must not carry: the amount is the provider's
+	 * published fee schedule, never the journey's.
+	 *
+	 * @var list<string>
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	public const PAYMENT_AMOUNT_KEYS = ['amount', 'currency', 'fee', 'price'];
 
 	/**
 	 * The access values a journey accepts.

@@ -142,7 +142,10 @@ class FederationShareService implements FederationShareServiceInterface {
 			throw new NotAuthorizedException(message: $refusal);
 		}
 
-		return $this->shareMapper->updateFromArray(id: $id, data: ['expiresAt' => $this->lifetime->newExpiry()]);
+		$renewed = $this->shareMapper->updateFromArray(id: $id, data: ['expiresAt' => $this->lifetime->newExpiry()]);
+		$this->logger->info('[Federation] Renewed an outgoing share', ['actor' => $caller, 'share' => $id]);
+
+		return $renewed;
 	}//end renewShare()
 
 	/**
@@ -166,12 +169,16 @@ class FederationShareService implements FederationShareServiceInterface {
 	public function createOutgoingShare(array $params): FederatedShare {
 		$data  = $this->outgoingShareData(params: $params);
 		$share = (new FederatedShare())->hydrate(object: $data);
+		// Who minted which grant is logged; the share token itself never is.
+		$context = $this->grantContext(data: $data);
 		$refusal = ($this->grantor->refusal(share: $share) ?? $this->grantor->federationRefusal(share: $share));
 		if ($refusal !== null) {
+			$this->logger->warning('[Federation] Refused to create a share: ' . $refusal, $context);
 			throw new NotAuthorizedException(message: $refusal);
 		}
 
 		$created = $this->shareMapper->createFromArray(data: $data);
+		$this->logger->info('[Federation] Created an outgoing share', $context + ['share' => $created->getId()]);
 
 		return $this->sendToRemote(share: $created);
 	}//end createOutgoingShare()
@@ -385,13 +392,16 @@ class FederationShareService implements FederationShareServiceInterface {
 	 */
 	public function setStatus(int $id, string $status): FederatedShare {
 		$current = $this->shareMapper->find(id: $id);
+		$context = ['actor' => $this->actor(), 'share' => $id, 'status' => $status];
 		$refusal = $this->grantor->changeRefusal(share: $current);
 		if ($refusal !== null) {
+			$this->logger->warning('[Federation] Refused to change a share: ' . $refusal, $context);
 			throw new NotAuthorizedException(message: $refusal);
 		}
 
 		$previous = $current->getStatus();
 		$updated  = $this->shareMapper->updateFromArray(id: $id, data: ['status' => $status]);
+		$this->logger->info('[Federation] Changed a share status', $context + ['previous' => $previous]);
 		if ($this->sender !== null && $previous !== $status) {
 			// REQ-PCF-001: the other side learns of a revoke, accept or decline made here.
 			$this->sender->notify(share: $updated, status: $status);
@@ -430,6 +440,34 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		return $this->setStatus(id: $id, status: $status);
 	}//end answerIncomingShare()
+
+	/**
+	 * The log context of an outgoing grant: who grants what to whom, never the token.
+	 *
+	 * @param array<string, mixed> $data The validated share record.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function grantContext(array $data): array {
+		return [
+			'actor' => $this->actor(),
+			'scope' => $data['scope'],
+			'register' => $data['register'],
+			'schema' => $data['schema'],
+			'permissions' => $data['permissions'],
+			'organisation' => $data['organisation'],
+			'sharedWith' => $data['sharedWith'],
+		];
+	}//end grantContext()
+
+	/**
+	 * The signed-in user's id for a log line.
+	 *
+	 * @return string The uid, or "(no user)".
+	 */
+	private function actor(): string {
+		return ($this->grantor->userId() ?? '(no user)');
+	}//end actor()
 
 	/**
 	 * Resolve the active organisation UUID (null when none).

@@ -135,21 +135,7 @@ class BaseImportFiles {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function declared(BaseTable $table): array {
-		$declared = ['count' => 0, 'bytes' => 0];
-		foreach ($table->columns as $column) {
-			if ($column->type !== BaseColumn::TYPE_FILE) {
-				continue;
-			}
-
-			foreach ($table->rows as $values) {
-				foreach (BaseAttachments::listOf(cell: ($values[$column->name] ?? null)) as $file) {
-					$declared['count']++;
-					$declared['bytes'] += $file['size'];
-				}
-			}
-		}
-
-		return $declared;
+		return BaseAttachments::declaredIn(table: $table);
 	}//end declared()
 
 	/**

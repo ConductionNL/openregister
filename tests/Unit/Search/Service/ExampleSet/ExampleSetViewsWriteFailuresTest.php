@@ -14,13 +14,23 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner;
+use OCA\OpenRegister\Search\Service\ViewAudience;
+use OCA\OpenRegister\Search\Service\ViewDefinition;
+use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -30,6 +40,21 @@ use Psr\Container\ContainerInterface;
  * @spec openspec/specs/example-sets/spec.md#requirement-a-seeded-view-keeps-its-uuid
  */
 #[CoversClass(ExampleSetViews::class)]
+#[UsesClass(View::class)]
+#[UsesClass(ExampleSetViewIds::class)]
+#[UsesClass(ExampleSetViewOwner::class)]
+#[UsesClass(ViewAudience::class)]
+#[UsesClass(ViewDefinition::class)]
+#[UsesClass(ViewEdit::class)]
+#[UsesClass(ExampleSetActingAs::class)]
+#[UsesClass(ExampleSetBackgroundRun::class)]
+#[UsesClass(ExampleSetRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
 final class ExampleSetViewsWriteFailuresTest extends TestCase {
 
 	private ViewService&MockObject $service;
@@ -63,6 +88,12 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 			fn (string $id): object => match ($id) {
 				ViewService::class => $this->service,
 				ViewMapperInterface::class => $this->mapper,
+				// A web request: the set does not act as the owner, so every call runs in the current context.
+				ExampleSetActingAs::class => new ExampleSetActingAs(
+					userSession: $this->createMock(IUserSession::class),
+					userManager: $this->createMock(IUserManager::class),
+					cli: false
+				),
 			}
 		);
 
@@ -74,7 +105,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 	}//end row()
 
 	public function testWritingAViewThatAlreadyExistsRevisesItUnderItsUuid(): void {
-		$uuid = ExampleSetViews::uuidFor(app: 'dossiq', key: 'open-cases');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'dossiq', key: 'open-cases');
 		$this->stored = [$uuid];
 		$this->service->expects($this->never())->method('create');
 		$this->service->expects($this->once())->method('revise')->with($uuid, $this->anything())->willReturn(new View());
@@ -90,7 +121,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 	}//end testAWriteTheServiceRefusesAnswersItsReason()
 
 	public function testAnUpdateWhoseViewIsGoneWritesItAgain(): void {
-		$uuid = ExampleSetViews::uuidFor(app: 'dossiq', key: 'open-cases');
+		$uuid = ExampleSetViewIds::uuidFor(app: 'dossiq', key: 'open-cases');
 		$created = new View();
 		$this->service->expects($this->never())->method('revise');
 		$this->service->expects($this->once())->method('create')->willReturn($created);

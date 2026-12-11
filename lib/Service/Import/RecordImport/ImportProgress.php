@@ -86,7 +86,7 @@ class ImportProgress {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public static function key(string $userId, string $token): ?string {
+	public function key(string $userId, string $token): ?string {
 		if ($userId === '' || preg_match(self::TOKEN_PATTERN, $token) !== 1) {
 			return null;
 		}

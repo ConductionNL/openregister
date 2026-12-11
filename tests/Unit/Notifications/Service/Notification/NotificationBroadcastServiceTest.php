@@ -226,4 +226,17 @@ class NotificationBroadcastServiceTest extends TestCase {
 
 		$this->assertNotSame($one->getUuid(), $two->getUuid());
 	}
+
+	/**
+	 * Withdrawing a broadcast deletes it by uuid and answers whether it was there.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawingDeletesByUuid(): void {
+		$this->broadcasts->expects($this->exactly(2))->method('deleteByUuid')
+			->willReturnCallback(static fn (string $uuid): bool => $uuid === 'b-1');
+
+		$this->assertTrue($this->service->withdraw('b-1'));
+		$this->assertFalse($this->service->withdraw('b-2'));
+	}
 }

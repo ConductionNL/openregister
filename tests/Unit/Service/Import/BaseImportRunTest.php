@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -64,6 +65,13 @@ final class BaseImportRunTest extends TestCase {
 	private array $queued = [];
 
 	private bool $transferFails = false;
+
+	/**
+	 * What the transfer answers instead of the register and schemas it wrote, when set.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $transferAnswer = null;
 
 	protected function setUp(): void {
 		$this->records = new InMemoryRunRecords();
@@ -89,6 +97,10 @@ final class BaseImportRunTest extends TestCase {
 				}
 
 				$this->document = $data;
+				if ($this->transferAnswer !== null) {
+					return $this->transferAnswer;
+				}
+
 				$register = new Register();
 				$register->setId(3);
 				$schemas = [];
@@ -249,6 +261,26 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertFalse($job['parameters']['trial']);
 	}
 
+	public function testAnExportThatCannotBeStagedIsRefusedBeforeAnythingIsQueued(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		FunctionShadow::override(
+			'copy',
+			static fn (array $args, callable $real): bool => $args[0] === $upload ? false : $real(...$args)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The base export could not be staged for the import.');
+		try {
+			$this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+		} finally {
+			FunctionShadow::reset();
+			unlink($upload);
+			$this->assertSame([], $this->queued);
+			$this->assertSame([], $this->records->records);
+		}
+	}
+
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {
 		$this->expectException(InvalidArgumentException::class);
 		try {
@@ -324,6 +356,53 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertFileDoesNotExist($job['selection']['path']);
 		$this->assertSame([], $this->previews);
 		$this->assertNull($run->runnable($job['id']));
+	}
+
+	public function testARunWhoseStagedExportIsGoneFails(): void {
+		$run = $this->baseRun();
+		$job = $this->records->open(['action' => BaseImportRun::ACTION, 'state' => RunRecordsInterface::STATE_RUNNING, 'selection' => ['path' => '/tmp/not-a-staged-export.json']]);
+
+		$done = $run->run($job, null);
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The staged base export is gone.', $done['report']['error']);
+		$this->assertNull($this->document);
+	}
+
+	public function testARegisterTheTransferDidNotCreateFailsTheImport(): void {
+		$this->transferAnswer = ['registers' => [], 'schemas' => []];
+
+		$done = $this->queueAndRun();
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The register "projectbeheer" could not be created.', $done['report']['error']);
+		$this->assertSame([], $this->previews);
+	}
+
+	public function testASchemaTheTransferDidNotCreateFailsTheImport(): void {
+		$register = new Register();
+		$register->setId(3);
+		$this->transferAnswer = ['registers' => [$register], 'schemas' => []];
+
+		$done = $this->queueAndRun();
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertStringStartsWith('The schema "', $done['report']['error']);
+		$this->assertStringEndsWith('could not be created.', $done['report']['error']);
+	}
+
+	public function testARenamedSchemaKeepsTheListReferencesToIt(): void {
+		$base = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$base[0]['tables'][1]['fields'][1]['link_row_multiple_relationships'] = true;
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($base));
+		$run = $this->baseRun();
+		$job = $run->queue('beheer', 'baserow', $upload, ['schemas' => ['Projecten' => ['slug' => 'project']]], null, false, false);
+		unlink($upload);
+
+		$run->run($job, null);
+
+		$this->assertSame('project', $this->document['components']['schemas']['taken']['properties']['project']['items']['$ref']);
 	}
 
 	public function testASelfLinkIsWrittenByASecondPass(): void {

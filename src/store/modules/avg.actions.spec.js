@@ -8,6 +8,7 @@ jest.mock('@nextcloud/axios', () => ({
 		get: jest.fn(),
 		post: jest.fn(),
 		put: jest.fn(),
+		patch: jest.fn(),
 		delete: jest.fn(),
 	},
 }))
@@ -414,18 +415,19 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			expect(store.error).toBe('Failed to fetch case')
 		})
 
-		it('updateCase PUTs the patch and keeps the previous case on an empty body', async () => {
+		it('updateCase PATCHes the patch (a PUT would replace the case) and keeps the previous case on an empty body', async () => {
 			store.activeCase = { id: 'c', v: 1 }
-			axios.put.mockResolvedValueOnce({})
+			axios.patch.mockResolvedValueOnce({})
 			expect(await store.updateCase('c', { a: 1 })).toEqual({ id: 'c', v: 1 })
-			expect(axios.put).toHaveBeenCalledWith(`${CASE_URL}/c`, { a: 1 })
-			axios.put.mockResolvedValueOnce({ data: { id: 'c', v: 2 } })
+			expect(axios.patch).toHaveBeenCalledWith(`${CASE_URL}/c`, { a: 1 })
+			expect(axios.put).not.toHaveBeenCalled()
+			axios.patch.mockResolvedValueOnce({ data: { id: 'c', v: 2 } })
 			await store.updateCase('c', {})
 			expect(store.activeCase).toEqual({ id: 'c', v: 2 })
 		})
 
 		it('updateCase records errors', async () => {
-			axios.put.mockRejectedValueOnce(failure())
+			axios.patch.mockRejectedValueOnce(failure())
 			await expect(store.updateCase('c', {})).rejects.toBeDefined()
 			expect(store.error).toBe('Failed to update case')
 		})
@@ -478,6 +480,21 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			axios.post.mockRejectedValueOnce(failure())
 			await expect(store[action]('c')).rejects.toBeDefined()
 			expect(store.error).toBe(fallback)
+			expect(store.loading).toBe(false)
+		})
+
+		it('extendDeadline POSTs the reason and reports the server refusal', async () => {
+			axios.post.mockResolvedValueOnce({ data: { extendedUntil: '2026-08-20T12:00:00+00:00' } })
+			expect(await store.extendDeadline('c', 'Complex request')).toEqual({ extendedUntil: '2026-08-20T12:00:00+00:00' })
+			expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/extend`, { reason: 'Complex request' })
+
+			axios.post.mockRejectedValueOnce(failure({ message: 'm', serverError: 'The deadline has already been extended once.' }))
+			await expect(store.extendDeadline('c', 'again')).rejects.toBeDefined()
+			expect(store.error).toBe('The deadline has already been extended once.')
+
+			axios.post.mockRejectedValueOnce(failure())
+			await expect(store.extendDeadline('c', 'again')).rejects.toBeDefined()
+			expect(store.error).toBe('Extending the deadline failed')
 			expect(store.loading).toBe(false)
 		})
 

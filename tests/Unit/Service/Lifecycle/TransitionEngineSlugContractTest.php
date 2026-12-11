@@ -6,11 +6,12 @@
  * ObjectTransitionedEvent documents `register` and `schema` as SLUGS, but the
  * engine has always advertised the numeric ids carried by the entity. Correcting
  * that wakes dormant listeners fleet-wide, so the corrected contract ships behind
- * the `transition_event_slug_contract` app-config flag, DEFAULT OFF.
+ * the `transition_event_slug_contract` app-config flag. Since 8 Dec 2026 (#4075)
+ * the flag defaults ON; `no` opts an instance out.
  *
- * These tests pin all three branches: default-off is byte-identical to the old
- * behaviour, opt-in resolves slugs, and a resolution failure falls back to the id
- * rather than breaking the transition.
+ * These tests pin the branches: opting out is byte-identical to the old
+ * behaviour, the default and `yes` resolve slugs, and a resolution failure falls
+ * back to the id rather than breaking the transition.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -91,14 +92,14 @@ class TransitionEngineSlugContractTest extends TestCase {
 	/**
 	 * Build the engine, with the slug-contract flag set to the given value.
 	 *
-	 * @param string $flag Value the app config reports for the opt-in flag.
+	 * @param string|null $flag Value the app config reports for the flag; null when the instance never set it.
 	 */
-	private function engine(string $flag): TransitionEngine {
+	private function engine(?string $flag): TransitionEngine {
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $default = '') use ($flag) {
 					if ($app === 'openregister' && $key === TransitionEngine::SLUG_CONTRACT_FLAG) {
-						return $flag;
+						return $flag ?? $default;
 					}
 
 					return $default;
@@ -178,10 +179,7 @@ class TransitionEngineSlugContractTest extends TestCase {
 	}//end dispatchedScope()
 
 	/**
-	 * DEFAULT OFF: the event must carry the ids, byte-identical to today.
-	 *
-	 * This is the merge-safety assertion — if this ever changes, 44 dormant
-	 * listeners wake at once on instances that never opted in.
+	 * Opted out (`no`): the event carries the ids, byte-identical to before.
 	 */
 	public function testDefaultOffAdvertisesIdsUnchanged(): void {
 		$this->wire(self::SCHEMA_SLUG);
@@ -192,6 +190,22 @@ class TransitionEngineSlugContractTest extends TestCase {
 		$this->assertSame([self::REGISTER_ID, self::SCHEMA_ID], $scope);
 
 	}//end testDefaultOffAdvertisesIdsUnchanged()
+
+	/**
+	 * Never set: the default is the documented contract, so the event carries slugs (#4075).
+	 */
+	public function testUnsetFlagAdvertisesSlugs(): void {
+		$register = new Register();
+		$register->setSlug(self::REGISTER_SLUG);
+		$this->registerMapper->method('find')->willReturn($register);
+
+		$this->wire(self::SCHEMA_SLUG);
+
+		$scope = $this->dispatchedScope($this->engine(null));
+
+		$this->assertSame([self::REGISTER_SLUG, self::SCHEMA_SLUG], $scope);
+
+	}//end testUnsetFlagAdvertisesSlugs()
 
 	/**
 	 * Opt-in: the event carries the documented slugs. Positive control for the

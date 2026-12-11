@@ -27,8 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\RecordUpdate;
 use OCA\OpenRegister\Service\DisposalSweep;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -59,9 +58,9 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	/**
 	 * Object mapper mock.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var MagicMapper&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/**
 	 * Schema mapper mock.
@@ -119,7 +118,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectMapper   = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper   = $this->createMock(MagicMapper::class);
 		$this->schemaMapper   = $this->createMock(SchemaMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->settings       = $this->createMock(ArchivalSettingsReaderInterface::class);
@@ -151,10 +150,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 			fn (ObjectEntity $entry): array => ['listRevision' => 'rev-'.$entry->getObject()['bron']]
 		);
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper),
-				$this->createMock(AuditTrailMapperInterface::class)
-			),
+			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)),
 			new RetentionRules($this->settings, $this->rowScanner, $calculator, $resolver),
 			$this->userSession,
 			$logger

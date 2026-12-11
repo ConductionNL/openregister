@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
 final class MagicMapperDutchIndexTest extends TestCase {
 

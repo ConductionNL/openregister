@@ -27,8 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +47,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  * @uses \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaConfigValidatorsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/schema-config-validators-golden.json';
@@ -58,7 +61,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 		foreach ($this->stored() as $name => $configuration) {
 			$schema = new Schema();
 			(new ReflectionProperty(Schema::class, 'configuration'))->setValue($schema, $configuration);
-			$actual['read '.$name] = ['linkRoles' => $schema->getLinkRoles(), 'partyKinds' => $schema->getPartyKinds()];
+			$actual['read '.$name] = ['linkRoles' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'), 'partyKinds' => (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds')];
 		}
 
 		foreach ($this->direct() as $name => [$method, $value]) {
@@ -84,6 +87,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 		$outcome = [];
 		try {
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$outcome['kept'] = $schema->getConfiguration();
 		} catch (Throwable $e) {
 			$outcome['threw'] = get_class($e).': '.$e->getMessage();
@@ -108,7 +112,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 			'validatePartyKindsValue'         => new VocabularyEntries(),
 			'validateLinkedTypesValue'        => new LinkedTypesRule(),
 			'validateMailObjectTemplateValue' => new ConfigurationValueRules(),
-			'validateCalendarProviderConfig'  => new ConfigurationValueRules(),
+			'validateCalendarProviderConfig'  => new ConfigurationValueRules(calendarDates: new CalendarDateDeclarationCheck()),
 		];
 		try {
 			return ['returned' => $rules[$method]->$method($value)];

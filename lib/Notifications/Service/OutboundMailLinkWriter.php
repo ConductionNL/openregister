@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use DateTime;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
 use OCA\OpenRegister\Kernel\Contracts\OutboundMailLinkRecorderInterface;
@@ -71,7 +72,7 @@ class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 		$link->setMailAccountId(0);
 		$link->setMailMessageId(0);
 		$link->setMailMessageUid($rfcMessageId);
-		$link->setRfcMessageId(EmailLink::storableMessageId(messageId: $rfcMessageId));
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: $rfcMessageId));
 		$link->setDirection(EmailLink::DIRECTION_OUTBOUND);
 		$link->setSubject(mb_substr($subject, 0, 512));
 		$link->setMailDate($now);

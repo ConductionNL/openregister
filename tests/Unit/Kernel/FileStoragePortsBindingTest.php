@@ -38,7 +38,7 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Core asks its own ports; the service behind the Files interface answers both names.
+ * Core and Integrations ask the Core ports; the service behind the Files interface answers both names.
  */
 final class FileStoragePortsBindingTest extends TestCase {
 
@@ -55,7 +55,7 @@ final class FileStoragePortsBindingTest extends TestCase {
 	}
 
 	public function testThePortsHoldOnlyWhatCoreAsks(): void {
-		$this->assertSame(['createEntityFolder', 'deleteRegisterFolder'], $this->methodNames(EntityFolderInterface::class));
+		$this->assertSame(['createEntityFolder', 'deleteRegisterFolder', 'getFilesForEntity'], $this->methodNames(EntityFolderInterface::class));
 		$this->assertSame(['sumSizesByFileIds'], $this->methodNames(FileSizeTotalsInterface::class));
 	}
 

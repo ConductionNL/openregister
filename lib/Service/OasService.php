@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIssue;
+use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -398,6 +399,7 @@ class OasService implements OasServiceInterface {
 	 *                                               last so no construction site shifts; absent, a governed
 	 *                                               property is withheld, which is the safe direction.
 	 * @param OasMetaSchemaCheck|null $metaSchemaCheck Remembers the meta-schema verdict per document; null judges every time.
+	 * @param OasIssueLog|null        $issueLog        Logs a set of validation issues once within the hour; null logs every time.
 	 */
 	public function __construct(
 		OasSources $sources,
@@ -408,6 +410,8 @@ class OasService implements OasServiceInterface {
 		?PropertyRbacHandlerInterface $propertyRbac = null,
 		// Remembers the meta-schema verdict per document; null judges every time.
 		private readonly ?OasMetaSchemaCheck $metaSchemaCheck = null,
+		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
+		private readonly ?OasIssueLog $issueLog = null,
 	) {
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
@@ -815,12 +819,21 @@ class OasService implements OasServiceInterface {
 	/**
 	 * Log every validation issue once at the appropriate severity level.
 	 *
+	 * With an issue log, a set of issues already logged within the hour (the
+	 * same unchanged document, built again) is not written again.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
 		if ($this->logger === null || $this->report->isEmpty() === true) {
+			return;
+		}
+
+		if ($this->issueLog !== null) {
+			$this->issueLog->log(logger: $this->logger, issues: $this->report->getIssues());
 			return;
 		}
 
@@ -871,6 +884,20 @@ class OasService implements OasServiceInterface {
 		// 'lock' - Locking mechanism, typically used internally.
 		// 'unlock' - Unlocking mechanism, typically used internally.
 	];
+
+	/**
+	 * The extended endpoints this generation documents, read from the whitelist.
+	 *
+	 * Typed as a list so the extended-path loop reads as what it is: a loop over
+	 * whatever the whitelist names, today nothing. A subclass may document more.
+	 *
+	 * @return list<string> Endpoint names `extendedPathItem()` knows.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
+	 */
+	protected function includedExtendedEndpoints(): array {
+		return self::INCLUDED_EXTENDED_ENDPOINTS;
+	}//end includedExtendedEndpoints()
 
 	/**
 	 * Enrich a schema with valid OpenAPI schema definitions
@@ -1147,10 +1174,11 @@ class OasService implements OasServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
-		foreach (self::INCLUDED_EXTENDED_ENDPOINTS as $endpoint) {
+		foreach ($this->includedExtendedEndpoints() as $endpoint) {
 			$pathItem = $this->extendedPathItem(endpoint: $endpoint, schema: $schema);
 			if ($pathItem !== null) {
 				$this->oas['paths'][$basePath . '/{id}/' . $endpoint] = $pathItem;
@@ -1158,7 +1186,7 @@ class OasService implements OasServiceInterface {
 		}
 
 		// Note: By default, NO extended endpoints are included.
-		// To include them, add them to INCLUDED_EXTENDED_ENDPOINTS constant.
+		// To include them, add them to the INCLUDED_EXTENDED_ENDPOINTS constant.
 		// This ensures a clean, minimal API specification focused on core CRUD operations.
 	}//end addExtendedPaths()
 

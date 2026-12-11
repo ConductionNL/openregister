@@ -604,9 +604,11 @@ class WooComplianceReport {
 	 * @param mixed $value The value.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function day(mixed $value): ?string {
-		$moment = ReportDateDifference::moment(value: $value);
+		$moment = ReportMoment::of(value: $value);
 		if ($moment === null) {
 			return null;
 		}

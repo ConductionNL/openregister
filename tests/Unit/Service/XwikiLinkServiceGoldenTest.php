@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
  * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker
+ * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
  */
 class XwikiLinkServiceGoldenTest extends TestCase {
 

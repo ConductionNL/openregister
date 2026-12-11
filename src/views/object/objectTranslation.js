@@ -54,6 +54,34 @@ export function canTranslate({ isAdmin, languages, translatable }) {
 }
 
 /**
+ * The object with each translatable field's `{lang: value}` map from a read
+ * with `_translations=all`. The page holds one negotiated string per
+ * translatable field (the reader's language, or its fallback); saving that
+ * would store the reader's text as the default language and drop the other
+ * languages (register-i18n, the same fault #14524 fixed in the record form).
+ *
+ * @param {object} object The object as the page holds it.
+ * @param {object|null} all The same object read with `_translations=all`.
+ * @param {string[]} translatable The schema's translatable property names.
+ * @return {object|null} The object with every language, or null without a read to build on.
+ * @spec openspec/specs/register-i18n/spec.md
+ */
+export function withAllLanguages(object, all, translatable) {
+	if (!object || !all || typeof all !== 'object') {
+		return null
+	}
+
+	const updated = { ...object }
+	for (const property of translatable || []) {
+		const value = all[property]
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			updated[property] = { ...value }
+		}
+	}
+	return updated
+}
+
+/**
  * The object with the translated values put in their target language. A
  * value that is still a plain string is the legacy Dutch value, so it becomes
  * `{ nl: value }` first, as BulkTranslationService reads it.

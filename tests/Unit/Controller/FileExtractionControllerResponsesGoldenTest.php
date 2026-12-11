@@ -28,7 +28,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FileExtractionControllerFactory;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -72,9 +72,9 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	/**
 	 * The vectorization service.
 	 *
-	 * @var VectorizationService
+	 * @var VectorIndexInterface
 	 */
-	private VectorizationService $vectorizer;
+	private VectorIndexInterface $vectorizer;
 
 	/**
 	 * The chunk mapper.
@@ -212,7 +212,7 @@ final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 	 */
 	private function controller(string $caller, string $outcome, bool $refused): FileExtractionController {
 		$this->extractor  = $this->createMock(TextExtractionService::class);
-		$this->vectorizer = $this->createMock(VectorizationService::class);
+		$this->vectorizer = $this->createMock(VectorIndexInterface::class);
 		$this->chunks     = $this->createMock(ChunkMapper::class);
 		if ($refused === true) {
 			$this->expectNoServiceCall();

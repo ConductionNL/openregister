@@ -36,6 +36,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  *
  * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 final class MagicSearchHandlerPartyAddressListTest extends TestCase {
 

@@ -105,4 +105,43 @@ class ExtendingFormValuesTest extends TestCase {
 		$values = ExtendingFormValues::fromProperties($this->properties());
 		$this->assertSame(['title' => 'x'], $values->fold(['title' => 'x']));
 	}//end testAnObjectWithoutExtraAnswersIsUnchanged()
+
+	/**
+	 * Booleans, lists and a null keep a readable text form; a stored array that is no list starts fresh.
+	 *
+	 * @return void
+	 */
+	public function testNonTextAnswersAreStoredAsTheirTextForm(): void {
+		$values = ExtendingFormValues::fromProperties($this->properties());
+		$object = $values->fold([
+			'properties' => 'not a list',
+			'akkoord' => true,
+			'spoed' => false,
+			'kamers' => ['woonkamer', 'keuken'],
+			'opmerking' => null,
+		]);
+
+		$this->assertSame(
+			[
+				['name' => 'akkoord', 'value' => 'true'],
+				['name' => 'spoed', 'value' => 'false'],
+				['name' => 'kamers', 'value' => '["woonkamer","keuken"]'],
+				['name' => 'opmerking', 'value' => null],
+			],
+			$object['properties']
+		);
+	}//end testNonTextAnswersAreStoredAsTheirTextForm()
+
+	/**
+	 * When the entry's value is not declared a string, the answer is stored as it came.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedValueKeepsItsOwnType(): void {
+		$properties = $this->properties();
+		$properties['properties']['items']['properties']['value'] = ['type' => 'integer'];
+		$object = ExtendingFormValues::fromProperties($properties)->fold(['akkoord' => true, 'kamers' => 3]);
+
+		$this->assertSame([['name' => 'akkoord', 'value' => true], ['name' => 'kamers', 'value' => 3]], $object['properties']);
+	}//end testAnUntypedValueKeepsItsOwnType()
 }//end class

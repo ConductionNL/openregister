@@ -66,4 +66,40 @@ class VtodoCalendarLocatorTest extends TestCase {
 		};
 		$this->assertTrue($locator->supportsVtodo($object));
 	}
+
+	/**
+	 * No task list yet: one is made, taking tasks only, under a free uri (#977).
+	 */
+	public function testEnsureMakesATaskOnlyListUnderAFreeUri(): void {
+		$backend = $this->createMock(\OCA\DAV\CalDAV\CalDavBackend::class);
+		$made = ['id' => 9, 'uri' => 'tasks-2', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO'];
+		$backend->method('getCalendarsForUser')->willReturnOnConsecutiveCalls(
+			[['id' => 1, 'uri' => 'tasks', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VEVENT']],
+			[['id' => 1, 'uri' => 'tasks', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VEVENT']],
+			[['id' => 1, 'uri' => 'tasks'], $made]
+		);
+		$backend->expects($this->once())->method('createCalendar')->with(
+			'principals/users/newbie',
+			'tasks-2',
+			$this->callback(static fn (array $props): bool => $props['{DAV:}displayname'] === 'Taken'
+				&& $props['components'] === 'VTODO')
+		);
+
+		$list = (new VtodoCalendarLocator($backend))->ensureForUser('newbie', 'Taken');
+
+		$this->assertSame(['id' => 9, 'uri' => 'tasks-2', 'created' => true], $list);
+	}
+
+	/**
+	 * A task list exists: it is returned and nothing is made.
+	 */
+	public function testEnsureKeepsAnExistingList(): void {
+		$backend = $this->createMock(\OCA\DAV\CalDAV\CalDavBackend::class);
+		$backend->method('getCalendarsForUser')->willReturn(
+			[['id' => 4, 'uri' => 'mine', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO']]
+		);
+		$backend->expects($this->never())->method('createCalendar');
+
+		$this->assertSame(['id' => 4, 'uri' => 'mine', 'created' => false], (new VtodoCalendarLocator($backend))->ensureForUser('u', 'Tasks'));
+	}
 }

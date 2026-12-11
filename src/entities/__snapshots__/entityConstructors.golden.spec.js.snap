@@ -4743,6 +4743,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -4862,16 +4878,32 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       "usage-13",
     ],
     [
+      "status",
+      "status-14",
+    ],
+    [
+      "suspendedAt",
+      "suspendedAt-15",
+    ],
+    [
+      "deprovisionedAt",
+      "deprovisionedAt-16",
+    ],
+    [
+      "retainedAt",
+      "retainedAt-17",
+    ],
+    [
       "authorization",
-      "authorization-14",
+      "authorization-18",
     ],
     [
       "created",
-      "created-15",
+      "created-19",
     ],
     [
       "updated",
-      "updated-16",
+      "updated-20",
     ],
   ],
   "empty": [
@@ -4942,6 +4974,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",
@@ -5075,6 +5123,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -5204,6 +5268,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",
@@ -5337,6 +5417,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -5466,6 +5562,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",
@@ -5599,6 +5711,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -5728,6 +5856,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",
@@ -5861,6 +6005,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -5992,6 +6152,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -6121,6 +6297,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",
@@ -6255,6 +6447,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
       },
     ],
     [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
+    ],
+    [
       "authorization",
       {
         "agent": {
@@ -6384,6 +6592,22 @@ exports[`entity constructors (golden) Organisation matches the recorded behaviou
         "storage": 0,
         "users": 0,
       },
+    ],
+    [
+      "status",
+      "active",
+    ],
+    [
+      "suspendedAt",
+      null,
+    ],
+    [
+      "deprovisionedAt",
+      null,
+    ],
+    [
+      "retainedAt",
+      null,
     ],
     [
       "authorization",

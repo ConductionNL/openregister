@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IUser;
@@ -158,7 +159,7 @@ class FileVersioningHandler {
 	 */
 	public function restoreVersion(File $file, string $versionId): bool {
 		if ($this->isVersioningEnabled() === false) {
-			throw new Exception('File versioning is not enabled on this instance');
+			throw new FileActionRefusedException(message: 'File versioning is not enabled on this instance');
 		}
 
 		$timestamp = $this->versionTimestamp(versionId: $versionId);
@@ -349,7 +350,7 @@ class FileVersioningHandler {
 	private function versionTimestamp(string $versionId): int {
 		$timestamp = (int)str_replace('v-', '', $versionId);
 		if ($timestamp <= 0) {
-			throw new Exception('Invalid version ID format');
+			throw new FileActionRefusedException(message: 'Invalid version ID format');
 		}
 
 		return $timestamp;
@@ -369,7 +370,7 @@ class FileVersioningHandler {
 		$backend = $this->backendVersions(file: $file);
 		$version = $this->versionAt(versions: ($backend['versions'] ?? []), timestamp: $timestamp);
 		if ($backend === null || $version === null) {
-			throw new Exception('Version not found');
+			throw new FileActionRefusedException(message: 'Version not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$backend['manager']->rollback($version);

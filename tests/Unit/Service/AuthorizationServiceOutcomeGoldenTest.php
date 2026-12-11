@@ -147,6 +147,7 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 	 */
 	private function user(string $uid): IUser {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturn(true);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getEMailAddress')->willReturn(null);
 		return $user;

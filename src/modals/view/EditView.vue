@@ -448,10 +448,6 @@ export default {
 		 * @return {object} The view update
 		 */
 		viewUpdate() {
-			const sharedWith = this.selectedGroups.map((g) => ({
-				group: g.id,
-				mode: g.mode || 'read',
-			}))
 			return {
 				name: this.viewData.name.trim(),
 				description: this.viewData.description || '',
@@ -459,8 +455,7 @@ export default {
 				isDefault: this.viewData.isDefault,
 				query: this.viewData.query,
 				presentation: this.viewData.presentation || { viewType: 'table' },
-				sharedWith,
-				sharedUsers: this.selectedUsers.map((u) => u.id),
+				sharedWith: sharesOf(this.selectedGroups, this.selectedUsers),
 			}
 		},
 
@@ -563,32 +558,57 @@ function viewFormData(view) {
 }
 
 /**
- * The groups a view is shared with, as select options. A view's group shares
- * are `sharedWith: [{ group, mode }]`; the mode of an existing share is kept,
- * and a share without one reads.
+ * The groups a view is shared with, as select options. A view's shares are
+ * one list, `sharedWith: [{ group, mode }, { user, mode }]`; the mode of an
+ * existing share is kept, and a share without one reads.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
  * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedGroupsOf(view) {
-	return (view.sharedWith || []).map((share) => ({
-		id: share.group,
-		name: share.group,
-		mode: share.mode || 'read',
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.group === 'string' && share.group !== '')
+		.map((share) => ({
+			id: share.group,
+			name: share.group,
+			mode: share.mode || 'read',
+		}))
 }
 
 /**
- * The users a view is shared with, as select options.
+ * The users a view is shared with, as select options: the `{ user, mode }`
+ * entries of its share list.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
- * @return {Array<{id: string, name: string}>} The options
+ * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedUsersOf(view) {
-	return (view.sharedUsers || []).map((id) => ({
-		id,
-		name: id,
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.user === 'string' && share.user !== '')
+		.map((share) => ({
+			id: share.user,
+			name: share.user,
+			mode: share.mode || 'read',
+		}))
+}
+
+/**
+ * The share list the server stores, from the chosen groups and users. The
+ * server reads users and groups from this one list; a separate list of users
+ * would be dropped without an error, leaving the view shared with nobody.
+ *
+ * @spec openspec/specs/saved-search-views/spec.md
+ * @param {Array<{id: string, mode?: string}>} groups The chosen groups
+ * @param {Array<{id: string, mode?: string}>} users The chosen users
+ * @return {Array<object>} The shares
+ */
+function sharesOf(groups, users) {
+	return [
+		...(groups || []).map((g) => ({ group: g.id, mode: g.mode || 'read' })),
+		...(users || []).map((u) => ({ user: u.id, mode: u.mode || 'read' })),
+	]
 }
 </script>
 

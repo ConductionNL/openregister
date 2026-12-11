@@ -44,7 +44,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentContext
- * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditTrailMapperImportJobAndOriginTest extends TestCase {
 

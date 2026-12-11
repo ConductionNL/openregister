@@ -593,11 +593,16 @@ class ObjectsControllerCoverageTest extends TestCase {
 			'_facets' => 'bad_field',
 		]);
 
+		$this->logger->expects($this->once())->method('warning')
+			->with('[ObjectsController] Facets could not be computed', $this->callback(fn (array $context): bool => ($context['exception'] ?? null) instanceof Exception));
+
 		$result = $this->controller->index('1', '2', $this->objectService);
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('facet_error', $data['@self']);
+		// The driver text never reaches the client.
+		$this->assertSame('facets-unavailable', $data['@self']['facet_error']);
 	}
 
 	/**

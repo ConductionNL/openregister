@@ -57,6 +57,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
  * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationHandlerLabelsTest extends TestCase {
 	private RelationHandler $handler;

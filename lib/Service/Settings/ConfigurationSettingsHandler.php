@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Service\Settings;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Party\PartySearchService;
 use OCP\IAppConfig;
 use RuntimeException;
 use InvalidArgumentException;
@@ -102,7 +102,7 @@ class ConfigurationSettingsHandler {
 	 * Constructor for ConfigurationSettingsHandler
 	 *
 	 * @param IAppConfig                   $appConfig Configuration service.
-	 * @param SettingsDirectory            $directory The group manager, user manager and organisation mapper.
+	 * @param SettingsDirectory            $directory The group manager, user manager and tenancy port.
 	 * @param ConfigurationSettingsSupport $support   The logger, app manager, announcer and change recorder.
 	 *
 	 * @return void
@@ -217,8 +217,8 @@ class ConfigurationSettingsHandler {
 			'party' => [
 				'queryCap' => $this->appConfig->getValueInt(
 					AppIdentity::APP_ID,
-					PartySearchService::CAP_KEY,
-					PartySearchService::DEFAULT_CAP
+					ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY,
+					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
 				),
 			],
 			'audit' => [
@@ -323,14 +323,7 @@ class ConfigurationSettingsHandler {
 	 */
 	private function getAvailableOrganisations(): array {
 		try {
-			$organisations = $this->directory->organisationMapper->findAllWithUserCount();
-			$tenants = [];
-
-			foreach ($organisations as $organisation) {
-				$tenants[$organisation->getUuid()] = $organisation->getName();
-			}
-
-			return $tenants;
+			return $this->directory->tenancy->organisationNames();
 		} catch (Exception $e) {
 			// Return empty array if organisations are not available.
 			return [];
@@ -478,7 +471,7 @@ class ConfigurationSettingsHandler {
 
 		$cap = (int)($party['queryCap'] ?? 0);
 		if ($cap > 0) {
-			$this->appConfig->setValueInt(AppIdentity::APP_ID, PartySearchService::CAP_KEY, $cap);
+			$this->appConfig->setValueInt(AppIdentity::APP_ID, ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY, $cap);
 		}
 	}//end storePartyCap()
 

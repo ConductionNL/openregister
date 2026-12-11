@@ -167,6 +167,7 @@ class JourneyRunService {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function answer(
 		string $journeyId,
@@ -180,7 +181,7 @@ class JourneyRunService {
 
 		$committed = null;
 		$writes    = $journey->writesOf(stepId: $stepId);
-		if (JourneyRepeatingCommit::anyRepeats(writes: $writes) === true) {
+		if ($this->repeating->anyRepeats(writes: $writes) === true) {
 			$committed = $this->repeating->commit(
 				step: new JourneyStepCommit(
 					journeyId: $journeyId,
@@ -437,7 +438,10 @@ class JourneyRunService {
 		$visited = [];
 		while (isset($visited[$current]) === false) {
 			$visited[$current] = true;
-			$missing = array_diff($journey->fieldsOf(stepId: $current), array_keys($answers));
+			// A draft row carries every declared property, so a field the run never
+			// answered reads back as null: that is still a field to ask, not an answer.
+			$given   = array_keys(array_filter($answers, static fn (mixed $value): bool => $value !== null));
+			$missing = array_diff($journey->fieldsOf(stepId: $current), $given);
 			if ($missing !== []) {
 				return $current;
 			}

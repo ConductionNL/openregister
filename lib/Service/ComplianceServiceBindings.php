@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RecordArchivalReadingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
@@ -81,8 +82,11 @@ use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursor;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogCursorInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedger;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogService;
+use OCA\OpenRegister\Service\Audit\SchemaEditHistory;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
 use OCA\OpenRegister\Service\Audit\AuditSink;
 use OCA\OpenRegister\Service\Audit\AuditSinkInterface;
@@ -189,6 +193,9 @@ final class ComplianceServiceBindings {
 	 */
 	public const BINDINGS = [
 		ActingAgentContextInterface::class             => ActingAgentContext::class,
+		\OCA\OpenRegister\Service\AvgComplianceServiceInterface::class => \OCA\OpenRegister\Service\AvgComplianceService::class,
+		\OCA\OpenRegister\Service\AvgRetentionPassInterface::class => \OCA\OpenRegister\Service\AvgRetentionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface::class => \OCA\OpenRegister\Service\Audit\AuditorGroup::class,
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
@@ -200,6 +207,7 @@ final class ComplianceServiceBindings {
 		RegisterAccessChangeLogInterface::class        => AuthorizationAuditService::class,
 		SearchTrailRecorderInterface::class            => SearchTrailService::class,
 		SystemAuditLineInterface::class                => AuditEntryWriter::class,
+		SchemaEditHistoryInterface::class              => SchemaEditHistory::class,
 		AnonymisationBackendServiceInterface::class    => AnonymisationBackendService::class,
 		AnonymiserRequestInterface::class              => AnonymisationBackendService::class,
 		ArchivalNominationServiceInterface::class      => ArchivalNominationService::class,
@@ -277,6 +285,7 @@ final class ComplianceServiceBindings {
 		AuditRechainInterface::class                   => AuditHashService::class,
 		AuditSealWindowInterface::class                => AuditHashService::class,
 		AuditSealBacklogCursorInterface::class         => AuditSealBacklogCursor::class,
+		AuditTombstoneLedgerInterface::class           => AuditTombstoneLedger::class,
 		AuditSealBacklogInterface::class               => AuditSealBacklogService::class,
 		DpiaPatternDetectorInterface::class            => DpiaPatternDetectionService::class,
 		RetentionSweepInterface::class                 => RetentionSweepService::class,

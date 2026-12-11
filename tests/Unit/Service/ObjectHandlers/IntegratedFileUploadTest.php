@@ -85,15 +85,6 @@ class FileUploadTestableSchema extends Schema {
 	public function getProperties(): array {
 		return $this->testProperties ?? [];
 	}
-
-	/**
-	 * Override hasPropertyAuthorization to return false in tests.
-	 *
-	 * @return bool
-	 */
-	public function hasPropertyAuthorization(): bool {
-		return false;
-	}
 }
 
 /**

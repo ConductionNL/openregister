@@ -29,6 +29,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 
 use DateTime;
@@ -278,6 +280,35 @@ class DelegationConsentServiceTest extends TestCase {
 		$this->expectExceptionMessageMatches('/not delegation/');
 
 		$this->service()->request('alice', 'alice', [], 'why');
+	}
+
+	/**
+	 * A request that names no principal or no identity (blank after trimming) is refused.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutBothPartiesIsRefused(): void {
+		foreach ([['  ', 'mayor'], ['alice', ''], ['', '']] as [$principal, $actingAs]) {
+			try {
+				$this->service()->request($principal, $actingAs, [], 'why');
+				$this->fail('A request without both parties was accepted.');
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertSame('A consent request needs both a principal and an identity.', $refusal->getMessage());
+			}
+		}
+	}
+
+	/**
+	 * The caller the service builds carries the uid and the administrator flag it was given.
+	 *
+	 * @return void
+	 */
+	public function testTheCallerCarriesTheUidAndAdministratorFlag(): void {
+		$caller = $this->service()->caller('mayor', true);
+
+		$this->assertSame('mayor', $caller->uid);
+		$this->assertTrue($caller->isAdmin);
+		$this->assertFalse($this->service()->caller('alice', false)->isAdmin);
 	}
 
 	/**

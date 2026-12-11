@@ -511,9 +511,13 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @param int $boardId Deck board id.
 	 *
-	 * @return array<int,array{id:int,title:string,boardId:int}>
+	 * Each stack carries its cards (id and title), so a picker can offer the
+	 * cards of a stack without a second read.
+	 *
+	 * @return array<int,array{id:int,title:string,boardId:int,cards:list<array{id:int,title:string}>}>
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
+	 * @spec openspec/specs/integration-deck/spec.md
 	 */
 	public function getStacksForBoard(int $boardId): array {
 		$stackService = $this->resolveStackService();
@@ -526,11 +530,37 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return array_map(
-			static fn (array $row): array => $row + ['boardId' => $boardId],
-			$this->idTitleRows(items: $stacks)
-		);
+		$result = [];
+		foreach ($stacks as $stack) {
+			$row = self::idTitleRow(item: $stack);
+			if ($row !== null) {
+				$result[] = $row + ['boardId' => $boardId, 'cards' => $this->stackCards(stack: $stack)];
+			}
+		}
+
+		return $result;
 	}//end getStacksForBoard()
+
+	/**
+	 * The id/title rows of the cards Deck put on a stack; none when it carries no card list.
+	 *
+	 * @param object $stack A Deck stack from StackService::findAll().
+	 *
+	 * @return list<array{id:int,title:string}>
+	 */
+	private function stackCards(object $stack): array {
+		try {
+			$cards = $stack->getCards();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		if (is_array($cards) === false) {
+			return [];
+		}
+
+		return $this->idTitleRows(items: $cards);
+	}//end stackCards()
 
 	/**
 	 * The stacks of a board as Deck returns them.

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\MigrationService;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -47,12 +48,11 @@ class MigrationServiceGoldenTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$registers         = $this->createMock(RegisterMapper::class);
+		$schemas           = $this->createMock(SchemaMapper::class);
 		$this->service     = new MigrationService(
-			new SchemaCatalog(
-				$this->createMock(RegisterMapper::class),
-				$this->createMock(SchemaMapper::class),
-				$this->magicMapper
-			)
+			new SchemaCatalog($registers, $schemas, $this->magicMapper),
+			new RegisterScopedSchemaResolver($registers, $schemas)
 		);
 	}
 

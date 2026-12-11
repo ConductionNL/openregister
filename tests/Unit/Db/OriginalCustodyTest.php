@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Files\Db\PublicShareRequest;
@@ -70,6 +71,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\FileDigest
  * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  */
 class OriginalCustodyTest extends TestCase {
 	use PassThroughDigestsTrait;
@@ -106,7 +109,7 @@ class OriginalCustodyTest extends TestCase {
 			static fn (string $app, string $key): string => $key === 'fileManagement' ? (string) json_encode(['anonymisation' => $anonymisation]) : ''
 		);
 
-		return new FileSettingsHandler(appConfig: $config);
+		return new FileSettingsHandler(appConfig: $config, rules: new FileSettingRules());
 	}//end settings()
 
 	/**

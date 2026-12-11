@@ -91,6 +91,7 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
  * @uses \OCA\OpenRegister\Service\ShareRequest
  * @uses \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 class LinkServiceCreateGoldenTest extends TestCase {
 
@@ -249,12 +250,13 @@ class LinkServiceCreateGoldenTest extends TestCase {
 			[
 				'OCP\\Share\\IManager' => $manager,
 				'OCP\\IUserSession' => $this->session('alice'),
-				\OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface::class => new class {
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface::class => new class {
 					public function readableNodes(array $nodes): array {
 						return $nodes;
 					}
 				},
 				'OCA\\OpenRegister\\Service\\FileService' => $handler,
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $handler,
 				'OCA\\OpenRegister\\Db\\MagicMapper' => $objects,
 				'OCA\\OpenRegister\\Db\\SchemaMapper' => $schemas,
 				'OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface' => $rights,

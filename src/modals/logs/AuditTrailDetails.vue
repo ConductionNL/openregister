@@ -124,6 +124,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
@@ -240,12 +241,12 @@ export default {
 			try {
 				const data = JSON.stringify(auditTrailStore.auditTrailItem, null, 2)
 				await navigator.clipboard.writeText(data)
-				OC.Notification.showSuccess(
+				showSuccess(
 					this.t('openregister', 'Full data copied to clipboard'),
 				)
 			} catch (error) {
 				console.error('Error copying to clipboard:', error)
-				OC.Notification.showError(
+				showError(
 					this.t('openregister', 'Failed to copy data'),
 				)
 			}

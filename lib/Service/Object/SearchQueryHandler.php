@@ -527,6 +527,8 @@ class SearchQueryHandler {
 	/**
 	 * The parameters without the route and the system parameters that are never filters.
 	 *
+	 * The access posture goes too: it is the caller's to set, never the request's.
+	 *
 	 * @param array<string, mixed> $params The parameters.
 	 *
 	 * @return array<string, mixed> The remaining parameters.
@@ -535,7 +537,7 @@ class SearchQueryHandler {
 	 */
 	private function filterableParams(array $params): array {
 		unset($params['_route']);
-		foreach (FilterParams::OBJECT_SYSTEM_PARAMS as $systemParam) {
+		foreach ([...FilterParams::OBJECT_SYSTEM_PARAMS, ...FilterParams::ACCESS_POSTURE_PARAMS] as $systemParam) {
 			unset($params[$systemParam]);
 		}
 

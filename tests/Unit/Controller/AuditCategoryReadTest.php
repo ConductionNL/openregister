@@ -32,7 +32,7 @@ use OCA\OpenRegister\Controller\AuditTrailController;
 use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailPageQuery;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
@@ -62,6 +62,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditorOrAdminGate::class)]
 final class AuditCategoryReadTest extends TestCase {
 
 	/** @var array<string, mixed> The request parameters. */

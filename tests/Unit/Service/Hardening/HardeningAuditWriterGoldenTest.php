@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -55,7 +56,7 @@ final class HardeningAuditWriterGoldenTest extends TestCase {
 			}
 		);
 
-		return new HardeningAuditWriter($mapper, ($logger ?? $this->createMock(LoggerInterface::class)));
+		return new HardeningAuditWriter(new AuditTrailRecorder($mapper), ($logger ?? $this->createMock(LoggerInterface::class)));
 	}
 
 	public function testAnAllowedFactIsWrittenAsAcceptedWithNoRefusal(): void {

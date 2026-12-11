@@ -17,6 +17,8 @@ The system SHALL ship a `CalendarProvider` implementing `IntegrationProvider`. T
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include a provider with `id='calendar'`, `group='comms'`, `requiredApp='calendar'`, `storageStrategy='link-table'`
 
+`@e2e exclude registry contract (provider id, group, requiredApp, storageStrategy) read from IntegrationRegistry and GET /api/integrations, no screen shows these fields; asserted by CalendarProviderTest and LeafProvidersMetadataTest. The Meetings tab it enables is covered by integration-calendar-meetings.spec.ts`
+
 #### Scenario: Provider hidden when Calendar app is missing
 
 - **GIVEN** the NC Calendar app is not installed
@@ -113,6 +115,8 @@ The provider SHALL declare `requiresPermission(): null`. Access to the calendar 
 - **GIVEN** a user with no read permission on object `abc-123`
 - **WHEN** the user tries `GET /api/objects/{register}/{schema}/abc-123/calendar`
 - **THEN** the system MUST return HTTP 403 (object permission denied, before integration check)
+
+`@e2e exclude HTTP status of a direct API call by a user who cannot open the record in the UI at all; an API check, Newman's job (COVERAGE-LANE.md: Playwright tests the UI only)`
 
 #### Scenario: User with object access but restricted calendar still works
 

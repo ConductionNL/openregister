@@ -27,7 +27,7 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
-use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,13 +45,13 @@ final class SchemaChangeHeaderMiddlewareTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
 
-	private SchemaChangelogMapperInterface&MockObject $changelog;
+	private SchemaEvolutionInterface&MockObject $changelog;
 
 	private ObjectsController&MockObject $objects;
 
 	protected function setUp(): void {
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->changelog = $this->createMock(SchemaChangelogMapperInterface::class);
+		$this->changelog = $this->createMock(SchemaEvolutionInterface::class);
 		$this->objects = $this->createMock(ObjectsController::class);
 	}//end setUp()
 
@@ -73,7 +73,7 @@ final class SchemaChangeHeaderMiddlewareTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(12);
 		$this->schemas->expects($this->once())->method('find')->with('melding', [], false, false)->willReturn($schema);
-		$this->changelog->expects($this->once())->method('findLatestBreakingSince')
+		$this->changelog->expects($this->once())->method('latestBreakingSince')
 			->with(12, $this->callback(static fn (DateTime $since): bool => abs($since->getTimestamp() - strtotime('-30 days')) < 60))
 			->willReturn($this->brokeYesterday());
 		$middleware = $this->middleware();
@@ -91,7 +91,7 @@ final class SchemaChangeHeaderMiddlewareTest extends TestCase {
 		$schema = new Schema();
 		$schema->setId(12);
 		$this->schemas->method('find')->willReturn($schema);
-		$this->changelog->method('findLatestBreakingSince')->willReturn(null);
+		$this->changelog->method('latestBreakingSince')->willReturn(null);
 
 		$response = $this->middleware()->afterController($this->objects, 'index', new JSONResponse([]));
 
@@ -100,7 +100,7 @@ final class SchemaChangeHeaderMiddlewareTest extends TestCase {
 
 	public function testOtherRoutesFailuresAndUnresolvableSchemasAreLeftAlone(): void {
 		$this->schemas->method('find')->willThrowException(new RuntimeException('not found'));
-		$this->changelog->expects($this->never())->method('findLatestBreakingSince');
+		$this->changelog->expects($this->never())->method('latestBreakingSince');
 
 		$schemas = $this->createMock(SchemasController::class);
 		$this->assertArrayNotHasKey('OpenRegister-Schema-Changed', $this->middleware()->afterController($schemas, 'index', new JSONResponse([]))->getHeaders());

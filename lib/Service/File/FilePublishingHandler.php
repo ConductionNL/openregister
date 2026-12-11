@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use DateTime;
+use DateTimeInterface;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -29,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
+use OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCP\Files\File;
 use OCP\IServerContainer;
@@ -211,7 +214,7 @@ class FilePublishingHandler {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	private function scheduleOriginalCustody(File $fileNode, ObjectEntity $object): void {
-		if (OriginalCustodyService::isCopy(name: (string)$fileNode->getName()) === false) {
+		if (AnonymisedCopyName::isCopy(name: (string)$fileNode->getName()) === false) {
 			return;
 		}
 
@@ -329,6 +332,7 @@ class FilePublishingHandler {
 					fileId: $fileNode->getId(),
 					sharedBy: $openRegisterUser->getUID(),
 					shareOwner: $openRegisterUser->getUID(),
+					depublished: $this->depublicationDate(fileId: (int)$fileNode->getId()),
 				)
 			);
 
@@ -339,6 +343,26 @@ class FilePublishingHandler {
 			throw new Exception('Failed to create share link: ' . $e->getMessage());
 		}
 	}//end createPublicShare()
+
+	/**
+	 * The end of the file's recorded publication window, which the public share
+	 * takes as its expiration (REQ-FPW-102); null when the file has no window
+	 * end, so the share stays open.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return DateTime|null The depublication date.
+	 *
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+	 */
+	private function depublicationDate(int $fileId): ?DateTime {
+		$depublished = $this->fileMapper->findByFileId(fileId: $fileId)?->getDepublished();
+		if ($depublished instanceof DateTimeInterface === false) {
+			return null;
+		}
+
+		return DateTime::createFromInterface($depublished);
+	}//end depublicationDate()
 
 	/**
 	 * Unpublish a file by removing public share links.
@@ -422,8 +446,12 @@ class FilePublishingHandler {
 	 * This method collects all files associated with an object and creates a ZIP
 	 * archive containing them. The archive is stored in the system temporary directory.
 	 *
-	 * @param ObjectEntity|string $object The object entity or ID.
-	 * @param string|null $zipName Optional custom name for the ZIP file.
+	 * @param ObjectEntity|string $object        The object entity or ID.
+	 * @param string|null         $zipName       Optional custom name for the ZIP file.
+	 * @param bool                $publishedOnly Only the object's published (shared) files. Defaults to
+	 *                                           true; a caller that may see the object's unpublished
+	 *                                           files (a signed-in reader of the object, as in the file
+	 *                                           listing) passes false.
 	 *
 	 * @return (int|string)[]
 	 *
@@ -435,7 +463,7 @@ class FilePublishingHandler {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
 		$object = $this->zipSubject(object: $object);
 		$this->debug(message: '[FilePublishingHandler] Creating ZIP archive for object: ' . $object->getId());
 
@@ -443,7 +471,7 @@ class FilePublishingHandler {
 			throw new Exception('PHP ZipArchive extension is not available');
 		}
 
-		$files = $this->zipFiles(object: $object);
+		$files = $this->zipFiles(object: $object, publishedOnly: $publishedOnly);
 		$zipName = $this->zipNameFor(object: $object, zipName: $zipName);
 		$tempZipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zipName;
 		$addedFiles = $this->writeZip(path: $tempZipPath, files: $files);
@@ -457,7 +485,8 @@ class FilePublishingHandler {
 	/**
 	 * The object's files the caller is admitted to; restricted ones are left out.
 	 *
-	 * @param ObjectEntity $object The object.
+	 * @param ObjectEntity $object        The object.
+	 * @param bool         $publishedOnly Only the object's published (shared) files.
 	 *
 	 * @return array<int, mixed> The nodes.
 	 *
@@ -465,8 +494,11 @@ class FilePublishingHandler {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function zipFiles(ObjectEntity $object): array {
-		$files = $this->container->get(FileReadRestrictionInterface::class)->readableNodes(nodes: $this->fileService->getFiles($object));
+	private function zipFiles(ObjectEntity $object, bool $publishedOnly): array {
+		// Unpublished or withdrawn attachments stay out unless the caller may see them.
+		$files = $this->container->get(FileReadRestrictionInterface::class)->readableNodes(
+			nodes: $this->fileService->getFiles($object, sharedFilesOnly: $publishedOnly)
+		);
 		if (empty($files) === true) {
 			throw new Exception('No files found for this object');
 		}

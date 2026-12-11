@@ -3,7 +3,8 @@
 /**
  * The contacts leaf's name search endpoint.
  *
- * `GET /api/integrations/contacts/search?q=` answers the contacts in the
+ * `GET /api/integrations/contacts/search?q=` (and `/api/contacts/search`, the
+ * address CnContactPicker searches) answers the contacts in the
  * current user's readable address books whose name, e-mail address or
  * organisation contains the query.
  *

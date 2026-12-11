@@ -50,7 +50,7 @@ OpenRegister SHALL keep no session, refresh token or device list of its own. A s
 
 ### Requirement: A second factor the instance enforces is never skipped (REQ-PPC-004)
 
-OpenRegister SHALL accept whichever sign-in method Nextcloud completed, including a passkey, a security key or a second factor. No OpenRegister route SHALL create a signed-in session for a user who has a second factor enabled without that factor having been passed.
+OpenRegister SHALL accept whichever sign-in method Nextcloud completed, including a passkey, a security key or a second factor. No OpenRegister route SHALL create a signed-in session for a user who has a second factor enabled, or for whom the instance enforces two-factor authentication, without that factor having been passed.
 
 #### Scenario: A user with a security key opens OpenRegister
 - **GIVEN** a user who signs in to Nextcloud with a WebAuthn security key
@@ -61,8 +61,17 @@ OpenRegister SHALL accept whichever sign-in method Nextcloud completed, includin
 #### Scenario: The login route meets a user with two-factor enabled
 - **GIVEN** a user with a second factor enabled
 - **WHEN** the user calls `POST /api/user/login` with only a valid password
-- **THEN** no signed-in session is created and the response says a second factor is required
+- **THEN** no signed-in session is created
+- **AND** the response is the same throttled 401 `Invalid username or password` as for a wrong password, so it does not confirm the password
+- **AND** the refusal is recorded as a failed login attempt with reason `second_factor_required`
 - @e2e exclude {asserted by UserControllerTest in task 2.3}
+
+#### Scenario: The login route meets a user the instance requires two-factor for
+- **GIVEN** `twofactor_enforced` is on (the string `'true'` or a boolean `true`) and the user is in an enforced group, or no enforced groups are listed and the user is in no excluded group
+- **AND** the user has no second factor set up yet
+- **WHEN** the user calls `POST /api/user/login` with only a valid password
+- **THEN** no signed-in session is created and the response is the same as for a wrong password
+- @e2e exclude {asserted by UserControllerTest and LoginSecondFactorGateTest}
 
 ### Requirement: Administrator rights pass Nextcloud's admin network check (REQ-PPC-005)
 

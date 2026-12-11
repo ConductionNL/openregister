@@ -47,6 +47,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
+use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -227,5 +229,34 @@ class ObjectsControllerDoelbindingReachTest extends TestCase {
 		}
 
 		$this->assertSame(['persoon', 'besluit'], $seen);
+	}
+
+	public function testTheObjectLevelReadRoutesAreGuardedToo(): void {
+		// #3976: contracts, uses, used, referenced-by and geo-features answer the
+		// same object data as show(), so a purpose-bound schema refuses them alike.
+		$this->refuse();
+		$this->request->method('getParams')->willReturn([]);
+		$this->objectService->method('getRegister')->willReturn(7);
+		$this->objectService->method('getSchema')->willReturn(4);
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($this->register());
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($this->schema(4, 'persoon'));
+		$this->objectService->expects($this->never())->method('getObjectContracts');
+		$this->objectService->expects($this->never())->method('getObjectUses');
+		$this->objectService->expects($this->never())->method('getObjectUsedBy');
+		$this->objectService->expects($this->never())->method('find');
+		$referencedBy = $this->createMock(ReferencedByServiceInterface::class);
+		$referencedBy->expects($this->never())->method('getReferencingGroups');
+		$collector = $this->createMock(InheritedGeoCollectorInterface::class);
+		$collector->expects($this->never())->method('collect');
+
+		$statuses = [
+			'contracts' => $this->controller->contracts('obj-1', 'zaken', 'persoon', $this->objectService)->getStatus(),
+			'uses' => $this->controller->uses('obj-1', 'zaken', 'persoon', $this->objectService)->getStatus(),
+			'used' => $this->controller->used('obj-1', 'zaken', 'persoon', $this->objectService)->getStatus(),
+			'referencedBy' => $this->controller->referencedBy('obj-1', 'zaken', 'persoon', $this->objectService, $referencedBy)->getStatus(),
+			'geoFeatures' => $this->controller->geoFeatures('obj-1', 'zaken', 'persoon', $this->objectService, $collector)->getStatus(),
+		];
+
+		$this->assertSame(['contracts' => 403, 'uses' => 403, 'used' => 403, 'referencedBy' => 403, 'geoFeatures' => 403], $statuses);
 	}
 }//end class

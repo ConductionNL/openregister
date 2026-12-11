@@ -280,7 +280,7 @@ class DepartmentMatrixPersonValues {
 		foreach ($persons as $person) {
 			$data = $person;
 			if ($person instanceof ObjectEntity === true) {
-				$data = ($person->getObject() ?? []);
+				$data = $person->getObject();
 			}
 
 			if (is_array($data) === true && (string)($data[$who->field] ?? '') === $who->userId) {

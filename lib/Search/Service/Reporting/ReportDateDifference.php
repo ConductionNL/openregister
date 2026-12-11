@@ -30,10 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
-use Throwable;
 
 /**
  * Averages a per-object date difference with the caller's rights.
@@ -114,25 +112,16 @@ class ReportDateDifference {
 	/**
 	 * A date value as a moment, or null.
 	 *
+	 * Delegates to {@see ReportMoment::of()}.
+	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return DateTimeInterface|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function moment(mixed $value): ?DateTimeInterface {
-		if ($value instanceof DateTimeInterface) {
-			return $value;
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
-		}
+		return ReportMoment::of(value: $value);
 	}//end moment()
 }//end class

@@ -50,11 +50,14 @@ final class MagicTableIndexCatalogue {
 	 * @return array<int, string> The index names, each once.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
 		$sql = 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';
 		if ($isPostgres === true) {
 			$sql = 'SELECT indexname FROM pg_indexes WHERE tablename = :tbl';
+		} else if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$sql = "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = :tbl";
 		}
 
 		$result = $this->db->executeQuery($sql, ['tbl' => $fullTableName]);

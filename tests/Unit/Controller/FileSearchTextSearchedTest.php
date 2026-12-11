@@ -25,7 +25,7 @@ use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCP\DB\IResult;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -89,7 +89,7 @@ class FileSearchTextSearchedTest extends TestCase {
 		$db->method('executeQuery')->willReturn($result);
 
 		// The fusion leg hands the keyword arm back as it is: no vector hits.
-		$vectorService = $this->createMock(VectorizationService::class);
+		$vectorService = $this->createMock(VectorSearchInterface::class);
 		$vectorService->method('hybridSearch')->willReturnCallback(
 			static fn (HybridSearchRequest $request): array => ['results' => $request->keywordResults]
 		);
@@ -200,5 +200,9 @@ class FileSearchTextSearchedTest extends TestCase {
 		$this->assertSame(52428800, TextSearchedMarker::skippedCeiling(chunks: [$metadata]));
 		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: [$read]));
 		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: []));
+
+		$empty = new Chunk();
+		$empty->setChunkIndex(-1);
+		$this->assertNull(TextSearchedMarker::skippedCeiling(chunks: [$empty, $metadata]), 'a metadata chunk without text records no ceiling');
 	}//end testTheSkippedCeilingComesFromTheMetadataChunk()
 }//end class

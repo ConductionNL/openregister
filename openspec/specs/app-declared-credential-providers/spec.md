@@ -35,6 +35,7 @@ remains runtime-immutable and is never written by this capability.
   declaration validation
 - **THEN** OpenRegister logs a secret-free warning and admits no entry from that file
 - **AND** provider resolution for that app's declared identifiers denies
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclaredProviderResolverTest::testAnUnreadableFileContributesNothing and DeclaredProviderResolverTest::testOneInvalidEntryMakesTheWholeFileAdmitNothing}
 
 ### Requirement: Declared identifiers are namespaced and cannot shadow the reviewed catalogue
 
@@ -47,17 +48,20 @@ shadow, override, or replace a reviewed provider entry.
 - **WHEN** an app declares an entry whose effective identifier would be `github`
   (no `<appId>:` prefix)
 - **THEN** the declaration is rejected as invalid and admits nothing
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclarationValidatorTest::testAnUnnamespacedIdentifierCannotTakeAReviewedName and CredentialBrokerDeclaredDenyPathsTest::testAShadowingAttemptNeverReplacesTheReviewedEntry}
 
 #### Scenario: The base catalogue wins on resolution
 
 - **WHEN** a credential names the provider `github`
 - **THEN** the broker resolves the shipped catalogue entry
 - **AND** no declaration layer is consulted for that identifier
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by CredentialBrokerDeclaredProviderTest::testTheReviewedCatalogueWinsWithoutConsultingDeclarations}
 
 #### Scenario: Two apps may declare the same local name
 
 - **WHEN** app `alpha` and app `beta` each declare a local id `codeberg`
 - **THEN** they resolve as `alpha:codeberg` and `beta:codeberg` independently
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclaredProviderResolverTest::testTwoAppsMayDeclareTheSameLocalName}
 
 ### Requirement: A narrowing declaration is admitted without administrator approval
 
@@ -74,6 +78,7 @@ grants no host and no path the reviewed catalogue does not already permit.
   `GET /repos/*` and GitHub's base rules include `GET /repos/*`
 - **THEN** the provider is usable without any administrator action
 - **AND** it is listed in the admin view as auto-admitted (narrowing)
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclarationValidatorTest::testAStrictSubsetOfTheBaseIsANarrowingDeclaration and DeclaredProviderResolverTest::testANarrowingDeclarationIsAdmittedWithoutAnyDecision}
 
 #### Scenario: An identical-to-base declaration is admitted
 
@@ -93,18 +98,21 @@ SHALL be treated as widening.
   the base permits only `PUT /repos/*/contents/*`
 - **THEN** the declaration is rejected as invalid
 - **AND** no pending approval is created for it
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclarationValidatorTest::testAWiderPathUnderExtendsIsRejectedNotEscalated and DeclaredProviderResolverTest::testAWideningExtendsIsInvalidNotPending}
 
 #### Scenario: A different host under extends is rejected
 
 - **WHEN** an app declares `extends: github` with a `baseUrl` other than the
   base entry's `baseUrl`
 - **THEN** the declaration is rejected as invalid
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclarationValidatorTest::testAnotherHostOrAuthSchemeUnderExtendsIsRejected}
 
 #### Scenario: An unprovable pattern relationship is rejected
 
 - **WHEN** a declared `pathPattern` cannot be shown to match only paths the base
   rule already matches
 - **THEN** the declaration is rejected as invalid rather than admitted
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclarationValidatorTest::testCoversOnlyWhatItCanProve}
 
 ### Requirement: A novel declaration is unusable until an administrator approves it
 
@@ -119,12 +127,14 @@ MUST deny every call and every secret resolution for a `pending`, `rejected`, or
   catalogue and a credential is minted against it
 - **THEN** every brokered call for that credential is denied with HTTP 403
 - **AND** no outbound request is made
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and a brokered call is not a screen; asserted by CredentialBrokerDeclaredDenyPathsTest::testAPendingDeclarationDenies and CredentialBrokerDeclaredDenyPathsTest::testAMintAgainstANonAdmittedDeclarationNeverCalls}
 
 #### Scenario: An approved declaration resolves
 
 - **WHEN** an administrator approves a pending declaration
 - **THEN** the provider resolves and brokered calls proceed subject to the
   broker's existing guards
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and a brokered call is not a screen (the Approve click itself: an-approval-names-its-approver); asserted by CredentialBrokerDeclaredDenyPathsTest::testAnApprovedDeclarationIsCalled and DeclaredProviderResolverTest::testAnApprovalOnTheCurrentDigestAdmitsAProxyEntryInTheCatalogueShape}
 
 #### Scenario: A rejected declaration stays unusable
 
@@ -145,11 +155,13 @@ approval and return the provider to `pending`.
   declaration
 - **THEN** the recomputed digest no longer matches the approval
 - **AND** the provider returns to `pending` and denies until re-approved
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and CI cannot ship an app update mid-run; asserted by DeclaredProviderResolverTest::testEditingAnApprovedDeclarationReturnsItToPending and CredentialBrokerDeclaredDenyPathsTest::testDigestDriftAfterApprovalDenies}
 
 #### Scenario: An unrelated entry change does not disturb an approval
 
 - **WHEN** an app adds a second, different declared provider to its file
 - **THEN** the first provider's digest is unchanged and its approval stands
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and CI cannot ship an app update mid-run; asserted by DeclaredProviderResolverTest::testAnUnrelatedEntryDoesNotDisturbAnApproval}
 
 ### Requirement: Approval decisions are recorded in the audit trail with the deciding user
 
@@ -178,6 +190,7 @@ uninstalled.
 
 - **WHEN** a non-administrator invokes the approve, reject, or revoke endpoint
 - **THEN** the request is refused and no approval object is written
+- @e2e exclude {API only (a non-administrator has no admin settings page); asserted by CredentialProviderApprovalControllerTest::testANonAdministratorGets403AndNothingIsWritten and DeclaredProviderDecisionsTest::testOnlyAnAdministratorMayDecideAndNothingIsWrittenOtherwise}
 
 ### Requirement: A declared provider is usable only by the app that declared it
 
@@ -190,6 +203,7 @@ add another app to that credential's `allowedApps`.
 - **WHEN** app `beta` calls the broker with a credential minted against
   `alpha:codeberg`
 - **THEN** the existing allowed-app guard denies the call with HTTP 403
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by CredentialBrokerDeclaredProviderTest::testASecondAppCannotBorrowTheCredentialEvenWhenAllowed and CredentialBrokerDeclaredDenyPathsTest::testACrossAppBorrowDeniesEvenWhenTheCredentialAllowsTheBorrower}
 
 #### Scenario: allowedApps cannot be widened after mint
 
@@ -208,6 +222,7 @@ declared provider and `request()` remains the only path for a declared credentia
 
 - **WHEN** an app declares an entry with `"inject_only": true`
 - **THEN** the declaration is rejected as invalid and admits nothing
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by CredentialBrokerDeclaredDenyPathsTest::testAnInjectOnlyDeclarationIsInvalidAndDenies}
 
 #### Scenario: A declaration without allow-rules is rejected
 
@@ -220,6 +235,7 @@ declared provider and `request()` remains the only path for a declared credentia
 - **WHEN** an app calls `resolveInjectable()` with a credential minted against an
   approved declared provider
 - **THEN** `null` is returned and no secret leaves OpenRegister
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by CredentialBrokerDeclaredProviderTest::testResolveInjectableNeverHandsOutADeclaredSecret}
 
 #### Scenario: The reviewed generic inject_only entries are unchanged
 
@@ -238,11 +254,13 @@ provider or make an unbounded call.
 - **WHEN** the declaring app is disabled
 - **THEN** brokered calls for credentials minted against its declared providers
   are denied with HTTP 403
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and a brokered call is not a screen; asserted by CredentialBrokerDeclaredDenyPathsTest::testADisabledDeclaringAppDenies and DeclaredProviderResolverTest::testADisabledAppsDeclarationIsUnknown}
 
 #### Scenario: Revocation takes effect without a restart
 
 - **WHEN** an administrator revokes an approved declaration
 - **THEN** the next brokered call for that provider is denied
+- @e2e exclude {no screen: provider resolution and the broker are server-side, and a brokered call is not a screen; asserted by CredentialBrokerDeclaredDenyPathsTest::testARevokedApprovalDeniesOnTheNextCall}
 
 #### Scenario: Re-enabling requires a matching digest
 
@@ -262,6 +280,7 @@ Allow-rules MUST NOT be returned by this endpoint.
 - **WHEN** a client requests the provider list
 - **THEN** each entry carries its origin and status
 - **AND** no `allowRules` or `baseUrl` field is present in the response
+- @e2e exclude {API only: the provider list contract; asserted by DeclaredProviderResolverTest::testTheListingNamesEveryValidDeclarationWithItsOriginAndStatusOnly}
 
 #### Scenario: The admin review view may show the full rule set
 
@@ -287,6 +306,7 @@ declaration, so no seed row can ever admit a provider.
 - **WHEN** an app declares a provider whose identifier matches a seed row
 - **THEN** the seed row's `revoked` status and non-matching digest admit nothing
 - **AND** the declaration is treated as `pending`
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by DeclaredProviderResolverTest::testASeedRowWithTheNilDigestAdmitsNothing}
 
 #### Scenario: An existing install upgrades without touching credentials
 

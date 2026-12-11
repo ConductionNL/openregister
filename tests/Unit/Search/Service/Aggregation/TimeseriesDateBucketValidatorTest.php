@@ -124,6 +124,21 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	}//end testASubDayIntervalOnAnUnformattedFieldIsRefused()
 
 	/**
+	 * A sub-day interval on a field the schema does not declare is refused as unspecified.
+	 *
+	 * @return void
+	 */
+	public function testASubDayIntervalOnAnUndeclaredFieldIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('sub-day interval "HOUR" requires a `date-time` field; "onbekend" has format "unspecified"');
+
+		(new TimeseriesDateBucketValidator())->validate(
+			input: ['interval' => 'hour', 'field' => 'onbekend', 'from' => '2026-01-01', 'to' => '2026-01-02'],
+			schema: $this->schema()
+		);
+	}//end testASubDayIntervalOnAnUndeclaredFieldIsRefused()
+
+	/**
 	 * A sub-day interval is allowed on a date-time property and on the metadata timestamps.
 	 *
 	 * @return void

@@ -20,12 +20,14 @@ override the flow's.
 - **THEN** "first" is not dispatched
 - **AND** the next step receives the pinned items
 - **AND** the trace marks "first" as pinned
+- @e2e exclude pins reach the engine only through the run context (POST /api/flow-runs/test); no screen captures or sends a pin; PHPUnit FlowEngineTest::testAPinnedStepIsNotExecutedAndItsOutputIsUsed
 
 #### Scenario: A run pin overrides a flow pin
 
 - **GIVEN** a flow that pins "first" and a run that also pins "first"
 - **WHEN** the flow runs
 - **THEN** the run's pinned items are used
+- @e2e exclude pins reach the engine only through the run context and the stored flow definition; no screen captures or sends a pin; PHPUnit FlowEngineTest::testARunPinOverridesAFlowPin
 
 ### Requirement: A pinned step cannot fail (REQ-PIN-002)
 

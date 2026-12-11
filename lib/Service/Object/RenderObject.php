@@ -28,6 +28,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -54,6 +56,7 @@ use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use Symfony\Component\Uid\Uuid;
@@ -82,12 +85,12 @@ use WeakMap;
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.LongVariable)
  */
-class RenderObject implements RenderObjectInterface {
+class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 	/**
 	 * Cache of registers indexed by ID
 	 *
-	 * @var array<int|string, Register>
+	 * @var array<int|string, Register|null>
 	 */
 	private array $registersCache = [];
 
@@ -208,6 +211,12 @@ class RenderObject implements RenderObjectInterface {
 	/**
 	 * Get a register from cache or database
 	 *
+	 * Like getSchema(), the lookup skips the organisation filter: the rows being
+	 * rendered already passed the caller's access checks, and a register whose
+	 * organisation is not the caller's (or no longer exists) otherwise missed on
+	 * every row, logging an error each time and rendering without its languages
+	 * (openregister#976). A miss is remembered for the rest of the render.
+	 *
 	 * @param int|string $id The register ID
 	 *
 	 * @return Register|null The register or null if not found
@@ -215,17 +224,17 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function getRegister(int|string $id): ?Register {
-		// Return from cache if available.
-		if (($this->registersCache[$id] ?? null) !== null) {
+		// Return from cache if available, a remembered miss included.
+		if (array_key_exists($id, $this->registersCache) === true) {
 			return $this->registersCache[$id];
 		}
 
 		try {
-			$register = $this->stores->mappers->catalog->registers()->find($id);
-			// Cache the result.
+			$register = $this->stores->mappers->catalog->registers()->find($id, _multitenancy: false);
 			$this->registersCache[$id] = $register;
 			return $register;
 		} catch (\Exception $e) {
+			$this->registersCache[$id] = null;
 			return null;
 		}
 	}//end getRegister()
@@ -293,7 +302,7 @@ class RenderObject implements RenderObjectInterface {
 			return [];
 		}
 
-		return self::writeOnlyNames(properties: ($schema->getProperties() ?? []));
+		return self::writeOnlyNames(properties: $schema->getProperties());
 	}//end getWriteOnlyProperties()
 
 	/**
@@ -631,7 +640,7 @@ class RenderObject implements RenderObjectInterface {
 		}
 
 		$translations = $this->enrichers->translations->translationHandler;
-		$stored       = ($row->getObject() ?? []);
+		$stored       = $row->getObject();
 		$resolved     = $translations->resolveTranslationsForRender(objectData: $stored, scope: new TranslationScope(schema: $schema, register: $register));
 		$row->setObject($resolved);
 
@@ -762,7 +771,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$lensResolver = $this->runtime->extensions->lensResolver;
 		if ($lensResolver !== null) {
-			$row->setObject($lensResolver->apply(schema: $schema, data: ($row->getObject() ?? []), _rbac: $rbac));
+			$row->setObject($lensResolver->apply(schema: $schema, data: $row->getObject(), _rbac: $rbac));
 		}
 	}//end applyLensToRow()
 
@@ -924,7 +933,7 @@ class RenderObject implements RenderObjectInterface {
 		$this->planRowRedaction(pass: $pass, schemaId: $row->getSchema());
 		if ($pass->doWriteOnly === true || $pass->doGated === true) {
 			$this->redactEntityObject(pass: $pass, row: $row);
-		} else if (is_array($row->getObject()) === true) {
+		} else {
 			$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
 		}
 
@@ -946,9 +955,6 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function redactEntityObject(RowRedaction $pass, ObjectEntity $row): void {
 		$object = $row->getObject();
-		if (is_array($object) === false) {
-			return;
-		}
 
 		$object = match ($pass->doGated) {
 			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $row, schema: $pass->schema), objectData: $object),
@@ -1034,12 +1040,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @var array<string, string> configuration key => `@self` field
 	 */
-	public const METADATA_COPIES = [
-		'objectNameField'        => 'name',
-		'objectDescriptionField' => 'description',
-		'objectSummaryField'     => 'summary',
-		'objectImageField'       => 'image',
-	];
+	public const METADATA_COPIES = ObjectRenderingInterface::METADATA_COPIES;
 
 	/**
 	 * The properties a read filter removed from an object body.
@@ -1115,7 +1116,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
-			&& ExplicitReveal::explicitProperties(schema: $schema) !== []
+			&& ExplicitRevealRules::explicitProperties(schema: $schema) !== []
 			&& $this->revealMasker() !== null;
 	}//end masksReveals()
 
@@ -1131,10 +1132,8 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function maskEntityReveals(ObjectEntity $entity, ?Schema $schema): void {
 		$object = $entity->getObject();
-		if (is_array($object) === true) {
-			$read = new EntityRead(entity: $entity, schema: $schema);
-			$entity->setObject($this->maskRenderedReveals(read: $read, objectData: $object));
-		}
+		$read = new EntityRead(entity: $entity, schema: $schema);
+		$entity->setObject($this->maskRenderedReveals(read: $read, objectData: $object));
 	}//end maskEntityReveals()
 
 	/**
@@ -1297,7 +1296,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function schemaNeedsReadStrip(?Schema $schema): bool {
 		return $schema !== null
-			&& ($schema->hasPropertyAuthorization() === true
+			&& ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true
 				|| $this->schemaHasWriteOnlyRule(schema: $schema) === true
 				|| $schema->hasEncryptedProperties() === true);
 	}//end schemaNeedsReadStrip()
@@ -1592,7 +1591,7 @@ class RenderObject implements RenderObjectInterface {
 		}
 
 		$fileProperties = array_filter(
-			$schema->getProperties() ?? [],
+			$schema->getProperties(),
 			fn (array $config): bool => $this->isFilePropertyConfig(propertyConfig: $config)
 		);
 		if ($fileProperties === []) {
@@ -3098,7 +3097,7 @@ class RenderObject implements RenderObjectInterface {
 		return $rbac !== false
 			&& SystemOperationContext::isActive() === false
 			&& $schema !== null
-			&& $schema->hasPropertyAuthorization() === true;
+			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end stripsAuthorizedProperties()
 
 	/**
@@ -5436,7 +5435,7 @@ class RenderObject implements RenderObjectInterface {
 	private function preloadExtendedRelations(array $entities, array $extend): void {
 		$allUuidsToPreload = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true && is_array($entity->getObject()) === true) {
+			if ($entity instanceof ObjectEntity === true) {
 				$allUuidsToPreload = array_merge(
 					$allUuidsToPreload,
 					$this->collectUuidsForExtend(objectData: $entity->getObject(), extend: $extend)
@@ -5728,12 +5727,12 @@ class RenderObject implements RenderObjectInterface {
 	private function referencedFileIds(ObjectEntity $entity): array {
 		$schema = $this->getSchema(id: $entity->getSchema());
 		$objectData = $entity->getObject();
-		if ($schema === null || is_array($objectData) === false) {
+		if ($schema === null) {
 			return [];
 		}
 
 		$fileIds = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $propertyConfig) {
+		foreach ($schema->getProperties() as $propertyName => $propertyConfig) {
 			if ($this->isFileConfigValue(config: $propertyConfig) === true) {
 				$fileIds += self::fileIdsOfValue(propertyConfig: $propertyConfig, value: ($objectData[$propertyName] ?? null));
 			}

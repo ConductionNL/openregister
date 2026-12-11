@@ -92,14 +92,14 @@ class PersonalStateReader {
 	 *
 	 * @var list<string>
 	 */
-	public const PREFERENCE_PREFIXES = ['notification_pref/', 'notif_pref_s/'];
+	public const PREFERENCE_PREFIXES = PreferenceKey::PREFIXES;
 
 	/**
 	 * The longest user-value key Nextcloud stores.
 	 *
 	 * @var int
 	 */
-	public const MAX_PREFERENCE_KEY_LENGTH = 64;
+	public const MAX_PREFERENCE_KEY_LENGTH = PreferenceKey::MAX_LENGTH;
 
 	/**
 	 * Constructor.
@@ -188,17 +188,7 @@ class PersonalStateReader {
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	public static function isPreferenceKey(string $key): bool {
-		if (strlen($key) > self::MAX_PREFERENCE_KEY_LENGTH) {
-			return false;
-		}
-
-		foreach (self::PREFERENCE_PREFIXES as $prefix) {
-			if (strlen($key) > strlen($prefix) && str_starts_with($key, $prefix) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return PreferenceKey::matches(key: $key);
 	}//end isPreferenceKey()
 
 	/**

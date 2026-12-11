@@ -391,7 +391,7 @@ class SchemaImportController extends Controller {
 	private function classifyMerge(Schema $schema, array $merged): ?SchemaChangeSet {
 		$changeSet = $this->schemaVersioning?->classify(
 			existing: $schema,
-			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired() ?? [])])
+			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired())])
 		);
 		if ($changeSet !== null && $changeSet->hasChanges() === true) {
 			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));

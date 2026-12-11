@@ -8,7 +8,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\LlmSettingsControllerFactory;
 use OCA\OpenRegister\Controller\Settings\LlmSettingsController;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -22,7 +22,7 @@ class LlmSettingsControllerTest extends TestCase {
 	private IDBConnection&MockObject $db;
 	private ContainerInterface&MockObject $container;
 	private SettingsService&MockObject $settingsService;
-	private VectorizationService&MockObject $vectorizationService;
+	private EmbeddingAdministrationInterface&MockObject $vectorizationService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -32,7 +32,7 @@ class LlmSettingsControllerTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->settingsService = $this->createMock(SettingsService::class);
-		$this->vectorizationService = $this->createMock(VectorizationService::class);
+		$this->vectorizationService = $this->createMock(EmbeddingAdministrationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = LlmSettingsControllerFactory::create(

@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
 #[UsesClass(View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VectorResultFilterTest extends TestCase {
 
 	private ReadableFileHitsInterface&MockObject $files;

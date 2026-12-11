@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 class OAuth2InstanceClientMintGoldenTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every mint call, with all its named arguments. */

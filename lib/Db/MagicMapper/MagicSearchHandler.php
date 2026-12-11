@@ -189,6 +189,9 @@ class MagicSearchHandler {
 		'groups'             => 'json',
 		'authorization'      => 'json',
 		'validation'         => 'json',
+		// The data-quality assessment the on-save listener writes; without it a
+		// list read drops `@self.quality` and the data quality page counts nothing.
+		'quality'            => 'json',
 		'geo'                => 'json',
 		'retention'          => 'json',
 		'version'            => 'scalar',
@@ -626,6 +629,7 @@ class MagicSearchHandler {
 		$sort->recentViews = ($query['_recentViews'] ?? null);
 		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
 		$sort->sortLanguages = $this->sortLanguageChain(register: $register);
+		$sort->referenceOrder = $this->referenceOrderJoin(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
 		$this->applyResultOrder(qb: $queryBuilder, sort: $sort);
 
 		$queryBuilder->setMaxResults($limit)
@@ -1066,7 +1070,7 @@ class MagicSearchHandler {
 	 */
 	private function applyArrayElementFilters(TableFilterRun $run): void {
 		$elements = new ArrayElementFilter();
-		$paths    = new ObjectFilterRun(table: $run, properties: ($run->schema()->getProperties() ?? []), isPostgres: $this->isPostgresPlatform());
+		$paths    = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $this->isPostgresPlatform());
 		foreach ($elements->blocks(query: $run->query) as $block) {
 			$this->applyArrayElementBlock(paths: $paths, block: $block);
 		}
@@ -1555,7 +1559,8 @@ class MagicSearchHandler {
 		// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
 		$tmloConditions = $this->buildTmloFilterConditionsSql(
 			query: $query,
-			connection: $connection
+			connection: $connection,
+			isPostgres: $isPostgres
 		);
 		$conditions = array_merge($conditions, $tmloConditions);
 
@@ -2403,7 +2408,7 @@ class MagicSearchHandler {
 	 */
 	private function searchableProperties(SearchLeafScope $scope): array {
 		$searchable = [];
-		foreach (($scope->schema->getProperties() ?? []) as $propName => $propDef) {
+		foreach ($scope->schema->getProperties() as $propName => $propDef) {
 			if (is_array($propDef) === true
 				&& $this->searchProfile()->participatesInFreeText(property: $propDef) === true
 				&& $scope->hasColumn(columnName: $this->sanitizeColumnName(name: $propName)) === true
@@ -2616,7 +2621,7 @@ class MagicSearchHandler {
 	private function buildObjectFilterConditionsSql(ConditionSqlRun $run): array {
 		$schema     = $run->schema();
 		$conditions = [];
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 
 		[$query, $nestedFilters] = $this->nestedPaths->split(filters: $run->query, properties: $properties);
 		foreach ($nestedFilters as $filter) {
@@ -2745,7 +2750,7 @@ class MagicSearchHandler {
 			return;
 		}
 
-		$properties = ($run->schema()->getProperties() ?? []);
+		$properties = $run->schema()->getProperties();
 		$this->refuseUnknownLeaves(group: $tree, properties: $properties);
 		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
 		$run->qb->andWhere($this->conditionGroupExpression(fields: $fields, group: $tree));
@@ -2946,7 +2951,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function rawObjectFieldFilter(ConditionSqlRun $run, int|string $key): ?RawObjectFieldFilter {
-		$properties = $run->schema()->getProperties() ?? [];
+		$properties = $run->schema()->getProperties();
 		if (isset($properties[$key]) === false) {
 			return null;
 		}
@@ -3565,14 +3570,17 @@ class MagicSearchHandler {
 	 * - tmlo.archiefactiedatum[to]=2025-12-31 (range filter)
 	 * - tmlo.vernietigingsCategorie=cat1 (exact match)
 	 *
-	 * Uses PostgreSQL ->> operator for JSON field extraction.
+	 * Reads the sub-field with PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
 	 *
-	 * @param array $query The full query array
+	 * @param array  $query      The full query array
 	 * @param object $connection Database connection for value quoting
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] Array of SQL conditions
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function buildTmloFilterConditionsSql(array $query, object $connection): array {
+	private function buildTmloFilterConditionsSql(array $query, object $connection, bool $isPostgres): array {
 		$conditions = [];
 		$range      = [];
 		foreach ($this->tmloSubFilters(query: $query) as [$subField, $value]) {
@@ -3584,10 +3592,10 @@ class MagicSearchHandler {
 
 			// Standard exact match on TMLO JSON sub-field.
 			$quotedValue  = $connection->quote((string)$value);
-			$conditions[] = '_tmlo::jsonb ->> ' . $connection->quote($subField) . " = {$quotedValue}";
+			$conditions[] = $this->tmloSubFieldSql(subField: (string) $subField, connection: $connection, isPostgres: $isPostgres) . " = {$quotedValue}";
 		}
 
-		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection));
+		return array_merge($conditions, $this->tmloRangeConditionsSql(range: $range, connection: $connection, isPostgres: $isPostgres));
 	}//end buildTmloFilterConditionsSql()
 
 	/**
@@ -3613,19 +3621,41 @@ class MagicSearchHandler {
 	 *
 	 * @param array<string, mixed> $range      The bound per SQL comparison operator.
 	 * @param object               $connection Database connection for value quoting.
+	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
 	 *
 	 * @return string[] The conditions
 	 */
-	private function tmloRangeConditionsSql(array $range, object $connection): array {
+	private function tmloRangeConditionsSql(array $range, object $connection, bool $isPostgres): array {
 		$conditions = [];
+		$column     = $this->tmloSubFieldSql(subField: 'archiefactiedatum', connection: $connection, isPostgres: $isPostgres);
 		foreach (['>=', '<='] as $sqlOperator) {
 			if (($range[$sqlOperator] ?? null) !== null) {
-				$conditions[] = "_tmlo::jsonb ->> 'archiefactiedatum' {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
+				$conditions[] = "{$column} {$sqlOperator} " . $connection->quote($range[$sqlOperator]);
 			}
 		}
 
 		return $conditions;
 	}//end tmloRangeConditionsSql()
+
+	/**
+	 * One `_tmlo` sub-field as SQL text: PostgreSQL's ->> operator, JSON_EXTRACT on MySQL and MariaDB.
+	 *
+	 * @param string $subField   The sub-field name.
+	 * @param object $connection Database connection for value quoting.
+	 * @param bool   $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function tmloSubFieldSql(string $subField, object $connection, bool $isPostgres): string {
+		if ($isPostgres === true) {
+			return '_tmlo::jsonb ->> ' . $connection->quote($subField);
+		}
+
+		$path = '$."' . str_replace(['\\', '"'], ['\\\\', '\\"'], $subField) . '"';
+		return 'JSON_UNQUOTE(JSON_EXTRACT(_tmlo, ' . $connection->quote($path) . '))';
+	}//end tmloSubFieldSql()
 
 	/**
 	 * Get the list of reserved query parameter names
@@ -4441,9 +4471,9 @@ class MagicSearchHandler {
 	private function applyObjectFilters(TableFilterRun $run, array $filters): void {
 		$properties = $run->schema()->getProperties();
 		$this->refuseEncryptedFieldFilters(filters: $filters, properties: $properties);
-		$fields = new ObjectFilterRun(table: $run, properties: ($properties ?? []), isPostgres: $this->isPostgresPlatform());
+		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
 
-		[$filters, $nestedFilters] = $this->nestedPaths->split(filters: $filters, properties: $properties ?? []);
+		[$filters, $nestedFilters] = $this->nestedPaths->split(filters: $filters, properties: $properties);
 		$this->applyNestedPathFilters(run: $run, nestedFilters: $nestedFilters);
 		$this->applyFieldFilters(fields: $fields, filters: $filters);
 	}//end applyObjectFilters()
@@ -4925,7 +4955,7 @@ class MagicSearchHandler {
 	 */
 	private function applyNestedPathFilters(TableFilterRun $run, array $nestedFilters): void {
 		$isPostgres = $this->isPostgresPlatform();
-		$paths      = new ObjectFilterRun(table: $run, properties: ($run->schema()->getProperties() ?? []), isPostgres: $isPostgres);
+		$paths      = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $isPostgres);
 		foreach ($nestedFilters as $filter) {
 			$this->applyNestedPathFilter(paths: $paths, filter: $filter);
 		}
@@ -5602,8 +5632,8 @@ class MagicSearchHandler {
 		$qb = $run->qb();
 		$searchConditions = $qb->expr()->orX();
 
-		// Use lowercase search for case-insensitive matching.
-		$searchPattern   = $qb->createNamedParameter('%' . strtolower($run->term()) . '%');
+		// Lowercase the term the way SQL LOWER() lowercases the column: Unicode-aware, not ASCII-only (#4164).
+		$searchPattern   = $qb->createNamedParameter('%' . mb_strtolower($run->term()) . '%');
 		$searchTermParam = $qb->createNamedParameter($run->term());
 		$predicates      = array_merge(
 			$this->propertySearchPredicates(run: $run, pattern: $searchPattern),
@@ -5638,7 +5668,7 @@ class MagicSearchHandler {
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
 		$predicates = [];
-		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			$propertyConfig = self::withPartyAddressMatch(schema: $run->scope->schema, field: (string)$field, property: $propertyConfig);
 			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
 				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
@@ -5734,7 +5764,7 @@ class MagicSearchHandler {
 	 */
 	private function listSearchPredicate(SearchTermRun $run, string $field, array $property, IParameter|string $pattern): string {
 		$matchType   = $this->searchProfile?->matchTypeFor(property: $property) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
-		$listPattern = self::listElementPattern(matchType: $matchType, literal: strtolower($run->term()));
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: mb_strtolower($run->term()));
 		if ($listPattern !== null) {
 			$pattern = $run->qb()->createNamedParameter($listPattern);
 		}
@@ -5880,7 +5910,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$query      = TextSearchSql::query(config: $config, quotedTerm: (string)$termParam);
 		$predicates = [$qb->createFunction(TextSearchSql::metadataVector(config: $config, prefix: 't.') . ' @@ ' . $query)];
-		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+		foreach ($run->scope->schema->getProperties() as $field => $propertyConfig) {
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
@@ -6014,7 +6044,7 @@ class MagicSearchHandler {
 
 		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
 		if (self::isListProperty(property: $property) === true) {
-			$pattern = strtolower($pattern);
+			$pattern = mb_strtolower($pattern);
 		}
 
 		return (string)$run->qb->createNamedParameter($pattern);
@@ -6134,6 +6164,8 @@ class MagicSearchHandler {
 				}
 
 				$orderApplied = true;
+			} elseif ($this->applyReferenceOrder(qb: $qb, sort: $sort, field: $field, direction: $direction) === true) {
+				$orderApplied = true;
 			}//end if
 		}//end foreach
 
@@ -6144,6 +6176,79 @@ class MagicSearchHandler {
 			$qb->addOrderBy('t._id', 'ASC');
 		}
 	}//end applySorting()
+
+	/**
+	 * The join a dotted `_order[<property>.<field>]` key orders through, bound to one search.
+	 *
+	 * @param IQueryBuilder        $qb          The search's query.
+	 * @param array<string, mixed> $query       The request query, for the related organisation scope.
+	 * @param TableSearch          $tableSearch The register and schema searched.
+	 *
+	 * @return \Closure(string, string, string): string Joins the referenced row and names its field.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	private function referenceOrderJoin(IQueryBuilder $qb, array $query, TableSearch $tableSearch): \Closure {
+		$target = new RelatedRowFilterTarget(
+			qb: $qb,
+			register: $tableSearch->table->register,
+			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
+				query: $query,
+				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
+			)
+		);
+
+		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
+			target: $target,
+			schema: $tableSearch->table->schema,
+			property: $property,
+			field: $field,
+			alias: $alias
+		);
+	}//end referenceOrderJoin()
+
+	/**
+	 * Order by a field of the object a reference property points to: `_order[<property>.<field>]`.
+	 *
+	 * Only a dotted key whose first part is a property of the schema is
+	 * followed; any other key is left to the branches before it, as before.
+	 * The joined row comes from the related-row applier, which refuses (HTTP
+	 * 400) a key it cannot follow rather than letting the order do nothing
+	 * (#3676).
+	 *
+	 * @param IQueryBuilder $qb        The query.
+	 * @param SortRequest   $sort      The requested order and its schema.
+	 * @param string        $field     The order key.
+	 * @param string        $direction ASC or DESC.
+	 *
+	 * @return bool True when the key was a reference path and its order was added.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When the path cannot be ordered on.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
+	 */
+	private function applyReferenceOrder(IQueryBuilder $qb, SortRequest $sort, string $field, string $direction): bool {
+		if (str_contains($field, '.') === false || str_starts_with($field, '@') === true) {
+			return false;
+		}
+
+		[$property, $referencedField] = explode('.', $field, 2);
+		if (array_key_exists($property, $sort->schema->getProperties()) === false) {
+			return false;
+		}
+
+		if ($sort->referenceOrder === null) {
+			throw new RelatedRowFilterNotSupportedException(
+				message: sprintf('_order[%s] cannot be ordered on here: this search does not name a register.', $field)
+			);
+		}
+
+		$sort->referenceAliases++;
+		$expression = ($sort->referenceOrder)($property, $referencedField, 'ro'.$sort->referenceAliases);
+		$qb->addOrderBy($qb->createFunction($expression), $direction);
+
+		return true;
+	}//end applyReferenceOrder()
 
 	/**
 	 * The relevance order of a search: similarity of the name to the search term.

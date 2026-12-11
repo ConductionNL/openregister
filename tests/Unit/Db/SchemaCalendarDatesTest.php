@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
@@ -58,6 +59,7 @@ class SchemaCalendarDatesTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 
 		$config = $schema->getCalendarProviderConfig();
 
@@ -83,6 +85,7 @@ class SchemaCalendarDatesTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 	}
 
 	public function testDateKindsAreValidatedEvenWhenTheProviderIsOff(): void {
@@ -99,6 +102,7 @@ class SchemaCalendarDatesTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 	}
 
 	public function testASchemaThatDeclaresNoDatesIsUnchanged(): void {
@@ -112,6 +116,7 @@ class SchemaCalendarDatesTest extends TestCase {
 				],
 			]
 		);
+		CheckedSchema::settled($schema);
 
 		$config = $schema->getCalendarProviderConfig();
 
@@ -129,6 +134,7 @@ class SchemaCalendarDatesTest extends TestCase {
 		$schema = $this->schema();
 
 		$schema->setConfiguration(['calendarProvider' => ['enabled' => true]]);
+		CheckedSchema::settled($schema);
 
 		$this->assertNull($schema->getCalendarProviderConfig());
 		$this->assertSame(['calendarProvider'], $schema->consumeDroppedAnnotationKeys());

@@ -8,7 +8,7 @@
             "properties": {
                 "filters": {
                     "type": "object",
-                    "properties": [],
+                    "properties": {},
                     "additionalProperties": false
                 },
                 "page": {

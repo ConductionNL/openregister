@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Sync;
  * Runs the harvest pipeline for one source, as the sources API and the sync job start it.
  *
  * Declares only what callers outside lib/Service use; the container binds it
- * to {@see HarvestPipelineService} in ContractBindings.
+ * to {@see HarvestPipelineService} in IntegrationWiring.
  */
 interface HarvestPipelineServiceInterface {
 

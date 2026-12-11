@@ -50,6 +50,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Connection\ConnectionRegistryReader
  * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
  * @uses   \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ConnectionReportPartsTest extends TestCase {
 

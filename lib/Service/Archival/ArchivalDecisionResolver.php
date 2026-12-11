@@ -472,10 +472,7 @@ class ArchivalDecisionResolver {
      * @spec openspec/specs/retention-management/spec.md
      */
     private function declaredArchivalFields(ObjectEntity $entity): array {
-        $object = ($entity->getObject() ?? []);
-        if (is_array($object) === false) {
-            return [];
-        }
+        $object = $entity->getObject();
 
         $found = [];
         foreach (self::DECLARED_FIELDS as $key => $candidates) {

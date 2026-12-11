@@ -121,8 +121,51 @@ class AuthenticationServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('client_secret', $result['form_params']);
 
 		$this->assertArrayHasKey('auth', $result);
-		$this->assertSame('basic-client', $result['auth']['username']);
-		$this->assertSame('basic-secret', $result['auth']['password']);
+		$this->assertSame('basic-client', $result['auth'][0]);
+		$this->assertSame('basic-secret', $result['auth'][1]);
+	}
+
+	/**
+	 * Guzzle must turn the basic_auth options into the real credentials, not 'Basic Og=='.
+	 */
+	public function testBasicAuthOptionsSendTheCredentialsThroughGuzzle(): void {
+		$clientOptions = $this->invokeMethod($this->service, 'createClientCredentialConfig', [
+			[
+				'grant_type' => 'client_credentials',
+				'scope' => 'api',
+				'authentication' => 'basic_auth',
+				'client_id' => 'basic-client',
+				'client_secret' => 'basic-secret',
+			],
+		]);
+		$passwordOptions = $this->invokeMethod($this->service, 'createPasswordConfig', [
+			[
+				'grant_type' => 'password',
+				'scope' => 'api',
+				'authentication' => 'basic_auth',
+				'username' => 'basic-user',
+				'password' => 'basic-pass',
+			],
+		]);
+
+		$this->assertSame('Basic '.base64_encode('basic-client:basic-secret'), $this->sentAuthorization($clientOptions));
+		$this->assertSame('Basic '.base64_encode('basic-user:basic-pass'), $this->sentAuthorization($passwordOptions));
+	}
+
+	/**
+	 * The Authorization header Guzzle sends for the given request options.
+	 *
+	 * @param array $options Guzzle request options.
+	 *
+	 * @return string
+	 */
+	private function sentAuthorization(array $options): string {
+		$history = [];
+		$stack = \GuzzleHttp\HandlerStack::create(new \GuzzleHttp\Handler\MockHandler([new \GuzzleHttp\Psr7\Response(200)]));
+		$stack->push(\GuzzleHttp\Middleware::history($history));
+		(new \GuzzleHttp\Client(['handler' => $stack]))->request('POST', 'https://idp.example/token', $options);
+
+		return $history[0]['request']->getHeaderLine('Authorization');
 	}
 
 	public function testCreateClientCredentialConfigOtherAuthType(): void {
@@ -208,8 +251,8 @@ class AuthenticationServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('password', $result['form_params']);
 
 		$this->assertArrayHasKey('auth', $result);
-		$this->assertSame('basic-user', $result['auth']['username']);
-		$this->assertSame('basic-pass', $result['auth']['password']);
+		$this->assertSame('basic-user', $result['auth'][0]);
+		$this->assertSame('basic-pass', $result['auth'][1]);
 	}
 
 	public function testCreatePasswordConfigOtherAuthType(): void {

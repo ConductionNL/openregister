@@ -38,6 +38,23 @@ class BaseExportDocumentsTest extends TestCase {
 	private array $files = [];
 
 	/**
+	 * The reader under test.
+	 *
+	 * @var BaseExportDocuments
+	 */
+	private BaseExportDocuments $documents;
+
+	/**
+	 * A fresh reader per test.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->documents = new BaseExportDocuments();
+	}//end setUp()
+
+	/**
 	 * Remove the temporary files.
 	 *
 	 * @return void
@@ -70,7 +87,7 @@ class BaseExportDocumentsTest extends TestCase {
 
 		$this->assertSame(
 			[['zaken' => [1, 2]], [['id' => 'b1']]],
-			BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem')
+			$this->documents->read(filePath: $path, product: 'Zaaksysteem')
 		);
 	}//end testAZipsJsonEntriesAreRead()
 
@@ -82,7 +99,7 @@ class BaseExportDocumentsTest extends TestCase {
 	public function testAPlainFileIsOneDocument(): void {
 		$path = $this->file(contents: '{"zaaktypen": ["bezwaar"]}');
 
-		$this->assertSame([['zaaktypen' => ['bezwaar']]], BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem'));
+		$this->assertSame([['zaaktypen' => ['bezwaar']]], $this->documents->read(filePath: $path, product: 'Zaaksysteem'));
 	}//end testAPlainFileIsOneDocument()
 
 	/**
@@ -91,7 +108,7 @@ class BaseExportDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlainFileThatIsNotJsonGivesNothing(): void {
-		$this->assertSame([], BaseExportDocuments::read(filePath: $this->file(contents: 'geen json'), product: 'Zaaksysteem'));
+		$this->assertSame([], $this->documents->read(filePath: $this->file(contents: 'geen json'), product: 'Zaaksysteem'));
 	}//end testAPlainFileThatIsNotJsonGivesNothing()
 
 	/**
@@ -103,7 +120,7 @@ class BaseExportDocumentsTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The Zaaksysteem export "bestaat-niet.zip" cannot be read.');
 
-		BaseExportDocuments::read(filePath: sys_get_temp_dir().'/bestaat-niet.zip', product: 'Zaaksysteem');
+		$this->documents->read(filePath: sys_get_temp_dir().'/bestaat-niet.zip', product: 'Zaaksysteem');
 	}//end testAMissingFileIsRefused()
 
 	/**

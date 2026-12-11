@@ -157,6 +157,7 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				// The code step hides itself while its runner is absent; the write-file step follows it.
 				$ns . 'CodeNodeInterface',
 				$ns . 'WriteFileNodeInterface',
+				$ns . 'McpClientNodeInterface',
 			],
 			$registered
 		);

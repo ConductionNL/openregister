@@ -84,6 +84,31 @@ class AttachNodeHandlerTest extends TestCase {
 	}//end testAFileGoesThroughTheUploadPipeline()
 
 	/**
+	 * A file whose stream cannot be opened is attached from its content instead.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithoutAStreamIsAttachedFromItsContent(): void {
+		$object = new ObjectEntity();
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn('note.txt');
+		$file->method('fopen')->willReturn(false);
+		$file->expects($this->once())->method('getContent')->willReturn('plain bytes');
+		$written = $this->createMock(File::class);
+		$fileService = $this->createMock(FileService::class);
+		$fileService->expects($this->once())->method('addFile')
+			->with(
+				$this->anything(),
+				$this->callback(fn (FileUpload $upload): bool => $upload->fileName === 'note.txt' && $upload->content === 'plain bytes')
+			)
+			->willReturn($written);
+
+		$result = (new AttachNodeHandler($fileService))->attach($object, $file);
+
+		$this->assertSame([$written], $result['attached']);
+	}//end testAFileWithoutAStreamIsAttachedFromItsContent()
+
+	/**
 	 * A folder attaches the files directly inside it, skips subfolders, and
 	 * counts what it left out past the cap.
 	 *

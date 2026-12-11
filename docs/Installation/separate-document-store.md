@@ -100,5 +100,5 @@ A refused register keeps all its references on the old files, and nothing of it 
 ## What this does not change
 
 - Nextcloud's primary storage and the External storage app are configured with Nextcloud's own tools, never by OpenRegister.
-- `occ openregister:files:move-to-account` and its refusal of non-local storage are unchanged.
+- `occ openregister:files:move-to-account` (people's homes into the OpenRegister account) is a separate move. It works on any storage, S3 primary storage and server-side encryption included, and has its own `--dry-run`.
 - The configuration cache under `appdata_openregister` holds no documents and stays where it is.

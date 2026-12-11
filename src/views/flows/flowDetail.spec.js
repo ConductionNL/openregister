@@ -354,6 +354,23 @@ describe('the run page', () => {
 		})
 	})
 
+	it('shows a run parked for consent as waiting, not as failed', async () => {
+		const parked = {
+			...FAILED_RUN,
+			status: 'awaiting_consent',
+			log: [],
+			error: 'Waiting for "m.jansen" to allow "admin" to act as them.',
+		}
+		serve(parked)
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.failure).toBeNull()
+		expect(vm.consentWait).toEqual({
+			title: 'Waiting for consent',
+			error: parked.error,
+		})
+	})
+
 	it('says there is no such run and stays put', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowRunDetail, { uuid: 'gone' })
@@ -461,6 +478,18 @@ describe('the flow overview', () => {
 		expect(vm.versionLabel(1)).toBe('v1.0.0')
 		vm.setFilter('failed')
 		expect(vm.filteredRuns.map((run) => run.uuid)).toEqual(['run-1'])
+	})
+
+	it('a queued or running run is not yet the last run (REQ-FS-012)', () => {
+		const vm = makeVm(FlowOverview, { id: 'flow-1' })
+		vm.runs = [
+			{ uuid: 'run-q', status: 'queued' },
+			{ uuid: 'run-r', status: 'running' },
+			{ uuid: 'run-done', status: 'completed' },
+		]
+		expect(vm.lastRun.uuid).toBe('run-done')
+		vm.runs = [{ uuid: 'run-q', status: 'queued' }]
+		expect(vm.lastRun).toBeNull()
 	})
 
 	it('says there is no such flow', async () => {

@@ -272,6 +272,33 @@ class FederatedStoreCatalogTest extends TestCase {
 	}//end testUntrustedSourceIsRefused()
 
 	/**
+	 * A store install refused for its source is logged, since it never reaches the federated install.
+	 *
+	 * @return void
+	 */
+	public function testARefusedStoreInstallIsLogged(): void {
+		$this->federated->method('isSourceAllowed')->willReturn(false);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a bundle install'),
+			['type' => 'openregister.configset', 'source' => 'https://github.com/someone/else']
+		);
+		$catalog = new FederatedStoreCatalog(
+			catalogue: new ShareableConfigCatalogue(registry: $this->registry, federated: $this->federated),
+			logger: $logger
+		);
+
+		$catalog->install(
+			ref: [
+				'typeId' => 'openregister.configset',
+				'repo' => 'someone/else',
+				'source' => 'https://github.com/someone/else',
+				'bundle' => ['type' => 'openregister.configset'],
+			]
+		);
+	}//end testARefusedStoreInstallIsLogged()
+
+	/**
 	 * A trusted bundle is applied by the type that owns it.
 	 *
 	 * @return void
@@ -440,11 +467,11 @@ class FederatedStoreCatalogTest extends TestCase {
 	}//end testInstallFailureIsReported()
 
 	/**
-	 * A type reporting nothing still names itself as the installed component.
+	 * A type listing nothing it wrote is reported as nothing installed, not as installed.
 	 *
 	 * @return void
 	 */
-	public function testInstallWithNoReportedComponentsNamesTheType(): void {
+	public function testInstallWithNoReportedComponentsSaysNothingWasInstalled(): void {
 		$this->federated->method('isSourceAllowed')->willReturn(true);
 		$this->federated->method('install')->willReturn(['installed' => []]);
 
@@ -459,7 +486,9 @@ class FederatedStoreCatalogTest extends TestCase {
 
 		$this->assertTrue($report['success']);
 		$this->assertSame('openregister.flows', $report['components'][0]['schema']);
-	}//end testInstallWithNoReportedComponentsNamesTheType()
+		$this->assertSame(FederatedStoreCatalog::STATUS_NOTHING_INSTALLED, $report['components'][0]['status']);
+		$this->assertSame('The install ran, but the bundle wrote nothing.', $report['components'][0]['message']);
+	}//end testInstallWithNoReportedComponentsSaysNothingWasInstalled()
 
 	/**
 	 * A type reporting descriptors rather than names is read too.
@@ -606,6 +635,7 @@ class FederatedStoreCatalogTest extends TestCase {
 
 		$this->assertTrue($report['success']);
 		$this->assertSame('openregister.configset', $report['components'][0]['schema']);
+		$this->assertSame('installed', $report['components'][0]['status']);
 	}//end testInstallResultWithoutAListIsStillReported()
 
 	/**

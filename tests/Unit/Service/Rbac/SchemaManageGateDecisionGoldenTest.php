@@ -7,7 +7,7 @@
  * Pins allowed AND refused outcomes of the manage rule (no session,
  * administrator, missing / empty / non-array rule, plain and `{group}`
  * entries, unreadable group membership, no shared group) and of
- * `firstUnmanageableRowSchema()` (rows without a schema skipped, each schema
+ * `firstUnmanageableRowSchema()` (a row without a schema refuses the batch, each schema
  * looked up once and in row order, an unresolvable schema refused, the first
  * refused schema returned, null when every named schema passes).
  *
@@ -171,11 +171,14 @@ class SchemaManageGateDecisionGoldenTest extends TestCase {
 			}
 		);
 
+		// A row that names no schema refuses the batch before any lookup (fail closed).
+		foreach (['not-a-row', ['@self' => []], ['@self' => ['schema' => '']], ['@self' => ['schema' => ['x']]], ['schema' => 'open']] as $unnamed) {
+			$this->assertSame(SchemaManageGate::NO_SCHEMA, $gate->firstUnmanageableRowSchema([['@self' => ['schema' => 'open']], $unnamed]));
+		}
+
+		$this->assertSame([], $looked);
+
 		$rows = [
-			'not-a-row',
-			['@self' => []],
-			['@self' => ['schema' => '']],
-			['@self' => ['schema' => ['x']]],
 			['@self' => ['schema' => 12]],
 			['@self' => ['schema' => 'open']],
 			['@self' => ['schema' => '12']],
@@ -190,7 +193,7 @@ class SchemaManageGateDecisionGoldenTest extends TestCase {
 		$this->assertSame(['open', 'gone'], $looked);
 
 		$looked = [];
-		$this->assertNull($gate->firstUnmanageableRowSchema([['@self' => ['schema' => 'open']], ['@self' => ['schema' => true]], []]));
+		$this->assertNull($gate->firstUnmanageableRowSchema([['@self' => ['schema' => 'open']], ['@self' => ['schema' => true]]]));
 		$this->assertSame(['open', '1'], $looked);
 	}//end testFirstUnmanageableRowSchema()
 }//end class

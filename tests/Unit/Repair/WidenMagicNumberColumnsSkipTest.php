@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Repair\WidenMagicNumberColumns;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -33,13 +33,13 @@ use RuntimeException;
 class WidenMagicNumberColumnsSkipTest extends TestCase {
 
 	public function testTheStepNameIsWhatOccPrints(): void {
-		$step = new WidenMagicNumberColumns($this->createMock(MagicMapperInterface::class), $this->createMock(LoggerInterface::class));
+		$step = new WidenMagicNumberColumns($this->createMock(ObjectTablesInterface::class), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame('Widen the number columns of existing object tables so they keep their decimals', $step->getName());
 	}
 
 	public function testATableListThatCannotBeReadSkipsWithoutWideningOrReporting(): void {
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectTablesInterface::class);
 		$mapper->method('listMagicTableNames')->willThrowException(new RuntimeException('no catalog'));
 		$mapper->expects($this->never())->method('widenNumberColumnsToDefault');
 		$logger = $this->createMock(LoggerInterface::class);

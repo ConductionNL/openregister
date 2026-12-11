@@ -2,8 +2,8 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Forms",
-        "description": "System register for forms and journeys. A form is a manifest-v2 form-page config with where its answers land; a journey is an ordered sequence of form, review and confirmation steps that may branch, write objects at declared steps and be saved part-way as draft objects.",
-        "version": "1.2.0"
+        "description": "System register for forms and journeys. A form is a manifest-v2 form-page config with where its answers land; a journey is an ordered sequence of form, review, confirmation and payment steps that may branch, write objects at declared steps and be saved part-way as draft objects.",
+        "version": "1.3.0"
     },
     "x-openregister": {
         "type": "core",
@@ -17,7 +17,7 @@
             "forms": {
                 "slug": "forms",
                 "title": "Forms",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "description": "Forms and the journeys that string them together.",
                 "published": "2026-01-01T00:00:00+00:00",
                 "schemas": [
@@ -120,7 +120,7 @@
             "journey": {
                 "slug": "journey",
                 "title": "Journey",
-                "version": "1.2.0",
+                "version": "1.3.0",
                 "published": "2026-01-01T00:00:00+00:00",
                 "summary": "An ordered sequence of form, review and confirmation steps, with branching, writes and access.",
                 "description": "A journey is UI-facing: it may trigger a flow, and it is not one. Each step is { id, type, form?, fields?, next?, writes? }; a next rule is { when, step } where `when` is the manifest `visibleWhen` condition. Objects are created or leave draft only at a step declaring writes, all or none. Access is required and never inferred.",
@@ -194,12 +194,33 @@
                                 "type": {
                                     "type": "string",
                                     "title": "Step type",
-                                    "description": "form asks for fields, review shows the answers, confirmation ends the journey.",
+                                    "description": "form asks for fields, review shows the answers, confirmation ends the journey, payment hands an object an earlier step wrote to the app that owns the money (ADR-085 Decision 8).",
                                     "enum": [
                                         "form",
                                         "review",
-                                        "confirmation"
+                                        "confirmation",
+                                        "payment"
                                     ]
+                                },
+                                "provider": {
+                                    "type": "string",
+                                    "title": "Payment provider",
+                                    "description": "payment steps only: the app id that owns the money and decides the outcome, for example shillinq."
+                                },
+                                "subject": {
+                                    "type": "string",
+                                    "title": "Payment subject",
+                                    "description": "payment steps only: the name (as) of an object a step before it writes; the fee is raised against that object."
+                                },
+                                "gate": {
+                                    "type": "string",
+                                    "title": "Payment gate",
+                                    "description": "payment steps only: required holds the run until the fee is settled, optional lets the filer continue with it outstanding. The amount is never the journey's: it is the provider's fee schedule.",
+                                    "enum": [
+                                        "required",
+                                        "optional"
+                                    ],
+                                    "default": "required"
                                 },
                                 "form": {
                                     "type": "string",

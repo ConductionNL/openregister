@@ -70,6 +70,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers
  * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
  * @uses \OCA\OpenRegister\Service\Flow\VersionRunsMigration
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
 final class FlowRunMigrationGoldenTest extends TestCase {
 

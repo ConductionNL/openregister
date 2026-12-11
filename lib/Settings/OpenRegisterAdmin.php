@@ -133,7 +133,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 			appName: 'openregister',
 			templateName: 'settings/admin',
 			params: $parameters,
-			renderAs: 'admin'
+			renderAs: TemplateResponse::RENDER_AS_BLANK
 		);
 	}//end getForm()
 

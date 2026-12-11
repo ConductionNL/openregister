@@ -65,6 +65,8 @@ use Throwable;
  * @version GIT: <git-id>
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
  */
 class ObjectExistsException extends Exception {
 
@@ -78,6 +80,7 @@ class ObjectExistsException extends Exception {
 	 * @param string|null    $uuid     The identifier that already existed
 	 * @param int            $code     The error code (default: 409 Conflict)
 	 * @param Throwable|null $previous The previous exception that caused this one
+	 * @param bool           $deleted  Whether the identifier is held by a soft-deleted object
 	 *
 	 * @return void
 	 */
@@ -86,6 +89,7 @@ class ObjectExistsException extends Exception {
 		private readonly ?string $uuid=null,
 		int $code=409,
 		?Throwable $previous=null,
+		private readonly bool $deleted=false,
 	) {
 		parent::__construct(message: $message, code: $code, previous: $previous);
 	}//end __construct()
@@ -97,8 +101,46 @@ class ObjectExistsException extends Exception {
 	 * wrong" without parsing the message.
 	 *
 	 * @return string|null The conflicting identifier, when known.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
 	 */
 	public function getUuid(): ?string {
 		return $this->uuid;
 	}//end getUuid()
+
+	/**
+	 * The refusal of a claim on an identifier that a soft-deleted object still holds.
+	 *
+	 * A tombstone keeps its uuid so the object can be restored, so every read
+	 * reports the object absent while a claim on its identifier is refused. The
+	 * message says so and names the two ways to free it (openregister#2492).
+	 *
+	 * @param string $uuid The identifier the deleted object holds.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+	 */
+	public static function heldByDeletedObject(string $uuid): self {
+		return new self(
+			message: sprintf(
+				'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; '
+				.'a claim that must be taken again is deleted with permanent: true.',
+				$uuid
+			),
+			uuid: $uuid,
+			deleted: true
+		);
+	}//end heldByDeletedObject()
+
+	/**
+	 * Whether the identifier is held by a soft-deleted object rather than a live one.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+	 */
+	public function isHeldByDeletedObject(): bool {
+		return $this->deleted;
+	}//end isHeldByDeletedObject()
 }//end class

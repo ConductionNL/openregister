@@ -22,8 +22,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 
 /**
  * The collaborators of RevertHandler that hold the object and its history, wired by DI autowiring.
@@ -32,7 +32,7 @@ final class RevertStores {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AuditTrailMapperInterface  $auditTrailMapper   Audit trail mapper.
+	 * @param AuditHistoryInterface      $auditTrailMapper   Reverts an object to a point in its audit trail.
 	 * @param MagicMapperInterface       $objectEntityMapper Object entity mapper.
 	 * @param ObjectValidatorInterface   $validateHandler    Schema validator of the save path.
 	 * @param SaveObjectUpdaterInterface $saveObject         The save path; a revert is written as its update.
@@ -40,7 +40,7 @@ final class RevertStores {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly AuditHistoryInterface $auditTrailMapper,
 		public readonly MagicMapperInterface $objectEntityMapper,
 		public readonly ObjectValidatorInterface $validateHandler,
 		public readonly SaveObjectUpdaterInterface $saveObject,

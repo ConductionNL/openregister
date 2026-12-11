@@ -262,9 +262,6 @@ final class RecordAnnotations {
 	 */
 	private static function objectOf(ObjectEntity $entity): array {
 		$objectData = $entity->getObject();
-		if (is_array($objectData) === false) {
-			return [];
-		}
 
 		return $objectData;
 	}//end objectOf()

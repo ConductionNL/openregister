@@ -84,10 +84,14 @@ exports[`push notifications section renders not installed, configured 1`] = `
 "<x-settingssection id="push-notifications" name="t:Push notifications" description="t:Real-time push notification status via notify_push">
 <slot-default>
 <div class="push-status-section">
-<div class="push-status push-status--error">
+<div class="push-status push-status--info">
 <div class="push-status__badge">
-<x-alertcircle size="20">
-</x-alertcircle>
+<span aria-hidden="true" class="material-design-icon information-outline-icon" role="img">
+<svg fill="currentColor" class="material-design-icon__svg" width="20" height="20" viewBox="0 0 24 24">
+<path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z">
+</path>
+</svg>
+</span>
 <span>t:Realtime push not available: the notify_push app is not installed</span>
 </div>
 <p class="push-status__hint">t:Install the notify_push app from the Nextcloud App Store to enable real-time updates.<a href="https://apps.nextcloud.com/apps/notify_push" target="_blank" rel="noopener noreferrer" class="push-status__link">t:Open Nextcloud App Store</a>

@@ -264,9 +264,6 @@ class DraftPromoter {
 	 */
 	private static function dataOf(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		unset($data['@self']);
 		return $data;

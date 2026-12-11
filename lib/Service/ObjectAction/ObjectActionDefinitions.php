@@ -124,6 +124,6 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 			}
 		}
 
-		return ($register->getConfiguration() ?? []);
+		return ($register->getConfiguration());
 	}//end registerConfiguration()
 }//end class

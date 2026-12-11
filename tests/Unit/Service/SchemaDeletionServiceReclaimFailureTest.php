@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * SchemaDeletionService: a failure while reclaiming a deleted schema's tables is logged and answered false.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service;
+
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\SchemaDeletionService;
+use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCP\IDBConnection;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\SchemaDeletionService
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\SchemaDeletionStores
+ * @uses   \OCA\OpenRegister\Db\Schema
+ */
+class SchemaDeletionServiceReclaimFailureTest extends TestCase {
+
+	/**
+	 * When the table pairs cannot be read, nothing is dropped and the reclaim answers false.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableTablePairsAnswerFalseAndLog(): void {
+		$magic = $this->createMock(MagicMapper::class);
+		$magic->method('getAllRegisterSchemaPairs')->willThrowException(new RuntimeException('catalog offline'));
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->never())->method('dropTable');
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with(
+				'[SchemaDeletionService] Could not reclaim magic tables of a deleted schema',
+				$this->callback(static fn (array $ctx): bool => $ctx['schemaId'] === 42 && $ctx['error'] === 'catalog offline')
+			);
+
+		$service = new SchemaDeletionService(
+			$db,
+			new SchemaDeletionStores(
+				tables: $magic,
+				reader: $magic,
+				access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(),
+				registerMapper: $this->createMock(RegisterMapper::class),
+				schemaMapper: $this->createMock(SchemaMapper::class),
+				auditTrailMapper: $this->createMock(AuditTrailMapper::class)
+			),
+			$logger
+		);
+
+		$schema = new Schema();
+		$schema->setId(42);
+
+		$this->assertFalse($service->dropEmptyTablesForSchema($schema));
+	}//end testUnreadableTablePairsAnswerFalseAndLog()
+}//end class

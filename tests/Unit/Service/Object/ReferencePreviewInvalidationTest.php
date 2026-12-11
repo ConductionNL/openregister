@@ -18,6 +18,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -97,7 +98,7 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 			urlGenerator: $urls,
 			l10n: $this->createMock(IL10N::class),
 			sources: new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectOperationsInterface::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $this->createMock(SchemaMapperInterface::class),
 				registerMapper: $this->createMock(RegisterMapperInterface::class)

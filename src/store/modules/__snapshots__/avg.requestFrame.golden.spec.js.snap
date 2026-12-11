@@ -1525,7 +1525,7 @@ exports[`avg.updateCase clears the loading flag after an answer 1`] = `
   "loading": false,
   "seen": [
     [
-      "put",
+      "patch",
       true,
       null,
     ],
@@ -1545,7 +1545,7 @@ exports[`avg.updateCase on a bare refusal 1`] = `
   ],
   "seen": [
     [
-      "put",
+      "patch",
       true,
       null,
     ],
@@ -1566,7 +1566,7 @@ exports[`avg.updateCase on a messageOnly refusal 1`] = `
   ],
   "seen": [
     [
-      "put",
+      "patch",
       true,
       null,
     ],
@@ -1587,7 +1587,7 @@ exports[`avg.updateCase on a serverError refusal 1`] = `
   ],
   "seen": [
     [
-      "put",
+      "patch",
       true,
       null,
     ],

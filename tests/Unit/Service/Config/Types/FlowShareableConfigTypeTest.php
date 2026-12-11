@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Service\Config\Types\FlowShareableConfigType;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,7 +48,7 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$this->caller = $this->createMock(FlowCaller::class);
 		$this->caller->method('ownership')
 			->willReturn(['owner' => 'installer', 'organisation' => 'org-here']);
-		$this->type = new FlowShareableConfigType($this->mapper, $this->flows, $this->caller);
+		$this->type = $this->typeOver($this->mapper, $this->flows, $this->caller);
 	}//end setUp()
 
 	private function storedFlow(): Flow {
@@ -237,7 +238,7 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$caller = $this->createMock(FlowCaller::class);
 		$caller->method('ownership')
 			->willReturn(['owner' => null, 'organisation' => null]);
-		$type = new FlowShareableConfigType($this->mapper, $this->flows, $caller);
+		$type = $this->typeOver($this->mapper, $this->flows, $caller);
 
 		$this->mapper->expects($this->never())->method('insert');
 		$this->expectException(DoesNotExistException::class);
@@ -287,4 +288,44 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$this->assertSame('manual', $captured->getTrigger());
 		$this->assertSame([['id' => 's1', 'from' => 'a', 'to' => 'b']], $captured->getEdges());
 	}//end testARoundTripPreservesTheFlowShape()
+
+	/**
+	 * A bundle flow with a step the installer may not author is refused before anything is stored.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testInstallRefusesAStepTheInstallerMayNotAuthor(): void {
+		$mail = [['id' => 'mail', 'type' => 'openregister.send-email', 'config' => []]];
+		$this->flows->expects($this->once())
+			->method('assertCallerMayAuthor')
+			->with(['nodes' => $mail, 'edges' => []])
+			->willThrowException(new FlowNodeRightRefused(nodeType: 'openregister.send-email', step: 'mail', right: 'flow.node.send-email'));
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->type->deserialise(['flows' => [['name' => 'Relay', 'trigger' => 'manual', 'nodes' => $mail, 'edges' => []]]]);
+	}//end testInstallRefusesAStepTheInstallerMayNotAuthor()
+
+	/**
+	 * The type over the Processes flow definitions, on this mapper, flow service and caller.
+	 *
+	 * @param FlowMapper  $mapper The flow store.
+	 * @param FlowService $flows  The scoped flow reads and the authoring check.
+	 * @param FlowCaller  $caller Who installs.
+	 *
+	 * @return FlowShareableConfigType
+	 */
+	private function typeOver(FlowMapper $mapper, FlowService $flows, FlowCaller $caller): FlowShareableConfigType {
+		return new FlowShareableConfigType(
+			definitions: new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+				mapper: $mapper,
+				flows: $flows,
+				versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
+				caller: $caller,
+				active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
+		);
+	}//end typeOver()
 }//end class

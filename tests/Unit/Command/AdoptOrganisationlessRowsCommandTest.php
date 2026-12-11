@@ -35,6 +35,11 @@ use Symfony\Component\Console\Tester\CommandTester;
  * The command over three tables: one with nothing to adopt, one with an organisation to give, one without.
  *
  * @covers \OCA\OpenRegister\Command\AdoptOrganisationlessRowsCommand
+ * @uses \OCA\OpenRegister\Command\MagicTableCommand
+ * @uses \OCA\OpenRegister\Command\MagicTableRun
+ * @uses \OCA\OpenRegister\Command\MagicTableTarget
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class AdoptOrganisationlessRowsCommandTest extends TestCase {
 

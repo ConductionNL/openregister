@@ -38,6 +38,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
  * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator
+ * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
+ * @uses \OCA\OpenRegister\Service\Handoff\HandoffKindContracts
+ * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
  */
 class HandoffDeclarationChecksListenerTest extends TestCase {
 

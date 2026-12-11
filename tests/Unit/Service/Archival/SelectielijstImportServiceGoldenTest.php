@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
@@ -69,8 +69,8 @@ class SelectielijstImportServiceGoldenTest extends TestCase {
 				return $objects;
 			}
 		);
-		$saveObject = $this->createMock(SaveObject::class);
-		$saveObject->method('saveObject')->willReturnCallback(
+		$saveObject = $this->createMock(ObjectWriterInterface::class);
+		$saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data): ObjectEntity {
 				if (($data['categorie'] ?? null) === 'boom') {
 					throw new RuntimeException('disk full');

@@ -65,6 +65,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricLevel::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SheetHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**

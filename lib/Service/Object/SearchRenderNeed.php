@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -79,7 +80,7 @@ final class SearchRenderNeed {
 	 */
 	private function declaresAuthorization(mixed $schema): bool {
 		if ($schema instanceof Schema) {
-			return $schema->hasPropertyAuthorization();
+			return (new PropertyAuthorization())->hasAny(properties: $schema->getProperties());
 		}
 
 		return is_array($schema) === true && $this->propertiesDeclareAuthorization(properties: ($schema['properties'] ?? null));

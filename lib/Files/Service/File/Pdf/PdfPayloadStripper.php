@@ -495,7 +495,7 @@ class PdfPayloadStripper {
 	 * @return PDFObject|null The catalog.
 	 */
 	private function rootObject(PDFDoc $doc): ?PDFObject {
-		$trailer = PdfReachableSerialiser::trailerOf(doc: $doc);
+		$trailer = (new PdfReachableSerialiser())->trailerOf(doc: $doc);
 		if ($trailer === null || isset($trailer['Root']) === false) {
 			return null;
 		}

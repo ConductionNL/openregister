@@ -96,6 +96,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileSidebarController', 'OCA\\OpenRegister\\Controller\\FileSidebarController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileTextController', 'OCA\\OpenRegister\\Controller\\FileTextController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FilesController', 'OCA\\OpenRegister\\Controller\\FilesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\GeoController', 'OCA\\OpenRegister\\Controller\\GeoController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\GraphQLController', 'OCA\\OpenRegister\\Controller\\GraphQLController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\GraphQLSubscriptionController', 'OCA\\OpenRegister\\Controller\\GraphQLSubscriptionController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\HeartbeatController', 'OCA\\OpenRegister\\Controller\\HeartbeatController');
@@ -266,7 +267,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\OfficeSessionService', 'OCA\\OpenRegister\\Service\\File\\OfficeSessionService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionManagerConverter', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionManagerConverter');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Office\\ConversionWorkFolder', 'OCA\\OpenRegister\\Service\\File\\Office\\ConversionWorkFolder');
-	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator', 'OCA\\OpenRegister\\Service\\File\\Pdf\\Fallback\\PdfOdtFallbackOrchestrator');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfMetadataSanitizer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfMetadataSanitizer');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfStructureInspector', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfStructureInspector');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfTextReplacer', 'OCA\\OpenRegister\\Service\\File\\Pdf\\PdfTextReplacer');

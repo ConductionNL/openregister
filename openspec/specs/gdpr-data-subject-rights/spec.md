@@ -43,12 +43,20 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **GIVEN** a request received on a given date
 - **WHEN** the due date is computed
 - **THEN** the due date MUST be exactly one month after the received date
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectDeadlineTest::testComputeDueAtAddsOneMonth (the Cases tab shows the stamped deadline: gdpr-dsr-cases-deadline.spec.ts)
 
 #### Scenario: A single extension adds two months
 - **GIVEN** a request with a computed base due date and an extension reason
 - **WHEN** the deadline is extended
 - **THEN** the extended deadline MUST be exactly two months after the base due date
 - **AND** a second extension attempt MUST be rejected (the deadline may be extended only once)
+
+#### Scenario: A handler extends a case's deadline once
+- **GIVEN** a data-subject-request case with a `dueAt` and no `extendedUntil`, and a handler who may act on it
+- **WHEN** the handler sends `POST /api/gdpr/cases/{id}/extend` with a `reason` (the Cases tab's "Extend deadline by two months" action)
+- **THEN** the case MUST record `extendedUntil` = `dueAt` + two months and `extensionReason` = the reason
+- **AND** a request without a reason, or on a case without a readable `dueAt`, MUST be refused with 400 and change nothing
+- **AND** a second extension MUST be refused with 409, and the Cases tab MUST show the extension reason and no further extend action
 
 #### Scenario: Overdue detection
 - **GIVEN** a request whose due date is in the past relative to a reference time
@@ -72,12 +80,14 @@ processing-activity so the immutable audit trail records them.
 - **WHEN** `findSubjectData()` is called for that subject with RBAC scoping enabled
 - **THEN** it MUST return the subject's objects from both registers that the caller is authorised to read
 - **AND** objects the caller is not authorised to read MUST NOT be returned
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testFindSubjectDataIsRbacScopedAcrossRegisters
 
 #### Scenario: An access export assembles the subject's data into a portable bundle
 - **GIVEN** a data subject with indexed objects
 - **WHEN** `assembleAccessExport()` is called for that subject (art-15 / art-20)
 - **THEN** it MUST return a bundle containing the subject's discovered objects in a portable, serialisable shape
 - **AND** the bundle MUST record which PII attributes triggered each object's inclusion
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testAssembleAccessExportBuildsBundle
 
 ### Requirement: Erasure honours legal hold and is mode-parameterised
 The service's `erase()` operation (art-17) SHALL accept an erasure **mode**
@@ -96,6 +106,7 @@ reports what would be erased and what is held without mutating anything.
 - **THEN** the object without a hold MUST be erased
 - **AND** the object under legal hold MUST NOT be erased
 - **AND** the held object MUST be reported in the result as `held` (withheld due to retention), not as `erased`
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testEraseRespectsLegalHold
 
 #### Scenario: Erase mode is selectable
 - **GIVEN** a subject with a matching object
@@ -103,6 +114,7 @@ reports what would be erased and what is held without mutating anything.
 - **THEN** the object MUST be soft-deleted (its `deleted` metadata set)
 - **AND WHEN** `erase()` is called with mode `pseudonymise`
 - **THEN** the subject's matching field values MUST be pseudonymised in place rather than the whole object soft-deleted
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testEraseModesBehaveDifferently
 
 ### Requirement: Immutable audit of request fulfilment
 OpenRegister SHALL capture all fulfilment writes performed by
@@ -116,6 +128,7 @@ data-subject request is independently verifiable after the fact.
 - **GIVEN** the DSAR processing activity is configured
 - **WHEN** the service rectifies or erases an object for a subject
 - **THEN** the object write MUST carry the DSAR processing-activity attribution so the audit trail records it under that activity
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by DataSubjectRequestServiceTest::testRectifyAttributesDsarProcessingActivity
 
 ### Requirement: An erasure is previewed with counts before it runs (REQ-DSR-001)
 
@@ -216,12 +229,14 @@ audit entry SHALL be altered.
 - **GIVEN** a record whose audit diffs held the anonymised values
 - **WHEN** it is anonymised and the chain is verified
 - **THEN** the verification passes
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by AuditTrailAnonymisationTargetTest::testTheChainVerifiesAfterTheResealAndTheActIsOnIt
 
 #### Scenario: the removal is itself on the record
 
 - **GIVEN** the same record
 - **WHEN** its audit trail is read
 - **THEN** an entry names the anonymisation, its authorisation and the properties affected
+- @e2e exclude service behaviour with no screen of its own (deadline maths, subject discovery, erasure and audit chain run in PHP and over the API); asserted by AuditTrailAnonymisationTargetTest::testTheChainVerifiesAfterTheResealAndTheActIsOnIt (the act entry, its actor and object)
 
 #### Scenario: unrelated entries are untouched
 
@@ -279,3 +294,50 @@ RBAC, tenant scoping and legal holds SHALL apply to objects found through a decl
 - **WHEN** the handler requests the subject's data
 - **THEN** that enrolment is not returned
 - @e2e exclude {authorisation; covered by a unit test with a real tenant fixture}
+
+### Requirement: Discovery also finds drafts that carry the subject id
+
+A draft holds half-filled form input, and its creation listeners are held until it leaves draft (openregister#4633), so the entity index never sees it. The declared-field discovery SHALL therefore ask every search for drafts too (`_drafts: any`), so an access or erasure request also finds a draft whose schema-declared subject id field holds the subject. RBAC and tenant scoping SHALL apply unchanged: a draft the handler may not read stays out, as any other record (openregister#4708, Ruben's decision of 8 December 2026: a draft-aware pass plus audit redaction).
+
+#### Scenario: a draft enrolment keyed on the subject is found
+
+- **GIVEN** a schema that declares `learnerId` as a subject id field, and a draft enrolment whose `learnerId` is the subject
+- **WHEN** the handler requests the subject's data
+- **THEN** the declared-field search asks for drafts too and the draft enrolment is among the hits
+- @e2e exclude {service consumed by apps; pinned by SubjectDeclaredFieldIndexTest::testADeclaringSchemaIsSearchedInEachRegisterScoped}
+
+### Requirement: A data-subject request also finds the subject in drafts
+
+The entity index is filled by the detector when an object is created or updated, and a draft holds those listeners until it leaves draft, so a name or an e-mail address typed into a half-filled form is never indexed. Discovery SHALL therefore also read the drafts of every register and schema, and only the drafts (`_drafts: true`, the list lens's drafts-alone value; RBAC and tenant scoping as for every other source) and keep each draft that holds the subject in a text value at any depth. Under the `exact` match mode the subject SHALL stand as a whole word (no letter or digit right before or after it, case-insensitive); under `ilike` any case-insensitive substring SHALL match. The text values that hold the subject SHALL be returned as the hit's matched values with category `draft`, so an erasure scrubs exactly those (openregister#4708).
+
+#### Scenario: an address typed into a draft note is found
+
+- **GIVEN** a draft whose `note` reads `Bel jan@example.nl terug`, and no index entry for it
+- **WHEN** the handler requests the data of `jan@example.nl`
+- **THEN** the draft is among the hits with that note as a matched value of category `draft`
+- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testEveryTablesDraftsAreReadScopedAndTheHoldingValuesReturned}
+
+#### Scenario: an exact request does not match part of a word
+
+- **GIVEN** drafts named `Janssen` and `Jan de Vries`
+- **WHEN** the handler requests `jan` in `exact` mode
+- **THEN** only `Jan de Vries` is returned; in `ilike` mode both are
+- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testExactIsAWholeWordAndIlikeASubstring}
+
+#### Scenario: a published record that mentions the subject is not a draft hit
+
+- **GIVEN** a published object whose free-text `note` mentions the subject, and no index entry for it
+- **WHEN** the handler previews an erasure for that subject
+- **THEN** the draft pass does not read that object and it is not among the hits, so a whole-object erasure does not destroy it
+- @e2e exclude {service consumed by apps; pinned by SubjectDraftTextIndexTest::testTheSearchAsksTheLensForDraftsAlone}
+
+### Requirement: A removed draft leaves no values in the audit trail
+
+A draft is removed for good and no tombstone of unsent input is kept (form-destination), but its saves wrote audit entries holding what was typed. When a draft is removed, every property of every stored diff of that draft SHALL be redacted through the archival anonymisation primitive (the redaction marker on both sides), one `archival.anonymise` entry SHALL record the act under the removing user or job with decision `draft.removed`, and the hash chain SHALL be re-sealed from the first rewritten row. This SHALL run before the `draft.removed` entry is written, so that entry keeps its facts. A failure SHALL NOT bring the draft back: it is logged with the draft's uuid and the error class only (openregister#4708).
+
+#### Scenario: a typed and cleared value goes too
+
+- **GIVEN** a draft whose create entry holds `phone: 0612345678` and whose later update cleared it
+- **WHEN** the draft is removed
+- **THEN** both entries carry the redaction marker for `phone` and `name`, an `archival.anonymise` entry names the remover, and the chain is re-sealed
+- @e2e exclude {audit chain internals; pinned by DraftTrailRedactionTest::testEveryValueOfEveryEntryIsRedactedAndTheActNamesTheUser}

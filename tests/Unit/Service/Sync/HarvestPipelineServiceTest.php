@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Sync\HarvestHttpClient;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\IBatchSourceFetcher;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
@@ -74,6 +75,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class HarvestPipelineServiceTest extends TestCase {
 
@@ -451,11 +460,11 @@ class HarvestPipelineServiceTest extends TestCase {
 
 	public function testMaxItemsPerRunDefaultsAndIsBounded(): void {
 		$source = $this->makeSource();
-		$this->assertSame(1000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(50000);
-		$this->assertSame(10000, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(10000, HarvestSourceRules::maxItemsPerRun($source));
 		$source->setMaxItemsPerRun(0);
-		$this->assertSame(1, HarvestPipelineService::maxItemsPerRun($source));
+		$this->assertSame(1, HarvestSourceRules::maxItemsPerRun($source));
 	}
 
 	public function testAnIdNamedInErrorsIsSeenAndTheRunStaysComplete(): void {
@@ -704,5 +713,25 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->pipeline->run(new HarvestRun($this->makeSource(), $fetcher, 'exec-la'));
 
 		$this->assertInstanceOf(\DateTime::class, $settled[SyncRecordStatus::IMPORTED]->getLastAppliedAt());
+	}
+	public function testAnUntrackedItemIsNeverEditedLocally(): void {
+		$method = new \ReflectionMethod(HarvestPipelineService::class, 'editedLocally');
+		// Any read of the local object would throw: an untracked item never looks at it.
+		$local = new class {
+			public function __call(string $name, array $args): mixed {
+				throw new \LogicException('read ' . $name);
+			}
+		};
+
+		$this->assertFalse($method->invoke($this->pipeline, null, $local));
+	}
+
+	public function testAClaimingHitWithoutAnIdentityClaimsNothing(): void {
+		$source = $this->makeSource();
+		$source->setIdentityProperty('kvk');
+		$this->objectService->method('searchObjects')->willReturn([['@self' => ['name' => 'no id']]]);
+		$method = new \ReflectionMethod(HarvestPipelineService::class, 'claimingObject');
+
+		$this->assertNull($method->invoke($this->pipeline, $source, 'ext-1'));
 	}
 }//end class

@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Repair\WidenMagicNumberColumns;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +36,7 @@ use RuntimeException;
 class WidenMagicNumberColumnsTest extends TestCase {
 
 	public function testEachTableIsWidenedAndAFailureDoesNotStopTheSweep(): void {
-		$mapper = $this->createMock(MagicMapper::class);
+		$mapper = $this->createMock(ObjectTablesInterface::class);
 		$mapper->method('listMagicTableNames')->willReturn(['openregister_table_a', 'openregister_table_b', 'openregister_table_c']);
 		$mapper->expects($this->exactly(3))->method('widenNumberColumnsToDefault')->willReturnCallback(
 			static function (string $tableName): array {

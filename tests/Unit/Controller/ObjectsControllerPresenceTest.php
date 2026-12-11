@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PresenceLookup;
+use OCA\OpenRegister\Listener\PresencePushInterface;
 
 /**
  * Contract tests for objects#presenceBeat, presenceDepart and presenceList.
@@ -62,6 +63,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private PresenceService&MockObject $presence;
 	private IRequest&MockObject $request;
+	private PresencePushInterface&MockObject $pusher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -71,11 +73,16 @@ class ObjectsControllerPresenceTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->presence = $this->createMock(PresenceService::class);
 		$this->request = $this->createMock(IRequest::class);
+		$this->pusher = $this->createMock(PresencePushInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === ObjectPresenceInterface::class) {
 					return new ObjectPresenceTracker(presence: $this->presence);
+				}
+
+				if ($id === PresencePushInterface::class) {
+					return $this->pusher;
 				}
 
 				if ($id === 'userId') {
@@ -206,6 +213,62 @@ class ObjectsControllerPresenceTest extends TestCase {
 		$this->assertSame([['userId' => 'bob']], $response->getData()['present']);
 		$this->assertSame(ObjectPresenceInterface::BEAT_SECONDS, $response->getData()['beatSeconds']);
 	}//end testARenewedBeatAnswersTheOthersAndTheIntervalWithoutPushing()
+
+	/**
+	 * An arriving beat pushes everybody now present to the object's watchers.
+	 *
+	 * @return void
+	 */
+	public function testAnArrivingBeatPushesWhoIsPresent(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('heartbeat')->willReturn(['arrived' => true]);
+		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
+		$this->pusher->expects($this->once())->method('pushPresence')->with(
+			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'uuid-123'),
+			[['userId' => 'bob']]
+		);
+
+		$response = $this->controller->presenceBeat('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+	}//end testAnArrivingBeatPushesWhoIsPresent()
+
+	/**
+	 * A renewed beat pushes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARenewedBeatPushesNothing(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('heartbeat')->willReturn(['arrived' => false]);
+		$this->presence->method('present')->willReturn([]);
+		$this->pusher->expects($this->never())->method('pushPresence');
+
+		$this->controller->presenceBeat('reg', 'sch', 'uuid-123');
+	}//end testARenewedBeatPushesNothing()
+
+	/**
+	 * A real departure pushes who is left to the object's watchers.
+	 *
+	 * @return void
+	 */
+	public function testARealDeparturePushesWhoIsLeft(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('depart')->willReturn(true);
+		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
+		$this->pusher->expects($this->once())->method('pushPresence')->with(
+			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'uuid-123'),
+			[['userId' => 'bob']]
+		);
+
+		$response = $this->controller->presenceDepart('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['userId' => 'bob']], $response->getData()['present']);
+	}//end testARealDeparturePushesWhoIsLeft()
 
 	/**
 	 * Departing when the caller was not there changes nothing and still

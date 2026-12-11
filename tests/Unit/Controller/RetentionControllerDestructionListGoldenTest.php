@@ -17,7 +17,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\DestructionService;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\BackgroundJob\IJobList;
@@ -48,8 +47,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  */
 class RetentionControllerDestructionListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/retention-destruction-list-golden.json';
@@ -119,7 +118,6 @@ class RetentionControllerDestructionListGoldenTest extends TestCase {
 			$this->request($case),
 			$this->retentionService($case),
 			$this->createMock(ObjectRetentionHandler::class),
-			$this->createMock(SaveObject::class),
 			$this->objectMapper($case),
 			$this->schemaMapper($case),
 			$this->auditMapper(),
@@ -274,7 +272,7 @@ class RetentionControllerDestructionListGoldenTest extends TestCase {
 
 	private function auditMapper(): AuditTrailMapper {
 		$mapper = $this->createMock(AuditTrailMapper::class);
-		$mapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function (ObjectEntity $object, ...$rest) {
+		$mapper->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(function (ObjectEntity $object, ...$rest) {
 			$this->calls[] = ['audit.createAuditTrailEntry' => [$object->getUuid(), ...$rest]];
 			return new AuditTrail();
 		}));

@@ -303,6 +303,28 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		$this->assertSame('en', $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
 	}
 
+	/**
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testAForcedInstanceLanguageWinsOverTheUserPreference(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->with('force_language', false)->willReturn('ru_RU');
+		$config->expects($this->never())->method('getUserValue');
+
+		$this->assertSame('ru', $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
+	}
+
+	/**
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testAnInstanceWithoutAForcedLanguageReadsTheUserPreference(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->with('force_language', false)->willReturn(false);
+		$config->method('getUserValue')->willReturn('de');
+
+		$this->assertSame('de', $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
+	}
+
 	public function testTheUserPreferenceWinsOverTheInstanceLanguage(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('nl');

@@ -16,6 +16,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
@@ -167,6 +168,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no organisation'));
 		$reflection->getProperty('container')->setValue($controller, $container);
+		$reflection->getProperty('logger')->setValue($controller, $this->createMock(LoggerInterface::class));
 		$answer = $reflection->getMethod($method)->invokeArgs($controller, $args);
 		if ($this->calls === []) {
 			return $answer;

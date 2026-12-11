@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
@@ -52,7 +53,7 @@ use Psr\Log\LoggerInterface;
  *   (UserController and RateLimitMiddleware); splitting into sub-services would scatter
  *   the security surface without reducing per-method complexity.
  */
-class SecurityService implements LoginSecurityInterface, RateLimitResetInterface, InboundAuthRateLimitInterface {
+class SecurityService implements LoginSecurityInterface, RateLimitResetInterface, InboundAuthRateLimitInterface, RequestSecurityInterface {
 
 	/**
 	 * Cache instance for storing rate limit data

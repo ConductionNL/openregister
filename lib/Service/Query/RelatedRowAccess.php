@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Query;
 
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
@@ -235,7 +236,7 @@ class RelatedRowAccess {
 	 */
 	public function assertReadable(RelatedRowFilter $filter, Schema $schema): void {
 		$properties = $schema->getProperties();
-		$explicit = ExplicitReveal::explicitProperties(schema: $schema);
+		$explicit = ExplicitRevealRules::explicitProperties(schema: $schema);
 		foreach (self::fieldsRead(filter: $filter) as $field) {
 			self::assertNotRevealOnly(field: $field, explicit: $explicit);
 			if (array_key_exists($field, $properties) === false

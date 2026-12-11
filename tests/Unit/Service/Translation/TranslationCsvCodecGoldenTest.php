@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * including key order, so a refactor cannot move a column or a fallback.
  *
  * @covers \OCA\OpenRegister\Service\Translation\TranslationCsvCodec
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class TranslationCsvCodecGoldenTest extends TestCase {
 
@@ -44,9 +46,9 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @return TranslationCsvCodec
 	 */
 	private function codec(array $translatable): TranslationCsvCodec {
-		$handler = $this->createStub(TranslationHandler::class);
-		$handler->method('getTranslatableProperties')->willReturn($translatable);
-		return new TranslationCsvCodec($handler);
+		$objects = $this->createStub(ObjectReaderInterface::class);
+		$objects->method('translatableProperties')->willReturn($translatable);
+		return new TranslationCsvCodec($objects);
 	}//end codec()
 
 	/**

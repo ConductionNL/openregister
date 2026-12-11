@@ -664,3 +664,20 @@ caller could not list.
 - **GIVEN** a user who may list only the cases of their own organisation
 - **WHEN** a report counts cases grouped by `assignee`
 - **THEN** the counts SHALL include only that organisation's cases
+
+### Requirement: The PHP fallback row cap is an administered setting
+
+A PHP fallback read (an engine without a native expression, a `count_distinct` join, a
+cross-schema run) SHALL hydrate at most `aggregationFallbackRowCap` rows per read, an
+integer app setting with default 10 000 and a floor of 1; a capped read SHALL mark its answer
+`truncated`. The native SQL paths SHALL NOT be capped. The cap bounds the memory one request
+can force by varying a filter past the aggregation cache.
+
+#### Scenario: an administrator raises the cap
+- **GIVEN** `occ config:app:set openregister aggregationFallbackRowCap --value=50000 --type=integer`
+- **WHEN** a fallback read runs over 30 000 objects
+- **THEN** it SHALL read all 30 000 and SHALL NOT mark the answer `truncated`
+
+#### Scenario: no setting
+- **WHEN** the setting is absent or below 1
+- **THEN** the cap SHALL be 10 000, or 1 for a value below 1

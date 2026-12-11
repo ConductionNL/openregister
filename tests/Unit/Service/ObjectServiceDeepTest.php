@@ -440,6 +440,35 @@ class ObjectServiceDeepTest extends TestCase {
 
 	}//end testScalarFilterReadsTheNestedSelfScope()
 
+	/**
+	 * Test scalarFilter falls back to the top-level `register`/`schema` keys
+	 * findAll()'s docblock documents, after the filter and the `@self` filter
+	 * (openregister#2426: such a call ran unscoped and found nothing).
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 *
+	 * @return void
+	 */
+	public function testScalarFilterReadsTheDocumentedTopLevelScope(): void {
+		$method = new \ReflectionMethod(ObjectService::class, 'scalarFilter');
+
+		$read = fn (array $config, string $key): mixed => $method->invoke($this->service, $config, $key);
+
+		$topLevel = ['register' => 5, 'schema' => 'tenders', 'filters' => ['status' => 'open']];
+		$this->assertSame(expected: 5, actual: $read(config: $topLevel, key: 'register'));
+		$this->assertSame(expected: 'tenders', actual: $read(config: $topLevel, key: 'schema'));
+
+		$filterWins = ['register' => 'top', 'filters' => ['register' => 'flat']];
+		$this->assertSame(expected: 'flat', actual: $read(config: $filterWins, key: 'register'));
+
+		$selfWins = ['register' => 'top', 'filters' => ['@self' => ['register' => 'nested']]];
+		$this->assertSame(expected: 'nested', actual: $read(config: $selfWins, key: 'register'));
+
+		$this->assertNull(actual: $read(config: ['register' => ['a', 'b']], key: 'register'));
+		$this->assertNull(actual: $read(config: ['register' => ''], key: 'register'));
+
+	}//end testScalarFilterReadsTheDocumentedTopLevelScope()
+
 	// =========================================================================
 	// extractUuidAndNormalizeObject (private)
 	// =========================================================================

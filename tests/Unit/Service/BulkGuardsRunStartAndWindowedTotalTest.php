@@ -45,6 +45,9 @@ use Symfony\Component\Workflow\Workflow;
  * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery
+ * @uses \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Exception\BulkJobRefusedException
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class BulkGuardsRunStartAndWindowedTotalTest extends TestCase {
 

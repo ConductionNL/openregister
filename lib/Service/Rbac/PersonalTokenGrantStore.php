@@ -60,7 +60,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @var string
 	 */
-	public const ACTOR_PREFIX = 'app-password:';
+	public const ACTOR_PREFIX = PersonalTokenActor::PREFIX;
 
 	/**
 	 * How many renewals a record keeps; the oldest drop off first.
@@ -247,7 +247,7 @@ class PersonalTokenGrantStore {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	public static function actorId(string $tokenId): string {
-		return self::ACTOR_PREFIX.$tokenId;
+		return PersonalTokenActor::idOf(tokenId: $tokenId);
 	}//end actorId()
 
 	/**
