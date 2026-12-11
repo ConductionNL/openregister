@@ -3,8 +3,9 @@ Rig: NC 34.0.7 + PostgreSQL 16 + APCu (local) + Redis (distributed + locking), p
 OR main a9d89d4b + openregister#14827 DI fix applied on the rig only, launchpad main 53c0f342 (+ launchpad#4194 lib files), Talk 24.0.9.
 
 Classifies done-launchpad's two UNCLASSIFIED reds (e2e-red/launchpad-2026-12-11-done-cloud-c.txt):
-  service-health-ping.spec.ts (whole file 15/15 passed, :706 included) = RIG: the refresh job runs in the CLI and must share
-    the web cache; green with memcache.distributed = Redis, red on an APCu-only rig (as live-launchpad-1 03:22Z RIG NOTE).
+  service-health-ping.spec.ts (whole file 15/15 passed, :706 included) = RIG: green here with BOTH memcache.distributed = Redis
+    and openregister#14827 applied, so this run cannot tell which one mattered. Candidates: the CLI refresh job must share the
+    web cache (live-launchpad-1 03:22Z RIG NOTE), or OR main's slow occ from the DI cycle (live-launchpad-1 13:18Z: 15/15 with #14827).
   widget-picker-miniatures.spec.ts (3/3 passed, :112 included) = SANDBOX: needs Talk for the communities miniature; green with Talk 24.0.9.
 No app red left from that list. people-widget-search:320 is live-launchpad-1's (coordinator DECISION 12:09:54Z).
 
