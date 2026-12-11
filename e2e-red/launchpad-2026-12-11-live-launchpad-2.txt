@@ -1,0 +1,15 @@
+# live-launchpad-2, 10 Dec 21:44Z - 11 Dec 01:16Z. Own rig: NC 34.0.7 + PostgreSQL 16 (+ APCu from 23:30Z), php -S :8097 (8 workers, pcov off, router), OR main 5de9fccd, launchpad MAIN (development is locked, ADR-122), nextcloud-vue 2.312.0-dev.103, Playwright 1.65.2, --workers=1. One container restart at ~00:30Z (rig survived, run resumed).
+# Covered: every spec file from a* through integrations-page.spec.ts, plus the 53 files around main's newest commits. NOT run this pass: 126 files, from kiosk-looks-like-the-dashboard.spec.ts onward (alphabetically).
+MERGED (main):
+- #3993 APP FIX: Enter/Space on a focused card opened no widget menu in edit mode (CnPageEditor's cell wrapper swallowed CnDashboardGrid's synthetic contextmenu). versioning-ui 5/5, grid-layout-keyboard 6/6, keyboard-widget-repositioning 3/3.
+- #4026 APP FIX: the title's edit menu showed Move; REQ-TTL-003 says Configure + note only. dashboard-title-widget 6/6.
+- spec fixes: #3994 tiles-rendering 14/14, #3995 tiles-import-discovery 6/6, #4018 app-catalogue 6/6, #4019 discover-server-services, #4020 office-tiles (tile card opens its form on a click, nc-vue#3271); #3996 widget-collision-placement 3/3, #3997 grid-layout-placement 8/8 (REQ-GRID-006 first free spot); #4000 links-widget* 53/53 (kit form on Nc fields, edit window 'Widget settings: Links'); #4012 admin-roles-board 4/4 (Dashboard admins card, #3461); #4016 allowed-websites-list 3/3 (Name field, #3977); #4021 dashboard-acknowledgements 14/14 ('Confirm before <day month>'); #4024 dashboard-import-archives 10/10 ('Launchpad' spelling).
+ALREADY FIXED ON MAIN BY ANOTHER LANE during this run: cross-widget-filter-manifest-warnings, divider-widget (#4006).
+SANDBOX (not app reds):
+- widget-picker-miniatures.spec.ts:111 needs Talk + dossiq/integriq.
+- activity-feed-integration.spec.ts:765 'ten edits = one entry' needs a shared cache (red without memcache, green with APCu).
+- files-widget-actions.spec.ts:210 50 MB upload: 413 from php -S default upload limits.
+- header-search-is-core.spec.ts:135 compares with Deck (not installed).
+- integrations-page.spec.ts:178 needs integriq (app_connection 404).
+- office-tiles.spec.ts:172 skips: no office app registers a file creator.
+FLAKY once, green 3/3 alone: dashboard-view-analytics.spec.ts:1324 (two tabs, one view-event; ran during my JS rebuild). widgets-placements-api.spec.ts:339 user_status 401 once; endpoint answers 200 by hand.
