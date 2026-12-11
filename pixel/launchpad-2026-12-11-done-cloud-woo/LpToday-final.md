@@ -1,49 +1,6 @@
 # LpToday  (/apps/launchpad/)
 
-components: board 25, live 20, paired 17, flagged 8
-
-## card: Good morning, Pieter  [position]  flags 9, crop mismatch 67.9%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| header (title row) | present | absent |  | FLAG chrome |
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 188.1 | 188 | -0.1 |  |
-| props.padding.top | 18 | 16 | -2 |  |
-| props.padding.bottom | 18 | 16 | -2 |  |
-| props.padding.left | 20 | 24 | 4 |  |
-| props.padding.right | 20 | 24 | 4 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 0 | -1 | FLAG border absent on live |
-| props.border.right | 1 | 0 | -1 | FLAG border absent on live |
-| props.border.bottom | 1 | 0 | -1 | FLAG border absent on live |
-| props.border.left | 1 | 0 | -1 | FLAG border absent on live |
-| props.borderColor | rgb(35, 74, 120) | rgb(27, 28, 29) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(35, 74, 120) | rgb(54, 105, 165) |  | FLAG color |
-| props.boxShadow | none | none |  |  |
-| props.gap | 6 |  |  |  |
-| header.fontSize | 24 |  |  |  |
-| header.fontWeight | 700 |  |  |  |
-| header.lineHeight | 28.8 |  |  |  |
-| header.color | rgb(255, 255, 255) |  |  |  |
-| header.letterSpacing | 0 |  |  |  |
-| header.textTransform | none |  |  |  |
-| header.fontFamily | Fira Sans |  |  |  |
-| header.titleInsetLeft | 21 |  |  |  |
-| header.titleInsetTop | 77.4 |  |  |  |
-| header.rowBorderBottom | 0 |  |  |  |
-| header.actions | 0 |  |  |  |
-| header.separator | 0 |  |  |  |
-| content.firstRowInsetLeft | 21 | 24 | 3 | FLAG spacing |
-| content.minInsetLeft | 21 | 24 | 3 | FLAG spacing |
-| content.gapBelowTitle | 7.8 |  |  |  |
-| content.insetTop |  | 79 |  |  |
-| structure | meta / title / meta | meta / title / deadline |  | FLAG structure differs |
-| header |  |  |  |  |
+components: board 25, live 19, paired 19, flagged 8
 
 ## card: card@1595,224  [position]  flags 4, crop mismatch n/a%
 
@@ -75,7 +32,7 @@ components: board 25, live 20, paired 17, flagged 8
 | header |  |  |  |  |
 | structure | meta / title / meta | meta |  | FLAG structure differs |
 
-## card: New colleagues  [position]  flags 4, crop mismatch 4.6%
+## card: New colleagues  [title]  flags 4, crop mismatch 4.2%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
@@ -116,14 +73,14 @@ components: board 25, live 20, paired 17, flagged 8
 | content.insetTop |  |  |  |  |
 | structure | title / divider / meta / divider / meta / divider / meta | title / divider / pill meta / meta / divider / pill meta / meta / divider / pill meta / meta |  | FLAG structure differs |
 
-## card: Find a colleague by expertise  [position]  flags 2, crop mismatch n/a%
+## card: Calendar today  [title]  flags 2, crop mismatch 5.2%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 264.1 | 324 | 59.9 |  |
+| rect.w | 454 | 454 | 0 |  |
+| rect.h | 460.2 | 460 | -0.2 |  |
 | props.padding.top | 16 | 16 | 0 |  |
-| props.padding.bottom | 8 | 12 | 4 |  |
+| props.padding.bottom | 12 | 12 | 0 |  |
 | props.padding.left | 18 | 18 | 0 |  |
 | props.padding.right | 18 | 18 | 0 |  |
 | props.margin.top | 0 | 0 | 0 |  |
@@ -138,7 +95,7 @@ components: board 25, live 20, paired 17, flagged 8
 | props.borderRadius | 0 | 0 | 0 |  |
 | props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
 | props.boxShadow | none | none |  |  |
-| props.gap | 8 | 0 | -8 |  |
+| props.gap | 2 | 0 | -2 |  |
 | header.fontSize | 16 | 16 | 0 |  |
 | header.fontWeight | 700 | 700 | 0 |  |
 | header.lineHeight | 19.2 | 19.2 | 0 |  |
@@ -148,16 +105,16 @@ components: board 25, live 20, paired 17, flagged 8
 | header.fontFamily | Fira Sans | Fira Sans |  |  |
 | header.titleInsetLeft | 19 | 19 | 0 |  |
 | header.titleInsetTop | 17 | 17 | 0 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.rowBorderBottom | 0 | 1 | 1 |  |
 | header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft | 19 | 19 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 79 | 172 | 93 | FLAG spacing |
 | content.minInsetLeft | 19 | 19 | 0 |  |
-| content.gapBelowTitle | 8 | 11.2 | 3.2 | FLAG spacing |
+| content.gapBelowTitle | 18 | 27.2 | 9.2 | FLAG spacing |
 | content.insetTop |  |  |  |  |
-| structure | title / divider / pill meta / meta / divider / pill meta / meta | title / pill / divider / pill meta / divider / pill meta / meta |  | FLAG structure differs |
+| structure | title meta / divider / meta / divider / meta pill / meta / divider / meta / divider / meta / divider / meta / divider / meta |  |  |  |
 
-## card: From the municipal secretary  [position]  flags 1, crop mismatch n/a%
+## card: From the municipal secretary  [title]  flags 2, crop mismatch n/a%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
@@ -196,9 +153,50 @@ components: board 25, live 20, paired 17, flagged 8
 | content.minInsetLeft | 21 | 19 | -2 |  |
 | content.gapBelowTitle | 10 | 12.2 | 2.2 | FLAG spacing |
 | content.insetTop |  |  |  |  |
-| structure | title / deadline / meta | title / deadline / meta |  |  |
+| structure | title / deadline / meta | title / meta |  | FLAG structure differs |
 
-## card: Working at the city office  [position]  flags 1, crop mismatch 4.4%
+## card: Find a colleague by expertise  [title]  flags 1, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 264.1 | 324 | 59.9 |  |
+| props.padding.top | 16 | 16 | 0 |  |
+| props.padding.bottom | 8 | 12 | 4 |  |
+| props.padding.left | 18 | 18 | 0 |  |
+| props.padding.right | 18 | 18 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 8 | 0 | -8 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 19.2 | 0 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 19 | 19 | 0 |  |
+| header.titleInsetTop | 17 | 17 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 19 | 19 | 0 |  |
+| content.minInsetLeft | 19 | 19 | 0 |  |
+| content.gapBelowTitle | 8 | 11.2 | 3.2 | FLAG spacing |
+| content.insetTop |  |  |  |  |
+| structure | title / divider / pill meta / meta / divider / pill meta / meta | title / divider / pill meta / divider / pill meta / meta |  |  |
+
+## card: Working at the city office  [title]  flags 1, crop mismatch 4.5%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
@@ -239,7 +237,7 @@ components: board 25, live 20, paired 17, flagged 8
 | content.insetTop |  |  |  |  |
 | structure | title meta / meta / table | title / meta / table |  | FLAG structure differs |
 
-## card: News  [position]  flags 1, crop mismatch 5.7%
+## card: News  [title]  flags 1, crop mismatch 5.6%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
@@ -280,7 +278,7 @@ components: board 25, live 20, paired 17, flagged 8
 | content.insetTop |  |  |  |  |
 | structure | title meta / divider / meta / divider / meta / divider / deadline / meta / divider / meta / divider / meta | title meta / meta / deadline / meta |  | FLAG structure differs |
 
-## card: Birthdays  [position]  flags 1, crop mismatch 3.3%
+## card: Birthdays  [title]  flags 1, crop mismatch 3.2%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
@@ -351,6 +349,248 @@ components: board 25, live 20, paired 17, flagged 8
 | btn.more.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
 | btn.more.border | 1 | 1 | 0 |  |
 | btn.more.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+
+## card: Good morning, Pieter  [title]  flags 0, crop mismatch 1.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 188.1 | 188 | -0.1 |  |
+| props.padding.top | 18 | 0 | -18 |  |
+| props.padding.bottom | 18 | 0 | -18 |  |
+| props.padding.left | 20 | 0 | -20 |  |
+| props.padding.right | 20 | 0 | -20 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(35, 74, 120) | rgb(35, 74, 120) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(35, 74, 120) | rgb(35, 74, 120) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 6 | 0 | -6 |  |
+| header.fontSize | 24 | 24 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 28.8 | 28.8 | 0 |  |
+| header.color | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 21 | 21 | 0 |  |
+| header.titleInsetTop | 77.4 | 78.9 | 1.5 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 21 |  |  |  |
+| content.minInsetLeft | 21 |  |  |  |
+| content.gapBelowTitle | 7.8 |  |  |  |
+| content.insetTop |  |  |  |  |
+| structure | meta / title / meta | meta / title / meta |  |  |
+| content |  |  |  |  |
+
+## card: Today first  [title]  flags 0, crop mismatch 4.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1237.3 | 1237.3 | 0 |  |
+| rect.h | 207.2 | 188 | -19.2 |  |
+| props.padding.top | 16 | 0 | -16 |  |
+| props.padding.bottom | 18 | 12 | -6 |  |
+| props.padding.left | 20 | 18 | -2 |  |
+| props.padding.right | 20 | 18 | -2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 12 | 0 | -12 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 20.8 | 1.6 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 21 | 19 | -2 |  |
+| header.titleInsetTop | 17 | 15 | -2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+
+## card: New way of working for Woo requests from 1 November  [title]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 207.2 | 188 | -19.2 |  |
+| props.padding.top | 16 | 14 | -2 |  |
+| props.padding.bottom | 16 | 12 | -4 |  |
+| props.padding.left | 24 | 24 | 0 |  |
+| props.padding.right | 20 | 20 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | rgb(54, 105, 165) 4px 0px 0px 0px inset | rgb(54, 105, 165) 4px 0px 0px 0px inset |  |  |
+| props.gap | 8 | 0 | -8 |  |
+| header.fontSize | 17 | 17 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 22.1 | 21.25 | -0.9 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 25 | 25 | 0 |  |
+| header.titleInsetTop | 44 | 42.6 | -1.4 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 25 | 25 | 0 |  |
+| content.minInsetLeft | 25 | 25 | 0 |  |
+| content.gapBelowTitle | 11.1 | 9.2 | -1.9 |  |
+| content.insetTop |  |  |  |  |
+| structure | pill meta / deadline / divider / pill meta | pill meta / deadline / divider / pill meta |  |  |
+
+## card: Intranet menu  [title]  flags 0, crop mismatch 2.2%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 392.2 | 460 | 67.8 |  |
+| props.padding.top | 16 | 16 | 0 |  |
+| props.padding.bottom | 12 | 14 | 2 |  |
+| props.padding.left | 18 | 18 | 0 |  |
+| props.padding.right | 18 | 18 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 19.2 | 0 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 19 | 19 | 0 |  |
+| header.titleInsetTop | 17 | 17 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 19 | 19 | 0 |  |
+| content.minInsetLeft | 19 | 19 | 0 |  |
+| content.gapBelowTitle | 18 | 18.2 | 0.2 |  |
+| content.insetTop |  |  |  |  |
+| structure | title / meta | title / meta |  |  |
+
+## card: Bookmarks  [title]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 392.2 | 460 | 67.8 |  |
+| props.padding.top | 16 | 16 | 0 |  |
+| props.padding.bottom | 14 | 12 | -2 |  |
+| props.padding.left | 18 | 18 | 0 |  |
+| props.padding.right | 18 | 18 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 12 | 0 | -12 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 19.2 | 0 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 19 | 19 | 0 |  |
+| header.titleInsetTop | 17 | 17 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 19 | 19 | 0 |  |
+| content.minInsetLeft | 19 | 19 | 0 |  |
+| content.gapBelowTitle | 12 | 10.2 | -1.8 |  |
+| content.insetTop |  |  |  |  |
+| structure | title / meta | title / meta |  |  |
+
+## card: Continue where you were  [title]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 610.7 | 610.7 | 0 |  |
+| rect.h | 237.1 | 188 | -49.1 |  |
+| props.padding.top | 16 | 16 | 0 |  |
+| props.padding.bottom | 8 | 12 | 4 |  |
+| props.padding.left | 18 | 18 | 0 |  |
+| props.padding.right | 18 | 18 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 0 | 0 | 0 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 19.2 | 0 |  |
+| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Fira Sans | Fira Sans |  |  |
+| header.titleInsetLeft | 19 | 19 | 0 |  |
+| header.titleInsetTop | 17 | 17 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 19 | 19 | 0 |  |
+| content.minInsetLeft | 19 | 19 | 0 |  |
+| content.gapBelowTitle | 12 | 11.2 | -0.8 |  |
+| content.insetTop |  |  |  |  |
+| structure | title / divider / meta / divider / meta / divider / meta / divider / meta | title / divider / meta / divider / meta / divider / meta / divider / meta / divider / meta / divider / meta |  |  |
 
 ## card: card@655,224  [position]  flags 0, crop mismatch 1.2%
 
@@ -442,215 +682,41 @@ components: board 25, live 20, paired 17, flagged 8
 | header |  |  |  |  |
 | structure |  |  |  |  |
 
-## card: Today first  [position]  flags 0, crop mismatch 4.6%
+## table: table@674,2315  [position]  flags 0, crop mismatch 2.7%
 
 | property | board | live | delta | flag |
 |---|---|---|---|---|
-| rect.w | 1237.3 | 1237.3 | 0 |  |
-| rect.h | 207.2 | 188 | -19.2 |  |
-| props.padding.top | 16 | 0 | -16 |  |
-| props.padding.bottom | 18 | 12 | -6 |  |
-| props.padding.left | 20 | 18 | -2 |  |
-| props.padding.right | 20 | 18 | -2 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 1 | 0 |  |
-| props.border.right | 1 | 1 | 0 |  |
-| props.border.bottom | 1 | 1 | 0 |  |
-| props.border.left | 1 | 1 | 0 |  |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 12 | 0 | -12 |  |
-| header.fontSize | 16 | 16 | 0 |  |
-| header.fontWeight | 700 | 700 | 0 |  |
-| header.lineHeight | 19.2 | 20.8 | 1.6 |  |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 21 | 19 | -2 |  |
-| header.titleInsetTop | 17 | 15 | -2 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-
-## card: New way of working for Woo requests from 1 November  [position]  flags 0, crop mismatch n/a%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 207.2 | 188 | -19.2 |  |
-| props.padding.top | 16 | 14 | -2 |  |
-| props.padding.bottom | 16 | 12 | -4 |  |
-| props.padding.left | 24 | 24 | 0 |  |
-| props.padding.right | 20 | 20 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 1 | 0 |  |
-| props.border.right | 1 | 1 | 0 |  |
-| props.border.bottom | 1 | 1 | 0 |  |
-| props.border.left | 1 | 1 | 0 |  |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | rgb(54, 105, 165) 4px 0px 0px 0px inset | rgb(54, 105, 165) 4px 0px 0px 0px inset |  |  |
-| props.gap | 8 | 0 | -8 |  |
-| header.fontSize | 17 | 17 | 0 |  |
-| header.fontWeight | 700 | 700 | 0 |  |
-| header.lineHeight | 22.1 | 21.25 | -0.9 |  |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 25 | 25 | 0 |  |
-| header.titleInsetTop | 44 | 42.6 | -1.4 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft | 25 | 25 | 0 |  |
-| content.minInsetLeft | 25 | 25 | 0 |  |
-| content.gapBelowTitle | 11.1 | 9.2 | -1.9 |  |
-| content.insetTop |  |  |  |  |
-| structure | pill meta / deadline / divider / pill meta | pill meta / deadline / divider / pill meta |  |  |
-
-## card: Intranet menu  [position]  flags 0, crop mismatch 2.2%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 392.2 | 460 | 67.8 |  |
-| props.padding.top | 16 | 16 | 0 |  |
-| props.padding.bottom | 12 | 14 | 2 |  |
-| props.padding.left | 18 | 18 | 0 |  |
-| props.padding.right | 18 | 18 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 1 | 0 |  |
-| props.border.right | 1 | 1 | 0 |  |
-| props.border.bottom | 1 | 1 | 0 |  |
-| props.border.left | 1 | 1 | 0 |  |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 4 | 0 | -4 |  |
-| header.fontSize | 16 | 16 | 0 |  |
-| header.fontWeight | 700 | 700 | 0 |  |
-| header.lineHeight | 19.2 | 19.2 | 0 |  |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 19 | 19 | 0 |  |
-| header.titleInsetTop | 17 | 17 | 0 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft | 19 | 19 | 0 |  |
-| content.minInsetLeft | 19 | 19 | 0 |  |
-| content.gapBelowTitle | 18 | 18.2 | 0.2 |  |
-| content.insetTop |  |  |  |  |
-| structure | title / meta | title / meta |  |  |
-
-## card: Bookmarks  [position]  flags 0, crop mismatch n/a%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 392.2 | 460 | 67.8 |  |
-| props.padding.top | 16 | 16 | 0 |  |
-| props.padding.bottom | 14 | 12 | -2 |  |
-| props.padding.left | 18 | 18 | 0 |  |
-| props.padding.right | 18 | 18 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 1 | 0 |  |
-| props.border.right | 1 | 1 | 0 |  |
-| props.border.bottom | 1 | 1 | 0 |  |
-| props.border.left | 1 | 1 | 0 |  |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 12 | 0 | -12 |  |
-| header.fontSize | 16 | 16 | 0 |  |
-| header.fontWeight | 700 | 700 | 0 |  |
-| header.lineHeight | 19.2 | 19.2 | 0 |  |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 19 | 19 | 0 |  |
-| header.titleInsetTop | 17 | 17 | 0 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 0 | 0 | 0 |  |
-| content.firstRowInsetLeft | 19 | 19 | 0 |  |
-| content.minInsetLeft | 19 | 19 | 0 |  |
-| content.gapBelowTitle | 12 | 10.2 | -1.8 |  |
-| content.insetTop |  |  |  |  |
-| structure | title / meta | title / meta |  |  |
-
-## card: Continue where you were  [position]  flags 0, crop mismatch n/a%
-
-| property | board | live | delta | flag |
-|---|---|---|---|---|
-| rect.w | 610.7 | 610.7 | 0 |  |
-| rect.h | 237.1 | 188 | -49.1 |  |
-| props.padding.top | 16 | 16 | 0 |  |
-| props.padding.bottom | 8 | 12 | 4 |  |
-| props.padding.left | 18 | 18 | 0 |  |
-| props.padding.right | 18 | 18 | 0 |  |
-| props.margin.top | 0 | 0 | 0 |  |
-| props.margin.right | 0 | 0 | 0 |  |
-| props.margin.bottom | 0 | 0 | 0 |  |
-| props.margin.left | 0 | 0 | 0 |  |
-| props.border.top | 1 | 1 | 0 |  |
-| props.border.right | 1 | 1 | 0 |  |
-| props.border.bottom | 1 | 1 | 0 |  |
-| props.border.left | 1 | 1 | 0 |  |
-| props.borderColor | rgb(228, 230, 234) | rgb(228, 230, 234) |  |  |
-| props.borderRadius | 0 | 0 | 0 |  |
-| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
-| props.boxShadow | none | none |  |  |
-| props.gap | 0 | 0 | 0 |  |
-| header.fontSize | 16 | 16 | 0 |  |
-| header.fontWeight | 700 | 700 | 0 |  |
-| header.lineHeight | 19.2 | 19.2 | 0 |  |
-| header.color | rgb(27, 28, 29) | rgb(27, 28, 29) |  |  |
-| header.letterSpacing | 0 | 0 | 0 |  |
-| header.textTransform | none | none |  |  |
-| header.fontFamily | Fira Sans | Fira Sans |  |  |
-| header.titleInsetLeft | 19 | 19 | 0 |  |
-| header.titleInsetTop | 17 | 17 | 0 |  |
-| header.rowBorderBottom | 0 | 0 | 0 |  |
-| header.actions | 0 | 0 | 0 |  |
-| header.separator | 1 | 1 | 0 |  |
-| content.firstRowInsetLeft | 19 | 19 | 0 |  |
-| content.minInsetLeft | 19 | 19 | 0 |  |
-| content.gapBelowTitle | 12 | 11.2 | -0.8 |  |
-| content.insetTop |  |  |  |  |
-| structure | title / divider / meta / divider / meta / divider / meta / divider / meta | title / divider / meta / divider / meta / divider / meta / divider / meta / divider / meta / divider / meta |  |  |
+| rect.w | 572.7 | 572.7 | 0 |  |
+| rect.h | 130 | 130 | 0 |  |
+| head.fontSize | 13 | 13 | 0 |  |
+| head.fontWeight | 600 | 600 | 0 |  |
+| head.lineHeight | 19.5 | 19.5 | 0 |  |
+| head.color | rgb(94, 97, 104) | rgb(94, 97, 104) |  |  |
+| head.letterSpacing | 0 | 0 | 0 |  |
+| head.textTransform | none | none |  |  |
+| head.fontFamily | Fira Sans | Fira Sans |  |  |
+| head.paddingLeft | 8 | 8 | 0 |  |
+| head.paddingTop | 6 | 6 | 0 |  |
+| head.textInsetLeft | 8 | 8 | 0 |  |
+| head.borderBottom | 1 | 1 | 0 |  |
+| head.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| headRowHeight | 32 | 32 | 0 |  |
+| cell.fontSize | 13 | 13 | 0 |  |
+| cell.fontWeight | 400 | 400 | 0 |  |
+| cell.lineHeight | 19.5 | 19.5 | 0 |  |
+| cell.color | rgb(61, 64, 71) | color(srgb 0.250392 0.258627 0.27549) |  |  |
+| cell.letterSpacing | 0 | 0 | 0 |  |
+| cell.textTransform | none | none |  |  |
+| cell.fontFamily | Fira Sans | Fira Sans |  |  |
+| cell.paddingLeft | 8 | 8 | 0 |  |
+| cell.paddingTop | 6 | 6 | 0 |  |
+| cell.textInsetLeft | 8 | 8 | 0 |  |
+| cell.borderBottom | 1 | 1 | 0 |  |
+| cell.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| rowHeight | 32.5 | 32.5 | 0 |  |
 
 ## Missing on live
 
 - card: Parking permit Kerkstraat 12 at 49,476.1 591.7x83
 - card: Woo request tree felling Lindelaan at 652.7,476.1 591.7x83
 - card: Unread mail5 at 28,719.3 454x460.2
-- table: table at 673.7,2314.8 572.7x130
-
-## Extra on live
-
-- card: Agenda vandaag at 498,700 454x460
-- table: table at 673.7,2291.2 572.7x130
-- toolbar: toolbar at 1300.3,1764.2 572.7x40

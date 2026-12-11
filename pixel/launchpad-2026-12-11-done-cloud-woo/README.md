@@ -1,4 +1,4 @@
-# launchpad pixel fixes, done-launchpad (cloud) 11 Dec 2026 07:10-08:40Z
+# launchpad pixel fixes, done-launchpad (cloud) 11 Dec 2026 07:10-09:00Z
 
 Rig: NC 34.0.7 + PostgreSQL 16, php -S :8080, no memcache, NO OpenRegister/Talk/Mail/Deck (their tiles and lists are sandbox gaps);
 thematiq main (theme:set zuiddrecht --sync-core); launchpad main at each PR; seed launchpad:demo:load --seed zuiddrecht-boards --lang en
@@ -17,13 +17,14 @@ Merged (all [skip ci], base main):
 - launchpad#4076 board look people search = boards' field, no refresh button
 - launchpad#4078 seed: My workspace title row (description subline + kind chip), lifted
 - launchpad#4079 phone install banner: Install label was white on white; deep brand colour + set radius
+- launchpad#4081 welcome banner plain look (REQ-DWB-009) on Today: LpToday banner 0 flags (was 8-9), crop 67.9% -> 1.7%
 
 Flagged components on this rig, start of run (11 Dec round or first measurement here) -> end:
 | board | start | end | note |
 |---|---|---|---|
 | LpIntranet | 8 | 6 | Woo card 0 (was 2), table 0; left: New colleagues initials insets, Find a colleague gap, 4 sandbox tiles |
 | LpIntranet1440 | 8 | 3 | Woo card 0 |
-| LpToday | 11 | 8-9 | announcement 0 (was 3), Continue 0; left: welcome banner pairing, new colleagues, sandbox data |
+| LpToday | 11 | 8 | announcement 0 (was 3), Continue 0, welcome banner 0 (was 9); left: New colleagues initials, sandbox data |
 | LpWorkspace | 9 | 9 | pageHeader 4 -> 2 (titleY 96.5 vs 96); left: board draws More open, Assistant/Weather sandbox |
 | LpEditTile | 9 | 0 | |
 | LpDepartment | 11 | 5 | avatar shape flags gone; left: sandbox data |
