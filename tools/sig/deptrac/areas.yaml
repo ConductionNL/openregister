@@ -73,7 +73,13 @@ deptrac:
             - type: directory
               value: 'lib/Db/Schema/TopLevelAnnotationFold[.]php$'
             - type: directory
+              value: 'lib/Db/SchemaMapper/AnnotationFaults[.]php$'
+            - type: directory
+              value: 'lib/Db/SchemaMapper/DiscardedAnnotations[.]php$'
+            - type: directory
               value: 'lib/Db/SchemaMapper/ParentReference[.]php$'
+            - type: directory
+              value: 'lib/Db/SchemaMapper/SchemaAnnotation[.]php$'
             - type: directory
               value: 'lib/Dto/DeepLinkRegistration[.]php$'
             - type: directory
@@ -1070,13 +1076,9 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/AdvisoryAnnotationRule[.]php$'
         - type: directory
-          value: 'lib/Db/SchemaMapper/AnnotationFaults[.]php$'
-        - type: directory
           value: 'lib/Db/SchemaMapper/AuthorizationBlockCheck[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/ConfigurationFields[.]php$'
-        - type: directory
-          value: 'lib/Db/SchemaMapper/DiscardedAnnotations[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/ExtendedByReads[.]php$'
         - type: directory
@@ -1097,8 +1099,6 @@ deptrac:
           value: 'lib/Db/SchemaMapper/ReferenceNormaliser[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/RelationDeclarationCheck[.]php$'
-        - type: directory
-          value: 'lib/Db/SchemaMapper/SchemaAnnotation[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/SchemaComposition[.]php$'
         - type: directory

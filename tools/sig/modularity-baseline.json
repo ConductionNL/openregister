@@ -538,6 +538,7 @@
   "lib/Kernel/Contracts/Core/SchemaAccessChangeLogInterface.php",
   "lib/Kernel/Contracts/Core/SchemaCacheHandlerInterface.php",
   "lib/Kernel/Contracts/Core/SchemaChangeReportingControllerInterface.php",
+  "lib/Kernel/Contracts/Core/SchemaDeclarationChecksInterface.php",
   "lib/Kernel/Contracts/Core/SchemaEvolutionInterface.php",
   "lib/Kernel/Contracts/Core/SchemaFormDependentsInterface.php",
   "lib/Kernel/Contracts/Core/SchemaLookupInterface.php",
@@ -1286,10 +1287,10 @@
  "exposed_loc": {
   "Compliance": 2257,
   "Configuration": 540,
-  "Core": 25420,
+  "Core": 25326,
   "Files": 279,
-  "Integrations": 3153,
-  "Kernel": 11291,
+  "Integrations": 3152,
+  "Kernel": 11396,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 686,
@@ -1378,7 +1379,10 @@
   "lib/Db/Schema/SchemaFieldTypes.php",
   "lib/Db/Schema/SchemaPropertyDocument.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
+  "lib/Db/SchemaMapper/AnnotationFaults.php",
+  "lib/Db/SchemaMapper/DiscardedAnnotations.php",
   "lib/Db/SchemaMapper/ParentReference.php",
+  "lib/Db/SchemaMapper/SchemaAnnotation.php",
   "lib/Db/SchemaMapperInterface.php",
   "lib/Db/SoftDeletion.php",
   "lib/Db/SourceMapperInterface.php",
@@ -1904,7 +1908,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13381,
- "total_loc": 549860,
+ "kernel_loc": 13486,
+ "total_loc": 549870,
  "violation_degree": 0.0037
 }
