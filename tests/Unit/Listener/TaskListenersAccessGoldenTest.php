@@ -112,14 +112,14 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->with('uuid-case-1')->willReturn(['copy-1']);
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->expects(self::once())->method('recordObjectEvent')->with(AuditTrailEvents::matching([
+		$audit->expects(self::once())->method('writeObjectEvent')->with(AuditTrailEvents::matching([
 			$object,
 			ContentReportService::ACTION_REMOVAL_NAMED,
 			[
 				'contentReports' => ['copy-1'],
 				'reason' => 'reported content removed; the copies taken at filing time survive it',
 			]
-		]))->willReturn(new \OCA\OpenRegister\Db\AuditTrail());
+		]));
 
 		(new ContentReportRemovalListener($reports, $audit, new NullLogger()))->handle(new ObjectDeletedEvent($object));
 	}//end testARemovalOfReportedContentIsAudited()
@@ -133,7 +133,7 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 		$reports = $this->createMock(ContentReportService::class);
 		$reports->expects(self::once())->method('noteRemoval')->willReturn([]);
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->expects(self::never())->method('recordObjectEvent');
+		$audit->expects(self::never())->method('writeObjectEvent');
 		$listener = new ContentReportRemovalListener($reports, $audit, new NullLogger());
 
 		$listener->handle(new ObjectDeletedEvent($this->caseObject(assignee: null)));

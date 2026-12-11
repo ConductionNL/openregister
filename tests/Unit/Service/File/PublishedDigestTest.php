@@ -89,7 +89,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
