@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileNodeLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
@@ -98,15 +98,15 @@ final class FileStoragePortsTest extends TestCase {
 	}
 
 	public function testTheFileNodeAndFolderPortsBindToTheFileService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[FileNodeLookupInterface::class]);
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFolderLookupInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileReaderInterface::class], ContractBindings::BINDINGS[FileNodeLookupInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileFolderServiceInterface::class], ContractBindings::BINDINGS[ObjectFolderLookupInterface::class]);
+		$this->assertSame(FileService::class, FilesBindings::BINDINGS[FileNodeLookupInterface::class]);
+		$this->assertSame(FileService::class, FilesBindings::BINDINGS[ObjectFolderLookupInterface::class]);
+		$this->assertSame(FilesBindings::BINDINGS[FileReaderInterface::class], FilesBindings::BINDINGS[FileNodeLookupInterface::class]);
+		$this->assertSame(FilesBindings::BINDINGS[FileFolderServiceInterface::class], FilesBindings::BINDINGS[ObjectFolderLookupInterface::class]);
 	}
 
 	public function testTheFolderAccessPortBindsToTheFileService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFolderAccessInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileFolderServiceInterface::class], ContractBindings::BINDINGS[ObjectFolderAccessInterface::class]);
+		$this->assertSame(FileService::class, FilesBindings::BINDINGS[ObjectFolderAccessInterface::class]);
+		$this->assertSame(FilesBindings::BINDINGS[FileFolderServiceInterface::class], FilesBindings::BINDINGS[ObjectFolderAccessInterface::class]);
 	}
 
 	public function testTheObjectStorageBagCarriesTheFolderAccessPortOnly(): void {

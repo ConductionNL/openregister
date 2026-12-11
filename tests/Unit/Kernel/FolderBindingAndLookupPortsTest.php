@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
@@ -49,7 +49,7 @@ final class FolderBindingAndLookupPortsTest extends TestCase {
 	}
 
 	public function testTheFolderLookupStillResolvesToTheFileService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFolderLookupInterface::class]);
+		$this->assertSame(FileService::class, FilesBindings::BINDINGS[ObjectFolderLookupInterface::class]);
 		$this->assertTrue(is_subclass_of(FileService::class, ObjectFolderLookupInterface::class));
 	}
 

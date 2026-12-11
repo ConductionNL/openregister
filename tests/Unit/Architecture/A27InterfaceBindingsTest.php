@@ -70,11 +70,11 @@ final class A27InterfaceBindingsTest extends TestCase {
 	 */
 	private const KEPT_CALLERS = [
 		ChunkMapper::class => [
-			'Files/FilesRegistrar.php',
+			'Files/FilesBindings.php',
 			'Files/Service/TextExtraction/ObjectHandler.php',
 			'Files/Service/TextExtractionService.php',
 		],
-		FileOwnershipHandler::class => ['Files/FilesRegistrar.php'],
+		FileOwnershipHandler::class => ['Files/FilesBindings.php'],
 	];
 
 	/**

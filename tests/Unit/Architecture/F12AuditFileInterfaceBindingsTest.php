@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Service\AuditRechainInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
@@ -52,8 +52,8 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 	 */
 	private const BINDINGS = [
 		AuditRechainInterface::class => [AuditHashService::class, ComplianceServiceBindings::class],
-		FileReaderInterface::class => [FileService::class, ContractBindings::class],
-		FileServiceInterface::class => [FileService::class, ContractBindings::class],
+		FileReaderInterface::class => [FileService::class, FilesBindings::class],
+		FileServiceInterface::class => [FileService::class, FilesBindings::class],
 	];
 
 	/**
@@ -64,6 +64,26 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 	private const HIDDEN = [
 		AuditHashService::class,
 		FileService::class,
+	];
+
+	/**
+	 * Classes whose component-map row puts them in another area than their namespace.
+	 *
+	 * @var array<class-string, string>
+	 */
+	private const AREA = [
+		// lib/Service/FileService.php counts to Files (files.md A1); the Files map binds it.
+		FileService::class => 'Files',
+	];
+
+	/**
+	 * Outside files still allowed to name the class, and why.
+	 *
+	 * @var array<class-string, list<string>>
+	 */
+	private const KEPT_CALLERS = [
+		// The binding map of the area FileService counts to.
+		FileService::class => ['Files/FilesBindings.php'],
 	];
 
 	/**
@@ -106,7 +126,7 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 		[$class, $registrar] = self::BINDINGS[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
+		$this->assertSame(self::AREA[$class] ?? explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 	}//end testTheClassImplementsTheInterface()
 
 	/**
@@ -140,7 +160,7 @@ final class F12AuditFileInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([], $naming, $class . ' is named outside its component; type against its interface instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, $class . ' is named outside its component; type against its interface instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

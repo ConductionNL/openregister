@@ -28,7 +28,7 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSizeTotalsInterface;
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\OrganisationUsageService;
@@ -43,8 +43,8 @@ use ReflectionMethod;
 final class FileStoragePortsBindingTest extends TestCase {
 
 	public function testTheEntityFolderPortResolvesToTheFolderService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[EntityFolderInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileFolderServiceInterface::class], ContractBindings::BINDINGS[EntityFolderInterface::class]);
+		$this->assertSame(FileService::class, FilesBindings::BINDINGS[EntityFolderInterface::class]);
+		$this->assertSame(FilesBindings::BINDINGS[FileFolderServiceInterface::class], FilesBindings::BINDINGS[EntityFolderInterface::class]);
 		$this->assertTrue(is_subclass_of(FileFolderServiceInterface::class, EntityFolderInterface::class));
 	}
 
