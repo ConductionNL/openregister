@@ -152,6 +152,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 			],
 			'excel as member with manage rule' => ['file' => $excel, 'user' => 'member', 'manage' => ['editors'], 'params' => ['type' => 'excel']],
 			'excel with pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'pack-a']],
+			'excel with unknown pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'missing']],
 			'unknown pack' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => 'missing', 'schema' => '5']],
 			'empty pack id' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => '', 'schema' => '5']],
 			'auto xlsx' => ['file' => $excel],

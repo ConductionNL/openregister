@@ -153,7 +153,9 @@ class DelegationControllerTest extends TestCase {
 
 		$grants = $this->createMock(DelegationGrantMapper::class);
 		$grants->method('findAwaitingAnswerBy')->willReturn([]);
-		$grants->method('findGrantsOver')->willReturn([]);
+		$grants->method('findGrantsOver')->willReturnCallback(
+			fn (string $actingAs): array => ($this->stored !== null && $this->stored->getActingAs() === $actingAs ? [$this->stored] : [])
+		);
 		$grants->method('findHeldBy')->willReturnCallback(
 			fn (): array => ($this->stored === null ? [] : [$this->stored])
 		);
@@ -446,6 +448,44 @@ class DelegationControllerTest extends TestCase {
 		$this->assertArrayHasKey('overMe', $data);
 		$this->assertArrayHasKey('heldByMe', $data);
 		$this->assertSame('grant-1', $data['heldByMe'][0]['uuid']);
+	}
+
+	/**
+	 * An administrator can list every grant over a given user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md#requirement-a-grant-must-be-recorded-with-its-provenance-and-reason
+	 */
+	public function testAnAdministratorListsTheGrantsOverAUser(): void {
+		$this->isAdmin = true;
+		$this->stored  = $this->pending();
+		$this->body    = ['actingAs' => (string)$this->stored->getActingAs()];
+
+		$response = $this->controller()->index();
+		$data     = $response->getData();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($this->stored->getActingAs(), $data['actingAs']);
+		$this->assertSame('grant-1', $data['overUser'][0]['uuid']);
+		$this->assertArrayNotHasKey('heldByMe', $data);
+	}
+
+	/**
+	 * Anyone else asking about another user is refused, and learns nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md#requirement-a-grant-must-be-recorded-with-its-provenance-and-reason
+	 */
+	public function testANonAdministratorMayNotListAnotherUsersGrants(): void {
+		$this->stored = $this->pending();
+		$this->body   = ['actingAs' => (string)$this->stored->getActingAs()];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertArrayNotHasKey('overUser', $response->getData());
 	}
 
 	/**
