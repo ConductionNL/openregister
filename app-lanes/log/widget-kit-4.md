@@ -112,3 +112,4 @@
 - 2026-12-11T01:55:55Z MERGED openregister#14656 (54533220, [skip ci]): FlowOverview Last run card skips queued/running runs (REQ-FS-012); jest src/views/flows 15/112 green. PR nextcloud-vue#3476 (save warnings shown, refused flow reads Cannot run) MERGE PLEASE
 - 2026-12-11T02:11:15Z coordinator merged nextcloud-vue#3472 (five development reds)
 - 2026-12-11T02:11:29Z nextcloud-vue#3309 merged too. All four PRs of this run merged (#3466 #3309 #3472 #3473)
+- 2026-12-11T02:12:17Z MERGED openregister#14669 (3d6785ae, [skip ci]): FormBodyValidationListener wires FormBodyValidator on write (cov-pw-7 gap); phpunit listener/validator/order/component-definition green, not live
