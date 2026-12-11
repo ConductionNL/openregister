@@ -320,3 +320,4 @@ openregister#14767 212e2c7024cf77c79fa85e17e0159a321e6904ed auto-park: sbom: pac
 openregister#14771 b26c482485ab306ad5e1e91294cee08bb3a6b85b auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#14768 a2b226c77933967a955873ad334ec9ccc2ef8714 auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#14756 f7a94eba73a9a909ff87ada4f15925135efd8adf precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Architecture\AutowiredInterfacesAreBoundTest::testEveryInterfaceTheAutowireGraphAs;OCA\OpenRegister\Tests\Unit\Architecture\BindingsInOneMapTest::testEveryIntegrationsServiceImplements
+openregister#14772 5a6502552c9dc6c05c11ebcaecf9c37a560bd21c precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Architecture\AutowiredInterfacesAreBoundTest::testEveryInterfaceTheAutowireGraphAs;OCA\OpenRegister\Tests\Unit\Architecture\BindingsInOneMapTest::testEveryIntegrationsServiceImplements
