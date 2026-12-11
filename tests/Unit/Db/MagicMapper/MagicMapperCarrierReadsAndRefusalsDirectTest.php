@@ -159,12 +159,9 @@ class MagicMapperCarrierReadsAndRefusalsDirectTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['registerId'] === 2 && $context['schemaId'] === 5)
 		);
 
-		$mapper = $this->mapper(['getAllRegisterSchemaPairs'], $logger);
-		$mapper->method('getAllRegisterSchemaPairs')->willReturn(
-			[
-				['registerId' => 1, 'schemaId' => 9],
-				['registerId' => 2, 'schemaId' => 5],
-			]
+		$mapper = $this->mapper(['getRegisterSchemaPairsForSchema'], $logger);
+		$mapper->expects($this->once())->method('getRegisterSchemaPairsForSchema')->with(5)->willReturn(
+			[['registerId' => 2, 'schemaId' => 5]]
 		);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
