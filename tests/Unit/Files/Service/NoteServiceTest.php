@@ -62,7 +62,7 @@ class NoteServiceTest extends TestCase {
 				userSession: $this->userSession,
 				userManager: $this->userManager
 			),
-			visibility: $this->visibility,
+			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)),
 			versions: $this->versions
 		);
 	}

@@ -41,6 +41,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/MagicTableRowReaderInterface[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
+            - type: directory
               value: 'lib/Db/ObjectEntity/[^/]*$'
             - type: directory
               value: 'lib/Db/Register/[^/]*$'
@@ -94,8 +96,6 @@ deptrac:
               value: 'lib/Lifecycle/LifecycleGuardInterface[.]php$'
             - type: directory
               value: 'lib/Lifecycle/LifecycleInputsInterface[.]php$'
-            - type: directory
-              value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
             - type: directory
               value: 'lib/Search/Service/ViewAudience[.]php$'
             - type: directory
@@ -997,8 +997,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/RegistryLens[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelatedRowRbacInterface[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelationFieldMatch[.]php$'
         - type: directory
@@ -4624,7 +4622,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ValidationSettingsControllerServices[.]php$'
         - type: directory
-          value: 'lib/Db/(Application|ApplicationMapper|Configuration|ConfigurationBinding|ConfigurationBindingMapper|ConfigurationBindingMapperInterface|ConfigurationDeployment|ConfigurationDeploymentMapper|ConfigurationDeploymentMapperInterface|ConfigurationDraft|ConfigurationDraftMapper|ConfigurationDraftMapperInterface|ConfigurationDraftSet|ConfigurationDraftSetMapper|ConfigurationDraftSetMapperInterface|ConfigurationMapper|ConfigurationMapperBindings|ConfigurationMapperInterface|ConfigurationMapperRegistrar|ConfigurationSyncResult|ConfigurationValue|ConfigurationValueMapper|ExportProfile|ExportProfileMapper|ExportProfileMapperInterface|ExportRun|ExportRunMapper|ImportPreview|ImportPreviewFinderInterface|ImportPreviewMapper|ImportPreviewMapperInterface|ImportPreviewRow|ImportPreviewRowMapper|ImportPreviewRowMapperInterface|JobRun|JobRunFilter|JobRunMapper|JobRunMapperInterface|MigrationPack|MigrationPackMapper|MigrationPackMapperInterface|RecordTemplate|RecordTemplateMapper|RecordTemplateMapperInterface)[.]php$'
+          value: 'lib/Db/(Application|ApplicationMapper|ApplicationMapperInterface|Configuration|ConfigurationBinding|ConfigurationBindingMapper|ConfigurationBindingMapperInterface|ConfigurationDeployment|ConfigurationDeploymentMapper|ConfigurationDeploymentMapperInterface|ConfigurationDraft|ConfigurationDraftMapper|ConfigurationDraftMapperInterface|ConfigurationDraftSet|ConfigurationDraftSetMapper|ConfigurationDraftSetMapperInterface|ConfigurationMapper|ConfigurationMapperBindings|ConfigurationMapperInterface|ConfigurationMapperRegistrar|ConfigurationSyncResult|ConfigurationValue|ConfigurationValueMapper|ExportProfile|ExportProfileMapper|ExportProfileMapperInterface|ExportRun|ExportRunMapper|ImportPreview|ImportPreviewFinderInterface|ImportPreviewMapper|ImportPreviewMapperInterface|ImportPreviewRow|ImportPreviewRowMapper|ImportPreviewRowMapperInterface|JobRun|JobRunFilter|JobRunMapper|JobRunMapperInterface|MigrationPack|MigrationPackMapper|MigrationPackMapperInterface|RecordTemplate|RecordTemplateMapper|RecordTemplateMapperInterface)[.]php$'
         - type: directory
           value: 'lib/Db/Application/[^/]*$'
         - type: directory
@@ -5322,12 +5320,6 @@ deptrac:
         - type: directory
           value: 'lib/Event/(MdtoInformatieobjectSupplementEvent)[.]php$'
         - type: directory
-          value: 'lib/Exception/(TextDisclosureNotRecordedException)[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/TextDisclosure[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/TextDisclosureMapper[.]php$'
-        - type: directory
           value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|FolderAccessDeniedAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/ComplianceListenerRegistrar[.]php$'
@@ -5377,10 +5369,6 @@ deptrac:
           value: 'lib/Service/Anonymisation/ProbeResult[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/ProbeResultCache[.]php$'
-        - type: directory
-          value: 'lib/Service/Anonymisation/TextDisclosureRecorder[.]php$'
-        - type: directory
-          value: 'lib/Service/Anonymisation/TextDisclosureSource[.]php$'
         - type: directory
           value: 'lib/Service/Archival/[^/]*$'
         - type: directory
@@ -5800,7 +5788,7 @@ deptrac:
         - type: directory
           value: 'lib/Dashboard/OperationsDashboardWidget[.]php$'
         - type: directory
-          value: 'lib/Db/(AnalyticsLink|AnalyticsLinkMapper|AnalyticsLinkMapperInterface|AnalyticsSeries|AnalyticsSeriesMapper|AnalyticsSeriesMapperInterface|ApiCallKey|ApiCallKeys|ApiCallRecord|ApiCallRecordMapper|ApiCallRecordMapperInterface|ApplicationMapperInterface|BookmarkLink|BookmarkLinkMapper|BookmarkLinkMapperInterface|CalendarLink|CalendarLinkDuplicates|CalendarLinkMapper|CalendarLinkMapperInterface|CaseToken|CaseTokenMapper|CaseTokenMapperInterface|CollectiveLink|CollectiveLinkMapper|CollectiveLinkMapperInterface|Consumer|ConsumerMapper|ConsumerMapperInterface|ContactLink|ContactLinkMapper|ContactLinkMapperInterface|CospendEntryKey|CospendLink|CospendLinkMapper|CospendLinkMapperInterface|CountLinksByObjectUuidTrait|DeckLink|DeckLinkMapper|DeckLinkMapperInterface|DeleteLinksByObjectUuidTrait|EmailLink|EmailLinkMapper|EmailLinkMapperInterface|Endpoint|EndpointLog|EndpointLogMapper|EndpointLogMapperInterface|EndpointLogScope|EndpointMapper|EndpointMapperInterface|FederatedShare|FederatedShareMapper|FederatedShareMapperInterface|FindAllNewestFirstTrait|FindLinksByObjectUuidTrait|FlowLink|FlowLinkMapper|FlowLinkMapperInterface|FormLink|FormLinkMapper|FormLinkMapperInterface|FormSubmissionRef|HandoffQueueEntry|HandoffQueueEntryMapper|HandoffQueueEntryMapperInterface|IntegrationsMapperBindings|IntegrationsMapperRegistrar|MailMessageKey|MapLink|MapLinkMapper|MapLinkMapperInterface|Mapping|MappingMapper|MappingMapperInterface|ObjectKeyLinkTrait|OpenProjectLink|OpenProjectLinkMapper|OpenProjectLinkMapperInterface|PhotoLink|PhotoLinkMapper|PhotoLinkMapperInterface|PollLink|PollLinkMapper|PollLinkMapperInterface|RfcMessageIdColumn|Source|SourceMapper|SyncExecution|SyncFailure|SyncRecord|SyncRecordInputs|SyncRecordMapper|SyncRecordMapperInterface|TalkLink|TalkLinkMapper|TalkLinkMapperInterface|TimeTrackerLink|TimeTrackerLinkMapper|TimeTrackerLinkMapperInterface|Webhook|WebhookLog|WebhookLogMapper|WebhookLogMapperInterface|WebhookMapper|WebhookMapperInterface|XwikiLink|XwikiLinkMapper|XwikiLinkMapperInterface)[.]php$'
+          value: 'lib/Db/(AnalyticsLink|AnalyticsLinkMapper|AnalyticsLinkMapperInterface|AnalyticsSeries|AnalyticsSeriesMapper|AnalyticsSeriesMapperInterface|ApiCallKey|ApiCallKeys|ApiCallRecord|ApiCallRecordMapper|ApiCallRecordMapperInterface|BookmarkLink|BookmarkLinkMapper|BookmarkLinkMapperInterface|CalendarLink|CalendarLinkDuplicates|CalendarLinkMapper|CalendarLinkMapperInterface|CaseToken|CaseTokenMapper|CaseTokenMapperInterface|CollectiveLink|CollectiveLinkMapper|CollectiveLinkMapperInterface|Consumer|ConsumerMapper|ConsumerMapperInterface|ContactLink|ContactLinkMapper|ContactLinkMapperInterface|CospendEntryKey|CospendLink|CospendLinkMapper|CospendLinkMapperInterface|CountLinksByObjectUuidTrait|DeckLink|DeckLinkMapper|DeckLinkMapperInterface|DeleteLinksByObjectUuidTrait|EmailLink|EmailLinkMapper|EmailLinkMapperInterface|Endpoint|EndpointLog|EndpointLogMapper|EndpointLogMapperInterface|EndpointLogScope|EndpointMapper|EndpointMapperInterface|FederatedShare|FederatedShareMapper|FederatedShareMapperInterface|FindAllNewestFirstTrait|FindLinksByObjectUuidTrait|FlowLink|FlowLinkMapper|FlowLinkMapperInterface|FormLink|FormLinkMapper|FormLinkMapperInterface|FormSubmissionRef|HandoffQueueEntry|HandoffQueueEntryMapper|HandoffQueueEntryMapperInterface|IntegrationsMapperBindings|IntegrationsMapperRegistrar|MailMessageKey|MapLink|MapLinkMapper|MapLinkMapperInterface|Mapping|MappingMapper|MappingMapperInterface|ObjectKeyLinkTrait|OpenProjectLink|OpenProjectLinkMapper|OpenProjectLinkMapperInterface|PhotoLink|PhotoLinkMapper|PhotoLinkMapperInterface|PollLink|PollLinkMapper|PollLinkMapperInterface|RfcMessageIdColumn|Source|SourceMapper|SyncExecution|SyncFailure|SyncRecord|SyncRecordInputs|SyncRecordMapper|SyncRecordMapperInterface|TalkLink|TalkLinkMapper|TalkLinkMapperInterface|TimeTrackerLink|TimeTrackerLinkMapper|TimeTrackerLinkMapperInterface|Webhook|WebhookLog|WebhookLogMapper|WebhookLogMapperInterface|WebhookMapper|WebhookMapperInterface|XwikiLink|XwikiLinkMapper|XwikiLinkMapperInterface)[.]php$'
         - type: directory
           value: 'lib/Db/ApiCall/[^/]*$'
         - type: directory
@@ -6062,7 +6050,7 @@ deptrac:
         - type: directory
           value: 'lib/Event/(AbstractObjectFileEvent|FileAddedEvent|FileCopiedEvent|FileLockedEvent|FileMovedEvent|FileRenamedEvent|FileRestrictionAdmitEvent|FileUnlockedEvent|FileVersionRestoredEvent)[.]php$'
         - type: directory
-          value: 'lib/Exception/(ChunkMatcherException|EmlParseException|FileActionRefusedException|ManualEntityException|ObjectFileAccessDeniedException|ObjectFolderConflictException|OfficeOpenRefusedException|PdfAnonymisationException|SanitizationException)[.]php$'
+          value: 'lib/Exception/(ChunkMatcherException|EmlParseException|FileActionRefusedException|ManualEntityException|ObjectFileAccessDeniedException|ObjectFolderConflictException|OfficeOpenRefusedException|PdfAnonymisationException|SanitizationException|TextDisclosureNotRecordedException)[.]php$'
         - type: directory
           value: 'lib/Files/[^/]*$'
         - type: directory
@@ -6076,51 +6064,7 @@ deptrac:
         - type: directory
           value: 'lib/Files/Controller/Support/[^/]*$'
         - type: directory
-          value: 'lib/Files/Db/AnonymisationLog[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/AnonymisationLogMapper[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/Chunk[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/ChunkIndexOverviewInterface[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/ChunkMapper[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/ChunkRelationCarryOver[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/ChunkSourceReaderInterface[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/ChunkStoreInterface[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/DetectionMethod[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/EntityMention[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/EntityRelationMapperInterface[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/File[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/FileChunkSearch[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/FileMapper[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/FileMapperInterface[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/FileSourceOrder[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/MailHeader[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/MailHeaderMapper[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/NoteVersion[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/NoteVersionMapper[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/PublicShareRequest[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/PublicationWindow[.]php$'
-        - type: directory
-          value: 'lib/Files/Db/RegisterFolderRecorder[.]php$'
+          value: 'lib/Files/Db/[^/]*$'
         - type: directory
           value: 'lib/Files/Db/Chunk/[^/]*$'
         - type: directory
@@ -6351,6 +6295,10 @@ deptrac:
           value: 'lib/Service/Anonymisation/RedactionVerdictStore[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/RegisterNameReader[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/TextDisclosureRecorder[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/TextDisclosureSource[.]php$'
         - type: directory
           value: 'lib/Service/File/AnonymiqRegionDetector[.]php$'
         - type: directory
@@ -6625,6 +6573,8 @@ deptrac:
           value: 'lib/Search/Service/VectorizationServiceInterface[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewNamingDocuments[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
         - type: directory
@@ -6979,6 +6929,8 @@ deptrac:
           value: 'lib/Notifications/Service/TimelineVisibilityPlatform[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/TimelineVisibilityService[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/GraphQL/[^/]*$'
         - type: directory
