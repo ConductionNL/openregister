@@ -36,3 +36,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\file_get_contents') === false) 
 		return FunctionShadow::call('file_get_contents', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\file_exists') === false) {
+	/**
+	 * Shadow of \file_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function file_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('file_exists', $args);
+	}
+}
