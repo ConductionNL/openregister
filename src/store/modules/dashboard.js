@@ -287,7 +287,10 @@ async function fetchPanelsAtOnce(store, params, panels = PANELS) {
 		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
 		{ params: panels === PANELS ? params : { ...params, panels: panels.map((panel) => panel.key).join(',') } },
 	).then(
-		(response) => keepPanels(store, response.data, panels),
+		(response) => {
+			notePanelScope(store, panels, params)
+			return keepPanels(store, response.data, panels)
+		},
 		(error) => {
 			logFailure('Error fetching dashboard panels:', error)
 			return error
@@ -296,6 +299,59 @@ async function fetchPanelsAtOnce(store, params, panels = PANELS) {
 		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
 	})
 	if (failure) throw failure
+}
+
+/**
+ * Per store, the register/schema scope each panel group (chart, statistics)
+ * was last read for in one panels read. Kept beside the state, not in it.
+ *
+ * @type {WeakMap<object, object>}
+ */
+const panelScopes = new WeakMap()
+
+/**
+ * The register/schema scope as one comparable key.
+ *
+ * @param {{registerId?: number|string|null, schemaId?: number|string|null}} scope The scope
+ * @return {string} The key
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function scopeKey(scope) {
+	return `${scope?.registerId ?? ''}/${scope?.schemaId ?? ''}`
+}
+
+/**
+ * Record the scope a panels read was sent for, per panel group it read.
+ *
+ * @param {object} store The dashboard store
+ * @param {Array<{group: string}>} panels The panels read
+ * @param {object} params The read's parameters
+ * @return {void}
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function notePanelScope(store, panels, params) {
+	const scopes = panelScopes.get(store) ?? {}
+	for (const group of new Set(panels.map((panel) => panel.group))) {
+		scopes[group] = scopeKey(params)
+	}
+	panelScopes.set(store, scopes)
+}
+
+/**
+ * Whether every loaded panel group was read for this scope already: a page
+ * that read its panels for a schema before the store named that schema (a
+ * detail page opened by URL) has nothing to read again when it does.
+ *
+ * @param {object} store The dashboard store
+ * @param {object} scope The scope the stores name now
+ * @return {boolean} True when no loaded group was read for another scope
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+export function panelsHoldScope(store, scope) {
+	const scopes = panelScopes.get(store) ?? {}
+	const groups = [['chart', store.chartData], ['statistics', store.statisticsData]]
+		.filter(([, data]) => Object.values(data || {}).some((value) => value !== null && value !== undefined))
+	return groups.every(([group]) => scopes[group] === scopeKey(scope))
 }
 
 /**
@@ -529,15 +585,21 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * other read. A failed chart is logged like its own read and the others
 		 * are kept; the first failure is rethrown, as the per-chart reads did.
 		 *
+		 * A page that knows its scope before the stores hold it (a detail page
+		 * opened by URL with a numeric id) passes it as `scope`: it replaces the
+		 * register and schema the stores name for this one read.
+		 *
+		 * @param {{registerId?: number, schemaId?: number}} [scope] Scope to read instead of the stores'
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
-		async fetchAllChartData() {
+		async fetchAllChartData(scope = {}) {
 			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
 				await fetchPanelsAtOnce(this, {
 					from: this.dateRange.from,
 					till: this.dateRange.till,
 					...scopeParams(),
+					...scope,
 				}, CHART_PANELS)
 				return
 			}
@@ -791,7 +853,7 @@ export function setupDashboardStoreWatchers() {
 			}
 			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request
-			if (hasLoadedPanels(dashboardStore)) {
+			if (hasLoadedPanels(dashboardStore) && !panelsHoldScope(dashboardStore, scopeParams())) {
 				dashboardStore.fetchAllPanels()
 			}
 		},
