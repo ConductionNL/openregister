@@ -1319,18 +1319,37 @@ class OrganisationController extends Controller {
 			$organisation->{'set'.ucfirst($field)}($limit);
 		}
 
-		if (array_key_exists('objectsSchema', $quota) === true && array_key_exists('objectQuotaSchema', $data) === false) {
-			$schema = $quota['objectsSchema'];
-			if ($schema === null || is_string($schema) === true) {
-				$schema = trim((string) $schema);
-				if ($schema === '') {
-					$schema = null;
-				}
-
-				$organisation->setObjectQuotaSchema($schema);
-			}
-		}
+		$this->applyNestedQuotaSchema(organisation: $organisation, quota: $quota, data: $data);
 	}//end applyNestedQuotaUpdates()
+
+	/**
+	 * Apply the object-quota schema of a nested `quota` block; a flat `objectQuotaSchema` wins, empty stores null.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $quota        The nested quota block.
+	 * @param array<string, mixed> $data         Request data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-quota/spec.md#requirement-the-edit-dialog-saves-the-quotas-it-shows
+	 */
+	private function applyNestedQuotaSchema(object $organisation, array $quota, array $data): void {
+		if (array_key_exists('objectsSchema', $quota) === false || array_key_exists('objectQuotaSchema', $data) === true) {
+			return;
+		}
+
+		$schema = $quota['objectsSchema'];
+		if ($schema !== null && is_string($schema) === false) {
+			return;
+		}
+
+		$schema = trim((string) $schema);
+		if ($schema === '') {
+			$schema = null;
+		}
+
+		$organisation->setObjectQuotaSchema($schema);
+	}//end applyNestedQuotaSchema()
 
 	/**
 	 * Apply identity facet updates: the statutory identifiers and contact details.
@@ -1419,9 +1438,17 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
+		$newParent = self::normalisedParent(parent: $data['parent']);
+
+		// The edit forms save the whole stored organisation, parent included: an
+		// unchanged parent is no assignment, so it needs no right on that parent.
+		if ($newParent === $organisation->getParent()) {
+			return null;
+		}
+
 		return $this->assignParent(
 			organisation: $organisation,
-			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: self::normalisedParent(parent: $data['parent']))
+			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: $newParent)
 		);
 	}//end handleParentUpdate()
 

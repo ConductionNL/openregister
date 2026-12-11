@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
-use OCA\OpenRegister\Service\ProcessingLogService;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\ProcessingRead;
 use OCA\OpenRegister\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,7 +51,7 @@ class ReadHistoryServiceTest extends TestCase {
 	private $settings;
 
 	/**
-	 * @var ProcessingLogService&MockObject
+	 * @var ProcessingReadLogInterface&MockObject
 	 */
 	private $processingLog;
 
@@ -64,7 +64,7 @@ class ReadHistoryServiceTest extends TestCase {
 		parent::setUp();
 		$this->auditTrails = $this->createMock(AuditTrailMapper::class);
 		$this->settings = $this->createMock(SettingsService::class);
-		$this->processingLog = $this->createMock(ProcessingLogService::class);
+		$this->processingLog = $this->createMock(ProcessingReadLogInterface::class);
 	}//end setUp()
 
 	/**
@@ -83,7 +83,7 @@ class ReadHistoryServiceTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => $id === ProcessingLogService::class ? $this->processingLog : null
+			fn (string $id) => $id === ProcessingReadLogInterface::class ? $this->processingLog : null
 		);
 
 		return new ReadHistoryService(
@@ -195,7 +195,7 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testAnUnreadableSettingKeepsAuditOn()
 
 	/**
-	 * A processing-log read goes to ProcessingLogService and is flushed,
+	 * A processing-log read goes to the processing log port and is flushed,
 	 * even with the audit trail switched off.
 	 *
 	 * The AVG log must not follow the instance audit switch: this is the
