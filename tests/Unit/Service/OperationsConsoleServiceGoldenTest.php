@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\RuleRunSummaryMapper;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
+use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
 use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleNotifications;
@@ -62,7 +63,7 @@ final class OperationsConsoleServiceGoldenTest extends TestCase {
 
 		return new OperationsConsoleService(
 			new OperationsRuns(new OperationsConsoleJobs($bulk, $jobList), new OperationsConsoleRules($ruleRuns, $ruleSummaries)),
-			new OperationsConsoleNotifications($dispatches, $queue, $templates),
+			new OperationsConsoleNotifications(new NotificationStatistics($dispatches, $queue), $templates),
 			$jobList
 		);
 	}

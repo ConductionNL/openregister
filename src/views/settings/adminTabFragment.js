@@ -13,7 +13,7 @@
  */
 
 /** The tab ids of the admin page, in strip order (the fragment; never renamed). */
-export const ADMIN_TAB_IDS = Object.freeze(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
+export const ADMIN_TAB_IDS = Object.freeze(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations', 'monitoring'])
 
 /** The element id a section draws, and the tab that holds it. */
 export const SECTION_TABS = Object.freeze({

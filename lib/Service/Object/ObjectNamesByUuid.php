@@ -25,7 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 /**
  * Names objects by uuid with one findMultipleAcrossAllMagicTables read, soft-deleted objects excluded.
  *
- * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
  */
 final class ObjectNamesByUuid implements ObjectNamesByUuidInterface {
 
@@ -46,7 +46,7 @@ final class ObjectNamesByUuid implements ObjectNamesByUuidInterface {
 	 *
 	 * @return array<string, string> Name by uuid, every given uuid present.
 	 *
-	 * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+	 * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
 	 */
 	public function namesByUuid(array $uuids): array {
 		$names = array_fill_keys($uuids, '');

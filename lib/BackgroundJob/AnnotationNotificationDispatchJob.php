@@ -48,7 +48,7 @@ use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 
@@ -64,7 +64,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	 * @param ITimeFactory                         $time       Time factory for the parent job class.
 	 * @param ActorForwardingServices              $actor      Session, user manager, organisation and logger for the parent job class.
 	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
-	 * @param NotificationRuleDispatcherInterface  $dispatcher Notification dispatcher doing the real work.
+	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
 	 *
 	 * @return void
 	 */
@@ -72,7 +72,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		ITimeFactory $time,
 		ActorForwardingServices $actor,
 		private readonly DeferredEntryObjectResolverInterface $resolver,
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 	) {
 		parent::__construct(
 			time: $time,
