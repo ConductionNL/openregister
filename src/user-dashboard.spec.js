@@ -179,6 +179,41 @@ describe('user-dashboard entry', () => {
 		jest.dontMock('./user-dashboard/umbrella.js')
 	})
 
+	it('shows a loading state in the panel at once and removes it when the grid has mounted', async () => {
+		const register = jest.fn()
+		window.OCA = { Dashboard: { register } }
+		load()
+		const panel = document.createElement('div')
+		document.body.appendChild(panel)
+		register.mock.calls[0][1](panel, { widget: {} })
+
+		// Synchronously, before the umbrella chunk has arrived.
+		expect(panel.querySelectorAll('.icon-loading[data-openregister-loading]')).toHaveLength(1)
+		expect(panel.getAttribute('aria-busy')).toBe('true')
+		expect(panel.querySelector('.grid')).toBeNull()
+
+		await flush()
+		expect(panel.querySelector('.grid')).not.toBeNull()
+		expect(panel.querySelector('[data-openregister-loading]')).toBeNull()
+		expect(panel.hasAttribute('aria-busy')).toBe(false)
+	})
+
+	it('takes the loading state away when the umbrella chunk fails', async () => {
+		jest.doMock('./user-dashboard/umbrella.js', () => {
+			throw new Error('chunk load failed')
+		})
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+		document.body.innerHTML = '<div id="openregister-integrations"></div>'
+		load()
+		const tile = document.getElementById('openregister-integrations')
+		expect(tile.querySelector('[data-openregister-loading]')).not.toBeNull()
+		await flush()
+		expect(tile.querySelector('[data-openregister-loading]')).toBeNull()
+		expect(tile.hasAttribute('aria-busy')).toBe(false)
+		error.mockRestore()
+		jest.dontMock('./user-dashboard/umbrella.js')
+	})
+
 	it('has no static imports, so the entry never joins the shared vendor chunk', () => {
 		const fs = require('fs')
 		const path = require('path')
