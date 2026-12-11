@@ -49,3 +49,16 @@ if (function_exists('OCA\\OpenRegister\\Notifications\\Service\\Notification\\ge
 		return FunctionShadow::call('gethostname', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Notifications\\Service\\Notification\\random_bytes') === false) {
+	/**
+	 * Shadow of \random_bytes().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function random_bytes(mixed ...$args): mixed {
+		return FunctionShadow::call('random_bytes', $args);
+	}
+}
