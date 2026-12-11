@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Ez az üzenet nem tartozik beszélgetéshez",
     "This migration pack does not exist." : "Ez a migrációs csomag nem létezik.",
     "This object has no materialised attribute-provenance map." : "Ennek az objektumnak nincs materializált attribútum-eredettérképe.",
+    "This object is locked by {user}" : "Ezt az objektumot {user} zárolta",
+    "This object is locked by {user} for process {process}" : "Ezt az objektumot {user} zárolta a(z) {process} folyamathoz",
     "This object is locked by {user} for process {process} until {date}" : "Ezt az objektumot {user} zárolta a(z) {process} folyamathoz eddig: {date}",
     "This object is locked by {user} until {date}" : "Ezt az objektumot {user} zárolta eddig: {date}",
     "This operation may take some time to complete." : "Ez a művelet eltarthat egy ideig.",
