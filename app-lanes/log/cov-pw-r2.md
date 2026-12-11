@@ -1,2 +1,3 @@
 - 2026-12-11T06:51:41Z REPURPOSED coverage AXIS=playwright (first run, account ruben werk)
 - 2026-12-11T06:51:41Z START launchpad/demo-data-showcases playwright (107 uncovered per PLAYWRIGHT-DELTA-2026-12-11) branch app-lane/cov-pw-r2/pw-demo-data-showcases lease cov-playwright-launchpad
+- 2026-12-11T06:57:04Z PROGRESS launchpad/demo-data-showcases: gate-19 before launchpad covered 2641 / uncovered 752 (demo-data-showcases 107 uncovered); new spec tests/e2e/demo-seed-kvk-boards.spec.ts (15 scenarios, kvk-boards seed on accounts the spec makes) pushed to app-lane/cov-pw-r2/pw-demo-data-showcases; NC34+PG16 stack still unpacking (slow download)
