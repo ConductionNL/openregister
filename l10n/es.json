@@ -3532,7 +3532,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "El objeto \"%s\" no es una parte: su esquema no declara ningún modelo de parte",
         "The conversation with UUID %s does not exist": "La conversación con UUID %s no existe",
         "The agent with UUID %s does not exist": "El agente con UUID %s no existe",
-        "You do not hold the special right %s in this organisation": "No tiene el derecho especial %s en esta organización"
+        "You do not hold the special right %s in this organisation": "No tiene el derecho especial %s en esta organización",
+        "The schedule of %s was switched off": "La programación de %s se ha desactivado",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "La programación del flujo %1$s se ha desactivado porque sus ejecuciones no se pueden atribuir a ninguna cuenta: %2$s",
+        "Open flow": "Abrir flujo"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
