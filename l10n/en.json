@@ -3528,7 +3528,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Object \"%s\" is not a party: its schema declares no party model",
         "The conversation with UUID %s does not exist": "The conversation with UUID %s does not exist",
         "The agent with UUID %s does not exist": "The agent with UUID %s does not exist",
-        "You do not hold the special right %s in this organisation": "You do not hold the special right %s in this organisation"
+        "You do not hold the special right %s in this organisation": "You do not hold the special right %s in this organisation",
+        "The schedule of %s was switched off": "The schedule of %s was switched off",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s",
+        "Open flow": "Open flow"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
