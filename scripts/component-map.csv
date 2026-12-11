@@ -541,7 +541,7 @@ Controller/Support/ObjectDraftPlatform.php,14,Controller,Service,Service/Control
 Controller/Support/ObjectExport.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
-Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
+Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Core
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
@@ -2913,7 +2913,7 @@ Service/Lifecycle/LifecycleWriteBoundary.php,46,Service,Flows,Flows/Service/Life
 Service/Lifecycle/StateConditionEvaluator.php,143,Service,Flows,Flows/Service/Lifecycle/StateConditionEvaluator.php,0,,Processes
 Service/Lifecycle/StateFieldRuleResolver.php,230,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleResolver.php,4,,Processes
 Service/Lifecycle/StateFieldRuleScope.php,14,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleScope.php,0,,Processes
-Service/Lifecycle/StateFieldRules.php,46,Service,Flows,Flows/Service/Lifecycle/StateFieldRules.php,4,,Kernel
+Service/Lifecycle/StateFieldRules.php,46,Service,Flows,Flows/Service/Lifecycle/StateFieldRules.php,4,,Core
 Service/Lifecycle/TransitionEngine.php,814,Service,Flows,Flows/Service/Lifecycle/TransitionEngine.php,119,26,Processes
 Service/LinkTarget.php,41,Service,Integrations,Integrations/Service/LinkTarget.php,1,,Integrations
 Service/LinkedEntityLookup.php,18,Service,Integrations,Integrations/Service/LinkedEntityLookup.php,0,,Integrations
@@ -4609,8 +4609,8 @@ Service/Flow/FlowStepFailure.php,,Service,,,,,Processes
 Service/Flow/FlowStepRetry.php,,Service,,,,,Processes
 Service/Lifecycle/GraphMoveCatalogue.php,402,Service,Flows,Flows/Service/Lifecycle/GraphMoveCatalogue.php,0,,Processes
 Service/Lifecycle/LifecycleGraphMovesValidator.php,314,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMovesValidator.php,0,,Processes
-Service/Lifecycle/StateFieldLists.php,11,Service,,,0,,Kernel
-Service/Lifecycle/StateFieldRulesInterface.php,9,Service,,,0,,Kernel
+Service/Lifecycle/StateFieldLists.php,11,Service,,,0,,Core
+Service/Lifecycle/StateFieldRulesInterface.php,9,Service,,,0,,Core
 Service/Import/BaseColumn.php,27,Service,Configuration,Configuration/Service/Import/BaseColumn.php,0,,Configuration
 Service/Import/BaseTable.php,14,Service,Configuration,Configuration/Service/Import/BaseTable.php,0,,Configuration
 Service/Import/BaseSet.php,33,Service,Configuration,Configuration/Service/Import/BaseSet.php,0,,Configuration
@@ -5705,6 +5705,4 @@ Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
-Service/Consent/ConsentPropertyWrite.php,,Service,,,,,Kernel
-Service/Consent/ConsentEvidenceSource.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
