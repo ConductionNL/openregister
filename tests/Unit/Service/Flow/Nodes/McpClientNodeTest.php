@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -46,6 +47,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  */
 class McpClientNodeTest extends TestCase {
 
@@ -117,9 +119,8 @@ class McpClientNodeTest extends TestCase {
 	 * @param array<string, mixed> $config The config.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badConfigs
 	 */
+	#[DataProvider('badConfigs')]
 	public function testABadConfigIsRefused(array $config): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);

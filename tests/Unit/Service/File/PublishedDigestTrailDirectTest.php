@@ -29,6 +29,11 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\PublishedDigestTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class PublishedDigestTrailDirectTest extends TestCase {
 

@@ -34,6 +34,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\FlowRunStep
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
 final class FlowDuplicationGoldenTest extends TestCase {
 

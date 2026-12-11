@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 
 /**
  * Tenant scoping of the processing register.
@@ -39,12 +39,12 @@ final class ProcessingActivityVisibility {
 	/**
 	 * Wrap the organisation service.
 	 *
-	 * @param OrganisationServiceInterface $organisationService Org-scoping helper.
+	 * @param TenancyInterface $organisationService Org-scoping helper.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
-		private readonly OrganisationServiceInterface $organisationService,
+		private readonly TenancyInterface $organisationService,
 	) {
 	}//end __construct()
 

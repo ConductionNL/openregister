@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(QueryPreviewException::class)]
 #[UsesClass(ReadOnlyQueryGuard::class)]
 #[UsesClass(ReadOnlyReadScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class QueryPreviewServiceTest extends TestCase {
 
 	/**

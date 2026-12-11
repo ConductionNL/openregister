@@ -19,6 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
+use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
@@ -38,6 +40,8 @@ use UnexpectedValueException;
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(FlowNodeCall::class)]
+#[UsesClass(FlowNodeResumeState::class)]
+#[UsesClass(FlowResumeState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
@@ -216,4 +220,48 @@ class SurveyInviteNodeTest extends TestCase {
 
 		$this->assertSame([], $this->node->execute(call: new FlowNodeCall(items: [], config: $this->config + ['delay' => '3 days'])));
 	}//end testNoItemsInvitesNobody()
+	/**
+	 * A delay in bare seconds suspends the run and notes when it waits until on the node's resume state.
+	 *
+	 * @return void
+	 */
+	public function testASecondsDelayIsNotedOnTheNodesResumeState(): void {
+		$this->invitations->expects($this->never())->method('invite');
+		$resume = new FlowNodeResumeState(parent: FlowResumeState::fromArray(stored: []), nodeId: 'invite');
+
+		try {
+			$this->node->execute(
+				call: new FlowNodeCall(
+					items: [['email' => 'jan@example.org']],
+					config: $this->config + ['delay' => '3600'],
+					context: [FlowNodeResumeState::CONTEXT_KEY => $resume]
+				)
+			);
+			$this->fail('The run was not suspended.');
+		} catch (FlowSuspension $suspended) {
+			$waitingUntil = (string) $resume->get('waitingUntil');
+			$this->assertStringContainsString('inviting to the survey at '.$waitingUntil, $suspended->getMessage());
+			$this->assertEqualsWithDelta(time() + 3600, strtotime($waitingUntil), 5);
+		}
+	}//end testASecondsDelayIsNotedOnTheNodesResumeState()
+
+	/**
+	 * A templated delay that does not read as a duration does not hold the invitation back.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTemplatedDelayInvitesAtOnce(): void {
+		$this->invitations->expects($this->once())->method('invite')->willReturn(
+			['invitation' => ['id' => 'inv-1', 'state' => 'sent'], 'blocked' => false, 'reason' => '', 'anchor' => null]
+		);
+
+		$out = $this->node->execute(
+			call: new FlowNodeCall(
+				items: [[FlowItems::JSON => ['email' => 'jan@example.org', 'wait' => 'whenever']]],
+				config: $this->config + ['delay' => '{{ wait }}']
+			)
+		);
+
+		$this->assertSame('sent', $out[0][FlowItems::JSON][SurveyInviteNode::OUTPUT_KEY]['state']);
+	}//end testAnUnreadableTemplatedDelayInvitesAtOnce()
 }//end class

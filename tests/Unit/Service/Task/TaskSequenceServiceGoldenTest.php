@@ -65,6 +65,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
  * @uses \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
  * @uses \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
+ * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
  */
 class TaskSequenceServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-sequence-service-golden.json';

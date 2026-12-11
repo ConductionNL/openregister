@@ -30,6 +30,9 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
+ * @uses \OCA\OpenRegister\Db\AutomationRecord
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  */
 final class AutomationRecordWriterNotificationRunTest extends TestCase {
 	private function object(): ObjectEntity {

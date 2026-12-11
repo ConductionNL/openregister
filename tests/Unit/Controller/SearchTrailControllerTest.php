@@ -1872,7 +1872,10 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $method === 'destroy' ? $controller->destroy(1) : $controller->$method();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		// The instance-wide reads also admit the auditor group (#2001); the rest stays admin-only.
+		$reads = ['statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$expected = in_array($method, $reads, true) === true ? 'administrators and the auditor group' : 'admin-only';
+		$this->assertStringContainsString($expected, $result->getData()['error']);
 	}
 
 	public function testClearAllWithNothingToClear(): void {
@@ -1904,7 +1907,7 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testExportReturns401WhenAnonymous(): void {

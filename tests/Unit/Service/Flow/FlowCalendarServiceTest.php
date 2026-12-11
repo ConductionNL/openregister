@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -86,11 +87,12 @@ class FlowCalendarServiceTest extends TestCase {
 	/**
 	 * The service over one trigger.
 	 *
-	 * @param bool $enabled Whether its flow is enabled.
+	 * @param bool                 $enabled Whether its flow is enabled.
+	 * @param LoggerInterface|null $logger  The logger.
 	 *
 	 * @return FlowCalendarService
 	 */
-	private function service(bool $enabled=true): FlowCalendarService {
+	private function service(bool $enabled=true, ?LoggerInterface $logger=null): FlowCalendarService {
 		$flow = new Flow();
 		$flow->setUuid('flow-1');
 		$flow->setEnabled($enabled);
@@ -123,7 +125,7 @@ class FlowCalendarServiceTest extends TestCase {
 			moments: $this->moments,
 			runs: $this->runs,
 			appConfig: $appConfig,
-			logger: new NullLogger()
+			logger: ($logger ?? new NullLogger())
 		);
 	}//end service()
 
@@ -221,4 +223,41 @@ class FlowCalendarServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service()->fireDue(now: new DateTimeImmutable('2027-03-01T00:05:00+00:00')));
 	}//end testARefusedRunLeavesTheMomentFiredWithoutARun()
+
+	public function testAMomentOfAnUnknownTriggerIsPassedOver(): void {
+		$other = self::moment(objectUuid: 'c-9', due: '2027-03-01T00:00:00+00:00');
+		$other->setFlowUuid('flow-gone');
+		$this->records->method('recordsOf')->willReturn([]);
+		$this->moments->method('findDue')->willReturn([$other]);
+		$this->moments->expects($this->never())->method('claim');
+		$this->moments->expects($this->never())->method('claimSkipped');
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame([], $this->service()->fireDue(now: new DateTimeImmutable('2027-03-01T00:05:00+00:00')));
+	}//end testAMomentOfAnUnknownTriggerIsPassedOver()
+
+	public function testAFlowSavedAfterNowIsEnabledNow(): void {
+		$this->records->method('recordsOf')->willReturn([]);
+		$this->moments->method('findDue')->willReturn([]);
+		$now = new DateTimeImmutable('2027-01-15T08:00:00+00:00');
+
+		$this->service()->fireDue(now: $now);
+
+		$this->assertSame((string) $now->getTimestamp(), $this->config['flow_cal_enabled_' . md5('flow-1|reminder')]);
+	}//end testAFlowSavedAfterNowIsEnabledNow()
+
+	public function testRecordsThatCannotBeReadAreLoggedAndTheTickGoesOn(): void {
+		$this->records->expects($this->once())->method('recordsOf')->willThrowException(new RuntimeException('register down'));
+		$this->index->expects($this->never())->method('place');
+		$this->moments->expects($this->once())->method('findDue')->willReturn([]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[FlowCalendarService] Could not place the existing records of a newly enabled calendar trigger: register down',
+			$this->callback(static fn (array $context): bool => $context['flow'] === 'flow-1')
+		);
+		$service = $this->service(logger: $logger);
+
+		$this->assertSame([], $service->fireDue(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00')));
+	}//end testRecordsThatCannotBeReadAreLoggedAndTheTickGoesOn()
 }//end class

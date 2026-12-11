@@ -105,12 +105,14 @@ leaf's JavaScript bundle.
 - **GIVEN** a registered mount-mode render-surface leaf
 - **WHEN** a manifest app reads the OpenRegister capabilities surface
 - **THEN** the leaf is reported with render mode mount without that leaf's JavaScript being loaded
+- @e2e exclude {server discovery read by the capabilities endpoint, no screen of its own; PHPUnit LeafRegistryTest::testDescribeForCapabilitiesReportsMountRenderMode, ::testMountRenderModeLeafIsAccepted and LeafDescriptorTest::testRenderModeMountIsRoundTripped}
 
 #### Scenario: A render-mode mismatch across layers is a parity violation
 
 - **GIVEN** a leaf whose server descriptor declares render mode mount but whose JS registration under the same id declares render mode component
 - **WHEN** the parity check runs
 - **THEN** the mismatch is reported as a parity violation
+- @e2e exclude {a parity check between the server descriptor and the JS registration, run as a gate, not a screen; PHPUnit LeafRenderModeParityTest::testServerMountAgainstJsComponentIsFlagged and ::testOneSidedAndNonRenderLeavesAreSkipped}
 
 ### Requirement: The SFC render path MUST remain the default for same-major and built-in leaves
 

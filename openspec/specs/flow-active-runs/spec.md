@@ -21,6 +21,7 @@ of a worker pass, so a poll almost always misses it, while `queued` and
 - **WHEN** the live runs are read
 - **THEN** the queued and the suspended run are returned
 - **AND** the completed run is not
+- @e2e exclude the live-runs status set of FlowRunMapper::findActive (GET /api/flow-runs/active); OpenRegister's own screens never call that route, so no page lists live runs to assert on; PHPUnit FlowRunMapperVisibleReadGoldenTest::testOutcomesMatchGolden and FlowRunMapperActiveStatusGoldenTest::testFindActive
 
 ### Requirement: A queued run records the organisation it belongs to
 
@@ -42,6 +43,7 @@ usually cannot fill.
 - **WHEN** a run is queued
 - **THEN** the run is created
 - **AND** its organisation is null
+- @e2e exclude the organisation column stamped on a queued run row, which no screen renders, and a queue with no session cannot be driven from a signed-in browser; PHPUnit FlowRunRowTest::testAnAbsentSubjectOrganisationAndPinStayNull
 
 ### Requirement: The live-runs read is strictly scoped to one organisation
 
@@ -60,12 +62,14 @@ and the store SHALL NOT be queried at all for them.
 - **WHEN** the live runs are requested
 - **THEN** the result is empty
 - **AND** no run query is issued
+- @e2e exclude tenant guard of GET /api/flow-runs/active, an API read no OpenRegister screen calls; a signed-in browser always has a session organisation, and "no query issued" is only observable on the mapper; PHPUnit FlowRunControllerTest::testActiveWithNoResolvableOrganisationReturnsNothing
 
 #### Scenario: Runs of another organisation are not returned
 
 - **GIVEN** live runs belonging to organisation B
 - **WHEN** a caller in organisation A reads the live runs
 - **THEN** none of organisation B's runs are returned
+- @e2e exclude tenant scoping of GET /api/flow-runs/active, an API read no OpenRegister screen calls; a second organisation's runs are not visible to assert in a browser; PHPUnit FlowRunControllerTest::testActiveScopesToTheCallersOrganisation and FlowRunMapperSubjectScopeTest::testFindActiveWithoutASubjectIsTodaysRead
 
 ### Requirement: The live-runs read returns a bounded list and an honest total
 
@@ -81,12 +85,14 @@ what it could not fit rather than implying the page is everything.
 - **WHEN** the live runs are read
 - **THEN** the rows are capped to the requested count
 - **AND** the reported total is the full count
+- @e2e exclude row cap and total of the GET /api/flow-runs/active JSON body, which no OpenRegister screen reads; PHPUnit FlowRunControllerTest::testActiveSummarisesEachRunWithItsFlowNameAndStep and FlowRunMapperSubjectScopeTest::testCountActiveSharesTheRowPredicatesSoTheTotalIsHonest
 
 #### Scenario: An absurd row count is capped, not honoured
 
 - **GIVEN** a request for far more rows than the maximum
 - **WHEN** the live runs are read
 - **THEN** the effective limit is the maximum
+- @e2e exclude limit clamp on the ?limit= query parameter of GET /api/flow-runs/active, which no screen sends; PHPUnit FlowRunControllerTest::testActiveCapsTheRequestedLimit
 
 ### Requirement: A live run row identifies its flow by name
 
@@ -104,6 +110,7 @@ of flows costs one resolution per DISTINCT flow rather than one per row.
 - **GIVEN** a live run whose flow id no resolver claims
 - **WHEN** the live runs are read
 - **THEN** the row's flow name is the flow id
+- @e2e exclude needs a run whose owning app is disabled so no resolver claims its flow id, and the flowName field of GET /api/flow-runs/active is read by no OpenRegister screen; PHPUnit FlowRunControllerTest::testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves
 
 ### Requirement: A live run row says where the run currently is
 
@@ -120,6 +127,7 @@ run's contents.
 - **GIVEN** a queued run that has not started
 - **WHEN** the live runs are read
 - **THEN** the row's step is null
+- @e2e exclude the step field of a GET /api/flow-runs/active row, read by no OpenRegister screen, for a queued run the cron worker has not yet picked up; PHPUnit FlowRunControllerTest::testActiveFallsBackToTheFlowIdWhenTheFlowNoLongerResolves
 
 ### Requirement: The run history surface is unchanged
 
@@ -136,3 +144,4 @@ strict on the new surface without changing what existing callers see.
 - **WHEN** they read it with the same filters
 - **THEN** they get the same rows in the same shape
 - **AND** the live-runs read is a separate route
+- @e2e exclude regression guard on the query and row shape of GET /api/flow-runs, and on active being a separate route; "unchanged from before" is not observable in a browser (the overview's history table is covered under flow-and-run-detail-pages); PHPUnit FlowRunMapperListGoldenTest::testOutcomesMatchGolden and FlowRunControllerTest::testTheHistoryReadIsScopedToTheCaller

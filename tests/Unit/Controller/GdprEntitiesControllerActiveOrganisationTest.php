@@ -211,6 +211,7 @@ class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 
 			return $this->organisation($active);
 		});
+		$organisationService->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $organisationService->getActiveOrganisation()?->getUuid());
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $default);

@@ -74,4 +74,21 @@ class TaskListsControllerTest extends TestCase {
 
 		$this->assertSame(401, $result->getStatus());
 	}
+
+	public function testAListThatCannotBeMadeAnswers500WithTheReason(): void {
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('newbie');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnMap([['name', null, 'Mijn taken']]);
+		$locator = $this->createMock(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class);
+		$locator->expects($this->once())->method('ensureForUser')->with('newbie', 'Mijn taken')
+			->willThrowException(new Exception('CalDAV backend unavailable'));
+
+		$result = (new TaskListsController($request, $this->createMock(ObjectCalendarTasksInterface::class), $locator, $session))->create();
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertSame(['error' => 'CalDAV backend unavailable'], $result->getData());
+	}
 }
