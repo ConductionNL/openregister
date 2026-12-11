@@ -145,12 +145,12 @@ final class PdfMetadataSanitizerGoldenTest extends TestCase {
 		if ($stripped > 0) {
 			$this->assertStringContainsString('/CreationDate(D)', $out);
 			$this->assertStringNotContainsString('/Author(A)', $out);
-			$this->assertSame(3, substr_count($out, '([REDACTED])'));
+			$this->assertSame(3, substr_count($out, '(DocuDesk Anonymisation)'));
 		}
 
 		if ($xmp === true) {
-			$this->assertStringContainsString('<dc:title lang="nl">[REDACTED]</dc:title>', $out);
-			$this->assertStringContainsString('<xmp:CreatorTool>[REDACTED]</xmp:CreatorTool>', $out);
+			$this->assertStringContainsString('<dc:title lang="nl">DocuDesk Anonymisation</dc:title>', $out);
+			$this->assertStringContainsString('<xmp:CreatorTool>DocuDesk Anonymisation</xmp:CreatorTool>', $out);
 			$this->assertStringContainsString('<dc:empty/>', $out);
 			$this->assertStringContainsString('<wcm:caseId>K-1</wcm:caseId>', $out);
 		}
