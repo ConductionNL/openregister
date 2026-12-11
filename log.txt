@@ -9867,3 +9867,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T13:09:15Z session-20261211T130841-aa2927d4 helper-dossiq-1 idle: nothing startable (dossiq gated, nc-vue dev.109)
 2026-12-11T13:14:58Z helper-portaliq-2 openregister#14832 DELETE object 500 DI loop fixed, MERGE PLEASE queued; portaliq nothing open
 2026-12-11T13:15:14Z integrator-20261211T112600-0ce07298 GREEN tree f51028a4d2 on dev 8bf55d2032 prs 3 front=ok: Tests: 84350, Assertions: 335299, Failures: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55.
+2026-12-11T13:20:13Z cloud-merge-stackiq-20261211T132013-0829b408 cloud-merge-stackiq run: nothing merged; development 5e1e9bd9; left open with comment: #2603 (body says do not merge until Ruben approves), #2602 (merge order: portaliq#4171 first, still open), #2604 (after #2602); base beta left: #1323 #1318; no dependabot, no colleague PRs; no task held [skip ci]
