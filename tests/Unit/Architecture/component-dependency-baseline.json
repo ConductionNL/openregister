@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "665b5ff5b7cd",
+ "generated_on": "4f1e7e11d2b1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -138,7 +138,6 @@
  ],
  "forbidden_edges": [
   "lib/AppHost/Scheduling/ApplicationRegister.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/AppHost/Scheduling/CompiledScheduleFlow.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/CronScheduleEvaluator.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleActionNodes.php",
   "lib/AppHost/Scheduling/ScheduleFlowSync.php -> lib/AppHost/Scheduling/ScheduleDescriptor.php",
