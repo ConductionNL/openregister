@@ -579,6 +579,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private static array $columnTypeCache = [];
 
 	/**
+	 * Registers loaded by a cross-table scan, per scan kind and register id, for the process.
+	 *
+	 * @var array<string, array<int, Register>>
+	 */
+	private static array $crossTableRegisterCache = [];
+
+	/**
+	 * Schemas loaded by a cross-table scan, per scan kind and schema id, for the process.
+	 *
+	 * @var array<string, array<int, Schema>>
+	 */
+	private static array $crossTableSchemaCache = [];
+
+	/**
 	 * Handler instances for specialized functionality
 	 */
 
@@ -1364,6 +1378,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		self::$tableStructureCache = [];
 		self::$calcVersionCache = [];
 		self::$tableColumnsVerifiedCache = [];
+		self::$crossTableRegisterCache = [];
+		self::$crossTableSchemaCache = [];
 		MagicMetadataColumnHealer::reset();
 	}//end clearAllStaticCaches()
 
@@ -7668,9 +7684,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function fetchCrossTableMatches(MagicCrossTableScan $scan, array $uuidsByTable): array {
-		static $registerCache = [];
-		static $schemaCache = [];
-
 		$prefix = $this->getTablePrefix();
 		$foundObjects = [];
 		foreach ($uuidsByTable as $fullTableName => $tableUuids) {
@@ -7682,8 +7695,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$registerId = $tableInfo['registerId'];
 			$schemaId = $tableInfo['schemaId'];
 			try {
-				$registerCache[$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
-				$schemaCache[$scan->label][$schemaId] ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
+				self::$crossTableRegisterCache[$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
+				self::$crossTableSchemaCache[$scan->label][$schemaId] ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
 
 				$searchQb = $this->db->getQueryBuilder();
 				$searchQb->select('*')->from(str_replace($prefix, '', $fullTableName));
@@ -7704,8 +7717,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					if ($scan->storedRows === true) {
 						$foundObjects[] = $this->convertRowToObjectEntity(
 							row: $row,
-							_register: $registerCache[$scan->label][$registerId],
-							_schema: $schemaCache[$scan->label][$schemaId]
+							_register: self::$crossTableRegisterCache[$scan->label][$registerId],
+							_schema: self::$crossTableSchemaCache[$scan->label][$schemaId]
 						);
 						continue;
 					}
