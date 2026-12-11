@@ -1286,8 +1286,8 @@
   "Core": 24584,
   "Files": 279,
   "Integrations": 3138,
-  "Kernel": 11503,
-  "Notifications": 1192,
+  "Kernel": 11493,
+  "Notifications": 1202,
   "Platform": 0,
   "Processes": 686,
   "Search": 669
@@ -1828,7 +1828,6 @@
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
-  "lib/Service/ActivityEntriesOptions.php",
   "lib/Service/Anonymisation/OfficialsSource.php",
   "lib/Service/Anonymisation/PersonRegisterSource.php",
   "lib/Service/AppPrincipalContext.php",
@@ -1908,7 +1907,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13593,
+ "kernel_loc": 13583,
  "total_loc": 549977,
  "violation_degree": 0.0037
 }
