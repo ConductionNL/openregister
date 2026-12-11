@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * FormBodyValidationListenerTest: a form object's config is judged by the manifest validator on write.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Listener
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Listener;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Listener\FormBodyValidationListener;
+use OCA\OpenRegister\Service\Form\FormBodyValidator;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * The listener refuses a form whose config the validator rejects, with the validator's own words.
+ */
+class FormBodyValidationListenerTest extends TestCase {
+
+	/**
+	 * A listener whose schema and register lookups answer these slugs (null: the lookup fails).
+	 *
+	 * @param string|null $schemaSlug   The schema slug.
+	 * @param string|null $registerSlug The register slug.
+	 *
+	 * @return FormBodyValidationListener
+	 */
+	private function listener(?string $schemaSlug, ?string $registerSlug='forms'): FormBodyValidationListener {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		if ($schemaSlug === null) {
+			$schemas->method('find')->willThrowException(new RuntimeException('database down'));
+		} else {
+			$schema = new Schema();
+			$schema->setSlug($schemaSlug);
+			$schemas->method('find')->willReturn($schema);
+		}
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		if ($registerSlug === null) {
+			$registers->method('find')->willThrowException(new RuntimeException('database down'));
+		} else {
+			$register = new Register();
+			$register->setSlug($registerSlug);
+			$registers->method('find')->willReturn($register);
+		}
+
+		return new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator());
+	}//end listener()
+
+	/**
+	 * A stored object with this data.
+	 *
+	 * @param array<string, mixed> $data The object data.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function row(array $data): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('f-1');
+		$object->setSchema('8');
+		$object->setRegister('3');
+		$object->setObject($data);
+
+		return $object;
+	}//end row()
+
+	/**
+	 * A valid manifest form page config is a valid form body.
+	 *
+	 * @return void
+	 */
+	public function testAValidManifestFormPageIsAValidFormBody(): void {
+		$config = ['fields' => [['key' => 'naam', 'type' => 'text', 'label' => 'Naam']]];
+		$event  = new ObjectCreatingEvent($this->row(data: ['title' => 'Melding', 'config' => $config]));
+		$this->listener(schemaSlug: 'form')->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAValidManifestFormPageIsAValidFormBody()
+
+	/**
+	 * The write is refused with the error the manifest validator emits for that input.
+	 *
+	 * @return void
+	 */
+	public function testTheValidatorRejectsWhatItRejectsInAManifest(): void {
+		$config   = ['smartPaste' => ['enabled' => true]];
+		$expected = (new FormBodyValidator())->validate(config: $config);
+		$event    = new ObjectUpdatingEvent($this->row(data: ['title' => 'Melding', 'config' => $config]), $this->row(data: ['title' => 'Melding']));
+		$this->listener(schemaSlug: 'form')->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(FormBodyValidationListener::ERROR_CODE, $event->getErrors()['code']);
+		$this->assertSame($expected, $event->getErrors()['findings']);
+		$this->assertStringContainsString("config/smartPaste: must have required property 'fields'", $event->getErrors()['message']);
+	}//end testTheValidatorRejectsWhatItRejectsInAManifest()
+
+	/**
+	 * A form without a config, and objects that are not forms, are left alone.
+	 *
+	 * @return void
+	 */
+	public function testOtherObjectsAndFormsWithoutConfigAreLeftAlone(): void {
+		$bad = ['config' => ['smartPaste' => ['enabled' => true]]];
+		foreach ([['journey', 'forms', $bad], ['form', 'crm', $bad], ['', 'forms', $bad], ['form', 'forms', ['title' => 'Draft']]] as [$schema, $register, $data]) {
+			$event = new ObjectCreatingEvent($this->row(data: $data));
+			$this->listener(schemaSlug: $schema, registerSlug: $register)->handle($event);
+
+			$this->assertFalse($event->isPropagationStopped(), $schema . '/' . $register);
+		}
+	}//end testOtherObjectsAndFormsWithoutConfigAreLeftAlone()
+
+	/**
+	 * An unreadable schema refuses the save rather than skipping the check.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaRefusesTheSave(): void {
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['fields' => []]]));
+		$this->listener(schemaSlug: null)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertStringContainsString('could not be checked', $event->getErrors()['message']);
+	}//end testAnUnreadableSchemaRefusesTheSave()
+
+	/**
+	 * An empty object stored as [] does not fail a "must be object" rule.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyObjectReadBackAsAnArrayIsNotAFinding(): void {
+		$findings = [
+			['path' => 'config/smartPaste', 'keyword' => 'type', 'message' => 'config/smartPaste: must be object'],
+			['path' => 'config/fields', 'keyword' => 'type', 'message' => 'config/fields: must be array'],
+		];
+
+		$kept = FormBodyValidationListener::withoutEmptyObjects(findings: $findings, config: ['smartPaste' => [], 'fields' => 'x']);
+
+		$this->assertSame([$findings[1]], $kept);
+	}//end testAnEmptyObjectReadBackAsAnArrayIsNotAFinding()
+}//end class

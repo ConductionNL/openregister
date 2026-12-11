@@ -108,6 +108,10 @@ test.describe('the duplicate candidates page', () => {
 	let jan = ''
 	let janAgain = ''
 	let piet = ''
+	let strongA = ''
+	let strongB = ''
+	let weakA = ''
+	let weakB = ''
 
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
@@ -122,6 +126,8 @@ test.describe('the duplicate candidates page', () => {
 		await schema('people', { matchRules: PEOPLE_RULES, threshold: 0.85, dismissGroups: ['admin'] })
 		await schema('single', { matchRules: PEOPLE_RULES })
 		await schema('blocked', { matchRules: PEOPLE_RULES, blockingKeys: ['city'] })
+		await schema('ordered', { matchRules: PEOPLE_RULES, threshold: 0.4 })
+		await schema('many', { matchRules: [{ field: 'email', method: 'exact' }] })
 		await schema('norules', { matchRules: [{ method: 'nonsense' }, { weight: 2 }] })
 
 		const register = await admin.post(`${API}/registers`, {
@@ -145,6 +151,17 @@ test.describe('the duplicate candidates page', () => {
 		// Identical on every rule field, only the blocking key differs.
 		await object('blocked', { email: `twin-${RUN}@example.org`, name: 'Tweeling', city: 'Delft' })
 		await object('blocked', { email: `twin-${RUN}@example.org`, name: 'Tweeling', city: 'Leiden' })
+
+		// Two pairs of differing strength: X agrees on e-mail and name, Y on the e-mail only.
+		strongA = await object('ordered', { email: `x-${RUN}@example.org`, name: 'Klaas Kramer', city: 'Ede' })
+		strongB = await object('ordered', { email: `x-${RUN}@example.org`, name: 'klaas  KRAMER', city: 'Ede' })
+		weakA = await object('ordered', { email: `y-${RUN}@example.org`, name: 'Mies Bouwman', city: 'Ede' })
+		weakB = await object('ordered', { email: `y-${RUN}@example.org`, name: 'Truus Visser', city: 'Ede' })
+
+		// Seven objects sharing one e-mail: 7 x 6 / 2 = 21 pairs, one more than a page.
+		for (let i = 0; i < 7; i++) {
+			await object('many', { email: `veel-${RUN}@example.org`, name: `Persoon ${i}`, city: 'Ede' })
+		}
 
 		// Identical objects, but the schema declares no rule the scorer can use.
 		await object('norules', { email: `same-${RUN}@example.org`, name: 'Zelfde', city: 'Zeist' })
@@ -197,6 +214,37 @@ test.describe('the duplicate candidates page', () => {
 	test('two otherwise identical objects in different blocks are not paired', async ({ page }) => {
 		await openPage(page, 'blocked')
 		await expectNoCandidates(page)
+	})
+
+	// @e2e mdm-quality-api::candidate-pairs-highest-score-first
+	test('the pair that agrees on more rules is listed first', async ({ page }) => {
+		await openPage(page, 'ordered')
+		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
+		await expect(rows).toHaveCount(2, { timeout: 20_000 })
+
+		const cellsOf = async (index: number): Promise<string[]> => (await rows.nth(index).getByRole('cell').allInnerTexts()).map((text) => text.trim())
+		const first = await cellsOf(0)
+		const second = await cellsOf(1)
+		expect([first[0], first[1]].sort(), 'the strong pair heads the list').toEqual([strongA, strongB].sort())
+		expect([second[0], second[1]].sort(), 'the e-mail-only pair follows').toEqual([weakA, weakB].sort())
+		expect(Number(first[2]), 'scores descend').toBeGreaterThan(Number(second[2]))
+		expect(first[3]).toContain('name')
+		expect(second[3]).not.toContain('name')
+	})
+
+	// @e2e mdm-quality-api::pagination-over-candidate-pairs
+	test('21 candidate pairs page twenty at a time', async ({ page }) => {
+		await openPage(page, 'many')
+		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
+
+		await expect(page.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(20)
+		await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+		await page.getByRole('button', { name: 'Next' }).click()
+		await expect(page.getByText('Showing 21-21 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(1)
+		await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
 	})
 
 	test('a schema whose rules are all malformed shows no candidates', async ({ page }) => {

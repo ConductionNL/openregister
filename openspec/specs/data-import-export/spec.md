@@ -1069,6 +1069,7 @@ without an application id, organisation-scoped) resolution as a fallback.
 - **THEN** a new schema is created and attached to the importing register
 - **AND** the pre-existing `automation` schema (and the register that
   references it) is left completely unchanged
+- @e2e exclude import/export service behaviour with no screen of its own (configuration import); asserted by ImportHandlerPerRegisterSlugUniquenessTest::testTwoRegistersImportingSameSlugGetDistinctSchemas
 
 #### Scenario: Re-importing the same slug into the same register updates in place
 - **GIVEN** a register already references a schema with slug `automation` (id
@@ -1100,6 +1101,7 @@ unaffected by this requirement.
 - **AND** running the migration again (index already absent) is a no-op that
   does not error
 - **AND** no existing schema row is modified or deleted by the migration
+- @e2e exclude a database migration (Version1Date20260726000000) with no screen; gap: no test runs the migration twice against a schema table
 
 ### Requirement: Seed metadata keys are not stored as data
 
@@ -1592,6 +1594,7 @@ belong in an administrator's export list.
 - **GIVEN** a data-subject export bundle is generated
 - **WHEN** an administrator lists export runs
 - **THEN** the bundle SHALL NOT appear
+- @e2e exclude OpenRegister has no export-runs screen (GET /api/exports is read by consuming apps); ExportRunsHaveAProducerTest lists every run producer; gap: no test asserts a data-subject bundle writes no run
 
 ---
 
@@ -1680,6 +1683,7 @@ and only one of them means the retention did its job.
 - **WHEN** it is listed
 - **THEN** it SHALL be shown as expired
 - **AND** SHALL NOT offer a download
+- @e2e exclude OpenRegister has no export-runs screen (GET /api/exports is read by consuming apps); asserted by ExportRunJsonTest::testIsExpiredAt and ExportRunsControllerTest::testAnExpiredDownloadCountsNothing
 
 ### Requirement: A register groups record types and moves as one unit
 
@@ -1691,6 +1695,7 @@ another instance MUST create the register with the same schemas.
 - **GIVEN** a register `meldingen` holding the schemas `melding` and `melder`
 - **WHEN** a client requests `GET /api/registers/meldingen/schemas`
 - **THEN** the response lists `melding` and `melder` and no other schema
+- @e2e exclude a REST API read (GET /api/registers/{id}/schemas) with no screen of its own; asserted by RegistersControllerTest::testSchemasReturnsSchemasList and newman openregister-api-registers-schemas
 
 #### Scenario: A register is shared as one file
 - **GIVEN** the register `meldingen` with its two schemas and 40 records
@@ -1716,11 +1721,13 @@ path, and the configuration SHALL remember that GitLab source so a later import 
 - **WHEN** the administrator publishes it to that project on branch `main` at `configurations/afval-meldingen.json`
 - **THEN** the file exists in the project with the exported configuration
 - **AND** the configuration records the GitLab project, branch and path as its source
+- @e2e exclude needs a GitLab project and a write token, an outside system the test stack does not run; asserted by ConfigurationControllerGitLabPublishTest::testAnAdministratorPublishesToAGitLabProject and GitLabHandlerPublishTest::testAFileThatIsNotOnTheBranchIsCreatedWithPost
 
 #### Scenario: A second publish updates the same file
 - **GIVEN** a configuration already published to GitLab
 - **WHEN** the administrator publishes it again after a change
 - **THEN** the file in the project holds the new content and no second file is made
+- @e2e exclude needs a GitLab project and a write token, an outside system the test stack does not run; asserted by GitLabHandlerPublishTest::testASecondPublishUpdatesTheSameFileWithPut and ConfigurationControllerGitLabPublishTest::testASecondPublishReportsAnUpdateOfTheSameFile
 
 ### Requirement: Objects export as tab-separated values
 
@@ -1856,6 +1863,7 @@ absent).
 - **THEN** the database MUST accept both rows
 - **AND** each schema MUST retain its own `application` (`pipelinq` and `hermiq`)
 - **AND** neither schema's definition is overwritten by the other's import
+- @e2e exclude configuration import by apps at install, no screen of its own; asserted by ImportHandlerPerRegisterSlugUniquenessTest::testTwoRegistersImportingSameSlugGetDistinctSchemas; gap: the application column of each row is not asserted
 
 ### Requirement: Schema import binds only to schemas the importing app owns
 When `ImportHandler::importSchema()` runs with an application context, it MUST
@@ -1871,6 +1879,7 @@ historical global slug behaviour.
 - **WHEN** application `hermiq` imports a schema with slug `conversation`
 - **THEN** a new schema owned by `hermiq` MUST be created
 - **AND** `pipelinq`'s `conversation` schema MUST be left unchanged
+- @e2e exclude configuration import by apps at install, no screen of its own; asserted by ImportHandlerForeignSeedSchemaTest::testAStaleSeedIsNotWrittenIntoAnotherAppsSchema and ImportHandlerPerRegisterSlugUniquenessTest::testTwoRegistersImportingSameSlugGetDistinctSchemas
 
 ### Requirement: A slug resolves within its register context
 When an object operation carries a register context, `ObjectService` MUST resolve a
@@ -2167,6 +2176,7 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - THEN step 2 shows the same proposal an export of that base gives
 - AND the token is used for that call only: it is not stored, not written to a file and not logged
 - AND a token NocoDB refuses, or a base id it does not know, is answered with a 400 naming the base, not the token
+- @e2e exclude the server reads a live NocoDB instance, an outside system the test stack does not run (the export-file path of the same screen is driven in import-base.spec.ts); asserted by NocoDbConnectionTest::testABaseReadOverItsConnectionReadsAsItsExport, NocoDbConnectionTest::testARefusedTokenIsNamedWithoutTheToken and NocoDbConnectionTest::testAnUnknownBaseIsNamed
 
 #### Scenario: an administrator rolls a base import back within seven days
 

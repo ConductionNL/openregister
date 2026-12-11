@@ -140,6 +140,16 @@ fi
 php occ app:enable deck
 echo 'enabled deck'
 
+# Talk (spreed), the talk integration's required app (integration-talk,
+# integration-talk-tab.spec.ts): without it a record has no Chat tab and there
+# are no rooms to link. The app store's release for Nextcloud 34, pinned the
+# same way as Calendar.
+if [ ! -d apps/spreed ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/spreed/releases/download/v24.0.9/spreed-v24.0.9.tar.gz | tar xz -C apps
+fi
+php occ app:enable spreed
+echo 'enabled spreed'
+
 # An app that ships a credential-provider declaration (fixtures/e2ecredentials:
 # an info.xml and lib/Settings/credential-providers.json, no code). Copied in
 # and left DISABLED: only declared-credential-providers.spec.ts enables it, for

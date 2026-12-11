@@ -493,20 +493,74 @@ class MagicStatisticsHandler {
 	/**
 	 * The information_schema query listing magic mapper tables on this platform.
 	 *
+	 * @param int|null $schemaId Only the tables of this schema (an integer, so safe to inline), or every magic table.
+	 *
 	 * @return string The SQL.
 	 */
-	private function magicTablesSql(): string {
+	private function magicTablesSql(?int $schemaId=null): string {
+		// `\_` is a literal underscore in LIKE on PostgreSQL and MySQL/MariaDB alike.
+		$pattern = '*PREFIX*openregister_table_%';
+		if ($schemaId !== null) {
+			$pattern .= '\\_' . $schemaId;
+		}
+
 		$platform = $this->sql->db->getDatabasePlatform();
 		if (stripos($platform::class, 'PostgreSQL') !== false) {
 			return "SELECT table_name FROM information_schema.tables
                         WHERE table_schema = current_schema()
-                        AND table_name LIKE '*PREFIX*openregister_table_%'";
+                        AND table_name LIKE '" . $pattern . "'";
 		}
 
 		return "SELECT table_name FROM information_schema.tables
                     WHERE table_schema = DATABASE()
-                    AND table_name LIKE '*PREFIX*openregister_table_%'";
+                    AND table_name LIKE '" . $pattern . "'";
 	}//end magicTablesSql()
+
+	/**
+	 * The register/schema pairs whose magic table holds one schema.
+	 *
+	 * The catalog query asks only for the tables named after that schema
+	 * (`openregister_table_<register>_<schemaId>`), so the database does the
+	 * filtering; the name check here only drops LIKE look-alikes. A table list
+	 * this request already read is reused instead of asking again.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return list<array{registerId: int, schemaId: int}> The pairs, by register.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-schema-scoped-table-resolution-does-not-scan-the-whole-catalog
+	 */
+	public function getRegisterSchemaPairsForSchema(int $schemaId): array {
+		if ($this->magicTablesCache !== null) {
+			return array_values(
+				array_filter(
+					$this->pairIndex()['pairs'],
+					static fn (array $pair): bool => $pair['schemaId'] === $schemaId
+				)
+			);
+		}
+
+		try {
+			$stmt = $this->sql->db->prepare($this->magicTablesSql(schemaId: $schemaId));
+			$stmt->execute();
+		} catch (Exception $e) {
+			$this->sql->logger->error(
+				message: '[MagicStatisticsHandler] Failed to get the magic tables of a schema',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		$pairs = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$name = (string)strstr((string)$row['table_name'], 'openregister_table_');
+			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $name, $matches) === 1 && (int)$matches[2] === $schemaId) {
+				$pairs[] = ['registerId' => (int)$matches[1], 'schemaId' => $schemaId];
+			}
+		}
+
+		return $pairs;
+	}//end getRegisterSchemaPairsForSchema()
 
 	/**
 	 * Get all register/schema pairs that have magic tables in the database.
