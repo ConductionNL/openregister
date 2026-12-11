@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Measures a database operation and records its duration.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+ * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
  */
 class DatabaseQueryTimer implements QueryTimerInterface {
 
@@ -87,7 +87,7 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 	 *
 	 * @return mixed What the operation returned.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function measure(string $operation, callable $run, ?callable $table=null): mixed {
 		$started = hrtime(true);
@@ -107,7 +107,7 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function record(string $operation, int $durationMs, ?callable $table=null): void {
 		try {
@@ -135,7 +135,7 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function thresholdMs(): int {
 		if ($this->thresholdMs === null) {

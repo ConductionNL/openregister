@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Publishes search counts, search latency and embedding outcomes.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class SearchMetricsProvider implements IMetricsProvider {
 
@@ -62,7 +62,7 @@ final class SearchMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function metrics(): array {
 		$samples = [];

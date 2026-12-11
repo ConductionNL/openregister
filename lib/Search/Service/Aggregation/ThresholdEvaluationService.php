@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
@@ -67,7 +67,7 @@ class ThresholdEvaluationService {
 	 * Wire collaborators and prepare the state cache.
 	 *
 	 * @param AggregationRunnerInterface $aggregationRunner Runner that computes aggregation values.
-	 * @param NotificationRuleDispatcherInterface $dispatcher Notification dispatcher.
+	 * @param NotificationRulesInterface          $dispatcher Notification dispatcher.
 	 * @param LoggerInterface $logger PSR logger for warnings.
 	 * @param ICacheFactory $cacheFactory Distributed-cache factory.
 	 *
@@ -75,7 +75,7 @@ class ThresholdEvaluationService {
 	 */
 	public function __construct(
 		private readonly AggregationRunnerInterface $aggregationRunner,
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 		private readonly LoggerInterface $logger,
 		ICacheFactory $cacheFactory,
 	) {

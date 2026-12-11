@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Search;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
@@ -49,7 +49,7 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 *
 	 * @param SchemaCatalogInterface                $catalog  Schemas (the searchable flag) and registers (ownership).
 	 * @param LoggerInterface                       $logger   Where a description that cannot be built is reported.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLink The (register, schema) pairs each app claims; null claims none.
+	 * @param AppDeepLinksInterface|null            $deepLink The (register, schema) pairs each app claims; null claims none.
 	 * @param IL10N|null                            $l10n     Names the OpenRegister provider identity; null offers no identities.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
@@ -57,7 +57,7 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
-		private readonly ?DeepLinkRegistryServiceInterface $deepLink = null,
+		private readonly ?AppDeepLinksInterface $deepLink = null,
 		private readonly ?IL10N $l10n = null,
 	) {
 	}//end __construct()

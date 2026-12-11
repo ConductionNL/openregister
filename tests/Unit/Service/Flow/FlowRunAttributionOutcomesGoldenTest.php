@@ -12,6 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowRunAttribution;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -23,7 +25,8 @@ use RuntimeException;
  * Covers the caller-and-tenant shortcut, the flow fallback for a missing tenant,
  * the trigger-declared identity with and without a delegation stamp, an
  * identity that left its tenant (refused, naming it), one that is still a member
- * (allowed), and an unloadable flow.
+ * (allowed), a schedule whose declared account is gone, disabled or cannot be
+ * checked (refused, naming it), and an unloadable flow.
  */
 class FlowRunAttributionOutcomesGoldenTest extends TestCase {
 
@@ -56,13 +59,26 @@ class FlowRunAttributionOutcomesGoldenTest extends TestCase {
 	 * @param Flow|null   $flow      The flow the mapper returns, or null when it cannot be loaded.
 	 * @param string|null $activeOrg The session's active organisation, if any.
 	 * @param bool        $member    Whether the declared identity is still a member of the flow's tenant.
+	 * @param string      $account   The declared identity's account: enabled, gone, disabled or unavailable.
 	 *
 	 * @return FlowRunAttribution The attribution.
 	 */
-	private function attribution(?Flow $flow, ?string $activeOrg, bool $member = true): FlowRunAttribution {
+	private function attribution(?Flow $flow, ?string $activeOrg, bool $member = true, string $account = 'enabled'): FlowRunAttribution {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id) use ($flow, $activeOrg, $member): object {
+			function (string $id) use ($flow, $activeOrg, $member, $account): object {
+				if ($id === IUserManager::class && $account !== 'unavailable') {
+					$user = null;
+					if ($account !== 'gone') {
+						$user = $this->createMock(IUser::class);
+						$user->method('isEnabled')->willReturn($account === 'enabled');
+					}
+
+					$users = $this->createMock(IUserManager::class);
+					$users->method('get')->willReturn($user);
+					return $users;
+				}
+
 				if ($id === 'OCA\OpenRegister\Db\FlowMapper' || $id === \OCA\OpenRegister\Db\FlowMapperInterface::class) {
 					return new class($flow) {
 						public function __construct(private readonly ?Flow $flow) {
@@ -145,6 +161,37 @@ class FlowRunAttributionOutcomesGoldenTest extends TestCase {
 			'still-a-member-allowed' => [
 				$this->attribution($this->scheduledFlow($manifest), 'org-session', true)->resolve('flow-1', null, 'case'),
 				['user' => 'bob', 'organisation' => 'org-session', 'declaredBy' => null],
+			],
+			'schedule-identity-gone-refused' => [
+				$this->attribution($this->scheduledFlow('openregister'), null, true, 'gone')->resolve('flow-1', null, 'schedule'),
+				[
+					'user' => null,
+					'refusal' => 'Its acting identity "bob" (runAs) is no longer a user account, so the schedule is disabled. Name another identity on the schedule trigger and enable the flow again.',
+					'organisation' => 'org-flow',
+					'declaredBy' => null,
+				],
+			],
+			'schedule-identity-disabled-refused' => [
+				$this->attribution($this->scheduledFlow('openregister'), null, true, 'disabled')->resolve('flow-1', null, 'schedule'),
+				[
+					'user' => null,
+					'refusal' => 'Its acting identity "bob" (runAs) is a disabled account, so the schedule is disabled. Name another identity on the schedule trigger and enable the flow again.',
+					'organisation' => 'org-flow',
+					'declaredBy' => null,
+				],
+			],
+			'schedule-identity-unverifiable-refused' => [
+				$this->attribution($this->scheduledFlow('openregister'), null, true, 'unavailable')->resolve('flow-1', null, 'schedule'),
+				[
+					'user' => null,
+					'refusal' => 'Its acting identity "bob" (runAs) could not be checked against the user accounts, so the schedule is disabled rather than fired unchecked.',
+					'organisation' => 'org-flow',
+					'declaredBy' => null,
+				],
+			],
+			'case-run-not-checked-here' => [
+				$this->attribution($this->scheduledFlow('openregister'), null, true, 'gone')->resolve('flow-1', null, 'case'),
+				['user' => 'bob', 'organisation' => 'org-flow', 'declaredBy' => null],
 			],
 			'unloadable-flow' => [
 				$this->attribution(null, null)->resolve('flow-1', null, 'schedule'),

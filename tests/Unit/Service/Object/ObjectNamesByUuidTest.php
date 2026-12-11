@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/audit-report-names-in-one-read/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
  */
 #[CoversClass(ObjectNamesByUuid::class)]
 #[UsesClass(ObjectEntity::class)]
