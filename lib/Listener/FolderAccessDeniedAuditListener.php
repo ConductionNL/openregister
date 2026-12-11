@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Listener;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -47,11 +47,11 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Stores the audit row.
+	 * @param AuditTrailMapper $auditTrailMapper Stores the audit row.
 	 * @param LoggerInterface  $logger           Takes the warning when storing fails.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditTrailMapper $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

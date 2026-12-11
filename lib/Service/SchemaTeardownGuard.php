@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -54,12 +54,12 @@ final class SchemaTeardownGuard {
 	/**
 	 * @param WholeTableRows   $rows  Reads the rows of a table with a register.
 	 * @param IDBConnection    $db    Counts the rows of a table without a register.
-	 * @param AuditTrailMapperInterface $audit Writes the forced entry.
+	 * @param AuditTrailMapper $audit Writes the forced entry.
 	 */
 	public function __construct(
 		public readonly WholeTableRows $rows,
 		private readonly IDBConnection $db,
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly AuditTrailMapper $audit,
 	) {
 	}//end __construct()
 

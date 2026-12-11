@@ -37,7 +37,7 @@ use OCA\OpenRegister\Controller\Support\DestructionListApproval;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -102,9 +102,9 @@ class RetentionController extends Controller {
 	/**
 	 * Audit trail mapper
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditTrailMapper
 	 */
-	private readonly AuditTrailMapperInterface $auditMapper;
+	private readonly AuditTrailMapper $auditMapper;
 
 	/**
 	 * Withholds entries a reviewer decided against
