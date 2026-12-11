@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShippedDivergenceReport::class)]
 #[UsesClass(DivergenceComparator::class)]
+#[UsesClass(DescriptorParts::class)]
 final class ShippedDivergenceReportBlankSlugTest extends TestCase {
 
 	public function testABlankSlugIsShippedButNotFoundAndNeverLookedUp(): void {

@@ -95,7 +95,7 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 		 * the stores hold, so subscribe() does not read them again.
 		 *
 		 * @spec openspec/specs/realtime-updates/spec.md
-		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 * @param {string} type The collection type
 		 * @return {boolean} False when the register or schema is not in scope
 		 */
