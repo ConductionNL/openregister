@@ -50,6 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(ObjectCreatingEvent::class)]
 class DetectionPatternValidationListenerTest extends TestCase {
 
 	/**

@@ -57,6 +57,8 @@ use Throwable;
 #[UsesClass(ReferenceEvents::class)]
 #[UsesClass(UuidFormat::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(ObjectLookupFailedException::class)]
+#[UsesClass(ReferenceCheck::class)]
 final class ReferenceExistenceLookupFailuresTest extends TestCase {
 
 	/**
