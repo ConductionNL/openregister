@@ -80,6 +80,8 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -128,6 +130,7 @@ final class SearchWiring {
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
+		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
 		VectorIndexInterface::class => ChunkVectorIndex::class,
