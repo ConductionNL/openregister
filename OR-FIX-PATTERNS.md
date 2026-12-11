@@ -1207,3 +1207,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: ComponentDependencyRulesTest lists 'lib/Listener/Registrar/<Area>ListenerRegistrar.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php (<Area> -> Core)'.
 - Cause: the slot registers a declaration-check listener on the Core schema mapper's event class itself.
 - Fix: give the slot a 'string $checksEvent' parameter and register on it; ListenerRegistrar passes SchemaDeclarationChecksEvent::class (main's NotificationsListenerRegistrar::declarationCheck precedent); update the slot test to pass the event (#14499 4e3ab24f).
+
+## Dependabot vue bump: 'Cannot find module @vue/server-renderer' in ~250 jest suites (or-fix-6)
+- Symptom: after a dependabot vue patch bump, jest on the PR shows ~250 'Test suite failed to run: Cannot find module '@vue/server-renderer' from node_modules/@vue/test-utils'; main is 2 suites red.
+- Cause: the lock keeps root @vue/compiler-*/shared at the old version (wanted by @vue-macros/vue-router ranges) and nests vue's new @vue/* under node_modules/vue/node_modules, so the root has no server-renderer.
+- Fix: delete the lock entries node_modules/vue/node_modules/@vue/* and root node_modules/@vue/{compiler-core,compiler-dom,compiler-sfc,compiler-ssr,shared}, `npm install --package-lock-only`, npm ci, jest; then bin/regen-sbom.sh. Not `npm dedupe` (changes ~75 unrelated packages). See #14196.
