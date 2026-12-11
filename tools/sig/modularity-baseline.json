@@ -476,6 +476,7 @@
   "lib/Kernel/Contracts/Core/HeldChangeCodes.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
+  "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
   "lib/Kernel/Contracts/Core/MigrationPackDefinitionsInterface.php",
   "lib/Kernel/Contracts/Core/NodeRightsMapInterface.php",
   "lib/Kernel/Contracts/Core/ObjectAccessInterface.php",
@@ -549,6 +550,7 @@
   "lib/Kernel/Contracts/Core/StoredFileReaderInterface.php",
   "lib/Kernel/Contracts/Core/StoredFileWriterInterface.php",
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
+  "lib/Kernel/Contracts/Core/TablesSchemaRetirementInterface.php",
   "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/ToolCallAuditInterface.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
@@ -1004,7 +1006,6 @@
   "lib/Service/Deferral/DeferredEntryObjectResolverInterface.php",
   "lib/Service/Deferral/DeferredListenerContext.php",
   "lib/Service/Deferral/ListenerDeferralInterface.php",
-  "lib/Service/Deferral/ListenerDeferralService.php",
   "lib/Service/Delegation/DelegationRefused.php",
   "lib/Service/Delegation/DelegationRequest.php",
   "lib/Service/Delegation/DelegationService.php",
@@ -1286,7 +1287,7 @@
  "exposed_loc": {
   "Compliance": 2257,
   "Configuration": 540,
-  "Core": 25420,
+  "Core": 25131,
   "Files": 279,
   "Integrations": 3138,
   "Kernel": 11291,
@@ -1905,6 +1906,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13381,
- "total_loc": 549871,
+ "total_loc": 549889,
  "violation_degree": 0.0037
 }
