@@ -67,7 +67,7 @@ class ScheduleAuditTrail {
 			object: $compiled->release->application,
 			action: self::ACTION,
 			user: $compiled->release->publisher,
-			changed: ['schedule' => $compiled->schedule->id, 'from' => $previous, 'to' => $compiled->release->publisher]
+			changed: ['schedule' => $compiled->scheduleId, 'from' => $previous, 'to' => $compiled->release->publisher]
 		);
 	}//end recordRunAs()
 }//end class
