@@ -36,3 +36,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\Configuration\\file_get_content
 		return FunctionShadow::call('file_get_contents', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\Configuration\\scandir') === false) {
+	/**
+	 * Shadow of \scandir().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function scandir(mixed ...$args): mixed {
+		return FunctionShadow::call('scandir', $args);
+	}
+}
