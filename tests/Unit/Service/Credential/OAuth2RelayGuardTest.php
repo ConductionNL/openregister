@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\OAuth2RelayGuard;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,19 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard
  */
 class OAuth2RelayGuardTest extends TestCase {
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testAnAllowListThatCannotBeSplitForwardsNowhere(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): mixed => false);
+		$guard = $this->makeGuard(allowList: 'https://tenant.example');
+
+		$this->assertSame([], $guard->allowedOrigins());
+		$this->assertFalse($guard->permits(callbackUrl: 'https://tenant.example/apps/openregister/oauth2/callback'));
+	}
+
 	public function testAnUnconfiguredInstanceForwardsNowhere(): void {
 		$guard = $this->makeGuard(allowList: '');
 

@@ -9,6 +9,7 @@ import type { APIRequestContext } from '@playwright/test'
  * written until the steward confirms in that wizard (mdm-merge).
  *
  * @e2e mdm-frontend::no-merge-or-write-action-is-present
+ * @e2e mdm-merge::preview-is-reachable-and-read-only
  *
  * HERMETIC BY CONSTRUCTION. It creates its own register, schema and the two
  * objects of one duplicate pair, and removes them.

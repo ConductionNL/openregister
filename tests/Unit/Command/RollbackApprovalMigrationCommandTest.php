@@ -40,6 +40,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Task\TaskState
  * @uses \OCA\OpenRegister\Command\Support\ApprovalRollbackRun
  * @uses \OCA\OpenRegister\Service\Task\TaskStateRules
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class RollbackApprovalMigrationCommandTest extends TestCase {
 

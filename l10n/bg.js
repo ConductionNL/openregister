@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Това съобщение не е част от разговор",
     "This migration pack does not exist." : "Този миграционен пакет не съществува.",
     "This object has no materialised attribute-provenance map." : "Този обект няма материализирана карта на произхода на атрибутите.",
+    "This object is locked by {user}" : "Този обект е заключен от {user}",
+    "This object is locked by {user} for process {process}" : "Този обект е заключен от {user} за процеса {process}",
     "This object is locked by {user} for process {process} until {date}" : "Този обект е заключен от {user} за процеса {process} до {date}",
     "This object is locked by {user} until {date}" : "Този обект е заключен от {user} до {date}",
     "This operation may take some time to complete." : "Тази операция може да отнеме известно време.",

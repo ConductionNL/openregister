@@ -235,7 +235,10 @@ class ExportRunRecorder {
 			return $missing;
 		}
 
-		if ($run->getStatus() === ExportRun::STATUS_EXPIRED) {
+		// Past its expiry is expired, whether or not the sweep has run yet: the
+		// sweep is a daily job, and a retention that only bites once it runs
+		// would hand out a file the list already names as expired.
+		if ($run->getStatus() === ExportRun::STATUS_EXPIRED || $run->isExpiredAt($this->now()) === true) {
 			return ['status' => 410, 'error' => 'This export has expired. Its file was removed; the record stays.'];
 		}
 
@@ -334,6 +337,11 @@ class ExportRunRecorder {
 			// same on a list, and only one of them means the retention worked.
 			$row['expired'] = ($run->isExpiredAt($now) === true || $run->getStatus() === ExportRun::STATUS_EXPIRED);
 			$row['downloadable'] = ($row['expired'] === false && $run->getFileId() !== null);
+			// The area renders `status`, so a run past its expiry that the
+			// sweep has not reached yet says so there too, not "available".
+			if ($row['expired'] === true) {
+				$row['status'] = ExportRun::STATUS_EXPIRED;
+			}
 			$rows[] = $row;
 		}
 

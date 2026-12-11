@@ -141,6 +141,14 @@ test.describe('the data quality page', () => {
 			],
 			thresholds: { good: 0.8, fair: 0.5 },
 		})
+		await schema('paged', {
+			rules: [{ type: 'required', field: 'name' }],
+			thresholds: { good: 0.8, fair: 0.5 },
+		})
+		await schema('unused', {
+			rules: [{ type: 'required', field: 'name' }],
+			thresholds: { good: 0.8, fair: 0.5 },
+		})
 
 		const register = await admin.post(`${API}/registers`, {
 			data: {
@@ -160,6 +168,11 @@ test.describe('the data quality page', () => {
 		await object('steward', 'stale', { name: 'Sporthal', email: `sport-${RUN}@zuiddrecht.example`, updatedAt: halfLifeAgo })
 		await object('steward', 'empty', { email: 'onbekend' })
 		await object('weighted', 'nameOnly', { name: 'Stadhuis' })
+		// Twenty nameless objects (score 0) and one named (score 1): 21 rows, one more than a page.
+		for (let i = 0; i < 20; i++) {
+			await object('paged', `nameless${i}`, { email: `leeg-${i}-${RUN}@zuiddrecht.example` })
+		}
+		await object('paged', 'named', { name: 'Raadhuis' })
 	})
 
 	test.afterAll(async () => {
@@ -204,6 +217,8 @@ test.describe('the data quality page', () => {
 		expect(stale.score).toBeCloseTo(0.875, 2)
 	})
 
+	// @e2e mdm-quality-api::status-buckets-honour-the-schema-thresholds
+	// @e2e mdm-quality-api::worst-objects-first
 	test('the status comes from the schema thresholds, and the counts add up', async ({ page }) => {
 		await openPage(page, 'steward')
 
@@ -222,6 +237,83 @@ test.describe('the data quality page', () => {
 
 		// Lowest first: the poorest object heads the list.
 		await expect(page.getByRole('row').nth(1)).toContainText(ids.empty)
+	})
+
+	// @e2e mdm-quality-api::average-and-buckets-over-a-scored-schema
+	test('the average is the mean score and the buckets add up to every object', async ({ page }) => {
+		await openPage(page, 'steward')
+
+		// 1 + 0.5 + 0.75 + 0.875 + 0.25 over five objects.
+		expect(Number(await kpi(page, 'Average score'))).toBeCloseTo(0.675, 1)
+		const buckets = Number(await kpi(page, 'Good')) + Number(await kpi(page, 'Fair')) + Number(await kpi(page, 'Poor'))
+		expect(buckets, 'good + fair + poor is not the number of objects').toBe(5)
+		for (const name of ['complete', 'incomplete', 'badFormat', 'stale', 'empty']) {
+			await rowOf(page, name)
+		}
+	})
+
+	// @e2e mdm-quality-api::score-distribution-histogram
+	test('the score histogram counts every object in its tenth', async ({ page }) => {
+		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.steward.id}/stats`)
+		expect(stats.status(), await stats.text()).toBe(200)
+		await openPage(page, 'steward')
+
+		// Scores 0.25, 0.5, 0.75, 0.875 and 1: one object in each of the tenths 20-30,
+		// 50-60, 70-80, 80-90 and 90-100, none elsewhere; ten buckets that add up to five.
+		const expected = [0, 0, 1, 0, 0, 1, 0, 1, 1, 1]
+		const section = page.locator('.histogramSection')
+		const fallback = section.getByTestId('histogram-fallback-table')
+		const bars = section.locator('.apexcharts-bar-area')
+		// Attached, not visible: an empty tenth draws a bar of height zero.
+		await expect(fallback.or(bars.first())).toBeAttached({ timeout: 15_000 })
+		let counts: string[]
+		if (await fallback.count()) {
+			await expect(fallback.locator('tbody tr')).toHaveCount(10)
+			counts = (await fallback.locator('tbody tr').evaluateAll((rows) => rows.map((row) => (row.lastElementChild?.textContent ?? '').trim())))
+			await expect(fallback.locator('tbody tr').nth(9)).toContainText('90-100')
+		} else {
+			await expect(bars).toHaveCount(10)
+			counts = await bars.evaluateAll((nodes) => nodes.map((n) => String(n.getAttribute('val'))))
+		}
+		expect(counts, 'one count per tenth, never an object').toEqual(expected.map(String))
+	})
+
+	// @e2e mdm-quality-api::pagination
+	test('the lowest-quality list pages through 21 objects twenty at a time', async ({ page }) => {
+		await openPage(page, 'paged')
+		const section = page.locator('.lowestQualitySection')
+		const rows = section.locator('tbody tr')
+
+		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(20)
+		await expect(section.getByRole('row').filter({ hasText: ids.named }), 'the best object is not on the first page').toHaveCount(0)
+		await expect(section.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+		await section.getByRole('button', { name: 'Next' }).click()
+		await expect(section.getByText('Showing 21-21 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(1)
+		await expect(rows.first(), 'the highest score comes last').toContainText(ids.named)
+		await expect(section.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+		await section.getByRole('button', { name: 'Previous' }).click()
+		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(rows).toHaveCount(20)
+	})
+
+	// @e2e mdm-quality-api::empty-schema-returns-zeroed-statistics
+	test('a scored schema without objects shows the empty state, not an error', async ({ page }) => {
+		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.unused.id}/stats`)
+		expect(stats.status(), await stats.text()).toBe(200)
+
+		await page.goto(`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas.unused.slug}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		const modal = page.locator('[data-testid="cn-modal"]')
+		if ((await modal.count()) > 0) {
+			await modal.first().getByRole('button', { name: 'Close' }).click()
+		}
+		await expect(page.getByText('No scored objects for this schema', { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/error|failed/i), 'the empty schema produced an error').toHaveCount(0)
 	})
 
 	test('a weight of 3 against 1 makes the one field worth three quarters', async ({ page }) => {

@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +45,7 @@ class DedupRuleResolverBlockingKeysTest extends TestCase {
 		$schema->setConfiguration(
 			['x-openregister-dedup' => ['matchRules' => [['field' => 'title', 'method' => 'exact']], 'blockingKeys' => $blockingKeys]]
 		);
-		$resolver = $this->createMock(RegisterScopedSchemaResolverInterface::class);
+		$resolver = $this->createMock(SchemaLookupInterface::class);
 		$resolver->method('resolvePair')->willReturn(['register' => new Register(), 'schema' => $schema]);
 
 		$run = (new DedupRuleResolver($resolver))->resolve(new DedupRun('woo', 'besluit'));

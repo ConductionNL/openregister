@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Service\File\ArchiveBounds;
 use OCA\OpenRegister\Service\File\ArchiveMemberEnumerator;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\IMimeTypeDetector;
 use OCP\ITempManager;
@@ -66,6 +67,7 @@ class ArchiveMemberEnumeratorTempTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			if (is_file($file) === true) {
 				unlink($file);
@@ -172,4 +174,26 @@ class ArchiveMemberEnumeratorTempTest extends TestCase {
 		$this->assertTrue($listing->isComplete());
 		$this->assertSame(['inner.zip', 'b.txt'], array_column($listing->members(), 'path'));
 	}//end testANestedZipWithoutTemporaryFileIsNotWalked()
+
+	/**
+	 * A nested archive whose temporary copy cannot be written is not walked.
+	 *
+	 * @return void
+	 */
+	public function testANestedZipWhoseCopyCannotBeWrittenIsNotWalked(): void {
+		$inner = (string) file_get_contents($this->zip(['inside.txt' => 'binnen']));
+		$outer = $this->zip(['inner.zip' => $inner, 'b.txt' => 'tekst']);
+		$copy  = $this->tempFile();
+		$this->temp->expects($this->once())->method('getTemporaryFile')->willReturn($copy);
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === $copy ? false : $real(...$args)
+		);
+
+		$listing = $this->enumerator()->enumeratePath($outer, new ArchiveBounds());
+
+		$this->assertTrue($listing->isComplete());
+		$this->assertSame(['inner.zip', 'b.txt'], array_column($listing->members(), 'path'));
+		$this->assertSame(0, filesize($copy), 'nothing was copied');
+	}//end testANestedZipWhoseCopyCannotBeWrittenIsNotWalked()
 }//end class

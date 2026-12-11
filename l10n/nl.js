@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Dit bericht hoort niet bij een gesprek",
     "This migration pack does not exist." : "Dit migratiepakket bestaat niet.",
     "This object has no materialised attribute-provenance map." : "Dit object heeft geen gematerialiseerde herkomstkaart van attributen.",
+    "This object is locked by {user}" : "Dit object is vergrendeld door {user}",
+    "This object is locked by {user} for process {process}" : "Dit object is vergrendeld door {user} voor proces {process}",
     "This object is locked by {user} for process {process} until {date}" : "Dit object is vergrendeld door {user} voor proces {process} tot {date}",
     "This object is locked by {user} until {date}" : "Dit object is vergrendeld door {user} tot {date}",
     "This operation may take some time to complete." : "Dit kan even duren.",

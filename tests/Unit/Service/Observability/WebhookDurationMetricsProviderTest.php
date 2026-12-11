@@ -30,6 +30,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
  * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
  * @uses   \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class WebhookDurationMetricsProviderTest extends TestCase {
 

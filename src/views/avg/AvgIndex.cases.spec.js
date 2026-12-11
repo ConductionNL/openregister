@@ -223,6 +223,18 @@ describe('AvgIndex — the selected case', () => {
 		expect(offered.every((tr) => tr.from.includes('received'))).toBe(true)
 		expect(offered.map((tr) => tr.action)).toContain('startVerifying')
 	})
+
+	// dsar-case-lifecycle 'State set is config, not hard-coded'.
+	it('offers the transitions the case schema declares, so a renamed state gets its buttons', () => {
+		const { avgStore } = require('../../store/store.js')
+		avgStore.getCaseTransitions = [{ action: 'triage', from: ['intake'], to: 'checking' }]
+		try {
+			expect(computedCall('availableTransitions', { selectedCase: { status: 'intake' } }).map((tr) => tr.action)).toEqual(['triage'])
+			expect(computedCall('availableTransitions', { selectedCase: { status: 'received' } })).toEqual([])
+		} finally {
+			delete avgStore.getCaseTransitions
+		}
+	})
 })
 
 describe('AvgIndex — acting on the case', () => {

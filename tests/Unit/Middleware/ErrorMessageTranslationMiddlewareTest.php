@@ -554,6 +554,63 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testFindingsInsideErrorsAreTranslated()
 
 	/**
+	 * REQ-I18N-BE-003: a hook refusal (the required-when guard) carries its findings
+	 * in errors.errors[] and joins them into one summary; both read Dutch.
+	 *
+	 * @return void
+	 */
+	public function testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated(): void {
+		$summary  = 'complaintCategory: Required when requestType eq Klacht. kvkNummer: Required when isCompany eq true.';
+		$findings = [
+			['property' => 'complaintCategory', 'message' => 'Required when requestType eq Klacht'],
+			['property' => 'kvkNummer', 'message' => 'Required when isCompany eq true'],
+		];
+		$response = new JSONResponse(
+			['error' => $summary, 'errors' => ['code' => 'required_when', 'message' => $summary, 'errors' => $findings]],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$dutch = 'complaintCategory: Verplicht als requestType eq Klacht. kvkNummer: Verplicht als isCompany eq true.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => [
+					'code' => 'required_when',
+					'message' => $dutch,
+					'errors' => [
+						['property' => 'complaintCategory', 'message' => 'Verplicht als requestType eq Klacht'],
+						['property' => 'kvkNummer', 'message' => 'Verplicht als isCompany eq true'],
+					],
+				],
+			],
+			$out->getData()
+		);
+	}//end testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated()
+
+	/**
+	 * A message that is not the join of the findings is never rebuilt, and a finding
+	 * without a property leaves every message to the catalogue alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheExactSummaryIsRebuilt(): void {
+		$findings = [['property' => 'title', 'message' => 'Required when a eq b']];
+		$other    = new JSONResponse(['error' => 'title: Required when a eq b', 'errors' => ['message' => 'Something else.', 'errors' => $findings]], 422);
+		$partial  = new JSONResponse(['error' => 'x: Required when a eq b.', 'errors' => [['message' => 'Required when a eq b']]], 422);
+
+		$outOther   = $this->middleware()->afterController(null, 'create', $other)->getData();
+		$outPartial = $this->middleware()->afterController(null, 'create', $partial)->getData();
+
+		$this->assertSame(
+			['title: Required when a eq b', 'Something else.', 'Verplicht als a eq b'],
+			[$outOther['error'], $outOther['errors']['message'], $outOther['errors']['errors'][0]['message']]
+		);
+		$this->assertSame(['x: Required when a eq b.', 'Verplicht als a eq b'], [$outPartial['error'], $outPartial['errors'][0]['message']]);
+	}//end testOnlyTheExactSummaryIsRebuilt()
+
+	/**
 	 * A guard's `property => sentence` map: a sentence matching a template reads Dutch,
 	 * a code or identifier that happens to be a catalogue key is never looked up.
 	 *

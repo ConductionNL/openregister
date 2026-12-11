@@ -136,6 +136,18 @@
 					</p>
 				</NcNoteCard>
 
+				<NcNoteCard
+					v-if="consentWait"
+					type="warning"
+					data-testid="run-detail-consent-wait">
+					<p class="runPage__alertTitle">
+						{{ consentWait.title }}
+					</p>
+					<p v-if="consentWait.error" class="runPage__alertText">
+						{{ consentWait.error }}
+					</p>
+				</NcNoteCard>
+
 				<section class="runCard" aria-labelledby="run-summary-heading">
 					<div class="runCard__head">
 						<h2 id="run-summary-heading">
@@ -498,6 +510,10 @@ function stoppedAtTitle(step) {
  * @return {{title: string, error: string}|null} The alert, or null
  */
 function failedRunAlert(run) {
+	// A run parked for consent carries who it waits on as its error; it has not failed.
+	if (run.status === 'awaiting_consent') {
+		return null
+	}
 	if (!RUN_FAILED_STATUSES.includes(run.status) && !run.error) {
 		return null
 	}
@@ -641,6 +657,23 @@ export default {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
 			return failedRunAlert(this.run)
+		},
+
+		/**
+		 * The waiting alert of a run parked for consent: who it waits on, read
+		 * from the run, never labelled as a failure.
+		 *
+		 * @spec openspec/specs/delegation-grants/spec.md#requirement-work-blocked-on-consent-must-park-in-a-distinct-state
+		 * @return {{title: string, error: string}|null} The alert, or null.
+		 */
+		consentWait() {
+			if (this.run?.status !== 'awaiting_consent') {
+				return null
+			}
+			return {
+				title: t('openregister', 'Waiting for consent'),
+				error: this.run.error || '',
+			}
 		},
 
 		/**

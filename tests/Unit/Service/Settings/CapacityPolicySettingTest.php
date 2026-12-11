@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 class CapacityPolicySettingTest extends TestCase {
 
@@ -74,7 +76,7 @@ class CapacityPolicySettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShippedDefault(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
 		$this->assertSame(
 			[
@@ -97,7 +99,7 @@ class CapacityPolicySettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedPolicyIsReadBack(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
 		$handler->updateFileSettingsOnly(
 			[
@@ -124,7 +126,7 @@ class CapacityPolicySettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutThePolicyKeepsTheStoredOne(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 		$handler->updateFileSettingsOnly(
 			[
 				'anonymisation' => [

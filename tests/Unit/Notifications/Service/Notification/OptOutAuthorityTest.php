@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\Integriq\Event\OutboundSendDecisionRequestedEvent;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -72,6 +73,11 @@ class OptOutAuthorityTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->logger = $this->createMock(LoggerInterface::class);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	private function dispatcher(): IEventDispatcher {
@@ -184,6 +190,19 @@ class OptOutAuthorityTest extends TestCase {
 		$decisions = $this->authority(integriqInstalled: $installed)->askQuestion(new OptOutQuestion(channel: 'email', category: 'besluit', addresses: ['jan@example.nl'], correlationId: ''));
 
 		$this->assertSame(['jan@example.nl' => ['send' => true, 'code' => 'exempt', 'unsubscribe' => null]], $decisions);
+	}
+
+	public function testWithoutIntegriqsEventClassNothingIsAskedAndAServiceMailIsRefused(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ltrim((string)$args[0], '\\') === OutboundSendDecisionRequestedEvent::class ? false : $real(...$args)
+		);
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$decisions = $this->authority()->askQuestion(new OptOutQuestion(channel: 'email', category: 'service', addresses: ['jan@example.nl'], correlationId: ''));
+
+		$this->assertSame([], $this->events);
+		$this->assertSame(['jan@example.nl' => ['send' => false, 'code' => 'authority-unavailable', 'unsubscribe' => null]], $decisions);
 	}
 
 	public function testAnUnknownCategoryIsAskedAsServiceAndIsNeverExempt(): void {

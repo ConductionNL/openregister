@@ -69,6 +69,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
 		// The one-object audit write, the same shared mapper (its Core interface extends the port).
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface::class => AuditTrailMapperInterface::class,
+		// The MCP tool-call write (a refused call included), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,

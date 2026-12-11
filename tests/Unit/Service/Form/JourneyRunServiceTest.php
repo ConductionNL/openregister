@@ -442,6 +442,25 @@ class JourneyRunServiceTest extends TestCase {
 	}//end testResumeFollowsTheNextRulesToTheReachedStep()
 
 	/**
+	 * A draft saved part-way holds the later step's property as null; the run
+	 * resumes at that step instead of skipping it to the end.
+	 *
+	 * @return void
+	 */
+	public function testResumeStopsAtAStepWhoseFieldReadsBackAsNull(): void {
+		$body = $this->registration();
+		$body['steps'][1]['writes'] = [['register' => 'crm', 'schema' => 'lead', 'mapping' => null]];
+		$this->submits->method('findDraft')->willReturn(
+			['id' => 'run-3', 'status' => 'draft', 'data' => ['kind' => 'company', 'reason' => 'growing', 'email' => null], 'updatedAt' => 'now']
+		);
+
+		$run = $this->service(body: $body)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+
+		$this->assertSame('organisation', $run['step']);
+		$this->assertSame(['email'], $run['fields']);
+	}//end testResumeStopsAtAStepWhoseFieldReadsBackAsNull()
+
+	/**
 	 * An authenticated journey still asks an anonymous caller to sign in; only not-found is folded into one 404.
 	 *
 	 * @return void

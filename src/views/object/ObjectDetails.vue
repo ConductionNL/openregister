@@ -116,11 +116,7 @@
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					{{
-						lockInfo.process
-							? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lockInfo.user, process: lockInfo.process, date: new Date(lockInfo.expiration).toLocaleString() })
-							: t('openregister', 'This object is locked by {user} until {date}', { user: lockInfo.user, date: new Date(lockInfo.expiration).toLocaleString() })
-					}}
+					{{ lockNotice }}
 				</NcNoteCard>
 
 				<!--
@@ -738,6 +734,7 @@ import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linkedTypeTabs.js'
+import { breaksLock } from './lockBreak.js'
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
@@ -1057,6 +1054,30 @@ export default {
 		},
 
 		/**
+		 * The lock notice text. A lock taken without a duration has no
+		 * expiration, so the notice leaves out the 'until' part then.
+		 *
+		 * @return {string} The notice, or '' when the record is not locked.
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockNotice() {
+			const lock = this.lockInfo
+			if (!lock) {
+				return ''
+			}
+			const expires = lock.expiration ? new Date(lock.expiration) : null
+			const date = expires && !Number.isNaN(expires.getTime()) ? expires.toLocaleString() : ''
+			if (lock.process) {
+				return date
+					? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lock.user, process: lock.process, date })
+					: t('openregister', 'This object is locked by {user} for process {process}', { user: lock.user, process: lock.process })
+			}
+			return date
+				? t('openregister', 'This object is locked by {user} until {date}', { user: lock.user, date })
+				: t('openregister', 'This object is locked by {user}', { user: lock.user })
+		},
+
+		/**
 		 * Build the (register, schema, id) triple used by the entity-relations
 		 * tabs (Emails, Events, Contacts, Deck, Relations). Returns null when
 		 * any of the three is missing, so the tabs only render once a saved
@@ -1356,7 +1377,9 @@ export default {
 				return
 			}
 
-			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			// An administrator freeing another holder's lock breaks it, which the audit trail records.
+			const action = breaksLock(this.lockInfo, getCurrentUser()) ? 'lock/break' : 'unlock'
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`))
 			const item = objectStore.objectItem
 			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
 		},

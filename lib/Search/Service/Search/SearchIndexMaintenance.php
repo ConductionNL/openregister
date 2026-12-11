@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Search;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -90,7 +89,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchIndexStores $stores    The database connection, register mapper and magic table mapper.
+	 * @param SearchIndexStores $stores    The database connection, register mapper and object tables.
 	 * @param IAppConfig        $appConfig Stores the report of the last run.
 	 * @param IConfig           $config    Reads the configured table prefix.
 	 * @param LoggerInterface   $logger    Reports progress and failure.
@@ -288,7 +287,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 */
 	private function tableOf(Register $register, Schema $schema): array {
 		try {
-			$table = $this->stores->magicMapper->getTableNameForRegisterSchema(register: $register, schema: $schema);
+			$table = $this->stores->tables->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				message: '[SearchIndexMaintenance] Could not resolve a magic table',

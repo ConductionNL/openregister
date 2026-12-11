@@ -23,11 +23,13 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 
 - **WHEN** a start names a provider that is absent from the catalogue or whose entry is not an OAuth2 token set
 - **THEN** the request is refused with 400 and no state is issued
+- @e2e exclude no screen: the panel offers only OAuth2 token-set providers, so an unsupported one can only be sent over the API; asserted by CredentialOauth2ControllerTest::testStartAnswers400ForAProviderThatIsNotAnOAuth2Connection and OAuth2ConnectServiceGoldenTest::testOauth2ProviderRefusesUnknownAndBlocklessEntries
 
 #### Scenario: An organisation start needs organisation administration
 
 - **WHEN** a member who does not administer the organisation starts an organisation-scoped connection
 - **THEN** the request is refused with 403
+- @e2e exclude no screen: the panel starts personal connections only and has no organisation scope to choose; asserted by OAuth2ConnectionRepositoryTest::testANonAdministratorConnectingASharedAccountIsRefused and CredentialOauth2ControllerTest::testStartAnswers403WhenAGuardRefusesTheCaller
 
 #### Scenario: A provider with no configured client answers 409
 
@@ -45,12 +47,14 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start registers a new client at a per-instance provider's server and a later step fails
 - **THEN** the client credential that start minted is deleted, its stored secret first
 - **AND** a client the start reused rather than minted is left in place
+- @e2e exclude a registration that succeeds and a later step that then fails needs a per-instance server that registers clients; asserted by CredentialOauth2ControllerTest::testAStartThatFailsAfterMintingAClientRemovesIt and ::testAFailedStartLeavesAClientItDidNotMintAlone
 
 #### Scenario: A start that fails after storing its state withdraws it
 
 - **WHEN** a start stores its pending state and a later step fails
 - **THEN** the pending record is deleted, since no callback will ever redeem it
 - **AND** a failure to delete it does not change the status of the refusal
+- @e2e exclude the pending record lives in the server-side credential vault, which no screen shows; asserted by CredentialOauth2ControllerTest::testAStartThatFailsAfterStoringItsStateWithdrawsIt and ::testAFailedWithdrawalKeepsTheRefusalAndIsLogged
 
 ### Requirement: The state value is signed, single-use and short-lived
 
@@ -67,6 +71,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a `state` is presented after its expiry
 - **THEN** the callback refuses it and mints nothing
+- @e2e exclude the state lives ten minutes on the server clock, longer than a browser test should wait; asserted by OAuth2StateServiceTest::testAnExpiredStateIsRefused
 
 #### Scenario: A replayed state is refused
 
@@ -89,6 +94,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 - **WHEN** the callback receives a code with a valid state
 - **THEN** exactly one credential exists for that provider and account, with status `active`
 - **AND** the browser is redirected to the return URL declared at start
+- @e2e exclude needs a provider that issues a real authorization code; asserted by CredentialOauth2ControllerTest::testASuccessfulCallbackRedirectsToTheReturnUrlDeclaredAtStart and OAuth2ConnectServiceGoldenTest::testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential
 
 #### Scenario: A failed exchange leaves nothing behind
 
@@ -100,6 +106,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** callbacks with an unverifiable state arrive repeatedly from one address
 - **THEN** each failure is registered with the brute-force throttler
+- @e2e exclude the throttler registration has no screen; asserted by CredentialOauth2ControllerTest::testAnUnverifiableStateIsRefusedAndRegistersTheAttempt
 
 ### Requirement: A relay forwards a code and never exchanges it
 
@@ -134,11 +141,13 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 - **WHEN** a credential in `relink_needed` is re-authorised
 - **THEN** the same credential id is now `active` with a fresh token set
 - **AND** no second credential was created for the same account
+- @e2e exclude completing a reconnect needs a provider that issues a real code (the Reconnect start onto the same id is tested in tests/e2e/ci/oauth2-connections-panel.spec.ts); asserted by OAuth2ReauthorisationTest::testReauthorisingKeepsTheCredentialIdAndMintsNothingNew and OAuth2ConnectServiceGoldenTest::testAReauthorisationOverwritesInPlaceAndKeepsTheStoredClient
 
 #### Scenario: A caller cannot re-authorise a credential they do not manage
 
 - **WHEN** a start names a credential the caller may not manage
 - **THEN** the start is refused
+- @e2e exclude no screen: the panel lists only the caller's own connections, so a foreign credential id can only be sent over the API; asserted by CredentialOauth2ControllerTest::testStartAnswers403ForACredentialTheCallerMayNotReauthorise and CredentialOauth2ControllerStartBehaviourTest::testAReauthorisationOfSomeoneElsesCredentialIsRefusedAndLogged
 
 ### Requirement: Disconnecting revokes upstream where it can and disables locally
 
@@ -150,11 +159,13 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
+- @e2e exclude needs a stored token at a provider with a reachable revoke endpoint; asserted by CredentialOauth2ControllerTest::testDisconnectRevokesUpstreamThenDisablesLocally and OAuth2UpstreamRevokerTest::testRevokesStoredAccessToken
 
 #### Scenario: An unreachable provider still disables the connection locally
 
 - **WHEN** the revoke endpoint cannot be reached
 - **THEN** the stored secret is still removed and the status becomes `disabled`
+- @e2e exclude needs a stored token set in the vault, which a browser test cannot seed; asserted by CredentialOauth2ControllerTest::testAnUnreachableProviderStillDisconnectsLocally and OAuth2UpstreamRevokerTest::testTransportFailureIsReported
 
 ### Requirement: Bluesky is its own client and Mastodon registers per instance
 

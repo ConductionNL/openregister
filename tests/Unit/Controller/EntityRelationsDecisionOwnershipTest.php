@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use DateTime;
 use OCA\OpenRegister\Controller\EntityRelationsController;
@@ -95,6 +96,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class EntityRelationsDecisionOwnershipTest extends TestCase {
 
@@ -222,7 +224,7 @@ class EntityRelationsDecisionOwnershipTest extends TestCase {
 			ownership: new DecisionOwnership(groupManager: $groups, platform: new DecisionVisibilityPlatform($this->createMock(IEventDispatcher::class), $logger)),
 			policies: new ReviewPolicyResolver(
 				schemaMapper: $schemas,
-				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 				fileOwners: new ReviewPolicyFileOwners($this->createMock(IRootFolder::class), $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $logger
 			)
@@ -244,7 +246,7 @@ class EntityRelationsDecisionOwnershipTest extends TestCase {
 			new DecisionVisibility(
 				resolver: new ReviewPolicyResolver(
 					schemaMapper: $schemas,
-					fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+					fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 					fileOwners: new ReviewPolicyFileOwners($this->createMock(IRootFolder::class), $this->createMock(ManagedFileOwnerLookup::class)),
 					logger: $logger
 				),
