@@ -53,6 +53,7 @@ use OCA\OpenRegister\Exception\EmlParseException;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use ZBateson\MailMimeParser\Header\AddressHeader;
 use ZBateson\MailMimeParser\IMessage;
 use ZBateson\MailMimeParser\MailMimeParser;
 
@@ -215,8 +216,8 @@ class EmlParser {
 
 		return [
 			'from' => $message->getHeaderValue(name: 'From'),
-			'to' => $this->splitAddressList(raw: $message->getHeaderValue(name: 'To')),
-			'cc' => $this->splitAddressList(raw: $message->getHeaderValue(name: 'Cc')),
+			'to' => $this->addressList(message: $message, name: 'To'),
+			'cc' => $this->addressList(message: $message, name: 'Cc'),
 			'replyTo' => $message->getHeaderValue(name: 'Reply-To'),
 			'subject' => $message->getSubject(),
 			'date' => (new EmlHeaderParser())->date(raw: $rawDate),
@@ -270,7 +271,30 @@ class EmlParser {
 	 *
 	 * Backslash-escaped quotes inside quoted strings are honoured.
 	 *
-	 * @param string|null $raw Raw header value.
+	 * @param IMessage $message Parsed message.
+	 * @param string   $name    The header: To or Cc.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	private function addressList(IMessage $message, string $name): array {
+		// getHeaderValue() of an address header is its FIRST address only, so a
+		// mail to two people read as a mail to one.
+		$header = $message->getHeader($name);
+		if ($header instanceof AddressHeader) {
+			$emails = array_map(static fn ($address): string => (string)$address->getEmail(), $header->getAddresses());
+
+			return array_values(array_filter($emails, static fn (string $email): bool => $email !== ''));
+		}
+
+		return $this->splitAddressList(raw: $message->getHeaderValue(name: $name));
+	}//end addressList()
+
+	/**
+	 * Split a raw address list into addresses.
+	 *
+	 * @param string|null $raw The raw header value.
 	 *
 	 * @return array<int, string>
 	 */
