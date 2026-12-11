@@ -158,6 +158,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 
@@ -394,7 +395,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$permissionHandler,
-				$rbac
+				$rbac,
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$translation,

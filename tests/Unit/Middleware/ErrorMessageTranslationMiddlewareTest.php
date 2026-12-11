@@ -55,6 +55,10 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
+					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
+					'Required when %s' => 'Verplicht als %s',
+					'Validation failed' => 'Validatie mislukt',
+					'title' => 'titel',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -517,4 +521,139 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$this->assertSame([403, 'You may not change this object.'], [$out->getStatus(), $out->getData()['message']]);
 	}//end testATranslatorFailureKeepsTheRefusal()
+
+	/**
+	 * REQ-I18N-BE-003: the findings in `errors` read Dutch; property names and codes stay.
+	 *
+	 * @return void
+	 */
+	public function testFindingsInsideErrorsAreTranslated(): void {
+		$response = new JSONResponse(
+			[
+				'message' => 'Validation failed',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Required when requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'You may not change this object.'],
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$this->assertSame(
+			[
+				'message' => 'Validatie mislukt',
+				'errors' => [
+					['property' => 'title', 'code' => 'required-when', 'message' => 'Verplicht als requestType eq Klacht'],
+					['property' => 'title', 'code' => 'title', 'error' => 'Je mag dit object niet wijzigen.'],
+				],
+			],
+			$out->getData()
+		);
+	}//end testFindingsInsideErrorsAreTranslated()
+
+	/**
+	 * REQ-I18N-BE-003: a hook refusal (the required-when guard) carries its findings
+	 * in errors.errors[] and joins them into one summary; both read Dutch.
+	 *
+	 * @return void
+	 */
+	public function testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated(): void {
+		$summary  = 'complaintCategory: Required when requestType eq Klacht. kvkNummer: Required when isCompany eq true.';
+		$findings = [
+			['property' => 'complaintCategory', 'message' => 'Required when requestType eq Klacht'],
+			['property' => 'kvkNummer', 'message' => 'Required when isCompany eq true'],
+		];
+		$response = new JSONResponse(
+			['error' => $summary, 'errors' => ['code' => 'required_when', 'message' => $summary, 'errors' => $findings]],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'create', $response);
+
+		$dutch = 'complaintCategory: Verplicht als requestType eq Klacht. kvkNummer: Verplicht als isCompany eq true.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => [
+					'code' => 'required_when',
+					'message' => $dutch,
+					'errors' => [
+						['property' => 'complaintCategory', 'message' => 'Verplicht als requestType eq Klacht'],
+						['property' => 'kvkNummer', 'message' => 'Verplicht als isCompany eq true'],
+					],
+				],
+			],
+			$out->getData()
+		);
+	}//end testAHookRefusalsNestedFindingsAndTheirSummaryAreTranslated()
+
+	/**
+	 * A message that is not the join of the findings is never rebuilt, and a finding
+	 * without a property leaves every message to the catalogue alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheExactSummaryIsRebuilt(): void {
+		$findings = [['property' => 'title', 'message' => 'Required when a eq b']];
+		$other    = new JSONResponse(['error' => 'title: Required when a eq b', 'errors' => ['message' => 'Something else.', 'errors' => $findings]], 422);
+		$partial  = new JSONResponse(['error' => 'x: Required when a eq b.', 'errors' => [['message' => 'Required when a eq b']]], 422);
+
+		$outOther   = $this->middleware()->afterController(null, 'create', $other)->getData();
+		$outPartial = $this->middleware()->afterController(null, 'create', $partial)->getData();
+
+		$this->assertSame(
+			['title: Required when a eq b', 'Something else.', 'Verplicht als a eq b'],
+			[$outOther['error'], $outOther['errors']['message'], $outOther['errors']['errors'][0]['message']]
+		);
+		$this->assertSame(['x: Required when a eq b.', 'Verplicht als a eq b'], [$outPartial['error'], $outPartial['errors'][0]['message']]);
+	}//end testOnlyTheExactSummaryIsRebuilt()
+
+	/**
+	 * A guard's `property => sentence` map: a sentence matching a template reads Dutch,
+	 * a code or identifier that happens to be a catalogue key is never looked up.
+	 *
+	 * @return void
+	 */
+	public function testAPropertyMapTranslatesTemplatesOnly(): void {
+		$response = new JSONResponse(
+			[
+				'error' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+				'errors' => [
+					'code' => 'title',
+					'message' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'subtype' => '"subtype" cannot be "x" while "type" is "a". Allowed: b, c.',
+					'object' => 'title',
+					'status' => 422,
+				],
+			],
+			422
+		);
+
+		$out = $this->middleware()->afterController(null, 'update', $response);
+
+		$dutch = '"subtype" kan niet "x" zijn zolang "type" "a" is. Toegestaan: b, c.';
+		$this->assertSame(
+			[
+				'error' => $dutch,
+				'errors' => ['code' => 'title', 'message' => $dutch, 'subtype' => $dutch, 'object' => 'title', 'status' => 422],
+			],
+			$out->getData()
+		);
+	}//end testAPropertyMapTranslatesTemplatesOnly()
+
+	/**
+	 * A 2xx answer's errors are left alone, and a broken translator keeps the findings.
+	 *
+	 * @return void
+	 */
+	public function testFindingsOutsideARefusalOrWithABrokenTranslatorStay(): void {
+		$findings = ['errors' => [['property' => 'title', 'message' => 'Required when a eq b'], 'title' => 'Required when a eq b']];
+
+		$ok = $this->middleware()->afterController(null, 'x', new JSONResponse($findings, 200));
+		$broken = $this->middleware(broken: true)->afterController(null, 'x', new JSONResponse($findings, 400));
+
+		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
+	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
 }//end class

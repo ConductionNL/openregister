@@ -22,12 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
+
 /**
  * Every public method of EmailSender. Callers depend on this interface, not on the class.
  */
 interface EmailSenderInterface {
 
-	public const OUTCOME_DISPATCHED = 'dispatched';
+	public const OUTCOME_DISPATCHED = MessageChannelsInterface::OUTCOME_DISPATCHED;
 
 	/**
 	 * Send a transactional email to a Nextcloud user.

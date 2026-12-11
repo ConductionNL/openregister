@@ -147,6 +147,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The deny of "%s" must be a list of principals',
 		'The deny of "%s" names a principal that is not a name',
 		'The base holds two tables named "%s".',
+		'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.',
+		'Required when %s',
 	];
 
 	/**
@@ -183,26 +185,163 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $response;
 		}
 
-		$changed = false;
-		foreach (self::MESSAGE_MEMBERS as $member) {
-			$value = ($data[$member] ?? null);
-			if (is_string($value) === false) {
-				continue;
-			}
-
-			$translated = $this->translated(message: $value);
-			if ($translated !== $value) {
-				$data[$member] = $translated;
-				$changed       = true;
-			}
-		}
-
-		if ($changed === true) {
-			$response->setData($data);
+		$translated = $this->translatedBody(data: $data);
+		if ($translated !== $data) {
+			$response->setData($translated);
 		}
 
 		return $response;
 	}//end afterController()
+
+	/**
+	 * A refusal body with its message members and findings in the caller's language.
+	 *
+	 * @param array<mixed> $data The response body.
+	 *
+	 * @return array<mixed> The body, translated where the catalogue knows it.
+	 */
+	private function translatedBody(array $data): array {
+		$original = $data;
+		if (is_array($data['errors'] ?? null) === true) {
+			$data['errors'] = $this->translatedFindings(errors: $data['errors']);
+		}
+
+		$summary = $this->summaryOf(errors: ($original['errors'] ?? null));
+		$rebuilt = $this->summaryOf(errors: ($data['errors'] ?? null));
+		foreach (self::MESSAGE_MEMBERS as $member) {
+			if (is_string($original[$member] ?? null) === true) {
+				$data[$member] = $this->translated(message: $original[$member]);
+			}
+
+			if ($summary === null) {
+				continue;
+			}
+
+			// The guard's joined summary is rebuilt from the translated findings.
+			if (($original[$member] ?? null) === $summary) {
+				$data[$member] = $rebuilt;
+			}
+
+			if (($original['errors'][$member] ?? null) === $summary) {
+				$data['errors'][$member] = $rebuilt;
+			}
+		}
+
+		return $data;
+	}//end translatedBody()
+
+	/**
+	 * The `errors` member with its findings' sentences in the caller's language, one level deep.
+	 *
+	 * A finding (`{property, code, message}`) has its message members translated.
+	 * A plain string under any other key than a message member (a guard's
+	 * `property => sentence` map) is translated only when it matches one of
+	 * TEMPLATES, so a property name, code or uuid is never looked up as a key.
+	 *
+	 * @param array<mixed> $errors The errors member.
+	 *
+	 * @return array<mixed> The errors, their sentences translated where the catalogue knows them.
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
+	 */
+	private function translatedFindings(array $errors): array {
+		foreach ($errors as $key => $entry) {
+			if ($key === 'errors' && is_array($entry) === true && array_is_list($entry) === true) {
+				// A hook refusal carries its findings one level further down (errors.errors[]).
+				$errors[$key] = $this->translatedFindings(errors: $entry);
+				continue;
+			}
+
+			if (is_array($entry) === true) {
+				$errors[$key] = $this->translatedFinding(finding: $entry);
+				continue;
+			}
+
+			if (is_string($entry) === false) {
+				continue;
+			}
+
+			if (in_array($key, self::MESSAGE_MEMBERS, true) === true) {
+				$errors[$key] = $this->translated(message: $entry);
+				continue;
+			}
+
+			$errors[$key] = $this->fromTemplateSafely(message: $entry);
+		}//end foreach
+
+		return $errors;
+	}//end translatedFindings()
+
+	/**
+	 * One finding (`{property, code, message}`) with its message members in the caller's language.
+	 *
+	 * @param array<mixed> $finding The finding.
+	 *
+	 * @return array<mixed>
+	 */
+	private function translatedFinding(array $finding): array {
+		foreach (self::MESSAGE_MEMBERS as $member) {
+			if (is_string($finding[$member] ?? null) === true) {
+				$finding[$member] = $this->translated(message: $finding[$member]);
+			}
+		}
+
+		return $finding;
+	}//end translatedFinding()
+
+	/**
+	 * The summary a guard joins from its findings ("property: message." each, space-separated), or null.
+	 *
+	 * The findings are the errors member itself when it is a list, else its own
+	 * `errors` list (a hook refusal). Null when there are none or one lacks a
+	 * string property or message, so no other sentence is ever rebuilt.
+	 *
+	 * @param mixed $errors The errors member.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-finding-inside-errors-answers-in-the-callers-language-too-req-i18n-be-003
+	 */
+	private function summaryOf(mixed $errors): ?string {
+		if (is_array($errors) === false) {
+			return null;
+		}
+
+		$findings = $errors;
+		if (array_is_list($errors) === false) {
+			$findings = ($errors['errors'] ?? null);
+		}
+
+		if (is_array($findings) === false || $findings === [] || array_is_list($findings) === false) {
+			return null;
+		}
+
+		$sentences = [];
+		foreach ($findings as $finding) {
+			if (is_string($finding['property'] ?? null) === false || is_string($finding['message'] ?? null) === false) {
+				return null;
+			}
+
+			$sentences[] = $finding['property'] . ': ' . $finding['message'] . '.';
+		}
+
+		return implode(' ', $sentences);
+	}//end summaryOf()
+
+	/**
+	 * A message built from one of TEMPLATES, translated; the message itself when none matches or the translator fails.
+	 *
+	 * @param string $message The message as built.
+	 *
+	 * @return string
+	 */
+	private function fromTemplateSafely(string $message): string {
+		try {
+			return $this->fromTemplate(message: $message);
+		} catch (Throwable) {
+			return $message;
+		}
+	}//end fromTemplateSafely()
 
 	/**
 	 * One message in the caller's language, or the message itself when it is no catalogue key.

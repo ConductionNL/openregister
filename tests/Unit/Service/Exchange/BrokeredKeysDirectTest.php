@@ -30,10 +30,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,6 +42,7 @@ use RuntimeException;
  * Provider check, removal and decoding of a brokered key.
  */
 final class BrokeredKeysDirectTest extends TestCase {
+	use BrokerOverCredentialObjects;
 
 	/** @var CredentialBrokerService&MockObject */
 	private CredentialBrokerService $broker;
@@ -64,11 +65,11 @@ final class BrokeredKeysDirectTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->broker  = $this->createMock(CredentialBrokerService::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->store   = $this->createMock(CredentialStore::class);
+		$this->broker  = $this->brokerOver(objects: $this->objects, store: $this->store);
 		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->keys    = new BrokeredKeys($this->broker, new OAuth2CredentialObjects($this->objects), $this->store, $this->logger);
+		$this->keys    = new BrokeredKeys($this->broker, $this->logger);
 	}//end setUp()
 
 	/**
@@ -105,7 +106,7 @@ final class BrokeredKeysDirectTest extends TestCase {
 				$objects->method('find')->willReturn($answer);
 			}
 
-			$keys = new BrokeredKeys($this->broker, new OAuth2CredentialObjects($objects), $this->store, $this->logger);
+			$keys = new BrokeredKeys($this->brokerOver(objects: $objects, store: $this->store), $this->logger);
 			try {
 				$keys->assertProvider(keyId: 'k-1', provider: BrokeredKeys::EXPORT_PROVIDER);
 				$this->fail($case . ' must be refused.');
@@ -165,7 +166,7 @@ final class BrokeredKeysDirectTest extends TestCase {
 		$this->objects->method('deleteObject')->willThrowException(new RuntimeException('gone'));
 		$this->store->expects($this->once())->method('delete');
 		$this->logger->expects($this->once())->method('error')
-			->with('[BrokeredKeys] could not delete the key credential', ['credential' => 'k-1']);
+			->with('[BrokeredKeys] could not delete the key', ['credential' => 'k-1']);
 
 		$this->assertFalse($this->keys->remove(keyId: 'k-1'));
 	}//end testRemoveGoesOnAfterTheCredentialDeleteFails()
@@ -178,7 +179,7 @@ final class BrokeredKeysDirectTest extends TestCase {
 	public function testRemoveReportsAFailingSecretDelete(): void {
 		$this->store->method('delete')->willThrowException(new RuntimeException('locked'));
 		$this->logger->expects($this->once())->method('error')
-			->with('[BrokeredKeys] could not delete the stored key', ['credential' => 'k-1']);
+			->with('[BrokeredKeys] could not delete the key', ['credential' => 'k-1']);
 
 		$this->assertFalse($this->keys->remove(keyId: 'k-1'));
 	}//end testRemoveReportsAFailingSecretDelete()
