@@ -1051,12 +1051,6 @@
   "lib/Service/File/ObjectFolderOptions.php",
   "lib/Service/File/OcrWords.php",
   "lib/Service/File/UrlFetchRefused.php",
-  "lib/Service/FileFolderServiceInterface.php",
-  "lib/Service/FileHandlerSupportInterface.php",
-  "lib/Service/FileReaderInterface.php",
-  "lib/Service/FileService.php",
-  "lib/Service/FileServiceInterface.php",
-  "lib/Service/FileWriterInterface.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/FormPayloadFindings.php",
@@ -1299,10 +1293,10 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4164,
+  "Compliance": 4165,
   "Configuration": 540,
   "Core": 25627,
-  "Files": 1084,
+  "Files": 279,
   "Integrations": 3622,
   "Kernel": 11278,
   "Notifications": 1236,
@@ -1919,6 +1913,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13368,
- "total_loc": 551607,
- "violation_degree": 0.0028
+ "total_loc": 551663,
+ "violation_degree": 0.0037
 }
