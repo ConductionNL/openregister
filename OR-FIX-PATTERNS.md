@@ -1239,3 +1239,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: python3 tools/sig/modularity_check.py --check on plain main prints 'new in Kernel: lib/Service/Object/DraftOwner.php' and '24 entries of exposed_files gone'.
 - Cause: a main merge moved DraftOwner to Kernel in component-map.csv without re-recording tools/sig/modularity-baseline.json.
 - Fix: in a PR that owns the baseline: take main's json (--theirs), --write-baseline on the merged tree, --check, commit with the merge (absorbs DraftOwner too; #14351 19032dac, #14652 3105e130). A PR that does not own the baseline inherits it; do not touch the json.
+## Binding-count pin red on main after a registrar gains a binding (or-fix-1)
+- Symptom: <Area>RegistrarTest::testEveryInterfaceIsBoundToItsImplementation 'actual size N+1 matches expected size N' on every PR's merged tree, including npm-only PRs.
+- Cause: a merged PR added a row to <Area>Wiring::BINDINGS without moving the test's assertCount (e.g. #14718 PersonalStateSectionInterface in Search).
+- Fix: red on plain main = main red; one test-only PR: bump the count and pin the new binding with assertSame (#14752).
