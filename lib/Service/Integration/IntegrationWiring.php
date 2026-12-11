@@ -103,6 +103,9 @@ use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Federation\ICloudFederationProviderManager;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Service\FlowLinkPlatform;
+use OCA\OpenRegister\Service\FlowLinkService;
+use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 
 /**
  * The wiring behind IntegrationRegistrar.
@@ -187,8 +190,8 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\DeckCardServiceInterface::class => \OCA\OpenRegister\Service\DeckCardService::class,
 		\OCA\OpenRegister\Service\DeckLinkServiceInterface::class => \OCA\OpenRegister\Service\DeckLinkService::class,
 		\OCA\OpenRegister\Service\EmailLinkServiceInterface::class => \OCA\OpenRegister\Service\EmailLinkService::class,
-		\OCA\OpenRegister\Service\FlowLinkServiceInterface::class => \OCA\OpenRegister\Service\FlowLinkService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class => \OCA\OpenRegister\Service\FlowLinkServiceInterface::class,
+		FlowLinkServiceInterface::class => FlowLinkService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		\OCA\OpenRegister\Service\FormLinkServiceInterface::class => \OCA\OpenRegister\Service\FormLinkService::class,
 		\OCA\OpenRegister\Service\LinkedEntityServiceInterface::class => \OCA\OpenRegister\Service\LinkedEntityService::class,
 		\OCA\OpenRegister\Service\MapLinkServiceInterface::class => \OCA\OpenRegister\Service\MapLinkService::class,
@@ -563,7 +566,7 @@ final class IntegrationWiring {
 		$context->registerService(SourceFetcherRegistry::class, self::buildSourceFetcherRegistry(...));
 
 		// The flow link service, built with its platform bundle.
-		$context->registerService(\OCA\OpenRegister\Service\FlowLinkService::class, self::buildFlowLinkService(...));
+		$context->registerService(FlowLinkService::class, self::buildFlowLinkService(...));
 	}//end registerSeams()
 
 	/**
@@ -571,13 +574,13 @@ final class IntegrationWiring {
 	 *
 	 * @param ContainerInterface $container The container.
 	 *
-	 * @return \OCA\OpenRegister\Service\FlowLinkService
+	 * @return FlowLinkService
 	 *
 	 * @spec openspec/specs/integration-flow/spec.md
 	 */
-	private static function buildFlowLinkService(ContainerInterface $container): \OCA\OpenRegister\Service\FlowLinkService {
-		return new \OCA\OpenRegister\Service\FlowLinkService(
-			platform: new \OCA\OpenRegister\Service\FlowLinkPlatform(
+	private static function buildFlowLinkService(ContainerInterface $container): FlowLinkService {
+		return new FlowLinkService(
+			platform: new FlowLinkPlatform(
 				flowLinkMapper: $container->get(\OCA\OpenRegister\Db\FlowLinkMapperInterface::class),
 				db: $container->get(\OCP\IDBConnection::class),
 				appManager: $container->get(\OCP\App\IAppManager::class)

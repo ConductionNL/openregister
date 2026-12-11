@@ -260,7 +260,7 @@ import ActionMenu from '../../components/shared/ActionMenu.vue'
 import OrganisationLifecycleDialog from '../../dialogs/organisation/OrganisationLifecycleDialog.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
 import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
-import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
+import { deleteAction, editAction } from '../../services/menuActions.js'
 import { lifecycleActionsFor } from '../../services/organisationLifecycle.js'
 import {
 	fetchMeasuredUsage,
@@ -545,7 +545,6 @@ export default {
 		 */
 		organisationActions(organisation) {
 			return [
-				viewAction(() => this.viewOrganisation(organisation)),
 				this.activateAction(organisation),
 				editAction(() => this.editOrganisation(organisation), {
 					hidden: !this.canEditOrganisation(organisation),
@@ -1007,18 +1006,6 @@ export default {
 		},
 
 		// Organisation Action Methods
-		/**
-		 * Open the organisation's public catalogue page.
-		 *
-		 * @spec exclude UI plumbing — external window.open navigation, no observable contract.
-		 * @param {object} organisation - organisation row
-		 * @return {void}
-		 */
-		viewOrganisation(organisation) {
-			const publicationUrl = `https://www.softwarecatalogus.nl/publicatie/${organisation.id}`
-			window.open(publicationUrl, '_blank')
-		},
-
 		/**
 		 * Open the organisation's website in a new tab.
 		 *
