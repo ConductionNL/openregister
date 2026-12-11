@@ -18,3 +18,5 @@
 ## Newman on main: launchpad 256/0, flows 525/0, reach-read 798/0, weather 50/0, reach-write 955/2 (RIG: Playwright global setup leaves allowUserDashboards on).
 ## RIG NOTES for live lanes: service-health-ping refresh-job test needs Redis as memcache.distributed (the occ job must see the web's cached readings; APCu-only rigs red it). Fixture-fed specs now open LaunchPad's private-address hatch themselves; Nextcloud's allow_local_remote_servers must still be true.
 ## Not covered by me: k* .. r* (live-launchpad-2's sweep).
+## 04:15Z-04:40Z old SANDBOX list re-checked: files-widget-actions 8/8 with -d upload_max_filesize/post_max_size 513M (the 413 is php -S defaults: SANDBOX confirmed); activity-feed-integration + embedded-analytics 33/33 with Redis (APCu-only rigs: cache artefact); on :8095 (non-shared port) cli-commands green and or-absent 4/4 once dossiq is disabled.
+## DOSSIQ (not launchpad): with OpenRegister disabled, dossiq's HealthController extends OR's GenericHealthController and every Nextcloud page 500s. NOTE in COORDINATOR-QUEUE.
