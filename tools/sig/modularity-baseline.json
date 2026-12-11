@@ -1386,10 +1386,10 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 896,
-  "Core": 26760,
+  "Core": 26704,
   "Files": 1083,
   "Integrations": 5200,
-  "Kernel": 10757,
+  "Kernel": 10820,
   "Notifications": 1374,
   "Platform": 0,
   "Processes": 2637,
@@ -1941,6 +1941,7 @@
   "lib/Service/Object/BatchOperationStatusInterface.php",
   "lib/Service/Object/DeletionOptions.php",
   "lib/Service/Object/DenialQuestion.php",
+  "lib/Service/Object/DraftOwner.php",
   "lib/Service/Object/FileWriteGuardInterface.php",
   "lib/Service/Object/PermissionAsk.php",
   "lib/Service/Object/PermissionCheck.php",
@@ -1964,6 +1965,7 @@
   "lib/Service/Schemas/SchemaRefInRegister.php",
   "lib/Service/Search/TextSearchConfiguration.php",
   "lib/Service/Security/OutboundAddressGuard.php",
+  "lib/Service/ShippedRegister.php",
   "lib/Support/AggregationFilterRequest.php",
   "lib/Support/AppConfigValue.php",
   "lib/Support/ContentDisposition.php",
@@ -1982,7 +1984,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 12617,
- "total_loc": 550255,
+ "kernel_loc": 12680,
+ "total_loc": 550285,
  "violation_degree": 0.0033
 }
