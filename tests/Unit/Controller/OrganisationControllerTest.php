@@ -90,6 +90,17 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	/**
+	 * Helper: stub a non-admin user who owns the organisation, so they may add members.
+	 */
+	private function stubOrganisationOwner(string $userId = 'alice'): IUser {
+		$user = $this->stubAuthedUser($userId);
+		$organisation = new Organisation();
+		$organisation->setOwner($userId);
+		$this->organisationMapper->method('findByUuid')->willReturn($organisation);
+		return $user;
+	}
+
+	/**
 	 * Create a real Organisation entity for update tests
 	 *
 	 * @return Organisation
@@ -292,8 +303,8 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testJoinReturnsSuccess(): void {
-		// Self-service join (no userId param) — only requires being authenticated.
-		$this->stubAuthedUser();
+		// Self-service join (no userId param) by the organisation's owner.
+		$this->stubOrganisationOwner();
 		$this->organisationService->method('joinOrganisation')->willReturn(true);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -350,7 +361,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinReturnsBadRequestOnFailure(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->organisationService->method('joinOrganisation')->willReturn(false);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -362,7 +373,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinReturnsBadRequestOnException(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->method('joinOrganisation')
 			->willThrowException(new Exception('Organisation not found'));
@@ -1543,7 +1554,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinWithNullUserIdInParams(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn(['userId' => null]);
 		$this->organisationService->expects($this->once())
 			->method('joinOrganisation')
@@ -1556,7 +1567,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinExceptionWithoutUserIdInParams(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->method('joinOrganisation')
 			->willThrowException(new Exception('Org not found'));
