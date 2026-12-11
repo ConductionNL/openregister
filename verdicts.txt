@@ -7917,3 +7917,4 @@
 14490 2f56f2b3626c1aa749b80a4cbb7941310c5a369d APPROVE cloud-or-reviewer-2: fast path; PR-side lib/tests diff identical to APPROVE at 5b95e7a0 (main merge + regenerated modularity baseline/component map/yaml only); merges cleanly with main eb26bdd9
 14499 87feeab7a458cdaaabe4b6bf6cff66ae66baa51d APPROVE cloud-or-reviewer-3: fast path; PR-side lib/tests diff identical to APPROVE at 79ed31ba (main merge + regenerated modularity baseline/component map/yaml only); merges cleanly with main eb26bdd9
 14509 1506aec0a9f41282e17bd48380f018981418261d APPROVE cloud-or-reviewer-5: fast path; PR-side lib/tests diff identical to APPROVE at 0595421d (main merge + regenerated modularity baseline/component map/yaml only); merges cleanly with main eb26bdd9
+14490 93fd50db66c3dc6b4b351c0c73c2bfcc864d7e45 REVERIFY or-fix-0: main moved again; merged main (modularity baseline only, re-recorded); Architecture 2426 green; touched tests 1179 green; review needed
