@@ -22,8 +22,6 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\UserService;
 use OCA\OpenRegister\Service\User\UserAccountStores;
@@ -33,7 +31,6 @@ use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAvatarManager;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -41,7 +38,6 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -70,10 +66,8 @@ class UserServiceCoverageTest extends TestCase {
 
 		$this->userService = new UserService(
 			directory: new UserAccountStores(
-				userManager: $this->userManager,
 				groupManager: $this->groupManager,
-				accountManager: $this->accountManager,
-				avatarManager: $this->createMock(IAvatarManager::class)
+				accountManager: $this->accountManager
 			),
 			platform: new UserPlatform(
 				userSession: $this->userSession,
@@ -83,10 +77,7 @@ class UserServiceCoverageTest extends TestCase {
 			),
 			storage: new UserStorage(
 				config: $this->config,
-				db: $this->createMock(IDBConnection::class),
-				auditTrailMapper: $this->createMock(AuditTrailMapper::class),
-				secureRandom: $this->createMock(ISecureRandom::class),
-				auditEntries: $this->createMock(AuditEntryWriterInterface::class)
+				db: $this->createMock(IDBConnection::class)
 			),
 			organisationService: $this->organisationService
 		);

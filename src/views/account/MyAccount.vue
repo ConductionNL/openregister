@@ -5,41 +5,23 @@
 			{{
 				t(
 					'openregister',
-					'Manage your account settings, security, and personal data.',
+					'Limit what your app passwords may do in OpenRegister. Your password, avatar and personal settings are managed in Nextcloud\'s own settings.',
 				)
 			}}
 		</p>
 
-		<PasswordSection />
-		<AvatarSection />
-		<NotificationsSection />
-		<ActivitySection />
 		<TokensSection />
-		<ExportSection />
-		<AccountSection />
 	</div>
 </template>
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import AccountSection from './sections/AccountSection.vue'
-import ActivitySection from './sections/ActivitySection.vue'
-import AvatarSection from './sections/AvatarSection.vue'
-import ExportSection from './sections/ExportSection.vue'
-import NotificationsSection from './sections/NotificationsSection.vue'
-import PasswordSection from './sections/PasswordSection.vue'
 import TokensSection from './sections/TokensSection.vue'
 
 export default {
 	name: 'MyAccount',
 	components: {
-		PasswordSection,
-		AvatarSection,
-		NotificationsSection,
-		ActivitySection,
 		TokensSection,
-		ExportSection,
-		AccountSection,
 	},
 
 	methods: {

@@ -29,7 +29,6 @@ use OCA\OpenRegister\Controller\Support\UserResponses;
 use OCA\OpenRegister\Service\SecurityHeadersInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
  * Every user-route response passes the security headers; runtime errors keep their code.
@@ -73,34 +72,5 @@ class UserResponsesTest extends TestCase {
 		$this->assertSame(['error' => 'nope'], $response->getData());
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('yes', $response->getHeaders()['X-Secured']);
-	}
-
-	public function testRuntimeStatusIsTheCodeOr500(): void {
-		$this->assertSame(409, $this->responses->runtimeStatus(new RuntimeException('x', 409)));
-		$this->assertSame(500, $this->responses->runtimeStatus(new RuntimeException('x')));
-	}
-
-	public function testRuntimeErrorWrapsTheMessageWhenTheStatusIsNotThePayloadOne(): void {
-		$response = $this->responses->runtimeError(new RuntimeException('{"field":"bad"}', 400), 422);
-
-		$this->assertSame(['error' => '{"field":"bad"}'], $response->getData());
-		$this->assertSame(400, $response->getStatus());
-	}
-
-	public function testRuntimeErrorDecodesAJsonMessageForThePayloadStatus(): void {
-		$response = $this->responses->runtimeError(new RuntimeException('{"field":"bad"}', 422), 422);
-
-		$this->assertSame(['field' => 'bad'], $response->getData());
-		$this->assertSame(422, $response->getStatus());
-	}
-
-	public function testRuntimeErrorFallsBackToTheMessageWhenThePayloadIsNotJson(): void {
-		$response = $this->responses->runtimeError(new RuntimeException('plain text', 422), 422);
-
-		$this->assertSame(['error' => 'plain text'], $response->getData());
-	}
-
-	public function testRuntimeErrorWithoutACodeIs500(): void {
-		$this->assertSame(500, $this->responses->runtimeError(new RuntimeException('crash'))->getStatus());
 	}
 }

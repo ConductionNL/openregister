@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\UserService;
 use OCA\OpenRegister\Service\User\UserAccountStores;
@@ -40,16 +38,13 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAvatarManager;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -226,10 +221,8 @@ class UserServiceProfileGoldenTest extends TestCase {
 		);
 		return new UserService(
 			directory: new UserAccountStores(
-				userManager: $this->createMock(IUserManager::class),
 				groupManager: $this->groupManager,
-				accountManager: $this->accountManager,
-				avatarManager: $this->createMock(IAvatarManager::class)
+				accountManager: $this->accountManager
 			),
 			platform: new UserPlatform(
 				userSession: $this->createMock(IUserSession::class),
@@ -239,10 +232,7 @@ class UserServiceProfileGoldenTest extends TestCase {
 			),
 			storage: new UserStorage(
 				config: $this->config,
-				db: $this->db,
-				auditTrailMapper: $this->createMock(AuditTrailMapper::class),
-				secureRandom: $this->createMock(ISecureRandom::class),
-				auditEntries: $this->createMock(AuditEntryWriterInterface::class)
+				db: $this->db
 			),
 			organisationService: $this->organisationService
 		);
