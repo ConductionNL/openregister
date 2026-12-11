@@ -54,7 +54,7 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTimeInterface;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 
 /**
