@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@255b03462c666d75af5aa3be0a3c3655ebb47ee5 # ci/declare-workflow-call-secrets 2026-12-11
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
       release-type: unstable
       branch-model: main
@@ -41,7 +41,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/release.yml@255b03462c666d75af5aa3be0a3c3655ebb47ee5 # ci/declare-workflow-call-secrets 2026-12-11
+    uses: ConductionNL/.github/.github/workflows/release.yml@0fd3dd56ca363df0290d7923ce14ea61f53c4b01 # main 2026-12-11
     with:
       release-type: >-
         ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
