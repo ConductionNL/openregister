@@ -103,7 +103,7 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 11 (or-r1, 11 Dec): scanned lib/Service/Flow, lib/Db, lib/Mcp, lib/Controller, lib/BackgroundJob, lib/Listener
       against the baseline. OrganisationController::applyNestedQuotaUpdates CC 14 / NPath 336 (applyNestedQuotaSchema extracted)
       and AuditTrailMapper::tombstoneWhere CountInLoopExpression (windowFull) are gone. Left outside the baseline there:
-      MagicBulkHandler::prepareObjectsForDynamicTable length 102, FlowWebhookController constructor 10 parameters,
+      MagicBulkHandler::prepareObjectsForDynamicTable length 102 (fixed in slice 12: withRelations), FlowWebhookController constructor 10 parameters,
       MagicObjectDeletionInterface::deleteAllIn boolean flag (interface signature), and class-level StaticAccess/coupling/size.
       Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
       SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
