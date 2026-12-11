@@ -71,7 +71,7 @@ AppHost/Store/StoreManifest.php,141,AppHost,Platform,Platform/AppHost/Store/Stor
 AppHost/Store/StorePublishRules.php,56,AppHost,Platform,Platform/AppHost/Store/StorePublishRules.php,0,,Integrations
 AppInfo/Application.php,140,AppInfo,AppInfo,AppInfo/Application.php,1,,Platform
 AppInfo/ClassAliasMap.php,77,AppInfo,AppInfo,AppInfo/ClassAliasMap.php,0,,Platform
-BackgroundJob/AbstractTextExtractionJob.php,54,BackgroundJob,Compliance,Compliance/BackgroundJob/AbstractTextExtractionJob.php,0,,Compliance
+BackgroundJob/AbstractTextExtractionJob.php,54,BackgroundJob,Compliance,Compliance/BackgroundJob/AbstractTextExtractionJob.php,0,,Processes
 BackgroundJob/ActorForwardedJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/ActorForwardedJob.php,22,304,Core
 BackgroundJob/AnnotationNotificationDispatchJob.php,93,BackgroundJob,Flows,Flows/BackgroundJob/AnnotationNotificationDispatchJob.php,0,,Processes
 BackgroundJob/ArchivalRetentionTask.php,250,BackgroundJob,Compliance,Compliance/BackgroundJob/ArchivalRetentionTask.php,3,,Compliance
@@ -4375,7 +4375,7 @@ Service/PhotoLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
-Service/ProcessingRead.php,,Service,,,,,Compliance
+Service/ProcessingRead.php,,Service,,,,,Kernel
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core
