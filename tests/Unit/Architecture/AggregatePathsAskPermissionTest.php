@@ -160,6 +160,9 @@ class AggregatePathsAskPermissionTest extends TestCase {
 	/**
 	 * Whether a file asks the read rule at all.
 	 *
+	 * `maySummariseValues` is the Core port's question (PropertyAccessInterface), answered by
+	 * the same AggregateVisibility over the property read rule.
+	 *
 	 * @param string $source The file's source.
 	 *
 	 * @return bool Whether it asks.
@@ -168,7 +171,8 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		return (str_contains($source, 'AggregateVisibility') === true
 			|| str_contains($source, 'canReadProperty') === true
 			|| str_contains($source, 'callerMayFacet') === true
-			|| str_contains($source, 'filterReadableProperties') === true);
+			|| str_contains($source, 'filterReadableProperties') === true
+			|| str_contains($source, 'maySummariseValues') === true);
 	}//end asksTheReadRule()
 
 	/**

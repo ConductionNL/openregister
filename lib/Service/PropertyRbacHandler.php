@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Rbac\WriteOnlyValue;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
@@ -1063,4 +1064,23 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user);
 	}//end isAdmin()
+
+	/**
+	 * Whether a summary over this property's values (a grouping, a count per value) may be shown to the caller.
+	 *
+	 * Refused for a property shown only on an explicit reveal outside a trusted context, and for a governed
+	 * property the caller's read rule does not admit; fails closed.
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether the summary may be shown.
+	 *
+	 * Answered by the same AggregateVisibility a caller built over this handler before (RbacRuleChecks::aggregateVisibility()).
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummariseValues(?Schema $schema, string $property): bool {
+		return RbacRuleChecks::aggregateVisibility(rbac: $this, logger: $this->logger)->maySummariseValues(schema: $schema, property: $property);
+	}//end maySummariseValues()
 }//end class

@@ -63,7 +63,8 @@ class ViewPresentationServiceTest extends TestCase {
 		$this->service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,
 			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
-			logger: $this->logger
+			logger: $this->logger,
+			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $this->logger)
 		);
 	}//end setUp()
 
@@ -125,7 +126,7 @@ class ViewPresentationServiceTest extends TestCase {
 			schemaMapper: $this->schemaMapper,
 			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 			logger: $this->logger,
-			propertyRbac: $propertyRbac
+			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(rbac: $propertyRbac, logger: $this->logger)
 		);
 		$this->schemaMapper->method('find')->willReturn(
 			$this->createSchema(
@@ -457,7 +458,8 @@ class ViewPresentationServiceTest extends TestCase {
 		$service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,
 			container: $container,
-			logger: $this->logger
+			logger: $this->logger,
+			propertyRbac: new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $this->logger)
 		);
 
 		$this->assertInstanceOf(expected: ViewPresentationService::class, actual: $service);
