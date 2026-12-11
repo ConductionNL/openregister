@@ -96,6 +96,11 @@
 				<!-- Every registered integration provider with its status (was a second PHP admin form) -->
 				<IntegrationRegistry />
 			</template>
+
+			<template #tab-monitoring>
+				<!-- Health, the last request window with the alert thresholds, totals, metrics access -->
+				<MonitoringOverview />
+			</template>
 		</CnAdminSettingsShell>
 
 		<!-- Dialogs stay mounted whichever tab is open -->
@@ -124,6 +129,7 @@ import LlmConfiguration from './sections/LlmConfiguration.vue'
 import LoadSheddingConfiguration from './sections/LoadSheddingConfiguration.vue'
 import LogIntegrity from './sections/LogIntegrity.vue'
 import MachineCredentials from './sections/MachineCredentials.vue'
+import MonitoringOverview from './sections/MonitoringOverview.vue'
 import MultitenancyConfiguration from './sections/MultitenancyConfiguration.vue'
 import NotificationRuleReach from './sections/NotificationRuleReach.vue'
 import OrganisationConfiguration from './sections/OrganisationConfiguration.vue'
@@ -176,6 +182,7 @@ export default {
 		FileConfiguration,
 		ApiTokenConfiguration,
 		MachineCredentials,
+		MonitoringOverview,
 		EdepotHostKeyConfiguration,
 		ExportKeysConfiguration,
 		FederatedTrustConfiguration,
@@ -216,6 +223,7 @@ export default {
 				notifications: t('openregister', 'Notifications'),
 				cache: t('openregister', 'Cache and load'),
 				integrations: t('openregister', 'Integrations'),
+				monitoring: t('openregister', 'Monitoring'),
 			}
 			return ADMIN_TAB_IDS.map((id) => ({ id, label: labels[id] }))
 		},

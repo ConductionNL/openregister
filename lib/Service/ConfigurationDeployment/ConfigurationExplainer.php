@@ -84,7 +84,7 @@ class ConfigurationExplainer {
 	 *                              instance changed since the app shipped it.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function explain(string $configKey, ConfigurationScope $scope = new ConfigurationScope()): array {
 		$answer = $this->answerFor(

@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
 	private ListenerDeferralService&MockObject $deferral;
 	private DeferredEntryObjectResolverInterface&MockObject $objects;
@@ -50,7 +50,7 @@ class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher   = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher   = $this->createMock(NotificationRulesInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->deferral     = $this->createMock(ListenerDeferralService::class);
 		$this->objects      = $this->createMock(DeferredEntryObjectResolverInterface::class);

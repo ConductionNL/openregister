@@ -62,6 +62,22 @@ final class ViewAlertDeclarationsTest extends TestCase {
 		$this->assertNull((new ViewAlertDeclarations())->parse(raw: null));
 	}
 
+	public function testCanonicalIsTheStoredFormOfTheParsedAlert(): void {
+		$raw = ['operator' => 'gte', 'threshold' => 5, 'recipients' => ['user:alice'], 'every' => 600];
+
+		$this->assertSame(ViewAlert::parse(raw: $raw)?->jsonSerialize(), (new ViewAlertDeclarations())->canonical(raw: $raw));
+		$this->assertNull((new ViewAlertDeclarations())->canonical(raw: null));
+	}
+
+	public function testCanonicalRefusesAMalformedAlertNamingTheSameField(): void {
+		try {
+			(new ViewAlertDeclarations())->canonical(raw: ['operator' => 'gte', 'threshold' => 'many']);
+			$this->fail('a malformed alert was read');
+		} catch (InvalidViewAlertException $refusal) {
+			$this->assertSame('alert.threshold', $refusal->getField());
+		}
+	}
+
 	public function testAMalformedAlertIsRefusedNamingTheSameField(): void {
 		try {
 			(new ViewAlertDeclarations())->parse(raw: ['operator' => 'sideways', 'threshold' => 3]);

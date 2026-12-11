@@ -653,7 +653,7 @@ class WebhookService {
 	 *
 	 * @return array Status code and body from sendRequest()
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	private function timedRequest(WebhookDelivery $delivery, array $payload, WebhookLog $log): array {
 		$started = hrtime(true);

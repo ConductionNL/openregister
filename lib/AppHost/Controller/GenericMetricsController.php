@@ -91,7 +91,7 @@ class GenericMetricsController extends Controller {
 	 * @return TextPlainResponse Prometheus text exposition 0.0.4, or a 401/403 without metric data.
 	 *
 	 * @spec openspec/specs/apphost-observability/spec.md — Requirement: Declarative Metrics Execution
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
