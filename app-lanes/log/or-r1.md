@@ -14,3 +14,4 @@
 - 2026-12-11T08:32:44Z START schedule-owner-notice (cov-pw-7 item 4b) branch app-lane/or-r1/schedule-owner-notice [skip ci]
 - 2026-12-11T08:33:01Z schedule-owner-notice: already on main (#14711), no branch pushed, lease released [skip ci]
 - 2026-12-11T08:36:45Z MERGED openregister#14740 (cov-pw-7 NOTE 03:03:14Z item 1: DSAR retainUntil from the policy pack's retention window; config-only calc + DsarRetainUntilFromPackTest 3/3; live on reference stack) [skip ci]
+- 2026-12-11T08:49:04Z MERGED openregister#14743 (cov-pw-9 NOTE: Message tab frame served from its own route with its own CSP once remote content is allowed; Files CSP not widened; FrameTest 3/3, Jest 6/6, live before/after on reference stack). DECISION queued on cov-pw-7 item (1) read RBAC (needs anonymous-path audit, not built) [skip ci]
