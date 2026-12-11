@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiVersion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+
 /**
  * The API versions the API surface and caller endpoints list and inspect.
  *
@@ -35,7 +37,7 @@ interface ApiVersionCatalogueInterface {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY = 'api_versions';
+	public const CONFIG_KEY = ApiVersionsInterface::DECLARATION_CONFIG_KEY;
 
 	/**
 	 * Every declared version, in identifier order.
