@@ -9782,3 +9782,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T08:55:28Z helper-portaliq-2 merged portaliq#4148 #4149; leases released
 2026-12-11T08:56:16Z integrator-20261211T071948-3ebe6da1 GREEN tree 7d5243d88c on dev a480f04e7e prs 4 front=ok: Tests: 84667, Assertions: 336429, Failures: 9, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
 2026-12-11T08:59:31Z precheck-20261211T074822-022bc63a GREEN tree bb837b73d0 on dev a480f04e7e prs 1 front=ok: Tests: 84667, Assertions: 336429, Failures: 9, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
+2026-12-11T09:00:49Z session-20261211T071048-34a7a723 done-launchpad (cloud) run ends: NOT DONE; merged launchpad#4061 #4064 #4065 #4067 #4068 #4071 #4073 #4076 #4078 #4079 #4081, thematiq#3263; pixel evidence pixel/launchpad-2026-12-11-done-cloud-woo/; leases released [skip ci]
