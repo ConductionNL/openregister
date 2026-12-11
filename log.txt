@@ -9888,3 +9888,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T14:09:10Z integrator-20261211T112600-0ce07298 AUTOPARK openregister#14775 c110b86c sbom: composer.lock changed without sbom.cdx.json (tree 69c5a3ce03)
 2026-12-11T14:16:54Z session-20261211T141646-6f814cc3 done-launchpad (cloud) run 14:16Z ended at once: lease done-launchpad held by session-20261211T131043-e1f6290f (renewed 14:03Z, expires 16:03Z, active). No work taken, no branch, no PR, no lease taken [skip ci]
 2026-12-11T14:18:38Z session-20261211T140831-72564b94 helper-dossiq-1 run 14:07Z: openregister#14847 opened (revert #14832, OR main ObjectTimeline red), MERGE PLEASE queued; nothing else startable in dossiq [skip ci]
+2026-12-11T14:20:50Z integrator-20261211T112600-0ce07298 GREEN tree 927cf8de7b on dev b81d7e0291 prs 3 front=skip: Tests: 84382, Assertions: 335399, Errors: 2, Failures: 6, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55.
