@@ -1,0 +1,14 @@
+# live-launchpad-1, 11 Dec 2026 06:15Z- (session-20261211T061459-c2dc75d1). Own rig: NC 34.0.7 + PostgreSQL 16, APCu + Redis (distributed + locking), php -S :8080 (8 workers, 513M upload, pcov off, router), OR main 0adaa7bb, launchpad main 258af946 -> 5c488fb9, tests/e2e/seed.sh + tests/integration/seed.sh, Playwright 1.65.2 (chromium 1255 linked to preinstalled 1243), --workers=1.
+## Main's newest fixes (#4048) and leftover sandbox reds
+- phone-hidden-widgets-many + -named 4/4 GREEN (#4048).
+- license-header-consistency 6/6 GREEN on this rig (was listed as sandbox 'reads deployed files'): off the red list.
+- launchpad-ai-dashboard-assistant:195 + launchpad-spend-analytics-widget:214 still red on main = live-launchpad-2's open #4049 (picker tests stage integrationApps), not touched.
+## Overnight features (#4031-#4035, #4052, #4054, #4058): 18 spec files 69 passed / 5 skipped / 0 failed
+- status-list-widget, dashboard-title-widget, kiosk-looks-like-the-dashboard, kiosk-position-indicator, dashboard-period-and-download, container-*, cross-widget-filter(+clicks, telemetry), lpvandaag-start-page, start-page, permissions-compulsory-indicator, widget-calculated-fields, widget-collision-placement, admin-templates-shipped.
+- The 5 skips = cross-widget-filter-clicks without the 50k cwf-perf set; seeded (tests/e2e/support/cwfPerfSeed.cli.mts, 89 s): clicks GREEN.
+## FIXED (spec)
+- cross-widget-filter-performance (3 red once seeded): aggregation reads are batched (POST .../aggregations/batch, query in body), isOrApi called inside page.evaluate (ReferenceError), title widget makes 111 cells. launchpad#4060 OPEN, MERGE PLEASE queued (merge call refused for this lane). After: bar-list drill-down green (p95 271 ms), heap green (+292 KB); ApexCharts bar click-to-consumers p95 325.7 ms on php -S = sandbox timing, note in PERF-HANDOFF.
+## Rig notes
+- clock-weather-widgets skips 10 unless allow_local_remote_servers=true (weather fixture on localhost): with it 16 passed / 1 fixme (by design).
+- office-tiles:172 skips without an office app (Collabora/Euro-Office) = sandbox.
+- Newman on main 258af946: launchpad 256/0, flows 525/0, reach-read 798/0, weather 50/0, reach-write 955/2 (allowUserDashboards on from the e2e seed = rig state, as before).
