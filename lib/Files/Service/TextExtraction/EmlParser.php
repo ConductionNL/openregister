@@ -279,8 +279,8 @@ class EmlParser {
 	 * @spec openspec/specs/text-extraction-eml/spec.md
 	 */
 	private function addressList(IMessage $message, string $name): array {
-		// getHeaderValue() of an address header is its FIRST address only, so a
-		// mail to two people read as a mail to one.
+		// The value getHeaderValue() gives an address header is its FIRST address,
+		// so a mail to two people read as a mail to one.
 		$header = $message->getHeader($name);
 		if ($header instanceof AddressHeader) {
 			$emails = array_map(static fn ($address): string => (string)$address->getEmail(), $header->getAddresses());
