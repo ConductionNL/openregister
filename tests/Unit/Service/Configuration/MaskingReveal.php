@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 
 /**
  * Masks through ExplicitRevealMasks; no reveal is ever granted.
@@ -45,6 +46,18 @@ final class MaskingReveal implements RevealInterface {
 	public static function explicitProperties(?Schema $schema): array {
 		return ExplicitRevealMasks::explicitProperties(schema: $schema);
 	}//end explicitProperties()
+
+	/**
+	 * A change set with every explicit-reveal value masked.
+	 *
+	 * @param Schema|null          $schema  The schema.
+	 * @param array<string, mixed> $changed The change set.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function maskChanges(?Schema $schema, array $changed): array {
+		return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
+	}//end maskChanges()
 
 	/**
 	 * No reveal is granted.
