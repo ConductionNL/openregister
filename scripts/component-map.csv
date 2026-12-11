@@ -4326,7 +4326,7 @@ Service/LanguageGapScan.php,,Service,,,,,Core
 Service/LanguageServiceInterface.php,,Service,,,,,Core
 Service/LinkPageWindow.php,,Service,,,,,Integrations
 Service/LinkServiceRuntime.php,,Service,,,,,Integrations
-Service/LinkSessionRuntime.php,,Service,,,,,Core
+Service/LinkSessionRuntime.php,,Service,,,,,Kernel
 Service/LinkedEntityIntegrations.php,,Service,,,,,Integrations
 Service/LinkedEntityMappers.php,,Service,,,,,Core
 Service/LinkedEntityServiceInterface.php,,Service,,,,,Integrations
