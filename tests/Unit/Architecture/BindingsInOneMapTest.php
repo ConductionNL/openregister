@@ -40,6 +40,7 @@ use OCA\OpenRegister\Notifications\NotificationsWiring;
 use OCA\OpenRegister\Search\SearchWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
@@ -70,6 +71,7 @@ final class BindingsInOneMapTest extends TestCase {
 		NotificationsWiring::class,
 		SearchWiring::class,
 		FilesRegistrar::class,
+		FilesServiceBindings::class,
 		McpWiring::class,
 		FlowWiring::class,
 		ObjectSourceWiring::class,
