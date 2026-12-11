@@ -370,7 +370,6 @@
   "lib/Exception/TaskListAccessDeniedException.php",
   "lib/Exception/TaskMandateRefusedException.php",
   "lib/Exception/TaskValidationException.php",
-  "lib/Exception/TextDisclosureNotRecordedException.php",
   "lib/Exception/TokenRateLimitExceededException.php",
   "lib/Exception/UniqueHintException.php",
   "lib/Exception/UnknownMaskFormException.php",
@@ -380,8 +379,6 @@
   "lib/Exception/ValidationException.php",
   "lib/Exception/WriteRuleRefusedException.php",
   "lib/Federation/OpenRegisterCloudFederationProvider.php",
-  "lib/Files/Db/TextDisclosure.php",
-  "lib/Files/Db/TextDisclosureMapper.php",
   "lib/Files/FilesRegistrar.php",
   "lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
@@ -956,8 +953,6 @@
   "lib/Service/Anonymisation/OfficialsSource.php",
   "lib/Service/Anonymisation/PersonRegisterSource.php",
   "lib/Service/Anonymisation/PipelineSteps.php",
-  "lib/Service/Anonymisation/TextDisclosureRecorder.php",
-  "lib/Service/Anonymisation/TextDisclosureSource.php",
   "lib/Service/ApiVersion/ApiCapabilitiesService.php",
   "lib/Service/ApiVersion/ApiVersionCatalogueInterface.php",
   "lib/Service/ApiVersion/ApiVersionInterface.php",
@@ -1319,7 +1314,7 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 4376,
+  "Compliance": 4258,
   "Configuration": 546,
   "Core": 25716,
   "Files": 1083,
@@ -1922,6 +1917,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12711,
- "total_loc": 551352,
+ "total_loc": 551390,
  "violation_degree": 0.0043
 }
