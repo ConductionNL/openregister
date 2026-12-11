@@ -161,6 +161,7 @@ final class IntegrationWiring {
 		ExternalRegisterLookupInterface::class => ExternalRegisterLookup::class,
 		KvkLookupInterface::class => KvkProvider::class,
 		LeafRegistryInterface::class => LeafRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface::class => LeafRegistry::class,
 		MessageDispatcherInterface::class => MessageDispatchProvider::class,
 		OpenCorporatesSearchInterface::class => OpenCorporatesProvider::class,
 		PageWidgetDeclarationInterface::class => IntegrationRegistry::class,
