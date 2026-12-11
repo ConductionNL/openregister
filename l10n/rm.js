@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Quest messadi na fa betg part d'ina conversaziun",
     "This migration pack does not exist." : "Quest pachet da migraziun n'exista betg.",
     "This object has no materialised attribute-provenance map." : "Quest object n'ha nagina charta materialisada da la provenienza dals attributs.",
+    "This object is locked by {user}" : "Quest object è bloccà da {user}",
+    "This object is locked by {user} for process {process}" : "Quest object è bloccà da {user} per il process {process}",
     "This object is locked by {user} for process {process} until {date}" : "Quest object è bloccà da {user} per il process {process} fin ils {date}",
     "This object is locked by {user} until {date}" : "Quest object è bloccà da {user} fin ils {date}",
     "This operation may take some time to complete." : "Questa operaziun po durar in mument.",
