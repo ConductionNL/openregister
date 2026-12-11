@@ -250,3 +250,12 @@ design-system `.github/workflows/identity-worker.yml` (#1450-#1452) stages the s
 
 ## Other people's issues are never closed by us (Ruben, 10 Dec 2026)
 Never close an issue opened by someone other than rubenvdlinde. For those issues, write `Refs #n` in commits and PRs, never `Fixes`/`Closes`/`Resolves` (they auto-close on merge). Comment on the issue when the fix lands and let its author close it. If you closed one, reopen it with a one-line comment. Same rule as LANES.md rule 7 on openregister sig-pipeline/state.
+
+## Demo stacks run on production images (Ruben, 11 Dec 2026)
+Demo stacks (workspace-demo, the KvK stack, any other) run the way Nextcloud recommends for production, the same setup the Common Ground Checker benchmark measures:
+- the official nextcloud image at a pinned tag, never `:latest`; no demo-only or dev images; no `ghcr.io/conductionnl/*-nextcloud:latest` (the KvK stack used those);
+- APCu for memcache.local, and Redis (REDIS_HOST) for memcache.distributed and memcache.locking, at a pinned Redis tag, e.g. `redis:7.4.9-alpine`, not `redis:7-alpine`;
+- opcache sized for all apps, debug off, and background jobs on system cron, never ajax;
+- apps built with `npm run build` and `composer install --no-dev --optimize-autoloader --classmap-authoritative`.
+
+Speed is measured against Maykin's products, and the demo is what people judge us on. Questions go to the checker coordinator session.
