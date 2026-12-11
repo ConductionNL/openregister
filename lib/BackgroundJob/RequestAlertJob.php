@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * The request rows it reads are written by web requests (the APCu flush), so the job
  * only reads the database and works from the CLI cron as well.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+ * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
  */
 class RequestAlertJob extends TimedJob {
 
@@ -73,7 +73,7 @@ class RequestAlertJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
 	protected function run($argument): void {

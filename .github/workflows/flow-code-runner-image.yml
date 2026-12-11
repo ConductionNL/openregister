@@ -1,0 +1,90 @@
+name: Flow code runner image
+
+# Builds the flow-code-runner ExApp (exapps/flow-code-runner) and pushes it to
+# ghcr.io/conductionnl/flow-code-runner, tagged with the version in its
+# appinfo/info.xml. The job summary prints the pushed digest, so an install can
+# pin the image by digest (flow-code-step-in-a-sidecar 1.2).
+#
+# Started by hand in the release window (Ruben, 10 Dec 2026: a lane writes the
+# release workflow, it runs in the next release window). It never runs on push.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty: the default branch)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flow-code-runner-image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Read the runner version
+        id: version
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' exapps/flow-code-runner/appinfo/info.xml | head -1)"
+          [ -n "$version" ] || { echo "::error::No <version> in exapps/flow-code-runner/appinfo/info.xml."; exit 1; }
+          package="$(node -p "require('./exapps/flow-code-runner/package.json').version")"
+          [ "$version" = "$package" ] || { echo "::error::info.xml says $version, package.json says $package."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Test the runner
+        working-directory: exapps/flow-code-runner
+        run: |
+          npm ci
+          npm test
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: exapps/flow-code-runner
+          push: true
+          tags: ghcr.io/conductionnl/flow-code-runner:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Publish the digest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [ -n "$DIGEST" ] || { echo "::error::The push returned no digest."; exit 1; }
+          echo "ghcr.io/conductionnl/flow-code-runner:${VERSION}@${DIGEST}"
+          {
+            echo "### flow-code-runner ${VERSION}"
+            echo
+            echo "Pin the image by digest:"
+            echo
+            echo '```'
+            echo "ghcr.io/conductionnl/flow-code-runner:${VERSION}@${DIGEST}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

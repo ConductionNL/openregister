@@ -27,12 +27,14 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **WHEN** an authenticated user holds the schema-write role for the organisation
 - **AND** they update a schema in that org
 - **THEN** the operation succeeds
+- @e2e exclude {no screen: entity RBAC needs the rbac_entity_enforcement app config, which no page sets; asserted by AuthorizationRbacScenariosTest::testAMemberHoldingTheSchemaWriteRoleUpdatesASchemaInTheirOrganisation and its counterpart testTheSameMemberWithoutTheRoleIsRefusedBeforeTheUpdateProceeds}
 
 #### Scenario: Internal bypass is explicit, not global
 
 - **WHEN** a system/internal code path must skip RBAC (e.g. a repair/seed step)
 - **THEN** it passes an explicit `_rbac: false` at the call site with a comment
 - **AND** the mapper's default posture for all other callers remains RBAC-enforced
+- @e2e exclude {no screen: a call-site posture of the mappers; asserted by AuthorizationRbacScenariosTest::testEveryRbacSwitchOnTheMappersDefaultsToEnforcing, testTheMutationsOfferNoRbacSwitch and testAForcedSchemaDeleteStillMeetsTheRbacGuard}
 
 ### Requirement: No dormant Solr-era RBAC bypass on the read path
 

@@ -86,6 +86,7 @@ class SubjectRenderers {
 			new DelegationConsentRenderer(urlGenerator: $this->urlGenerator, names: $names),
 			new SchemaChangeSubjectRenderer(urlGenerator: $this->urlGenerator),
 			new ObservabilitySubjectRenderer(urlGenerator: $this->urlGenerator),
+			new FlowSubjectRenderer(urlGenerator: $this->urlGenerator),
 		];
 	}//end all()
 }//end class

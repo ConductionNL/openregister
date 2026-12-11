@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
  * every other local list. So only the leaf at the path is replaced, or
  * removed when the value is null.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class SchemaPartWriter {
 
@@ -44,7 +44,7 @@ final class SchemaPartWriter {
 	 *
 	 * @return mixed The tree with the leaf replaced, or removed when the value is null.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function into(mixed $tree, LeafReset $leaf): mixed {
 		if ($leaf->segments === [] && $leaf->removes() === true) {
@@ -77,7 +77,7 @@ final class SchemaPartWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function write(Schema $schema, LeafReset $leaf): void {
 		$top = $leaf->segments[0];
