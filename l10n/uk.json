@@ -3535,7 +3535,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Об’єкт «%s» не є стороною: його схема не оголошує модель сторони",
         "The conversation with UUID %s does not exist": "Розмова з UUID %s не існує",
         "The agent with UUID %s does not exist": "Агент з UUID %s не існує",
-        "You do not hold the special right %s in this organisation": "У вас немає особливого права %s у цій організації"
+        "You do not hold the special right %s in this organisation": "У вас немає особливого права %s у цій організації",
+        "The schedule of %s was switched off": "Розклад %s вимкнено",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Розклад потоку %1$s вимкнено, бо його запуски не можна пов’язати з жодним обліковим записом: %2$s",
+        "Open flow": "Відкрити потік"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

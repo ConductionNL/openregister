@@ -3532,7 +3532,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objektas „%s“ nėra šalis: jo schema nedeklaruoja šalies modelio",
         "The conversation with UUID %s does not exist": "Pokalbis su UUID %s neegzistuoja",
         "The agent with UUID %s does not exist": "Agentas su UUID %s neegzistuoja",
-        "You do not hold the special right %s in this organisation": "Neturite specialiosios teisės %s šioje organizacijoje"
+        "You do not hold the special right %s in this organisation": "Neturite specialiosios teisės %s šioje organizacijoje",
+        "The schedule of %s was switched off": "%s tvarkaraštis išjungtas",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Srauto %1$s tvarkaraštis išjungtas, nes jo vykdymų negalima priskirti jokiai paskyrai: %2$s",
+        "Open flow": "Atverti srautą"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

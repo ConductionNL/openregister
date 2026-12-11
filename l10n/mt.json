@@ -3535,7 +3535,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "L-oġġett \"%s\" mhuwiex parti: l-iskema tiegħu ma tiddikjara l-ebda mudell ta' parti",
         "The conversation with UUID %s does not exist": "Il-konversazzjoni bl-UUID %s ma teżistix",
         "The agent with UUID %s does not exist": "L-aġent bl-UUID %s ma jeżistix",
-        "You do not hold the special right %s in this organisation": "M'għandekx id-dritt speċjali %s f'din l-organizzazzjoni"
+        "You do not hold the special right %s in this organisation": "M'għandekx id-dritt speċjali %s f'din l-organizzazzjoni",
+        "The schedule of %s was switched off": "L-iskeda ta’ %s intfiet",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "L-iskeda tal-fluss %1$s intfiet għax it-tħaddim tiegħu ma jistax jiġi attribwit lil ebda kont: %2$s",
+        "Open flow": "Iftaħ il-fluss"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {
