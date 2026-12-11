@@ -510,7 +510,9 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		if ($success === true) {
 			$webhook->setSuccessfulDeliveries($webhook->getSuccessfulDeliveries() + 1);
 			$webhook->setLastSuccessAt(new DateTime());
-		} else {
+		}
+
+		if ($success === false) {
 			$webhook->setFailedDeliveries($webhook->getFailedDeliveries() + 1);
 			$webhook->setLastFailureAt(new DateTime());
 		}

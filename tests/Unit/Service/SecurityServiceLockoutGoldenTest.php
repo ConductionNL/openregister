@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Characterisation golden for the login and inbound-auth lockouts of SecurityService.
+ * Characterisation golden for the inbound-auth lockouts of SecurityService.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -145,92 +145,6 @@ class SecurityServiceLockoutGoldenTest extends TestCase {
 		sort($keys);
 		return $keys;
 	}//end keys()
-
-	/**
-	 * Five failed logins lock out the user and the address; success clears both.
-	 *
-	 * @return void
-	 */
-	public function testFiveFailedLoginsLockOutUserAndAddress(): void {
-		for ($i = 1; $i <= 4; $i++) {
-			$this->service->recordFailedLoginAttempt(new FailedAttempt('alice', '10.0.0.1', 'invalid_credentials'));
-		}
-
-		$this->assertSame(['allowed' => true], $this->service->checkLoginRateLimit('alice', '10.0.0.1'));
-		$this->assertSame(
-			[['info', 'failed_login_attempt', ['username' => 'alice', 'ip_address' => '10.0.0.1', 'reason' => 'invalid_credentials', 'user_attempts' => 4, 'ip_attempts' => 4]]],
-			array_slice($this->events, -1)
-		);
-
-		$this->events = [];
-		$this->service->recordFailedLoginAttempt(new FailedAttempt('alice', '10.0.0.1', 'bad_password'));
-		$this->assertSame(
-			[
-				['warning', 'user_locked_out', ['username' => 'alice', 'ip_address' => '10.0.0.1', 'attempts' => 5, 'lockout_until' => 'future']],
-				['info', 'ip_locked_out', ['username' => 'alice', 'ip_address' => '10.0.0.1', 'attempts' => 5, 'lockout_until' => 'future']],
-				['info', 'failed_login_attempt', ['username' => 'alice', 'ip_address' => '10.0.0.1', 'reason' => 'bad_password', 'user_attempts' => 5, 'ip_attempts' => 5]],
-			],
-			$this->events
-		);
-		$this->assertSame(
-			[
-				'openregister_ip_attempts_10.0.0.1',
-				'openregister_ip_lockout_10.0.0.1',
-				'openregister_login_attempts_alice',
-				'openregister_user_lockout_alice',
-			],
-			$this->keys()
-		);
-
-		$this->events = [];
-		$refusal      = $this->service->checkLoginRateLimit('alice', '10.0.0.1');
-		$this->assertSame(
-			['allowed' => false, 'lockout_until' => 'future', 'reason' => 'Account temporarily locked due to too many failed login attempts'],
-			$this->normalise($refusal)
-		);
-		$this->assertSame(
-			[['warning', 'login_attempt_during_lockout', ['username' => 'alice', 'ip_address' => '10.0.0.1', 'lockout_until' => 'future']]],
-			$this->events
-		);
-
-		$this->service->recordSuccessfulLogin('alice', '10.0.0.1');
-		$this->assertSame([], $this->keys());
-		$this->assertSame(['allowed' => true], $this->service->checkLoginRateLimit('alice', '10.0.0.1'));
-	}//end testFiveFailedLoginsLockOutUserAndAddress()
-
-	/**
-	 * A blocked address refuses another user; a lapsed lockout falls back to the progressive delay.
-	 *
-	 * @return void
-	 */
-	public function testBlockedAddressAndProgressiveDelay(): void {
-		for ($i = 1; $i <= 5; $i++) {
-			$this->service->recordFailedLoginAttempt(new FailedAttempt('user' . $i, '10.0.0.2', 'invalid_credentials'));
-		}
-
-		$refusal = $this->service->checkLoginRateLimit('bob', '10.0.0.2');
-		$this->assertSame(
-			['allowed' => false, 'lockout_until' => 'future', 'reason' => 'IP address temporarily blocked due to suspicious activity'],
-			$this->normalise($refusal)
-		);
-
-		// The lockout lapsed, the counter did not: the progressive delay refuses, doubling each time.
-		unset($this->store['openregister_ip_lockout_10.0.0.2']);
-		$this->events = [];
-		$this->assertSame(
-			['allowed' => false, 'delay' => 2, 'reason' => 'Too many login attempts. Please wait before trying again.'],
-			$this->service->checkLoginRateLimit('bob', '10.0.0.2')
-		);
-		$this->assertSame(
-			[['info', 'rate_limit_exceeded', ['username' => 'bob', 'ip_address' => '10.0.0.2', 'user_attempts' => 0, 'ip_attempts' => 5, 'delay' => 2]]],
-			$this->events
-		);
-		$this->assertSame(4, $this->service->checkLoginRateLimit('bob', '10.0.0.2')['delay']);
-
-		// A cache-key-unsafe username is sanitised before it reaches a key.
-		$this->service->recordFailedLoginAttempt(new FailedAttempt('a b/c', '10.0.0.3', 'invalid_credentials'));
-		$this->assertArrayHasKey('openregister_login_attempts_a_b_c', $this->store);
-	}//end testBlockedAddressAndProgressiveDelay()
 
 	/**
 	 * The identity+address ceiling locks out at the third failure, not the second.

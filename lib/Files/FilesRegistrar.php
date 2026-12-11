@@ -95,6 +95,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\File\ManagedFiles;
@@ -191,6 +192,9 @@ final class FilesRegistrar
         foreach (self::BINDINGS as $contract => $service) {
             $context->registerServiceAlias($contract, $service);
         }
+
+        // FileService's contracts have their own map next to the service.
+        FilesServiceBindings::register(context: $context);
 
         // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
         // alphabetical order, so this runs after it and before files_versions' author listener (-1),

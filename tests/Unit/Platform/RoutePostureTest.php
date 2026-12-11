@@ -113,13 +113,6 @@ final class RoutePostureTest extends TestCase {
 	private const SESSION = 'the session, read by the method itself';
 
 	/**
-	 * The password, and the second factor when one is enabled.
-	 *
-	 * @var string
-	 */
-	private const CREDENTIALS = 'the password, and the second factor when one is enabled';
-
-	/**
 	 * The OAuth state issued when the connection was started.
 	 *
 	 * @var string
@@ -208,8 +201,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\SurveyAnswerController::show' => self::TOKEN,
 		'Controller\\SurveyAnswerController::submit' => self::TOKEN,
 		'Controller\\TagsController::getAllTags' => self::SESSION,
-		'Controller\\UserController::login' => self::CREDENTIALS,
-		'Controller\\UserController::logout' => self::SESSION,
 		'Controller\\VocabularyController::listConcepts' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::propertyOptions' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::resolveByNotation' => self::PUBLIC_DOCUMENT,
@@ -241,13 +232,6 @@ final class RoutePostureTest extends TestCase {
 		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
 		'Search\\Controller\\GraphQLController::execute' => self::OBJECT_RULE,
 	];
-
-	/**
-	 * The one controller method allowed to put a user into the session.
-	 *
-	 * @var string
-	 */
-	private const SESSION_WRITER = 'lib/Controller/UserController.php';
 
 	/**
 	 * The app root.
@@ -493,13 +477,13 @@ final class RoutePostureTest extends TestCase {
 	}//end testThePostureReaderReadsMarkersTheWayNextcloudDoes()
 
 	/**
-	 * Only the login route puts a user into the session, so no other route can skip a second factor.
+	 * No route puts a user into the session, so no route can skip a second factor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
-	public function testOnlyTheLoginRouteCreatesASession(): void {
+	public function testNoRouteCreatesASession(): void {
 		$writers  = [];
 		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root() . '/lib'));
 		foreach ($iterator as $file) {
@@ -514,8 +498,8 @@ final class RoutePostureTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([self::SESSION_WRITER], $writers);
-	}//end testOnlyTheLoginRouteCreatesASession()
+		$this->assertSame([], $writers);
+	}//end testNoRouteCreatesASession()
 }//end class
 
 /**
