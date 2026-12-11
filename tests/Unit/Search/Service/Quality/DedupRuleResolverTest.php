@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -117,7 +117,7 @@ class DedupRuleResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaHasNoAnnotation(): void {
-		$failing = $this->createMock(RegisterScopedSchemaResolverInterface::class);
+		$failing = $this->createMock(SchemaLookupInterface::class);
 		$failing->method('resolvePair')->willThrowException(new RuntimeException('not found'));
 
 		$this->assertSame([], (new DedupRuleResolver(scopedSchemaResolver: $failing))->annotation(register: 'r', schema: 's'));
@@ -149,7 +149,7 @@ class DedupRuleResolverTest extends TestCase {
 	 * @return DedupRuleResolver
 	 */
 	private function resolverFor(Schema $schema): DedupRuleResolver {
-		$scoped = $this->createMock(RegisterScopedSchemaResolverInterface::class);
+		$scoped = $this->createMock(SchemaLookupInterface::class);
 		$scoped->method('resolvePair')->willReturn(['register' => null, 'schema' => $schema]);
 
 		return new DedupRuleResolver(scopedSchemaResolver: $scoped);

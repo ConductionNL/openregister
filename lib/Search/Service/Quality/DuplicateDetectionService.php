@@ -37,8 +37,7 @@ namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,13 +63,12 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	private const MAX_CANDIDATES = 1000;
 
 	/**
-	 * The shared rule resolver, over the register-scoped schema resolver.
+	 * The shared rule resolver, over Core's register-scoped schema lookup.
 	 *
 	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
+	 * schema lookup this class is given, so the unit tests, which hand in a lookup
+	 * over mocked mappers, exercise the REAL resolution path instead of a mock of
+	 * the very thing under test.
 	 *
 	 * @var DedupRuleResolver
 	 */
@@ -88,6 +86,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
 	 * @param DedupScoringSources $sources Schema and register lookup and the similarity primitives.
+	 * @param SchemaLookupInterface $schemaLookup Resolves a schema inside its register (Core port).
 	 * @param DismissedPairStore $dismissals Pairs a person has already ruled out.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param TextGroupFinder $textGroups Groups files by their text signatures.
@@ -100,27 +99,15 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		DedupScoringSources $sources,
+		SchemaLookupInterface $schemaLookup,
 		private readonly DismissedPairStore $dismissals,
 		private readonly LoggerInterface $logger,
 		private readonly TextGroupFinder $textGroups,
 		private readonly ?ObjectTextSimilarity $objectTexts = null,
 	) {
-		$this->ruleResolver = self::ruleResolverOver(sources: $sources);
+		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $schemaLookup);
 		$this->comparator = new PayloadComparator(similarity: $sources->similarity);
 	}//end __construct()
-
-	/**
-	 * The rule resolver over the register-scoped schema lookup of the scoring sources.
-	 *
-	 * @param DedupScoringSources $sources Schema and register lookup and the similarity primitives.
-	 *
-	 * @return DedupRuleResolver
-	 */
-	private static function ruleResolverOver(DedupScoringSources $sources): DedupRuleResolver {
-		return new DedupRuleResolver(
-			scopedSchemaResolver: RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper)
-		);
-	}//end ruleResolverOver()
 
 
 	/**

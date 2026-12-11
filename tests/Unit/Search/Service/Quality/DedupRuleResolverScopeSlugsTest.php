@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,7 +39,7 @@ use RuntimeException;
 class DedupRuleResolverScopeSlugsTest extends TestCase {
 
 	private function resolver(?Register $register, ?Schema $schema, bool $fails = false): DedupRuleResolver {
-		$scoped = $this->createMock(RegisterScopedSchemaResolverInterface::class);
+		$scoped = $this->createMock(SchemaLookupInterface::class);
 		$call = $scoped->expects($this->once())->method('resolvePair')->with(5, 'person');
 		if ($fails === true) {
 			$call->willThrowException(new RuntimeException('no such register'));

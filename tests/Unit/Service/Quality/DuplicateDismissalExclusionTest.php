@@ -106,6 +106,7 @@ class DuplicateDismissalExclusionTest extends TestCase {
 		$this->service = new DuplicateDetectionService(
 			$this->objectService,
 			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
+			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper),
 			$this->dismissals,
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)
