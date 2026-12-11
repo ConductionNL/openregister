@@ -162,7 +162,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		IntegrationRegistry $registry,
 		?IRequest $request = null,
 		?\OCA\OpenRegister\Service\ObjectService $objectService = null,
-		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
+		?\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
 		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
 		?SchemaMapper $schemaMapper = null,
@@ -252,10 +252,10 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 * A visibility service that lets every row through, for the dispatch tests
 	 * that are not about the timeline leaves.
 	 *
-	 * @return \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface
 	 */
-	private function passThroughVisibility(): \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService {
-		$visibility = $this->createMock(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class);
+	private function passThroughVisibility(): \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface {
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
 		$visibility->method('isTimelineIntegration')->willReturn(false);
 		return $visibility;
 	}//end passThroughVisibility()
@@ -844,10 +844,13 @@ class ObjectIntegrationsControllerTest extends TestCase {
 			)
 		);
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
 		);
 
 		$controller = $this->buildController(
@@ -875,10 +878,13 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('files'));
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
 		);
 
 		$controller = $this->buildController(
