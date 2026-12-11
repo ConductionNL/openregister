@@ -19,10 +19,11 @@ Fixed this run:
 - thematiq#3276: a 3:1 part pair's example is a bordered box + bar, as TqContrastReport draws.
 - thematiq#3277: TqLog shows the stored action code under its label and token names in monospace; the filter still works by label. TqLog 1 -> 0 flagged.
 - design-system#1484: TqMotion draws the base tokens checkbox its own notice names. TqMotion 3 -> 1 flagged.
+- design-system#1485 (stacked on #1483): TqComponents/TqOwnComponent hold the base tokens switch in a note above the rows, as the admin-settings spec and live have it. TqOwnComponent 5 -> 2 flagged.
 - Already open from pass c: #3269 #3270 #1480. With them, TqTokenSet is 0 flagged in licence mode.
 
-Remaining (6 boards with a flag):
-- TqOwnComponent 5: live has the base-token lock as a grey block above the token list, while the board has it in the checkbox list at the bottom; the seeded banner CSS also renders differently from the drawn one. This needs a design call (where the lock lives on the token editor), not a style rule.
+Remaining (6 boards with a flag; TqOwnComponent's count includes #1485):
+- TqOwnComponent 2 with #1485 (5 without): the code frames' top inset reads 1 vs 13 px. The frames look the same; live is the code editor with syntax highlighting. #1485 follows the admin-settings spec over the earlier drawing for the base-token switch (decision line in COORDINATOR-QUEUE).
 - TqMotion 1: the cards look the same, but the extractor starts live's content at the first token row (gapBelowTitle 108 vs 165).
 - TqEmailDocuments 1: the board's notice names an installed other template (4 lines); the seed has none, so live shows the generic hint (3 lines).
 - TqUploadSet 1: row height 55 vs 68, because the board's set line ('v3, uploaded as W3C Design Tokens JSON') wraps and the seed's sets are made from colours.
