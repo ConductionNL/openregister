@@ -897,7 +897,7 @@ Db/ProcessingLogEntry.php,66,Db,Compliance,Compliance/Db/ProcessingLogEntry.php,
 Db/ProcessingLogMapper.php,178,Db,Compliance,Compliance/Db/ProcessingLogMapper.php,0,,Compliance
 Db/ProcessingPurpose.php,56,Db,Compliance,Compliance/Db/ProcessingPurpose.php,0,,Compliance
 Db/ProcessingPurposeMapper.php,91,Db,Compliance,Compliance/Db/ProcessingPurposeMapper.php,0,,Compliance
-Db/QueryPage.php,19,Db,Service,Service/Db/QueryPage.php,0,,Core
+Db/QueryPage.php,19,Db,Service,Service/Db/QueryPage.php,0,,Kernel
 Db/RecordTemplate.php,70,Db,Configuration,Configuration/Db/RecordTemplate.php,0,,Configuration
 Db/RecordTemplateMapper.php,64,Db,Configuration,Configuration/Db/RecordTemplateMapper.php,0,,Configuration
 Db/Register.php,341,Db,Db,Db/Register.php,299,62,Kernel
@@ -4653,11 +4653,11 @@ Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Core
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
-Service/File/ImageRegion.php,,Service,,,,,Core
+Service/File/ImageRegion.php,,Service,,,,,Kernel
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
-Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Core
+Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Kernel
 Service/File/OcrWordLocator.php,,Service,,,,,Files
-Service/File/OcrWords.php,,Service,,,,,Core
+Service/File/OcrWords.php,,Service,,,,,Kernel
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
