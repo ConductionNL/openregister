@@ -825,8 +825,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
-        // The address CnContactPicker searches ({apiBase}/contacts/search): same action, same rows.
-        ['name' => 'contactSearch#search', 'url' => '/api/contacts/search', 'verb' => 'GET'],
+        // The address CnContactPicker searches ({apiBase}/contacts/search): same action, same rows; its own route name, or the router keeps only one of the two.
+        ['name' => 'contactSearch#search', 'url' => '/api/contacts/search', 'verb' => 'GET', 'postfix' => 'picker'],
         ['name' => 'contacts#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
