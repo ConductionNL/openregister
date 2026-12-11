@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Notifications;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapperInterface;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
@@ -38,6 +41,8 @@ use OCA\OpenRegister\Notifications\Service\Timeline\EntryClosureService;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator;
@@ -60,6 +65,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules;
@@ -122,6 +129,10 @@ final class NotificationsWiring {
 		NotificationAnnotationValidatorInterface::class => NotificationAnnotationValidator::class,
 		TaskTransitionNotifierInterface::class => TaskTransitionNotifier::class,
 		EntryClosureCheckInterface::class => EntryClosureService::class,
+		ScheduledMessageStoreInterface::class => ScheduledMessageStore::class,
+		MessageChannelsInterface::class => MessageChannels::class,
+		MessageAudienceInterface::class => MessageAudience::class,
+		MailOptOutInterface::class => OptOutAuthority::class,
 	];
 
 	/**

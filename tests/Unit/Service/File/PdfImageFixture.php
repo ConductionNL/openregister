@@ -130,6 +130,49 @@ final class PdfImageFixture {
 	}//end jpegImage()
 
 	/**
+	 * An ASCII85Decode + DCTDecode image XObject body, as reportlab writes it.
+	 *
+	 * @return string The body.
+	 */
+	public static function ascii85JpegImage(): string {
+		return self::stream(
+			'/Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [ /ASCII85Decode /DCTDecode ]',
+			self::ascii85(self::jpeg())
+		);
+	}//end ascii85JpegImage()
+
+	/**
+	 * Encode bytes as ASCII85 with the closing `~>`, wrapped at 72 characters.
+	 *
+	 * @param string $bytes The bytes.
+	 *
+	 * @return string The text.
+	 */
+	public static function ascii85(string $bytes): string {
+		$out = '';
+		$length = strlen($bytes);
+		for ($i = 0; $i < $length; $i += 4) {
+			$chunk = substr($bytes, $i, 4);
+			$padded = str_pad($chunk, 4, "\0");
+			$value = unpack('N', $padded)[1];
+			if ($value === 0 && strlen($chunk) === 4) {
+				$out .= 'z';
+				continue;
+			}
+
+			$digits = '';
+			for ($d = 0; $d < 5; $d++) {
+				$digits = chr(($value % 85) + 33) . $digits;
+				$value = intdiv($value, 85);
+			}
+
+			$out .= substr($digits, 0, strlen($chunk) + 1);
+		}
+
+		return wordwrap($out, 72, "\n", true) . '~>';
+	}//end ascii85()
+
+	/**
 	 * The fixture's samples, row by row.
 	 *
 	 * @param int $components 1 for gray, 3 for RGB.

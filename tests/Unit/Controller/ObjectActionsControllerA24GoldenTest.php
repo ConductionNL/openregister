@@ -83,6 +83,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Exception\BulkJobRefusedException
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
 class ObjectActionsControllerA24GoldenTest extends TestCase {
 

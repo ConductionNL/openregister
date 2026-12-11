@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
@@ -80,7 +81,7 @@ class FileSettingsContractTest extends TestCase {
 				return true;
 			}
 		);
-		$handler = new FileSettingsHandler($appConfig);
+		$handler = new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 
 		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getFileSettingsOnly')->willReturnCallback(fn (): array => $handler->getFileSettingsOnly());
