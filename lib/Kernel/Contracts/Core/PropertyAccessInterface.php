@@ -79,4 +79,19 @@ interface PropertyAccessInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function stateFieldRulesFor(Schema $schema, array $object): StateFieldRulesInterface;
+
+	/**
+	 * Whether a summary over this property's values (a grouping, a count per value) may be shown to the caller.
+	 *
+	 * Refused for a property shown only on an explicit reveal outside a trusted context, and for a governed
+	 * property the caller's read rule does not admit; fails closed.
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether the summary may be shown.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummariseValues(?Schema $schema, string $property): bool;
 }//end interface

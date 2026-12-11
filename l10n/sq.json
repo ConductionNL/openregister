@@ -3529,7 +3529,10 @@
         "Object \"%s\" is not a party: its schema declares no party model": "Objekti \"%s\" nuk është palë: skema e tij nuk deklaron model pale",
         "The conversation with UUID %s does not exist": "Biseda me UUID %s nuk ekziston",
         "The agent with UUID %s does not exist": "Agjenti me UUID %s nuk ekziston",
-        "You do not hold the special right %s in this organisation": "Nuk keni të drejtën e veçantë %s në këtë organizatë"
+        "You do not hold the special right %s in this organisation": "Nuk keni të drejtën e veçantë %s në këtë organizatë",
+        "The schedule of %s was switched off": "Planifikimi i %s u çaktivizua",
+        "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Planifikimi i rrjedhës %1$s u çaktivizua sepse ekzekutimet e saj nuk mund t’i atribuohen asnjë llogarie: %2$s",
+        "Open flow": "Hap rrjedhën"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

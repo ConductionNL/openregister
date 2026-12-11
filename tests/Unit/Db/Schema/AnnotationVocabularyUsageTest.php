@@ -70,6 +70,8 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		'x-openregister-role'               => 'property: semantic role',
 		'x-openregister-secret'             => 'property / settings declaration: sensitive value; also a webhook header',
 		'x-openregister-system-owned'       => 'property: written only by the backend (SystemOwnedProperties)',
+		'x-openregister-administrator-owned' => 'property: a newer seed keeps the stored value (AdministratorOwnedFields, #14658)',
+		'x-openregister-inverse'            => 'property: introspected back-reference, not a field (#14107)',
 		// Keys inside an authorization block, kept by PermissionCatalogue::CONTROL_KEYS.
 		'x-openregister-token-grant'        => 'authorization block control key',
 		// HTTP headers a flow webhook never binds.
