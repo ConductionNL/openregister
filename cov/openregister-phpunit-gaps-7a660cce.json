@@ -1,0 +1,1731 @@
+{
+"lib/Listener/ChangeGateListener.php": [
+159,
+160,
+194,
+205,
+206,
+230,
+238,
+268,
+270,
+271,
+272,
+273,
+274,
+277,
+278,
+283,
+284,
+296,
+333,
+334,
+335,
+338,
+358,
+359,
+362,
+363,
+364,
+365,
+368,
+369,
+370,
+373,
+374,
+375,
+376,
+389,
+390,
+391,
+393,
+395,
+396,
+399,
+455,
+456,
+457,
+458,
+460,
+464,
+492,
+530,
+545,
+546,
+547,
+548,
+622,
+623,
+624,
+707,
+708,
+709,
+712,
+713,
+714,
+715,
+716,
+718,
+269,
+275,
+276,
+377,
+392,
+394,
+397,
+398,
+459,
+549
+],
+"lib/Db/MagicMapper.php": [
+1558,
+1835,
+1836,
+1837,
+1915,
+1916,
+2214,
+2215,
+2512,
+2831,
+2832,
+2833,
+2834,
+2836,
+3118,
+5117,
+5584,
+6012,
+6013,
+6014,
+6336,
+6342,
+6585,
+6657,
+6658,
+6659,
+6661,
+6663,
+6664,
+6668,
+6780,
+6802,
+6962,
+6963,
+6964,
+6966,
+6968,
+6969,
+6972,
+7285,
+7286,
+7320,
+7329,
+7330,
+9815,
+9816,
+9817,
+10841,
+10842,
+12798,
+13278,
+1917,
+1918,
+2835,
+6660,
+6662,
+6665,
+6666,
+6965,
+6967,
+6970,
+6971
+],
+"lib/Notifications/Service/WebPush/HexIconService.php": [
+141,
+143,
+191,
+192,
+193,
+211,
+227,
+228,
+229,
+233,
+234,
+235,
+236,
+251,
+254,
+255,
+257,
+258,
+261,
+263,
+264,
+265,
+267,
+278,
+279,
+280,
+285,
+286,
+287,
+288,
+289,
+290,
+302,
+304,
+307,
+320,
+323,
+324,
+325,
+326,
+328,
+329,
+331,
+332,
+343,
+344,
+345,
+346,
+347,
+348,
+350,
+303,
+305,
+306,
+308
+],
+"lib/Service/Settings/FileSettingsHandler.php": [
+349,
+350,
+351,
+354,
+395,
+396,
+397,
+399,
+400,
+404,
+416,
+420,
+435,
+441,
+442,
+501,
+504,
+564,
+638,
+878,
+1020,
+1031,
+1032,
+1033,
+1036,
+1037,
+1038,
+1040,
+401,
+1039,
+1041
+],
+"lib/Files/Service/File/DocumentProcessingHandler.php": [
+998,
+999,
+1000,
+1003,
+1050,
+1051,
+1052,
+1053,
+1056,
+1285,
+1286,
+1287,
+1572,
+1588,
+1638
+],
+"lib/Controller/ChatStreamController.php": [
+228,
+489,
+490,
+491,
+563,
+613,
+614,
+642,
+643,
+644,
+646,
+647,
+648
+],
+"lib/Files/Service/File/MaskForm.php": [
+129,
+130,
+131,
+132,
+133,
+136,
+137,
+138,
+139,
+143,
+144,
+145,
+149
+],
+"lib/Service/Flow/Bpmn/BpmnSchemaValidator.php": [
+347,
+348,
+349,
+352,
+358,
+356,
+357,
+371,
+372,
+373,
+374,
+375,
+377
+],
+"lib/Controller/ConfigurationController.php": [
+1216,
+1217,
+1218,
+1219,
+1220,
+1224,
+1225,
+1226,
+1260,
+1223,
+1227
+],
+"lib/Files/Service/TextExtraction/EmlParser.php": [
+544,
+545,
+559,
+560,
+561,
+579,
+580,
+581,
+583,
+562,
+582
+],
+"lib/Service/Archival/MdtoElementCatalogue.php": [
+139,
+174,
+176,
+193,
+203,
+215,
+216,
+217,
+177,
+175,
+218
+],
+"lib/Controller/PublicFormPageController.php": [
+113,
+114,
+115,
+116,
+120,
+121,
+124,
+125,
+128
+],
+"lib/Service/Dbal/DbalConnectionFactory.php": [
+127,
+129,
+130,
+132,
+133,
+134,
+131,
+136,
+135
+],
+"lib/Db/Schema.php": [
+508,
+509,
+510,
+511,
+516,
+542,
+544,
+1331
+],
+"lib/Files/Service/File/Sanitizer/DocxSanitizer.php": [
+313,
+625,
+649,
+784,
+804,
+849,
+884,
+912
+],
+"lib/Files/Service/TextExtraction/PdfExtractor.php": [
+88,
+89,
+90,
+92,
+93,
+94,
+91
+],
+"lib/Files/Service/TextExtraction/SpreadsheetExtractor.php": [
+102,
+103,
+104,
+106,
+107,
+108,
+105
+],
+"lib/Controller/RegistersController.php": [
+830,
+1936,
+1937,
+1938,
+2132,
+1939
+],
+"lib/Repair/RegisterOpenRegisterWithDoriath.php": [
+352,
+375,
+395,
+419,
+424,
+447
+],
+"lib/Repair/RenameDutchColumns.php": [
+226,
+227,
+247,
+248,
+249,
+250
+],
+"lib/Service/Integration/Providers/SharesProvider.php": [
+574,
+576,
+575,
+577,
+578,
+579
+],
+"lib/Service/OasService.php": [
+722,
+863,
+868,
+1781,
+1818,
+1823
+],
+"lib/Service/Settings/ValidationOperationsHandler.php": [
+109,
+111,
+113,
+114,
+117,
+119
+],
+"lib/Files/Service/File/Pdf/PdfTextReplacer.php": [
+666,
+667,
+668,
+669,
+670
+],
+"lib/Files/Service/TextExtraction/DocumentExtractor.php": [
+168,
+169,
+170,
+172,
+171
+],
+"lib/Files/Service/TextExtraction/PresentationExtractor.php": [
+176,
+177,
+178,
+180,
+179
+],
+"lib/Mcp/Command/ContextChatReindexCommand.php": [
+122,
+125,
+126,
+123,
+124
+],
+"lib/Service/Config/GitHubArchiveExtractor.php": [
+109,
+133,
+175,
+185,
+223
+],
+"lib/Service/Configuration/ImportHandler.php": [
+2224,
+2294,
+2295,
+2298,
+3018
+],
+"lib/Service/File/FilePublishingHandler.php": [
+448,
+510,
+531,
+532,
+558
+],
+"lib/Service/Settings/CacheSettingsHandler.php": [
+205,
+206,
+207,
+208,
+209
+],
+"lib/AppHost/Service/RegisterDocumentLoader.php": [
+99,
+150,
+159,
+160
+],
+"lib/Db/MagicMapper/MagicSearchHandler.php": [
+616,
+730,
+767,
+1324
+],
+"lib/Files/Controller/FileExtractionController.php": [
+702,
+703,
+741,
+742
+],
+"lib/Files/Controller/Settings/FileSettingsController.php": [
+260,
+261,
+295,
+296
+],
+"lib/Files/Service/TextExtraction/ArchiveContainers.php": [
+76,
+77,
+83,
+84
+],
+"lib/Files/Service/TextExtraction/EntityRecognitionHandler.php": [
+2085,
+2087,
+2088,
+2091
+],
+"lib/Repair/ReconcileDeclaredBackgroundJobs.php": [
+89,
+90,
+181,
+191
+],
+"lib/Service/File/PdfImageBurner.php": [
+109,
+110,
+114,
+333
+],
+"lib/Service/Import/ImportPreviewService.php": [
+320,
+321,
+322,
+323
+],
+"lib/Service/Object/SaveObject/FilePropertyHandler.php": [
+800,
+801,
+802,
+805
+],
+"lib/Service/Object/SaveObjects.php": [
+429,
+621,
+622,
+623
+],
+"lib/BackgroundJob/TenantUsageSyncJob.php": [
+96,
+141,
+165
+],
+"lib/Db/MagicMapper/MagicBulkHandler.php": [
+508,
+591,
+605
+],
+"lib/Db/MagicMapper/MagicRbacHandler.php": [
+1224,
+2636,
+2669
+],
+"lib/Notifications/Command/GenerateVapidKeys.php": [
+112,
+113,
+114
+],
+"lib/Service/Security/OutboundAddressGuard.php": [
+180,
+184,
+185
+],
+"lib/Service/SharedSchema/RegisterConfigurationLocator.php": [
+245,
+262,
+319
+],
+"lib/Service/WritePhaseProbe.php": [
+101,
+303,
+311
+],
+"lib/AppHost/Listener/GenericDeepLinkRegistrationListener.php": [
+225,
+244
+],
+"lib/AppHost/Repair/GenericInitializeActions.php": [
+190,
+191
+],
+"lib/Controller/FederationController.php": [
+697,
+1078
+],
+"lib/Controller/UserController.php": [
+590,
+591
+],
+"lib/Controller/WebhooksController.php": [
+581,
+1411
+],
+"lib/Db/AuthorizationRulesTrait.php": [
+70,
+72
+],
+"lib/Db/MagicMapper/EmptyTables.php": [
+265,
+266
+],
+"lib/Db/MagicMapper/MagicTableHandler.php": [
+341,
+342
+],
+"lib/Db/MagicMapper/UnionCounts.php": [
+104,
+175
+],
+"lib/Db/ObjectIndexBackfill.php": [
+62,
+135
+],
+"lib/Db/RegisterMapper.php": [
+868,
+1103
+],
+"lib/Files/Controller/FileTextController.php": [
+418,
+419
+],
+"lib/Files/Controller/ObjectFilesArchiveController.php": [
+184,
+206
+],
+"lib/Files/Service/File/DocxTextReplacer.php": [
+182,
+230
+],
+"lib/Files/Service/File/Pdf/PdfPayloadStripper.php": [
+443,
+486
+],
+"lib/Files/Service/File/PdfDocumentSanitizer.php": [
+151,
+152
+],
+"lib/Files/Service/File/PlaceholderText.php": [
+52,
+70
+],
+"lib/Files/Service/File/Sanitizer/OdtSanitizer.php": [
+223,
+254
+],
+"lib/Files/Service/TextExtractionService.php": [
+384,
+790
+],
+"lib/Formats/CalendarRangeValue.php": [
+141,
+142
+],
+"lib/Listener/MailAppScriptListener.php": [
+146,
+147
+],
+"lib/Listener/PartyMergeListener.php": [
+369,
+478
+],
+"lib/Mcp/Service/Chat/ResponseGenerationHandler.php": [
+797,
+798
+],
+"lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php": [
+1150,
+1154
+],
+"lib/Reference/ObjectTeamResourceProvider.php": [
+168,
+173
+],
+"lib/Repair/EnsureTaskKeyUniqueIndex.php": [
+157,
+159
+],
+"lib/Repair/FillCalendarTimeZones.php": [
+167,
+173
+],
+"lib/Repair/LogDanglingLinkedTypes.php": [
+80,
+405
+],
+"lib/Repair/MigrateRenamedFlowNodeTypes.php": [
+110,
+111
+],
+"lib/Search/ObjectsProvider.php": [
+1154,
+1185
+],
+"lib/Service/Anonymisation/AnonymisationBackendService.php": [
+469,
+470
+],
+"lib/Service/Anonymisation/PersonRegisterSource.php": [
+154,
+171
+],
+"lib/Service/Anonymisation/RedactionPackageRouteReader.php": [
+185,
+220
+],
+"lib/Service/Archival/ArchivalNominationService.php": [
+261,
+613
+],
+"lib/Service/Archival/RetentionRowScanner.php": [
+312,
+314
+],
+"lib/Service/AuditRetentionResolver.php": [
+183,
+338
+],
+"lib/Service/BookmarkLinkService.php": [
+593,
+594
+],
+"lib/Service/Case/CasePlanService.php": [
+625,
+1128
+],
+"lib/Service/Configuration/GitHubHandler.php": [
+1655,
+1681
+],
+"lib/Service/Configuration/SeedDirectoryImporter.php": [
+203,
+246
+],
+"lib/Service/ContentScanService.php": [
+327,
+365
+],
+"lib/Service/Credential/ProviderCatalogue.php": [
+151,
+152
+],
+"lib/Service/DeckCardService.php": [
+183,
+596
+],
+"lib/Service/Edepot/MdtoSupplements.php": [
+252,
+275
+],
+"lib/Service/EmailLinkService.php": [
+307,
+309
+],
+"lib/Service/ExampleSet/ExampleSetFlows.php": [
+496,
+497
+],
+"lib/Service/ExampleSet/ExampleSetInstance.php": [
+330,
+334
+],
+"lib/Service/Exchange/ExportKeyService.php": [
+119,
+120
+],
+"lib/Service/File/DocumentStoreMove.php": [
+357,
+674
+],
+"lib/Service/File/MalwareScanGate.php": [
+119,
+153
+],
+"lib/Service/File/PdfTextLayerWords.php": [
+96,
+97
+],
+"lib/Service/File/UrlFileFetcher.php": [
+137,
+146
+],
+"lib/Service/Flow/Bpmn/BpmnDiagramLayout.php": [
+53,
+115
+],
+"lib/Service/Flow/Bpmn/FlowBpmnImporter.php": [
+433,
+498
+],
+"lib/Service/Flow/FlowPlaceClaims.php": [
+90,
+95
+],
+"lib/Service/Flow/MacroActionValidator.php": [
+118,
+148
+],
+"lib/Service/Flow/Nodes/LinkObjectNode.php": [
+311,
+411
+],
+"lib/Service/Flow/Nodes/ObjectWriteNode.php": [
+1191,
+1224
+],
+"lib/Service/Flow/Timer/FlowTimerService.php": [
+784,
+785
+],
+"lib/Service/Geo/PdokGeocoder.php": [
+106,
+107
+],
+"lib/Service/Handoff/HandoffService.php": [
+784,
+970
+],
+"lib/Service/Import/BaseImportFiles.php": [
+158,
+216
+],
+"lib/Service/Import/BaseImportRun.php": [
+176,
+337
+],
+"lib/Service/Import/CsvControlBytes.php": [
+72,
+100
+],
+"lib/Service/Lifecycle/AutoTransitionPass.php": [
+558,
+564
+],
+"lib/Service/Lifecycle/StateConditionEvaluator.php": [
+361,
+396
+],
+"lib/Service/Object/DeletionIntegrity.php": [
+143,
+144
+],
+"lib/Service/Object/ExactMultipleOfKeyword.php": [
+117,
+134
+],
+"lib/Service/Object/RelationHandler.php": [
+525,
+546
+],
+"lib/Service/Object/SaveObject/FileInputReader.php": [
+214,
+289
+],
+"lib/Service/Object/ValidateObject.php": [
+2126,
+2128
+],
+"lib/Service/ObjectSource/OpenConnectorHttpProvider.php": [
+202,
+208
+],
+"lib/Service/Observability/RouteTemplates.php": [
+133,
+138
+],
+"lib/Service/Operations/ConsistencyRepairService.php": [
+259,
+385
+],
+"lib/Service/PollDraft.php": [
+214,
+215
+],
+"lib/Service/PollLinkService.php": [
+709,
+710
+],
+"lib/Service/Quality/QualityScorer.php": [
+289,
+290
+],
+"lib/Service/Query/RelatedRowQueryApplier.php": [
+421,
+595
+],
+"lib/Service/RegisterDescriptorService.php": [
+680,
+753
+],
+"lib/Service/RetentionService.php": [
+351,
+932
+],
+"lib/Service/Search/SnippetBuilder.php": [
+164,
+257
+],
+"lib/Service/Sync/SyncRecordResolver.php": [
+262,
+316
+],
+"lib/Service/TenantLogRedactor.php": [
+168,
+169
+],
+"lib/Support/ContentDisposition.php": [
+58,
+64
+],
+"lib/AppHost/LeafAdoption.php": [
+60
+],
+"lib/AppHost/Observability/BundledManifestFile.php": [
+91
+],
+"lib/AppHost/Service/LocalStoreRegistry.php": [
+174
+],
+"lib/AppHost/Service/PublicPageResolver.php": [
+307
+],
+"lib/AppHost/Store/StoreActionCheck.php": [
+59
+],
+"lib/BackgroundJob/ActorForwardedJob.php": [
+157
+],
+"lib/BackgroundJob/DestructionListRun.php": [
+404
+],
+"lib/Capabilities/PlatformCapability.php": [
+205
+],
+"lib/Command/AdoptLeafOrganisationsCommand.php": [
+543
+],
+"lib/Controller/AuditQueryController.php": [
+231
+],
+"lib/Controller/BulkController.php": [
+547
+],
+"lib/Controller/DecisionTableInterchangeController.php": [
+195
+],
+"lib/Controller/DeletedController.php": [
+419
+],
+"lib/Controller/ManifestController.php": [
+313
+],
+"lib/Controller/ObjectsController.php": [
+7000
+],
+"lib/Controller/PermissionsAuditController.php": [
+609
+],
+"lib/Controller/SchemasController.php": [
+487
+],
+"lib/Controller/ScopesController.php": [
+380
+],
+"lib/Controller/Settings/LoadSheddingSettingsController.php": [
+96
+],
+"lib/Controller/Support/ObjectReadRateLimit.php": [
+94
+],
+"lib/Controller/Support/ShellBootReads.php": [
+263
+],
+"lib/Controller/TransitionController.php": [
+207
+],
+"lib/Controller/VersionsController.php": [
+268
+],
+"lib/Dav/TaskVtodoWriteBackPlugin.php": [
+378
+],
+"lib/Db/ApplicationMapper.php": [
+329
+],
+"lib/Db/AuditTrailMapper.php": [
+1637
+],
+"lib/Db/MagicMapper/MagicOrganizationHandler.php": [
+538
+],
+"lib/Db/MagicMapper/MagicSequentialOrder.php": [
+217
+],
+"lib/Db/MagicMapper/RbacQueryMatch.php": [
+349
+],
+"lib/Db/MagicMapper/SearchLeaf.php": [
+74
+],
+"lib/Db/ObjectEntity.php": [
+2224
+],
+"lib/Db/Schema/LinkedTypesRule.php": [
+178
+],
+"lib/Db/SchemaMapper/AccessDeclarationChecks.php": [
+152
+],
+"lib/Db/SchemaMapper/DeclaredActionCheck.php": [
+105
+],
+"lib/Db/SearchTrailMapper.php": [
+487
+],
+"lib/Db/SourceMapper.php": [
+289
+],
+"lib/Db/TaskMapper.php": [
+1201
+],
+"lib/Db/Tenancy/EntityRbacTrait.php": [
+253
+],
+"lib/Db/Tenancy/OrganisationFilterTrait.php": [
+291
+],
+"lib/Db/Tenancy/OrganisationWriteGuardTrait.php": [
+271
+],
+"lib/Db/Tenancy/TenancyIdentityTrait.php": [
+206
+],
+"lib/Files/Controller/FilesController.php": [
+1904
+],
+"lib/Files/Controller/Support/RawRequestBody.php": [
+47
+],
+"lib/Files/Db/AnonymisationLog.php": [
+336
+],
+"lib/Files/Db/ChunkMapper.php": [
+87
+],
+"lib/Files/Listener/ObjectFileVersionAuthorListener.php": [
+131
+],
+"lib/Files/Service/File/ObjectFolderUploads.php": [
+109
+],
+"lib/Files/Service/File/Office/ConversionWorkFolder.php": [
+80
+],
+"lib/Files/Service/File/OfficeSessionService.php": [
+261
+],
+"lib/Files/Service/File/Pdf/PdfMetadataSanitizer.php": [
+492
+],
+"lib/Files/Service/File/Pdf/PdfStructureInspector.php": [
+255
+],
+"lib/Files/Service/InboundMessage/RemoteReferenceHold.php": [
+134
+],
+"lib/Files/Service/Sharing/AccessLinkReader.php": [
+717
+],
+"lib/Files/Service/TextExtraction/ArchiveTextExtractor.php": [
+181
+],
+"lib/Files/Service/TextExtraction/DocumentBodyParser.php": [
+292
+],
+"lib/Files/Service/TextExtraction/PatternSet/NlPatternSet.php": [
+145
+],
+"lib/Formats/WebsiteFormat.php": [
+90
+],
+"lib/Kernel/Compat/ImplementationForm.php": [
+104
+],
+"lib/Listener/BrokerSessionNonceListener.php": [
+72
+],
+"lib/Listener/FilesSidebarListener.php": [
+71
+],
+"lib/Listener/LeafScriptListener.php": [
+136
+],
+"lib/Listener/ObjectEventProxyListener.php": [
+716
+],
+"lib/Listener/Registrar/FlowsListenerRegistrar.php": [
+230
+],
+"lib/Listener/SchemaDeclarationChecksListener.php": [
+170
+],
+"lib/Listener/SchemaFlowImportListener.php": [
+297
+],
+"lib/Listener/TalkAppScriptListener.php": [
+95
+],
+"lib/Listener/UniqueConstraintListener.php": [
+305
+],
+"lib/Mcp/Db/Agent.php": [
+382
+],
+"lib/Mcp/Listener/ContextChatSubmissionListener.php": [
+186
+],
+"lib/Mcp/ToolDocblock.php": [
+47
+],
+"lib/Middleware/ErrorMessageTranslationMiddleware.php": [
+355
+],
+"lib/Notifications/BackgroundJob/ScheduledNotificationJob.php": [
+310
+],
+"lib/Notifications/BackgroundJob/ScheduledReminders.php": [
+115
+],
+"lib/Notifications/Controller/NotesController.php": [
+771
+],
+"lib/Notifications/Db/NotificationDedupeStateMapper.php": [
+103
+],
+"lib/Notifications/Db/NotificationHistoryMapper.php": [
+507
+],
+"lib/Notifications/Db/NotificationQueryTrait.php": [
+109
+],
+"lib/Notifications/Listener/SystemEntityNotificationListener.php": [
+174
+],
+"lib/Notifications/Service/Notification/DigestScheduleEvaluator.php": [
+122
+],
+"lib/Notifications/Service/Notification/EmailSender.php": [
+300
+],
+"lib/Notifications/Service/Notification/NotificationCoalescer.php": [
+289
+],
+"lib/Notifications/Service/Notification/NotificationPreferenceService.php": [
+774
+],
+"lib/Notifications/Service/Notification/NotificationRecipientResolver.php": [
+758
+],
+"lib/Notifications/Service/Notification/NotificationTemplating.php": [
+193
+],
+"lib/Notifications/Service/Notification/OptOutAuthority.php": [
+369
+],
+"lib/Notifications/Service/Notification/ScheduledFilterEvaluator.php": [
+402
+],
+"lib/Notifications/Service/Timeline/EntryMentionService.php": [
+111
+],
+"lib/Notifications/Service/Timeline/TextBlockService.php": [
+240
+],
+"lib/Repair/MigrateNotificationSubscriptionsToUserConfig.php": [
+316
+],
+"lib/Repair/PurgePhantomMigratedFlows.php": [
+266
+],
+"lib/Repair/RechainAuditTrailForFlowAttribution.php": [
+404
+],
+"lib/Repair/SeedDirectoryVirtualSchemas.php": [
+325
+],
+"lib/Search/Listener/ObjectMetricsListener.php": [
+107
+],
+"lib/Search/Service/Aggregation/AggregationCache.php": [
+358
+],
+"lib/Search/Service/MapsOverviewService.php": [
+414
+],
+"lib/Search/Service/MetricsService.php": [
+591
+],
+"lib/Search/Service/Quality/SimilarityCalculator.php": [
+160
+],
+"lib/Search/Service/Reporting/ReportRenderService.php": [
+272
+],
+"lib/Search/Service/Search/PlaceholderResolver.php": [
+191
+],
+"lib/Search/Service/Vectorization/Handlers/FireworksEmbeddingGenerator.php": [
+236
+],
+"lib/Search/Service/Vectorization/Handlers/VectorSearchHandler.php": [
+751
+],
+"lib/Service/AcceptLanguageHeader.php": [
+38
+],
+"lib/Service/Aggregation/AggregationRunner.php": [
+3129
+],
+"lib/Service/AnalyticsLinkService.php": [
+147
+],
+"lib/Service/AnonymousEvaluationContext.php": [
+82
+],
+"lib/Service/ApiCaller/ApiCallRecorder.php": [
+321
+],
+"lib/Service/ApiCaller/IpRange.php": [
+147
+],
+"lib/Service/ApiVersion/ApiCapabilitiesService.php": [
+257
+],
+"lib/Service/AppPrincipalContext.php": [
+76
+],
+"lib/Service/Archival/ReviewOutcomeService.php": [
+288
+],
+"lib/Service/Audit/AuditSink.php": [
+352
+],
+"lib/Service/Audit/ReadableAuditTrailLister.php": [
+391
+],
+"lib/Service/Authorization/AddedGrants.php": [
+170
+],
+"lib/Service/Calculation/DependencyCycleFinder.php": [
+143
+],
+"lib/Service/Calculation/ReferenceTenantGuard.php": [
+280
+],
+"lib/Service/Calendar/AppointmentAttendeeService.php": [
+310
+],
+"lib/Service/Calendar/ObjectDateEventBuilder.php": [
+310
+],
+"lib/Service/Case/CasePlanStateMachine.php": [
+447
+],
+"lib/Service/Configuration/ExportHandler.php": [
+773
+],
+"lib/Service/Configuration/LocalConfigurationFile.php": [
+145
+],
+"lib/Service/ConfigurationService.php": [
+1088
+],
+"lib/Service/Connection/ConnectionReporter.php": [
+401
+],
+"lib/Service/ContactService.php": [
+1266
+],
+"lib/Service/Credential/CredentialStoreResolver.php": [
+267
+],
+"lib/Service/Credential/DeclaredProviderResolver.php": [
+192
+],
+"lib/Service/Credential/DoriathApplicationRegistrar.php": [
+307
+],
+"lib/Service/Credential/GitHubAppInstallationTokens.php": [
+323
+],
+"lib/Service/Credential/OAuth2RelayGuard.php": [
+164
+],
+"lib/Service/Credential/OAuth2TokenSet.php": [
+491
+],
+"lib/Service/DeckLinkService.php": [
+699
+],
+"lib/Service/DeepLinkRegistryService.php": [
+217
+],
+"lib/Service/Deletion/DestroyRightService.php": [
+253
+],
+"lib/Service/DemoDataService.php": [
+185
+],
+"lib/Service/Dmn/DecisionTableStore.php": [
+218
+],
+"lib/Service/Dmn/Interchange/DmnRoundTripCopy.php": [
+110
+],
+"lib/Service/DsarService.php": [
+623
+],
+"lib/Service/Edepot/MdtoDocumentWriter.php": [
+114
+],
+"lib/Service/Edepot/TransferListService.php": [
+327
+],
+"lib/Service/ExampleSet/ExampleSetChanges.php": [
+438
+],
+"lib/Service/ExampleSet/ExampleSetFiles.php": [
+99
+],
+"lib/Service/ExampleSet/ExampleSetFragmentFile.php": [
+90
+],
+"lib/Service/ExampleSet/ExampleSetPeople.php": [
+451
+],
+"lib/Service/Exchange/EncryptedSetReader.php": [
+138
+],
+"lib/Service/Exchange/ExportKeySealer.php": [
+89
+],
+"lib/Service/Exchange/InstanceSetEncryption.php": [
+231
+],
+"lib/Service/Export/DocumentStyleReader.php": [
+282
+],
+"lib/Service/Export/ExportProfileWriter.php": [
+160
+],
+"lib/Service/Export/Odt/OdtWriter.php": [
+440
+],
+"lib/Service/ExternalLink/ExternalLinkResolver.php": [
+113
+],
+"lib/Service/File/AnonymiqRegionDetector.php": [
+178
+],
+"lib/Service/File/AntivirusScannerAdapter.php": [
+149
+],
+"lib/Service/File/ArchiveMemberEnumerator.php": [
+264
+],
+"lib/Service/File/ArchiveMemberReader.php": [
+114
+],
+"lib/Service/File/DocumentStoreObjects.php": [
+209
+],
+"lib/Service/File/FolderManagementHandler.php": [
+411
+],
+"lib/Service/File/OcrWordLocator.php": [
+99
+],
+"lib/Service/File/ScopedContentSearchService.php": [
+218
+],
+"lib/Service/File/TiffCodec.php": [
+837
+],
+"lib/Service/File/UploadMalwareCheck.php": [
+103
+],
+"lib/Service/File/UrlFileSource.php": [
+163
+],
+"lib/Service/File/UrlStreamOpener.php": [
+87
+],
+"lib/Service/Flow/Bpmn/BpmnImportPass.php": [
+66
+],
+"lib/Service/Flow/FlowDryRunService.php": [
+143
+],
+"lib/Service/Flow/FlowEngine.php": [
+382
+],
+"lib/Service/Flow/FlowHop.php": [
+264
+],
+"lib/Service/Flow/FlowRunContext.php": [
+190
+],
+"lib/Service/Flow/FlowRunMigrationService.php": [
+513
+],
+"lib/Service/Flow/FlowRunService.php": [
+711
+],
+"lib/Service/Flow/FlowStepReport.php": [
+202
+],
+"lib/Service/Flow/FlowVersionService.php": [
+744
+],
+"lib/Service/Flow/Nodes/DecisionTableNode.php": [
+502
+],
+"lib/Service/Flow/Nodes/FlowStateSlots.php": [
+321
+],
+"lib/Service/Flow/Timer/MomentShift.php": [
+61
+],
+"lib/Service/Flow/Timer/WorkingCalendarHolidays.php": [
+150
+],
+"lib/Service/Flow/Timer/WorkingPatternProviders.php": [
+242
+],
+"lib/Service/Form/AllErrorsObjectSchema.php": [
+110
+],
+"lib/Service/Form/FormBodyValidator.php": [
+178
+],
+"lib/Service/Form/FormDestinationValidator.php": [
+328
+],
+"lib/Service/Form/FormUploadStore.php": [
+338
+],
+"lib/Service/Form/PublicFormDefinition.php": [
+292
+],
+"lib/Service/Gdpr/Subject/SubjectDeclaredFieldIndex.php": [
+267
+],
+"lib/Service/Hardening/AddressAllowlist.php": [
+161
+],
+"lib/Service/Hinge/LensResolver.php": [
+331
+],
+"lib/Service/Import/ImportErrorsCsv.php": [
+106
+],
+"lib/Service/Import/ImportFailedRowsCsv.php": [
+94
+],
+"lib/Service/Import/InstanceSetJobs.php": [
+382
+],
+"lib/Service/Import/NocoDbConnection.php": [
+96
+],
+"lib/Service/Import/RecordImport/FailedRowExport.php": [
+170
+],
+"lib/Service/Integration/BuiltinIntegrationServices.php": [
+472
+],
+"lib/Service/Integration/ContactCasesReader.php": [
+135
+],
+"lib/Service/Integration/ExternalIntegrationRouter.php": [
+506
+],
+"lib/Service/Integration/ExternalRegisterDegrade.php": [
+200
+],
+"lib/Service/Lifecycle/KeepLifecycleStatesScope.php": [
+52
+],
+"lib/Service/MassValidationRun.php": [
+353
+],
+"lib/Service/Notification/ReferencedAddressNotifier.php": [
+448
+],
+"lib/Service/Oas/NlGovResponseProbe.php": [
+273
+],
+"lib/Service/Oas/OasRequestValidator.php": [
+79
+],
+"lib/Service/Object/CacheHandler.php": [
+2650
+],
+"lib/Service/Object/ClassificationFloorCheck.php": [
+106
+],
+"lib/Service/Object/ConflictReport.php": [
+269
+],
+"lib/Service/Object/DeleteObject.php": [
+886
+],
+"lib/Service/Object/DeleteRowRules.php": [
+167
+],
+"lib/Service/Object/DraftExpiry.php": [
+347
+],
+"lib/Service/Object/FacetableFieldDiscovery.php": [
+274
+],
+"lib/Service/Object/LockAuthorization.php": [
+171
+],
+"lib/Service/Object/ObjectSlugBackfillLedger.php": [
+191
+],
+"lib/Service/Object/RecordAnnotations.php": [
+96
+],
+"lib/Service/Object/RevertHandler.php": [
+339
+],
+"lib/Service/Object/SampleValidationErrors.php": [
+79
+],
+"lib/Service/Object/SaveObject/InverseWriteBack.php": [
+201
+],
+"lib/Service/Object/SaveObject/MetadataHydrationHandler.php": [
+414
+],
+"lib/Service/Object/SaveObject/RelationCascadeHandler.php": [
+742
+],
+"lib/Service/Object/ValidationLookups.php": [
+86
+],
+"lib/Service/ObjectSource/DbalListClauses.php": [
+183
+],
+"lib/Service/ObjectSource/DbalObjectSourceProvider.php": [
+176
+],
+"lib/Service/ObjectSource/NcEntitySemanticMap.php": [
+207
+],
+"lib/Service/Operations/JobScheduleService.php": [
+186
+],
+"lib/Service/Organisation/PromotionPackageReader.php": [
+158
+],
+"lib/Service/OrganisationContext.php": [
+58
+],
+"lib/Service/OrganisationService.php": [
+1488
+],
+"lib/Service/Party/PartyAnnotationValidator.php": [
+140
+],
+"lib/Service/Party/PartyProfiles.php": [
+63
+],
+"lib/Service/Quality/QualityAuditEvaluator.php": [
+197
+],
+"lib/Service/Quality/QualityAuditService.php": [
+269
+],
+"lib/Service/Query/RelatedRowFilterParser.php": [
+355
+],
+"lib/Service/Rbac/AccessReviewGate.php": [
+312
+],
+"lib/Service/Rbac/AuthorizationDenyValidator.php": [
+306
+],
+"lib/Service/Rbac/BreakGlassDeclaration.php": [
+314
+],
+"lib/Service/Rbac/ClassificationListTerm.php": [
+80
+],
+"lib/Service/Rbac/DerivedGrantResolver.php": [
+339
+],
+"lib/Service/Rbac/ExplicitRevealMasks.php": [
+78
+],
+"lib/Service/Rbac/ObjectGrantsReport.php": [
+265
+],
+"lib/Service/Rbac/ObjectSharingService.php": [
+600
+],
+"lib/Service/Rbac/RelationshipGrantDeclaration.php": [
+308
+],
+"lib/Service/Rbac/SecondFactorReadGate.php": [
+228
+],
+"lib/Service/ReadOnlyStamp.php": [
+63
+],
+"lib/Service/RedactionPolicy/DetectionPatternRunner.php": [
+179
+],
+"lib/Service/RedactionPolicy/TextFolder.php": [
+138
+],
+"lib/Service/RegisterResolverService.php": [
+355
+],
+"lib/Service/RegisterSchemaLinkageRepairService.php": [
+276
+],
+"lib/Service/Relation/AffectedSet.php": [
+278
+],
+"lib/Service/Relation/ObjectTreeService.php": [
+580
+],
+"lib/Service/Retention/ExpiredObjectSweeper.php": [
+174
+],
+"lib/Service/Rules/RelativeTimeSweep.php": [
+162
+],
+"lib/Service/Rules/RuleInventoryService.php": [
+277
+],
+"lib/Service/Schema/SchemaMigrationService.php": [
+167
+],
+"lib/Service/SchemaImport/BundledImporters.php": [
+82
+],
+"lib/Service/SchemaImport/SchemaOrgImporter.php": [
+156
+],
+"lib/Service/SchemaService.php": [
+683
+],
+"lib/Service/Schemas/GeneratedIdentifierDeclaration.php": [
+393
+],
+"lib/Service/Schemas/ReferenceFilterOperandGuard.php": [
+136
+],
+"lib/Service/ScriptManifestLoader.php": [
+283
+],
+"lib/Service/Search/StemmedHeadline.php": [
+165
+],
+"lib/Service/SearchTrailService.php": [
+491
+],
+"lib/Service/Settings/EntityPatternSetSetting.php": [
+154
+],
+"lib/Service/SettingsService.php": [
+1363
+],
+"lib/Service/SystemOperationContext.php": [
+57
+],
+"lib/Service/Task/TaskFormCompletion.php": [
+199
+],
+"lib/Service/Task/TaskFormResolver.php": [
+414
+],
+"lib/Service/TenantLifecycleService.php": [
+194
+],
+"lib/Service/TmloService.php": [
+590
+],
+"lib/Service/Vectorization/Strategies/ObjectVectorizationStrategy.php": [
+256
+],
+"lib/Service/VocabularyCsvReader.php": [
+128
+],
+"lib/Service/Webhook/OwnedWebhookValidator.php": [
+313
+],
+"lib/Service/WebhookService.php": [
+500
+]
+}
