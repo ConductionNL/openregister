@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nevar būt \"%s\", kamēr \"%s\" ir \"%s\". Atļauts: %s.",
+        "Required when %s": "Obligāts, ja %s",
+        "Unknown verb: %s": "Nezināma tiesību darbība: %s",
+        "Invalid permissions: %s": "Nederīgas atļaujas: %s",
+        "Unknown integration: %s": "Nezināma integrācija: %s",
+        "Integration not available: %s": "Integrācija nav pieejama: %s",
+        "Unknown agent: %s": "Nezināms aģents: %s",
+        "Version %s cannot succeed itself.": "Versija %s nevar sekot pati sev.",
+        "The special right %s is never given to everybody": "Īpašās tiesības %s nekad netiek dotas visiem",
+        "Presentation %s must be a list of property names": "Attēlojumam %s jābūt rekvizītu nosaukumu sarakstam",
+        "The deny of \"%s\" must be a list of principals": "“%s” aizliegumam jābūt subjektu sarakstam",
+        "The deny of \"%s\" names a principal that is not a name": "“%s” aizliegums nosauc subjektu, kas nav nosaukums",
+        "The base holds two tables named \"%s\".": "Bāzē ir divas tabulas ar nosaukumu “%s”.",
         "This object already has a draft with the key \"%s\".": "Šim objektam jau ir melnraksts ar atslēgu “%s”.",
         "View is not a kanban view (viewType is \"%s\")": "Skats nav kanban skats (viewType ir “%s”)",
         "View is not a calendar view (viewType is \"%s\")": "Skats nav kalendāra skats (viewType ir “%s”)",

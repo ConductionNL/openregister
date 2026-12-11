@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ei voi olla \"%s\", kun \"%s\" on \"%s\". Sallitut: %s.",
+        "Required when %s": "Pakollinen, kun %s",
+        "Unknown verb: %s": "Tuntematon oikeustoiminto: %s",
+        "Invalid permissions: %s": "Virheelliset oikeudet: %s",
+        "Unknown integration: %s": "Tuntematon integraatio: %s",
+        "Integration not available: %s": "Integraatio ei ole käytettävissä: %s",
+        "Unknown agent: %s": "Tuntematon agentti: %s",
+        "Version %s cannot succeed itself.": "Versio %s ei voi seurata itseään.",
+        "The special right %s is never given to everybody": "Erityisoikeutta %s ei koskaan anneta kaikille",
+        "Presentation %s must be a list of property names": "Esityksen %s on oltava luettelo ominaisuuksien nimistä",
+        "The deny of \"%s\" must be a list of principals": "Kiellon \"%s\" on oltava luettelo toimijoista",
+        "The deny of \"%s\" names a principal that is not a name": "Kielto \"%s\" nimeää toimijan, joka ei ole nimi",
+        "The base holds two tables named \"%s\".": "Kannassa on kaksi taulua nimeltä \"%s\".",
         "This object already has a draft with the key \"%s\".": "Tällä objektilla on jo luonnos avaimella \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "Näkymä ei ole kanban-näkymä (viewType on \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Näkymä ei ole kalenterinäkymä (viewType on \"%s\")",

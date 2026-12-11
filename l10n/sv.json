@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan inte vara \"%s\" medan \"%s\" är \"%s\". Tillåtet: %s.",
+        "Required when %s": "Obligatoriskt när %s",
+        "Unknown verb: %s": "Okänd rättighetsåtgärd: %s",
+        "Invalid permissions: %s": "Ogiltiga behörigheter: %s",
+        "Unknown integration: %s": "Okänd integration: %s",
+        "Integration not available: %s": "Integrationen är inte tillgänglig: %s",
+        "Unknown agent: %s": "Okänd agent: %s",
+        "Version %s cannot succeed itself.": "Version %s kan inte efterträda sig själv.",
+        "The special right %s is never given to everybody": "Specialrättigheten %s ges aldrig till alla",
+        "Presentation %s must be a list of property names": "Presentationen %s måste vara en lista med egenskapsnamn",
+        "The deny of \"%s\" must be a list of principals": "Nekandet av \"%s\" måste vara en lista med huvudmän",
+        "The deny of \"%s\" names a principal that is not a name": "Nekandet av \"%s\" anger en huvudman som inte är ett namn",
+        "The base holds two tables named \"%s\".": "Basen har två tabeller med namnet \"%s\".",
         "This object already has a draft with the key \"%s\".": "Det här objektet har redan ett utkast med nyckeln \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "Vyn är ingen kanbanvy (viewType är \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Vyn är ingen kalendervy (viewType är \"%s\")",

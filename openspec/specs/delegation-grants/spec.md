@@ -26,6 +26,7 @@ without first filtering out the noise.
 - **WHEN** a principal names their own identity as the one work executes as
 - **THEN** the work is permitted without consulting the grant store
 - **AND** no grant record is created
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testSelfDelegationShortCircuitsBeforeTheStore and DelegationServiceAccessGoldenTest::testAllowedSelfRunsWithoutSwitchOrLog and DelegationConsentServiceTest::testAskingToActAsYourselfIsRefused}
 
 ### Requirement: Naming another user's identity MUST require a live grant
 
@@ -43,6 +44,7 @@ executing.
 - **THEN** the work is refused with a reason naming both the principal and the
   identity
 - **AND** it does not execute with any other identity instead
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testNoGrantRefuses and DelegationServiceTest::testARefusalThrowsAndTheOperationNeverRuns}
 
 #### Scenario: A revoked grant stops work that previously ran
 
@@ -51,12 +53,14 @@ executing.
 - **THEN** the next execution is refused
 - **AND** the refusal names the revocation rather than reporting a permissions
   error against the acted-as user
+- @e2e exclude {no screen: a revoked grant is re-resolved by FlowRunService/FlowDelegationCheck when a scheduled flow next fires, and the refusal is recorded on the flow's status message which no page shows; asserted by FlowRunAttributionTest::testARevokedDelegationStopsTheNextFiring and DelegationResolverTest::testARevokedGrantRefusesAsRevoked}
 
 #### Scenario: An expired grant is not a live grant
 
 - **WHEN** work runs under a grant whose expiry has passed
 - **THEN** the work is refused
 - **AND** the refusal is distinguishable from a grant that was denied or revoked
+- @e2e exclude {no screen: the DelegationResolver/DelegationService decide this when flow or API work runs as another identity, no page shows or drives it; asserted by DelegationResolverTest::testAnExpiredGrantRefusesAsExpired and DelegationResolverTest::testARevokedGrantRefusesAsRevoked and DelegationResolverTest::testADenialRefusesAndSuppressesReRequesting}
 
 ### Requirement: A grant MUST be recorded with its provenance and reason
 
@@ -151,6 +155,7 @@ refusal into an approval.
   cooling period
 - **THEN** no new request is delivered to the user
 - **AND** the work is refused with the prior denial as the reason
+- @e2e exclude {no screen: re-request suppression is decided by the DelegationResolver verdict when blocked work runs again, its outcome is the absence of a new notification, no page shows or drives it; asserted by DelegationResolverTest::testADenialRefusesAndSuppressesReRequesting and DelegationServiceTest::testADenialIsNotReAskable}
 
 ### Requirement: Work blocked on consent MUST park in a distinct state
 

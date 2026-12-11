@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nem lehet \"%s\", amíg \"%s\" értéke \"%s\". Engedélyezett: %s.",
+        "Required when %s": "Kötelező, ha %s",
+        "Unknown verb: %s": "Ismeretlen jogosultsági művelet: %s",
+        "Invalid permissions: %s": "Érvénytelen jogosultságok: %s",
+        "Unknown integration: %s": "Ismeretlen integráció: %s",
+        "Integration not available: %s": "Az integráció nem érhető el: %s",
+        "Unknown agent: %s": "Ismeretlen ügynök: %s",
+        "Version %s cannot succeed itself.": "A(z) %s verzió nem követheti önmagát.",
+        "The special right %s is never given to everybody": "A(z) %s különleges jogot soha nem kapja meg mindenki",
+        "Presentation %s must be a list of property names": "A(z) %s megjelenítésnek tulajdonságnevek listájának kell lennie",
+        "The deny of \"%s\" must be a list of principals": "A(z) „%s” tiltásának résztvevők listájának kell lennie",
+        "The deny of \"%s\" names a principal that is not a name": "A(z) „%s” tiltása olyan résztvevőt nevez meg, amely nem név",
+        "The base holds two tables named \"%s\".": "Az alapban két „%s” nevű tábla van.",
         "This object already has a draft with the key \"%s\".": "Ennek az objektumnak már van piszkozata „%s” kulccsal.",
         "View is not a kanban view (viewType is \"%s\")": "A nézet nem kanban nézet (a viewType értéke „%s”)",
         "View is not a calendar view (viewType is \"%s\")": "A nézet nem naptárnézet (a viewType értéke „%s”)",

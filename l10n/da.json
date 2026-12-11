@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan ikke være \"%s\", mens \"%s\" er \"%s\". Tilladt: %s.",
+        "Required when %s": "Påkrævet når %s",
+        "Unknown verb: %s": "Ukendt rettighedshandling: %s",
+        "Invalid permissions: %s": "Ugyldige tilladelser: %s",
+        "Unknown integration: %s": "Ukendt integration: %s",
+        "Integration not available: %s": "Integrationen er ikke tilgængelig: %s",
+        "Unknown agent: %s": "Ukendt agent: %s",
+        "Version %s cannot succeed itself.": "Version %s kan ikke efterfølge sig selv.",
+        "The special right %s is never given to everybody": "Særrettigheden %s gives aldrig til alle",
+        "Presentation %s must be a list of property names": "Præsentationen %s skal være en liste over egenskabsnavne",
+        "The deny of \"%s\" must be a list of principals": "Afvisningen af \"%s\" skal være en liste over principaler",
+        "The deny of \"%s\" names a principal that is not a name": "Afvisningen af \"%s\" nævner en principal, der ikke er et navn",
+        "The base holds two tables named \"%s\".": "Basen har to tabeller med navnet \"%s\".",
         "This object already has a draft with the key \"%s\".": "Dette objekt har allerede en kladde med nøglen \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "Visningen er ikke en kanban-visning (viewType er \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Visningen er ikke en kalendervisning (viewType er \"%s\")",

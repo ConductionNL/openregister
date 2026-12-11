@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\GraphQL\ListConnection
  * @uses \OCA\OpenRegister\Service\GraphQL\ListRequest
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
 class GraphQLResolverCoverageTest extends TestCase {
 
@@ -87,7 +88,7 @@ class GraphQLResolverCoverageTest extends TestCase {
 
 		return new GraphQLResolver(
 			new GraphQLResolverObjects($getObject, ($objectService ?? $this->createMock(ObjectService::class)), $relations, $registers),
-			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac),
+			new GraphQLResolverRights($this->createMock(PermissionHandler::class), $rbac, new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()),
 			new GraphQLResolverShaping(
 				$translations,
 				new ListAggregations(runner: $this->createMock(AggregationRunner::class), validator: new TimeseriesRequestValidator())

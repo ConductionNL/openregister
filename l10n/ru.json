@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не может быть \"%s\", пока \"%s\" равно \"%s\". Допустимо: %s.",
+        "Required when %s": "Обязательно, если %s",
+        "Unknown verb: %s": "Неизвестное действие с правами: %s",
+        "Invalid permissions: %s": "Недопустимые разрешения: %s",
+        "Unknown integration: %s": "Неизвестная интеграция: %s",
+        "Integration not available: %s": "Интеграция недоступна: %s",
+        "Unknown agent: %s": "Неизвестный агент: %s",
+        "Version %s cannot succeed itself.": "Версия %s не может наследовать самой себе.",
+        "The special right %s is never given to everybody": "Особое право %s никогда не даётся всем",
+        "Presentation %s must be a list of property names": "Представление %s должно быть списком имён свойств",
+        "The deny of \"%s\" must be a list of principals": "Запрет «%s» должен быть списком субъектов",
+        "The deny of \"%s\" names a principal that is not a name": "Запрет «%s» называет субъект, который не является именем",
+        "The base holds two tables named \"%s\".": "В базе есть две таблицы с именем «%s».",
         "This object already has a draft with the key \"%s\".": "У этого объекта уже есть черновик с ключом «%s».",
         "View is not a kanban view (viewType is \"%s\")": "Представление не является канбан-представлением (viewType — «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "Представление не является календарным представлением (viewType — «%s»)",

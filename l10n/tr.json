@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" alanı \"%s\" olamaz; \"%s\" şu anda \"%s\". İzin verilen: %s.",
+        "Required when %s": "Şu durumda zorunlu: %s",
+        "Unknown verb: %s": "Bilinmeyen yetki eylemi: %s",
+        "Invalid permissions: %s": "Geçersiz izinler: %s",
+        "Unknown integration: %s": "Bilinmeyen entegrasyon: %s",
+        "Integration not available: %s": "Entegrasyon kullanılamıyor: %s",
+        "Unknown agent: %s": "Bilinmeyen ajan: %s",
+        "Version %s cannot succeed itself.": "%s sürümü kendisinin yerine geçemez.",
+        "The special right %s is never given to everybody": "%s özel hakkı hiçbir zaman herkese verilmez",
+        "Presentation %s must be a list of property names": "%s sunumu bir özellik adları listesi olmalıdır",
+        "The deny of \"%s\" must be a list of principals": "\"%s\" reddi bir özne listesi olmalıdır",
+        "The deny of \"%s\" names a principal that is not a name": "\"%s\" reddi ad olmayan bir özneyi belirtiyor",
+        "The base holds two tables named \"%s\".": "Tabanda \"%s\" adlı iki tablo var.",
         "This object already has a draft with the key \"%s\".": "Bu nesnenin \"%s\" anahtarlı bir taslağı zaten var.",
         "View is not a kanban view (viewType is \"%s\")": "Görünüm bir kanban görünümü değil (viewType \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Görünüm bir takvim görünümü değil (viewType \"%s\")",

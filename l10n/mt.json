@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" ma jistax ikun \"%s\" sakemm \"%s\" ikun \"%s\". Permess: %s.",
+        "Required when %s": "Meħtieġ meta %s",
+        "Unknown verb: %s": "Azzjoni ta' permess mhux magħrufa: %s",
+        "Invalid permissions: %s": "Permessi mhux validi: %s",
+        "Unknown integration: %s": "Integrazzjoni mhux magħrufa: %s",
+        "Integration not available: %s": "Integrazzjoni mhux disponibbli: %s",
+        "Unknown agent: %s": "Aġent mhux magħruf: %s",
+        "Version %s cannot succeed itself.": "Il-verżjoni %s ma tistax tissuċċedi lilha nnifisha.",
+        "The special right %s is never given to everybody": "Id-dritt speċjali %s qatt ma jingħata lil kulħadd",
+        "Presentation %s must be a list of property names": "Il-preżentazzjoni %s għandha tkun lista ta' ismijiet ta' proprjetajiet",
+        "The deny of \"%s\" must be a list of principals": "Iċ-ċaħda ta' \"%s\" għandha tkun lista ta' prinċipali",
+        "The deny of \"%s\" names a principal that is not a name": "Iċ-ċaħda ta' \"%s\" issemmi prinċipal li mhuwiex isem",
+        "The base holds two tables named \"%s\".": "Il-bażi għandha żewġ tabelli bl-isem \"%s\".",
         "This object already has a draft with the key \"%s\".": "Dan l-oġġett diġà għandu abbozz biċ-ċavetta \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "Il-veduta mhijiex veduta kanban (viewType huwa \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "Il-veduta mhijiex veduta tal-kalendarju (viewType huwa \"%s\")",

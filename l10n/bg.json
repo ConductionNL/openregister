@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може да бъде \"%s\", докато \"%s\" е \"%s\". Разрешени: %s.",
+        "Required when %s": "Задължително, когато %s",
+        "Unknown verb: %s": "Неизвестно действие за права: %s",
+        "Invalid permissions: %s": "Невалидни права: %s",
+        "Unknown integration: %s": "Неизвестна интеграция: %s",
+        "Integration not available: %s": "Интеграцията не е налична: %s",
+        "Unknown agent: %s": "Неизвестен агент: %s",
+        "Version %s cannot succeed itself.": "Версия %s не може да наследи сама себе си.",
+        "The special right %s is never given to everybody": "Специалното право %s никога не се дава на всички",
+        "Presentation %s must be a list of property names": "Представянето %s трябва да е списък с имена на свойства",
+        "The deny of \"%s\" must be a list of principals": "Забраната за „%s“ трябва да е списък от субекти",
+        "The deny of \"%s\" names a principal that is not a name": "Забраната за „%s“ посочва субект, който не е име",
+        "The base holds two tables named \"%s\".": "Базата съдържа две таблици с име „%s“.",
         "This object already has a draft with the key \"%s\".": "Този обект вече има чернова с ключ „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "Изгледът не е канбан изглед (viewType е „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "Изгледът не е календарен изглед (viewType е „%s“)",

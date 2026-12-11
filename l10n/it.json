@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" non può essere \"%s\" mentre \"%s\" è \"%s\". Consentiti: %s.",
+        "Required when %s": "Obbligatorio quando %s",
+        "Unknown verb: %s": "Azione di permesso sconosciuta: %s",
+        "Invalid permissions: %s": "Permessi non validi: %s",
+        "Unknown integration: %s": "Integrazione sconosciuta: %s",
+        "Integration not available: %s": "Integrazione non disponibile: %s",
+        "Unknown agent: %s": "Agente sconosciuto: %s",
+        "Version %s cannot succeed itself.": "La versione %s non può succedere a se stessa.",
+        "The special right %s is never given to everybody": "Il diritto speciale %s non viene mai dato a tutti",
+        "Presentation %s must be a list of property names": "La presentazione %s deve essere un elenco di nomi di proprietà",
+        "The deny of \"%s\" must be a list of principals": "Il diniego di \"%s\" deve essere un elenco di soggetti",
+        "The deny of \"%s\" names a principal that is not a name": "Il diniego di \"%s\" indica un soggetto che non è un nome",
+        "The base holds two tables named \"%s\".": "La base contiene due tabelle chiamate \"%s\".",
         "This object already has a draft with the key \"%s\".": "Questo oggetto ha già una bozza con la chiave \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "La vista non è una vista kanban (viewType è \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "La vista non è una vista calendario (viewType è \"%s\")",

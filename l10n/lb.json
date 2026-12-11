@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kann net \"%s\" sinn, soulaang \"%s\" \"%s\" ass. Erlaabt: %s.",
+        "Required when %s": "Obligatoresch, wann %s",
+        "Unknown verb: %s": "Onbekannt Rechtaktioun: %s",
+        "Invalid permissions: %s": "Ongëlteg Rechter: %s",
+        "Unknown integration: %s": "Onbekannt Integratioun: %s",
+        "Integration not available: %s": "Integratioun net verfügbar: %s",
+        "Unknown agent: %s": "Onbekannten Agent: %s",
+        "Version %s cannot succeed itself.": "D’Versioun %s kann net op sech selwer nokommen.",
+        "The special right %s is never given to everybody": "D’Spezialrecht %s gëtt ni jidderengem ginn",
+        "Presentation %s must be a list of property names": "D’Presentatioun %s muss eng Lëscht vun Eegenschaftsnimm sinn",
+        "The deny of \"%s\" must be a list of principals": "D’Verweigerung vu „%s“ muss eng Lëscht vu Prinzipaler sinn",
+        "The deny of \"%s\" names a principal that is not a name": "D’Verweigerung vu „%s“ nennt e Prinzipal, deen keen Numm ass",
+        "The base holds two tables named \"%s\".": "D’Basis huet zwou Tabelle mam Numm „%s“.",
         "This object already has a draft with the key \"%s\".": "Dësen Objet huet schonn en Entworf mam Schlëssel „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "D’Usiicht ass keng Kanban-Usiicht (viewType ass „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "D’Usiicht ass keng Kalenner-Usiicht (viewType ass „%s“)",

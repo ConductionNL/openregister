@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" nu poate fi \"%s\" cât timp \"%s\" este \"%s\". Permis: %s.",
+        "Required when %s": "Obligatoriu când %s",
+        "Unknown verb: %s": "Acțiune de permisiune necunoscută: %s",
+        "Invalid permissions: %s": "Permisiuni nevalide: %s",
+        "Unknown integration: %s": "Integrare necunoscută: %s",
+        "Integration not available: %s": "Integrarea nu este disponibilă: %s",
+        "Unknown agent: %s": "Agent necunoscut: %s",
+        "Version %s cannot succeed itself.": "Versiunea %s nu se poate succeda pe sine.",
+        "The special right %s is never given to everybody": "Dreptul special %s nu este dat niciodată tuturor",
+        "Presentation %s must be a list of property names": "Prezentarea %s trebuie să fie o listă de nume de proprietăți",
+        "The deny of \"%s\" must be a list of principals": "Refuzul pentru „%s” trebuie să fie o listă de principali",
+        "The deny of \"%s\" names a principal that is not a name": "Refuzul pentru „%s” numește un principal care nu este un nume",
+        "The base holds two tables named \"%s\".": "Baza conține două tabele numite „%s”.",
         "This object already has a draft with the key \"%s\".": "Acest obiect are deja o ciornă cu cheia „%s”.",
         "View is not a kanban view (viewType is \"%s\")": "Vizualizarea nu este o vizualizare kanban (viewType este „%s”)",
         "View is not a calendar view (viewType is \"%s\")": "Vizualizarea nu este o vizualizare de calendar (viewType este „%s”)",

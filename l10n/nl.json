@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" kan niet \"%s\" zijn zolang \"%s\" \"%s\" is. Toegestaan: %s.",
+        "Required when %s": "Verplicht als %s",
+        "Unknown verb: %s": "Onbekende rechtenactie: %s",
+        "Invalid permissions: %s": "Ongeldige rechten: %s",
+        "Unknown integration: %s": "Onbekende integratie: %s",
+        "Integration not available: %s": "Integratie niet beschikbaar: %s",
+        "Unknown agent: %s": "Onbekende agent: %s",
+        "Version %s cannot succeed itself.": "Versie %s kan zichzelf niet opvolgen.",
+        "The special right %s is never given to everybody": "Het bijzondere recht %s wordt nooit aan iedereen gegeven",
+        "Presentation %s must be a list of property names": "Presentatie %s moet een lijst met eigenschapsnamen zijn",
+        "The deny of \"%s\" must be a list of principals": "De weigering van \"%s\" moet een lijst met principals zijn",
+        "The deny of \"%s\" names a principal that is not a name": "De weigering van \"%s\" noemt een principal die geen naam is",
+        "The base holds two tables named \"%s\".": "De base heeft twee tabellen met de naam \"%s\".",
         "This object already has a draft with the key \"%s\".": "Dit object heeft al een concept met de sleutel \"%s\".",
         "View is not a kanban view (viewType is \"%s\")": "De weergave is geen kanbanweergave (viewType is \"%s\")",
         "View is not a calendar view (viewType is \"%s\")": "De weergave is geen agendaweergave (viewType is \"%s\")",

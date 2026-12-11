@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" не може бути \"%s\", доки \"%s\" дорівнює \"%s\". Дозволено: %s.",
+        "Required when %s": "Обов’язково, якщо %s",
+        "Unknown verb: %s": "Невідома дія з правами: %s",
+        "Invalid permissions: %s": "Неприпустимі дозволи: %s",
+        "Unknown integration: %s": "Невідома інтеграція: %s",
+        "Integration not available: %s": "Інтеграція недоступна: %s",
+        "Unknown agent: %s": "Невідомий агент: %s",
+        "Version %s cannot succeed itself.": "Версія %s не може наслідувати саму себе.",
+        "The special right %s is never given to everybody": "Особливе право %s ніколи не надається всім",
+        "Presentation %s must be a list of property names": "Подання %s має бути списком назв властивостей",
+        "The deny of \"%s\" must be a list of principals": "Заборона «%s» має бути списком суб’єктів",
+        "The deny of \"%s\" names a principal that is not a name": "Заборона «%s» називає суб’єкт, який не є іменем",
+        "The base holds two tables named \"%s\".": "У базі є дві таблиці з назвою «%s».",
         "This object already has a draft with the key \"%s\".": "Цей об’єкт уже має чернетку з ключем «%s».",
         "View is not a kanban view (viewType is \"%s\")": "Подання не є канбан-поданням (viewType — «%s»)",
         "View is not a calendar view (viewType is \"%s\")": "Подання не є календарним поданням (viewType — «%s»)",

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\ChunkedUploadController;
@@ -161,7 +162,7 @@ class ChunkedUploadControllerTest extends TestCase {
 				uploads: new ChunkedUploadService(
 					sessions: $this->sessions,
 					appDataFactory: $this->appData,
-					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 					files: $this->createMock(FileWriterInterface::class),
 					clock: $clock,
 					logger: new NullLogger(),

@@ -1,5 +1,18 @@
 {
     "translations": {
+        "\"%s\" cannot be \"%s\" while \"%s\" is \"%s\". Allowed: %s.": "\"%s\" negali būti \"%s\", kol \"%s\" yra \"%s\". Leidžiama: %s.",
+        "Required when %s": "Privaloma, kai %s",
+        "Unknown verb: %s": "Nežinomas teisių veiksmas: %s",
+        "Invalid permissions: %s": "Netinkamos teisės: %s",
+        "Unknown integration: %s": "Nežinoma integracija: %s",
+        "Integration not available: %s": "Integracija nepasiekiama: %s",
+        "Unknown agent: %s": "Nežinomas agentas: %s",
+        "Version %s cannot succeed itself.": "Versija %s negali būti pati sau įpėdinė.",
+        "The special right %s is never given to everybody": "Specialioji teisė %s niekada nesuteikiama visiems",
+        "Presentation %s must be a list of property names": "Pateiktis %s turi būti savybių pavadinimų sąrašas",
+        "The deny of \"%s\" must be a list of principals": "„%s“ draudimas turi būti subjektų sąrašas",
+        "The deny of \"%s\" names a principal that is not a name": "„%s“ draudimas nurodo subjektą, kuris nėra vardas",
+        "The base holds two tables named \"%s\".": "Bazėje yra dvi lentelės pavadinimu „%s“.",
         "This object already has a draft with the key \"%s\".": "Šis objektas jau turi juodraštį su raktu „%s“.",
         "View is not a kanban view (viewType is \"%s\")": "Rodinys nėra kanban rodinys (viewType yra „%s“)",
         "View is not a calendar view (viewType is \"%s\")": "Rodinys nėra kalendoriaus rodinys (viewType yra „%s“)",

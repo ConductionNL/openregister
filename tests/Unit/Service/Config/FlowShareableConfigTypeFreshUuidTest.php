@@ -44,7 +44,7 @@ class FlowShareableConfigTypeFreshUuidTest extends TestCase {
 		$mapper->method('insert')->willReturnCallback(static fn (Flow $flow): Flow => $flow);
 		$caller = $this->createMock(FlowCaller::class);
 		$caller->method('ownership')->willReturn(['owner' => 'installer', 'organisation' => 'org-here']);
-		$type = new FlowShareableConfigType($mapper, $this->createMock(FlowService::class), $caller);
+		$type = $this->typeOver($mapper, $this->createMock(FlowService::class), $caller);
 
 		$incoming = ['uuid' => 'sender-uuid', 'name' => 'Imported', 'trigger' => 'manual', 'nodes' => [], 'edges' => []];
 		$installed = $type->deserialise(['type' => 'openregister.flows', 'flows' => [$incoming, $incoming]])['installed'];
@@ -55,4 +55,27 @@ class FlowShareableConfigTypeFreshUuidTest extends TestCase {
 			$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid);
 		}
 	}//end testEachImportedFlowGetsAFreshV4Uuid()
+
+	/**
+	 * The type over the Processes flow definitions, on this mapper, flow service and caller.
+	 *
+	 * @param FlowMapper  $mapper The flow store.
+	 * @param FlowService $flows  The scoped flow reads and the authoring check.
+	 * @param FlowCaller  $caller Who installs.
+	 *
+	 * @return FlowShareableConfigType
+	 */
+	private function typeOver(FlowMapper $mapper, FlowService $flows, FlowCaller $caller): FlowShareableConfigType {
+		return new FlowShareableConfigType(
+			definitions: new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+				mapper: $mapper,
+				flows: $flows,
+				versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
+				caller: $caller,
+				active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
+		);
+	}//end typeOver()
 }//end class
