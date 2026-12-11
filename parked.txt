@@ -316,3 +316,4 @@ openregister#14760 df98c32728ecab3e58b8be51af3ac4335f25e27e precheck-red alone o
 openregister#14770 d494dfc0c319f12ebdcc79fb99b2c2c15b4913d4 auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#14207 caeea6d27220ced5fc95869b824cb38140e3885b auto-park: sbom: sbom.cdx.json does not match package-lock.json (run hydra scripts/regen-sbom.sh)
 openregister#14764 263fadb486a00a33627314b8f76bfebb0597e78b precheck-red alone on main: OCA\OpenRegister\Tests\Unit\AppHost\ApplicationFactoriesBuildTest::testEveryFactoryTheApplicationRegistersBuil
+openregister#14767 212e2c7024cf77c79fa85e17e0159a321e6904ed auto-park: sbom: package-lock.json changed without sbom.cdx.json
