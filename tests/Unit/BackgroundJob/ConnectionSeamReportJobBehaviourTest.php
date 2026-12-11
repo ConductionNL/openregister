@@ -29,10 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateProvider;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -104,16 +102,16 @@ class ConnectionSeamReportJobBehaviourTest extends TestCase {
 		$translation = $this->createMock(TranslationProviderInterface::class);
 		$translation->method('getIdentifier')->willReturn('identity');
 
-		$identity = $this->createMock(IdentityVerifyRegistryInterface::class);
-		$identity->method('listIds')->willReturn([IdentityVerifyProvider::NULL_PROVIDER_ID]);
+		$identity = $this->createMock(IdentityVerifyProviderIdsInterface::class);
+		$identity->method('listIds')->willReturn([IdentityVerifyProviderIdsInterface::NULL_PROVIDER_ID]);
 
-		$regulator = $this->createMock(RegulatorEscalateRegistryInterface::class);
-		$regulator->method('listIds')->willReturn([RegulatorEscalateProvider::NULL_PROVIDER_ID]);
+		$regulator = $this->createMock(RegulatorEscalateProviderIdsInterface::class);
+		$regulator->method('listIds')->willReturn([RegulatorEscalateProviderIdsInterface::NULL_PROVIDER_ID]);
 
 		return [
 			TranslationProviderInterface::class       => $translation,
-			IdentityVerifyRegistryInterface::class    => $identity,
-			RegulatorEscalateRegistryInterface::class => $regulator,
+			IdentityVerifyProviderIdsInterface::class    => $identity,
+			RegulatorEscalateProviderIdsInterface::class => $regulator,
 		];
 	}//end defaults()
 
@@ -150,12 +148,12 @@ class ConnectionSeamReportJobBehaviourTest extends TestCase {
 	 */
 	public function testEmptyRegistriesReadSimulated(): void {
 		$services = $this->defaults();
-		$identity = $this->createMock(IdentityVerifyRegistryInterface::class);
+		$identity = $this->createMock(IdentityVerifyProviderIdsInterface::class);
 		$identity->method('listIds')->willReturn([]);
-		$regulator = $this->createMock(RegulatorEscalateRegistryInterface::class);
+		$regulator = $this->createMock(RegulatorEscalateProviderIdsInterface::class);
 		$regulator->method('listIds')->willReturn([]);
-		$services[IdentityVerifyRegistryInterface::class]    = $identity;
-		$services[RegulatorEscalateRegistryInterface::class] = $regulator;
+		$services[IdentityVerifyProviderIdsInterface::class]    = $identity;
+		$services[RegulatorEscalateProviderIdsInterface::class] = $regulator;
 
 		$this->runWith($services);
 
@@ -187,9 +185,9 @@ class ConnectionSeamReportJobBehaviourTest extends TestCase {
 	 */
 	public function testIdentityProvidersReadConfiguredWithoutTheDefault(): void {
 		$services = $this->defaults();
-		$identity = $this->createMock(IdentityVerifyRegistryInterface::class);
-		$identity->method('listIds')->willReturn(['a.digid', IdentityVerifyProvider::NULL_PROVIDER_ID, 'b.eherkenning']);
-		$services[IdentityVerifyRegistryInterface::class] = $identity;
+		$identity = $this->createMock(IdentityVerifyProviderIdsInterface::class);
+		$identity->method('listIds')->willReturn(['a.digid', IdentityVerifyProviderIdsInterface::NULL_PROVIDER_ID, 'b.eherkenning']);
+		$services[IdentityVerifyProviderIdsInterface::class] = $identity;
 
 		$this->runWith($services);
 
@@ -207,9 +205,9 @@ class ConnectionSeamReportJobBehaviourTest extends TestCase {
 	 */
 	public function testRegulatorProvidersReadConfiguredWithoutTheDefault(): void {
 		$services  = $this->defaults();
-		$regulator = $this->createMock(RegulatorEscalateRegistryInterface::class);
-		$regulator->method('listIds')->willReturn([RegulatorEscalateProvider::NULL_PROVIDER_ID, 'ap.nl']);
-		$services[RegulatorEscalateRegistryInterface::class] = $regulator;
+		$regulator = $this->createMock(RegulatorEscalateProviderIdsInterface::class);
+		$regulator->method('listIds')->willReturn([RegulatorEscalateProviderIdsInterface::NULL_PROVIDER_ID, 'ap.nl']);
+		$services[RegulatorEscalateProviderIdsInterface::class] = $regulator;
 
 		$this->runWith($services);
 
@@ -228,7 +226,7 @@ class ConnectionSeamReportJobBehaviourTest extends TestCase {
 	public function testThrowingSeamReportsErrorAndOthersContinue(): void {
 		$services = $this->defaults();
 		$services[TranslationProviderInterface::class]    = new RuntimeException('no binding');
-		$services[IdentityVerifyRegistryInterface::class] = new \Error('factory broke');
+		$services[IdentityVerifyProviderIdsInterface::class] = new \Error('factory broke');
 
 		$this->runWith($services);
 

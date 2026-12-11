@@ -2053,6 +2053,7 @@ Service/Audit/AuditTrailPageService.php,46,Service,Compliance,Compliance/Service
 Service/Audit/ContentReportService.php,143,Service,Compliance,Compliance/Service/Audit/ContentReportService.php,0,,Compliance
 Service/Audit/EntityEditAuditor.php,468,Service,Compliance,Compliance/Service/Audit/EntityEditAuditor.php,0,,Compliance
 Service/Audit/HistoryEntryRedactor.php,146,Service,Service,Service/Audit/HistoryEntryRedactor.php,0,,Compliance
+Service/Audit/NamedIdentifier.php,,Service,,,,,Kernel
 Service/Audit/ObjectHistoryForReaders.php,139,Service,Service,Service/Audit/ObjectHistoryForReaders.php,0,204,Compliance
 Service/Audit/OrganisationContextAttribution.php,16,Service,Compliance,Compliance/Service/Audit/OrganisationContextAttribution.php,0,,Compliance
 Service/Audit/PurposeAttribution.php,59,Service,Compliance,Compliance/Service/Audit/PurposeAttribution.php,0,,Compliance
@@ -2068,7 +2069,7 @@ Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configurati
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
 Service/Audit/TokenAttribution.php,71,Service,Compliance,Compliance/Service/Audit/TokenAttribution.php,0,,Compliance
 Service/Audit/TokenContext.php,30,Service,Integrations,Integrations/Service/Audit/TokenContext.php,2,453,Compliance
-Service/Audit/TokenIdentity.php,52,Service,Integrations,Integrations/Service/Audit/TokenIdentity.php,2,,Compliance
+Service/Audit/TokenIdentity.php,52,Service,Integrations,Integrations/Service/Audit/TokenIdentity.php,2,,Kernel
 Service/Audit/TokenResolver.php,125,Service,Integrations,Integrations/Service/Audit/TokenResolver.php,0,,Compliance
 Service/AuditCanonicalV1.php,53,Service,Compliance,Compliance/Service/AuditCanonicalV1.php,0,,Compliance
 Service/AuditHashService.php,526,Service,Compliance,Compliance/Service/AuditHashService.php,20,,Compliance

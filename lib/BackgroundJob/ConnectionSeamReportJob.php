@@ -30,12 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateProvider;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Container\ContainerInterface;
@@ -99,11 +97,11 @@ class ConnectionSeamReportJob extends TimedJob {
 	 */
 	private function describeIdentity(): array {
 		/*
-		 * @var IdentityVerifyRegistryInterface $registry
+		 * @var IdentityVerifyProviderIdsInterface $registry
 		 */
 
-		$registry = $this->container->get(IdentityVerifyRegistryInterface::class);
-		$others = array_values(array_diff($registry->listIds(), [IdentityVerifyProvider::NULL_PROVIDER_ID]));
+		$registry = $this->container->get(IdentityVerifyProviderIdsInterface::class);
+		$others = array_values(array_diff($registry->listIds(), [IdentityVerifyProviderIdsInterface::NULL_PROVIDER_ID]));
 
 		if ($others === []) {
 			return [
@@ -127,11 +125,11 @@ class ConnectionSeamReportJob extends TimedJob {
 	 */
 	private function describeRegulator(): array {
 		/*
-		 * @var RegulatorEscalateRegistryInterface $registry
+		 * @var RegulatorEscalateProviderIdsInterface $registry
 		 */
 
-		$registry = $this->container->get(RegulatorEscalateRegistryInterface::class);
-		$others = array_values(array_diff($registry->listIds(), [RegulatorEscalateProvider::NULL_PROVIDER_ID]));
+		$registry = $this->container->get(RegulatorEscalateProviderIdsInterface::class);
+		$others = array_values(array_diff($registry->listIds(), [RegulatorEscalateProviderIdsInterface::NULL_PROVIDER_ID]));
 
 		if ($others === []) {
 			return [

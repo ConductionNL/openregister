@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Identity;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+
 /**
  * The registered identity-verification providers, resolved by id.
  */
-interface IdentityVerifyRegistryInterface {
+interface IdentityVerifyRegistryInterface extends IdentityVerifyProviderIdsInterface {
 
 	/**
 	 * Resolve the identity provider for a pack selector, FAIL-CLOSED.

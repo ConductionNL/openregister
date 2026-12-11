@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Identity;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+
 /**
  * A registerable identity-verification provider for a DSAR case.
  */
@@ -47,7 +49,7 @@ interface IdentityVerifyProvider {
 	 *
 	 * @var string
 	 */
-	public const NULL_PROVIDER_ID = 'or.default.identity-verify.null';
+	public const NULL_PROVIDER_ID = IdentityVerifyProviderIdsInterface::NULL_PROVIDER_ID;
 	/**
 	 * Stable provider id addressed by a `dsarPolicyPack.identityVerifyProvider`
 	 * selector. MUST be unique across the registry; collisions are rejected
