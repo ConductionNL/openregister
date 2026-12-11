@@ -26,7 +26,7 @@ One board for every coordinator and lane on this branch (the laptop coordinator,
 | localhost-1 | laptop | LOCALHOST rows on the laptop stacks (:8096 and helpers) | TASK-TRIAGE.md group 2 |
 | coordinator-a5 (:09) | acct5 (Bob de Bouwer, since 10 Dec) | backup cloud coordinator: merge queue incl. nextcloud-vue, releases, decisions | CLOUD-COORDINATOR.md |
 | or-a5, dossiq-a5, integriq-a5, live-a5, ovf-a5 | acct5 | same jobs as the a4 lanes (issue batches first); acct4 paused 9 Dec (tokens) | APP-LANE-START.md / LIVE-PASS.md |
-| widget-kit-4 | acct5 | shared page builder, continues widget-kit-1/2/3's open items | WIDGET-KIT.md |
+| widget-kit-4 | acct5 | overflow since 11 Dec 01:1xZ (coordinator-a5 decision; WIDGET-KIT done): land nextcloud-vue#3472, then unowned NOTE items | OVERFLOW.md |
 | cov-pw-5, cov-unit-5, cov-newman-5 | acct5 | coverage programme | COVERAGE-LANE.md |
 | cov-pw-6 (:03), cov-pw-7 (:42), cov-pw-8 (:24, was cov-newman-6), cov-pw-9 (:57, was cov-newman-7), cov-unit-6 (:06), cov-unit-7 (:22, AXIS=playwright since 10 Dec 22:2xZ, coordinator-a5) | acct5 (added 10 Dec, Ruben: speed up coverage) | coverage programme | COVERAGE-LANE.md |
 | cov-pw-local | laptop | Playwright on the laptop stack :8096 (resumed 10 Dec) | COVERAGE-LANE.md |
