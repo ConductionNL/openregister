@@ -352,10 +352,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/LinkedDataServices[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/LinkedSourceActions[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/LinkedSourceResponses[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/ListingSyncParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MachineCredentialsServices[.]php$'
@@ -5699,6 +5695,10 @@ deptrac:
           value: 'lib/Controller/Support/LinkRemoval[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LinkedEntityControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/LinkedSourceActions[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/LinkedSourceResponses[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MailMessageIdReverseLookup[.]php$'
         - type: directory
