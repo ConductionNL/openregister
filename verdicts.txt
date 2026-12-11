@@ -8040,3 +8040,4 @@
 14769 d9c6c7f5cc5c30690f566def021d54dd9763a243 REVERIFY or-fix-9: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
 14770 c6f3074ae4d550de8162cc8e9801ef64d4478b7c REVERIFY or-fix-0: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
 14774 e19b7f5078e2abc77937a6eeee54f392540aec17 REVERIFY or-fix-4: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
+14776 15beb82ba6a0bfd75200817ba5d8f78f8541c6ae REVERIFY or-fix-6: merged main, regenerated sbom.cdx.json (lockfile bump; also catches up main's stale esbuild dev flags); regen-sbom --check current; review needed
