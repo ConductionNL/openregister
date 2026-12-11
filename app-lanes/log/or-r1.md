@@ -4,3 +4,4 @@
 - 2026-12-11T07:41:40Z MERGED openregister#14722 (archive production-observability, refs -> openspec/specs). START local-changes-to-app-shipped-configuration 5.3 e2e per Ruben 10 Dec answer 11, lease or-r1-openregister-local-changes, branch app-lane/or-r1/local-changes-e2e [skip ci]
 - 2026-12-11T07:45:51Z MERGED openregister#14724 (local-changes 5.3 Playwright e2e via the seed directory, green NC34.0.7+PG16). Next: archive local-changes-to-app-shipped-configuration [skip ci]
 - 2026-12-11T07:46:32Z MERGED openregister#14725 (archive local-changes-to-app-shipped-configuration, REQ-LCA-001..004 synced). Ruben's 10 Dec openregister answers 10 and 11 both done [skip ci]
+- 2026-12-11T07:47:26Z MERGED openregister#14726 (archive audit-report-names-in-one-read, all tasks ticked, no delta) [skip ci]
