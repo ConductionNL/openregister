@@ -27,6 +27,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,9 +51,7 @@ class MagicColumnSqlTypesTest extends TestCase {
 		$this->assertSame('DECIMAL(12,3)', $sql->type('decimal', ['precision' => '12', 'scale' => '3']));
 	}//end testADigitStringSizeIsWrittenAsItsNumber()
 
-	/**
-	 * @dataProvider unsafeSizes
-	 */
+	#[DataProvider('unsafeSizes')]
 	public function testASizeThatIsNoWholeNumberInRangeNeverReachesTheStatement(string $type, array $column): void {
 		$this->expectException(\InvalidArgumentException::class);
 

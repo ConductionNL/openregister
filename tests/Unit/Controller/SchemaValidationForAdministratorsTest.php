@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * The runs that validate every object of a schema are for administrators.
  *
@@ -14,6 +12,9 @@ declare(strict_types=1);
  * @link     https://github.com/ConductionNL/openregister
  */
 
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit mock helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
@@ -87,7 +88,16 @@ class SchemaValidationForAdministratorsTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
 
-		return BulkControllerFactory::create('openregister', $request, $objects, $this->createMock(RegisterMapper::class), $schemas, $this->session($uid), $this->groupManager(), $this->createMock(IDBConnection::class));
+		return BulkControllerFactory::create(
+			'openregister',
+			$request,
+			$objects,
+			$this->createMock(RegisterMapper::class),
+			$schemas,
+			$this->session($uid),
+			$this->groupManager(),
+			$this->createMock(IDBConnection::class)
+		);
 	}//end bulk()
 
 	private function objects(string $uid): ObjectsController {
