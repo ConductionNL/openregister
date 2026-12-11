@@ -4970,6 +4970,7 @@ OC.L10N.register(
     "Transform \"{type}\" (kept as stored)" : "Transfurmaziun \"{type}\" (mantegnida sco memorisada)",
     "Transform for row {number}" : "Transfurmaziun per la lingia {number}",
     "Transform of row {number}:" : "Transfurmaziun da la lingia {number}:",
+    "Translatable" : "Translatabel",
     "Translate" : "Translatar",
     "Translate record fields with the provider Nextcloud's Task Processing offers. Nothing is sent until you choose it and confirm." : "Translatai chomps d'endataziuns cun il purschider che Task Processing da Nextcloud porscha. Nagut na vegn tramess avant che Vus al tschernis e confermais.",
     "Translation" : "Translaziun",

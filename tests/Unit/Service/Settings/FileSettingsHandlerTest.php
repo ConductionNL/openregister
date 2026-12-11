@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
@@ -46,7 +47,7 @@ class FileSettingsHandlerTest extends TestCase {
 		parent::setUp();
 
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->handler = new FileSettingsHandler($this->appConfig);
+		$this->handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 	}
 
 	/**
@@ -382,7 +383,7 @@ class FileSettingsHandlerTest extends TestCase {
 		$reviewPolicy = (new ReflectionClass(ReviewPolicyResolver::class))->newInstanceWithoutConstructor();
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ReviewPolicySettingsInterface::class)->willReturn($reviewPolicy);
-		$this->handler = new FileSettingsHandler(appConfig: $this->appConfig, container: $container);
+		$this->handler = new FileSettingsHandler(appConfig: $this->appConfig, rules: new FileSettingRules(), container: $container);
 
 		$kept = ['ownership' => 'decider', 'supervisors' => ['woo-coordinator'], 'hideOthers' => false];
 		$result = $this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decider', 'supervisors' => ['woo-coordinator']]]);

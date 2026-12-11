@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
@@ -711,6 +712,26 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
 	}//end getUnauthorizedProperties()
+
+	/**
+	 * The port's form of getUnauthorizedProperties(): the same check for a write described by the Core port value.
+	 *
+	 * @param Schema        $schema The schema the object belongs to.
+	 * @param PropertyWrite $write  The stored object, the create flag and the incoming data.
+	 *
+	 * @return array<int, string> The refused property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function unauthorizedWrites(Schema $schema, PropertyWrite $write): array {
+		return $this->getUnauthorizedProperties(
+			write: new PropertyWriteCheck(
+				schema: $schema,
+				request: new PropertyAccessRequest(object: $write->stored, isCreate: $write->isCreate),
+				incoming: $write->incoming
+			)
+		);
+	}//end unauthorizedWrites()
 
 	/**
 	 * The submitted governed properties the user may not write.

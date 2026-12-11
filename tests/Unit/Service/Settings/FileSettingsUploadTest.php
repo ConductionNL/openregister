@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
@@ -58,7 +59,7 @@ class FileSettingsUploadTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler(appConfig: $appConfig);
+		return new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
 	}//end handler()
 
 	/**

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Tests\Unit\Service\Anonymisation\InMemoryAppConfigTrait;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
@@ -123,7 +124,7 @@ final class BackendStatementTest extends TestCase {
 		$auditKeys = ['fileManagement', OwnSettingsChangeRecorder::PLAIN_PREFIX . 'openAnonymiserPassword'];
 		$recorder->expects(self::once())->method('snapshot')->with($auditKeys)->willReturn(['settings' => [], 'security' => []]);
 		$recorder->expects(self::once())->method('record')->with(['settings' => [], 'security' => []], $auditKeys)->willReturn(1);
-		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig(), changeRecorder: $recorder);
+		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig(), changeRecorder: $recorder, rules: new FileSettingRules());
 
 		$saved = $handler->updateFileSettingsOnly(fileData: [
 			'anonymisation' => [
@@ -147,7 +148,7 @@ final class BackendStatementTest extends TestCase {
 	}//end testAChangedStatementIsAudited()
 
 	public function testASaveThatDoesNotNameTheStatementsKeepsThem(): void {
-		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig());
+		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig(), rules: new FileSettingRules());
 		$handler->updateFileSettingsOnly(fileData: ['anonymisation' => ['statements' => ['presidio' => ['trainingUse' => 'excluded', 'retention' => 'none']]]]);
 
 		$saved = $handler->updateFileSettingsOnly(fileData: ['anonymisation' => ['confidenceThreshold' => 0.7]]);
@@ -157,7 +158,7 @@ final class BackendStatementTest extends TestCase {
 	}//end testASaveThatDoesNotNameTheStatementsKeepsThem()
 
 	public function testWithoutStatementsTheSettingsCarryNone(): void {
-		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig());
+		$handler = new FileSettingsHandler(appConfig: $this->inMemoryAppConfig(), rules: new FileSettingRules());
 
 		$saved = $handler->updateFileSettingsOnly(fileData: ['anonymisation' => ['statements' => ['regex' => ['trainingUse' => 'permitted']]]]);
 
