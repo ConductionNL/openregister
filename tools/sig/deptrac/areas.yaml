@@ -37,6 +37,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/MagicMapper/MagicTableRowReaderInterface[.]php$'
             - type: directory
+              value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
+            - type: directory
               value: 'lib/Db/ObjectEntity/[^/]*$'
             - type: directory
               value: 'lib/Db/Register/[^/]*$'
@@ -967,8 +969,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/RegistryLens[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelatedRowRbacInterface[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/RelationBatchLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/RelationFieldMatch[.]php$'
         - type: directory
@@ -6607,6 +6607,8 @@ deptrac:
           value: 'lib/Search/Service/VectorizationServiceInterface[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewNamingDocuments[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
         - type: directory
