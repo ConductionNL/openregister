@@ -34,6 +34,14 @@ use OCA\OpenRegister\Listener\ViewAlertAudience;
 use OCA\OpenRegister\Listener\ViewAlertCrossedListener;
 use OCA\OpenRegister\Listener\ViewAlertMail;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceServiceInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\RateLimiterInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\TalkSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\View\ViewAlert;
@@ -56,6 +64,8 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Event\ViewAlertCrossedEvent
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\EmailSender
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
@@ -203,12 +213,22 @@ class ViewAlertCrossedListenerTest extends TestCase {
 
 		return new ViewAlertCrossedListener(
 			audience: new ViewAlertAudience(
-				recipients: new NotificationRecipientResolver(userManager: $userManager, groupManager: $groupManager, logger: $logger),
+				recipients: new MessageAudience(
+					recipients: new NotificationRecipientResolver(userManager: $userManager, groupManager: $groupManager, logger: $logger),
+					preferences: $this->createMock(NotificationPreferenceServiceInterface::class),
+					rateLimiter: $this->createMock(RateLimiterInterface::class)
+				),
 				viewers: new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($this->createMock(IUserSession::class), $groupManager), logger: $logger)
 			),
 			notifications: $manager,
 			mail: new ViewAlertMail(
-				email: new EmailSender(userManager: $userManager, mailer: $mailer, logger: $logger),
+				email: new MessageChannels(
+					emailSender: new EmailSender(userManager: $userManager, mailer: $mailer, logger: $logger),
+					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
+					talkSender: $this->createMock(TalkSenderInterface::class),
+					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
+					templating: $this->createMock(NotificationTemplatingInterface::class)
+				),
 				l10nFactory: $factory,
 				userManager: $userManager
 			),

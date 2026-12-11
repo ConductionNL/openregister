@@ -38,8 +38,8 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTime;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\EventDispatcher\Event;
@@ -364,7 +364,7 @@ class ViewAlertCrossedListener implements IEventListener {
 			$l = $this->mail->l10nFactory->get('openregister', $this->mail->l10nFactory->getUserLanguage($this->mail->userManager->get($uid)));
 			$subject = $l->t('%1$s is at %2$s', [$parameters['view'], $parameters['count']]);
 			$outcome = $this->mail->email->send(uid: $uid, subject: $subject, body: self::mailBody(l: $l, parameters: $parameters));
-			if ($outcome !== EmailSenderInterface::OUTCOME_DISPATCHED) {
+			if ($outcome !== MessageChannelsInterface::OUTCOME_DISPATCHED) {
 				$this->logger->warning(
 					'[ViewAlertCrossedListener] View {view} alert email to {uid} was not sent: {outcome}',
 					['view' => $parameters['viewId'], 'uid' => $uid, 'outcome' => $outcome]

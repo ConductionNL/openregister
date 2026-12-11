@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
@@ -84,7 +84,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	/**
 	 * integriq did not answer, which is refused like an opt-out.
 	 */
-	public const OUTCOME_AUTHORITY_UNAVAILABLE = OptOutAuthorityInterface::CODE_AUTHORITY_UNAVAILABLE;
+	public const OUTCOME_AUTHORITY_UNAVAILABLE = MailOptOutInterface::CODE_AUTHORITY_UNAVAILABLE;
 
 	/**
 	 * Constructor.
@@ -306,7 +306,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 			return null;
 		}
 
-		if (($decision['code'] ?? '') === OptOutAuthorityInterface::CODE_AUTHORITY_UNAVAILABLE) {
+		if (($decision['code'] ?? '') === MailOptOutInterface::CODE_AUTHORITY_UNAVAILABLE) {
 			return self::OUTCOME_AUTHORITY_UNAVAILABLE;
 		}
 

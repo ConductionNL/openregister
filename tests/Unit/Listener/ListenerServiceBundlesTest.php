@@ -19,8 +19,8 @@ use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Listener\ViewAlertAudience;
 use OCA\OpenRegister\Listener\ViewAlertMail;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Task\TaskSequenceServiceInterface;
@@ -58,7 +58,7 @@ final class ListenerServiceBundlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testViewAlertAudienceKeepsResolverAndReachCheck(): void {
-		$recipients = $this->createMock(NotificationRecipientResolverInterface::class);
+		$recipients = $this->createMock(MessageAudienceInterface::class);
 		$viewers    = $this->createMock(ViewerReachCheckInterface::class);
 		$audience   = new ViewAlertAudience($recipients, $viewers);
 
@@ -72,7 +72,7 @@ final class ListenerServiceBundlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testViewAlertMailKeepsSenderL10nAndUsers(): void {
-		$email = $this->createMock(EmailSenderInterface::class);
+		$email = $this->createMock(MessageChannelsInterface::class);
 		$l10n  = $this->createMock(IFactory::class);
 		$users = $this->createMock(IUserManager::class);
 		$mail  = new ViewAlertMail($email, $l10n, $users);

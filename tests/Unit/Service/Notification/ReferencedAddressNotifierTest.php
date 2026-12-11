@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\MailingRequest;
@@ -52,7 +52,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 	/**
 	 * The email channel.
 	 *
-	 * @var EmailSender&MockObject
+	 * @var MessageChannelsInterface&MockObject
 	 */
 	private $email;
 
@@ -111,11 +111,11 @@ class ReferencedAddressNotifierTest extends TestCase {
 		$this->schemas->method('find')->willReturnCallback(
 			fn (int|string $id): Schema => $this->schema(['next' => ['type' => 'string', '$ref' => '#/components/schemas/supplier']])
 		);
-		$this->email = $this->createMock(EmailSender::class);
+		$this->email = $this->createMock(MessageChannelsInterface::class);
 		$this->email->method('sendMailTo')->willReturnCallback(
 			function (\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee $to, \OCA\OpenRegister\Notifications\Service\Notification\MailContent $mail): string {
 				$this->sent[] = ['address' => $to->address, 'subject' => $mail->subject, 'body' => $mail->body, 'unsubscribe' => $mail->unsubscribe];
-				return EmailSender::OUTCOME_DISPATCHED;
+				return MessageChannelsInterface::OUTCOME_DISPATCHED;
 			}
 		);
 		$this->refs = $this->createMock(RelationCascadeHandler::class);
@@ -232,7 +232,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 			)
 		);
 
-		$this->assertSame([['field' => 'supplierRef.contactEmail', 'outcome' => EmailSender::OUTCOME_DISPATCHED]], $outcomes);
+		$this->assertSame([['field' => 'supplierRef.contactEmail', 'outcome' => MessageChannelsInterface::OUTCOME_DISPATCHED]], $outcomes);
 		$this->assertCount(1, $this->sent);
 		$this->assertSame('info@bouw.example', $this->sent[0]['address']);
 		$this->assertSame('Nieuw bericht', $this->sent[0]['subject']);
@@ -465,7 +465,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 		$this->assertSame([['email', 'marketing', ['ok@example.org'], 'openregister-email:msg-9']], $asked);
 		$this->assertSame(
 			[
-				['field' => 'refA.contactEmail', 'outcome' => EmailSender::OUTCOME_DISPATCHED],
+				['field' => 'refA.contactEmail', 'outcome' => MessageChannelsInterface::OUTCOME_DISPATCHED],
 				['field' => 'missing.contactEmail', 'outcome' => ReferencedAddressNotifier::REASON_REFERENCE_NOT_FOUND],
 			],
 			$outcomes

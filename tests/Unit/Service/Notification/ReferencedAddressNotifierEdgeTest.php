@@ -25,8 +25,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
@@ -70,8 +70,8 @@ class ReferencedAddressNotifierEdgeTest extends TestCase {
 		return new ReferencedAddressNotifier(
 			lookups: new ReferenceLookupServices(objects: $objects, schemas: $schemas, refs: $refs),
 			delivery: new AddressDeliveryServices(
-				email: $this->createMock(EmailSenderInterface::class),
-				optOut: $this->createMock(OptOutAuthorityInterface::class)
+				email: $this->createMock(MessageChannelsInterface::class),
+				optOut: $this->createMock(MailOptOutInterface::class)
 			),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
