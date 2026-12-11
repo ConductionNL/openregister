@@ -4452,8 +4452,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.312.0-dev.66",
-      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.312.0-dev.66",
+      "version": "2.312.0-dev.101",
+      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.312.0-dev.101",
       "licenses": [
         {
           "license": {
@@ -4461,15 +4461,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.66",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.101",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.66.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.101.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "622dcec37fc2e803b0dd438940a86d5bbecdc8a034573c229ad928c7e5bb0b37078ca181c5a3d99167d6e4f7bff709eac6f7def93ed38d1cf8313c336dd7d2c2"
+              "content": "aff6b804731d68a318d77b7a00048560e13ebb64fca0337bec0970342ae15fad893a97198977014332f03decd70708caf9c604a88f7603c0c98c7e673d66c061"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4774,6 +4774,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/aix-ppc64"
         }
@@ -4808,6 +4812,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm64"
@@ -4844,6 +4852,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-arm"
         }
@@ -4878,6 +4890,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/android-x64"
@@ -4914,6 +4930,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-arm64"
         }
@@ -4948,6 +4968,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/darwin-x64"
@@ -4984,6 +5008,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-arm64"
         }
@@ -5018,6 +5046,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/freebsd-x64"
@@ -5054,6 +5086,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm64"
         }
@@ -5088,6 +5124,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-arm"
@@ -5124,6 +5164,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ia32"
         }
@@ -5158,6 +5202,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-loong64"
@@ -5194,6 +5242,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-mips64el"
         }
@@ -5228,6 +5280,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-ppc64"
@@ -5264,6 +5320,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-riscv64"
         }
@@ -5298,6 +5358,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-s390x"
@@ -5334,6 +5398,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/linux-x64"
         }
@@ -5368,6 +5436,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-arm64"
@@ -5404,6 +5476,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/netbsd-x64"
         }
@@ -5438,6 +5514,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-arm64"
@@ -5474,6 +5554,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openbsd-x64"
         }
@@ -5508,6 +5592,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/openharmony-arm64"
@@ -5544,6 +5632,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/sunos-x64"
         }
@@ -5578,6 +5670,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-arm64"
@@ -5614,6 +5710,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-ia32"
         }
@@ -5648,6 +5748,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@esbuild/win32-x64"
@@ -6167,8 +6271,8 @@
       "type": "library",
       "name": "plugin-collections",
       "group": "@graphiql",
-      "version": "1.0.1",
-      "bom-ref": "openregister@1.0.0|@graphiql/plugin-collections@1.0.1",
+      "version": "1.0.2",
+      "bom-ref": "openregister@1.0.0|@graphiql/plugin-collections@1.0.2",
       "licenses": [
         {
           "license": {
@@ -6176,15 +6280,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40graphiql/plugin-collections@1.0.1",
+      "purl": "pkg:npm/%40graphiql/plugin-collections@1.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@graphiql/plugin-collections/-/plugin-collections-1.0.1.tgz",
+          "url": "https://registry.npmjs.org/@graphiql/plugin-collections/-/plugin-collections-1.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "47f87d522b4c05f701a45c386514bfdb7da628d17ffac8e5e14d075858f1f4d4a01a2109956751c465d6897b4f82eb1c588bfd1b1fab207c3106fde742240980"
+              "content": "57e2566c01369b2addb4bbc2059fb79c3896e8bbd50d3192560be7039e775a0399ca32ad542b0adb3409802b32ed9923e4bf76f4374999b303f4196e61b75ddd"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6201,8 +6305,8 @@
       "type": "library",
       "name": "plugin-doc-explorer",
       "group": "@graphiql",
-      "version": "1.0.0",
-      "bom-ref": "openregister@1.0.0|@graphiql/plugin-doc-explorer@1.0.0",
+      "version": "1.0.2",
+      "bom-ref": "openregister@1.0.0|@graphiql/plugin-doc-explorer@1.0.2",
       "licenses": [
         {
           "license": {
@@ -6210,15 +6314,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40graphiql/plugin-doc-explorer@1.0.0",
+      "purl": "pkg:npm/%40graphiql/plugin-doc-explorer@1.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@graphiql/plugin-doc-explorer/-/plugin-doc-explorer-1.0.0.tgz",
+          "url": "https://registry.npmjs.org/@graphiql/plugin-doc-explorer/-/plugin-doc-explorer-1.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0ca39d18306916d819d27dfee881511a9514f484c458b2aac0c77cc78f13d2446bfaf078b198ca64d665b6dad4fbd2a4d4c18f4476d084626c48e4b3bd7f14e3"
+              "content": "8ec8e478c8a8e1ed4aa31685470cff461c60308f364d1efb1fc5648dd45b4365e2e238a4d9bdf0c6d3cf080521fa33ca247a127103ebcda3808e7da40a855ab8"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6235,8 +6339,8 @@
       "type": "library",
       "name": "plugin-history",
       "group": "@graphiql",
-      "version": "1.0.1",
-      "bom-ref": "openregister@1.0.0|@graphiql/plugin-history@1.0.1",
+      "version": "1.0.2",
+      "bom-ref": "openregister@1.0.0|@graphiql/plugin-history@1.0.2",
       "licenses": [
         {
           "license": {
@@ -6244,15 +6348,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40graphiql/plugin-history@1.0.1",
+      "purl": "pkg:npm/%40graphiql/plugin-history@1.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@graphiql/plugin-history/-/plugin-history-1.0.1.tgz",
+          "url": "https://registry.npmjs.org/@graphiql/plugin-history/-/plugin-history-1.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3f1cd0c968b2604fcff875d50958f4aac12750a7fd10e702c4c45a9f54169042afe9145439b3c1c47a208b19f1cedc55c39f349d427a2c5a8567b0150d1cbbb8"
+              "content": "8b9e8bf116352458c836ad72ad7a244f0758eabb188b063dba5d337931cb3d1ec2dcc95a64c0d26a720239e302bd067a0f6ddabe92a4a0af9bc785e80ab91770"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6269,8 +6373,8 @@
       "type": "library",
       "name": "plugin-query-builder",
       "group": "@graphiql",
-      "version": "1.0.1",
-      "bom-ref": "openregister@1.0.0|@graphiql/plugin-query-builder@1.0.1",
+      "version": "1.0.2",
+      "bom-ref": "openregister@1.0.0|@graphiql/plugin-query-builder@1.0.2",
       "licenses": [
         {
           "license": {
@@ -6278,15 +6382,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40graphiql/plugin-query-builder@1.0.1",
+      "purl": "pkg:npm/%40graphiql/plugin-query-builder@1.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@graphiql/plugin-query-builder/-/plugin-query-builder-1.0.1.tgz",
+          "url": "https://registry.npmjs.org/@graphiql/plugin-query-builder/-/plugin-query-builder-1.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1fd494b1391354663ab819489101156f030eff816bbbfa4640c3a5c9811bd4a4ede6791e4423dfc214fd7d04aed56362070cb6fe50f812f9a01aaeda2a810459"
+              "content": "a7537c7ff0189f8358270d16e9301915575966d4f7a6843754630b3668723a7b336de18088de2c622b2eff9742affa1eacc3f3fe341f7cd38dcfa7b73d5cc436"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6303,8 +6407,8 @@
       "type": "library",
       "name": "react",
       "group": "@graphiql",
-      "version": "1.0.2",
-      "bom-ref": "openregister@1.0.0|@graphiql/react@1.0.2",
+      "version": "1.1.0",
+      "bom-ref": "openregister@1.0.0|@graphiql/react@1.1.0",
       "licenses": [
         {
           "license": {
@@ -6312,15 +6416,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40graphiql/react@1.0.2",
+      "purl": "pkg:npm/%40graphiql/react@1.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@graphiql/react/-/react-1.0.2.tgz",
+          "url": "https://registry.npmjs.org/@graphiql/react/-/react-1.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d2185cc8c7a33620b4b21bc800e6987e1119f9bea052802b4afaccf951740a353d06b6d9e7001d95b85e2ed523b3e19094b14f72a3d09e895d8aa63657411278"
+              "content": "19efb55b34f3548de86032f668bbcb64b71ea8ae08077c205c77b5e87b69354ab06ed0853db2898da4f6d95244668919c10be1871f4a01175216b3332c973d3e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6337,7 +6441,7 @@
           "type": "library",
           "name": "jsonc-parser",
           "version": "3.3.1",
-          "bom-ref": "openregister@1.0.0|@graphiql/react@1.0.2|jsonc-parser@3.3.1",
+          "bom-ref": "openregister@1.0.0|@graphiql/react@1.1.0|jsonc-parser@3.3.1",
           "licenses": [
             {
               "license": {
@@ -6664,8 +6768,8 @@
       "type": "library",
       "name": "number",
       "group": "@internationalized",
-      "version": "3.6.9",
-      "bom-ref": "openregister@1.0.0|@internationalized/number@3.6.9",
+      "version": "3.6.10",
+      "bom-ref": "openregister@1.0.0|@internationalized/number@3.6.10",
       "licenses": [
         {
           "license": {
@@ -6673,15 +6777,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40internationalized/number@3.6.9",
+      "purl": "pkg:npm/%40internationalized/number@3.6.10",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@internationalized/number/-/number-3.6.9.tgz",
+          "url": "https://registry.npmjs.org/@internationalized/number/-/number-3.6.10.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1a05b2d9c68effe855f6c4ffa024d6187bdb8e624c3d3f64917ce82912e7904abb69d821851ed4a6b86f63db17aca7eba7735c0df845e904075d1d4a7d06c1f2"
+              "content": "dcefcbc5bf86568b525a81e70dd000324d44646bce35aee100aafe60208cb128e97db0a0d19ed8c7542b42e79309f251fae9da20143ec89aab379dd634fc327c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -7484,6 +7588,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@napi-rs/lzma-linux-x64-gnu"
         }
@@ -8280,10 +8388,10 @@
     },
     {
       "type": "library",
-      "name": "primitive",
+      "name": "env-check",
       "group": "@radix-ui",
-      "version": "1.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/primitive@1.2.0",
+      "version": "0.0.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/env-check@0.0.2",
       "licenses": [
         {
           "license": {
@@ -8291,15 +8399,49 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/primitive@1.2.0",
+      "purl": "pkg:npm/%40radix-ui/env-check@0.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/primitive/-/primitive-1.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/env-check/-/env-check-0.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "280058f9530844f24bf95cb3bffdf7e451215d70ffc43bfc04c6f5925e3cfda5c964c1f42ed1c24f1e606b9467c5a10fde7647b664cb7f53fdbda9e6157e3a6f"
+              "content": "e5e133862039e552149e59cd6491c8cdf7a2781e7ee61ebe441c1a21a5fedbd4b71833bf792101235bcf1461f5c483851a0c61cee89a59bbc43c189866faa441"
+            }
+          ],
+          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/env-check"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "primitive",
+      "group": "@radix-ui",
+      "version": "1.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/primitive@1.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/primitive@1.2.1",
+      "externalReferences": [
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/primitive/-/primitive-1.2.1.tgz",
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "aaf8468504ba4cd440c9a613f677d9ba492619e7dc266eb3cb7ece0ddd5311173554a7f72f0f16f69f214d1e838484b359c06560061ec98aae7690531c271ffb"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8316,8 +8458,8 @@
       "type": "library",
       "name": "react-arrow",
       "group": "@radix-ui",
-      "version": "1.1.17",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-arrow@1.1.17",
+      "version": "1.1.18",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-arrow@1.1.18",
       "licenses": [
         {
           "license": {
@@ -8325,15 +8467,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-arrow@1.1.17",
+      "purl": "pkg:npm/%40radix-ui/react-arrow@1.1.18",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.17.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.18.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ebb8e3715bf18d70824ad9d35b767e33b8e668532e311eccd898290f31f8c3b25246b8a49b38637d880fff4f4409bf27ef0867b2087589f27e21ef7aa848fea5"
+              "content": "3b33948cfb1d5d798ebe7c33433a4e70a612ee1841d962cdb02d74953e1422e589a500424e6de166fc143a8f64ce65bf951d4964ae46c47990c98e7ffaa86296"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8350,8 +8492,8 @@
       "type": "library",
       "name": "react-collection",
       "group": "@radix-ui",
-      "version": "1.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-collection@1.2.0",
+      "version": "1.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-collection@1.2.1",
       "licenses": [
         {
           "license": {
@@ -8359,15 +8501,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-collection@1.2.0",
+      "purl": "pkg:npm/%40radix-ui/react-collection@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb2890cea71ced2cbbff9b348eb3028e93d1141df9dfc54dad73d67532d9844fd209f804c2ce1a23a94758dfefbdc9f28479dd44e581cea9aa078401ac84d9f5"
+              "content": "1509789d630b391a1357fe471f046bcdc8e42a7ec2459524a796b999fdec4732350b14a54a8cfccaaa3110ebcb6dc098f8784c152bbea5cde9394cfe6c046e08"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8384,8 +8526,8 @@
       "type": "library",
       "name": "react-compose-refs",
       "group": "@radix-ui",
-      "version": "1.1.5",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-compose-refs@1.1.5",
+      "version": "1.1.6",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-compose-refs@1.1.6",
       "licenses": [
         {
           "license": {
@@ -8393,15 +8535,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-compose-refs@1.1.5",
+      "purl": "pkg:npm/%40radix-ui/react-compose-refs@1.1.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.5.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb8f0f6c001bab77627632716be39a598d99c2000ab0d8911b27872accdb959310fa472977da40693d7570c9061227b4bec3a2dd075e4c4e9de457b71a7eb590"
+              "content": "16d602300eb6124a232d853267c35b48d6e7b02adcbf94bae4a00548b11c97ee4da7e74e81e683cdddc87983e997854e132f3cb0b2e3fae3a2ea0267601b29d5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8418,8 +8560,8 @@
       "type": "library",
       "name": "react-context",
       "group": "@radix-ui",
-      "version": "1.3.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-context@1.3.0",
+      "version": "1.3.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-context@1.3.1",
       "licenses": [
         {
           "license": {
@@ -8427,15 +8569,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-context@1.3.0",
+      "purl": "pkg:npm/%40radix-ui/react-context@1.3.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "bf901812870c21291b27ed5f4d7cd9a6216fecd46bdc3d968986cb20a7fe164989f1590fe9de74dde5769f7e0c16eb2c1d7635a5ca2adf27c98901fbedd73832"
+              "content": "b25f2ca3d69287938bcbb0bebf838102d01be0bd597457467a5118e1edd0c0e17acc22308a87be712f0b6ebfe353974c4e622dc177bf1d0ba8665f8f26f2ba40"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8452,8 +8594,8 @@
       "type": "library",
       "name": "react-dialog",
       "group": "@radix-ui",
-      "version": "1.3.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-dialog@1.3.1",
+      "version": "1.3.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-dialog@1.3.2",
       "licenses": [
         {
           "license": {
@@ -8461,15 +8603,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-dialog@1.3.1",
+      "purl": "pkg:npm/%40radix-ui/react-dialog@1.3.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb4138aaf553c23016adaf6c12127ef414ecbc7134d33914b8dc3554687b4be19cd7775f624f92d4f55075c8560e3f976078406a2ed9ec8a735d50c21ac0e996"
+              "content": "3fbb1b557dfc9e57d00a0d9f968d92cf2d30ea4390da6839753dc840b2e14c31705489e36abf9ed2fbbaaff817ca9fc09ce1d25429c7b5037ea74497bd0f2ea3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8486,8 +8628,8 @@
       "type": "library",
       "name": "react-direction",
       "group": "@radix-ui",
-      "version": "1.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-direction@1.2.0",
+      "version": "1.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-direction@1.2.1",
       "licenses": [
         {
           "license": {
@@ -8495,15 +8637,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-direction@1.2.0",
+      "purl": "pkg:npm/%40radix-ui/react-direction@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "16d440e766bfafe2ca4ad153fa778b526fbcbd27bbc1bce46d0186794f22c458b00bc354d7812fa2af404c40aa2f77866dc533251e1fc9f0382a42bfaba75faa"
+              "content": "1f88146d44c5ad93d55e05b5cd41b75dab183b72f881dc83e5d830011b229eea3c91550f3a76ba1bc68664175fc09978b2aeb835c7da9ecd0f3faf66b8b83925"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8520,8 +8662,8 @@
       "type": "library",
       "name": "react-dismissable-layer",
       "group": "@radix-ui",
-      "version": "1.2.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-dismissable-layer@1.2.1",
+      "version": "1.2.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-dismissable-layer@1.2.2",
       "licenses": [
         {
           "license": {
@@ -8529,15 +8671,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-dismissable-layer@1.2.1",
+      "purl": "pkg:npm/%40radix-ui/react-dismissable-layer@1.2.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2887c3700b31fa8572945678c6bc952aeb0952b2cb8534267e7256e24c24e0a9b99b2be11c2ae3d38867596502d7aebec43e031dd1fcb501b2970617d61ebe3e"
+              "content": "230531f8209f77cf960e56de4fa88457ecd48d830b17ec81f7af0de8f6473e3c584b0713e5cff3a514d77dedac4fbb71fa9b967f01feab9fa3d8becc79c1a1fb"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8554,8 +8696,8 @@
       "type": "library",
       "name": "react-dropdown-menu",
       "group": "@radix-ui",
-      "version": "2.2.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-dropdown-menu@2.2.1",
+      "version": "2.2.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-dropdown-menu@2.2.2",
       "licenses": [
         {
           "license": {
@@ -8563,15 +8705,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-dropdown-menu@2.2.1",
+      "purl": "pkg:npm/%40radix-ui/react-dropdown-menu@2.2.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5ec1dc9981b601caa7bd3aab3975d670cae1aae10896ab9c8b3b831f5315fea3115be0e776904232f35e4d15cec6a986d47e63f3d33ff88d3fdf865d77ecc371"
+              "content": "bc20ea2a3b305300b516b3e991489c1b3b5a658558126e31196adff06ccb952984aacbf74ded8a5da83b8e2f6ed0b22b3bdb309219a795029d41221813dd0df3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8588,8 +8730,8 @@
       "type": "library",
       "name": "react-focus-guards",
       "group": "@radix-ui",
-      "version": "1.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-focus-guards@1.2.0",
+      "version": "1.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-focus-guards@1.2.1",
       "licenses": [
         {
           "license": {
@@ -8597,15 +8739,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-focus-guards@1.2.0",
+      "purl": "pkg:npm/%40radix-ui/react-focus-guards@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "30f9b94748911940eb0e73cdc662c192ff97ee93785cacedf8c6d6244b8942c1f73451f8a26adba57a6e73260208a4d2b7e9dafd9c46844590ad64d9d36f3970"
+              "content": "c0725e418b36323e9e1633e38517f0757a4f2ab8bb2ffb2cc05dcc51a1be6f86b6bf229298b0f1d41531a18d91597ddcd690bc2e4448e4c7b5165cef2d37996d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8622,8 +8764,8 @@
       "type": "library",
       "name": "react-focus-scope",
       "group": "@radix-ui",
-      "version": "1.3.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-focus-scope@1.3.1",
+      "version": "1.3.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-focus-scope@1.3.2",
       "licenses": [
         {
           "license": {
@@ -8631,15 +8773,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-focus-scope@1.3.1",
+      "purl": "pkg:npm/%40radix-ui/react-focus-scope@1.3.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ba078c85b5ede32e52d93d469c8a9b58328437deb63c3c275f57cdd1e28e3a07f97fadc38769a7f05d455324a5816d2217a1a256c445df60f3b832164d4c9026"
+              "content": "1e899484fd1fd876d4f748aa36aebb6fdf75d51ba971eb20ca604e6dbb5c6eeda5ecda1910b1dc7dcc380d3937a94ee5a53148601f4cdb8a86c41cb03b063fe2"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8656,8 +8798,8 @@
       "type": "library",
       "name": "react-id",
       "group": "@radix-ui",
-      "version": "1.1.4",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-id@1.1.4",
+      "version": "1.1.5",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-id@1.1.5",
       "licenses": [
         {
           "license": {
@@ -8665,15 +8807,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-id@1.1.4",
+      "purl": "pkg:npm/%40radix-ui/react-id@1.1.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.4.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4cc429da5940f91627ec97239eb327cfbc0de29715b6d3d99d1668e763cb42ca0b54accd955c1478799f78f81381196e5c5be50f7183e60e4c3955532423b4a8"
+              "content": "0492a81fc4d401589e99ac297bbfd81c0b86d9f357467ac18defcd5fec0a92bf75280eec7a5955485e18140747bdb562995940953aa00bec7ce2d5e15f3c7e04"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8690,8 +8832,8 @@
       "type": "library",
       "name": "react-menu",
       "group": "@radix-ui",
-      "version": "2.2.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-menu@2.2.1",
+      "version": "2.2.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-menu@2.2.2",
       "licenses": [
         {
           "license": {
@@ -8699,15 +8841,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-menu@2.2.1",
+      "purl": "pkg:npm/%40radix-ui/react-menu@2.2.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1b7e01b14f744818f97e8629cfca50aaafd0d0395fcb297a2a2b5611f4705c2d10bdfc2158d0304b8f4358fdbead12748b0bf6d19d90c7b4a4f93d376c6a3924"
+              "content": "23f8695a5b31342820428046c94957881d795772738aa337fc317cbcadb8706596a5fc88cb59b35da010228cb6374b58ccfe162b63e536cdfac0272f78a91747"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8724,8 +8866,8 @@
       "type": "library",
       "name": "react-popper",
       "group": "@radix-ui",
-      "version": "1.4.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-popper@1.4.0",
+      "version": "1.4.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-popper@1.4.1",
       "licenses": [
         {
           "license": {
@@ -8733,15 +8875,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-popper@1.4.0",
+      "purl": "pkg:npm/%40radix-ui/react-popper@1.4.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c82591bcb786bfd3f3dfe79fc07a863e9ef4999e7aaf791f220415179e8e8f66806b8b8ffd36fe204e7dc0d71cfbbe7cadcb6a6c22b1e0b6caf0823fafb067d1"
+              "content": "156b8d7bd0a754dd0a21f1994aa45d657e380f99b2f730c41e2c3bdc570f24ef787de7fe93df06ccc1307cfd696345a9509f3920fae8030154709069d4f995f7"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8758,8 +8900,8 @@
       "type": "library",
       "name": "react-portal",
       "group": "@radix-ui",
-      "version": "1.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-portal@1.2.0",
+      "version": "1.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-portal@1.2.1",
       "licenses": [
         {
           "license": {
@@ -8767,15 +8909,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-portal@1.2.0",
+      "purl": "pkg:npm/%40radix-ui/react-portal@1.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4ad5fbc579da454e3556f16d326f73961546cfc5c5e869965935dfb6441a63eb6a5646ecfd1f54980a7998bcc71daa64e6133d44c650bceff7bacc883ff838da"
+              "content": "90b250eb924e76b20858c3337f72f5ec08bd7ded0ee85f7e5b9173e63a57f41b79b31d937b80d2675870923b3d8331729c2510a7b3e9250329fc31d45f4d952f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8792,8 +8934,8 @@
       "type": "library",
       "name": "react-presence",
       "group": "@radix-ui",
-      "version": "1.1.11",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-presence@1.1.11",
+      "version": "1.1.12",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-presence@1.1.12",
       "licenses": [
         {
           "license": {
@@ -8801,15 +8943,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-presence@1.1.11",
+      "purl": "pkg:npm/%40radix-ui/react-presence@1.1.12",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.11.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.12.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "67bfdab6591a6f7e99f219be57ccd873bf6bd16fad88e075a34b6e9f5072f7827269d91e90b426b440270523fd5ca5c1350b12b684ad4b8fa05f5d09a52e5a90"
+              "content": "d530266968edecc8110d618a4a6e48c3c9a577b0b131e655e9c47406d7dfe7e25cede95771666e8b21da96358d30c708b285088de5a7318d2907dc596cc34c7e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8826,8 +8968,8 @@
       "type": "library",
       "name": "react-primitive",
       "group": "@radix-ui",
-      "version": "2.2.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-primitive@2.2.0",
+      "version": "2.2.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-primitive@2.2.1",
       "licenses": [
         {
           "license": {
@@ -8835,15 +8977,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-primitive@2.2.0",
+      "purl": "pkg:npm/%40radix-ui/react-primitive@2.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1c24d23cc36abf9e50934217e207896e9c976b39aaba57229b0bb28f14e42a2dbdbfe4196c6d99868f419db06ae184b63c5f8a94d6f6097a0bcfaeae5266e592"
+              "content": "4b0fa2a48309ef15643dac7309432495a90a38c6f150803544281583852132753d691c014fbf1e7afa112402fd2b0082eb06ee1dc52ee00cbe9cfb02c0b60ca1"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8860,8 +9002,8 @@
       "type": "library",
       "name": "react-roving-focus",
       "group": "@radix-ui",
-      "version": "1.2.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-roving-focus@1.2.1",
+      "version": "1.2.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-roving-focus@1.2.2",
       "licenses": [
         {
           "license": {
@@ -8869,15 +9011,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-roving-focus@1.2.1",
+      "purl": "pkg:npm/%40radix-ui/react-roving-focus@1.2.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "530ada391cd551e10f31c9613b5a74bf3d2a23e4db7432cef62f8588eaa12721cac1da42442724f72544b1c52700c2330a2b8da106bc0f803d6c8a4e3d71ade9"
+              "content": "22099dfcf241579ca5ab9cc96f1390d3dbed403a56b9652efd51432b18e16af83fca2bcdcc65a74a2db4229e7761006a64e8d0dba2a376042e5934d14ac7cb12"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8894,8 +9036,8 @@
       "type": "library",
       "name": "react-slot",
       "group": "@radix-ui",
-      "version": "1.5.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-slot@1.5.0",
+      "version": "1.5.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-slot@1.5.1",
       "licenses": [
         {
           "license": {
@@ -8903,15 +9045,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-slot@1.5.0",
+      "purl": "pkg:npm/%40radix-ui/react-slot@1.5.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "b7261df5d74f5c0cac01b75b0fd798c60c29092bfa7f73e772a55234a405491e6570954bcf771bfe900d0e862b2e21c1a57bfbb24a2bb725201945ac62e3cf15"
+              "content": "127f086daf59a6a69e60dfe134bf7e2b2b9a74d09fc13c707eeb9b100b9077e17dfd403848b7a04cab8f90b077f42ade45d1fd3aab41b1dbb36f64784dc331ed"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8928,8 +9070,8 @@
       "type": "library",
       "name": "react-tooltip",
       "group": "@radix-ui",
-      "version": "1.4.1",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-tooltip@1.4.1",
+      "version": "1.4.2",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-tooltip@1.4.2",
       "licenses": [
         {
           "license": {
@@ -8937,15 +9079,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-tooltip@1.4.1",
+      "purl": "pkg:npm/%40radix-ui/react-tooltip@1.4.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.1.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3712c519216d67bf3355f7283a14f0475c70aa8e6ac75261f0fc3a14c67d31c09aa9f473cfbfe02116a1b363b2e5794f810fbc42451c29b379074538e09fe40a"
+              "content": "bf6ac3d2b0bf14b53917aca9ea4363cd693adf21185cc4e314afbf3efe8eec277604127d8dab80cf4a2318cabb986b51a8da9828bd1a04e22541eeb03456d426"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8962,8 +9104,8 @@
       "type": "library",
       "name": "react-use-callback-ref",
       "group": "@radix-ui",
-      "version": "1.1.5",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-callback-ref@1.1.5",
+      "version": "1.1.6",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-callback-ref@1.1.6",
       "licenses": [
         {
           "license": {
@@ -8971,15 +9113,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-callback-ref@1.1.5",
+      "purl": "pkg:npm/%40radix-ui/react-use-callback-ref@1.1.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.5.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6391817f834a7800e85c8d607a232532e3285114f793d322cf3cca8466ff9b9e47f786868a0674d4f22992fb0eea530bd77040e976005d227a8336bbbd39f99f"
+              "content": "e0c010b1dde08a66ae989d8a7e124d386cc0827aefd64d889b0c399b43ec8cae3b7a1edb0009d733c1a13fe7462db2a7a532be8d2a895a54b855644f407dbd1f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8996,8 +9138,8 @@
       "type": "library",
       "name": "react-use-controllable-state",
       "group": "@radix-ui",
-      "version": "1.3.0",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-controllable-state@1.3.0",
+      "version": "1.3.1",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-controllable-state@1.3.1",
       "licenses": [
         {
           "license": {
@@ -9005,15 +9147,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-controllable-state@1.3.0",
+      "purl": "pkg:npm/%40radix-ui/react-use-controllable-state@1.3.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.0.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4c070123b6f0da58d809bbf8fb3b9349deb3202bbca51b7a483376bc9fd9d3a2b631787a23d59815efc0f68be5143b51e475471a6e620f10e80019bffbe75b2a"
+              "content": "4cfeb8087f36dbc7cfbd79341d58743929b4211caa34d878be5e1a34b653ee73bbb208824b03e5900e576d5448f441af71925219ce55ba5acc7491633d44a40a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9030,8 +9172,8 @@
       "type": "library",
       "name": "react-use-effect-event",
       "group": "@radix-ui",
-      "version": "0.0.5",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-effect-event@0.0.5",
+      "version": "0.0.6",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-effect-event@0.0.6",
       "licenses": [
         {
           "license": {
@@ -9039,15 +9181,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-effect-event@0.0.5",
+      "purl": "pkg:npm/%40radix-ui/react-use-effect-event@0.0.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.5.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "edcb2114bf07192ffb1c48871fef642fd1c1c29dac6bdc97d7c2a7c1e93a2985a65f033ba5e80c82d6b6017310288fabab72677d28fdc7cc18a85313746d4982"
+              "content": "80f3304058b936df826b048e450fb04c31e5dfa746a72ecb1dcb6cfc54bbc526c57033c13e815159db87b4856783275501eaf1a38c5eaadbb6774e640eb0c59e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9064,8 +9206,8 @@
       "type": "library",
       "name": "react-use-is-hydrated",
       "group": "@radix-ui",
-      "version": "0.1.3",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-is-hydrated@0.1.3",
+      "version": "0.1.4",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-is-hydrated@0.1.4",
       "licenses": [
         {
           "license": {
@@ -9073,15 +9215,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-is-hydrated@0.1.3",
+      "purl": "pkg:npm/%40radix-ui/react-use-is-hydrated@0.1.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.3.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ba63bf689fbcd82a4e9e10d95136c82c241fee453f8348affa81acfd0f23c3b2248560736843f8b00dbaf0f8450094c57ad6f0a7720273a92da48e13aadc5c23"
+              "content": "fd8070f8ddcc18e72794b41a01a49d19dd160c6a564adc26f085e063a4d405c9bfa0a479ccecd2aebe4a3c64057d466c466ca591dacebcb0696f0e38c056edf2"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9098,8 +9240,8 @@
       "type": "library",
       "name": "react-use-layout-effect",
       "group": "@radix-ui",
-      "version": "1.1.4",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-layout-effect@1.1.4",
+      "version": "1.1.5",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-layout-effect@1.1.5",
       "licenses": [
         {
           "license": {
@@ -9107,15 +9249,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-layout-effect@1.1.4",
+      "purl": "pkg:npm/%40radix-ui/react-use-layout-effect@1.1.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.4.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2b6d03911914c039f11183013dc83763abe82e4132e69e50426b336602e780a2a20bb773051fda12e2b7c35aa5c762560d4347e8596e6a161d811dc13fe41b63"
+              "content": "a5c71ebbc8b8b15342e808dcd9be9610020598ab43d34a038b0a88b94c80d2adef79550c0d426cd54ccf52406495a2b579c47c35b9dbe9024d10f6450e330914"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9132,8 +9274,8 @@
       "type": "library",
       "name": "react-use-rect",
       "group": "@radix-ui",
-      "version": "1.1.4",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-rect@1.1.4",
+      "version": "1.1.5",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-rect@1.1.5",
       "licenses": [
         {
           "license": {
@@ -9141,15 +9283,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-rect@1.1.4",
+      "purl": "pkg:npm/%40radix-ui/react-use-rect@1.1.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-rect/-/react-use-rect-1.1.4.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-rect/-/react-use-rect-1.1.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "71238287a2659267e32f235c2e2bb69c1e2ffa79be76467e4392875a4feca28e14ed92e211014a1caf7f626b411e37c211a538dc804a40e738fee26609a8824d"
+              "content": "3d4eaa2d03bb7abbc7111587391863c57aed49d5f683b42dd556f548f73ebb777f5e956d2b1722ae981abf71e1979999acfbc4f95c8dd904fc26b15f18dc74c8"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9166,8 +9308,8 @@
       "type": "library",
       "name": "react-use-size",
       "group": "@radix-ui",
-      "version": "1.1.5",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-size@1.1.5",
+      "version": "1.1.6",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-use-size@1.1.6",
       "licenses": [
         {
           "license": {
@@ -9175,15 +9317,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-use-size@1.1.5",
+      "purl": "pkg:npm/%40radix-ui/react-use-size@1.1.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.5.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "57531c0d090c1b3822bf0a9dbbbbbde803ecee88b426f8fd2d3ce0ab7596ac366ac56740a94f72667650aa4e4e8b318547c6da75443066cae56a8ecc3a559838"
+              "content": "c0d480122a85dc7cd441dcd629d53774a2e311a68e7d6645d5e2b3987952ba6e0fdbe138672656d61388b5f119f6281489348fed4b2b67c0278a8b8fff9da23e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9200,8 +9342,8 @@
       "type": "library",
       "name": "react-visually-hidden",
       "group": "@radix-ui",
-      "version": "1.2.13",
-      "bom-ref": "openregister@1.0.0|@radix-ui/react-visually-hidden@1.2.13",
+      "version": "1.2.14",
+      "bom-ref": "openregister@1.0.0|@radix-ui/react-visually-hidden@1.2.14",
       "licenses": [
         {
           "license": {
@@ -9209,15 +9351,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/react-visually-hidden@1.2.13",
+      "purl": "pkg:npm/%40radix-ui/react-visually-hidden@1.2.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.13.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "7de8a388dd683e4e2b724e2ef439bdb6c538993e96a7da1e10485acf559412cd55baa2dff31cec146f9093eb96aba4e7307f4ef9644409183435fb723fd13817"
+              "content": "8c88474eb793e458c1a59802ef3b6c03e10b7410139425483d23a9dfbd89cefc05b496fade8cec53c003241268f0854b13bd2f6854fa3b4cb07f6b296e05854e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9234,8 +9376,8 @@
       "type": "library",
       "name": "rect",
       "group": "@radix-ui",
-      "version": "1.1.3",
-      "bom-ref": "openregister@1.0.0|@radix-ui/rect@1.1.3",
+      "version": "1.1.4",
+      "bom-ref": "openregister@1.0.0|@radix-ui/rect@1.1.4",
       "licenses": [
         {
           "license": {
@@ -9243,15 +9385,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40radix-ui/rect@1.1.3",
+      "purl": "pkg:npm/%40radix-ui/rect@1.1.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@radix-ui/rect/-/rect-1.1.3.tgz",
+          "url": "https://registry.npmjs.org/@radix-ui/rect/-/rect-1.1.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "26dc9947e9aa80189b4e8f3179adc1e99466cd988cfd879506d5246aceb332e5e30257c81485b6160a9e33d78bcaf11a617ebabebe8324c2bee14e8b5742a137"
+              "content": "d551c4fb275484a819656cc88b573299a1721cd5c3ab844a9b7ff4445b57954129d26d15dccedb66884ce2140d93d12cc9b149651074ca3d2aeb3683eb1eeefc"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9336,8 +9478,8 @@
       "type": "library",
       "name": "shared",
       "group": "@react-types",
-      "version": "3.37.0",
-      "bom-ref": "openregister@1.0.0|@react-types/shared@3.37.0",
+      "version": "3.37.1",
+      "bom-ref": "openregister@1.0.0|@react-types/shared@3.37.1",
       "licenses": [
         {
           "license": {
@@ -9345,15 +9487,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40react-types/shared@3.37.0",
+      "purl": "pkg:npm/%40react-types/shared@3.37.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@react-types/shared/-/shared-3.37.0.tgz",
+          "url": "https://registry.npmjs.org/@react-types/shared/-/shared-3.37.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "54d959ba27eee2d1ddc563df1efa0c7cab0703d9154c21a476ebf9bca5537629e6f301c524d872541e51cc83224458f4ab744aa026cfebcbb6cdaa014a216e7a"
+              "content": "0cb366a51497c7df83f5cefacafc128862af421152a42fa32a90d6d446fa31207d8b234a61560c14f863578bd157ab3ce211f18f1fc23214957a0d19f2a97b34"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9430,6 +9572,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm-eabi"
         }
@@ -9464,6 +9610,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-android-arm64"
@@ -9500,6 +9650,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-arm64"
         }
@@ -9534,6 +9688,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-darwin-x64"
@@ -9570,6 +9728,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-arm64"
         }
@@ -9604,6 +9766,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-freebsd-x64"
@@ -9640,6 +9806,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-gnueabihf"
         }
@@ -9674,6 +9844,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm-musleabihf"
@@ -9710,6 +9884,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-gnu"
         }
@@ -9744,6 +9922,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-arm64-musl"
@@ -9780,6 +9962,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-gnu"
         }
@@ -9814,6 +10000,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-loong64-musl"
@@ -9850,6 +10040,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-gnu"
         }
@@ -9884,6 +10078,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-ppc64-musl"
@@ -9920,6 +10118,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-gnu"
         }
@@ -9954,6 +10156,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-riscv64-musl"
@@ -9990,6 +10196,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-s390x-gnu"
         }
@@ -10024,6 +10234,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-gnu"
@@ -10060,6 +10274,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-linux-x64-musl"
         }
@@ -10094,6 +10312,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openbsd-x64"
@@ -10130,6 +10352,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-openharmony-arm64"
         }
@@ -10164,6 +10390,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-arm64-msvc"
@@ -10200,6 +10430,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-ia32-msvc"
         }
@@ -10235,6 +10469,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-gnu"
         }
@@ -10269,6 +10507,10 @@
         }
       ],
       "properties": [
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rollup/rollup-win32-x64-msvc"
@@ -10560,8 +10802,8 @@
       "type": "library",
       "name": "react-virtual",
       "group": "@tanstack",
-      "version": "3.14.26",
-      "bom-ref": "openregister@1.0.0|@tanstack/react-virtual@3.14.26",
+      "version": "3.14.32",
+      "bom-ref": "openregister@1.0.0|@tanstack/react-virtual@3.14.32",
       "licenses": [
         {
           "license": {
@@ -10569,15 +10811,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40tanstack/react-virtual@3.14.26",
+      "purl": "pkg:npm/%40tanstack/react-virtual@3.14.32",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@tanstack/react-virtual/-/react-virtual-3.14.26.tgz",
+          "url": "https://registry.npmjs.org/@tanstack/react-virtual/-/react-virtual-3.14.32.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1d40e57ecad81fa928e711f9e8beb631c97fbb34fe00654d30716e0cda8324c75959cd4041ada879528d52f67f4560594384d8b7241eac5acdbcb9e9dfd87ae4"
+              "content": "a6d8c66c6bf2126f3385d3bc81da8b233ed0b12e9c6d6cb94d177a9a19a2afe53ae0a6bc3476b5a9beace8349ef7bcbfd9e694ed63b14c0eb80e2a28a265c36f"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -10594,8 +10836,8 @@
       "type": "library",
       "name": "virtual-core",
       "group": "@tanstack",
-      "version": "3.19.11",
-      "bom-ref": "openregister@1.0.0|@tanstack/virtual-core@3.19.11",
+      "version": "3.19.17",
+      "bom-ref": "openregister@1.0.0|@tanstack/virtual-core@3.19.17",
       "licenses": [
         {
           "license": {
@@ -10603,15 +10845,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40tanstack/virtual-core@3.19.11",
+      "purl": "pkg:npm/%40tanstack/virtual-core@3.19.17",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@tanstack/virtual-core/-/virtual-core-3.19.11.tgz",
+          "url": "https://registry.npmjs.org/@tanstack/virtual-core/-/virtual-core-3.19.17.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ff98876f444706f8fc0e2e7d143b38112366e398e5b37dda6408b8cdc7155d98dcffa66fc103fa9f3118793eb07978d37fd13afefae9d89858591c8ef993f5dc"
+              "content": "a0faa05b174468454f764b22efac90d08b8b580fe63effd38444b7a5b4d589cae71ce84301824c58eae281f3f081364ed0bade6cc33f4c45bcfd5a995a9342af"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -18197,6 +18439,10 @@
       ],
       "properties": [
         {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
           "name": "cdx:npm:package:path",
           "value": "node_modules/fsevents"
         }
@@ -18477,8 +18723,8 @@
     {
       "type": "library",
       "name": "graphiql",
-      "version": "6.0.1",
-      "bom-ref": "openregister@1.0.0|graphiql@6.0.1",
+      "version": "6.1.0",
+      "bom-ref": "openregister@1.0.0|graphiql@6.1.0",
       "licenses": [
         {
           "license": {
@@ -18486,15 +18732,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/graphiql@6.0.1",
+      "purl": "pkg:npm/graphiql@6.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/graphiql/-/graphiql-6.0.1.tgz",
+          "url": "https://registry.npmjs.org/graphiql/-/graphiql-6.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "348ef8d06bcbe9db715ec3c3ea190e183dd37c9514d358d691676d48519c57d1a6305a2c6d007a1369bb898895361a9ac57916b3883604671a01e0ee05b8dd27"
+              "content": "f5748b2dde45cea3c9a004bfa0815bb74b563c97e6d9dfe3919d1ad421c326201e061610943578193ee24ecc821e0ce85983184c52ef1ce09b739a0a29b31887"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -24313,8 +24559,8 @@
     {
       "type": "library",
       "name": "react-aria",
-      "version": "3.53.1",
-      "bom-ref": "openregister@1.0.0|react-aria@3.53.1",
+      "version": "3.54.0",
+      "bom-ref": "openregister@1.0.0|react-aria@3.54.0",
       "licenses": [
         {
           "license": {
@@ -24322,15 +24568,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-aria@3.53.1",
+      "purl": "pkg:npm/react-aria@3.54.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/react-aria/-/react-aria-3.53.1.tgz",
+          "url": "https://registry.npmjs.org/react-aria/-/react-aria-3.54.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "762922b323a325ddc3d9f16b2035a6556cea88bcf907ce86cd9bf5cf1b3bc48e1d55cd09233ff559ae76236d2062f54bd965de157972818b257bf41c38c86d72"
+              "content": "8bced418d25b9ada36673d993715aa9d4d5a8ee477dcae058b1c5a60697f05b925b81965963d31461cf84ba174f8de7ce3a3536ce36ab85d0ecad21a05e19024"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -24478,8 +24724,8 @@
     {
       "type": "library",
       "name": "react-stately",
-      "version": "3.51.0",
-      "bom-ref": "openregister@1.0.0|react-stately@3.51.0",
+      "version": "3.52.0",
+      "bom-ref": "openregister@1.0.0|react-stately@3.52.0",
       "licenses": [
         {
           "license": {
@@ -24487,15 +24733,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/react-stately@3.51.0",
+      "purl": "pkg:npm/react-stately@3.52.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/react-stately/-/react-stately-3.51.0.tgz",
+          "url": "https://registry.npmjs.org/react-stately/-/react-stately-3.52.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6097269005eed973903fdee13bfab3fdc0b7aaff649e2de8561c019715abdf9f011de3c9529635e57c0bdd849130ac58b78124b253ea033d752518ab31f00d1b"
+              "content": "42e6e2df55c1fb4f1395fa476371fd53b49219339c0a2c6f5dc9b616c32127365d620243915a0400e18fad5aa0a7e3d7dce864da1dd659a4f2497ec7ca18d6e5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -27779,8 +28025,8 @@
     {
       "type": "library",
       "name": "vscode-languageserver-types",
-      "version": "3.18.5",
-      "bom-ref": "openregister@1.0.0|vscode-languageserver-types@3.18.5",
+      "version": "3.18.6",
+      "bom-ref": "openregister@1.0.0|vscode-languageserver-types@3.18.6",
       "licenses": [
         {
           "license": {
@@ -27788,15 +28034,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vscode-languageserver-types@3.18.5",
+      "purl": "pkg:npm/vscode-languageserver-types@3.18.6",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.5.tgz",
+          "url": "https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.6.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "90f77af8940dcf71cc26f8ca96a5311114a5647027b65fda1a9b24ec89b0221d1ec0328372380013255261c88f88e243ddfb5b2bd22b7e2a9479364b49b0a2cf"
+              "content": "0c40ed8a4e18ba94be9ce838271a89d87e5e73f9b8b530fd6b998670154662440a650a35008177653a223fcf80d24533ca1caa5f974c9cf0c49e1b66cedb3b18"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
