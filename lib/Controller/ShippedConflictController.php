@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IRequest;
 /**
  * Admin only (no NoAdminRequired): GET lists the pending conflicts, POST accepts the shipped definition for one.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+ * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
  */
 class ShippedConflictController extends Controller {
 
@@ -62,7 +62,7 @@ class ShippedConflictController extends Controller {
 	 *
 	 * @auth admin-only the list shows a schema's shipped and local authorization, which only an administrator reads
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function conflicts(string $id): JSONResponse {
 		try {
@@ -82,7 +82,7 @@ class ShippedConflictController extends Controller {
 	 *
 	 * @auth admin-only accepting can change who may read a schema's objects, so only an administrator applies it, with the CSRF check on
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function accept(string $id, string $path=''): JSONResponse {
 		try {
