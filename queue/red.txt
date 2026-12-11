@@ -517,3 +517,4 @@
 2026-12-11T10:32:32Z dev=5fd8a8781b prs=14760 Tests: 84709, Assertions: 336668, Failures: 9, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56. front=skip
 2026-12-11T11:12:41Z dev=67f9cb68e2 prs=14764 Tests: 84727, Assertions: 336765, Failures: 10, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56. front=skip
 2026-12-11T12:14:15Z dev=503548747f prs=14756 Tests: 84347, Assertions: 335235, Failures: 11, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55. front=skip
+2026-12-11T12:19:56Z dev=4c2e72b9e4 prs=14772 Tests: 84344, Assertions: 335226, Errors: 1, Failures: 9, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 55. front=ok
