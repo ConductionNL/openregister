@@ -5709,3 +5709,5 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Service/Deferral/DeferredEntry.php,,Service,,,,,Kernel
+Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel

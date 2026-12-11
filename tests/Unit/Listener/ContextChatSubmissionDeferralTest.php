@@ -30,7 +30,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Service\Deferral\DeferredEntry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
@@ -130,11 +132,12 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));
 
-		$this->deferral->expects($this->once())->method('defer')->with(
-			IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-			['uuid' => 'obj-uuid-1', 'schemaId' => '5'],
-			ListenerDeferralInterface::DEFAULT_CHUNK_SIZE,
-			'obj-uuid-1'
+		$this->deferral->expects($this->once())->method('deferEntry')->with(
+			new DeferredEntry(
+				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
+				entry: ['uuid' => 'obj-uuid-1', 'schemaId' => '5']
+			),
+			new DeferralOptions(chunkSize: ListenerDeferralInterface::DEFAULT_CHUNK_SIZE, dedupeKey: 'obj-uuid-1')
 		);
 		$this->contentManager->expects($this->never())->method('submitContent');
 		$this->contentManager->expects($this->never())->method('deleteContent');
@@ -147,7 +150,7 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: false));
 
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->listener->handle(new ObjectCreatedEvent(object: $this->object()));
 	}
@@ -156,7 +159,7 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));
 
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 
 		$this->listener->handle(new ObjectCreatedEvent(object: $this->object(uuid: '')));
 	}
@@ -165,7 +168,7 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->deferral->method('isDeferralEnabled')->willReturn(false);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));
 
-		$this->deferral->expects($this->never())->method('defer');
+		$this->deferral->expects($this->never())->method('deferEntry');
 		$this->contentManager->expects($this->once())
 			->method('deleteContent')
 			->with('openregister', 'openregister_objects', ['obj-uuid-1']);
@@ -176,7 +179,7 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 	public function testAFailingEnqueueNeverBreaksTheWrite(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));
-		$this->deferral->method('defer')->willThrowException(new \RuntimeException('job list down'));
+		$this->deferral->method('deferEntry')->willThrowException(new \RuntimeException('job list down'));
 
 		$this->listener->handle(new ObjectCreatedEvent(object: $this->object()));
 
