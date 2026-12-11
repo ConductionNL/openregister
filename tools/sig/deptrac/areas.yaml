@@ -107,6 +107,10 @@ deptrac:
             - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
             - type: directory
+              value: 'lib/Service/Deferral/DeferralOptions[.]php$'
+            - type: directory
+              value: 'lib/Service/Deferral/DeferredEntry[.]php$'
+            - type: directory
               value: 'lib/Service/Deferral/DeferredEntryObjectResolverInterface[.]php$'
             - type: directory
               value: 'lib/Service/Dmn/DecisionEvaluationException[.]php$'
@@ -162,6 +166,10 @@ deptrac:
               value: 'lib/Service/Object/PermissionCheckInterface[.]php$'
             - type: directory
               value: 'lib/Service/Rbac/AppDeclaredVerbs[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/ReachedView[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/ViewerReach[.]php$'
             - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
             - type: directory
@@ -1264,13 +1272,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Decision/ReviewDeclarationException[.]php$'
         - type: directory
-          value: 'lib/Service/Deferral/DeferralOptions[.]php$'
-        - type: directory
           value: 'lib/Service/Deferral/DeferralQueueServices[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
-        - type: directory
-          value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
@@ -2980,8 +2984,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ReachSources[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/ReachedView[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/ReadPurposeCheck[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ReadRuleTenancy[.]php$'
@@ -3097,8 +3099,6 @@ deptrac:
           value: 'lib/Service/Rbac/ViewShareResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ViewShareResolverInterface[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/ViewerReach[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ViewerReachCheckInterface[.]php$'
         - type: directory
