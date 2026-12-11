@@ -26,7 +26,9 @@ use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
+use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
@@ -106,7 +108,7 @@ final class A19InterfaceBindingsTest extends TestCase {
 	}//end extending()
 
 	/**
-	 * The class implements the interface and ContractBindings aliases it.
+	 * The class implements the interface and a binding map aliases it (through the Kernel port, for Core's role).
 	 *
 	 * @param class-string $contract The interface.
 	 * @param class-string $class    The class.
@@ -117,7 +119,16 @@ final class A19InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $contract, string $class): void {
 		$this->assertTrue(interface_exists(interface: $contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements(object_or_class: $class), $class . ' implements ' . $contract);
-		$this->assertSame($class, ContractBindings::BINDINGS[$contract] ?? null, $contract . ' is bound');
+		// Core resolves ObjectFilesInterface in ServiceRegistrar through the Kernel stored-file port (pinned in
+		// FilesBindsFileServiceContractsTest); every other contract is a map entry.
+		$maps   = ContractBindings::BINDINGS + FilesServiceBindings::BINDINGS + FilesRegistrar::BINDINGS
+			+ [ObjectFilesInterface::class => StoredFileWriterInterface::class];
+		$target = $maps[$contract] ?? null;
+		while ($target !== null && isset($maps[$target]) === true) {
+			$target = $maps[$target];
+		}
+
+		$this->assertSame($class, $target, $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
