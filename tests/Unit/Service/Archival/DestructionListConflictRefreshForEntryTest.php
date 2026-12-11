@@ -40,6 +40,8 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class DestructionListConflictRefreshForEntryTest extends TestCase {
 

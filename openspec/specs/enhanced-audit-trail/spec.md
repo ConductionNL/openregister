@@ -18,6 +18,7 @@ register/schema-scoped reads.
   by register (and schema)
 - **THEN** the query uses a composite index on `(register, schema)` and does not
   full-scan the audit table
+- @e2e exclude {no screen: the index is a schema migration on openregister_audit_trails (Version1Date20261129070000) and a query plan has no UI; asserted by Version1Date20261129070000Test::testItAddsTheCoveringIndex}
 
 ### Requirement: The universal soft-delete list predicate is index-backed on all supported databases
 
@@ -28,6 +29,7 @@ an index on every supported database platform, not only PostgreSQL.
 
 - **WHEN** a list/search query runs on a MySQL/MariaDB install
 - **THEN** the `(_deleted, _owner)` predicate is served by a composite index
+- @e2e exclude {no screen: the index is DDL issued by MagicTableIndexer on MySQL/MariaDB and an index or query plan has no UI; asserted by MagicTableIndexerCreateTest::testMySqlGetsTheDeletedOwnerIndexAndNoPostgresOnlyIndexes}
 
 ### Requirement: Schema-scoped table resolution does not scan the whole catalog
 
@@ -54,6 +56,7 @@ on the operations console.
 - **GIVEN** a configured file sink
 - **WHEN** an auditable act happens
 - **THEN** an entry appears in the database and a line in the file
+- @e2e exclude {no screen: the file line is written by AuditSink to a server-side path the SOC reads, not any page; asserted by AuditTrailMapperSinkShippingTest::testAConfiguredSinkReceivesTheWrittenRow and AuditSinkTest::testAnAuditedActAppearsAsALineInTheFile}
 
 #### Scenario: a broken sink is loud
 
@@ -93,6 +96,7 @@ content SHALL name the copy.
 - **GIVEN** reported content that is then removed
 - **WHEN** a reviewer opens the report
 - **THEN** the copy is readable and the removal record names it
+- @e2e exclude {no screen: ContentReportService copies and removal notes have no reviewer page in src/; asserted by ContentReportServiceTest::testARemovalIsNotedAndNamesTheCopy and ContentReportServiceTest::testAReviewerCanReadTheCopy}
 
 #### Scenario: the copy is not generally readable
 

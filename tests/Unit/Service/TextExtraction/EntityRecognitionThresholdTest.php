@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Db\EntityMention
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class EntityRecognitionThresholdTest extends TestCase {
 
