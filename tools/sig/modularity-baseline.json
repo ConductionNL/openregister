@@ -440,6 +440,7 @@
   "lib/Kernel/Contracts/Core/ActionCheckInterface.php",
   "lib/Kernel/Contracts/Core/ActionRightCheckInterface.php",
   "lib/Kernel/Contracts/Core/ActionRightsInterface.php",
+  "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
   "lib/Kernel/Contracts/Core/AppDeepLinksInterface.php",
   "lib/Kernel/Contracts/Core/AppImportJobOwnersInterface.php",
@@ -1110,7 +1111,6 @@
   "lib/Service/Object/PermissionCheck.php",
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/Object/PermissionCheckOptions.php",
-  "lib/Service/Object/PermissionEnforcementInterface.php",
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/Object/SaveObject/ObjectSlugHandler.php",
@@ -1175,7 +1175,6 @@
   "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Rbac/PermissionCatalogue.php",
-  "lib/Service/Rbac/PermissionCatalogueInterface.php",
   "lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/Rbac/RbacChecks.php",
   "lib/Service/Rbac/RbacRegistrar.php",
@@ -1186,10 +1185,8 @@
   "lib/Service/Rbac/RevealingProcess.php",
   "lib/Service/Rbac/SettingsChangeAuditor.php",
   "lib/Service/Rbac/SharerFolderAccess.php",
-  "lib/Service/Rbac/TokenGrant.php",
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/Rbac/TokenGrantSource.php",
-  "lib/Service/Rbac/TokenGrantValidator.php",
   "lib/Service/Rbac/ViewShareResolver.php",
   "lib/Service/Rbac/ViewerReach.php",
   "lib/Service/Rbac/ViewerReachCheckInterface.php",
@@ -1287,7 +1284,7 @@
  "exposed_loc": {
   "Compliance": 2257,
   "Configuration": 540,
-  "Core": 25131,
+  "Core": 24866,
   "Files": 279,
   "Integrations": 3138,
   "Kernel": 11291,
@@ -1906,6 +1903,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13381,
- "total_loc": 549889,
+ "total_loc": 549937,
  "violation_degree": 0.0037
 }
