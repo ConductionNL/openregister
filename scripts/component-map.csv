@@ -2194,6 +2194,7 @@ Service/Configuration/AttributionFormatter.php,44,Service,Configuration,Configur
 Service/Configuration/CacheHandler.php,39,Service,Configuration,Configuration/Service/Configuration/CacheHandler.php,0,,Configuration
 Service/Configuration/ConfigurationServiceRegistrar.php,360,Service,Configuration,Configuration/Service/Configuration/ConfigurationServiceRegistrar.php,0,,Configuration
 Service/Configuration/DescriptorConfigIds.php,32,Service,Configuration,Configuration/Service/Configuration/DescriptorConfigIds.php,0,435,Configuration
+Service/Configuration/DescriptorConfigIdsInterface.php,,Service,,,,,Kernel
 Service/Configuration/ExportHandler.php,293,Service,Configuration,Configuration/Service/Configuration/ExportHandler.php,0,,Configuration
 Service/Configuration/ExportSlugMaps.php,29,Service,Configuration,Configuration/Service/Configuration/ExportSlugMaps.php,0,,Configuration
 Service/Configuration/FetchHandler.php,132,Service,Configuration,Configuration/Service/Configuration/FetchHandler.php,0,,Configuration
