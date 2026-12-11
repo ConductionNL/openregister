@@ -60,6 +60,7 @@ published fee schedule.
 - **GIVEN** a `next` rule declaring `op: "contains"`
 - **WHEN** the journey is written
 - **THEN** the write is rejected naming the accepted operators
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAnUnknownNextOperatorIsRefusedNamingTheAcceptedOnes}
 
 #### Scenario: A write mapping is validated against the target schema
 
@@ -67,12 +68,14 @@ published fee schedule.
   target schema
 - **WHEN** the journey is written
 - **THEN** the write is rejected naming the property and the target schema
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAnUnknownWritePropertyIsRefusedNamingPropertyAndSchema and FormBodyValidatorTest::testAnUnknownWritesPropertyIsRefused}
 
 #### Scenario: A journey with no declared access is rejected
 
 - **GIVEN** a journey object with no `access`
 - **WHEN** it is written
 - **THEN** the write is rejected — access is never inferred
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAJourneyWithoutAccessIsRefused and JourneyValidationListenerTest::testAJourneyWithoutAccessIsRefusedOnUpdate}
 
 #### Scenario: A payment step after the write of its subject is accepted
 
@@ -80,6 +83,7 @@ published fee schedule.
   `{ type: "payment", provider: "shillinq", subject: "aanvraag", gate: "required" }`
 - **WHEN** the journey is written
 - **THEN** it is saved
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAPaymentStepAfterItsSubjectsWriteIsAccepted}
 
 #### Scenario: A payment step without an earlier-written subject is rejected
 
@@ -87,18 +91,21 @@ published fee schedule.
 - **WHEN** the journey is written
 - **THEN** the write is rejected naming the step, the subject and the writes
   made before it — nothing is charged before there is something to charge for
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAPaymentStepNeedsASubjectAnEarlierStepWrites}
 
 #### Scenario: A payment step with an amount of its own is rejected
 
 - **GIVEN** a `payment` step declaring `amount: 125`
 - **WHEN** the journey is written
 - **THEN** the write is rejected — the amount is the provider's fee schedule
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAPaymentStepCarriesNoAmount}
 
 #### Scenario: A payment step with an unknown gate is rejected
 
 - **GIVEN** a `payment` step declaring `gate: "always"`
 - **WHEN** the journey is written
 - **THEN** the write is rejected naming `required, optional`
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyAuthoringValidatorTest::testAPaymentStepGateIsRequiredOrOptional}
 
 ### Requirement: A saved journey MUST be its draft objects and MUST commit a step all or none
 
@@ -118,6 +125,7 @@ superseded by decision 180 and is rewritten when this change is built.
 - **WHEN** the target registers are queried
 - **THEN** any object for this journey is in status `draft`, and no
   `journeyRun` object exists
+- @e2e exclude {no screen: a step's writes are committed server-side by JourneyRunService and FormSubmitService behind the public journey run API, no page in src/ drives a journey run; asserted by JourneyRunServiceTest::testAStepWithoutWritesWritesNothing and JourneyRunServiceTest::testSavingPartWaySavesADraftOfTheFirstDestination}
 
 #### Scenario: A dependent write receives the preceding write's id
 
@@ -125,6 +133,7 @@ superseded by decision 180 and is rewritten when this change is built.
   whose mapping references the organisation's id
 - **WHEN** the step commits
 - **THEN** the contact carries the organisation's id
+- @e2e exclude {no screen: a step's writes are committed server-side by JourneyRunService and FormSubmitService behind the public journey run API, no page in src/ drives a journey run; asserted by FormSubmitServiceTest::testALaterWriteReferencesAnEarlierWritesId and FormWriteReferencesTest::testAReferenceToAnEarlierWriteBecomesItsId}
 
 #### Scenario: A partial failure leaves nothing behind
 
@@ -138,6 +147,7 @@ superseded by decision 180 and is rewritten when this change is built.
 - **GIVEN** a run at step one
 - **WHEN** an answer is submitted for a field belonging to step three
 - **THEN** it is refused — the client does not choose which fields are in scope
+- @e2e exclude {no screen: journey runs are driven only through the public /api/journeys/{journeyId}/runs endpoints that a leaf app's portal renders, no page in src/ calls them; asserted by JourneyRunServiceTest::testAnAnswerForALaterStepsFieldIsRefused and JourneyRunControllerTest::testAnOutOfStepAnswerIsRefused}
 
 ### Requirement: A run MUST be resumable without becoming an oracle
 
@@ -151,12 +161,14 @@ SHALL produce indistinguishable responses.
 - **GIVEN** an anonymous run two steps in, and its resume token
 - **WHEN** the token is presented from a session-less client
 - **THEN** the run resumes at the recorded step with the recorded answers
+- @e2e exclude {no screen: journey runs are driven only through the public /api/journeys/{journeyId}/runs endpoints that a leaf app's portal renders, no page in src/ calls them; asserted by JourneyRunControllerTest::testAnAnonymousFilerResumesWithTheToken}
 
 #### Scenario: A mismatched token and an unknown run look identical
 
 - **GIVEN** a valid token for run A and an identifier for run B
 - **WHEN** they are presented together
 - **THEN** the response is identical to the response for a wholly unknown run
+- @e2e exclude {no screen: journey runs are driven only through the public /api/journeys/{journeyId}/runs endpoints that a leaf app's portal renders, no page in src/ calls them; asserted by JourneyRunControllerTest::testAMismatchedTokenAndAnUnknownRunLookIdentical}
 
 #### Scenario: An app's own signed-in subject keeps its run without a token
 
@@ -164,6 +176,7 @@ SHALL produce indistinguishable responses.
 - **WHEN** it saves a run of a journey with access `authenticated`, and later resumes without a token
 - **THEN** the run is that owner's, no resume token is minted, and the resume finds that owner's newest run
 - **AND** the HTTP endpoint never asserts an owner, so a session-less request stays anonymous, and a `minTrust` journey still refuses the asserted owner
+- @e2e exclude {no screen: the owner is asserted in-process by the leaf app calling JourneyRunService, never over HTTP, and no page in src/ drives a journey run; asserted by JourneyRunServiceTest::testAnAssertedOwnerSavesAsSignedInWithoutAToken and JourneyRunServiceTest::testAnAssertedOwnerResumesItsOwnRun and JourneyRunServiceTest::testAMinTrustJourneyStillRefusesAnAssertedOwner and FormsControllerTest::testNoControllerAssertsADraftOwner}
 
 ### Requirement: Anonymous submission MUST be throttled and MUST stamp no ownership
 
@@ -176,6 +189,7 @@ endpoints SHALL be rate-limited.
 - **GIVEN** a completed anonymous journey
 - **WHEN** the written object is inspected
 - **THEN** it carries no subject or organisation ownership stamp
+- @e2e exclude {no screen: journey runs are driven only through the public /api/journeys/{journeyId}/runs endpoints that a leaf app's portal renders, no page in src/ calls them; asserted by JourneyRunControllerTest::testAnAnonymousWriteCarriesNoOwner and FormSubmitServiceAccessGoldenTest::testAnAnonymousSubmitSavesUnderRbacUnowned}
 
 #### Scenario: Excess anonymous submissions are refused
 
@@ -197,6 +211,7 @@ reached through the UI or directly through the API.
 - **GIVEN** a value the client-side check rejects for `nl-phone`
 - **WHEN** the same value is submitted directly to the API
 - **THEN** it is rejected with the named-format error
+- @e2e exclude {no screen: the WHEN bypasses every page by posting the value straight to the object API, where ValidateObject judges the named format server-side; asserted by ValidateObjectFormatRefusalTest::testTheApiRefusesWhatTheFormClientRefuses}
 
 #### Scenario: A rejected value never reaches the target register
 
@@ -216,12 +231,14 @@ deleted.
 - **THEN** it reports the number of runs deleted
 - **AND** a run that deletes nothing is distinguishable from a job that never
   executed
+- @e2e exclude {no screen: expired drafts and staged uploads are swept by the DraftExpiryJob and FormUploadPurgeJob background jobs, which log their counts, no page in src/ triggers or shows them; asserted by DraftExpiryJobTest::testAZeroIsLogged and FormUploadPurgeJobTest::testItRunsHourlyAndLogsBothCounts}
 
 #### Scenario: A purge failure is not swallowed
 
 - **GIVEN** a deletion that fails
 - **WHEN** the job executes
 - **THEN** the failure is surfaced, not caught and discarded
+- @e2e exclude {no screen: expired drafts and staged uploads are swept by the DraftExpiryJob and FormUploadPurgeJob background jobs, which log their counts, no page in src/ triggers or shows them; asserted by DraftExpiryJobTest::testAFailingSweepSurfaces and FormUploadPurgeJobTest::testAFailingPurgeSurfaces}
 
 #### Scenario: Staged uploads do not outlive their run
 
@@ -262,18 +279,21 @@ target lacks, naming value and property.
 - **WHEN** a resident submits `producten` with one parking permit and one waste container
 - **THEN** one `aanvraagbundel` object and two `zaak` objects exist, each `zaak` holds the bundle's id, one has type `PV` and the other `AC`
 - **AND** the response reports both items with their written ids
+- @e2e exclude {no screen: a step's writes are committed server-side by JourneyRunService and FormSubmitService behind the public journey run API, no page in src/ drives a journey run; asserted by JourneyRunServiceTest::testEachProductIsWrittenToItsOwnTargetUnderTheBundle and JourneyRepeatingCommitTest::testEachItemGoesToItsOwnValuesTargetWithItsTypeValue}
 
 #### Scenario: A product without a target is refused at save
 
 - **GIVEN** a product list whose values are `parkeervergunning` and `afvalcontainer` and a repeating write whose `targets` maps only `parkeervergunning`
 - **WHEN** the journey is saved
 - **THEN** the save is refused with a finding naming `afvalcontainer`
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyRepeatingWriteCheckTest::testAProductWithoutATargetIsRefusedAtSave}
 
 #### Scenario: A field missing on one target is named
 
 - **GIVEN** a repeating write whose mapping writes `kenteken`, and the target schema for `afvalcontainer` without that property
 - **WHEN** the journey is saved
 - **THEN** the save is refused with a finding naming `afvalcontainer` and `kenteken`
+- @e2e exclude {no screen: journey definitions are validated on write by JourneyAuthoringValidator through JourneyValidationListener, openregister has no journey editor page in src/; asserted by JourneyRepeatingWriteCheckTest::testAFieldMissingOnOneTargetIsNamed}
 
 ### Requirement: Repeated items MAY hang under one bundle and MUST commit and retry per item (REQ-FJR-010)
 
@@ -288,6 +308,7 @@ list index. A resubmit SHALL write only items without a committed object.
 - **GIVEN** a submitted step whose first item was written and whose second item was refused
 - **WHEN** the filer corrects the second item and submits the step again
 - **THEN** the second item is written, the first item still exists exactly once, and the bundle exists exactly once
+- @e2e exclude {no screen: a step's writes are committed server-side by JourneyRunService and FormSubmitService behind the public journey run API, no page in src/ drives a journey run; asserted by JourneyRunServiceTest::testAResubmitWritesOnlyTheRefusedItem and JourneyRepeatingCommitTest::testAResubmitKeepsWhatThisRunWroteAndWritesOnlyWhatIsMissing}
 
 ### Requirement: A form field may answer a definition of an extending form
 
@@ -311,6 +332,7 @@ keep refusing an unknown property.
 - GIVEN a schema without a values declaration and without additional properties
 - WHEN a field is mapped to a property the schema does not have
 - THEN the binding gets a `property-unknown` finding, as before
+- @e2e exclude {no screen: a form binding is judged server-side by FormDestinationValidator, no page in src/ edits or validates a form binding; asserted by FormDestinationValidatorTest::testAnUnknownPropertyIsReportedUnlessExtrasAreAllowed and ExtendingFormValuesTest::testASchemaWithoutADeclarationHasNoReader}
 
 #### Scenario: A fixed value answers a definition
 

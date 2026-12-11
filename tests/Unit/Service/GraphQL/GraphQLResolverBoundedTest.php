@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
 class GraphQLResolverBoundedTest extends TestCase {
 

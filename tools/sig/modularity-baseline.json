@@ -169,7 +169,6 @@
   "lib/Db/Flow.php",
   "lib/Db/Flow/FlowSelection.php",
   "lib/Db/FlowLinkMapperInterface.php",
-  "lib/Db/FlowMapper.php",
   "lib/Db/FlowMapperInterface.php",
   "lib/Db/FlowRun.php",
   "lib/Db/FlowRunMapperInterface.php",
@@ -1120,8 +1119,6 @@
   "lib/Service/FileWriterInterface.php",
   "lib/Service/Flow/FlowNodeRightsGuardInterface.php",
   "lib/Service/Flow/FlowRegistrar.php",
-  "lib/Service/Flow/FlowService.php",
-  "lib/Service/Flow/FlowVersionService.php",
   "lib/Service/Flow/Principal/PrincipalKindsInterface.php",
   "lib/Service/FlowLinkPlatform.php",
   "lib/Service/FlowLinkService.php",
@@ -1260,7 +1257,6 @@
   "lib/Service/Rbac/DefinitionWriteRightsInterface.php",
   "lib/Service/Rbac/DepartmentMatrixCompiler.php",
   "lib/Service/Rbac/ExplicitReveal.php",
-  "lib/Service/Rbac/ExplicitRevealMasks.php",
   "lib/Service/Rbac/ExplicitRevealTrailMasker.php",
   "lib/Service/Rbac/ExplicitRevealTrailMaskerInterface.php",
   "lib/Service/Rbac/ExternalGrantLapseNotifierInterface.php",
@@ -1398,13 +1394,13 @@
  "exposed_loc": {
   "Compliance": 4964,
   "Configuration": 901,
-  "Core": 26791,
+  "Core": 26767,
   "Files": 1083,
   "Integrations": 5200,
   "Kernel": 10764,
-  "Notifications": 1375,
+  "Notifications": 1374,
   "Platform": 0,
-  "Processes": 3927,
+  "Processes": 3030,
   "Search": 1401
  },
  "kernel_files": [
@@ -1996,6 +1992,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 12624,
- "total_loc": 550316,
- "violation_degree": 0.0082
+ "total_loc": 550522,
+ "violation_degree": 0.0033
 }
