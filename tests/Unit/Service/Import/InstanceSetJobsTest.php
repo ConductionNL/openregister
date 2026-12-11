@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +64,7 @@ final class InstanceSetJobsTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->cleanup as $path) {
 			@unlink($path);
 		}
@@ -104,6 +106,19 @@ final class InstanceSetJobsTest extends TestCase {
 		$this->assertSame([3, 1, 1, 1], [$done['total'], $done['applied'], $done['failed'], $done['skipped']]);
 		$this->assertNull($service->runnable($done['id']));
 		$this->assertSame($set, json_decode((string)file_get_contents($path), true));
+	}
+
+	public function testASetThatCannotBeWrittenFailsTheJobAndNamesWhy(): void {
+		$this->serialiser->method('serialise')->willReturn(
+			['format' => InstanceSetSerialiser::FORMAT, 'outcome' => [], 'fileOutcome' => [], 'secrets' => ['excluded' => true, 'paths' => [], 'note' => '']]
+		);
+		FunctionShadow::override('file_put_contents', static fn (array $args, callable $real): false => false);
+		$service = $this->service();
+
+		$done = $service->run($service->queueSerialise('admin'));
+
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $done['state']);
+		$this->assertSame('The instance set could not be written.', $done['report']['error']);
 	}
 
 	public function testAPlainSerialisationBuildsThePlainSetOnce(): void {
