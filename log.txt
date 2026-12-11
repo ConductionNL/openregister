@@ -9742,3 +9742,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T07:19:14Z cloud-merge-stackiq run: no PR to merge; open: #1323 #1318 (base beta, left as the brief says); no development PRs, no dependabot, no colleague PRs, development head e8cb064c unchanged [skip ci]
 2026-12-11T07:18:43Z cloud-merge-opencatalogi run: nothing to merge; development 646da1b2; no release-bump PR on development; #3154 own draft still waits on the gate-123 call (left open, already commented, not repeated); colleague PRs left open: #3513 #3464 #3460 #3226 #3166 #2811 (SudoThijn), #2368 #1991 (bbrands02), #769 (base main); base main/beta left: #3520 #1966 #3505 #3498 #3497; no task held [skip ci]
 2026-12-11T07:30:16Z integrator-20261211T071948-3ebe6da1 NORESULT tree c843e6e219: deps failed
+2026-12-11T07:34:27Z helper-dossiq-2-20261211T072817-dcff8444 helper-dossiq-2 nextcloud-vue#3494 merged (Release lint red fixed); dossiq changes gated; leases released
