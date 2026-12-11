@@ -69,7 +69,7 @@
 
 				<CnDataTable :columns="logColumns" :rows="logsList">
 					<template #column-webhookId="{ row }">
-						{{ getWebhookName(row.webhookId) }}
+						{{ getWebhookName(row.webhook ?? row.webhookId) }}
 					</template>
 					<template #column-eventClass="{ row }">
 						<span class="event-class">{{ truncateEventClass(row.eventClass) }}</span>

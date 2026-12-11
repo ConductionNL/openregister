@@ -73,16 +73,14 @@ async function openEventSelect(page: Page): Promise<void> {
 	await dialog.getByRole('combobox').first().click()
 }
 
-/** The labels of the event select's options, in the order they are offered. */
+/** The titles of the event select's options, in the order they are offered. */
 async function offeredEvents(page: Page): Promise<string[]> {
-	const options = page.locator('.vs__dropdown-menu [role="option"]')
-	await expect(options.first()).toBeVisible({ timeout: 30_000 })
-	return options.locator('.option__title, [title]').first().isVisible()
-		? await options.evaluateAll((rows) => rows.map((row) => (row.querySelector('[title]')?.getAttribute('title') ?? row.textContent ?? '').trim()))
-		: await options.allInnerTexts()
+	const titles = page.locator('.vs__dropdown-menu [role="option"] .option-title')
+	await expect(titles.first()).toBeVisible({ timeout: 30_000 })
+	return (await titles.allInnerTexts()).map((title) => title.trim())
 }
 
-test.describe.configure({ mode: 'serial', timeout: 240_000 })
+test.describe.configure({ mode: 'serial', timeout: 300_000 })
 
 test.describe('an app\'s own event on the webhooks', () => {
 	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1200 } })
@@ -133,10 +131,13 @@ test.describe('an app\'s own event on the webhooks', () => {
 		await expect(declared).toContainText('A parcel reached its recipient (e2e stand-in)')
 		await expect(declared).toContainText(/E2E parcels\s*•\s*After/)
 
-		// Picking it shows the payload property the catalogue gives it.
+		// Picking it selects the app's class and offers the payload property the
+		// catalogue gives it, as the one property to send.
 		await declared.click()
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByText('Parcel delivered (E2E parcels)').first()).toBeVisible()
+		await expect(dialog.locator('.vs__selected').first()).toHaveText(EVENT_CLASS)
+		await dialog.getByRole('combobox').nth(1).click()
+		await expect(page.locator('.vs__dropdown-menu [role="option"]')).toHaveText(['payload'])
 	})
 
 	/**
@@ -164,15 +165,16 @@ test.describe('an app\'s own event on the webhooks', () => {
 		const fired = await api.post(`/index.php/apps/${APP}/parcels/${PARCEL}/delivered`)
 		expect(fired.status(), await fired.text()).toBe(200)
 
-		// Delivery runs as a background job: advance cron until the attempt is logged.
+		// Delivery runs as a background job. cron.php in ajax mode runs one job per
+		// call, oldest first, so call it until the attempt is logged.
 		let logged = 0
-		for (let i = 0; i < 40 && logged === 0; i++) {
-			await api.get('/cron.php')
+		const deadline = Date.now() + 150_000
+		while (logged === 0 && Date.now() < deadline) {
+			for (let i = 0; i < 10; i++) {
+				await api.get('/cron.php')
+			}
 			const logs = await (await api.get(`${API}/webhooks/${hook.id}/logs`)).json()
 			logged = (logs.results ?? logs ?? []).length
-			if (logged === 0) {
-				await page.waitForTimeout(3_000)
-			}
 		}
 		expect(logged, 'the delivery attempt is logged').toBe(1)
 
@@ -186,8 +188,14 @@ test.describe('an app\'s own event on the webhooks', () => {
 
 		const logRow = page.locator('tbody tr').filter({ hasText: 'ParcelDeliveredEvent' })
 		await expect(logRow).toHaveCount(1, { timeout: 30_000 })
-		await logRow.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'View details' }).click()
+		// The attempt names its webhook and, delivered with a 200, reads Success
+		// (a delivery job run by web cron used to be logged as Failed: the
+		// statistics write after it was refused for want of a user).
+		await expect(logRow).toContainText(HOOK_NAME)
+		await expect(logRow).toContainText('Success')
+		await expect(logRow).toContainText('200')
+		// One row action, so NcActions draws it inline.
+		await logRow.getByRole('button', { name: 'View details' }).click()
 
 		const body = page.locator('.codeBlock').filter({ hasText: 'Request body' }).locator('pre')
 		await expect(body).toBeVisible({ timeout: 30_000 })
