@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
@@ -55,7 +54,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowAccess
  * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEnd
  * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
  * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
@@ -132,7 +130,8 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 			$this->createMock(FlowNodePreflight::class),
 			$this->flows,
 			new FlowAccess(
-				caller: new CallerContext(userSession: $this->userSession, groupManager: $groupManager),
+				userSession: $this->userSession,
+				groupManager: $groupManager,
 				actionAuth: $actionAuth
 			),
 			($versions ?? $this->createMock(FlowVersionService::class)),
