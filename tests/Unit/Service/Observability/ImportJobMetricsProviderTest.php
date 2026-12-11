@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 
 declare(strict_types=1);

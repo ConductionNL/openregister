@@ -4942,10 +4942,12 @@ Service/Observability/ObjectCountMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/CacheMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/ImportJobMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertEvaluator.php,,Service,,,,,Integrations
+Service/Observability/MonitoringOverview.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertMetricsProvider.php,,Service,,,,,Integrations
 BackgroundJob/RequestAlertJob.php,,BackgroundJob,,,,,Integrations
 Notification/ObservabilitySubjectRenderer.php,,Notification,,,,,Notifications
 Dashboard/OperationsDashboardWidget.php,,Dashboard,,,,,Integrations
+Controller/MonitoringController.php,,Controller,,,,,Integrations
 Migration/Version1Date20261114180000.php,64,Migration,,,,,Platform
 Service/Archival/AnonymisationDerivedCopies.php,22,Service,Compliance,Compliance/Service/Archival/AnonymisationDerivedCopies.php,0,,Compliance
 Service/Archival/ContentIndexAnonymisationTarget.php,21,Service,Compliance,Compliance/Service/Archival/ContentIndexAnonymisationTarget.php,0,,Compliance
