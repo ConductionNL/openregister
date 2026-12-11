@@ -26,7 +26,7 @@
  * reachable (`OR_OCC` or `NC_CONTAINER`, see ./occ-prefix.ts). It ends on the schema page,
  * where the administrator reads the decided definition.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 import { expect, test } from '@playwright/test'
 import { execSync } from 'node:child_process'
