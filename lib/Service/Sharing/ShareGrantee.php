@@ -28,6 +28,20 @@ namespace OCA\OpenRegister\Service\Sharing;
 final class ShareGrantee {
 
 	/**
+	 * Principal kind naming a Nextcloud user.
+	 *
+	 * @var string
+	 */
+	public const TYPE_USER = 'user';
+
+	/**
+	 * Principal kind naming a Nextcloud group.
+	 *
+	 * @var string
+	 */
+	public const TYPE_GROUP = 'group';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string             $userId The acting user id; '' for anonymous.
@@ -70,7 +84,7 @@ final class ShareGrantee {
 	 * @return bool
 	 */
 	private function isNamedBy(array $entry): bool {
-		return ($entry['type'] === SharePrincipalDeriver::TYPE_USER && $entry['id'] === $this->userId)
-			|| ($entry['type'] === SharePrincipalDeriver::TYPE_GROUP && in_array($entry['id'], $this->groups, true) === true);
+		return ($entry['type'] === self::TYPE_USER && $entry['id'] === $this->userId)
+			|| ($entry['type'] === self::TYPE_GROUP && in_array($entry['id'], $this->groups, true) === true);
 	}//end isNamedBy()
 }//end class

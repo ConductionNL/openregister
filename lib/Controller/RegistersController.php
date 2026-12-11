@@ -1109,7 +1109,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $updated): void {
 		try {
-			$audit->log(service: $this->container->get(RegisterAccessChangeLogInterface::class), after: $updated);
+			$log    = $this->container->get(RegisterAccessChangeLogInterface::class);
+			$change = $audit->authorizationChange(after: $updated);
+			if ($change !== null) {
+				$log->recordRegisterChange(change: $change);
+			}
+
+			$change = $audit->roleChange(after: $updated);
+			if ($change !== null) {
+				$log->recordRoleChange(change: $change);
+			}
 		} catch (\Throwable $e) {
 			// Audit logging should not break the update operation.
 			$this->logger->warning(

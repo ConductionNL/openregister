@@ -218,7 +218,15 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $register): void {
 		try {
-			$audit->log(service: $this->audit, after: $register);
+			$change = $audit->authorizationChange(after: $register);
+			if ($change !== null) {
+				$this->audit->recordRegisterChange(change: $change);
+			}
+
+			$change = $audit->roleChange(after: $register);
+			if ($change !== null) {
+				$this->audit->recordRoleChange(change: $change);
+			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[RegistersToolProvider] Register access change not written to the audit trail',
