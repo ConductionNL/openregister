@@ -1197,3 +1197,9 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: on a mod-X port PR merged with main, ONE test main just added errors: 'Class ...\Tests\...\SchemaCatalog not found' (#14410), 'DoesNotExistException: A flow needs a signed-in owner' (#14430), 'LogicException: FileSettingsHandler needs the file setting rules' (#14390). The PR's own tests are green.
 - Cause: the coverage lanes land tests on main daily against main's constructors/container ids; the PR changed that constructor (ImportPreviewTargets), container lookup (FlowCaller -> TenancyInterface) or made a port required (FileSettingRules).
 - Fix: adapt main's new test the same way the PR adapted its own siblings (grep the PR's tests for the new ctor), commit with the merge; run the touched dirs on the merge, not on the PR head.
+
+## modularity_check: violation degree jumps on a PR that only removes references (or-fix-0)
+- Symptom: `python3 tools/sig/modularity_check.py --check` fails 'violation degree rose from 0.0033 to 0.008x' on a PR whose csv/binding moves only remove cross-area references.
+- Cause: the transitive rule marks edge A->B violated when an A->..->B path has every edge >= its weight; dropping A->B by one reference can tie a path edge (e.g. Configuration->Integrations 44->43 = Configuration->Processes 43), so the whole edge counts.
+- Fix: print the violated pairs (violation_degree's 3rd return) on main and the merged tree; move one misplaced binding/reference off the tying path edge (e.g. a higher area's class bound in ContractBindings -> its own area's map), regenerate (component-patterns.py, deptrac_areas.py, component-deps.py --write-baseline, modularity_check.py --write-baseline). Never just --write-baseline a higher degree. See #14490.
+- Also: a vendor/ symlinked to another checkout autoloads THAT checkout's lib/; compare against main only with main's own vendor copy (composer-cloud.sh).
