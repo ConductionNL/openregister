@@ -617,3 +617,4 @@
 2026-12-11T05:56:16Z GREEN prs=14194,14196,14199,14201 main=8d56e97daa integrator-cloud (tree 9b0d2ca0bd on 50832e2e03 front=ok, SBOM current, floor PASS, checker 64->92, inherited reds only; squashed by hand with sha pins and [skip ci])
 2026-12-11T06:11:45Z GREEN prs=14206,14209,14490,14677 main=0adaa7bb58 integrator-cloud (tree bce014fdd1 on 8d56e97daa front=skip, SBOM current, floor PASS, checker 64->92, inherited reds only; squashed by hand with sha pins and [skip ci])
 2026-12-11T06:28:21Z GREEN prs=14559,14576,14599,14654 main=91a050d1b1 integrator-cloud (tree 414715c6dc on 0adaa7bb58 front=ok, SBOM current, floor PASS, checker 64->92, inherited reds only; squashed by hand with sha pins and [skip ci])
+2026-12-11T06:36:37Z RED prs=14706,14708,14713 main=91a050d1b1 integrator-cloud (tree ec7d9d7001: 4 new fails in ManifestScheduleEndToEndTest (schedule runs); suspect #14708 (FlowRunAttribution refuses gone/disabled runAs); rebuilding without it)
