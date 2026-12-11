@@ -93,7 +93,7 @@ use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
@@ -213,7 +213,7 @@ final class FilesRegistrar
                 userSession: $container->get('OCP\IUserSession'),
                 userManager: $container->get('OCP\IUserManager')
             ),
-            visibility: $container->get(TimelineVisibilityServiceInterface::class),
+            visibility: $container->get(ObjectTimelineInterface::class),
             versions: $container->get(NoteVersionService::class),
             // No lock: NoteService builds its lock rules from the comments
             // manager and accounts above (openregister#5146).
