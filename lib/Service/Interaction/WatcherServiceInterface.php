@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Interaction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 
@@ -31,9 +32,10 @@ use OCA\OpenRegister\Notifications\Db\Watcher;
  * Who watches an object, and the ways to follow or leave it.
  *
  * Declares only what callers outside the component use; the rest of the
- * class stays its own.
+ * class stays its own. The follow operations the areas above Notifications ask
+ * (`cleanupForObject()`, `followAssignee()`) are declared by the port it extends.
  */
-interface WatcherServiceInterface extends ObjectWatchersInterface {
+interface WatcherServiceInterface extends ObjectWatchersInterface, ObjectFollowsInterface {
 
 	/**
 	 * Subscribe the calling user to an object they may read.
@@ -174,15 +176,4 @@ interface WatcherServiceInterface extends ObjectWatchersInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
 	 */
 	public function watcherUids(string $objectUuid): array;
-
-	/**
-	 * Remove every subscription on a deleted object.
-	 *
-	 * @param string $objectUuid The deleted object's uuid.
-	 *
-	 * @return integer How many subscriptions were removed.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md#requirement-deleting-an-object-removes-its-watchers
-	 */
-	public function cleanupForObject(string $objectUuid): int;
 }//end interface
