@@ -105,6 +105,18 @@ interface FlowServiceInterface {
 	public function updateShares(string $uuid, mixed $entries): Flow;
 
 	/**
+	 * Replace the author's pinned step output on the flow's draft.
+	 *
+	 * @param string $uuid The flow uuid.
+	 * @param mixed  $pins The new pin map, step id to item list; empty clears.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function updatePins(string $uuid, mixed $pins): Flow;
+
+	/**
 	 * The flows shared with the caller, not their own.
 	 *
 	 * @param \OCA\OpenRegister\Kernel\Contracts\ListQuery $query The page.

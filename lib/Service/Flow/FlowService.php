@@ -277,6 +277,37 @@ class FlowService implements FlowServiceInterface {
 	}//end updateShares()
 
 	/**
+	 * Replace the author's pinned step output on the flow's draft.
+	 *
+	 * The body is a map of step (node) id to the item list that step stands
+	 * for in a dry run. An empty map or null clears every pin. A key that names
+	 * no step of the flow, a value that is not a list or a record, or a map
+	 * over {@see FlowDraftPins::MAX_BYTES} refuses the whole write rather than
+	 * storing part of it. Pins never reach a live run: only the dry run reads
+	 * them.
+	 *
+	 * @param string $uuid The flow uuid.
+	 * @param mixed  $pins The new pin map as sent.
+	 *
+	 * @return Flow The stored flow.
+	 *
+	 * @throws DoesNotExistException When the caller cannot see the flow.
+	 * @throws FlowEditRefused When the caller sees it but may not edit it.
+	 * @throws \InvalidArgumentException When the map or an entry is malformed.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function updatePins(string $uuid, mixed $pins): Flow {
+		$flow = $this->find(uuid: $uuid);
+		$this->assertEditable(flow: $flow);
+
+		$flow->setPins(FlowDraftPins::normalise(pins: $pins, nodes: ($flow->getNodes() ?? [])));
+		$flow->setUpdated(new DateTime());
+
+		return $this->definitions->mapper->update($flow);
+	}//end updatePins()
+
+	/**
 	 * The flows shared with the caller, not their own, newest first.
 	 *
 	 * Organisation scoping still applies, so a share never crosses a tenant.
