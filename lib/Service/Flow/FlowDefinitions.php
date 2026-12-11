@@ -173,20 +173,22 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 * @param string               $uuid       The flow uuid.
 	 * @param array<string, mixed> $definition The declared fields to set.
 	 *
-	 * @return void
+	 * @return bool Whether anything changed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function update(string $uuid, array $definition): void {
+	public function update(string $uuid, array $definition): bool {
 		$flow   = $this->mapper->findByUuid($uuid);
 		$before = json_encode($flow->jsonSerialize());
 		self::declare(flow: $flow, definition: $definition);
 		if (json_encode($flow->jsonSerialize()) === $before) {
-			return;
+			return false;
 		}
 
 		$flow->setUpdated(new DateTime());
 		$this->mapper->update($flow);
+
+		return true;
 	}//end update()
 
 	/**
@@ -195,19 +197,37 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 * @param string $uuid          The flow uuid.
 	 * @param bool   $shippedUpdate Whether it goes out as the next version of a published flow.
 	 *
-	 * @return void
+	 * @return int|null The version number published, null when a shipped update had none to follow.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function publish(string $uuid, bool $shippedUpdate): void {
+	public function publish(string $uuid, bool $shippedUpdate): ?int {
 		$flow = $this->mapper->findByUuid($uuid);
 		if ($shippedUpdate === true) {
-			$this->versions->publishShippedUpdate(flow: $flow);
-			return;
+			return $this->versions->publishShippedUpdate(flow: $flow)?->getVersion();
 		}
 
-		$this->versions->publish(flow: $flow);
+		return $this->versions->publish(flow: $flow)->getVersion();
 	}//end publish()
+
+	/**
+	 * Whether a flow with this uuid is stored, read unscoped.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function isStored(string $uuid): bool {
+		try {
+			$this->mapper->findByUuid($uuid);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+
+		return true;
+	}//end isStored()
 
 	/**
 	 * Delete a flow with its trigger rows.

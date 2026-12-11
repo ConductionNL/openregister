@@ -43,7 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
@@ -123,7 +122,6 @@ use OCA\OpenRegister\Service\Flow\Timer\TermDiagnostic;
 use OCA\OpenRegister\Service\Flow\Timer\TermDiagnosticInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinitionsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendars;
-use OCA\OpenRegister\Service\Interaction\ReadStateService;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
@@ -420,14 +418,15 @@ final class FlowWiringTest extends TestCase {
 	}//end testTheFacetWeekNumberingPortIsAnsweredByTheWorkingCalendars()
 
 	/**
-	 * The three Core render ports are answered by the Processes services that keep the state.
+	 * The two Core render ports Processes answers are answered by the services that keep the state.
+	 *
+	 * The unread marker is Core's own read state, bound in Core's map.
 	 *
 	 * @return void
 	 */
 	public function testTheRenderMarkerPortsAreAnsweredByTheInteractionServices(): void {
 		$ports = [
 			ObjectWatchMarkersInterface::class => WatcherService::class,
-			ObjectUnreadMarkerInterface::class => ReadStateService::class,
 			RunnableActionsInterface::class    => ObjectActionList::class,
 		];
 		foreach ($ports as $port => $service) {
@@ -525,7 +524,6 @@ final class FlowWiringTest extends TestCase {
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				ObjectWatchMarkersInterface::class         => WatcherService::class,
-				ObjectUnreadMarkerInterface::class         => ReadStateService::class,
 				RunnableActionsInterface::class            => ObjectActionList::class,
 				BulkRowRefusalsInterface::class            => DecisionTableBulkGuard::class,
 				DependentValueCheckInterface::class        => DependentValueListener::class,
