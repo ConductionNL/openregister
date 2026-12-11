@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Case;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -74,12 +75,18 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function load(string $caseUuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
-			id: $caseUuid,
-			options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::SCHEMA_SLUG),
-			_rbac: true,
-			_multitenancy: true
-		));
+		try {
+			return WriteCause::asLookup(fn () => $this->objectService->find(
+				id: $caseUuid,
+				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::SCHEMA_SLUG),
+				_rbac: true,
+				_multitenancy: true
+			));
+		} catch (DoesNotExistException) {
+			// The object layer throws for an id no table holds; every caller reads
+			// null as "absent or not yours" and answers 404, never a 500.
+			return null;
+		}
 	}//end load()
 
 	/**
