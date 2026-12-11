@@ -92,19 +92,23 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** a stored CSV pack mapping `Naam→title` and `Actief→active (bool-map)`
 - **WHEN** a user with manage permission imports a CSV with those legacy columns passing `packId`
 - **THEN** the saved objects carry `title`/`active` values produced by the pack and the summary reports them as created/updated via the unchanged bulk save path
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by ImportServiceMigrationPackTest::testCsvImportWithPackMapsColumnsToTargetProperties}
 
 #### Scenario: Mapping errors surface in the existing per-row error report
 - **GIVEN** a CSV import with a pack where one row's required source is empty and another row's lookup is unresolved
 - **WHEN** the import runs
 - **THEN** both rows are excluded from the save, each reported with its row number, the source column, the transform, and `type: MigrationPackMappingError`, while valid rows still import
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by ImportServiceMigrationPackTest::testCsvImportWithPackRequiredFieldMissingExcludesRowAndReportsError and ImportServiceMigrationPackTest::testCsvImportWithPackLookupLiteralLeakGuardExcludesUnresolvedRow}
 
 #### Scenario: Unknown packId fails fast
 - **WHEN** a user imports with `packId: "does-not-exist"`
 - **THEN** the system returns HTTP 400 naming the missing pack before reading the file
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by RegistersControllerImportGoldenTest::testImportMatchesGolden}
 
 #### Scenario: packId on an unsupported import type is rejected, not ignored
 - **WHEN** a user passes `packId` on an Excel or configuration-bundle import
 - **THEN** the system returns HTTP 400 explaining packs apply to CSV/JSON row imports
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by RegistersControllerImportGoldenTest::testImportMatchesGolden}
 
 ### Requirement: Dry-run import MUST map and validate all rows while saving nothing
 `POST /api/registers/{id}/import` SHALL accept a `dryRun` boolean parameter. When true (with or without a pack), the import SHALL map every row, validate each mapped object against the target schema via the read-only validation handler, and return a per-row report (`dryRun: true`, `validRows`, `invalidRows`, and per-row `{index, valid, errors, preview}`) — while invoking NO object save operation of any kind: `created`/`updated`/`unchanged` SHALL be empty and no object, audit row, or other persistent artifact SHALL be produced. This SHALL be genuinely side-effect-free — a pre-import quote, not a write-then-rollback.
@@ -114,11 +118,13 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **WHEN** the user imports with `packId` and `dryRun=1`
 - **THEN** the response reports `dryRun: true`, 2 valid rows with mapped previews, and empty created/updated lists
 - **AND** `ObjectService::saveObjects()` and `saveObject()` are never invoked
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by ImportServiceMigrationPackTest::testCsvImportDryRunNeverCallsSaveObjects and ImportServiceMigrationPackTest::testJsonImportDryRunNeverCallsSaveObject}
 
 #### Scenario: Dry-run reports schema-invalid rows per row
 - **GIVEN** a row that maps successfully but fails target-schema validation
 - **WHEN** a dry-run import runs
 - **THEN** that row is reported `valid: false` with the validation error message, counted in `invalidRows`, and nothing is saved
+- @e2e exclude {no screen: reached only through the packId and dryRun parameters of the register import API (POST /api/registers/{id}/import), the register import UI posts neither and the record-import dialog uses its own endpoint, so no page shows or drives it; asserted by ImportServiceMigrationPackTest::testCsvImportDryRunReportsInvalidRows}
 
 ### Requirement: The system MUST seed one built-in reference pack marked as a template
 On install and upgrade, a repair step SHALL seed the `zgw-zaken-json` pack (`builtin: true`, no owner) mapping the ZGW Zaken API export shape — `identificatie`, `omschrijving`, `startdatum`, `einddatum`, `status`, `zaaktype` (URL→code lookup), `vertrouwelijkheidaanduiding` — onto generic case-like target properties. Its description SHALL state it is a template requiring target-schema selection and a real zaaktype catalogue mapping; its zaaktype lookup SHALL ship with only a placeholder map entry and no default, so unmapped zaaktype URLs fail loudly by design. Seeding SHALL be idempotent (skipped when the slug exists, including after admin customisation or deletion-then-recreate) and SHALL never fail the migration on error. Packs for proprietary vendor formats SHALL NOT be fabricated.
@@ -131,6 +137,7 @@ On install and upgrade, a repair step SHALL seed the `zgw-zaken-json` pack (`bui
 - **GIVEN** an admin has customised the seeded `zgw-zaken-json` pack
 - **WHEN** the repair step runs again on the next upgrade
 - **THEN** the customised pack is left untouched and no duplicate is created
+- @e2e exclude {no screen: the seed runs only in the SeedZgwZakenMigrationPack repair step on install or upgrade, no page shows or drives it; asserted by SeedZgwZakenMigrationPackBehaviourTest::testAPackAlreadyPresentIsNotSeededAgain}
 
 ### Requirement: Administrators MUST be able to list and edit migration packs in the OpenRegister UI
 

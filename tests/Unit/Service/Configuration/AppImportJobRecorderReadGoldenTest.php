@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +50,7 @@ class AppImportJobRecorderReadGoldenTest extends TestCase {
 		);
 		$appConfig->method('getKeys')->willReturn(array_keys($config));
 
-		return new AppImportJobRecorder($this->createMock(AuditTrailMapperInterface::class), $appConfig, new NullLogger());
+		return new AppImportJobRecorder($this->createMock(AuditRecorderInterface::class), $appConfig, new NullLogger());
 	}//end recorder()
 
 	public function testJobsKeepsWellFormedEntriesAndCastsThem(): void {

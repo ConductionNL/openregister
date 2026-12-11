@@ -28,10 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Notification;
 
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Webhook;
-use OCA\OpenRegister\Db\WebhookMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookSubscriptionsInterface;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCP\EventDispatcher\Event;
@@ -50,13 +48,13 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	/**
 	 * Constructor.
 	 *
-	 * @param WebhookMapperInterface $webhookMapper Mapper used to upsert Webhook rows.
+	 * @param WebhookSubscriptionsInterface $webhooks The webhook subscriptions the installer upserts.
 	 * @param LoggerInterface $logger Logger for installer diagnostics.
 	 * @param IUserSession $userSession The user the schema is saved for.
 	 * @param IGroupManager $groupManager Says whether that user is an administrator.
 	 */
 	public function __construct(
-		private readonly WebhookMapperInterface $webhookMapper,
+		private readonly WebhookSubscriptionsInterface $webhooks,
 		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
@@ -186,14 +184,14 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 
 			if ($existing === null) {
 				$payload['uuid'] = (string)\Symfony\Component\Uid\Uuid::v4();
-				$this->webhookMapper->createFromArray($payload);
+				$this->webhooks->subscribe(definition: $payload);
 				$this->logger->info(
 					sprintf('[NotificationsAnnotationInstaller] created Webhook "%s"', $webhookName)
 				);
 				return;
 			}
 
-			$this->webhookMapper->updateFromArray($existing->getId(), $payload);
+			$this->webhooks->resubscribe(webhookId: (int) $existing['id'], definition: $payload);
 			$this->logger->info(
 				sprintf('[NotificationsAnnotationInstaller] updated Webhook "%s"', $webhookName)
 			);
@@ -246,14 +244,13 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @param string $name The webhook's `name` field.
 	 *
-	 * @return Webhook|null The matching webhook, or null when none is found.
+	 * @return array<string, mixed>|null The matching subscription, or null when none is found.
 	 */
-	private function findByName(string $name): ?Webhook {
+	private function findByName(string $name): ?array {
 		try {
-			$matches = $this->webhookMapper->findAll(ListQuery::unbounded(filters: ['name' => $name]));
-			foreach ($matches as $w) {
-				if ($w->getName() === $name) {
-					return $w;
+			foreach ($this->webhooks->subscriptions() as $subscription) {
+				if (($subscription['name'] ?? null) === $name) {
+					return $subscription;
 				}
 			}
 		} catch (\Throwable $e) {

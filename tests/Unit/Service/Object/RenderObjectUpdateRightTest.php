@@ -48,6 +48,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -68,7 +69,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return array The serialised object.
 	 */
-	private function renderAs(array $groups, array|string $extend, array $actions = [], string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null): array {
+	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null): array {
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setSlug('case');
@@ -169,10 +170,10 @@ class RenderObjectUpdateRightTest extends TestCase {
 				)
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
-				logger: new NullLogger(),
+				logger: ($logger ?? new NullLogger()),
 				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: null),
 				request: null,
-				container: $container
+				container: ($withContainer === true ? $container : null)
 			),
 			propertyRbacHandler: $this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)
 		);
@@ -261,6 +262,39 @@ class RenderObjectUpdateRightTest extends TestCase {
 
 		$this->assertArrayNotHasKey('can', $rendered['@self']);
 	}//end testNoMarkerWithoutTheExtend()
+	/**
+	 * A render without a DI container cannot ask anybody about rights, so it
+	 * claims none even when the caller asked for them.
+	 *
+	 * @return void
+	 */
+	public function testNoMarkerWithoutAContainer(): void {
+		$debug  = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string|\Stringable $message) use (&$debug): void {
+				$debug[] = (string)$message;
+			}
+		);
+
+		$rendered = $this->renderAs(['editors'], ['@self.can'], withContainer: false, logger: $logger);
+
+		$this->assertArrayNotHasKey('can', $rendered['@self']);
+		// Skipped on purpose, not by a failure the marker step had to swallow.
+		$this->assertSame([], preg_grep('/update right marker skipped/', $debug));
+	}//end testNoMarkerWithoutAContainer()
+
+	/**
+	 * An object without an owner is judged on the caller's groups alone: an
+	 * editor may update it, but nobody owns it, so it is not theirs to manage.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessObjectIsJudgedOnGroups(): void {
+		$this->assertSame(['update' => true, 'manage' => false], $this->renderAs(['editors'], ['@self.can'], owner: null)['@self']['can'] ?? null);
+		$this->assertSame(['update' => false, 'manage' => false], $this->renderAs(['readers'], ['@self.can'], owner: null)['@self']['can'] ?? null);
+	}//end testAnOwnerlessObjectIsJudgedOnGroups()
+
 	/**
 	 * An administrator may manage an object somebody else owns.
 	 *
