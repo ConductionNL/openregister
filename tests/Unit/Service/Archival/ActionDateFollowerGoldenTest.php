@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -89,7 +89,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	 */
 	public function testFrozenOrPeriodlessRecordsAreLeftAlone(): void {
 		$this->calculator->expects($this->never())->method('calculate');
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$blocks = [
 			['archiefstatus' => 'transferred', 'bewaartermijn' => 'P5Y'],
@@ -127,7 +127,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 		$this->setUp();
 		$object = $this->record(['bewaartermijn' => 'P5Y']);
 		$this->calculator->method('calculate')->willReturn(null);
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 		$this->assertFalse($this->follower->follow($object, new Schema()), 'no date before, none now');
 	}//end testAnUnchangedDateChangesNothing()
 
@@ -139,9 +139,9 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	public function testALostSourceDateClearsTheDate(): void {
 		$object = $this->record(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2031-01-01', 'other' => 'kept']);
 		$this->calculator->method('calculate')->willReturn(null);
-		$this->audit->expects($this->once())->method('recordObjectEvent')->with(
+		$this->audit->expects($this->once())->method('writeObjectEvent')->with(
 			$this->callback(
-				static fn (ObjectAuditEvent $event): bool => $event->object === $object
+				static fn (ObjectAuditEntry $event): bool => $event->object === $object
 					&& $event->action === 'archival.destruction_date_removed'
 					&& $event->context === [
 						'archiefactiedatum' => ['old' => '2031-01-01', 'new' => null],
@@ -163,7 +163,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	public function testANewDateIsStoredAndLogged(): void {
 		$object = $this->record(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2031-01-01', 'other' => 'kept']);
 		$this->calculator->method('calculate')->willReturn('2032-02-02');
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->assertTrue($this->follower->follow($object, new Schema()));
 		$this->assertSame(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2032-02-02', 'other' => 'kept'], $object->getRetention());
