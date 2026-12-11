@@ -32,7 +32,8 @@ use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -49,7 +50,6 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
-use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -102,9 +102,9 @@ final class BulkJobExecutorTest extends TestCase {
 	/**
 	 * The audit entries each member gets.
 	 *
-	 * @var AuditTrailMapper
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private AuditTrailMapper $auditTrailMapper;
+	private ObjectAuditRecorderInterface $auditTrailMapper;
 
 	/**
 	 * Actor lookup.
@@ -139,7 +139,7 @@ final class BulkJobExecutorTest extends TestCase {
 		$this->registry = $this->createMock(BulkActionRegistry::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = $this->createMock(ObjectAuditRecorderInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 
 		$this->memberMapper->method('createFromArray')->willReturnCallback(
@@ -448,14 +448,12 @@ final class BulkJobExecutorTest extends TestCase {
 
 		$context = null;
 		$this->auditTrailMapper->expects($this->once())
-			->method('recordObjectEvent')
-			->willReturnCallback(AuditTrailEvents::positional(
-				function (ObjectEntity $object, string $action, array $ctx = [], ?string $actorId = null, ?string $actorName = null) use (&$context) {
-					$context = ['action' => $action, 'context' => $ctx, 'actor' => $actorId];
-
-					return new \OCA\OpenRegister\Db\AuditTrail();
+			->method('writeObjectEvent')
+			->willReturnCallback(
+				function (ObjectAuditEntry $entry) use (&$context): void {
+					$context = ['action' => $entry->action, 'context' => $entry->context, 'actor' => $entry->actorId, 'name' => $entry->actorName];
 				}
-			));
+			);
 
 		$this->executor()->processBatch($job, 25);
 
@@ -463,6 +461,7 @@ final class BulkJobExecutorTest extends TestCase {
 		$this->assertSame('job-uuid', $context['context']['bulkJob']);
 		$this->assertSame('Hans left on the 30th.', $context['context']['reason']);
 		$this->assertSame('coordinator', $context['actor']);
+		$this->assertNull($context['name']);
 	}
 
 	/**
@@ -521,7 +520,7 @@ final class BulkJobExecutorTest extends TestCase {
 		$job = $this->job(BulkJob::STATE_RUNNING);
 		$member = $this->pendingRun($job, ['a' => $this->object('a')]);
 		$this->permissionHandler->method('hasPermission')->willReturn(false);
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$calls = [];
 		$this->registry->method('get')->willReturn($this->action([], BulkActionResult::applied(), $calls));
@@ -557,7 +556,7 @@ final class BulkJobExecutorTest extends TestCase {
 		$member = $this->pendingRun($job, ['a' => $this->object('a')]);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
 		$this->registry->method('get')->willReturn($this->action());
-		$this->auditTrailMapper->method('recordObjectEvent')->willThrowException(new \RuntimeException('audit table locked'));
+		$this->auditTrailMapper->method('writeObjectEvent')->willThrowException(new \RuntimeException('audit table locked'));
 
 		$this->executor()->processBatch($job, 25);
 

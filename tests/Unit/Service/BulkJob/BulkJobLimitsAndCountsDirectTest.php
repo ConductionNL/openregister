@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -153,7 +153,7 @@ class BulkJobLimitsAndCountsDirectTest extends TestCase {
 				$this->createMock(BulkJobMapper::class),
 				$members,
 				$this->createMock(SchemaMapper::class),
-				$this->createMock(AuditTrailMapper::class)
+				$this->createMock(ObjectAuditRecorderInterface::class)
 			),
 			services: new BulkJobExecutorServices(
 				$this->createMock(BulkSelectionResolver::class),

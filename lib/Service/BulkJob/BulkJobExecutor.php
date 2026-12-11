@@ -34,10 +34,6 @@ use OCA\OpenRegister\BulkAction\BulkActionInvoker;
 use OCA\OpenRegister\BulkAction\BulkActionOutcomeInterface;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
-use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -46,6 +42,7 @@ use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -467,8 +464,8 @@ class BulkJobExecutor {
 	 */
 	private function recordAudit(BulkJob $job, ObjectEntity $object): void {
 		try {
-			$this->stores->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
+			$this->stores->auditTrailMapper->writeObjectEvent(
+				entry: new ObjectAuditEntry(
 					object: $object,
 					action: 'bulk.applied',
 					context: [
@@ -476,7 +473,7 @@ class BulkJobExecutor {
 						'bulkAction' => $job->getAction(),
 						'reason' => $job->getJustification(),
 					],
-					options: new ObjectAuditEventOptions(actor: new NamedActor(id: $job->getStartedBy()))
+					actorId: $job->getStartedBy()
 				)
 			);
 		} catch (\Throwable $exception) {
