@@ -68,7 +68,7 @@ class ScheduleAuditTrail {
 	public function recordRunAs(CompiledScheduleFlow $compiled, ?string $previous): void {
 		$entry = $this->entryFor(compiled: $compiled);
 		$entry->setChanged(
-			['schedule' => $compiled->schedule->id, 'from' => $previous, 'to' => $compiled->release->publisher]
+			['schedule' => $compiled->scheduleId, 'from' => $previous, 'to' => $compiled->release->publisher]
 		);
 		$this->audit->applyRetentionExpiry(auditTrail: $entry, objectEntity: $compiled->release->application);
 		$this->audit->insert($entry);
