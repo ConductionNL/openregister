@@ -103,3 +103,4 @@
 - 2026-12-11T00:12:22Z coordinator merged nextcloud-vue#3458 (dialog-shell 3.5 ticked). All PRs of this run merged
 - 2026-12-11T00:39:54Z OVERFLOW run start (acct5, lease app-widget-kit-4). Check queued nc-vue PRs, then first unleased issue batch
 - 2026-12-11T01:02:48Z re-posted MERGE PLEASE nextcloud-vue#3466 and #3309 (dirty again after tonight's merges; development merged in). PR nextcloud-vue#3472 (five development reds, full jest green) MERGE PLEASE. LAUNCHPAD/NCVUE/DOSSIQ issue batches: all taken or merged, no new SudoThijn 'Still to do' since 22:30Z
+- 2026-12-11T01:04:35Z OVERFLOW step 2: PR nextcloud-vue#3473 archives cell-link-nextcloud-base + search-related-through (MERGE PLEASE). launchpad/portaliq/buildiq have no open openspec changes
