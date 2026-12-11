@@ -3974,7 +3974,7 @@ Db/ApiCallKey.php,,Db,,,,,Integrations
 Db/ApiCallKeys.php,,Db,,,,,Integrations
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
 Db/ApplicationMapperInterface.php,,Db,,,,,Integrations
-Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
+Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
 Db/AuditTrail/ActionWindow.php,,Db,,,,,Core
@@ -5722,3 +5722,4 @@ Kernel/Contracts/Core/AbsoluteIriCheckInterface.php,,Kernel,,,,,Core
 Command/Support/ApprovalRollbackRun.php,,Command,,,,,Processes
 Kernel/Contracts/Core/TranslationProjectionInterface.php,,Kernel,,,,,Core
 Notifications/Service/NotificationStatistics.php,21,Notifications,Notifications,Notifications/Service/NotificationStatistics.php,0,,Notifications
+Db/AuditTrail/PartyQueryRefusal.php,,Db,,,,,Kernel
