@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
@@ -140,7 +141,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				ProcessingReadsInterface::class => $history,
-				ProcessingLogService::class => $processingLog,
+				ProcessingReadLogInterface::class => $processingLog,
 			}
 		);
 
