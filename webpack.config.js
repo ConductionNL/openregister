@@ -329,6 +329,13 @@ webpackConfig.resolve.alias = {
 		__dirname,
 		'node_modules/@nextcloud/vue/dist/index.mjs',
 	),
+	// translate()/t() answer a plain label once per catalogue instead of
+	// running DOMPurify over it on every call (src/shims/nextcloud-l10n.js).
+	'@nextcloud/l10n$': path.resolve(__dirname, 'src/shims/nextcloud-l10n.js'),
+	'@nextcloud/l10n-actual$': path.resolve(
+		__dirname,
+		'node_modules/@nextcloud/l10n/dist/index.mjs',
+	),
 	// Shim for floating-vue compatibility: adds getScrollParents (0.x API) as alias for getOverflowAncestors (1.x API)
 	'@floating-ui/dom$': path.resolve(__dirname, 'src/shims/floating-ui-dom.js'),
 	'@floating-ui/dom-actual': path.resolve(
