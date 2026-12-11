@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 
 /**
  * The schema after the Core configuration check settled its configuration.
@@ -37,12 +38,14 @@ final class CheckedSchema {
 	/**
 	 * Settle the schema's unchecked configuration and return the schema.
 	 *
+	 * With the calendar date check Processes contributes, as the SchemaMapper the container builds has it.
+	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return Schema The same schema.
 	 */
 	public static function settled(Schema $schema): Schema {
-		(new ConfigurationCheck())->settle(schema: $schema);
+		(new ConfigurationCheck(calendarDates: new CalendarDateDeclarationCheck()))->settle(schema: $schema);
 
 		return $schema;
 	}//end settled()

@@ -29,11 +29,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use Throwable;
 
 /**
@@ -119,9 +119,45 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testTheSaveRuleMatchesTheRecordedOutcome(array $config, ?array $expected): void {
-		$rules = (new ReflectionClass(objectOrClass: ConfigurationValueRules::class))->newInstanceWithoutConstructor();
+		$rules = new ConfigurationValueRules(calendarDates: new CalendarDateDeclarationCheck());
 		$this->assertSame($expected, $this->outcome(call: fn () => $rules->validateCalendarProviderConfig(config: $config)));
 	}//end testTheSaveRuleMatchesTheRecordedOutcome()
+
+	/**
+	 * The Core port refuses exactly what the static check refuses.
+	 *
+	 * @param array<string, mixed> $config The calendarProvider block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	#[DataProvider('cases')]
+	public function testThePortRefusesWhatTheCheckRefuses(array $config): void {
+		$port = new CalendarDateDeclarationCheck();
+		$this->assertInstanceOf(expected: CalendarDateDeclarationCheckInterface::class, actual: $port);
+		$this->assertSame(
+			expected: $this->outcome(call: fn () => CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config)),
+			actual: $this->outcome(call: fn () => $port->refuseUnusable(calendarConfig: $config))
+		);
+	}//end testThePortRefusesWhatTheCheckRefuses()
+
+	/**
+	 * Without a contributed date check the rules refuse only a missing required field of an enabled block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function testWithoutAContributedCheckOnlyTheRequiredFieldsAreChecked(): void {
+		$rules = new ConfigurationValueRules();
+
+		$this->assertNull(actual: $this->outcome(call: fn () => $rules->validateCalendarProviderConfig(config: ['enabled' => false, 'dates' => 'x'])));
+		$this->assertSame(
+			expected: [\InvalidArgumentException::class, 'calendarProvider.dtstart is required when calendar provider is enabled'],
+			actual: $this->outcome(call: fn () => $rules->validateCalendarProviderConfig(config: ['enabled' => true, 'dates' => 'x']))
+		);
+	}//end testWithoutAContributedCheckOnlyTheRequiredFieldsAreChecked()
 
 	/**
 	 * The check refuses exactly what the declaration reader refuses.
