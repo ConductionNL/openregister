@@ -71,6 +71,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SheetHeading::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(NotAuthorizedException::class)]
+#[UsesClass(HtmlReportWriter::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**

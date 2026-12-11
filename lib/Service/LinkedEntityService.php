@@ -33,8 +33,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\Object\PermissionEnforcementInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -102,9 +102,9 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	/**
 	 * RBAC handler for write-permission checks (SEC-CTRL-4).
 	 *
-	 * @var PermissionEnforcementInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionEnforcementInterface $permissionHandler;
+	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * Deep-link registry service for cross-app deep links.

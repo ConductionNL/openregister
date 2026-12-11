@@ -89,6 +89,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ScopeAudit::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
+#[UsesClass(DenyEntryMatcher::class)]
 class PermissionMatrixControllerTest extends TestCase {
 
 	/**

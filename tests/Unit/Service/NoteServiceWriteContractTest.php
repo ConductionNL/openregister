@@ -35,7 +35,7 @@ use OCA\OpenRegister\Exception\NoteEditForbiddenException;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -87,7 +87,7 @@ class NoteServiceWriteContractTest extends TestCase {
 		$this->comments = $this->createMock(ICommentsManager::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->versions = $this->createMock(NoteVersionService::class);
-		$visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value) => ($value ?? 'internal'));
 		$this->versions->method('summaries')->willReturn([]);
 

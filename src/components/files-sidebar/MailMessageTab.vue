@@ -40,7 +40,8 @@
 				sandbox="allow-popups allow-popups-to-escape-sandbox"
 				referrerpolicy="no-referrer"
 				:title="t('openregister', 'Message body')"
-				:srcdoc="document" />
+				:src="frameSrc"
+				:srcdoc="frameSrc ? undefined : document" />
 			<pre v-else class="mail-message-tab__plain">{{ message.plainText || '' }}</pre>
 		</div>
 	</div>
@@ -123,6 +124,22 @@ export default {
 		 */
 		document() {
 			return frameDocument(this.message?.html || '', this.message?.remoteAllowed === true)
+		},
+
+		/**
+		 * The frame's own route once the reader allowed remote content: a
+		 * `srcdoc` frame inherits the Files page's policy, which blocks every
+		 * remote image, so an allowed message is served with its own policy.
+		 * Null while remote references are held (the inline document is stricter).
+		 *
+		 * @return {string|null} The url, or null
+		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 */
+		frameSrc() {
+			if (this.message?.remoteAllowed !== true) {
+				return null
+			}
+			return this.messageUrl('/frame')
 		},
 	},
 

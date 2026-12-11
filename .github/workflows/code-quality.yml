@@ -176,7 +176,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@main
+    uses: ConductionNL/.github/.github/workflows/quality.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
     with:
       app-name: openregister
       php-version: "8.3"
