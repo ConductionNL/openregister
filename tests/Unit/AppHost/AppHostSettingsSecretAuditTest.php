@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -238,9 +239,7 @@ class AppHostSettingsSecretAuditTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unreadableDocuments
-	 */
+	#[DataProvider('unreadableDocuments')]
 	public function testAnUnreadableConfigurationRecordsTheChangeWithoutTheValue(?string $document, ?string $fragment): void {
 		$changed = $this->saveUnderDocument($document, [], $fragment);
 

@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\SchemaImport;
+namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\GgmImporter;

@@ -188,7 +188,10 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
+	 *     the right this node needs does not depend on it.
 	 */
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
@@ -199,7 +202,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that sends Nextcloud notifications in a flow.'];

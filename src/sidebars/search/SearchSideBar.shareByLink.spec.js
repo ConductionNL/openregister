@@ -2,7 +2,7 @@
  * Sharing the active saved view by link: only its owner is offered the
  * action, and the dialog names the view by its id.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -11,6 +11,7 @@ import ViewAccessLinksModal from '../../modals/view/ViewAccessLinksModal.vue'
 import SearchSideBar from './SearchSideBar.vue'
 import { viewsStore } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

@@ -8,11 +8,10 @@ import {
 	listPageQuery,
 	listPagination,
 	storeRequest,
-	withoutIds,
 } from '../../services/listPage.js'
 import { mergedStatisticsActions, statisticsGetter } from './trailStatistics.js'
 
-const apiUrl = '/index.php/apps/openregister/api'
+const apiUrl = '/index.php/apps/openregister/api/v1'
 
 /**
  * The statistics with every count at 0.
@@ -56,6 +55,12 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		// Filters
 		auditTrailFilters: {},
 		auditTrailSearch: '',
+
+		// REQ-HSA-011: which trail the page reads. `domain` (record history) is
+		// the server's default; `administrative` reads the schema, register,
+		// organisation and settings changes. Kept apart from the sidebar
+		// filters, which the sidebar replaces wholesale.
+		auditTrailCategory: 'domain',
 
 		// Sort: `{ field: 'ASC' | 'DESC' }`, empty for the server default
 		// (newest first). Kept here so paging keeps the order a header chose.
@@ -116,6 +121,39 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		},
 
 		/**
+		 * Choose the trail the list reads: `domain`, `administrative`, or
+		 * `settings` (the administrative rows of settings changes); any other
+		 * value reads as `domain`.
+		 *
+		 * @param {string} category - The category
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 */
+		setAuditTrailCategory(category) {
+			this.auditTrailCategory = ['administrative', 'settings'].includes(category) ? category : 'domain'
+		},
+
+		/**
+		 * The filters a list request sends: the sidebar's, plus the category
+		 * when it is not the server's default.
+		 *
+		 * @return {object} The filters
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 */
+		listFilters() {
+			if (this.auditTrailCategory === 'settings') {
+				// Settings changes are administrative rows whose action is settings.*.
+				return { ...this.auditTrailFilters, category: 'administrative', action: 'settings.*' }
+			}
+			if (this.auditTrailCategory !== 'administrative') {
+				return this.auditTrailFilters
+			}
+			return { ...this.auditTrailFilters, category: 'administrative' }
+		},
+
+		/**
 		 * Set audit trail search
 		 *
 		 * @param {string} search - The search term
@@ -148,7 +186,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		async fetchAuditTrails(options = {}) {
 			const query = listPageQuery(options, {
 				search: this.auditTrailSearch,
-				filters: this.auditTrailFilters,
+				filters: this.listFilters(),
 				sort: this.auditTrailSort,
 			})
 			return storeRequest(this, {
@@ -159,51 +197,6 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 				keep: (data) => {
 					this.setAuditTrailList(copiedResults(data))
 					this.setAuditTrailPagination(listPagination(data, 50))
-				},
-			})
-		},
-
-		/**
-		 * Delete a single audit trail
-		 *
-		 * @param {string|number} id - The ID of the audit trail to delete
-		 * @return {Promise<object>} The response data
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		async deleteAuditTrail(id) {
-			return storeRequest(this, {
-				url: `${apiUrl}/audit-trails/${id}`,
-				request: {
-					method: 'DELETE',
-					failure: 'Failed to delete audit trail',
-				},
-				log: (error) => console.error('Error deleting audit trail:', error),
-				keep: () => {
-					this.auditTrailList = withoutIds(this.auditTrailList, [id])
-				},
-			})
-		},
-
-		/**
-		 * Delete multiple audit trails
-		 *
-		 * @param {Array} ids - Array of audit trail IDs to delete
-		 * @return {Promise<object>} The response data
-		 *
-		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 */
-		async deleteMultipleAuditTrails(ids) {
-			return storeRequest(this, {
-				url: `${apiUrl}/audit-trails`,
-				request: {
-					method: 'DELETE',
-					body: { ids },
-					failure: 'Failed to delete audit trails',
-				},
-				log: (error) => console.error('Error deleting audit trails:', error),
-				keep: () => {
-					this.auditTrailList = withoutIds(this.auditTrailList, ids)
 				},
 			})
 		},
@@ -236,7 +229,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		sharedListRequest() {
 			const { limit, page } = this.auditTrailPagination
 			const key = JSON.stringify([
-				this.auditTrailFilters,
+				this.listFilters(),
 				this.auditTrailSearch,
 				this.auditTrailSort,
 				limit,

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,9 +49,7 @@ class FlowErrorPolicyTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider steps
-	 */
+	#[DataProvider('steps')]
 	public function testThePolicyOfAStep(?array $step, string $policy, bool $continues): void {
 		$this->assertSame($policy, FlowErrorPolicy::for($step));
 		$this->assertSame($continues, FlowErrorPolicy::continues($step));

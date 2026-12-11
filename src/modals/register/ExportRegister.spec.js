@@ -3,7 +3,7 @@
  * format chosen when the server gives no file name
  * (export-open-formats-and-public-download, task 3.1).
  *
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -34,7 +34,7 @@ function fileName(format, headers = {}) {
 }
 
 describe('ExportRegister formats', () => {
-	it('offers CSV, TSV, JSON, XML and Excel, each by its own name', () => {
+	it('offers CSV, TSV, JSON, XML, PDF and Excel, each by its own name', () => {
 		const formats = ExportRegister.data.call({}).exportFormats
 
 		expect(formats).toEqual([
@@ -43,6 +43,7 @@ describe('ExportRegister formats', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 	})
 

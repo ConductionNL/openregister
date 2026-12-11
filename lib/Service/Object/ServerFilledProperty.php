@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
  * draft policy's `required` excusals and the form's mapping check both ask it, so
  * a draft that one accepts the other accepts too.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class ServerFilledProperty {
 
@@ -56,7 +56,7 @@ final class ServerFilledProperty {
 	 *
 	 * @return bool True when no field needs to.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public static function isServerFilled(array $property): bool {
 		if (array_key_exists('default', $property) === true || isset($property['computed']) === true) {

@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('openregister', 'Translation')"
 		size="normal"
@@ -68,14 +68,14 @@
 				</NcButton>
 			</div>
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -97,7 +97,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,

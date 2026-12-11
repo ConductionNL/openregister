@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(PromotionRemap::class)]
 #[UsesClass(PromotionComponent::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 final class PromotionServiceTest extends TestCase {
 
 	private const SOURCE = '11111111-1111-4111-8111-111111111111';

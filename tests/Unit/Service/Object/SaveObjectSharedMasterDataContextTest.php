@@ -162,6 +162,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SaveObjectSharedMasterDataContextTest extends TestCase {
 
@@ -242,8 +251,8 @@ class SaveObjectSharedMasterDataContextTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

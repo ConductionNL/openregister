@@ -12,6 +12,7 @@ import { objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
@@ -57,7 +58,7 @@ function mockModule(name) {
 	return { __esModule: true, default: { name, render: () => null } }
 }
 
-const LOADERS = ['getFiles', 'getAuditTrails', 'getRelations', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext', 'releaseLiveSubscription']
+const LOADERS = ['loadOpenedTabs', 'loadTab', 'getFiles', 'getAuditTrails', 'getRelations', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext', 'releaseLiveSubscription']
 
 /**
  * A view context whose loaders are spies.
@@ -66,7 +67,7 @@ const LOADERS = ['getFiles', 'getAuditTrails', 'getRelations', 'countOpenTasks',
  * @return {object} The context
  */
 function view(state = {}) {
-	const ctx = { currentActiveObject: null, fileLoading: false, pagination: { files: { limit: 20, currentPage: 3 } }, ...state }
+	const ctx = { currentActiveObject: null, fileLoading: false, openedTabs: { files: false, relations: false, auditTrails: false }, pagination: { files: { limit: 20, currentPage: 3 } }, ...state }
 	for (const name of LOADERS) ctx[name] = jest.fn()
 	return ctx
 }
@@ -90,6 +91,53 @@ describe('ObjectDetails — tab pages', () => {
 	})
 })
 
+describe('ObjectDetails — tab lists read on open', () => {
+	it('mounts without reading the files, relations or audit trail lists', () => {
+		objectStore.objectItem = { id: 'a' }
+		const ctx = view()
+
+		ObjectDetails.mounted.call(ctx)
+
+		expect(ctx.loadOpenedTabs).toHaveBeenCalledTimes(1)
+		expect(ctx.getAuditTrails).not.toHaveBeenCalled()
+		expect(ctx.getFiles).not.toHaveBeenCalled()
+		expect(ctx.getRelations).not.toHaveBeenCalled()
+	})
+
+	it('reads a tab list once, the first time its tab opens', () => {
+		const ctx = view()
+		ctx.loadTab = ObjectDetails.methods.loadTab.bind(ctx)
+
+		for (const tab of ['files', 'files', 'relations', 'relations', 'auditTrails', 'auditTrails']) {
+			ObjectDetails.methods.openTab.call(ctx, tab)
+		}
+
+		expect(ctx.openedTabs).toEqual({ files: true, relations: true, auditTrails: true })
+		expect(ctx.getFiles).toHaveBeenCalledTimes(1)
+		expect(ctx.getRelations).toHaveBeenCalledTimes(1)
+		expect(ctx.getAuditTrails).toHaveBeenCalledTimes(1)
+	})
+
+	it('rereads only the opened tabs when the record changes', () => {
+		const ctx = view({ openedTabs: { files: false, relations: true, auditTrails: false } })
+		ctx.loadTab = ObjectDetails.methods.loadTab.bind(ctx)
+
+		ObjectDetails.methods.loadOpenedTabs.call(ctx)
+
+		expect(ctx.getFiles).not.toHaveBeenCalled()
+		expect(ctx.getAuditTrails).not.toHaveBeenCalled()
+		expect(ctx.getRelations).toHaveBeenCalledTimes(1)
+
+		ctx.openedTabs.files = true
+		ctx.openedTabs.auditTrails = true
+		ObjectDetails.methods.loadOpenedTabs.call(ctx)
+
+		expect(ctx.getFiles).toHaveBeenCalledTimes(1)
+		expect(ctx.getAuditTrails).toHaveBeenCalledTimes(1)
+		expect(ctx.getRelations).toHaveBeenCalledTimes(2)
+	})
+})
+
 describe('ObjectDetails — switching objects', () => {
 	it('reloads every tab and re-subscribes when another object is selected', () => {
 		objectStore.objectItem = { id: 'b' }
@@ -98,9 +146,12 @@ describe('ObjectDetails — switching objects', () => {
 		ObjectDetails.updated.call(ctx)
 
 		expect(ctx.currentActiveObject).toBe('b')
-		for (const name of ['getFiles', 'getAuditTrails', 'getRelations', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext']) {
+		for (const name of ['loadOpenedTabs', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext']) {
 			expect(ctx[name]).toHaveBeenCalledTimes(1)
 		}
+		expect(ctx.getFiles).not.toHaveBeenCalled()
+		expect(ctx.getRelations).not.toHaveBeenCalled()
+		expect(ctx.getAuditTrails).not.toHaveBeenCalled()
 	})
 
 	it('does nothing on an update that keeps the same object', () => {
@@ -127,12 +178,14 @@ describe('ObjectDetails — files', () => {
 	it('fetches the current files page of the selected object, with the loader on until it settles', async () => {
 		let settle
 		objectStore.objectItem = { id: 'o-1' }
-		objectStore.getFiles = jest.fn(() => new Promise((resolve) => { settle = resolve }))
+		objectStore.currentType = '7-9'
+		objectStore.fetchFiles = jest.fn(() => new Promise((resolve) => { settle = resolve }))
 		const ctx = view()
 
 		ObjectDetails.methods.getFiles.call(ctx)
 
-		expect(objectStore.getFiles).toHaveBeenCalledWith('o-1', { limit: 20, page: 3 })
+		// fetchFiles is the filesPlugin action; getFiles is its getter and never fetched.
+		expect(objectStore.fetchFiles).toHaveBeenCalledWith('7-9', 'o-1', { _limit: 20, _page: 3 })
 		expect(ctx.fileLoading).toBe(true)
 		settle()
 		await Promise.resolve()
@@ -142,11 +195,11 @@ describe('ObjectDetails — files', () => {
 
 	it('fetches nothing without a selected object or a files action', () => {
 		const ctx = view()
-		objectStore.getFiles = jest.fn()
+		objectStore.fetchFiles = jest.fn()
 
 		ObjectDetails.methods.getFiles.call(ctx)
 		objectStore.objectItem = { id: 'o-1' }
-		delete objectStore.getFiles
+		delete objectStore.fetchFiles
 		ObjectDetails.methods.getFiles.call(ctx)
 
 		expect(ctx.fileLoading).toBe(false)

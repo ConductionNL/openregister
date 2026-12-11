@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\Files\SimpleFS\ISimpleFolder;
  *
  * Built by FormUploadStore::purge() and passed only between its own helpers.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 final class FormUploadPurgeRun {
 	/**

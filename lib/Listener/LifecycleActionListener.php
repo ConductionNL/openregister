@@ -123,16 +123,30 @@ class LifecycleActionListener implements IEventListener {
 	}//end attemptOf()
 
 	/**
-	 * Whether the schema declares a field and transitions and this edit moves the field to a text value.
+	 * Whether the schema declares a field and transitions and this edit is a transition.
+	 *
+	 * An edit is a transition when it moves the field to a text value, or when the
+	 * engine names a transition for the write while the field keeps its text value:
+	 * a self-transition (from and to the same state, e.g. `compute` on a draft) is
+	 * applied like any other, so its `actions[]` run too. A plain save that leaves
+	 * the field unchanged names no transition and runs nothing.
 	 *
 	 * @param LifecycleEdit $edit The edit.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function movesADeclaredState(LifecycleEdit $edit): bool {
-		return $edit->declaration->field() !== ''
-			&& $edit->declaration->hasTransitions() === true
-			&& $edit->changesStateToText() === true;
+		if ($edit->declaration->field() === '' || $edit->declaration->hasTransitions() === false) {
+			return false;
+		}
+
+		if ($edit->changesStateToText() === true) {
+			return true;
+		}
+
+		return $edit->hasTextState() === true && $this->edits->namesTransition(edit: $edit) === true;
 	}//end movesADeclaredState()
 
 	/**

@@ -34,6 +34,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -216,9 +217,8 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 	 * @param string $path The requested path.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unsafeInstallSources
 	 */
+	#[DataProvider('unsafeInstallSources')]
 	public function testInstallOfAnUnsafeRepoOrPathIsRefusedBeforeTheFetch(string $repo, string $path): void {
 		$this->access->method('canInstall')->willReturn(true);
 		$this->params = ['type' => 'flows', 'repo' => $repo, 'path' => $path];
@@ -325,10 +325,10 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 	 *
 	 * @param string $message The failure message.
 	 *
-	 * @dataProvider forbiddenInstallMessages
 	 *
 	 * @return void
 	 */
+	#[DataProvider('forbiddenInstallMessages')]
 	public function testInstallTrustFailuresAreForbidden(string $message): void {
 		$this->access->method('canInstall')->willReturn(true);
 		$this->params = ['type' => 'flows', 'repo' => 'o/r', 'path' => 'b.json'];
@@ -392,10 +392,10 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 	 *
 	 * @param array<string, string> $params The request.
 	 *
-	 * @dataProvider incompletePublishes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompletePublishes')]
 	public function testAnIncompletePublishIsABadRequest(array $params): void {
 		$this->signIn('alice');
 		$this->access->method('canPublish')->willReturn(true);

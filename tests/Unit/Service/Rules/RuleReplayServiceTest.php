@@ -70,8 +70,8 @@ class RuleReplayServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->jobs = $this->createMock(originalClassName: BulkJobService::class);
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->jobs = $this->createMock(BulkJobService::class);
+		$this->objects = $this->createMock(ObjectService::class);
 	}//end setUp()
 
 	/**
@@ -85,10 +85,10 @@ class RuleReplayServiceTest extends TestCase {
 	 * @return RuleInventoryService The inventory.
 	 */
 	private function inventory(): RuleInventoryService {
-		$triggers = $this->createMock(originalClassName: FlowTriggerMapper::class);
+		$triggers = $this->createMock(FlowTriggerMapper::class);
 		$triggers->method('findBySchema')->willReturn([]);
 
-		$summaries = $this->createMock(originalClassName: RuleRunSummaryMapper::class);
+		$summaries = $this->createMock(RuleRunSummaryMapper::class);
 		$summaries->method('findBySchema')->willReturn([]);
 
 		return new RuleInventoryService(
@@ -146,9 +146,9 @@ class RuleReplayServiceTest extends TestCase {
 	 */
 	private function service(): RuleReplayService {
 		$catalog = new SchemaCatalog(
-			registers: $this->createMock(originalClassName: RegisterMapperInterface::class),
-			schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
-			tables: $this->createMock(originalClassName: MagicMapperInterface::class)
+			registers: $this->createMock(RegisterMapperInterface::class),
+			schemas: $this->createMock(SchemaMapperInterface::class),
+			tables: $this->createMock(MagicMapperInterface::class)
 		);
 
 		return new RuleReplayService(

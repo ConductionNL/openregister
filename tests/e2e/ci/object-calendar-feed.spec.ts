@@ -203,6 +203,14 @@ test.describe('object dates as a calendar feed', () => {
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
+		// The register holds the schema, as a configured register does. A feed
+		// over a schema reads the tables of the registers that list it; a
+		// register that lists nothing holds no table to read.
+		const linked = await admin.patch(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(schemaId)] },
+		})
+		expect(linked.ok(), `linking the schema failed: ${await linked.text()}`).toBeTruthy()
+
 		const shared = await owner.post(`${API}/objects/${registerId}/${schemaId}`, {
 			data: { title: `Bezwaar gedeeld ${RUN}`, beslistermijn: FIRST_DEADLINE },
 		})
@@ -297,11 +305,18 @@ test.describe('object dates as a calendar feed', () => {
 
 		const after = await readFeed(url)
 
-		expect(after, 'the moved deadline is not on the new date').toContain(
+		// The moved object's own events. The other object of this suite keeps
+		// the first deadline, so the feed as a whole still holds that date.
+		const movedEvents = after
+			.split('BEGIN:VEVENT')
+			.slice(1)
+			.filter((block) => block.includes(sharedUuid))
+			.join('BEGIN:VEVENT')
+		expect(movedEvents, 'the moved deadline is not on the new date').toContain(
 			'DTSTART;VALUE=DATE:20261117',
 		)
 		expect(
-			after,
+			movedEvents,
 			'an event was left behind on the old date, which is what a written event does',
 		).not.toContain('DTSTART;VALUE=DATE:20261020')
 

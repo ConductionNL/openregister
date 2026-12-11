@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -263,6 +263,48 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(404, $this->controller()->show(7)->getStatus());
 	}
 
+	public function testTheCreatorReadsTheirOwnPreview(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$response = $this->controller()->show(7);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame($preview->jsonSerialize(), $response->getData());
+	}
+
+	public function testAnAdministratorReadsSomeoneElsesPreview(): void {
+		$this->signIn('beheerder', admin: true);
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('bob');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$this->assertSame(200, $this->controller()->show(7)->getStatus());
+	}
+
+	public function testAPreviewThatDoesNotExistIsNotFound(): void {
+		$this->signIn('alice');
+		$this->previewMapper->method('find')->willThrowException(new DoesNotExistException('none'));
+
+		$response = $this->controller()->show(99);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Import preview not found'], $response->getData());
+	}
+
+	public function testReadingAPreviewNeedsASession(): void {
+		$this->signIn(null);
+		$this->previewMapper->expects($this->never())->method('find');
+
+		$this->assertSame(401, $this->controller()->show(7)->getStatus());
+	}
+
 	/**
 	 * The per-row decisions are the thing an operator reads before deciding
 	 * whether to commit, so the route has to hand back the reason with the
@@ -367,5 +409,34 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('committed', $response->getData()['state']);
 		$this->assertSame(3, $response->getData()['applied']);
+	}
+
+	public function testCreatingAPreviewNeedsASession(): void {
+		$this->signIn(null);
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(401, $this->controller()->create()->getStatus());
+	}
+
+	public function testTheRowsAndTheCommitOfSomeoneElsesPreviewAreNotFound(): void {
+		$this->signIn('bob');
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+		$this->rowMapper->expects($this->never())->method($this->anything());
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(404, $this->controller()->rows(7)->getStatus());
+		$this->assertSame(['error' => 'Import preview not found'], $this->controller()->commit(7)->getData());
+	}
+
+	public function testConfirmingABaseWithoutTheBaseImportIs503(): void {
+		$this->signIn('root', admin: true);
+
+		$response = $this->controller()->confirmBase();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(['error' => 'Importing a whole base is not available'], $response->getData());
 	}
 }

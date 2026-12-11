@@ -276,6 +276,7 @@ class CredentialControllerCharacterisationTest extends TestCase {
 				['identifier' => 'gh', 'title' => 'GitHub'],
 				['identifier' => 'nc', 'kind' => ' oauth2-token-set ', 'baseUrlFrom' => 'instance', 'preview' => true],
 				['identifier' => 'x', 'kind' => 'other', 'baseUrlFrom' => '  ', 'preview' => 'yes'],
+				['identifier' => 'brp', 'kind' => 'client-credentials'],
 			]
 		);
 
@@ -285,6 +286,7 @@ class CredentialControllerCharacterisationTest extends TestCase {
 					['identifier' => 'gh', 'title' => 'GitHub', 'kind' => 'secret', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
 					['identifier' => 'nc', 'title' => 'nc', 'kind' => 'oauth2-token-set', 'requiresInstanceBaseUrl' => true, 'preview' => true, 'origin' => 'catalogue', 'status' => 'admitted'],
 					['identifier' => 'x', 'title' => 'x', 'kind' => 'secret', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
+					['identifier' => 'brp', 'title' => 'brp', 'kind' => 'client-credentials', 'requiresInstanceBaseUrl' => false, 'preview' => false, 'origin' => 'catalogue', 'status' => 'admitted'],
 				],
 			],
 			$this->controller()->providers()->getData()
@@ -335,6 +337,36 @@ class CredentialControllerCharacterisationTest extends TestCase {
 
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame('cred-1', $response->getData()['@self']['id']);
+	}
+
+	/**
+	 * An outside credential's vault reference reaches the mint trimmed, with every part present.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function testAVaultReferenceReachesTheMintTrimmed(): void {
+		$this->catalogue->method('get')->willReturn(['identifier' => 'gh']);
+		$this->params = [
+			'name' => 'Outside token',
+			'provider' => 'gh',
+			'custody' => ' outside ',
+			'vaultRef' => ['connection' => ' kv-main ', 'path' => ' apps/gh '],
+		];
+		$this->broker->expects($this->once())->method('mintCredential')
+			->with(
+				new CredentialMint(
+					name: 'Outside token',
+					provider: 'gh',
+					owner: 'alice',
+					metadata: ['custody' => 'outside', 'vaultRef' => ['connection' => 'kv-main', 'path' => 'apps/gh', 'key' => '']]
+				),
+				$this->anything()
+			)
+			->willReturn($this->credential('alice', ['name' => 'Outside token']));
+
+		$this->assertSame(201, $this->controller()->create()->getStatus());
 	}
 
 	/**

@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\IUser;
  * The user is carried, not an owner: DraftActivation builds the owner from it, so no
  * controller ever writes an owner assertion of its own.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class UserDraftActivation {
 
@@ -39,7 +39,7 @@ final class UserDraftActivation {
 	 * @param IUser                $user    The acting user.
 	 * @param array<string, mixed> $changes Last property values, laid over the stored draft before it is judged.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function __construct(
 		public readonly DraftAddress $address,

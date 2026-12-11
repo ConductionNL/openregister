@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
  * multitenancy on, so an object the caller may not read is simply not found.
  * It is capped at two rows: enough to tell one match from more than one.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 class ObjectKeyResolver {
 
@@ -68,7 +68,7 @@ class ObjectKeyResolver {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identityOf(Schema $schema): ?array {
 		return $this->evaluator->identity(configuration: $schema->getConfiguration());
@@ -85,7 +85,7 @@ class ObjectKeyResolver {
 	 *
 	 * @return array<int,string> The missing property names.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function missing(array $identity, array $values): array {
 		$missing = [];
@@ -111,7 +111,7 @@ class ObjectKeyResolver {
 	 *
 	 * @return array<int,string> The uuids found, in the order found.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function resolve(Register $register, Schema $schema, array $values): array {
 		$identity = $this->identityOf(schema: $schema);

@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { mount } from '@vue/test-utils'
 /**
  * Golden record of what the audit trail changes and details modals share:
@@ -9,7 +10,7 @@ import { mount } from '@vue/test-utils'
  */
 import AuditTrailChanges from './AuditTrailChanges.vue'
 import AuditTrailDetails from './AuditTrailDetails.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => one,
@@ -103,12 +104,9 @@ describe.each([
 
 	beforeEach(() => {
 		logged.length = 0
-		window.OC = {
-			Notification: {
-				showSuccess: (text) => logged.push(['success', text]),
-				showError: (text) => logged.push(['error', text]),
-			},
-		}
+		// Toasts come from @nextcloud/dialogs (OC.Notification is gone on Nextcloud 34).
+		showSuccess.mockImplementation((text) => logged.push(['success', text]))
+		showError.mockImplementation((text) => logged.push(['error', text]))
 		jest.spyOn(console, 'error').mockImplementation(() => {})
 	})
 	afterEach(() => jest.restoreAllMocks())

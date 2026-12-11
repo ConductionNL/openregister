@@ -229,6 +229,6 @@ class ReferentialIntegrityCascadeIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject($data);
-		return $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $schema, false);
+		return $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $schema, false, false);
 	}
 }

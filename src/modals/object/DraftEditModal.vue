@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="draft ? draft.name || draft.key : t('openregister', 'New draft')"
 		size="normal"
 		@closing="$emit('close')">
@@ -45,14 +45,14 @@ SPDX-License-Identifier: EUPL-1.2
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -66,14 +66,14 @@ import { createDraft, parseChanges, updateDraft } from '../../components/object-
  * The changes are the fields the draft sets, as a JSON object; the server
  * keeps only those that differ from the published object.
  *
- * Spec: openspec/changes/records-draft-versions (task 5.1)
+ * Spec: openspec/changes/archive/2026-11-30-records-draft-versions (task 5.1)
  */
 export default {
 	name: 'DraftEditModal',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextArea,
@@ -130,7 +130,7 @@ export default {
 		/**
 		 * Save: create the draft, or add the changes to it; the server's refusal is shown as it is.
 		 *
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async save() {

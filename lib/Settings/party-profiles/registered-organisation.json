@@ -1,0 +1,145 @@
+{
+    "profile": "registered-organisation",
+    "title": "Registered organisation",
+    "description": "What a business register says about an organisation: its standing and dates, its activities, its establishments, its officers and its beneficial owners. A party schema of kind organisation declares x-openregister-party.profile = \"registered-organisation\" and carries these properties under these names, so every app that keeps organisations keeps the same record shape and one page definition reads them all. Every property is optional: a register that does not know a fact leaves it out.",
+    "properties": {
+        "legalStatus": {
+            "type": "string",
+            "title": "Legal status",
+            "description": "The organisation's standing in its register, such as active, in liquidation or dissolved. An app maps the values to its own words."
+        },
+        "statutoryName": {
+            "type": "string",
+            "title": "Statutory name",
+            "description": "The name in the organisation's articles, which can differ from the name it trades under."
+        },
+        "statutorySeat": {
+            "type": "string",
+            "title": "Statutory seat",
+            "description": "The place the articles name as the organisation's seat."
+        },
+        "incorporatedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Incorporated on",
+            "description": "The day the organisation came into being, such as the date of the deed of incorporation."
+        },
+        "registeredOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Registered on",
+            "description": "The day the register entered the organisation."
+        },
+        "deregisteredOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Deregistered on",
+            "description": "The day the register took the organisation off, empty while it is registered."
+        },
+        "financialYearEnd": {
+            "type": "string",
+            "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+            "title": "Financial year end",
+            "description": "The month and day the financial year ends, as MM-DD (12-31 for a calendar year). A deadline that counts from the end of the financial year reads it."
+        },
+        "employees": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "Employees",
+            "description": "How many people work for the organisation, as the register last heard."
+        },
+        "activityCodes": {
+            "type": "array",
+            "title": "Activity codes",
+            "description": "The activities the organisation is registered for, each a code from a classification (such as SBI or NACE) with its description; one of them is the main activity.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "code": { "type": "string", "title": "Code", "description": "The activity code in its classification." },
+                    "description": { "type": "string", "title": "Description", "description": "What the code means, in words." },
+                    "main": { "type": "boolean", "title": "Main activity", "description": "True for the organisation's main activity." }
+                }
+            }
+        },
+        "establishments": {
+            "type": "array",
+            "title": "Establishments",
+            "description": "The places the organisation works from, each with its own number in the register; one of them is the main establishment.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "identifier": { "type": "string", "title": "Establishment number", "description": "The number the register gives the establishment." },
+                    "name": { "type": "string", "title": "Name", "description": "The name the establishment trades under." },
+                    "address": {
+                        "type": "object",
+                        "title": "Visiting address",
+                        "description": "Where the establishment is.",
+                        "properties": {
+                            "street": { "type": "string", "title": "Street", "description": "Street name." },
+                            "houseNumber": { "type": "string", "title": "House number", "description": "House number with any addition." },
+                            "postcode": { "type": "string", "title": "Postcode", "description": "Postal code." },
+                            "place": { "type": "string", "title": "Place", "description": "City or town." },
+                            "country": { "type": "string", "title": "Country", "description": "Country, empty for the register's own country." }
+                        }
+                    },
+                    "main": { "type": "boolean", "title": "Main establishment", "description": "True for the main establishment, false for a branch." },
+                    "commercial": { "type": "boolean", "title": "Commercial", "description": "True when the establishment trades." },
+                    "employees": { "type": "integer", "title": "Employees", "description": "How many people work at the establishment." },
+                    "startedOn": { "type": "string", "format": "date", "title": "Started on", "description": "The day the establishment opened." },
+                    "endedOn": { "type": "string", "format": "date", "title": "Ended on", "description": "The day the establishment closed, empty while it is open." }
+                }
+            }
+        },
+        "officers": {
+            "type": "array",
+            "title": "Officers",
+            "description": "The people who run or represent the organisation, each in a role with the authority the register records and the period they hold it.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "title": "Name", "description": "The officer's name as the register spells it." },
+                    "partyRef": { "type": "string", "title": "Party", "description": "The uuid of the person (or organisation) party this officer is, when the app keeps one." },
+                    "role": { "type": "string", "title": "Role", "description": "The office held, such as director, partner, proxy holder or board member." },
+                    "authority": { "type": "string", "title": "Authority", "description": "How far the officer may bind the organisation, such as alone, jointly or limited." },
+                    "since": { "type": "string", "format": "date", "title": "Since", "description": "The day the officer took office." },
+                    "until": { "type": "string", "format": "date", "title": "Until", "description": "The day the officer left office, empty while in office." },
+                    "birthDate": { "type": "string", "format": "date", "title": "Date of birth", "description": "The officer's date of birth, when the register shows it." },
+                    "residence": { "type": "string", "title": "Residence", "description": "The officer's place of residence, when the register shows it." }
+                }
+            }
+        },
+        "beneficialOwners": {
+            "type": "array",
+            "title": "Beneficial owners",
+            "description": "The people who ultimately own or control the organisation, each with the nature and the size of their interest. Restricted information: a schema gives this property its own read authorization.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "title": "Name", "description": "The beneficial owner's name." },
+                    "partyRef": { "type": "string", "title": "Party", "description": "The uuid of the person party this owner is, when the app keeps one." },
+                    "natureOfInterest": { "type": "string", "title": "Nature of interest", "description": "How the interest is held, such as ownership of shares, voting rights or other control." },
+                    "interestBand": { "type": "string", "title": "Size of interest", "description": "The band the interest falls in, such as more than 25 up to 50 percent." },
+                    "since": { "type": "string", "format": "date", "title": "Since", "description": "The day the interest began." },
+                    "until": { "type": "string", "format": "date", "title": "Until", "description": "The day the interest ended, empty while it lasts." },
+                    "nationality": { "type": "string", "title": "Nationality", "description": "The owner's nationality." },
+                    "countryOfResidence": { "type": "string", "title": "Country of residence", "description": "The country the owner lives in." }
+                }
+            }
+        },
+        "relatedOrganisations": {
+            "type": "array",
+            "title": "Related organisations",
+            "description": "Other organisations this one is connected to, each with the relation, such as a predecessor it continues, a successor, a parent or the notary that filed it.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string", "title": "Name", "description": "The related organisation's name." },
+                    "identifier": { "type": "string", "title": "Identifier", "description": "Its number in the register." },
+                    "relation": { "type": "string", "title": "Relation", "description": "How it is related, such as predecessor, successor, parent or notary." },
+                    "note": { "type": "string", "title": "Note", "description": "A line about the relation, such as the case that records it." },
+                    "objectRef": { "type": "string", "title": "Object", "description": "The uuid of the related organisation's own record, when the app keeps one." }
+                }
+            }
+        }
+    }
+}

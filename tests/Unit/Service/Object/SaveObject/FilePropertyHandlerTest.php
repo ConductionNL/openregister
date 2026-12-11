@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -173,7 +174,8 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->handler = new FilePropertyHandler(
 			$this->logger,
 			$this->fileService,
-			urlFetcher: new UrlFileFetcher(opener: new WrapperStreamOpener())
+			urlFetcher: new UrlFileFetcher(opener: new WrapperStreamOpener()),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}
 
@@ -642,6 +644,26 @@ class FilePropertyHandlerTest extends TestCase {
 	public function testIsFilePropertyWithShortBase64String(): void {
 		// Short string that is valid base64 but under 100 chars.
 		$result = $this->handler->isFileValue(base64_encode('short'));
+
+		$this->assertFalse($result);
+	}
+
+	public function testIsFilePropertyWithLongNonBase64String(): void {
+		// Over 100 chars but not valid strict base64 (raw PDF-like bytes): the
+		// strict base64_decode() returns false, and the heuristic MUST say no.
+		$value = "%PDF-1.4\n" . str_repeat("\x00\xff binary ", 20);
+		$this->assertGreaterThan(100, strlen($value));
+
+		$result = $this->handler->isFileValue($value);
+
+		$this->assertFalse($result);
+	}
+
+	public function testIsFilePropertyWithArrayOfLongNonBase64Strings(): void {
+		// Same as above for the list-item branch.
+		$value = ["%PDF-1.4\n" . str_repeat("\x00\xff binary ", 20)];
+
+		$result = $this->handler->isFileValue($value);
 
 		$this->assertFalse($result);
 	}
@@ -1166,9 +1188,7 @@ class FilePropertyHandlerTest extends TestCase {
 		$this->assertTrue(true, 'a genuine PNG must not be rejected as PHP on the object-save path');
 	}//end testFilePropertyPathAcceptsTheRealPngReproducer()
 
-	/**
-	 * @dataProvider filePropertyBinaryContainerProvider
-	 */
+	#[DataProvider('filePropertyBinaryContainerProvider')]
 	public function testFilePropertyPathSkipsPhpScanForBinaryContainers(string $magic, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1195,9 +1215,7 @@ class FilePropertyHandlerTest extends TestCase {
 
 	// --- MUST-FAIL side: the protection survives on this path too. ---
 
-	/**
-	 * @dataProvider filePropertyStillRejectedProvider
-	 */
+	#[DataProvider('filePropertyStillRejectedProvider')]
 	public function testFilePropertyPathStillRejectsPhpPayloads(string $content, string $fileName, string $mime): void {
 		$fileData = [
 			'filename' => $fileName,
@@ -1895,11 +1913,11 @@ class FilePropertyHandlerTest extends TestCase {
 		$entity = $this->createObjectEntity(1, 'uuid-autoshare-schema');
 		$entity->setObject([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'document' => ['type' => 'file'],
 		]);
-		$schema->method('getConfiguration')->willReturn(['autoShare' => true]);
+		$schema->setConfiguration(['autoShare' => true]);
 
 		$content = 'some content';
 		$dataUri = 'data:text/plain;base64,' . base64_encode($content);
@@ -2570,8 +2588,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaDeclaredFilePropertyIsDetected(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['document' => ['type' => 'file']]);
+		$schema = new Schema();
+		$schema->setProperties(['document' => ['type' => 'file']]);
 
 		$this->assertTrue($this->handler->isFileInSchema($schema, 'document'));
 	}
@@ -2582,8 +2600,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertyAbsentFromSchemaIsNotAFileProperty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'nosuchproperty'));
 	}
@@ -2597,8 +2615,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaTypeWinsOverAFileLookingValue(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse(
 			$this->handler->isFileInSchema($schema, 'title')
@@ -2616,8 +2634,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaWithNoPropertiesIsHandled(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'document'));
 	}
@@ -2629,7 +2647,7 @@ class FilePropertyHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testTheFetchGoesThroughTheSharedFetcher(): void {
 		$fetcher = $this->createMock(UrlFileFetcher::class);
@@ -2640,7 +2658,7 @@ class FilePropertyHandlerTest extends TestCase {
 				'%PDF-1.4 bytes',
 				$this->throwException(new \OCA\OpenRegister\Service\File\UrlFetchRefused(reason: 'status', message: 'The URL answered with status 404.'))
 			);
-		$handler = new FilePropertyHandler($this->logger, $this->fileService, urlFetcher: $fetcher);
+		$handler = new FilePropertyHandler($this->logger, $this->fileService, urlFetcher: $fetcher, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck());
 		$method = new ReflectionMethod($handler, 'fetchFileFromUrl');
 
 		$this->assertSame('%PDF-1.4 bytes', $method->invoke($handler, 'http://93.184.216.34/a.pdf'));

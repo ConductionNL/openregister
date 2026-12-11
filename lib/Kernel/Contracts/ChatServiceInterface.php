@@ -60,7 +60,7 @@ interface ChatServiceInterface {
 	 *
 	 * @return string|null The right's key (`llm_use` or `agent_use`), or null when the caller holds both.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function missingRightIn(int $conversationId, string $userId): ?string;
 

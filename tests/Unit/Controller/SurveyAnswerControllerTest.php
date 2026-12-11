@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SurveyAnswerController::class)]
 #[UsesClass(SurveyAnswerVisit::class)]
 #[UsesClass(SurveyAnswerRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class SurveyAnswerControllerTest extends TestCase {
 
 	/**

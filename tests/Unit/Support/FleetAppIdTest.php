@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\FleetApp\FleetAppClass;
 use OCA\OpenRegister\Support\FleetApp\FleetAppPath;
@@ -116,8 +116,8 @@ class FleetAppIdTest extends TestCase
      */
     public function testCandidatesListEverySpellingNewestFirst(): void
     {
-        $this->assertSame(expected: ['integriq', 'openconnector'], actual: FleetAppId::candidates(canonical: 'integriq'));
-        $this->assertSame(expected: ['openregister'], actual: FleetAppId::candidates(canonical: 'openregister'));
+        $this->assertSame(['integriq', 'openconnector'], FleetAppId::candidates(canonical: 'integriq'));
+        $this->assertSame(['openregister'], FleetAppId::candidates(canonical: 'openregister'));
 
     }//end testCandidatesListEverySpellingNewestFirst()
 

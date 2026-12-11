@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 
 declare(strict_types=1);

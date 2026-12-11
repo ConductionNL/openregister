@@ -136,7 +136,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When the threshold lies outside 0.5 to 1.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function findTextGroups(array $fileIds, ?float $threshold=null): array {
 		return $this->textGroups->find(fileIds: $fileIds, threshold: $threshold);
@@ -272,7 +272,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			array_filter(
 				$run->getObjects(),
 				fn (ObjectEntity $object): bool => $this->comparator->blockingToken(
-					data: ($object->getObject() ?? []),
+					data: $object->getObject(),
 					keys: $run->getBlockingKeys()
 				) === $token
 			)
@@ -344,6 +344,21 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	public function dedupAnnotation($register, $schema): array {
 		return $this->ruleResolver->annotation(register: $register, schema: $schema);
 	}//end dedupAnnotation()
+
+	/**
+	 * The register and schema slugs dismissals are kept under, whichever
+	 * reference (id, uuid or slug) the caller used.
+	 *
+	 * @param mixed $register Register reference.
+	 * @param mixed $schema   Schema reference.
+	 *
+	 * @return array{0: string, 1: string}
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 */
+	public function dismissalScope(mixed $register, mixed $schema): array {
+		return $this->ruleResolver->scopeSlugs(register: $register, schema: $schema);
+	}//end dismissalScope()
 
 	/**
 	 * The fingerprint of one pair: what the compared values looked like at the
@@ -482,7 +497,9 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			return [];
 		}
 
-		return $this->dismissals->activeFor(registerSlug: (string) $run->register, schemaSlug: (string) $run->schema);
+		[$registerSlug, $schemaSlug] = $this->ruleResolver->scopeSlugs(register: $run->register, schema: $run->schema);
+
+		return $this->dismissals->activeFor(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end activeDismissals()
 
 	/**
@@ -591,7 +608,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @return array<string, list<list<int>>>|null Uuid => signatures; null when no rule compares text or it cannot be scored.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
 		if ($this->objectTexts === null || $this->textRules(rules: $run->getRules()) === []) {
@@ -613,6 +630,8 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @param array<int, array<string, mixed>> $rules Match rules.
 	 *
 	 * @return list<array<string, mixed>> The text rules.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectTextSimilarity::isTextRule is a pure declaration reader.
 	 */
 	private function textRules(array $rules): array {
 		return array_values(array_filter($rules, static fn (array $rule): bool => ObjectTextSimilarity::isTextRule(rule: $rule)));
@@ -679,7 +698,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textScores(array $pair, array $rules, ?array $texts): array {
 		if ($texts === null || $this->objectTexts === null) {

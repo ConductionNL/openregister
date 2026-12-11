@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
  */
 
 declare(strict_types=1);
@@ -35,6 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use RuntimeException;
 
@@ -49,11 +50,14 @@ class CrossRegisterReport {
 	 *                                                 multi-tenancy included.
 	 * @param RegisterSchemaPairsInterface  $locator   Lists the register/schema pairs that hold objects.
 	 * @param RegisterMapperInterface       $registers Names a register by its slug.
+	 * @param SchemaMapperInterface|null    $schemas   Loads the pairs' schemas in one query before the per-pair
+	 *                                                 runs resolve them; none: each run reads its own.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly RegisterSchemaPairsInterface $locator,
 		private readonly RegisterMapperInterface $registers,
+		private readonly ?SchemaMapperInterface $schemas = null,
 	) {
 	}//end __construct()
 
@@ -71,7 +75,7 @@ class CrossRegisterReport {
 	 *
 	 * @throws InvalidArgumentException When the metric or field is not a valid aggregation, or is avg.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	public function totals(string $metric, ?string $field, array $registerRefs=[]): array {
 		if ($metric === 'avg') {
@@ -116,7 +120,7 @@ class CrossRegisterReport {
 	 *
 	 * @return array{labels: list<string>, series: list<array{name: string, data: list<int|float>}>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	public function series(array $registerRefs, string $gap, array $range, callable $queryFor): array {
 		$labels = [];
@@ -162,9 +166,14 @@ class CrossRegisterReport {
 	/**
 	 * The pairs to aggregate, each with the register's slug as its name.
 	 *
+	 * Their schemas are loaded in one query (by id, as the per-pair register-scoped
+	 * lookup reads them), so a fleet's few hundred pairs do not each read their own.
+	 *
 	 * @param array<int, string> $registerRefs Register slugs or ids; every register when empty.
 	 *
 	 * @return list<array{registerId: int, schemaId: int, register: string}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	private function pairs(array $registerRefs): array {
 		$slugs = $this->registers->getIdToSlugMap();
@@ -186,6 +195,8 @@ class CrossRegisterReport {
 
 			$pairs[] = ['registerId' => $registerId, 'schemaId' => (int)($pair['schemaId'] ?? 0), 'register' => $name];
 		}
+
+		$this->schemas?->preloadUnfiltered(ids: array_column($pairs, 'schemaId'));
 
 		return $pairs;
 	}//end pairs()

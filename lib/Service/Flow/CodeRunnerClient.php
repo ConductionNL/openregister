@@ -54,6 +54,11 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	private const APP_API = 'app_api';
 
 	/**
+	 * Seconds a run request waits beyond the code's own time limit.
+	 */
+	private const RUN_TIMEOUT_MARGIN_SECONDS = 5;
+
+	/**
 	 * AppAPI's public entry point, named as a string so it is optional.
 	 */
 	private const PUBLIC_FUNCTIONS = 'OCA\\AppAPI\\PublicFunctions';
@@ -135,7 +140,10 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function run(CodeRun $run): CodeRunAnswer {
-		$response = $this->request(route: '/run', method: 'POST', params: $run->toRequest());
+		// AppAPI cuts a request at 3 s unless told otherwise; the runner itself
+		// stops the code at its limit, so wait that long plus a margin.
+		$timeout = ((int)ceil($run->timeoutMs / 1000) + self::RUN_TIMEOUT_MARGIN_SECONDS);
+		$response = $this->request(route: '/run', method: 'POST', params: $run->toRequest(), options: ['timeout' => $timeout]);
 		if ($response === null) {
 			throw CodeRunFailedException::withLogs(
 				message: sprintf('The code step needs the %s ExApp, which is not installed, not enabled or not answering.', self::APP_ID)
@@ -166,15 +174,15 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	/**
 	 * Send one signed request to the runner, or null when it cannot be reached.
 	 *
-	 * @param string               $route  The runner route.
-	 * @param string               $method The HTTP method.
-	 * @param array<string, mixed> $params The request parameters.
+	 * @param string               $route   The runner route.
+	 * @param string               $method  The HTTP method.
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param array<string, mixed> $options AppAPI's request options, such as `timeout` in seconds.
 	 *
 	 * @return IResponse|null The response, or null when AppAPI, the runner or the request is not there.
 	 */
-	private function request(string $route, string $method, array $params): ?IResponse {
+	private function request(string $route, string $method, array $params, array $options=[]): ?IResponse {
 		if ($this->appManager->isEnabledForUser(self::APP_API) === false
-			|| $this->appManager->isEnabledForUser(self::APP_ID) === false
 			|| class_exists(self::PUBLIC_FUNCTIONS) === false
 		) {
 			return null;
@@ -182,7 +190,13 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 
 		try {
 			$publicFunctions = $this->container->get(self::PUBLIC_FUNCTIONS);
-			$response = $publicFunctions->exAppRequest(self::APP_ID, $route, null, $method, $params);
+			// An ExApp lives in AppAPI's own table, not in Nextcloud's app list,
+			// so IAppManager never reports it enabled; ask AppAPI instead.
+			if ((bool)($publicFunctions->getExApp(self::APP_ID)['enabled'] ?? false) === false) {
+				return null;
+			}
+
+			$response = $publicFunctions->exAppRequest(self::APP_ID, $route, null, $method, $params, $options);
 		} catch (Throwable $e) {
 			$this->logger->error('[CodeRunnerClient] request to ' . self::APP_ID . $route . ' failed: ' . $e->getMessage());
 			return null;
@@ -229,17 +243,34 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 			throw CodeRunFailedException::withLogs(message: sprintf('The code step failed: %s', (string)$data['error']), logs: $logs);
 		}
 
-		if ($status < 200 || $status >= 300 || is_array($data['items'] ?? null) === false || array_is_list($data['items']) === false) {
-			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a list of items.', $status), logs: $logs);
-		}
-
-		foreach ($data['items'] as $item) {
-			if (is_array($item) === false) {
-				throw CodeRunFailedException::withLogs(message: 'The code returned an item that is not an object.', logs: $logs);
-			}
-		}
+		self::checkItems(status: $status, items: ($data['items'] ?? null), logs: $logs);
 
 		return new CodeRunAnswer(items: $data['items'], logs: array_map('strval', $logs), durationMs: (int)($data['durationMs'] ?? 0));
 
 	}//end answerOf()
+
+	/**
+	 * Refuse an answer that is not a success carrying a list of objects.
+	 *
+	 * @param int               $status The HTTP status.
+	 * @param mixed             $items  The answer's `items`.
+	 * @param array<int, mixed> $logs   The runner's log lines, carried on the refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws CodeRunFailedException When the status is not 2xx, the items are not a list, or an item is not an object.
+	 *
+	 * @psalm-assert list<array<mixed>> $items
+	 */
+	private static function checkItems(int $status, mixed $items, array $logs): void {
+		if ($status < 200 || $status >= 300 || is_array($items) === false || array_is_list($items) === false) {
+			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a list of items.', $status), logs: $logs);
+		}
+
+		foreach ($items as $item) {
+			if (is_array($item) === false) {
+				throw CodeRunFailedException::withLogs(message: 'The code returned an item that is not an object.', logs: $logs);
+			}
+		}
+	}//end checkItems()
 }//end class

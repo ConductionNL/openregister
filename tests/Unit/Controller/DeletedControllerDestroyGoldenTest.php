@@ -110,7 +110,7 @@ final class DeletedControllerDestroyGoldenTest extends TestCase {
 				$this->windows,
 				$this->createMock(DestroyRightService::class),
 				$this->createMock(RetentionClockService::class),
-				new DestructionServices($this->scopes, $this->recorder),
+				new DestructionServices($this->scopes, $this->recorder, $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 			),
 			new DeletedObjectAuthorizer($schemas, new CallerContext($session, $groups), $this->createMock(PermissionHandler::class)),
 			$this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class)

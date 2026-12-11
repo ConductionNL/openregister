@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -72,7 +72,7 @@ class ExpirySweepCommand extends Command {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun  = ($input->getOption('dry-run') === true);
@@ -86,11 +86,13 @@ class ExpirySweepCommand extends Command {
 		foreach ($reports as $row) {
 			$output->writeln(
 				sprintf(
-					'  %s / %s: %d deleted, %d anonymised, %d kept for a legal hold, %d failed, %d left for the next run',
+					'  %s / %s: %d deleted, %d anonymised, %d archived, %d kept for good, %d kept for a legal hold, %d failed, %d left for the next run',
 					$row['register'],
 					$row['schema'],
 					$row['deleted'],
 					$row['anonymised'],
+					($row['archived'] ?? 0),
+					($row['kept'] ?? 0),
 					$row['held'],
 					$row['failed'],
 					$row['left']

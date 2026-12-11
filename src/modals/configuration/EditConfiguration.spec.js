@@ -128,8 +128,8 @@ describe('EditConfiguration.loadExistingSelections', () => {
 
 		expect(calls).toEqual(
 			Object.keys(LINKED).flatMap((key) => [
-				`/index.php/apps/openregister/api/${key}/${key}-1`,
-				`/index.php/apps/openregister/api/${key}/${key}-2`,
+				`/index.php/apps/openregister/api/v1/${key}/${key}-1`,
+				`/index.php/apps/openregister/api/v1/${key}/${key}-2`,
 			]),
 		)
 		for (const [key, target] of Object.entries(LINKED)) {

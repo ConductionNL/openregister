@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RegistersControllerFactory;
@@ -152,6 +152,7 @@ class RegistersControllerImportGoldenTest extends TestCase {
 			],
 			'excel as member with manage rule' => ['file' => $excel, 'user' => 'member', 'manage' => ['editors'], 'params' => ['type' => 'excel']],
 			'excel with pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'pack-a']],
+			'excel with unknown pack' => ['file' => $excel, 'params' => ['type' => 'excel', 'packId' => 'missing']],
 			'unknown pack' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => 'missing', 'schema' => '5']],
 			'empty pack id' => ['file' => $csv, 'params' => ['type' => 'csv', 'packId' => '', 'schema' => '5']],
 			'auto xlsx' => ['file' => $excel],
@@ -331,8 +332,8 @@ class RegistersControllerImportGoldenTest extends TestCase {
 				throw new DoesNotExistException('Pack not found');
 			}
 
-			$pack = $this->createMock(MigrationPack::class);
-			$pack->method('getDefinitionArray')->willReturn(['slug' => $slug, 'mappings' => ['a' => 'b']]);
+			$pack = new MigrationPack();
+			$pack->setDefinition(json_encode(['slug' => $slug, 'mappings' => ['a' => 'b']]));
 			return $pack;
 		});
 

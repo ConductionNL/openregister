@@ -20,10 +20,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Archival\AnonymisationPlanner;

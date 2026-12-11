@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Prints the destruction dry run.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class RetentionDryRunCommand extends Command {
 
@@ -63,6 +63,8 @@ class RetentionDryRunCommand extends Command {
 
 	/**
 	 * Configure the command.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 *
 	 * @return void
 	 */
@@ -88,7 +90,7 @@ class RetentionDryRunCommand extends Command {
 	 *
 	 * @return int 0
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->container->get(DestructionDryRun::class)->run();

@@ -2,7 +2,7 @@
  * The query console runs a read-only query, shows the first list as a table with its
  * row count, truncation and duration, and downloads through the export route.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

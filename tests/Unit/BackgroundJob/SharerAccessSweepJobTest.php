@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
@@ -40,13 +40,13 @@ use RuntimeException;
 final class SharerAccessSweepJobTest extends TestCase {
 	private SharerFolderAccess&MockObject $sharerAccess;
 	private FolderManagementHandler&MockObject $folders;
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
 		$this->sharerAccess = $this->createMock(SharerFolderAccess::class);
 		$this->folders = $this->createMock(FolderManagementHandler::class);
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
@@ -114,6 +114,20 @@ final class SharerAccessSweepJobTest extends TestCase {
 		$this->sharerAccess->expects(self::never())->method('allViews');
 
 		self::assertSame(0, $this->job()->sweep());
+	}
+
+	/**
+	 * Golden: the sweep's UID is the owner of the resolved home folder, never the account alone. When the folder
+	 * cannot be resolved, no view is read, although the account exists; the account's getUser() alone would sweep.
+	 *
+	 * @return void
+	 */
+	public function testAFolderThatCannotBeResolvedReadsNoViews(): void {
+		$this->folders->method('getOpenRegisterUserFolder')->willThrowException(new RuntimeException('Cannot access OpenRegister user folder'));
+		$this->sharerAccess->expects(self::never())->method('allViews');
+
+		$this->expectException(RuntimeException::class);
+		$this->job()->sweep();
 	}
 
 	public function testARunLogsHowManyViewsItEnded(): void {

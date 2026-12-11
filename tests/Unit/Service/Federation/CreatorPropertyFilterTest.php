@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class CreatorPropertyFilterTest extends TestCase {
 

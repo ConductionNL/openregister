@@ -5,33 +5,28 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'validateSchema'"
-		name="Validate Schema Objects"
+		:name="t('openregister', 'Validate objects')"
 		size="large"
 		noClose>
 		<!-- Loading State -->
 		<div v-if="loading" class="loading-container">
 			<NcLoadingIcon :size="40" />
 			<p>
-				Validating objects against schema '{{
-					schemaStore.schemaItem?.title
-				}}'...
+				{{ t('openregister', 'Validating objects against schema {schema}…', { schema: schemaStore.schemaItem?.title }) }}
 			</p>
 			<p class="loading-subtitle">
-				This may take a moment for large datasets.
+				{{ t('openregister', 'This may take a moment for large datasets.') }}
 			</p>
 		</div>
 
 		<!-- Confirmation State -->
 		<div v-else-if="!validationResults && !error" class="confirmation-container">
 			<NcNoteCard type="info">
-				<h4>Validate Schema Objects</h4>
+				<h4>{{ t('openregister', 'Validate objects') }}</h4>
 				<p>
-					This validation will check all objects belonging to this schema
-					against their schema definition. The process involves examining
-					each object's data structure and identifying any validation
-					errors.
+					{{ t('openregister', 'This validation checks every object of this schema against the schema definition. It examines each object\'s data structure and lists the validation errors it finds.') }}
 				</p>
 			</NcNoteCard>
 
@@ -45,17 +40,17 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 			</div>
 
 			<div class="steps-section">
-				<h4>Validation steps:</h4>
+				<h4>{{ t('openregister', 'Validation steps:') }}</h4>
 				<ol class="steps-list">
 					<li>
 						{{
 							t('openregister', 'Retrieve all objects for this schema')
 						}}
 					</li>
-					<li>Validate each object against the schema definition</li>
-					<li>Check required fields and data types</li>
-					<li>Verify format constraints and patterns</li>
-					<li>Generate detailed validation results</li>
+					<li>{{ t('openregister', 'Validate each object against the schema definition') }}</li>
+					<li>{{ t('openregister', 'Check required fields and data types') }}</li>
+					<li>{{ t('openregister', 'Verify format constraints and patterns') }}</li>
+					<li>{{ t('openregister', 'Generate detailed validation results') }}</li>
 				</ol>
 			</div>
 		</div>
@@ -68,30 +63,29 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					:type="
 						validationResults.invalid_count > 0 ? 'warning' : 'success'
 					">
-					<h3>Validation Summary</h3>
+					<h3>{{ t('openregister', 'Validation summary') }}</h3>
 					<p>
-						<strong>Total Objects:</strong>
+						<strong>{{ t('openregister', 'Total objects:') }}</strong>
 						{{
 							validationResults.valid_count
 							+ validationResults.invalid_count
 						}}
 					</p>
 					<p>
-						<strong>Valid Objects:</strong>
+						<strong>{{ t('openregister', 'Valid objects:') }}</strong>
 						{{ validationResults.valid_count }}
 					</p>
 					<p>
-						<strong>Invalid Objects:</strong>
+						<strong>{{ t('openregister', 'Invalid objects:') }}</strong>
 						{{ validationResults.invalid_count }}
 					</p>
 					<p
 						v-if="validationResults.invalid_count > 0"
 						class="warning-text">
-						⚠️ {{ validationResults.invalid_count }} object(s) have
-						validation errors that need attention.
+						⚠️ {{ t('openregister', 'Some objects have validation errors that need attention.') }}
 					</p>
 					<p v-else class="success-text">
-						✅ All objects are valid according to the schema definition.
+						✅ {{ t('openregister', 'All objects are valid according to the schema definition.') }}
 					</p>
 				</NcNoteCard>
 			</div>
@@ -101,13 +95,13 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				<NcCheckboxRadioSwitch
 					v-model="showOnlyInvalid"
 					name="showOnlyInvalid"
-					label="Show only invalid objects"
+					:label="t('openregister', 'Show only invalid objects')"
 					type="switch" />
 			</div>
 
 			<!-- Results Table -->
 			<div v-if="filteredResults.length > 0" class="results-table-section">
-				<h3>{{ showOnlyInvalid ? 'Invalid Objects' : 'All Objects' }}</h3>
+				<h3>{{ showOnlyInvalid ? t('openregister', 'Invalid objects') : t('openregister', 'All objects') }}</h3>
 				<div class="table-container">
 					<table class="validation-table">
 						<thead>
@@ -119,8 +113,8 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								<th scope="col">
 									{{ t('openregister', 'Name') }}
 								</th>
-								<th scope="col">UUID</th>
-								<th scope="col">Errors</th>
+								<th scope="col">{{ t('openregister', 'Object UUID') }}</th>
+								<th scope="col">{{ t('openregister', 'Errors') }}</th>
 								<th scope="col">
 									{{ t('openregister', 'Actions') }}
 								</th>
@@ -148,7 +142,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										class="invalid-icon" />
 								</td>
 								<td>{{ object.id }}</td>
-								<td>{{ object.name || 'Unnamed' }}</td>
+								<td>{{ object.name || t('openregister', 'Unnamed') }}</td>
 								<td class="uuid-cell">
 									{{ object.uuid }}
 								</td>
@@ -173,7 +167,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 											>
 										</div>
 									</div>
-									<span v-else class="no-errors">No errors</span>
+									<span v-else class="no-errors">{{ t('openregister', 'No errors') }}</span>
 								</td>
 								<td class="actions-cell">
 									<NcButton
@@ -185,7 +179,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										<template #icon>
 											<Eye :size="16" />
 										</template>
-										View Details
+										{{ t('openregister', 'View details') }}
 									</NcButton>
 								</td>
 							</tr>
@@ -199,13 +193,13 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				<NcEmptyContent
 					:title="
 						showOnlyInvalid
-							? 'No invalid objects found'
-							: 'No objects found'
+							? t('openregister', 'No invalid objects found')
+							: t('openregister', 'No objects found')
 					"
 					:description="
 						showOnlyInvalid
-							? 'All objects are valid!'
-							: 'This schema has no objects to validate.'
+							? t('openregister', 'All objects are valid.')
+							: t('openregister', 'This schema has no objects to validate.')
 					">
 					<template #icon>
 						<CheckCircle v-if="showOnlyInvalid" :size="40" />
@@ -217,12 +211,12 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 		<!-- Error State -->
 		<NcNoteCard v-if="error" type="error">
-			<h3>Validation Failed</h3>
+			<h3>{{ t('openregister', 'Validation failed') }}</h3>
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="validationResults ? 'Close' : 'Cancel'" @click="closeDialog" />
+			<CloseCancelButton :label="validationResults ? t('openregister', 'Close') : t('openregister', 'Cancel')" @click="closeDialog" />
 			<NcButton
 				v-if="!validationResults && !loading && !error"
 				:disabled="loading"
@@ -232,17 +226,17 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<CheckCircle v-if="!loading" :size="20" />
 				</template>
-				Start Validation
+				{{ t('openregister', 'Validate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -258,7 +252,7 @@ import { schemaObjectCount } from './schemaObjectCount.js'
 export default {
 	name: 'ValidateSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -336,11 +330,11 @@ export default {
 			try {
 				// Call the new direct validation API
 				const response = await postJson(
-					`/index.php/apps/openregister/api/bulk/schema/${schemaStore.schemaItem.id}/validate`,
+					`/index.php/apps/openregister/api/v1/bulk/schema/${schemaStore.schemaItem.id}/validate`,
 				)
 				this.validationResults = await bulkResultOf(response, 'Validation')
 			} catch (err) {
-				this.error = err.message || 'An error occurred during validation'
+				this.error = err.message || t('openregister', 'An error occurred during validation')
 				console.error('Validation error:', err)
 			} finally {
 				this.loading = false

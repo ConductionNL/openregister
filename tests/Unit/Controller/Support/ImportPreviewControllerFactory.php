@@ -30,6 +30,8 @@ final class ImportPreviewControllerFactory {
 	 * @param IGroupManager $groupManager Constructor argument.
 	 * @param \Psr\Log\LoggerInterface|null $logger Constructor argument.
 	 * @param ?BaseImportPlanner $basePlanner Constructor argument.
+	 * @param ?BaseImportRun $baseRun Constructor argument.
+	 * @param ?NocoDbConnection $baseConnection Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -46,6 +48,8 @@ final class ImportPreviewControllerFactory {
 		\OCP\IGroupManager $groupManager,
 		?\Psr\Log\LoggerInterface $logger = null,
 		?\OCA\OpenRegister\Service\Import\BaseImportPlanner $basePlanner = null,
+		?\OCA\OpenRegister\Service\Import\BaseImportRun $baseRun = null,
+		?\OCA\OpenRegister\Service\Import\NocoDbConnection $baseConnection = null,
 	): array {
 		return [
 			$request,
@@ -59,6 +63,8 @@ final class ImportPreviewControllerFactory {
 					service: $service,
 					reader: $reader,
 					basePlanner: $basePlanner,
+					baseRun: $baseRun,
+					baseConnection: $baseConnection,
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform(
 					jobList: $jobList,

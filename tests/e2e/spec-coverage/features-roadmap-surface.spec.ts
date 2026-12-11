@@ -44,8 +44,11 @@ import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 
-/** The route the app's own roadmap tab calls. Observed live, not guessed. */
-const ROADMAP_API = '**/apps/openregister/api/github/issues*'
+/**
+ * The route the app's own roadmap tab calls. Observed live, not guessed: the
+ * app serves it under /api/v1/ (the unversioned path is matched too).
+ */
+const ROADMAP_API = /\/apps\/openregister\/api\/(v1\/)?github\/issues(\?|$)/
 
 /** OCS provisioning path for the admin kill-switch this spec exercises. */
 const FLAG_PATH =
@@ -85,6 +88,38 @@ test.describe('features-roadmap — behaviour, not just render', () => {
 	test.use({ storageState: STORAGE_STATE })
 
 	/**
+	 * A roadmap proxy without a GitHub token answers `items: []` with the
+	 * `github_pat_not_configured` hint; the Roadmap panel then names that
+	 * state and tells the reader whom to ask. Wording is the shipped
+	 * nextcloud-vue string (spec amended on the 7 Dec 2026 decision).
+	 *
+	 * CONTROL: the same stub without the hint renders the plain empty state,
+	 * so the message comes from the hint and not from an empty list.
+	 *
+	 * @e2e openspec/specs/features-roadmap-menu/spec.md#pat-not-configured-roadmap
+	 */
+	test('a missing GitHub token renders "Roadmap not yet configured" with the admin hint', async ({
+		page,
+	}) => {
+		const name = page.locator('.cn-roadmap-tab .empty-content__name')
+		const panel = page.locator('.cn-features-and-roadmap-view__panel')
+
+		await stubRoadmap(page, { items: [], hint: 'github_pat_not_configured' })
+		await gotoRoadmapRoute(page)
+		await page.getByRole('button', { name: /Show roadmap/i }).click()
+		await expect(name).toHaveText('Roadmap not yet configured', { timeout: 20_000 })
+		await expect(panel).toContainText('GitHub Personal Access Token')
+
+		// CONTROL: no hint, same empty list, a different state.
+		await page.unroute(ROADMAP_API)
+		await stubRoadmap(page, { items: [] })
+		await gotoRoadmapRoute(page)
+		await page.getByRole('button', { name: /Show roadmap/i }).click()
+		await expect(name).toHaveText('No roadmap items yet', { timeout: 20_000 })
+		await expect(panel).not.toContainText('GitHub Personal Access Token')
+	})
+
+	/**
 	 * The Features panel's empty state is a REAL render of a LIVE panel.
 	 *
 	 * The requirement: with no documented features, the Features tab shows
@@ -101,12 +136,7 @@ test.describe('features-roadmap — behaviour, not just render', () => {
 	 * asserts a second, distinct empty state ("No roadmap items yet") in the
 	 * same slot — two different strings from one live component.
 	 *
-	 * ⚠️ NOT ANCHORED to `#pat-not-configured-roadmap`, deliberately. The
-	 * shipped `CnRoadmapTab` renders "Roadmap not yet configured" for the
-	 * `github_pat_not_configured` hint, while the spec's THEN clause names
-	 * "Roadmap currently unavailable". The mechanism is implemented; the
-	 * wording has diverged, so crediting that scenario here would report a
-	 * stated outcome as verified when it was not. Filed separately.
+	 * `#pat-not-configured-roadmap` has its own test below.
 	 *
 	 * @e2e openspec/specs/features-roadmap-menu/spec.md#empty-features-manifest
 	 */

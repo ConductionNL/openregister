@@ -95,23 +95,33 @@ describe('access links service (#4061)', () => {
 		axios.delete.mockResolvedValue({ data: [] })
 
 		expect(await listAccessLinks()).toEqual([{ id: 7 }])
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/access-links')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/access-links', { params: {} })
+		await listAccessLinks({ subjectType: 'view', subjectId: 12 })
+		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/v1/access-links', {
+			params: { subjectType: 'view', subjectId: '12' },
+		})
 
 		expect((await mintAccessLink({ a: 1 })).pageUrl).toBe('p')
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/access-links',
+			'/apps/openregister/api/v1/access-links',
 			{ a: 1 },
 		)
 
 		await setAccessLinkDisabled(8, true)
 		expect(axios.put).toHaveBeenCalledWith(
-			'/apps/openregister/api/access-links/8',
+			'/apps/openregister/api/v1/access-links/8',
 			{ disabled: true },
 		)
 
 		await revokeAccessLink(8)
 		expect(axios.delete).toHaveBeenCalledWith(
-			'/apps/openregister/api/access-links/8',
+			'/apps/openregister/api/v1/access-links/8',
+			{ params: {} },
+		)
+		await revokeAccessLink(8, { subjectType: 'view', subjectId: 'v-1' })
+		expect(axios.delete).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/v1/access-links/8',
+			{ params: { subjectType: 'view', subjectId: 'v-1' } },
 		)
 	})
 

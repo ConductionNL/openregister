@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Object\LanguageMetaSubject;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\SourceLanguageLookup;
 use OCA\OpenRegister\Service\TranslationProjectionService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -75,9 +76,7 @@ class SourceLanguageResolutionTableTest extends TestCase {
 		];
 	}//end cases()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testBothSidesResolveTheSameLanguage(mixed $meta, mixed $definition, string $default, string $expected): void {
 		$schema = new Schema();
 		$schema->setProperties($definition === null ? ['other' => ['type' => 'string']] : ['title' => $definition]);

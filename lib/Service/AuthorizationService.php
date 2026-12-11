@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Service;
 use OC\AppFramework\Middleware\Security\Exceptions\SecurityException;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Service\Audit\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\TokenIdentity;
@@ -54,7 +55,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
  */
-class AuthorizationService {
+class AuthorizationService implements ConsumerCredentialCheckInterface {
 
 	/**
 	 * Supported HMAC algorithms.
@@ -177,6 +178,29 @@ class AuthorizationService {
 	}//end actAs()
 
 	/**
+	 * The account a credential acts as, refused when it is gone or disabled.
+	 *
+	 * An API key, consumer or token outlives the account it names. Disabling
+	 * that account is how an administrator stops a person, so it must stop
+	 * every credential that acts as them too.
+	 *
+	 * @param string $userId  The account the credential names.
+	 * @param string $refusal The refusal message, the same one an unknown credential gets.
+	 *
+	 * @return IUser The enabled account.
+	 *
+	 * @throws AuthenticationException When the account does not exist or is disabled.
+	 */
+	private function enabledAccount(string $userId, string $refusal): IUser {
+		$user = $this->userManager->get($userId);
+		if ($user === null || $user->isEnabled() === false) {
+			throw new AuthenticationException(message: $refusal, details: []);
+		}
+
+		return $user;
+	}//end enabledAccount()
+
+	/**
 	 * Bind the consumer's stored grant as the ceiling on this request.
 	 *
 	 * Call before acting as the consumer's user, so the request never runs as
@@ -188,13 +212,16 @@ class AuthorizationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function bindConsumerGrant(ResolvedConsumer $consumer, string $fallbackId): void {
-		$this->tokenGrantSource?->bindFromConsumer(
+		$grant = $this->tokenGrantSource?->bindFromConsumer(
 			storedAuthorization: $consumer->configuration,
 			tokenId: (string)($consumer->uuid ?? $fallbackId)
 		);
+
+		// Counted against the grant's own rate limit, before acting as the user.
+		$this->tokenGrantSource?->refuseOverGrantLimit(grant: $grant, cacheFactory: $this->cacheFactory, now: time());
 	}//end bindConsumerGrant()
 
 	/**
@@ -278,6 +305,27 @@ class AuthorizationService {
 	}//end validatePayload()
 
 	/**
+	 * Validate data in the JWT payload of a token presented by a ZGW consumer.
+	 *
+	 * The same checks as validatePayload(), except that the iat may lie up to
+	 * JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS (300 s) ahead instead of 60 s:
+	 * VNG's ZGW API test collections and Open Zaak clients sign with an iat a
+	 * few minutes ahead. Callers serving a ZGW API (dossiq's ZgwJwtValidator)
+	 * call this one; every other consumer keeps validatePayload().
+	 *
+	 * @param array $payload The payload of the JWT token.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued too far ahead or replayed.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public function validateZgwPayload(array $payload): void {
+		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateZgwClaims(payload: $payload);
+	}//end validateZgwPayload()
+
+	/**
 	 * Checks if authorization header contains a valid JWT token.
 	 *
 	 * @param string              $authorization The authorization header value.
@@ -316,8 +364,15 @@ class AuthorizationService {
 		// request is the user with no ceiling on it.
 		$this->bindConsumerGrant(consumer: $issuer, fallbackId: (string)$payload['iss']);
 
+		// A consumer without a userId keeps acting as nobody; one that names
+		// an account acts only while that account exists and is enabled.
+		$issuerUser = null;
+		if ((string)$issuer->userId !== '') {
+			$issuerUser = $this->enabledAccount(userId: (string)$issuer->userId, refusal: 'Invalid token');
+		}
+
 		$this->resolvedConsumer = $issuer;
-		$this->actAs(user: $this->userManager->get((string)$issuer->userId));
+		$this->actAs(user: $issuerUser);
 
 		// The JWT's own id when it carries one, so a single credential can be
 		// revoked by name. The token itself is never passed on: the audit trail
@@ -364,7 +419,7 @@ class AuthorizationService {
 	 *
 	 * @return IUser The user the password belongs to.
 	 *
-	 * @throws AuthenticationException If the header is malformed or the password is wrong.
+	 * @throws AuthenticationException If the header is malformed, the password is wrong or the account is disabled.
 	 */
 	private function basicUser(string $header): IUser {
 		$header = substr(string: $header, offset: strlen(string: 'Basic '));
@@ -381,7 +436,9 @@ class AuthorizationService {
 
 		$user = $this->userManager->checkPassword($username, $password);
 
-		if ($user === false) {
+		// The password check answers for a disabled account too; a disabled
+		// account gets the same refusal as a wrong password.
+		if ($user === false || $user->isEnabled() === false) {
 			throw new AuthenticationException(message: 'Invalid username or password', details: []);
 		}
 
@@ -613,17 +670,12 @@ class AuthorizationService {
 	 *
 	 * @return bool True when an endpoint key matched and its user is now acting.
 	 *
-	 * @throws AuthenticationException If the matching key's user does not exist.
+	 * @throws AuthenticationException If the matching key's user does not exist or is disabled.
 	 */
 	private function actAsEndpointKeyUser(string $header, array $keys): bool {
 		foreach ($keys as $key => $userId) {
 			if (hash_equals((string)$key, $header) === true) {
-				$user = $this->userManager->get((string)$userId);
-				if ($user === null) {
-					throw new AuthenticationException(message: 'Invalid API key', details: []);
-				}
-
-				$this->actAs(user: $user);
+				$this->actAs(user: $this->enabledAccount(userId: (string)$userId, refusal: 'Invalid API key'));
 				return true;
 			}
 		}
@@ -637,13 +689,20 @@ class AuthorizationService {
 	 * @param ResolvedConsumer $consumer The consumer whose API key matched.
 	 *
 	 * @return void
+	 *
+	 * @throws AuthenticationException If the consumer's account does not exist or is disabled.
 	 */
 	private function actAsKeyConsumer(ResolvedConsumer $consumer): void {
 		$this->bindConsumerGrant(consumer: $consumer, fallbackId: $consumer->name);
 
-		$this->resolvedConsumer = $consumer;
+		$keyUser = null;
 		if ((string)$consumer->userId !== '') {
-			$this->actAs(user: $this->userManager->get((string)$consumer->userId));
+			$keyUser = $this->enabledAccount(userId: (string)$consumer->userId, refusal: 'Invalid API key');
+		}
+
+		$this->resolvedConsumer = $consumer;
+		if ($keyUser !== null) {
+			$this->actAs(user: $keyUser);
 		}
 
 		$this->claimConsumerToken(consumer: $consumer, credential: ['mechanism' => 'apiKey', 'reference' => $consumer->uuid]);

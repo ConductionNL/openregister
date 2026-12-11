@@ -73,7 +73,7 @@ describe('ExportSection.exportData', () => {
 			duringRequest: {
 				loading: true,
 				message: '',
-				args: ['/gen/apps/openregister/api/user/me/export', { responseType: 'blob' }],
+				args: ['/gen/apps/openregister/api/v1/user/me/export', { responseType: 'blob' }],
 			},
 		})
 		expect(events).toEqual([

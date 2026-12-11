@@ -11,7 +11,7 @@ import FilesIndex from './FilesIndex.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}`, n: (app, one, many, count) => `t:${count === 1 ? one : many}` }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/gen${path}` }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
 jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ __esModule: true, default: {} }))

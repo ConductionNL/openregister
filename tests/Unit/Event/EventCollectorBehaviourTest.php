@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Form\PublishedForm
  * @uses   \OCA\OpenRegister\Service\Handoff\HandoffRequest
  * @uses   \OCA\OpenRegister\Service\Handoff\HandoffSourceRef
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class EventCollectorBehaviourTest extends TestCase {
 
@@ -86,7 +87,7 @@ class EventCollectorBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormDependentsAreCollectedInOrder(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$event  = new FormDestinationDependentsEvent($schema);
 
 		$this->assertSame([], $event->getForms());

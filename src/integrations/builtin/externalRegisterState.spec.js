@@ -13,9 +13,9 @@ const t = (app, text) => `${app}:${text}`
 describe('externalRegisterUrl', () => {
 	it('reads the leaf endpoint by the key, encoded, with refresh on demand', () => {
 		expect(externalRegisterUrl('external-registers', 'bag-adres', '0363 2000', false))
-			.toBe('/apps/openregister/api/external-register/external-registers/bag-adres/0363%202000')
+			.toBe('/apps/openregister/api/v1/external-register/external-registers/bag-adres/0363%202000')
 		expect(externalRegisterUrl('external-registers', 'woz-waarde', 42, true))
-			.toBe('/apps/openregister/api/external-register/external-registers/woz-waarde/42?refresh=1')
+			.toBe('/apps/openregister/api/v1/external-register/external-registers/woz-waarde/42?refresh=1')
 	})
 
 	it('reads nothing without a key, a register or a schema', () => {

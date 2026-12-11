@@ -70,6 +70,7 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -407,6 +408,8 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame('comms', $provider->getGroup());
 		$this->assertSame('contacts', $provider->getRequiredApp());
 		$this->assertSame('link-table', $provider->getStorageStrategy());
+		// No extra permission: access inherits from object RBAC and the address books' own permissions.
+		$this->assertNull(actual: $provider->requiresPermission());
 	}//end testContactsProviderMetadata()
 
 	public function testContactsProviderListReturnsResultsArray(): void {
@@ -451,7 +454,6 @@ class LeafProvidersMetadataTest extends TestCase {
 		$provider = new EmailProvider(
 			emailService: $service,
 			emailLinkService: $linkService,
-			appManager: $this->buildAppManager(['mail']),
 			l10n: $this->buildL10n(),
 		);
 
@@ -576,9 +578,8 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $storage Expected storage strategy.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
+	#[DataProvider('greenfieldStubProvider')]
 	public function testGreenfieldProviderContract(
 		string $class,
 		string $id,
@@ -597,6 +598,10 @@ class LeafProvidersMetadataTest extends TestCase {
 		$this->assertSame($requiredApp, $provider->getRequiredApp());
 		$this->assertSame($storage, $provider->getStorageStrategy());
 		$this->assertNull($provider->getOpenConnectorSource());
+		// No provider-specific permission: the object's own RBAC (and for
+		// link-table leaves such as Photos, the linked item's own sharing)
+		// governs access (integration-photos, Permission Inheritance).
+		$this->assertNull($provider->requiresPermission());
 		$this->assertTrue($provider->isEnabled());
 		// Stubs return an empty list; mutation methods inherit
 		// NotImplementedException from AbstractIntegrationProvider.
@@ -616,9 +621,8 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $requiredApp Expected required app.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
+	#[DataProvider('greenfieldStubProvider')]
 	public function testGreenfieldProviderHidesWhenRequiredAppMissing(
 		string $class,
 		string $id,

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Edepot;
+namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use GuzzleHttp\Client;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;

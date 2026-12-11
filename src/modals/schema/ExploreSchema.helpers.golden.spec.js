@@ -85,7 +85,7 @@ describe('ExploreSchema.formatOptions', () => {
 
 	it('adds a detected format the common list lacks', () => {
 		expect(formatOptions({ detected_format: 'ipv4' }).slice(-2)).toEqual([
-			{ label: 'Color (Hex)', value: 'color', key: 'color' },
+			{ label: '[Colour (hex)]', value: 'color', key: 'color' },
 			{ label: 'Ipv4', value: 'ipv4', key: 'ipv4' },
 		])
 	})

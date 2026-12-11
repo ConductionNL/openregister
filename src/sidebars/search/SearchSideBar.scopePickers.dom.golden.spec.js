@@ -10,6 +10,7 @@
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnIndexSidebar: {
 		name: 'CnIndexSidebar',

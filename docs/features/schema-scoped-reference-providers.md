@@ -68,4 +68,4 @@ A consuming app with a small, deliberate set of schemas it wants surfaced as fir
 
 - [Deep Link Registry](deep-link-registry.md) — URL/icon resolution both the generic and schema-scoped providers consult
 - [Search, Filtering & Faceting](search-and-faceting.md) — the generic `openregister_objects` unified-search provider this change complements
-- [Access Control (RBAC)](access-control.md) — the RBAC/multitenancy contract schema-scoped search delegates to unchanged
+- [Access Control (RBAC)](../Features/access-control.md) — the RBAC/multitenancy contract schema-scoped search delegates to unchanged

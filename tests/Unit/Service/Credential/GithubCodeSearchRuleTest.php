@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -44,6 +44,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -106,9 +107,7 @@ class GithubCodeSearchRuleTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider allowedHarvestCalls
-	 */
+	#[DataProvider('allowedHarvestCalls')]
 	public function testHarvestCallIsAllowedAndHostLocked(string $path, string $expectedUrl): void {
 		$captured = [];
 
@@ -157,9 +156,7 @@ class GithubCodeSearchRuleTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedCalls
-	 */
+	#[DataProvider('refusedCalls')]
 	public function testOtherSearchCallsAreRefusedBeforeAnyOutboundCall(string $method, string $path): void {
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('request');

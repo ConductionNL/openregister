@@ -2,7 +2,7 @@
  * Switching an access link off and revoking it: both keep the panel busy,
  * reload the links afterwards, and say so when the server refuses.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -40,7 +40,7 @@ jest.mock('../../services/accessLinks.js', () => ({
  * @return {object} The instance
  */
 function panel(state = {}) {
-	const ctx = { busy: false, created: null, loads: [], ...state }
+	const ctx = { busy: false, created: null, loads: [], subjectType: 'view', subjectId: 12, ...state }
 	for (const [name, method] of Object.entries(SubjectAccessLinks.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -65,7 +65,8 @@ describe('ObjectAccessLinks link changes', () => {
 	it('revokes a link and forgets it when it was just created', async () => {
 		const ctx = panel({ created: { id: 4 } })
 		await ctx.revoke({ id: 4 })
-		expect(revokeAccessLink).toHaveBeenCalledWith(4)
+		// Naming the subject lets a publisher revoke a link somebody else minted on it.
+		expect(revokeAccessLink).toHaveBeenCalledWith(4, { subjectType: 'view', subjectId: '12' })
 		expect(ctx.created).toBeNull()
 		expect(ctx.loads).toEqual([true])
 	})

@@ -31,6 +31,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use DateTimeImmutable;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DestroyedTombstones;
@@ -77,6 +78,13 @@ use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 
 class DeletedController extends Controller {
 	use HandlesExceptionsTrait;
+
+	/**
+	 * How many users the top deleters list names at most.
+	 *
+	 * @var int
+	 */
+	private const TOP_DELETERS = 10;
 
 	/**
 	 * Special parameters and system fields that are never a listing filter.
@@ -288,8 +296,9 @@ class DeletedController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
 	public function index(): JSONResponse {
 		// REQ-SYNC-004: taken before the query, so a write during the read is in the next run.
@@ -320,18 +329,16 @@ class DeletedController extends Controller {
 			// single table for searchObjectsPaginated() to query without a
 			// register/schema context — it always fell through to an empty
 			// result. Scan every magic table for soft-deleted rows directly.
-			$deletedObjects = $this->services->store->objectEntityMapper->findDeletedAcrossAllMagicTables(
+			// The page and its total from one walk over the magic tables.
+			$deleted = $this->services->store->objectEntityMapper->findDeletedPageAcrossAllMagicTables(
 				limit: $params['limit'],
 				offset: $params['offset'],
 				_rbac: $scoped,
 				_multitenancy: $scoped,
 				filter: $filter
 			);
-			$total = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				filter: $filter
-			);
+			$deletedObjects = $deleted['objects'];
+			$total          = $deleted['total'];
 
 			// Same render boundary as a live row: no write-only or unreadable property leaves.
 			$deletedObjects = array_values($deletedObjects);
@@ -376,7 +383,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function includeDestroyed(): bool {
 		$raw = $this->request->getParam('_includeDestroyed');
@@ -394,7 +401,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
 		$actor = null;
@@ -431,7 +438,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return DeletedFilter|JSONResponse The filter, or the refusal.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	private function deletedFilter(bool $scoped): DeletedFilter|JSONResponse {
 		$since = $this->deletedSince();
@@ -530,36 +537,34 @@ class DeletedController extends Controller {
 	 * @return JSONResponse JSON response with deletion statistics
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
 	public function statistics(): JSONResponse {
 		try {
 			// Count soft-deleted rows across every magic table. countAll() with
 			// no register/schema context returns 0 (it cannot pick a table), so
 			// the dedicated cross-table count is required, read-scoped (#4078).
-			$scoped = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
-			$totalDeleted = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
-
-			// Get deleted today count.
-			$today = (new DateTime())->format('Y-m-d');
-			$deletedToday = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $today,
-				],
+			$scoped  = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
+			// The total, the last seven days and today from one walk over the
+			// magic tables: each table's deleted markers are read once.
+			$today  = new DateTimeImmutable('today');
+			$counts = $this->services->store->objectEntityMapper->countDeletedSinceAcrossAllMagicTables(
+				since: ['week' => $today->modify('-7 days'), 'today' => $today],
+				_rbac: $scoped,
+				_multitenancy: $scoped
 			);
+			$totalDeleted    = $counts['total'];
+			$deletedThisWeek = $counts['since']['week'];
+			$deletedToday    = $counts['since']['today'];
 
-			// Get deleted this week count.
-			$weekAgo = (new DateTime())->modify('-7 days')->format('Y-m-d');
-			$deletedThisWeek = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $weekAgo,
-				],
-			);
-
-			// Calculate oldest deletion (placeholder for now).
+			// The oldest deletion comes from the same walk; an empty trash is 0 days old.
 			$oldestDays = 0;
-			// TODO: Calculate actual oldest deletion.
+			if ($counts['oldest'] !== null) {
+				$oldestDays = (int) $counts['oldest']->diff(new DateTimeImmutable())->days;
+			}
+
 			return new JSONResponse(
 				data: [
 					'totalDeleted' => $totalDeleted,
@@ -583,6 +588,7 @@ class DeletedController extends Controller {
 	 * @return JSONResponse JSON response with top deleters data
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public function topDeleters(): JSONResponse {
 		// SEC-CTRL: admin-only — cross-user deletion analytics (usernames are
@@ -592,19 +598,44 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			// TODO: Implement aggregation query to get top deleters from deleted objects.
-			// For now, return mock data structure.
-			$topDeleters = [
-				['user' => 'admin', 'count' => 0],
-				['user' => 'user1', 'count' => 0],
-				['user' => 'user2', 'count' => 0],
-			];
+			// The admin reads the whole trash: one walk over every table's
+			// deleted markers, counted per deleting user.
+			$counts = $this->services->store->objectEntityMapper->countDeletedSinceAcrossAllMagicTables(
+				since: [],
+				_rbac: false,
+				_multitenancy: false
+			);
 
-			return new JSONResponse(data: $topDeleters);
+			return new JSONResponse(data: self::rankDeleters(byDeleter: $counts['byDeleter']));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to get top deleters');
 		}
 	}//end topDeleters()
+
+	/**
+	 * The users who deleted the most objects, most first, at most TOP_DELETERS of them.
+	 *
+	 * Users with the same count are ordered by name, so the list is stable.
+	 *
+	 * @param array<string, int> $byDeleter The deleted objects per deleting user.
+	 *
+	 * @return list<array{user: string, count: int}>
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
+	 */
+	private static function rankDeleters(array $byDeleter): array {
+		$ranked = [];
+		foreach ($byDeleter as $user => $count) {
+			$ranked[] = ['user' => (string) $user, 'count' => $count];
+		}
+
+		usort(
+			$ranked,
+			static fn (array $left, array $right): int => [$right['count'], $left['user']] <=> [$left['count'], $right['user']]
+		);
+
+		return array_slice($ranked, 0, self::TOP_DELETERS);
+	}//end rankDeleters()
 
 	/**
 	 * Restore a deleted object
@@ -642,7 +673,7 @@ class DeletedController extends Controller {
 	 *                      (on the object or on one of its cascade), 409 over the cascade cap.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function restoreFound(ObjectEntity $object): JSONResponse {
 		if ($object->isSoftDeleted() === false) {
@@ -666,17 +697,9 @@ class DeletedController extends Controller {
 			query: new DeletionWindowQuery(object: $object, schema: $this->services->access->authorizer->resolveSchema(object: $object))
 		);
 
-		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
-		$result = null;
-		if ($cascadeRestore === null) {
-			// Objects live in per-register/schema magic tables, so the restore goes through MagicMapper.
-			$this->services->store->objectEntityMapper->restoreObject(uuid: (string)$object->getUuid());
-		} else {
-			try {
-				$result = $cascadeRestore->restore(root: $object, cascade: $this->cascadeRequested());
-			} catch (CascadeRestoreRefusedException $refusal) {
-				return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
-			}
+		$result = $this->runRestore(object: $object);
+		if ($result instanceof JSONResponse) {
+			return $result;
 		}
 
 		// A restore is one act, and it is recorded with its actor. Without
@@ -708,13 +731,36 @@ class DeletedController extends Controller {
 	}//end restoreFound()
 
 	/**
+	 * Restore the object, with its cascade when the cascade service is wired.
+	 *
+	 * @param ObjectEntity $object The soft-deleted row.
+	 *
+	 * @return CascadeRestoreResult|JSONResponse|null The cascade outcome, the refusal
+	 *                                                 answer, or null when restored alone.
+	 */
+	private function runRestore(ObjectEntity $object): CascadeRestoreResult|JSONResponse|null {
+		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
+		if ($cascadeRestore === null) {
+			// Objects live in per-register/schema magic tables, so the restore goes through MagicMapper.
+			$this->services->store->objectEntityMapper->restoreObject(uuid: (string)$object->getUuid());
+			return null;
+		}
+
+		try {
+			return $cascadeRestore->restore(root: $object, cascade: $this->cascadeRequested());
+		} catch (CascadeRestoreRefusedException $refusal) {
+			return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
+		}
+	}//end runRestore()
+
+	/**
 	 * Whether the caller asked for the cascade, which is the default.
 	 *
 	 * `cascade: false` (or "false", "0", 0) restores the object alone, as before.
 	 *
 	 * @return bool True unless the request turned the cascade off.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function cascadeRequested(): bool {
 		$cascade = $this->request->getParam('cascade', true);
@@ -732,7 +778,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return array<string, mixed> restored and relinked, or nothing.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function restoreCounts(?CascadeRestoreResult $result): array {
 		if ($result === null) {
@@ -760,7 +806,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return JSONResponse The plan: 200, or 400 when not deleted, 403 without the right, 404, 409 over the cap.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function restorePreview(string $id): JSONResponse {
 		if ($this->services->access->userSession->getUser() === null) {
@@ -811,7 +857,7 @@ class DeletedController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function recordRestore(ObjectEntity $object, mixed $window, array $extra=[]): void {
 		$user = $this->services->access->userSession->getUser();
@@ -1235,7 +1281,7 @@ class DeletedController extends Controller {
 					'objectUuid' => $id,
 					'total' => count($records),
 					'results' => array_map(
-						static fn (JsonSerializable $record): array => $record->jsonSerialize(),
+						static fn (AuditRecordInterface $record): array => self::serialisedRecord(record: $record),
 						$records
 					),
 				]
@@ -1418,4 +1464,24 @@ class DeletedController extends Controller {
 			statusCode: 400
 		);
 	}//end noObjectIdsProvided()
+
+	/**
+	 * One destruction record as JSON; a record that cannot serialise itself answers empty.
+	 *
+	 * @param AuditRecordInterface $record The audit record.
+	 *
+	 * @return array<string, mixed> The record's JSON form.
+	 */
+	private static function serialisedRecord(AuditRecordInterface $record): array {
+		if ($record instanceof JsonSerializable === false) {
+			return [];
+		}
+
+		$json = $record->jsonSerialize();
+		if (is_array($json) === true) {
+			return $json;
+		}
+
+		return [];
+	}//end serialisedRecord()
 }//end class

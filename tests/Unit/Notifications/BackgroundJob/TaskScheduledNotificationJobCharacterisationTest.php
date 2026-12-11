@@ -70,6 +70,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  */
 class TaskScheduledNotificationJobCharacterisationTest extends TestCase
 {

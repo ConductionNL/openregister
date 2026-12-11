@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -318,9 +319,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 * @param string                     $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testInvalidActivityIsRefusedOnInsert(array $fields, string $message): void {
 		$activity = $this->activityWith($fields);
 
@@ -342,9 +342,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 * @param string                     $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testInvalidActivityIsRefusedOnUpdate(array $fields, string $message): void {
 		$activity = $this->activityWith($fields);
 		$activity->setId(3);

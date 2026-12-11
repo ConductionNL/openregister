@@ -406,3 +406,97 @@ implementation and did not validate. It now delegates to `MdtoXmlGenerator`,
 so both exports are the same format and the same test holds them. See
 `tmlo-export`, whose requirement no longer asks for TMLO field names in MDTO
 output.
+
+### Requirement: The MDTO export carries the parties and the containment between records
+
+The MDTO XML for a record SHALL include a `betrokkene` element for each party the schema names as involved, and SHALL include `isOnderdeelVan` and `bevatOnderdeel` when the schema declares which relation expresses containment. A schema that declares neither SHALL get exactly the export it gets today.
+
+#### Scenario: A record with a declared party names it in the export
+
+- **GIVEN** a schema whose archival block names `aanvrager` as the party property
+- **AND** a record whose `aanvrager` is the organisation `Gemeente Zuiddrecht`
+- **WHEN** the record is exported as MDTO XML
+- **THEN** the document holds one `betrokkene` naming `Gemeente Zuiddrecht`
+- **AND** the document validates against the vendored MDTO-XML 1.0.1 schema
+
+#### Scenario: A parent and its children point at each other
+
+- **GIVEN** a schema whose archival block names `onderdelen` as the containment relation
+- **AND** a parent record with two child records in `onderdelen`
+- **WHEN** the three records are exported
+- **THEN** the parent's document lists both children under `bevatOnderdeel`
+- **AND** each child's document names the parent under `isOnderdeelVan`
+
+#### Scenario: A schema without the declarations keeps today's export
+
+- **GIVEN** a schema whose archival block names no party and no containment relation
+- **WHEN** a record of it is exported
+- **THEN** the document holds no `betrokkene`, `isOnderdeelVan` or `bevatOnderdeel` element
+
+### Requirement: An app may add XSD-valid elements to a record's MDTO document
+
+Some MDTO facts belong to the app that owns the record, not to openregister:
+a filing app knows the language of a document, the restriction on its use or
+the parties involved. `MdtoXmlGenerator` SHALL dispatch
+`MdtoInformatieobjectSupplementEvent` once per informatieobject document,
+after writing every element openregister sources itself, and SHALL write the
+elements listeners add. An app MAY add `aggregatieniveau`, `trefwoord`,
+`omschrijving`, `raadpleeglocatie`, `dekkingInTijd`, `dekkingInRuimte`,
+`taal`, `aanvullendeMetagegevens`, `gerelateerdInformatieobject`,
+`betrokkene`, `activiteit` and `beperkingGebruik`. Every other element is
+openregister's own fact (identity, appraisal, retention, containment,
+representations, archive creator) and the event SHALL refuse it.
+
+Each supplement SHALL be placed where the XSD's informatieobject sequence puts
+it, whatever order it was added in. An element the XSD allows once
+(`aggregatieniveau`, `activiteit`) that the record already carries SHALL keep
+the record's value. After each supplement the document SHALL be validated
+against the vendored XSD; a supplement that makes it invalid SHALL be removed
+again and logged as a warning naming the element and the app that added it, so
+one app's mistake never costs the record its export or another app's
+elements.
+
+#### Scenario: Supplements land in sequence and the document validates
+- **GIVEN** a listener that adds `beperkingGebruik`, `taal`, `trefwoord`, `dekkingInTijd` and `betrokkene`, in that order
+- **WHEN** the record is exported as MDTO XML
+- **THEN** each element appears where the XSD sequence puts it
+- **AND** the document validates against the vendored MDTO-XML 1.0.1 schema
+
+#### Scenario: An invalid supplement is dropped, the rest kept
+- **GIVEN** a listener that adds a `beperkingGebruik` without its required `beperkingGebruikType`, and a valid `omschrijving`
+- **WHEN** the record is exported
+- **THEN** the document holds the `omschrijving` and not the broken `beperkingGebruik`
+- **AND** a warning names `beperkingGebruik` and the app that added it
+- **AND** the document validates
+
+#### Scenario: openregister's own elements are not open to supplements
+- **WHEN** a listener adds `waardering`
+- **THEN** the event refuses it with an InvalidArgumentException
+
+### Requirement: A connector on the same instance gets the SIP package in process
+
+When the connector transport has no `baseUrl`, the connector is the one on this
+Nextcloud instance, and the system SHALL hand the SIP package to it in process
+through the typed event `EdepotSipHandoverEvent` (source id plus the package
+path, name and size), never through an HTTP call to its own server (#1262). The
+first listener answer wins: `accept(reference)` makes the transfer succeed with
+that reference, `refuse(reason)` makes it fail with the connector's reason, and
+no answer makes it fail with a message that names both ways out (install the
+connector, or set `baseUrl`). A connection test on such a transport SHALL ask
+the same event as a probe (no package) and push nothing. A `baseUrl` names a
+connector on another instance, which the transport SHALL keep reaching over
+HTTP as before; the transport SHALL NOT guess a local base URL.
+
+#### Scenario: the connector on this instance takes the package
+- **GIVEN** a connector transport configured with `sourceId` `s-1` and no `baseUrl`
+- **AND** a listener that accepts the handover with reference `call-log-9`
+- **WHEN** a SIP package is sent
+- **THEN** the transfer succeeds with reference `call-log-9`
+- **AND** no HTTP request is made
+- @e2e exclude {needs integriq's listener on the same instance; covered by OpenConnectorTransportInProcessTest}
+
+#### Scenario: nobody on this instance takes it
+- **GIVEN** a connector transport with no `baseUrl` and no listener that answers
+- **WHEN** a SIP package is sent
+- **THEN** the transfer fails, and the message names installing the connector or setting `baseUrl`
+- @e2e exclude {covered by OpenConnectorTransportInProcessTest}

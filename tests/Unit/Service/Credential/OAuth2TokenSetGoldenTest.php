@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
 use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
@@ -75,13 +76,13 @@ class OAuth2TokenSetGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider responses
 	 *
 	 * @param array<string, mixed> $extra Extra response fields.
 	 * @param array<int|string, string> $requested The requested scopes.
 	 * @param array<int, string> $scopes The expected scopes.
 	 * @param string|null $expiresAt The expected expiry.
 	 */
+	#[DataProvider('responses')]
 	public function testTokenResponseScopesAndExpiry(array $extra, array $requested, array $scopes, ?string $expiresAt): void {
 		$set = OAuth2TokenSet::fromResponse(response: array_merge(['access_token' => 'AT'], $extra), options: new TokenResponseOptions(requestedScopes: $requested, now: new DateTimeImmutable('2026-01-01T00:00:00+00:00')));
 
@@ -98,10 +99,10 @@ class OAuth2TokenSetGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider missingAccessTokens
 	 *
 	 * @param mixed $token The access token value.
 	 */
+	#[DataProvider('missingAccessTokens')]
 	public function testATokenResponseWithoutAnAccessTokenIsRefused(mixed $token): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('token response carries no access token');
@@ -151,11 +152,11 @@ class OAuth2TokenSetGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badDocuments
 	 *
 	 * @param string $stored The stored document.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('badDocuments')]
 	public function testABadStoredDocumentIsRefusedWithoutQuotingIt(string $stored, string $message): void {
 		try {
 			OAuth2TokenSet::fromStoredJson(stored: $stored);
@@ -183,12 +184,12 @@ class OAuth2TokenSetGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider identityAnswers
 	 *
 	 * @param array<string, mixed> $identity The provider's identity block.
 	 * @param string $body The identity answer.
 	 * @param array<string, string>|null $account The account recorded, or null for none.
 	 */
+	#[DataProvider('identityAnswers')]
 	public function testTheIdentityAnswerRecorded(array $identity, string $body, ?array $account): void {
 		$calls = [];
 		$broker = $this->createMock(CredentialBrokerService::class);

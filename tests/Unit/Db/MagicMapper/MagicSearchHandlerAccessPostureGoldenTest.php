@@ -72,6 +72,8 @@ use TypeError;
  * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RegistryLens
  */
 final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 

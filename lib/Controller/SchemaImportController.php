@@ -160,6 +160,8 @@ class SchemaImportController extends Controller {
 	 * @return JSONResponse The created schema, or a structured error.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function import(string $dialect): JSONResponse {
 		$reference = $this->request->getParam('reference');
@@ -389,7 +391,7 @@ class SchemaImportController extends Controller {
 	private function classifyMerge(Schema $schema, array $merged): ?SchemaChangeSet {
 		$changeSet = $this->schemaVersioning?->classify(
 			existing: $schema,
-			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired() ?? [])])
+			incoming: new IncomingDefinition(definition: ['properties' => $merged, 'required' => ($schema->getRequired())])
 		);
 		if ($changeSet !== null && $changeSet->hasChanges() === true) {
 			$schema->setVersion($this->schemaVersioning->nextVersion(existing: $schema, changeSet: $changeSet));

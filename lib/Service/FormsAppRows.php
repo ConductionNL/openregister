@@ -30,9 +30,22 @@ use Throwable;
 /**
  * Status and submission count of an NC Forms form, shared by FormLinkService and FormsProvider.
  *
+ * An instance over the database the caller already holds, so the two services ask
+ * the rows they hold instead of reaching a static helper (PHPMD StaticAccess).
+ *
  * @spec openspec/specs/generic-integrations/spec.md
  */
 final class FormsAppRows {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IDBConnection $db The database the Forms tables live in.
+	 */
+	public function __construct(
+		private readonly IDBConnection $db,
+	) {
+	}//end __construct()
 
 	/**
 	 * Map NC Forms' numeric `state` column + expiry timestamp onto
@@ -53,7 +66,7 @@ final class FormsAppRows {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
-	public static function status(int $state, int $expires): string {
+	public function status(int $state, int $expires): string {
 		if ($state === 1) {
 			return 'archived';
 		}
@@ -74,16 +87,15 @@ final class FormsAppRows {
 	 *
 	 * Defensive: returns 0 when the query fails.
 	 *
-	 * @param IDBConnection $db     The database the Forms tables live in.
-	 * @param integer       $formId The NC Forms form id.
+	 * @param integer $formId The NC Forms form id.
 	 *
 	 * @return integer
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
-	public static function submissionCount(IDBConnection $db, int $formId): int {
+	public function submissionCount(int $formId): int {
 		try {
-			$qb = $db->getQueryBuilder();
+			$qb = $this->db->getQueryBuilder();
 			$qb->select($qb->createFunction('COUNT(*)'))
 				->from('forms_v2_submissions')
 				->where($qb->expr()->eq('form_id', $qb->createNamedParameter($formId)));

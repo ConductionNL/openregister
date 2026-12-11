@@ -48,6 +48,8 @@ use Psr\Log\AbstractLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
  *
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
+ * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  */
 class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 
@@ -167,7 +169,7 @@ class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaReadRight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class OwnedWebhookValidatorTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;

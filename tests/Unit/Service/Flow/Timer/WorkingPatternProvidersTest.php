@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
  */
 
 declare(strict_types=1);
@@ -126,6 +126,7 @@ class WorkingPatternProvidersTest extends TestCase {
 			'too many hours' => [['hoursPerWorkingDay' => 25], 'above 0 and at most 24'],
 			'absences not a list' => [['absences' => '2026-05-01'], 'list of dates'],
 			'absence not a date' => [['absences' => ['1 May']], 'not a Y-m-d date'],
+			'absence with a trailing newline' => [['absences' => [['date' => "2026-05-01\n", 'name' => 'Koningsdag']]], 'not a Y-m-d date'],
 		];
 	}//end malformed()
 

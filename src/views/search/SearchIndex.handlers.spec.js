@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+import { showError as mockShowError } from '@nextcloud/dialogs'
 // Mock the store singletons the component imports so we can assert dispatches.
 import SearchIndex from './SearchIndex.vue'
 import {
@@ -17,6 +18,7 @@ import {
 	viewsStore as mockViewsStore,
 } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },
@@ -170,16 +172,46 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handlePageSizeChanged', {}, 50)
 		expect(mockObjectStore.updateSearchParams.mock.calls).toEqual([
 			[{ _order: { title: 'desc' } }],
-			[{ page: 3 }],
-			[{ page: 1, limit: 50 }],
+			[{ _page: 3 }],
+			[{ _page: 1, _limit: 50 }],
 		])
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(4)
 	})
 
 	it('applies a personal lens to the search from the first page', () => {
 		methodCall('handleLensChange', { personalLenses: ['watching', 'recent', 'unread'] }, 1)
-		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ page: 1, _watching: true, _recent: null, _unread: null })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ _page: 1, _watching: true, _recent: null, _unread: null })
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
+	})
+
+	it('searches inside files only while the switch is on, from the first page', () => {
+		methodCall('handleContentSearch', {}, true)
+		methodCall('handleContentSearch', {}, false)
+		expect(mockObjectStore.updateSearchParams.mock.calls).toEqual([
+			[{ _page: 1, _content_search: 'true' }],
+			[{ _page: 1, _content_search: null }],
+		])
+		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
+	})
+
+	it('shows a reader\'s switch for this page only, over the view\'s own presentation', () => {
+		const view = { presentation: { viewType: 'table' } }
+		const board = { viewType: 'kanban', kanban: { groupByField: 'status' } }
+		expect(computedCall('presentationType', { activeView: view, sessionPresentation: board })).toBe('kanban')
+		expect(computedCall('kanbanConfig', { activeView: view, sessionPresentation: board })).toEqual({ groupByField: 'status' })
+		expect(computedCall('presentationType', { activeView: view, sessionPresentation: null })).toBe('table')
+	})
+
+	it('redraws the board after a session switch, and clears it after a save', () => {
+		const ctx = { sessionPresentation: null, activeView: {}, kanbanBoard: {}, calendarObjects: [1], fetchKanbanBoard: jest.fn() }
+		Object.defineProperty(ctx, 'presentationType', { get: () => computedCall('presentationType', ctx) })
+		methodCall('handleSessionPresentation', ctx, { viewType: 'kanban', kanban: { groupByField: 'status' } })
+		expect(ctx.kanbanBoard).toBeNull()
+		expect(ctx.calendarObjects).toEqual([])
+		expect(ctx.fetchKanbanBoard).toHaveBeenCalledTimes(1)
+		methodCall('handleSessionPresentation', ctx, null)
+		expect(ctx.sessionPresentation).toBeNull()
+		expect(ctx.fetchKanbanBoard).toHaveBeenCalledTimes(1)
 	})
 
 	it('offers Following, Recent and Unread on the Tables page', () => {
@@ -201,20 +233,22 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handleSelect', {}, ['1'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenCalledWith(['1'])
 
-		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }] }
+		const indexPage = { showMassDeleteDialog: true }
+		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }], $refs: { indexPage } }
 		ctx.stageSelection = (ids) => SearchIndex.methods.stageSelection.call(ctx, ids)
 		methodCall('handleMassDelete', ctx, ['1', '2'])
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenLastCalledWith(['u-1', 2])
 		expect(mockNavigationStore.setDialog).toHaveBeenCalledWith('massDeleteObject')
+		// The list's own selection dialog is closed once it has handed over.
+		expect(indexPage.showMassDeleteDialog).toBe(false)
 	})
 
-	it('logs a rejected kanban move only with a reason', () => {
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-		methodCall('handleKanbanMoveRejected', {}, {})
-		expect(warn).not.toHaveBeenCalled()
+	it('shows why a kanban move was rejected, with a fallback when no reason is given', () => {
+		mockShowError.mockClear()
 		methodCall('handleKanbanMoveRejected', {}, { reason: 'locked' })
-		expect(warn).toHaveBeenCalledWith('[SearchIndex] Kanban move rejected:', 'locked')
-		warn.mockRestore()
+		expect(mockShowError).toHaveBeenCalledWith('locked')
+		methodCall('handleKanbanMoveRejected', {}, {})
+		expect(mockShowError).toHaveBeenLastCalledWith('The move was rejected by the server.')
 	})
 
 	it('ends adding a record when the record modal closes', () => {

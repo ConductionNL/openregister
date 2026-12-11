@@ -113,6 +113,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 	private const KEY = 'pref_walkthrough_completed_version';
@@ -212,15 +214,15 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 		$where  = 'alpha/lib/Settings/example-sets/demo.json: user preference ';
 		$admins = 'account "admin" is one of Nextcloud\'s administrators and not in the set\'s cast; an example set never changes their preferences';
 		$this->assertSame(
-			expected: [
+			[
 				$where.'"'.self::KEY.'": account "someone" is not one the set creates or adopts',
 				$where.'"'.self::KEY.'": '.$admins,
 				$where.'"api_token": user preference alpha api_token holds a secret; a set never writes one',
 			],
-			actual: array_values(array_filter($report['refusals'], static fn (string $line): bool => str_contains($line, 'user preference')))
+			array_values(array_filter($report['refusals'], static fn (string $line): bool => str_contains($line, 'user preference')))
 		);
-		$this->assertSame(expected: [], actual: $this->userValues);
-		$this->assertSame(expected: 0, actual: $this->accounts->userCreates);
+		$this->assertSame([], $this->userValues);
+		$this->assertSame(0, $this->accounts->userCreates);
 	}
 
 	/**
@@ -237,9 +239,9 @@ class ExampleSetUserPreferencesTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), adopt: ['sanne.devries'], today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: '1.2.0', actual: $this->userValues['sanne.devries']['alpha'][self::KEY]);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->groups['admin'], message: 'the set adds and removes no administrator');
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame('1.2.0', $this->userValues['sanne.devries']['alpha'][self::KEY]);
+		$this->assertSame(['sanne.devries'], $this->accounts->groups['admin'], 'the set adds and removes no administrator');
 	}
 
 	/**

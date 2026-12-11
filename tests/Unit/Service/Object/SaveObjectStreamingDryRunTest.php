@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/widget-record-import/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,10 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SaveObjectStreamingDryRunTest extends TestCase {
 
@@ -68,7 +73,9 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 	private function handler(array $verdicts): SaveObject {
 		$handler = $this->createPartialMock(SaveObject::class, ['saveObject']);
 		$existence = (new \ReflectionClass(ReferenceExistence::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(SaveObject::class, 'referenceExistence'))->setValue($handler, $existence);
+		$memo = new SaveHelperMemo();
+		$memo->referenceExistence = $existence;
+		(new ReflectionProperty(SaveObject::class, 'memo'))->setValue($handler, $memo);
 		(new ReflectionProperty(SaveObject::class, 'logger'))->setValue($handler, $this->createMock(LoggerInterface::class));
 		$previewing = new ReflectionProperty(SaveObject::class, 'previewing');
 		$slot = new ReflectionProperty(SaveObject::class, 'lastSaveOutcome');

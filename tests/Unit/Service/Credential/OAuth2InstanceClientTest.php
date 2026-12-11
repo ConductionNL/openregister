@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -57,6 +57,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class OAuth2InstanceClientTest extends TestCase {
 	/** @var array<int, string> Every URL the service POSTed to. */

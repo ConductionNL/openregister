@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema as RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -70,11 +71,13 @@ class SchemaGenerator {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper
 	 * @param IUserSession $userSession The session that says who is asking
 	 * @param PropertyRbacHandlerInterface $propertyRbac Decides which properties that caller may read
+	 * @param RegisterQualifiedNames|null $qualifiedNames Names a schema whose slug another schema shares by its register
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IUserSession $userSession,
 		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly ?RegisterQualifiedNames $qualifiedNames=null,
 	) {
 	}//end __construct()
 
@@ -104,8 +107,9 @@ class SchemaGenerator {
 		$this->objectTypes = new ObjectTypes(schemas: $schemas, caller: $this->caller());
 
 		$entryFields = new SchemaEntryFields(typeMapper: $this->objectTypes->typeMapper(), resolver: $this->resolver);
-		foreach ($schemas as $schema) {
-			$entryFields->add(entry: $this->objectTypes->entryFor(schema: $schema));
+		$entries = array_map(fn (RegisterSchema $schema) => $this->objectTypes->entryFor(schema: $schema), array_values($schemas));
+		foreach (($this->qualifiedNames ?? new RegisterQualifiedNames())->entries(entries: $entries) as $entry) {
+			$entryFields->add(entry: $entry);
 		}
 
 		$queryFields = $entryFields->queryFields();
@@ -141,7 +145,7 @@ class SchemaGenerator {
 	 *
 	 * @return SchemaCaller The caller
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function caller(): SchemaCaller {
 		return new SchemaCaller(session: $this->userSession, propertyRbac: $this->propertyRbac);
@@ -150,9 +154,11 @@ class SchemaGenerator {
 	/**
 	 * Load all schemas of the graph.
 	 *
-	 * Bypasses RBAC and multi-tenancy for type generation: the GraphQL schema is
-	 * system-scoped (per-request, APCu-cached), and per-user authorisation happens at
-	 * resolve time on each query. Filtering schemas by the caller's organisation here
+	 * Bypasses RBAC and multi-tenancy for type generation. The GraphQL schema is
+	 * generated fresh on every request and depends on the caller (governed properties
+	 * are described only to callers who may read them), so it must never be cached
+	 * across users; row-level authorisation happens at resolve time on each query.
+	 * Filtering schemas by the caller's organisation here
 	 * produces a different GraphQL schema per org, which silently hides every cross-org
 	 * schema from the type system even though those schemas are readable via REST under
 	 * the same session. Same rationale as PermissionHandlerInterface::resolveSchemaSlug (#1454).

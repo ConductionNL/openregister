@@ -38,8 +38,8 @@ final class PaginationLinksTest extends TestCase {
 		$links = new PaginationLinks(uri: '/api/objects?page=2&limit=10');
 
 		$this->assertSame(
-			expected: ['next' => '/api/objects?page=3&limit=10', 'prev' => '/api/objects?page=1&limit=10'],
-			actual: $links->around(page: 2, pages: 3)
+			['next' => '/api/objects?page=3&limit=10', 'prev' => '/api/objects?page=1&limit=10'],
+			$links->around(page: 2, pages: 3)
 		);
 	}//end testAMiddlePageLinksBothWays()
 
@@ -51,10 +51,10 @@ final class PaginationLinksTest extends TestCase {
 	public function testTheEdgesDropTheirLink(): void {
 		$links = new PaginationLinks(uri: '/api/objects?page=1');
 
-		$this->assertSame(expected: ['next' => '/api/objects?page=2'], actual: $links->around(page: 1, pages: 2));
-		$this->assertSame(expected: ['prev' => '/api/objects?page=1'], actual: $links->around(page: 2, pages: 2));
-		$this->assertSame(expected: [], actual: $links->around(page: 1, pages: 1));
-		$this->assertSame(expected: [], actual: $links->around(page: 1, pages: 0));
+		$this->assertSame(['next' => '/api/objects?page=2'], $links->around(page: 1, pages: 2));
+		$this->assertSame(['prev' => '/api/objects?page=1'], $links->around(page: 2, pages: 2));
+		$this->assertSame([], $links->around(page: 1, pages: 1));
+		$this->assertSame([], $links->around(page: 1, pages: 0));
 	}//end testTheEdgesDropTheirLink()
 
 	/**
@@ -66,8 +66,8 @@ final class PaginationLinksTest extends TestCase {
 		$links = new PaginationLinks(uri: '/api/objects?_limit=5&_page=4');
 
 		$this->assertSame(
-			expected: ['next' => '/api/objects?_limit=5&_page=5', 'prev' => '/api/objects?_limit=5&_page=3'],
-			actual: $links->around(page: 4, pages: 9)
+			['next' => '/api/objects?_limit=5&_page=5', 'prev' => '/api/objects?_limit=5&_page=3'],
+			$links->around(page: 4, pages: 9)
 		);
 	}//end testAnUnderscoredPageIsRewritten()
 
@@ -77,10 +77,10 @@ final class PaginationLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingPageIsAppendedWithTheRightSeparator(): void {
-		$this->assertSame(expected: ['next' => '/api/objects?page=2'], actual: (new PaginationLinks(uri: '/api/objects'))->around(page: 1, pages: 2));
+		$this->assertSame(['next' => '/api/objects?page=2'], (new PaginationLinks(uri: '/api/objects'))->around(page: 1, pages: 2));
 		$this->assertSame(
-			expected: ['next' => '/api/objects?limit=10&page=2'],
-			actual: (new PaginationLinks(uri: '/api/objects?limit=10'))->around(page: 1, pages: 2)
+			['next' => '/api/objects?limit=10&page=2'],
+			(new PaginationLinks(uri: '/api/objects?limit=10'))->around(page: 1, pages: 2)
 		);
 	}//end testAMissingPageIsAppendedWithTheRightSeparator()
 
@@ -92,6 +92,6 @@ final class PaginationLinksTest extends TestCase {
 	public function testALookalikeParameterIsLeftAlone(): void {
 		$links = new PaginationLinks(uri: '/api/objects?homepage=7');
 
-		$this->assertSame(expected: ['next' => '/api/objects?homepage=7&page=2'], actual: $links->around(page: 1, pages: 2));
+		$this->assertSame(['next' => '/api/objects?homepage=7&page=2'], $links->around(page: 1, pages: 2));
 	}//end testALookalikeParameterIsLeftAlone()
 }//end class

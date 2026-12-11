@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;

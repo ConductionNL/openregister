@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Sync;
  * Runs the harvest pipeline for one source, as the sources API and the sync job start it.
  *
  * Declares only what callers outside lib/Service use; the container binds it
- * to {@see HarvestPipelineService} in ContractBindings.
+ * to {@see HarvestPipelineService} in IntegrationWiring.
  */
 interface HarvestPipelineServiceInterface {
 
@@ -35,7 +35,7 @@ interface HarvestPipelineServiceInterface {
 	 * @param HarvestRun $harvest The source to harvest, its transport, the execution id and the
 	 *                            incremental checkpoint (null = full)
 	 *
-	 * @return array<string, int|string> Execution summary (counts + status)
+	 * @return array<string, mixed> Execution summary (counts + status)
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */

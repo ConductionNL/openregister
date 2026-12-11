@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class PromotionIntegrationRows implements IntegrationPromotionRowsInterface {
 	 *
 	 * @return list<array{type: string, uuid: string|null, definition: array<string, mixed>}> The rows.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function rowsOf(string $organisationUuid): array {
 		$webhooks = $this->webhooks->findAll(ListQuery::unbounded(filters: ['organisation' => $organisationUuid]));
@@ -87,7 +87,7 @@ class PromotionIntegrationRows implements IntegrationPromotionRowsInterface {
 	 *
 	 * @return list<array{type: string, uuid: string|null, definition: array<string, mixed>}> The rows.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public static function rows(string $type, string $organisationUuid, array $entities): array {
 		$rows = [];

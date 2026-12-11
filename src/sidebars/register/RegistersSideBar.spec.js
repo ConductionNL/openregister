@@ -42,11 +42,11 @@ jest.mock('../../store/store.js', () => ({
 	},
 	navigationStore: { sidebarState: { registers: true }, setSidebarState: jest.fn() },
 	objectStore: {},
-	registerStore: {},
+	registerStore: { registerList: [] },
 	schemaStore: {},
 }))
 
-const { dashboardStore, navigationStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, navigationStore, registerStore } = jest.requireMock('../../store/store.js')
 // What the sidebar module asked for when it was imported (before beforeEach clears the mocks).
 const loadedAtImport = {
 	preloadRegisters: dashboardStore.preloadRegisters.mock.calls.length,
@@ -116,6 +116,7 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	dashboardStore.loading = false
 	dashboardStore.registers = []
+	registerStore.registerList = []
 	dashboardStore.getSystemTotals = null
 	dashboardStore.getOrphanedItems = null
 	navigationStore.sidebarState = { registers: true }
@@ -138,7 +139,7 @@ describe('RegistersSideBar sections', () => {
 		}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals')).toEqual([
+		expect(blocks(wrapper, 'Register totals')).toEqual([
 			{ title: 'Registers', count: 2, countLabel: 'registers', variant: 'primary', breakdown: undefined },
 			{ title: 'Schemas', count: 2, countLabel: 'schemas', variant: 'primary', breakdown: undefined },
 			{ title: 'Objects', count: 12, countLabel: 'objects', variant: 'primary', breakdown: { size: '4096 B', invalid: 2, locked: 1 } },
@@ -147,13 +148,39 @@ describe('RegistersSideBar sections', () => {
 		])
 	})
 
+	// openspec/changes/archive/2026-11-30-dashboard-totals-only-read task 2.2
+	it('counts the registers and schemas from the register list when the dashboard holds only the totals', async () => {
+		registerStore.registerList = [
+			{ title: 'Persons', schemas: [{ id: 1 }, { id: 2 }, { id: 3 }] },
+			{ title: 'Cases', schemas: [4] },
+			{ title: 'Parks' },
+		]
+		dashboardStore.getSystemTotals = { stats: { objects: { total: 5 } } }
+		const wrapper = await mountSidebar()
+
+		expect(blocks(wrapper, 'Register totals').slice(0, 3).map(({ title, count }) => [title, count])).toEqual([
+			['Registers', 3],
+			['Schemas', 4],
+			['Objects', 5],
+		])
+	})
+
+	it('prefers the dashboard register entries over the register list when they are loaded', async () => {
+		dashboardStore.registers = [{ title: 'Persons', schemas: [{ id: 1 }] }, { title: 'System Totals' }]
+		registerStore.registerList = [{ title: 'A' }, { title: 'B' }, { title: 'C' }]
+		dashboardStore.getSystemTotals = { stats: {} }
+		const wrapper = await mountSidebar()
+
+		expect(blocks(wrapper, 'Register totals').slice(0, 2).map(({ count }) => count)).toEqual([1, 1])
+	})
+
 	it('renders the orphaned items as warnings', async () => {
 		dashboardStore.getOrphanedItems = {
 			stats: { objects: { total: 1, deleted: 3 }, logs: { total: 4 }, files: { total: 2, size: 50 } },
 		}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Orphaned Items')).toEqual([
+		expect(blocks(wrapper, 'Orphaned items')).toEqual([
 			{ title: 'Objects', count: 1, countLabel: 'object', variant: 'warning', breakdown: { deleted: 3 } },
 			{ title: 'Logs', count: 4, countLabel: 'logs', variant: 'warning', breakdown: null },
 			{ title: 'Files', count: 2, countLabel: 'files', variant: 'warning', breakdown: { size: '50 B' } },
@@ -165,9 +192,9 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getOrphanedItems = {}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register Totals').map((block) => block.count)).toEqual([0, 0, 0, 0, 0])
-		expect(blocks(wrapper, 'Orphaned Items').map((block) => block.count)).toEqual([0, 0, 0])
-		expect(blocks(wrapper, 'Orphaned Items')[0].breakdown).toBe(null)
+		expect(blocks(wrapper, 'Register totals').map((block) => block.count)).toEqual([0, 0, 0, 0, 0])
+		expect(blocks(wrapper, 'Orphaned items').map((block) => block.count)).toEqual([0, 0, 0])
+		expect(blocks(wrapper, 'Orphaned items')[0].breakdown).toBe(null)
 	})
 
 	it('renders no blocks before the totals are known', async () => {
@@ -187,8 +214,15 @@ describe('RegistersSideBar sections', () => {
 })
 
 describe('RegistersSideBar loading', () => {
-	it('loads only the register list, not the dashboard charts and statistics', () => {
-		expect(loadedAtImport).toEqual({ preloadRegisters: 1, preload: 0 })
+	it('loads nothing at import, so other pages do not send the dashboard read', () => {
+		expect(loadedAtImport).toEqual({ preloadRegisters: 0, preload: 0 })
+	})
+
+	it('loads only the register list when it mounts, not the dashboard charts and statistics', async () => {
+		await mountSidebar()
+
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.preload).not.toHaveBeenCalled()
 	})
 })
 

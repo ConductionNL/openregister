@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
+use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
+use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Db\FlowLinkMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -31,18 +33,18 @@ use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleFinalStatesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Service\Object\FacetWeekNumbering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
-use OCA\OpenRegister\Service\Interaction\ReadStateService;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
@@ -85,6 +87,10 @@ use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
+use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
+use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNode;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
@@ -97,6 +103,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNodeInterface;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds;
@@ -166,6 +174,7 @@ final class FlowWiring {
 		ObjectCalendarLinkInterface::class => CalendarEventService::class,
 		CurrentFlowRunInterface::class => FlowRunContext::class,
 		ScheduleFlowStoreInterface::class => ScheduleFlowStore::class,
+		ScheduleRefusalReportInterface::class => ScheduleRefusals::class,
 		SequenceServiceInterface::class => SequenceService::class,
 		NodeRightsMapInterface::class => FlowNodeRightsGuard::class,
 		ProcessingReadsInterface::class => ReadHistoryService::class,
@@ -191,10 +200,14 @@ final class FlowWiring {
 		PublicationRefusalInterface::class => PartyIndicatorGuard::class,
 		FlowRunSignalInterface::class => FlowRunSignalService::class,
 		LockObjectNodeInterface::class => LockObjectNode::class,
+		HarvestSourceNodeInterface::class => HarvestSourceNode::class,
+		McpClientNodeInterface::class => McpClientNode::class,
+		\OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface::class => StoredFlowWriter::class,
 		TriggerWebhookNodeInterface::class => TriggerWebhookNode::class,
 		CodeNodeInterface::class => CodeNode::class,
 		CodeRunnerClientInterface::class => CodeRunnerClient::class,
 		TagObjectNodeInterface::class => TagObjectNode::class,
+		WriteFileNodeInterface::class => WriteFileNode::class,
 		SurveyInviteNodeInterface::class => SurveyInviteNode::class,
 		AuditTrailNodeInterface::class => AuditTrailNode::class,
 		ExtendInputNodeInterface::class => ExtendInputNode::class,
@@ -208,9 +221,11 @@ final class FlowWiring {
 		FlowConsentSweepInterface::class => FlowConsentParking::class,
 		LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		LifecycleTransitionInterface::class => TransitionEngine::class,
+		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
+		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
+		LifecycleActionsInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
 		ObjectWatchMarkersInterface::class => WatcherService::class,
-		ObjectUnreadMarkerInterface::class => ReadStateService::class,
 		RunnableActionsInterface::class => ObjectActionList::class,
 		BulkRowRefusalsInterface::class => DecisionTableBulkGuard::class,
 		DependentValueCheckInterface::class => DependentValueListener::class,
@@ -464,7 +479,7 @@ final class FlowWiring {
 	 *
 	 * @return TaskInboxService
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 *       (the blocker mapper answers the derived `blocked` flag of each row)
 	 */
 	private static function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
@@ -536,7 +551,8 @@ final class FlowWiring {
 				userSession: $container->get('OCP\IUserSession'),
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				urlGenerator: $container->get('OCP\IURLGenerator'),
-				gate: $gate
+				gate: $gate,
+				userManager: $container->get('OCP\IUserManager')
 			);
 	}//end buildTaskService()
 }//end class

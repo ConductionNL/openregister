@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
@@ -42,9 +44,53 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Every public method of AuditTrailMapper. Callers depend on this interface, not on the class.
  *
- * It extends the Core port through which Core records an action on one object.
+ * It extends the Core port through which Core records an action on one object, and the Core port
+ * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
+ * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface {
+
+	/**
+	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
+	 *
+	 * @var string[]
+	 */
+	public const QUERY_COLUMNS = [
+		'id',
+		'uuid',
+		'schema',
+		'register',
+		'object',
+		'object_uuid',
+		'action',
+		'changed',
+		'user',
+		'user_name',
+		'session',
+		'request',
+		'ip_address',
+		'version',
+		'created',
+		// Flow attribution. Absent from this allowlist a filter is
+		// not rejected — it is silently DROPPED by the `continue`
+		// in findTrail(), so `?flow_run=<uuid>` would return the whole
+		// unfiltered audit trail with a 200 and read as a run that
+		// had touched everything on the instance.
+		'flow_run',
+		'flow_node',
+		'flow_step',
+		// The cause and its run. Absent from this allowlist a
+		// filter is not rejected, it is silently DROPPED by the
+		// `continue` in findTrail() — so `?cause=import` would answer the
+		// WHOLE unfiltered trail with a 200 and read as a load
+		// that had touched everything on the instance.
+		'cause',
+		'cause_run',
+		// REQ-HSA-011: the list reads one category at a time. Absent from
+		// this allowlist the filter would be dropped and the administrative
+		// rows mixed into the record history.
+		'category',
+	];
 
 	/**
 	 * The most changes one slug backfill entry lists; the rest is in the log.
@@ -187,6 +233,17 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function findTrail(ListQuery $query): array;
 
 	/**
+	 * The number of audit trails a listing's filters match (findTrail()'s filters; no search, sort or page).
+	 *
+	 * @param array $filters The filters, keyed by column.
+	 *
+	 * @return int The number of matching rows.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 */
+	public function countTrail(array $filters): int;
+
+	/**
 	 * Creates an audit trail for object changes
 	 *
 	 * @param ObjectEntity|null $old The old state of the object
@@ -223,7 +280,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created (or merged) audit trail
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function recordChange(AuditedChange $change): AuditTrail;
 
@@ -236,7 +293,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The `read` entry.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
 
@@ -382,6 +439,27 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function statisticsTotals(AuditTrail\AuditStatisticsScope $scope): array;
 
 	/**
+	 * Totals per register and schema for the given registers, in one grouped read.
+	 *
+	 * @param int[] $registerIds The register ids.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>> Stored register value => stored schema value ('' when none) => totals.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function statisticsTotalsPerPair(array $registerIds): array;
+
+	/**
+	 * The audit totals of every stored register/schema pair in one grouped read,
+	 * keyed by stored register value, then stored schema value ('' for none).
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array;
+
+	/**
 	 * Updates an entity in the database
 	 *
 	 * @param AuditTrail $entity The entity to update
@@ -500,7 +578,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of entries this run tombstoned.
 	 *
-	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
 	 */
 	public function purgeExpiredLogs(): int;
 
@@ -550,7 +628,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching rows, oldest first.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function findTriggeredActions(string $triggerObject, AuditTrail\ActionLookupOptions $options): array;
 
@@ -561,7 +639,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array;
 
@@ -572,7 +650,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int;
 
@@ -584,7 +662,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable;
 
@@ -612,17 +690,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
-
-	/**
-	 * Clear all audit trail logs (not just expired ones)
-	 *
-	 * This method deletes all audit trail logs from the database
-	 *
-	 * @return bool True if any logs were deleted, false otherwise
-	 *
-	 * @throws \Exception If the deletion fails
-	 */
-	public function clearAllLogs(): bool;
 
 	/**
 	 * Set expiry dates for audit trails based on retention period in milliseconds
@@ -678,7 +745,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created audit trail entry
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 */

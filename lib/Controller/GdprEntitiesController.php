@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,6 +45,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * GdprEntitiesController handles GDPR entity management operations
@@ -77,9 +78,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Entity relation mapper
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityMentionDecisionsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
 	 * Database connection
@@ -112,9 +113,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Org-scoping helper
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Masks another reviewer's hidden decision
@@ -473,7 +474,7 @@ class GdprEntitiesController extends Controller {
 		$entity = $this->entityMapper->find($id);
 
 		if ($this->isOutsideCallerOrganisations(entity: $entity) === true) {
-			throw new \OCP\AppFramework\Db\DoesNotExistException('Entity not found');
+			throw new DoesNotExistException('Entity not found');
 		}
 
 		return $entity;
@@ -950,7 +951,7 @@ class GdprEntitiesController extends Controller {
 	 * @return array<int, string> Accessible organisation UUIDs.
 	 */
 	private function accessibleOrganisationUuids(): array {
-		$uuid = (string)$this->organisationService->getActiveOrganisation()?->getUuid();
+		$uuid = (string)$this->organisationService->activeOrganisationUuid();
 		if ($uuid === '') {
 			return [];
 		}

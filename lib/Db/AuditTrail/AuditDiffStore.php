@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<AuditTrail>
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 
@@ -66,7 +66,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The diffs, by row id.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function diffsOfObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -120,7 +120,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function rewriteDiff(int $id, array $changed): void {
 		$qb = $this->db->getQueryBuilder();
@@ -140,7 +140,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @return AuditTrail The inserted entry, carrying its id.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function recordAct(AuditTrail $entry): AuditTrail {
 		return $this->insert(entity: $entry);

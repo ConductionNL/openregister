@@ -6,7 +6,7 @@
  * Runs against the library's REAL layout, so a change there that piles boxes
  * onto one point shows up here.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

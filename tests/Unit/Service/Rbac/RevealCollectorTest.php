@@ -35,12 +35,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
@@ -69,7 +69,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testOnlyAnExplicitTrueIsAudited(): void {
 		$this->assertTrue($this->collector->isAudited([RevealCollector::AUDIT_KEY => true]));
@@ -89,7 +89,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testOneLookIsOneEntry(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn', 24));
@@ -110,7 +110,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testANamedRevealIsOneEntry(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn', 24), 14);
@@ -143,7 +143,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAListOfFortyRevealsFortyTimes(): void {
 		for ($i = 0; $i < 40; $i++) {
@@ -162,7 +162,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testTheSameFieldOfTheSameObjectIsOneLook(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn'));
@@ -180,7 +180,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testEachAxisOfTheIdentityCounts(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn'));
@@ -199,7 +199,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAnUnnamedRevealRecordsNothing(): void {
 		$this->collector->recordReveal(new PropertyReveal('', 'object-1', 'bsn'));
@@ -218,7 +218,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testTakingEmptiesTheCollector(): void {
 		$this->collector->recordReveal(new PropertyReveal('alice', 'object-1', 'bsn'));
@@ -233,7 +233,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testTheCollectionIsBoundedAndSaysSo(): void {
 		$this->assertFalse($this->collector->overflowed());
@@ -258,7 +258,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testATrustedRunWritesOneEntry(): void {
 		$this->collector->recordProcess(new RevealingProcess('retention-sweep', 'run-7'), 120000);
@@ -280,7 +280,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testTwoRunsAreTwoEntries(): void {
 		$this->collector->recordProcess(new RevealingProcess('retention-sweep', 'run-7'), 10);
@@ -294,7 +294,7 @@ class RevealCollectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAnUnnamedProcessRecordsNothing(): void {
 		$this->collector->recordProcess(new RevealingProcess('', 'run-7'), 10);

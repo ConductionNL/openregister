@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * naming the question, the survey version is stamped, and an anonymous survey's
  * answer set loses its respondent.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The link, its reader, the survey records and the
  *                                                write path are what answering by link is.
@@ -99,7 +99,7 @@ class SurveyAnswering {
 	 *
 	 * @return SurveyAnswerVisit|null The visit, or null.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function open(string $anchor): ?SurveyAnswerVisit {
 		$link = $this->links->liveObjectLink(anchor: $anchor);
@@ -135,7 +135,7 @@ class SurveyAnswering {
 	 *
 	 * @throws SurveyAnswerRefusedException When the invitation can no longer be answered.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function form(SurveyAnswerVisit $visit): array {
 		$survey = $this->answerableSurvey(visit: $visit);
@@ -166,7 +166,7 @@ class SurveyAnswering {
 	 *
 	 * @throws SurveyAnswerRefusedException When the invitation can no longer be answered, or an answer is missing.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-003-the-answers-are-an-object-linked-to-the-subject
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-003-the-answers-are-an-object-linked-to-the-subject
 	 */
 	public function answer(SurveyAnswerVisit $visit, array $answers): array {
 		$survey = $this->answerableSurvey(visit: $visit);
@@ -210,7 +210,7 @@ class SurveyAnswering {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function recordUse(SurveyAnswerVisit $visit, string $act, ?string $ipAddress): void {
 		$this->links->recordObjectUse(

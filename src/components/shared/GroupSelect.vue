@@ -3,7 +3,7 @@
 		<label class="groups-label">{{ label }}</label>
 		<NcSelect
 			:modelValue="modelValue"
-			inputLabel="Selected Groups"
+			:inputLabel="label"
 			:disabled="disabled || loading"
 			:options="options"
 			label="name"
@@ -21,7 +21,7 @@
 			</template>
 			<template #no-options>
 				<span v-if="loading">{{
-					t('openregister', 'Loading groups...')
+					t('openregister', 'Loading groups…')
 				}}</span>
 				<span v-else>{{ emptyText }}</span>
 			</template>

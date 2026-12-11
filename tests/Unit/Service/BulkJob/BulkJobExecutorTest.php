@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -32,7 +32,8 @@ use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionResult;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\StepBulkActionInterface;
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -49,7 +50,6 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
-use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -102,9 +102,9 @@ final class BulkJobExecutorTest extends TestCase {
 	/**
 	 * The audit entries each member gets.
 	 *
-	 * @var AuditTrailMapper
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private AuditTrailMapper $auditTrailMapper;
+	private ObjectAuditRecorderInterface $auditTrailMapper;
 
 	/**
 	 * Actor lookup.
@@ -139,7 +139,7 @@ final class BulkJobExecutorTest extends TestCase {
 		$this->registry = $this->createMock(BulkActionRegistry::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$this->auditTrailMapper = $this->createMock(ObjectAuditRecorderInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 
 		$this->memberMapper->method('createFromArray')->willReturnCallback(
@@ -448,14 +448,12 @@ final class BulkJobExecutorTest extends TestCase {
 
 		$context = null;
 		$this->auditTrailMapper->expects($this->once())
-			->method('recordObjectEvent')
-			->willReturnCallback(AuditTrailEvents::positional(
-				function (ObjectEntity $object, string $action, array $ctx = [], ?string $actorId = null, ?string $actorName = null) use (&$context) {
-					$context = ['action' => $action, 'context' => $ctx, 'actor' => $actorId];
-
-					return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+			->method('writeObjectEvent')
+			->willReturnCallback(
+				function (ObjectAuditEntry $entry) use (&$context): void {
+					$context = ['action' => $entry->action, 'context' => $entry->context, 'actor' => $entry->actorId, 'name' => $entry->actorName];
 				}
-			));
+			);
 
 		$this->executor()->processBatch($job, 25);
 
@@ -463,5 +461,107 @@ final class BulkJobExecutorTest extends TestCase {
 		$this->assertSame('job-uuid', $context['context']['bulkJob']);
 		$this->assertSame('Hans left on the 30th.', $context['context']['reason']);
 		$this->assertSame('coordinator', $context['actor']);
+		$this->assertNull($context['name']);
+	}
+
+	/**
+	 * One pending member of a running job, as the preview left it.
+	 *
+	 * @param BulkJob                     $job      The running job.
+	 * @param array<string, ObjectEntity> $hydrated What the commit reads back, by uuid.
+	 *
+	 * @return BulkJobMember The member.
+	 */
+	private function pendingRun(BulkJob $job, array $hydrated): BulkJobMember {
+		$member = new BulkJobMember();
+		$member->setId(1);
+		$member->setJobId(7);
+		$member->setObjectUuid('a');
+		$member->setOutcome(BulkJobMember::OUTCOME_APPLIED);
+
+		$this->memberMapper->method('findPendingBatch')->willReturn([$member]);
+		$this->memberMapper->method('countByOutcome')->willReturn([]);
+		$this->memberMapper->method('countWalked')->willReturn(1);
+		$this->jobMapper->method('readState')->willReturn(BulkJob::STATE_RUNNING);
+		$this->jobMapper->method('save')->willReturnArgument(0);
+		$this->resolver->method('hydrate')->willReturn($hydrated);
+
+		return $member;
+	}
+
+	public function testASelectionOfOneVersionPassesTheGuard(): void {
+		$objects = [
+			'a' => $this->object('a', '2.0.0'),
+			'b' => $this->object('b', '2.0.0'),
+		];
+
+		$this->executor()->assertGuards($this->action([BulkActionInterface::GUARD_HOMOGENEITY]), $objects);
+
+		$this->addToAssertionCount(1);
+	}
+
+	public function testAnObjectGoneBeforeTheCommitIsRefusedAndNotWritten(): void {
+		$job = $this->job(BulkJob::STATE_RUNNING);
+		$member = $this->pendingRun($job, []);
+		$this->permissionHandler->method('hasPermission')->willReturn(true);
+
+		$calls = [];
+		$this->registry->method('get')->willReturn($this->action([], BulkActionResult::applied(), $calls));
+
+		$this->executor()->processBatch($job, 25);
+
+		$this->assertSame([], $calls, 'nothing is written to an object that is gone');
+		$this->assertSame(BulkJobMember::OUTCOME_REFUSED, $member->getOutcome());
+		$this->assertSame(BulkJobExecutor::RULE_NOT_VISIBLE, $member->getReason());
+		$this->assertNull($member->getAppliedAt());
+	}
+
+	public function testAWriteRightLostBeforeTheCommitIsRefusedAndNotWritten(): void {
+		$job = $this->job(BulkJob::STATE_RUNNING);
+		$member = $this->pendingRun($job, ['a' => $this->object('a')]);
+		$this->permissionHandler->method('hasPermission')->willReturn(false);
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
+
+		$calls = [];
+		$this->registry->method('get')->willReturn($this->action([], BulkActionResult::applied(), $calls));
+
+		$this->executor()->processBatch($job, 25);
+
+		$this->assertSame([], $calls);
+		$this->assertSame(BulkJobMember::OUTCOME_REFUSED, $member->getOutcome());
+		$this->assertNotSame(BulkJobExecutor::RULE_NOT_VISIBLE, $member->getReason(), 'the actor can read it, only not write it');
+		$this->assertNull($member->getAppliedAt());
+	}
+
+	public function testAnObjectWhoseSchemaCannotBeReadIsRefusedWithThatReason(): void {
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema 1 not found'));
+
+		$job = $this->job(BulkJob::STATE_RUNNING);
+		$member = $this->pendingRun($job, ['a' => $this->object('a')]);
+		$this->permissionHandler->expects($this->never())->method('hasPermission');
+
+		$calls = [];
+		$this->registry->method('get')->willReturn($this->action([], BulkActionResult::applied(), $calls));
+
+		$this->executor()->processBatch($job, 25);
+
+		$this->assertSame([], $calls);
+		$this->assertSame(BulkJobMember::OUTCOME_REFUSED, $member->getOutcome());
+		$this->assertSame('the schema of this object could not be resolved, so no write rule could be read', $member->getReason());
+	}
+
+	public function testALostAuditEntryDoesNotUndoTheWrite(): void {
+		$job = $this->job(BulkJob::STATE_RUNNING);
+		$member = $this->pendingRun($job, ['a' => $this->object('a')]);
+		$this->permissionHandler->method('hasPermission')->willReturn(true);
+		$this->registry->method('get')->willReturn($this->action());
+		$this->auditTrailMapper->method('writeObjectEvent')->willThrowException(new \RuntimeException('audit table locked'));
+
+		$this->executor()->processBatch($job, 25);
+
+		$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $member->getOutcome());
+		$this->assertNotNull($member->getAppliedAt(), 'the write happened and is recorded as such');
+		$this->assertSame(1, $job->getCursor());
 	}
 }

@@ -131,11 +131,11 @@ describe('ExportRegister mounted', () => {
 		expect(open().findComponent({ name: 'NcDialog' }).exists()).toBe(false)
 	})
 
-	it('names the schema and register and offers Excel, CSV, TSV, JSON and XML, Excel first', () => {
+	it('names the schema and register and offers Excel, CSV, TSV, JSON, XML and PDF, Excel first', () => {
 		const wrapper = open()
 		// NcDialog's heading is its `name`: a `title` is not shown, and an id
 		// passed as the name is what a user would read as the heading.
-		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('t:Export Objects')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('t:Export objects')
 		expect(wrapper.get('.formContainer p').text()).toBe(
 			't:Export "{schema}" objects from "{register}"{"schema":"Person","register":"People"}',
 		)
@@ -146,6 +146,7 @@ describe('ExportRegister mounted', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 		expect(select.vm.$attrs.modelValue).toBe('excel')
 		expect(select.vm.$attrs.reduce({ label: 'CSV', value: 'csv' })).toBe('csv')
@@ -155,7 +156,7 @@ describe('ExportRegister mounted', () => {
 	it('says Unknown for a missing register or schema', () => {
 		registerStore.registerItem = null
 		schemaStore.schemaItem = {}
-		expect(open().get('.formContainer p').text()).toContain('{"schema":"Unknown","register":"Unknown"}')
+		expect(open().get('.formContainer p').text()).toContain('{"schema":"t:Unknown","register":"t:Unknown"}')
 	})
 
 	it('refuses to export without both ids and shows why', async () => {
@@ -178,7 +179,7 @@ describe('ExportRegister mounted', () => {
 		await flushPromises()
 
 		expect(axios).toHaveBeenCalledWith({
-			url: '/index.php/apps/openregister/api/objects/people/8/export',
+			url: '/index.php/apps/openregister/api/v1/objects/people/8/export',
 			method: 'GET',
 			params: { type: 'csv' },
 			responseType: 'blob',

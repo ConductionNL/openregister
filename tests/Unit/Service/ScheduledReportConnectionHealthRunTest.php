@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 
 declare(strict_types=1);
@@ -301,7 +301,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 			$this->service->create(data: ['name' => 'X', 'kind' => 'gossip', 'scheduleType' => 'daily'], ownerUid: 'admin1');
 			$this->fail('An unknown kind was accepted.');
 		} catch (InvalidArgumentException $e) {
-			$this->assertSame('kind must be one of: export, connection-health', $e->getMessage());
+			$this->assertSame('kind must be one of: export, connection-health, report-template', $e->getMessage());
 		}
 
 		$this->expectException(InvalidArgumentException::class);

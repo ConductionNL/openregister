@@ -144,10 +144,10 @@ exports[`reports.fetchWidgetData golden each mode, then a cache hit each 1`] = `
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/dashboard/statistics",
+      "/index.php/apps/openregister/api/v1/dashboard/statistics",
       {
         "params": {
           "registerId": "r",
@@ -343,10 +343,10 @@ exports[`reports.fetchWidgetData golden failure: empty message, then a retry 1`]
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
   ],
   "logged": [
@@ -408,10 +408,10 @@ exports[`reports.fetchWidgetData golden failure: message only, then a retry 1`] 
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
   ],
   "logged": [
@@ -473,10 +473,10 @@ exports[`reports.fetchWidgetData golden failure: nothing, then a retry 1`] = `
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
   ],
   "logged": [
@@ -538,10 +538,10 @@ exports[`reports.fetchWidgetData golden failure: server error text, then a retry
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
   ],
   "logged": [
@@ -603,7 +603,7 @@ exports[`reports.fetchWidgetData golden falsy data is not a cache hit 1`] = `
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/dashboard/statistics",
+      "/index.php/apps/openregister/api/v1/dashboard/statistics",
       {
         "params": {
           "registerId": "r",
@@ -611,7 +611,7 @@ exports[`reports.fetchWidgetData golden falsy data is not a cache hit 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/dashboard/statistics",
+      "/index.php/apps/openregister/api/v1/dashboard/statistics",
       {
         "params": {
           "registerId": "r",
@@ -657,10 +657,10 @@ exports[`reports.fetchWidgetData golden forced refresh 1`] = `
 {
   "get": [
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
     [
-      "/index.php/apps/openregister/api/objects/aggregations/r/s/a",
+      "/index.php/apps/openregister/api/v1/objects/aggregations/r/s/a",
     ],
   ],
   "logged": [],

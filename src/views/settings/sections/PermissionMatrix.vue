@@ -4,7 +4,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 <template>
 	<SettingsSection
-		:name="t('openregister', 'Permission Matrix')"
+		:name="t('openregister', 'Permission matrix')"
 		:description="
 			t(
 				'openregister',
@@ -13,6 +13,15 @@ import { translate as t } from '@nextcloud/l10n'
 		"
 		:loading="loading"
 		:loadingMessage="t('openregister', 'Loading permission matrix...')">
+		<template v-if="isAdminUser" #actions>
+			<NcButton
+				class="permission-matrix-download"
+				variant="secondary"
+				:href="matrixExportUrl"
+				:download="true">
+				{{ t('openregister', 'Download permission matrix (CSV)') }}
+			</NcButton>
+		</template>
 		<div v-if="!isAdminUser" class="access-denied">
 			<p>
 				{{
@@ -54,7 +63,7 @@ import { translate as t } from '@nextcloud/l10n'
 					<thead>
 						<tr>
 							<th scope="col" class="name-column">
-								{{ t('openregister', 'Register / Schema') }}
+								{{ t('openregister', 'Register / schema') }}
 							</th>
 							<th
 								v-for="action in actions"
@@ -230,7 +239,7 @@ import { translate as t } from '@nextcloud/l10n'
 				class="bulk-actions">
 				<h4>
 					{{
-						t('openregister', 'Bulk Role Assignment: {title}', {
+						t('openregister', 'Bulk role assignment: {title}', {
 							title: register.title || 'Register #' + register.id,
 						})
 					}}
@@ -267,6 +276,7 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
+import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { mapStores } from 'pinia'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
@@ -328,6 +338,15 @@ export default {
 		...mapStores(useRegisterStore, useSchemaStore),
 
 		/**
+		 * Address of the server's matrix export: every group, register, schema and action as one CSV row.
+		 *
+		 * @return {string} The download address
+		 */
+		matrixExportUrl() {
+			return generateUrl('/apps/openregister/api/permissions/matrix') + '?format=csv&level=group'
+		},
+
+		/**
 		 * Returns only the registers that are expanded and have role configuration.
 		 * Used in the bulk actions section to avoid mixing v-for with v-if.
 		 *
@@ -378,14 +397,18 @@ export default {
 		},
 
 		/**
-		 * @param {object} register
-		 * @spec exclude settings-matrix lookup helper; resolves a register's schemas for display
+		 * The schemas of a register, whether the register lists them as ids or,
+		 * read with `_extend[]=schemas` as the register store does, as schema
+		 * objects. Matching only ids left every register of the matrix without
+		 * schema rows.
+		 *
+		 * @param {object} register The register
+		 * @return {Array<object>} Its schemas, in the order of the schema list
+		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rights-are-managed-in-a-permission-matrix-screen-req-rss-001
 		 */
 		getRegisterSchemas(register) {
-			const schemaIds = register.schemas || []
-			return this.schemas.filter(
-				(s) => schemaIds.includes(s.id) || schemaIds.includes(String(s.id)),
-			)
+			const schemaIds = (register.schemas || []).map((entry) => String(entry && typeof entry === 'object' ? entry.id : entry))
+			return this.schemas.filter((s) => schemaIds.includes(String(s.id)))
 		},
 
 		/**

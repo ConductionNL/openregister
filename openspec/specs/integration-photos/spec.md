@@ -15,6 +15,7 @@ The system SHALL register `PhotosProvider` with id='photos', group='docs', requi
 
 - **WHEN** the integration registry is built
 - **THEN** the system MUST register `PhotosProvider` with id='photos', group='docs', requiredApp='photos', storage='link-table'
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (photos row)
 
 ### Requirement: Photos is Filtered Files View
 
@@ -54,6 +55,7 @@ The system SHALL render the standard four surfaces with grid/strip appropriate t
 
 - **WHEN** the Photos integration renders
 - **THEN** the system MUST provide the standard four surfaces with grid/strip appropriate to each
+- @e2e tests/e2e/ci/integration-photos-tab.spec.ts
 
 ### Requirement: Reference-Property Auto-Rendering
 
@@ -72,4 +74,5 @@ The system SHALL expose `requiresPermission() === null`; file permissions apply.
 
 - **WHEN** `requiresPermission()` is evaluated for the Photos provider
 - **THEN** it MUST return `null` so that file permissions apply
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testGreenfieldProviderContract (requiresPermission is null for every leaf, photos included)
 

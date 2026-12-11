@@ -10,6 +10,9 @@ status: in-progress
   over the magic tables (correct per-schema register resolution + bounded
   batched UNION fan-out with PHP merge/sort/paginate); no secondary index,
   no Solr.
+- `unified-search-index-table` (archived 2026-12-05): an opt-in per-object
+  index (`search_index_enabled`) that tells unified search which searchable
+  schemas can hold a hit, so a selective term opens only those tables.
 
 ## Purpose
 
@@ -181,7 +184,7 @@ The provider MUST resolve each entry URL through
 `DeepLinkRegistryService::resolveUrl()` using the object's `@self`
 data; when no registration exists for the (register, schema) pair, the
 URL MUST fall back to
-`IURLGenerator::linkToRoute('openregister.objects.show', ...)`. Apps
+`IURLGenerator::linkToRoute('openregister.ui.objectDetail', ...)`. Apps
 declare their detail-route pattern exclusively via the existing
 boot-time `DeepLinkRegistrationEvent`; this capability introduces no
 second declaration mechanism.
@@ -194,7 +197,7 @@ second declaration mechanism.
 #### Scenario: Unclaimed result links to OpenRegister's object view
 - GIVEN no registration exists for the matched object's (register, schema) pair
 - WHEN the entry is built
-- THEN its URL is the `openregister.objects.show` route for that register, schema, and UUID
+- THEN its URL is the `openregister.ui.objectDetail` route for that register, schema, and UUID
 
 ### Requirement: A deep-link template may name an object property
 
@@ -403,3 +406,213 @@ tables when that would exceed a database limit.
 - AND schema `ghost` is searchable but has no magic table
 - WHEN a cross-schema search runs
 - THEN neither `internal-note` nor `ghost` contributes a UNION arm
+
+### Requirement: Nextcloud search finds the flow tasks a user may see
+
+OpenRegister SHALL register a unified-search provider for flow tasks. For a term it SHALL return the tasks the current user would see in their task inbox (assigned to them, offered to one of their groups, or watched by them) whose title or description matches the term, case and accent insensitively, open tasks before finished ones, paged with a cursor.
+
+#### Scenario: a caseworker finds the callback task
+
+- **GIVEN** a task "Terugbellen mevrouw Jansen" assigned to the caseworker
+- **WHEN** the caseworker searches "terugbellen jansen" in Nextcloud's search bar
+- **THEN** the Tasks section lists the task, and the result opens its task page
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/flow-task-search.spec.ts}
+
+### Requirement: A flow task search result names the task and opens it
+
+Each result SHALL carry the task title, a subline with state, due date and the subject's title when the user may read the subject, and a link that opens the task: the subject's owning app's registered task route when there is one, otherwise `/apps/openregister/flow-tasks/{uuid}`.
+
+#### Scenario: an app's own task view wins
+
+- **GIVEN** a task whose subject belongs to an app that registered a task route in the deep link registry
+- **WHEN** the task is found
+- **THEN** the result links to that app's route
+- @e2e exclude {routing; covered by a unit test with a registered route}
+
+### Requirement: Flow task search never shows more than the inbox
+
+The provider SHALL NOT return a task the inbox would not show the user, an administrator included.
+
+#### Scenario: someone else's task is not found
+
+- **GIVEN** a task assigned to another user, not offered to any of the searcher's groups and not watched by the searcher
+- **WHEN** the searcher searches its exact title
+- **THEN** the Tasks section does not list it
+- @e2e exclude {authorisation; covered by a unit test through the real inbox query}
+
+### Requirement: The provider searches file content beside object data
+
+The unified search provider SHALL return hits from the extracted text of
+files attached to register objects beside hits from object data, in one
+result list, each hit carrying a `kind` of `object` or `file`, the owning
+object's deep link and, for a file hit, the file name and a matching excerpt.
+File hits SHALL respect the same RBAC and `searchable` predicate as object
+hits.
+
+#### Scenario: a word that occurs only inside an attached file is found
+
+- **GIVEN** an object of a searchable schema with an attached text file containing "waterschapsheffing" and no object field containing that word
+- **WHEN** the user searches "waterschapsheffing"
+- **THEN** the result list holds one hit of kind `file` naming the file and linking to the object
+- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/content-search-index.spec.ts when the provider ships}
+
+### Requirement: The provider accepts scopes and advertises them
+
+The unified search provider SHALL accept zero or more scopes of the form
+`app:<id>`, `register:<slug>`, `schema:<slug>` or `files`, SHALL narrow the
+searched schemas to the scopes before the chunked schema loop, and SHALL
+advertise the scopes available to the current user in its OCS capability.
+
+#### Scenario: a schema scope hides other schemas
+
+- **GIVEN** two searchable schemas `case` and `contact` each holding an object titled "Vergunning"
+- **WHEN** the user searches "Vergunning" with scope `schema:case`
+- **THEN** only the `case` hit is returned
+- @e2e exclude {scope narrowing is asserted in unit tests on the provider}
+
+### Requirement: The same contract holds with and without a search backend
+
+The provider SHALL answer the same query shape whether a search backend is
+configured or not, using the database full-text path and the file-chunk
+table when none is, and SHALL name the backend used in the response.
+
+#### Scenario: an instance without a backend still returns file hits
+
+- **GIVEN** an instance with no search backend configured and an object with an attached file containing "dijkgraaf"
+- **WHEN** the user searches "dijkgraaf"
+- **THEN** a file hit is returned and the response names the database backend
+- @e2e exclude {backend absence is a fixture condition covered by unit tests}
+
+### Requirement: Timeline entries are searched across objects (REQ-TER-006)
+
+The provider SHALL search timeline entries as their own result kind,
+indexed with their object, kind, author, time, visibility and declared
+fields. Results SHALL be resolved with the same access as the object and
+SHALL honour the entry's internal or public visibility. A hit SHALL name
+both the object and the entry.
+
+#### Scenario: a Woo request finds every mention of a subject
+
+- **GIVEN** entries on three objects mentioning one subject
+- **WHEN** a user who may read all three searches for it
+- **THEN** three entry hits are returned, each naming its object
+
+#### Scenario: an internal entry stays out of a public reader's results
+
+- **GIVEN** an internal entry matching a term
+- **WHEN** a subject-scoped portal reader searches for it
+- **THEN** it is not returned
+
+#### Scenario: an entry on an unreadable object is absent
+
+- **GIVEN** an entry matching a term on an object the searcher may not read
+- **WHEN** they search
+- **THEN** it is not returned
+- @e2e exclude {access resolution, covered by unit tests}
+
+### Requirement: A claiming app has its own search provider identity (REQ-PSP-001)
+
+For each app that claims a (register, schema) pair, the system SHALL
+expose a search provider identity carrying that app's id, display name and
+order, over the one shared query implementation. A user SHALL be able to
+search within one such identity and receive only that app's claimed pairs.
+An unclaimed pair SHALL keep the OpenRegister identity.
+
+#### Scenario: a user searches one app alone
+
+- **GIVEN** two apps each claiming their own register and schema
+- **WHEN** a user searches within the first app's provider
+- **THEN** only objects of that app's claimed pairs are returned
+
+#### Scenario: an unclaimed pair is unchanged
+
+- **GIVEN** a register and schema no app claims
+- **WHEN** a user searches everything
+- **THEN** its objects appear under the OpenRegister identity, as before
+
+### Requirement: A schema declares its result title, subline and ordering date (REQ-PSP-002)
+
+A schema MAY declare which property provides a search result's title,
+which provides its subline, and which date property orders results. Where
+a schema declares none, the provider SHALL keep its current derivation.
+
+#### Scenario: a case reads as a case in the search bar
+
+- **GIVEN** a schema declaring a title property and a subline property
+- **WHEN** one of its objects matches a search
+- **THEN** the entry shows those values
+
+#### Scenario: an undeclared schema behaves as today
+
+- **GIVEN** a schema declaring none of the three
+- **WHEN** one of its objects matches
+- **THEN** the entry is built exactly as before this change
+
+### Requirement: Unified search MUST ask a per-object index which schemas can hold a hit when it is enabled
+
+When the index flag is on, the provider MUST first ask a per-object index table, in
+one query, which of the searchable schemas can hold a hit for the term, and open
+only those schemas' tables. The magic-table search then runs over the remaining
+schemas exactly as before, so the searchable-schema allow-list, RBAC, tenant
+isolation, the published predicate, ordering and paging stay in one place and
+the index can never show a user an object the magic-table path would hide.
+
+The narrowing MUST only ever drop a schema the index proves holds no match. A
+schema the index does not cover in full (not yet backfilled) is always searched.
+When the index is off, not supported by the database, the term uses operators,
+quotes or wildcards, the administered dictionary rewrites the term with synonyms,
+the file arm is not wired, or the index query fails, the provider MUST search
+every searchable schema through the magic-table path, so search never silently
+returns less during rollout or backfill.
+
+#### Scenario: Provider asks the index when it is available
+- **GIVEN** the search index is on and covers the searchable schemas
+- **WHEN** a user searches a term that only objects of one schema match
+- **THEN** the provider asks the index once and opens only that schema's table
+- **AND** the search of that table still runs with RBAC and tenant isolation on
+
+#### Scenario: Provider falls back when the index is off or incomplete
+- **GIVEN** the search index is disabled, or a schema is not yet backfilled
+- **WHEN** a user searches a matching term
+- **THEN** the provider searches every searchable schema (or the uncovered one) via the magic-table path
+
+#### Scenario: A synonym the index cannot see keeps every schema
+- **GIVEN** the administered dictionary expands the term with a synonym
+- **WHEN** a user searches that term
+- **THEN** the provider does not narrow by the index
+
+### Requirement: Unified search MUST return results on magic-table storage
+
+The provider MUST return matching objects regardless of whether objects are
+stored in the central `oc_openregister_objects` table or in per-(register,schema)
+magic tables (`oc_openregister_table_{reg}_{schema}`). When the provider
+constrains a search to the searchable-schema allow-list without a register
+scope, OpenRegister MUST resolve the owning register(s) of those schemas and
+search the corresponding magic tables, rather than returning an empty result
+from an unpopulated central table.
+
+#### Scenario: Search finds a magic-table object with no register scope
+- GIVEN objects are stored only in magic tables and the central objects table is empty
+- AND the `pet` schema (in register `openbuild-pet-store-production`) is `searchable = true`
+- WHEN an admin searches "Rex" in Nextcloud unified search
+- THEN the `openregister_objects` provider returns the pet named "Rex"
+
+#### Scenario: Direct register-scoped search and unified search agree
+- GIVEN `GET /api/objects/{register}/pet?_search=Rex` returns one object
+- WHEN the same term is searched via the unified-search provider
+- THEN the same object is returned
+
+### Requirement: Multi-schema search MUST NOT exceed the database column limit
+
+When searching across many schemas whose combined property-column superset would
+exceed the database target-list limit (Postgres caps a SELECT target list at
+1664 columns), the search MUST fall back to a per-table strategy that merges,
+sorts, and paginates results in application code, and MUST log that it did so.
+It MUST NOT raise a fatal `SQLSTATE[54011]` error or return an empty result.
+
+#### Scenario: Wide cross-schema search falls back instead of failing
+- GIVEN a unified search spans enough searchable schemas that the UNION superset would exceed the column cap
+- WHEN the search runs
+- THEN results are returned via the per-table (sequential) path
+- AND a fallback is logged
+- AND no `target lists can have at most 1664 entries` error surfaces

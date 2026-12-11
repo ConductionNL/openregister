@@ -58,6 +58,9 @@ use OCP\ICacheFactory;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  */
 class SchemaMapperScopedRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -160,6 +163,31 @@ class SchemaMapperScopedRowCacheTest extends TestCase {
 		self::assertContains('#2 param :p2 = [9], 101', $this->queryLog);
 		self::assertArrayHasKey('row:9:2026-11-16 09:00:00', $this->store->values);
 		self::assertSame(2, $this->executions());
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testFindMultipleOptimizedKeepsTheEntityAndTakesItNextTimeInProbeOrder(): void {
+		$other = ['id' => 9, 'uuid' => 'uuid-nine', 'slug' => 'nine', 'title' => 'Nine', 'application' => null, 'updated' => '2026-11-16 09:00:00'];
+		$this->queuedRows = [[self::PROBE], [self::ROW]];
+		$this->makeMapper()->findMultipleOptimized([7]);
+		$entityKeys = array_values(array_filter(array_keys($this->store->values), static fn (string $key): bool => str_starts_with($key, 'row:7:e')));
+		self::assertCount(1, $entityKeys, 'the hydrated entity is kept next to the row');
+
+		// The row entry is gone: only the entity can answer 7; 9 comes from the database.
+		unset($this->store->values['row:7:2026-11-16 10:00:00']);
+		$this->queryLog = [];
+		$this->queuedRows = [[$other, self::PROBE], [$other + ['description' => 'Nine stored']]];
+		$schemas = $this->makeMapper()->findMultipleOptimized([9, 7]);
+
+		self::assertSame([9, 7], array_keys($schemas), 'the probe order is kept');
+		self::assertSame('The stored row', $schemas[7]->getDescription());
+		self::assertSame([], $schemas[7]->getUpdatedFields());
+		self::assertSame('Nine stored', $schemas[9]->getDescription());
+		self::assertCount(1, preg_grep('/ param :\w+ = \[9\], 101$/', $this->queryLog), 'only 9 is read whole');
 	}
 
 	public function testFindMultipleOptimizedWithEveryRowCachedIsOneNarrowQuery(): void {

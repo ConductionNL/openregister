@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * own knowledge, kept by the Files area's PipelineStepImplementers; the unit
  * suite fails for a sanitiser class that has no entry there.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 final class PipelineSteps {
 	public const ANONYMISER = 'anonymiser';
@@ -105,7 +105,7 @@ final class PipelineSteps {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function ids(): array {
 		return array_keys(self::STEPS);
@@ -118,7 +118,7 @@ final class PipelineSteps {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function label(string $step): string {
 		return self::STEPS[$step]['label'] ?? $step;
@@ -131,7 +131,7 @@ final class PipelineSteps {
 	 *
 	 * @return list<string>|null
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function mimeTypes(string $step): ?array {
 		return self::STEPS[$step]['mimeTypes'] ?? null;
@@ -149,7 +149,7 @@ final class PipelineSteps {
 	 *
 	 * @return array<string, array{outcome: string, reason?: string}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function outcomes(array $ran, string $mimeType): array {
 		$outcomes = [];

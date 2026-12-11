@@ -21,8 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsDirectory;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
@@ -32,16 +31,19 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
- * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsSectionDefaults
  * @uses \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsDirectory
+ * @uses \OCA\OpenRegister\Service\Audit\ReadEventVisibility
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
  */
 class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 
@@ -120,9 +122,7 @@ class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testSettingsGolden(string $store, string $call, ?array $argument): void {
 		$log = [];
 		$values = self::stores()[$store];
@@ -170,14 +170,11 @@ class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('search')->willReturn([$named, $blank]);
 
-		$organisation = new Organisation();
-		$organisation->setUuid('org-uuid');
-		$organisation->setName('Org');
-		$organisations = $this->createMock(OrganisationMapper::class);
+		$organisations = $this->createMock(TenancyInterface::class);
 		if ($store === 'invalid') {
-			$organisations->method('findAllWithUserCount')->willThrowException(new RuntimeException('db'));
+			$organisations->method('organisationNames')->willThrowException(new RuntimeException('db'));
 		} else {
-			$organisations->method('findAllWithUserCount')->willReturn([$organisation]);
+			$organisations->method('organisationNames')->willReturn(['org-uuid' => 'Org']);
 		}
 
 		$handler = new ConfigurationSettingsHandler(

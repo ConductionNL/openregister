@@ -221,7 +221,16 @@ class PollLinksControllerA24GoldenTest extends LinkedSourceGoldenTestCase {
 	}
 
 	public static function codes(): array {
-		return [[400, 400], [401, 400], [404, 404], [409, 409], [503, 503], [502, 400], [500, 400], [0, 400]];
+		return [
+			'code 400 answers 400' => [400, 400],
+			'code 401 answers 400' => [401, 400],
+			'code 404 answers 404' => [404, 404],
+			'code 409 answers 409' => [409, 409],
+			'code 503 answers 503' => [503, 503],
+			'code 502 answers 400' => [502, 400],
+			'code 500 answers 400' => [500, 400],
+			'a failure without a code answers 400' => [0, 400],
+		];
 	}
 
 	#[DataProvider('codes')]

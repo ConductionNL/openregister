@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
+ * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Capabilities\ICapability;
  * Registered in the same release as AuthorizationBlock::normalise(), so the
  * document never promises a kind the engine ignores (design D-3).
  *
- * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
+ * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
  */
 class AuthorizationCapability implements ICapability {
 	/**
@@ -49,7 +49,7 @@ class AuthorizationCapability implements ICapability {
 	 *
 	 * @return array{openregister: array{authorization: array{scopes: list<string>}}}
 	 *
-	 * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
 	 */
 	public function getCapabilities(): array {
 		return [

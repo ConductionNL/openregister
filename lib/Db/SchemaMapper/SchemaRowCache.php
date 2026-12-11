@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
+use DateTime;
+use DateTimeImmutable;
+use OCA\OpenRegister\Db\Schema;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use Throwable;
@@ -77,6 +80,16 @@ final class SchemaRowCache {
 	 * @var ICache|null
 	 */
 	private readonly ?ICache $cache;
+
+	/**
+	 * Fingerprint of the Schema entity's shape (its properties and field types), computed once per process.
+	 *
+	 * A hydrated entity is cached under it, so an entity stored by another
+	 * version of the class is never read back.
+	 *
+	 * @var string|null
+	 */
+	private static ?string $entityShape = null;
 
 	/**
 	 * Build the cache over the host-local memory cache, when there is one.
@@ -139,6 +152,102 @@ final class SchemaRowCache {
 
 		$this->cache->set($key, $row, self::TTL);
 	}//end put()
+
+	/**
+	 * The hydrated entity of the row with this id and stamp, as Schema::fromRow()
+	 * made it (unresolved, no field marked updated), if it was cached.
+	 *
+	 * Each call answers a fresh copy, so callers may change it freely. Hydrating
+	 * a row costs ~0.11 ms (Entity::fromRow runs the magic setter per column);
+	 * unserializing the cached entity ~0.02 ms.
+	 *
+	 * @param array<string, mixed> $probe A probe row: at least `id` and `updated`.
+	 *
+	 * @return Schema|null The entity, or null on a miss.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 */
+	public function entity(array $probe): ?Schema {
+		$key = self::entityKey(probe: $probe);
+		if ($this->cache === null || $key === null) {
+			return null;
+		}
+
+		try {
+			$stored = $this->cache->get($key);
+			if (is_string($stored) === false) {
+				return null;
+			}
+
+			$entity = unserialize($stored, ['allowed_classes' => [Schema::class, DateTime::class, DateTimeImmutable::class]]);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($entity instanceof Schema === false || (int)$entity->getId() !== (int)$probe['id']) {
+			return null;
+		}
+
+		return $entity;
+	}//end entity()
+
+	/**
+	 * Remember the entity Schema::fromRow() made of a row, under the row's id and stamp.
+	 *
+	 * Call it before the entity is changed: what is stored is the entity as it is now.
+	 *
+	 * @param array<string, mixed> $row    The stored row the entity was made of.
+	 * @param Schema               $entity The entity, fresh from Schema::fromRow().
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 */
+	public function keepEntity(array $row, Schema $entity): void {
+		$key = self::entityKey(probe: $row);
+		if ($this->cache === null || $key === null) {
+			return;
+		}
+
+		try {
+			$this->cache->set($key, serialize($entity), self::TTL);
+		} catch (Throwable) {
+			// A cache that cannot be written only costs a hydration next time.
+			return;
+		}
+	}//end keepEntity()
+
+	/**
+	 * The cache key of a row's entity: under the row's id prefix, so forget() drops it too.
+	 *
+	 * @param array<string, mixed> $probe The row.
+	 *
+	 * @return string|null
+	 */
+	private static function entityKey(array $probe): ?string {
+		$rowKey = self::key(probe: $probe);
+		if ($rowKey === null) {
+			return null;
+		}
+
+		return self::idPrefix(schemaId: (int)$probe['id']) . 'e' . self::entityShape() . ':' . (string)$probe['updated'];
+	}//end entityKey()
+
+	/**
+	 * The fingerprint of the Schema entity's properties and field types.
+	 *
+	 * @return string
+	 */
+	private static function entityShape(): string {
+		if (self::$entityShape === null) {
+			$fields = array_keys(get_class_vars(Schema::class));
+			sort($fields);
+			// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only fingerprints the class shape, not a security value.
+			self::$entityShape = substr(md5(serialize([$fields, (new Schema())->getFieldTypes()])), 0, 12);
+		}
+
+		return self::$entityShape;
+	}//end entityShape()
 
 	/**
 	 * Drop every cached row of a schema, whatever its stamp.

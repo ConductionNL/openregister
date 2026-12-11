@@ -42,7 +42,7 @@ use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
  * @category Service
  * @package  OCA\OpenRegister\Service\Timeline
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TextBlockService {
 	use OptionalPayloadString;
@@ -76,7 +76,7 @@ class TextBlockService {
 	 *
 	 * @return array<int, TextBlock> The blocks.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function listBlocks(?string $register = null, ?string $schema = null): array {
 		return $this->blocks->findInScope(
@@ -93,7 +93,7 @@ class TextBlockService {
 	 *
 	 * @throws TimelineValidationException When the slug or the body is missing.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function declareBlock(array $data): TextBlock {
 		$slug = $this->requiredSlug(data: $data);
@@ -184,10 +184,11 @@ class TextBlockService {
 	 *
 	 * @return boolean True when a block was removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withdrawBlock(string $slug): bool {
-		$block = $this->blocks->findBySlug(slug: $slug);
+		// Slugs are stored lower-cased and trimmed (requiredSlug), and the mapper matches exactly.
+		$block = $this->blocks->findBySlug(slug: strtolower(trim($slug)));
 		if ($block === null) {
 			return false;
 		}
@@ -207,7 +208,7 @@ class TextBlockService {
 	 *
 	 * @throws TimelineValidationException When no such block is administered.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function insert(string $slug, array $variables = []): string {
 		$block = $this->blocks->findBySlug(slug: strtolower(trim($slug)));
@@ -226,7 +227,7 @@ class TextBlockService {
 	 *
 	 * @return string The substituted text.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function substitute(string $text, array $variables): string {
 		$result = preg_replace_callback(

@@ -67,6 +67,8 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  */
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 
@@ -134,7 +136,7 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -226,8 +228,11 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 					throw new Exception('no schema ' . (string) $id);
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('hasPropertyAuthorization')->willReturn($this->setup['schemas'][(string) $id]);
+				$schema = new Schema();
+				if ($this->setup['schemas'][(string) $id] === true) {
+					$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
+				}
+
 				return $schema;
 			}
 		);

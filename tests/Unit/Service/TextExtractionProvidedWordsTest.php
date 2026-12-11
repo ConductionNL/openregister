@@ -66,6 +66,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class TextExtractionProvidedWordsTest extends TestCase {
 

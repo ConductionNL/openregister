@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -24,6 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -76,7 +79,7 @@ class FrozenNodeWriteListenerTest extends TestCase {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
 			function (string $id): MagicMapper {
-				$this->assertSame(\OCA\OpenRegister\Db\MagicMapperInterface::class, $id);
+				$this->assertSame(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class, $id);
 				$this->mapperRequests++;
 
 				return $this->objects;
@@ -436,6 +439,43 @@ class FrozenNodeWriteListenerTest extends TestCase {
 		}
 	}//end testTheMapperIsFetchedOnceANodeProvesToBeInAnObjectFolder()
 
+	/**
+	 * A node outside the home that is not stored anywhere yet, and whose
+	 * ancestors are not either, is none of the app's files: the write goes
+	 * ahead and the mapper is never built.
+	 *
+	 * @return void
+	 */
+	public function testANodeThatIsStoredNowhereIsNotOneOfTheAppsFiles(): void {
+		$unstored = $this->createMock(File::class);
+		$unstored->method('getPath')->willReturn('/alice/files/Nieuw/levering.pdf');
+		$unstored->method('getId')->willThrowException(new \RuntimeException('not stored yet'));
+		$unstored->method('getOwner')->willThrowException(new \RuntimeException('not stored yet'));
+		$unstored->method('getParent')->willThrowException(new \RuntimeException('no parent either'));
+
+		$this->listener()->handle(new BeforeNodeWrittenEvent($unstored));
+
+		$this->assertSame(0, $this->mapperRequests);
+	}//end testANodeThatIsStoredNowhereIsNotOneOfTheAppsFiles()
+
+	/**
+	 * A file of the app account that the home does not hold under its own path
+	 * cannot be placed in an object folder, so the write is not refused.
+	 *
+	 * @return void
+	 */
+	public function testAnAppFileWithNoTwinInTheHomeIsLetThrough(): void {
+		// The id resolves, but outside `/openregister/files`: a leftover mount,
+		// not a file in the app's own tree. Its own path names a UUID folder, so
+		// a twin accepted here would reach the mapper.
+		$this->objects->method('findAcrossAllSources')->willReturn(['object' => $this->frozenObject()]);
+		$this->homeHolds([$this->fileInObjectFolder(home: '/openregister/cache')]);
+
+		$this->listener()->handle(new BeforeNodeWrittenEvent($this->fileThroughAShare()));
+
+		$this->assertSame(0, $this->mapperRequests);
+	}//end testAnAppFileWithNoTwinInTheHomeIsLetThrough()
+
 	public function testAMapperThatCannotBeBuiltRefusesTheWrite(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('container failure'));
@@ -446,4 +486,20 @@ class FrozenNodeWriteListenerTest extends TestCase {
 		$this->expectException(HintException::class);
 		$listener->handle(new BeforeNodeWrittenEvent($this->fileInObjectFolder()));
 	}//end testAMapperThatCannotBeBuiltRefusesTheWrite()
+
+	/**
+	 * The account name the listener reads from the Core file-account port is today's literal, and the Files
+	 * ownership handler inherits that same value instead of declaring its own.
+	 *
+	 * @return void
+	 */
+	public function testTheAppAccountNameComesFromTheFileAccountPort(): void {
+		$this->assertSame('openregister', FileAccountInterface::APP_USER);
+		$this->assertSame(FileAccountInterface::APP_USER, FileOwnershipHandlerInterface::APP_USER);
+		$this->assertSame(FileAccountInterface::APP_USER, FileOwnershipHandler::APP_USER);
+		$this->assertSame(
+			FileAccountInterface::class,
+			(new \ReflectionClassConstant(FileOwnershipHandlerInterface::class, 'APP_USER'))->getDeclaringClass()->getName()
+		);
+	}//end testTheAppAccountNameComesFromTheFileAccountPort()
 }//end class

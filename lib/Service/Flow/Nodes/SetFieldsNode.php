@@ -119,7 +119,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-node-config-forms/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
 	public function configForm(): array {
@@ -202,6 +202,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When an expression is not valid.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function assertExpressionsAreValid(array $compute): void {
 		foreach ($compute as $field => $logic) {
@@ -243,6 +245,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @param array         $items The input items.
 	 *
 	 * @return array The output items, one per input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reshapeEach(SetFieldsPlan $plan, array $items): array {
 		$out = [];
@@ -370,6 +374,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
+	 * FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applySet(array &$json, array $set): void {
 		foreach ($set as $field => $value) {
@@ -408,6 +415,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
+	 * FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyCompute(array &$json, SetFieldsPlan $plan): void {
 		foreach ($plan->compute as $field => $logic) {
@@ -431,6 +441,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @return array The expression data.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function expressionData(array $json, SetFieldsPlan $plan): array {
 		return FlowExpression::documentFor(
@@ -494,6 +506,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When the segment renders empty or introduces a dot.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderSegment(string $segment, array $json): string {
 		if (str_contains($segment, '{{') === false) {
@@ -618,7 +632,7 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;

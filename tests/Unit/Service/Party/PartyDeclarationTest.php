@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Party\PartyAnnotationValidator;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
 /**
  * What a schema says when it says its objects are parties, and what a schema
@@ -34,6 +36,7 @@ class PartyDeclarationTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 		$schema->setConfiguration($configuration);
+		CheckedSchema::settled($schema);
 
 		return $schema;
 	}//end schema()
@@ -169,7 +172,7 @@ class PartyDeclarationTest extends TestCase {
 			]
 		);
 
-		$kinds = $schema->getPartyKinds();
+		$kinds = (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds');
 
 		$this->assertCount(2, $kinds);
 		$this->assertSame('person', $kinds[0]['key']);
@@ -198,7 +201,7 @@ class PartyDeclarationTest extends TestCase {
 			]
 		);
 
-		$kinds = $schema->getPartyKinds();
+		$kinds = (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds');
 
 		$this->assertSame(['naturalPerson'], $kinds[0]['identityShapes']);
 		$this->assertArrayNotHasKey('identityShapes', $kinds[1]);
@@ -220,7 +223,7 @@ class PartyDeclarationTest extends TestCase {
 			]
 		);
 
-		$this->assertSame([], $schema->getPartyKinds());
+		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'));
 		$this->assertSame('naam', $schema->getConfiguration()['objectNameField']);
 	}//end testABadPartyKindsValueLosesOnlyThatKey()
 
@@ -238,8 +241,8 @@ class PartyDeclarationTest extends TestCase {
 			configuration: ['linkRoles' => [['key' => 'handler', 'label' => 'Handler']]]
 		);
 
-		$this->assertSame([], $schema->getPartyKinds());
+		$this->assertSame([], (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'));
 		$this->assertSame([], $schema->getPartyAnnotation());
-		$this->assertSame([['key' => 'handler', 'label' => 'Handler']], $schema->getLinkRoles());
+		$this->assertSame([['key' => 'handler', 'label' => 'Handler']], (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'));
 	}//end testASchemaDeclaringNoPartyKindsBehavesAsBefore()
 }//end class

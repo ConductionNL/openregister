@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
@@ -29,13 +29,12 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
-use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 
 class SelectionListSeederTest extends TestCase {
@@ -62,7 +61,7 @@ class SelectionListSeederTest extends TestCase {
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			function (MagicListRequest $request): array {
 				$filters = $request->query->filters;
-				$category = ($filters['object->categorie'] ?? null);
+				$category = ($filters['categorie'] ?? null);
 				return array_values(
 					array_filter(
 						$this->rows,
@@ -72,8 +71,8 @@ class SelectionListSeederTest extends TestCase {
 			}
 		);
 
-		$saveObject = $this->createMock(SaveObject::class);
-		$saveObject->method('saveObject')->willReturnCallback(
+		$saveObject = $this->createMock(ObjectWriterInterface::class);
+		$saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data, ?string $uuid = null): ObjectEntity {
 				$this->writes++;
 				$uuid = ($uuid ?? 'row-' . (count($this->rows) + 1));
@@ -94,7 +93,7 @@ class SelectionListSeederTest extends TestCase {
 
 		$this->seeder = new SelectionListSeeder(storage: new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), writer: $saveObject), logger: $this->createMock(LoggerInterface::class));
 
-		$this->resolver = new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $this->createMock(LoggerInterface::class));
+		$this->resolver = new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	/**

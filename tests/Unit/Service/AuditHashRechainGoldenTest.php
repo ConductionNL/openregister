@@ -127,6 +127,25 @@ class AuditHashRechainGoldenTest extends TestCase {
 		$this->assertContains('kept-2', $ids, 'The tombstone hash is the next row\'s predecessor');
 	}//end testTombstoneHashIsCarriedForwardNotRewritten()
 
+	/**
+	 * Re-sealing from a row chains on from the hash before it, reports its totals and releases the lock.
+	 *
+	 * @return void
+	 */
+	public function testResealFromChainsOnFromThePreviousHashAndReleasesTheLock(): void {
+		$this->log = [];
+		$row = static fn (int $id): array => ['id' => $id, 'uuid' => 'u-' . $id, 'action' => 'update', 'hash' => 'old-' . $id, 'previous_hash' => 'x'];
+		$service = $this->service(['windows' => [[], [$row(5), $row(6)]], 'fetches' => [['hash' => 'hash-4']]]);
+
+		$this->assertSame(['rechained' => 2, 'tombstonesPreserved' => 0], $service->resealFrom(5));
+
+		$params = array_column(array_filter($this->log, static fn (array $e): bool => $e[0] === 'qb.createNamedParameter'), 1);
+		$this->assertContains('hash-4', $params, 'row 5 is chained onto the hash of the row before it');
+		$infos = array_column(array_filter($this->log, static fn (array $e): bool => $e[0] === 'info'), 1);
+		$this->assertContains('[AuditHashService] Re-sealed 2 audit row(s) from row 5 after a recorded rewrite.', $infos);
+		$this->assertContains('releaseLock', array_column($this->log, 0), 'the seal lock is released afterwards');
+	}//end testResealFromChainsOnFromThePreviousHashAndReleasesTheLock()
+
 	private function service(array $case): AuditHashService {
 		$locks = $this->createMock(ILockingProvider::class);
 		$locks->method('acquireLock')->willReturnCallback(
@@ -168,7 +187,7 @@ class AuditHashRechainGoldenTest extends TestCase {
 		}
 
 		$db = $this->createMock(IDBConnection::class);
-		$state = ['windows' => $case['windows'] ?? [], 'scalars' => $case['scalars'] ?? []];
+		$state = ['windows' => $case['windows'] ?? [], 'scalars' => $case['scalars'] ?? [], 'fetches' => $case['fetches'] ?? []];
 		$db->method('getQueryBuilder')->willReturnCallback(
 			function () use (&$state, $case): IQueryBuilder {
 				$this->log[] = ['getQueryBuilder'];
@@ -182,7 +201,7 @@ class AuditHashRechainGoldenTest extends TestCase {
 	private function queryBuilder(array &$state, array $case): IQueryBuilder {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$expr = $this->createMock(IExpressionBuilder::class);
-		foreach (['gt', 'eq', 'isNull', 'isNotNull'] as $method) {
+		foreach (['gt', 'lt', 'eq', 'isNull', 'isNotNull'] as $method) {
 			$expr->method($method)->willReturnCallback(fn (...$args) => $method . '(' . implode(',', array_map(fn ($a) => var_export($a, true), $args)) . ')');
 		}
 
@@ -231,6 +250,7 @@ class AuditHashRechainGoldenTest extends TestCase {
 				$scalar = array_shift($state['scalars']);
 				$result->method('fetchAll')->willReturn($rows);
 				$result->method('fetchOne')->willReturn($scalar);
+				$result->method('fetch')->willReturn(array_shift($state['fetches']) ?? false);
 				$result->method('closeCursor')->willReturnCallback(
 					function (): bool {
 						$this->log[] = ['closeCursor'];

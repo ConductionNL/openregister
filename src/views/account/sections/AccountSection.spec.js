@@ -69,7 +69,7 @@ jest.mock('../../../modals/account/ConfirmDeactivationModal.vue', () => {
 	}
 })
 
-const ME = '/index.php/apps/openregister/api/user/me'
+const ME = '/index.php/apps/openregister/api/v1/user/me'
 
 /**
  * Mount with the two status reads answering.

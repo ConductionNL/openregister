@@ -17,7 +17,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\SourceRecordChangeListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -58,7 +58,7 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	/**
 	 * Recompute service.
 	 *
-	 * @var MasterRecomputeService&MockObject
+	 * @var ObjectWriterInterface&MockObject
 	 */
 	private $recompute;
 
@@ -80,8 +80,8 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->cache = $this->createMock(ICache::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->recompute = $this->createMock(MasterRecomputeService::class);
-		$this->recompute->method('recompute')->willReturnCallback(
+		$this->recompute = $this->createMock(ObjectWriterInterface::class);
+		$this->recompute->method('recomputeMaster')->willReturnCallback(
 			function (string $masterUuid): void {
 				$this->recomputed[] = $masterUuid;
 			}
@@ -218,6 +218,39 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	}//end testFailedBuildIsMemoisedNotCached()
 
 	/**
+	 * A write whose schema cannot be read recomputes nothing, and the index is
+	 * not even consulted: without the schema there is no reference field to
+	 * resolve.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaRecomputesNothing(): void {
+		$this->schemaMapper->method('find')->willThrowException(new RuntimeException('schema gone'));
+		$this->cache->expects($this->never())->method('get');
+		// Not a failure of this listener: nothing to warn about.
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->listener()->handle(new ObjectDeletedEvent($this->source(data: ['master' => 'm-1'])));
+
+		$this->assertSame([], $this->recomputed);
+	}//end testAnUnreadableSchemaRecomputesNothing()
+
+	/**
+	 * A write carrying no schema reference is not looked up at all.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutASchemaReferenceIsNotLookedUp(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$object = new ObjectEntity();
+		$object->setObject(['master' => 'm-1']);
+
+		$this->listener()->handle(new ObjectDeletedEvent($object));
+
+		$this->assertSame([], $this->recomputed);
+	}//end testAWriteWithoutASchemaReferenceIsNotLookedUp()
+
+	/**
 	 * A failure anywhere is logged with this text and never thrown.
 	 *
 	 * @return void
@@ -225,8 +258,8 @@ class SourceRecordChangeListenerIndexTest extends TestCase {
 	public function testFailureIsLogged(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schema(slug: 'source'));
 		$this->cache->method('get')->willReturn(['source' => ['master']]);
-		$this->recompute = $this->createMock(MasterRecomputeService::class);
-		$this->recompute->method('recompute')->willThrowException(new RuntimeException('save failed'));
+		$this->recompute = $this->createMock(ObjectWriterInterface::class);
+		$this->recompute->method('recomputeMaster')->willThrowException(new RuntimeException('save failed'));
 		$this->logger->expects($this->once())->method('warning')->with('Source-record change recompute failed: save failed');
 
 		$this->listener()->handle(new ObjectDeletedEvent($this->source(data: ['master' => 'm-1'])));

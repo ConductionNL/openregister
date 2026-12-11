@@ -32,6 +32,36 @@ use OCP\AppFramework\Db\Entity;
 interface SchemaMapperInterface {
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * A caller about to call find($id, _multitenancy: false) for many ids asks
+	 * this first; each of those finds is then answered from the request's find
+	 * cache. Ids already cached, unknown ids and fewer than two ids read nothing.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void;
+
+	/**
+	 * Load the schemas with the given ids in one query, for find() with the organisation filter.
+	 *
+	 * A caller about to call find($id) for many ids asks this first; each of those finds is
+	 * then answered from the request's find cache. Ids the organisation filter refuses, unknown
+	 * ids, ids already cached and fewer than two ids are not read: find() treats them as before.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	public function preloadFiltered(array $ids): void;
+
+	/**
 	 * Finds a schema by id, with optional extension for statistics
 	 *
 	 * This method automatically resolves schema extensions. If the schema has
@@ -129,7 +159,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return Schema|null The renamed schema within the id set, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema;
 
@@ -172,6 +202,18 @@ interface SchemaMapperInterface {
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function countBySlug(string $slug): int;
+
+	/**
+	 * Every schema an identifier could resolve to (uuid, slug or former slug in any case, numeric id), across all organisations.
+	 *
+	 * @param string $identifier A uuid, slug (any case), former slug or numeric id.
+	 * @param int    $limit      Maximum number of rows per arm.
+	 *
+	 * @return list<Schema> The matching schemas.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 */
+	public function findAllByIdentifier(string $identifier, int $limit = 100): array;
 
 	/**
 	 * Clear the request-scoped find cache for a specific schema
@@ -222,6 +264,20 @@ interface SchemaMapperInterface {
 	 * @psalm-return array<Entity&Schema>
 	 */
 	public function findMultipleOptimized(array $ids): array;
+
+	/**
+	 * Which of the given schema ids exist, without reading the schemas.
+	 *
+	 * Like findMultipleOptimized(), no organisation or RBAC filter applies: it answers
+	 * which ids a register's list still resolves, for callers that need only the ids.
+	 *
+	 * @param array<int, mixed> $ids The schema ids.
+	 *
+	 * @return array<int, int> The existing ids, keyed by themselves.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	public function existingIds(array $ids): array;
 
 	/**
 	 * Finds schemas by slug
@@ -282,6 +338,39 @@ interface SchemaMapperInterface {
 		?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [],
 		?array $_extend = [], bool $_rbac = true, bool $_multitenancy = true
 	): array;
+
+	/**
+	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
+	 *
+	 * The same rows findAll() returns, kept to those whose decoded configuration
+	 * has the key. The database narrows on the key's quoted name first, so a
+	 * caller looking for one rare section (the calendar provider asks this on
+	 * every calendar read) no longer builds every schema of the instance.
+	 *
+	 * @param string $key           The configuration key, e.g. 'calendarProvider'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose configuration has the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array;
+
+	/**
+	 * Every schema whose archive settings carry a top-level key, without hydrating the rest.
+	 *
+	 * @param string $key           The archive key, e.g. 'sourceRelation'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose archive settings have the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function findAllWithArchiveKey(string $key, bool $_multitenancy = true): array;
 
 	/**
 	 * Inserts a schema entity into the database
@@ -353,7 +442,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function discardedAnnotations(): array;
 
@@ -612,4 +701,38 @@ interface SchemaMapperInterface {
 	 * @return Schema The stored entity.
 	 */
 	public function insertOrUpdate(Entity $entity): Entity;
+
+	/**
+	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
+	 *
+	 * @param string $caller The kind of caller the answer is built for.
+	 *
+	 * @return string|null The key, or null without a cache or when a row carries no stamp.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerKey(string $caller): ?string;
+
+	/**
+	 * The encoded answer kept under a key from listAnswerKey(), or null.
+	 *
+	 * @param string $key The key (a variant suffix such as `:gzip` may follow it).
+	 *
+	 * @return string|null The kept answer.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function cachedListAnswer(string $key): ?string;
+
+	/**
+	 * Keep an encoded answer under a key from listAnswerKey().
+	 *
+	 * @param string $key     The key (a variant suffix such as `:gzip` may follow it).
+	 * @param string $encoded The encoded answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function keepListAnswer(string $key, string $encoded): void;
 }//end interface

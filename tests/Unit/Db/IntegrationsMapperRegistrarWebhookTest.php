@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\TestCase;
@@ -23,8 +24,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\WebhookMapper
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
+	use FactoryWiringAssertions;
 
 	/**
 	 * The Integrations registrar registers the WebhookMapper factory, and the Core one no longer does.
@@ -37,8 +42,8 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		$core = new RecordingRegistrationContext();
 		MapperRegistrar::register(context: $core);
 
-		$this->assertSame(expected: [WebhookMapper::class], actual: $integrations->services);
-		$this->assertNotContains(needle: WebhookMapper::class, haystack: $core->services);
+		$this->assertSame([WebhookMapper::class], $integrations->services);
+		$this->assertNotContains(WebhookMapper::class, $core->services);
 	}//end testTheWebhookMapperIsRegisteredByItsOwnArea()
 
 	/**
@@ -51,26 +56,30 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		IntegrationsMapperRegistrar::register(context: $context);
 
 		$asked = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$asked) {
 				$asked[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
-		$this->assertInstanceOf(expected: WebhookMapper::class, actual: $context->factories[WebhookMapper::class]($container));
+		$mapper = $context->factories[WebhookMapper::class]($container);
+		$this->assertInstanceOf(WebhookMapper::class, $mapper);
+		// Without the interception cache, webhook CRUD never invalidates the flag WebhookService caches.
+		$this->assertFactorySuppliedEveryOptionalDependency(service: $mapper);
 		$this->assertSame(
-			expected: [
+			[
 				'OCP\IDBConnection',
 				'OCA\OpenRegister\Db\OrganisationMapperInterface',
 				'OCP\IUserSession',
 				'OCP\IGroupManager',
 				'OCP\IAppConfig',
+				'OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface',
 				'OCP\Security\ICrypto',
 				'Psr\Log\LoggerInterface',
 			],
-			actual: $asked
+			$asked
 		);
 	}//end testTheFactoryBuildsTheMapperFromTheSameServices()
 }//end class

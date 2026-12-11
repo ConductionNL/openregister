@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodePreview;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use UnexpectedValueException;
 
 /**
@@ -176,11 +176,11 @@ class SendEmailNode extends MessagingNodeBase implements
 			$shown = strtolower(trim((string)$category));
 		}
 
-		if (($shown !== '' || is_scalar($category) === false) && in_array($shown, OptOutAuthorityInterface::CATEGORIES, true) === false) {
+		if (($shown !== '' || is_scalar($category) === false) && in_array($shown, MailOptOutInterface::CATEGORIES, true) === false) {
 			throw new UnexpectedValueException(
 				$this->l10n->t(
 					'messageCategory must be one of %1$s, not "%2$s".',
-					[implode(', ', OptOutAuthorityInterface::CATEGORIES), $shown]
+					[implode(', ', MailOptOutInterface::CATEGORIES), $shown]
 				)
 			);
 		}
@@ -238,7 +238,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	/**
 	 * The message categories as picker options, the default first.
 	 *
-	 * The values are OptOutAuthorityInterface::CATEGORIES; a category added there
+	 * The values are MailOptOutInterface::CATEGORIES; a category added there
 	 * without a label here still shows, under its own name.
 	 *
 	 * @return array<int, array{value: string, label: string}> The options.
@@ -249,10 +249,10 @@ class SendEmailNode extends MessagingNodeBase implements
 		$labels = $this->messageCategoryLabels();
 		$ordered = array_values(
 			array_unique(
-				array_merge([OptOutAuthorityInterface::DEFAULT_CATEGORY], array_keys($labels), OptOutAuthorityInterface::CATEGORIES)
+				array_merge([MailOptOutInterface::DEFAULT_CATEGORY], array_keys($labels), MailOptOutInterface::CATEGORIES)
 			)
 		);
-		$ordered = array_values(array_intersect($ordered, OptOutAuthorityInterface::CATEGORIES));
+		$ordered = array_values(array_intersect($ordered, MailOptOutInterface::CATEGORIES));
 
 		return array_map(
 			static fn (string $category): array => ['value' => $category, 'label' => ($labels[$category] ?? $category)],
@@ -304,7 +304,10 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
+	 *     the right this node needs does not depend on it.
 	 */
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
@@ -315,7 +318,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that sends e-mail in a flow.'];

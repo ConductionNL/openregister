@@ -5,12 +5,12 @@
   Reads GET /api/registers/{id}/oas/conformance; probes through
   POST /api/registers/{id}/oas/conformance/probe (administrator only).
 
-  @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+  @spec openspec/specs/oas-validation/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Dutch API design rules for {register}', { register: registerName })"
 		size="large"
 		:open="true"
@@ -65,15 +65,16 @@
 				{{ t('openregister', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 
 /**
  * The order the groups show in: what needs work first, what passed last.
@@ -88,7 +89,7 @@ export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass'
  *
  * @param {Array<object>} rules The report's rules
  * @return {Array<{result: string, rules: Array<object>}>} The groups
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export function groupRules(rules) {
 	const byResult = new Map()
@@ -112,14 +113,14 @@ export function groupRules(rules) {
 /**
  * A register's Dutch API design rules report in a dialog.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export default {
 	name: 'NlGovConformanceDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
@@ -196,14 +197,14 @@ export default {
 		 * @return {string} The URL
 		 */
 		reportUrl(suffix = '') {
-			return generateUrl('/apps/openregister/api/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
+			return generateUrl('/apps/openregister/api/v1/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
 		},
 
 		/**
 		 * Read the report.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -223,7 +224,7 @@ export default {
 		 * Probe the instance's responses and show the report that includes them.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async probe() {
 			this.probing = true

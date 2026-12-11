@@ -135,6 +135,8 @@ final class ObjectEventSubscription {
 	 * would silently stop being invoked after the first request a worker served.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.Superglobals) Reads the request start time, which only $_SERVER carries.
 	 */
 	private static function scopeToRequest(): void {
 		$token = (string)($_SERVER['REQUEST_TIME_FLOAT'] ?? 'no-request');

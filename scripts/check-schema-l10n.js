@@ -59,6 +59,10 @@ const SCHEMA_DIR = path.join(REPO_ROOT, 'lib', 'Settings')
 // The browser catalogue: schema strings are translated by `t()` in the frontend.
 const CATALOGUE = path.join(REPO_ROOT, 'l10n', 'en.js')
 const BASELINE = path.join(REPO_ROOT, 'l10n', '.schema-l10n-baseline.json')
+// JSON Schema meta-schemas (the vendored app-manifest-v2 schema that
+// FormBodyValidator validates against). They validate documents, are never
+// rendered as a form, and their descriptions are developer prose.
+const META_SCHEMA_DIR = path.join(SCHEMA_DIR, 'schemas')
 
 /**
  * Every *.json under lib/Settings, at any depth — apps differ in whether they
@@ -71,7 +75,7 @@ function schemaFiles(dir) {
 	if (!fs.existsSync(dir)) return []
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const full = path.join(dir, entry.name)
-		if (entry.isDirectory()) return schemaFiles(full)
+		if (entry.isDirectory()) return full === META_SCHEMA_DIR ? [] : schemaFiles(full)
 		return entry.name.endsWith('.json') ? [full] : []
 	})
 }

@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use Doctrine\DBAL\Schema\AbstractSchemaManager;
-use Doctrine\DBAL\Schema\Column;
-use Doctrine\DBAL\Types\Type;
-use Doctrine\DBAL\Types\Types;
 use Exception;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
@@ -122,7 +118,8 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Registers without schemas, missing schemas and missing tables are skipped;
+	 * Registers without schemas, missing schemas, schemas without a file property and
+	 * missing tables are skipped; only file-property columns are searched;
 	 * system columns are not searched; rows map with their title fallbacks; a
 	 * table without searchable columns is not queried; a failing table is logged.
 	 *
@@ -132,17 +129,20 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		$this->registerMapper->method('findAll')->willReturn(
 			[
 				$this->register(id: 1, title: null, schemas: []),
-				$this->register(id: 2, title: 'Zaken', schemas: [10, '11', 12, 13, 14]),
+				$this->register(id: 2, title: 'Zaken', schemas: [10, '11', 12, 13, 14, 15]),
 			]
 		);
-		$this->schemaMapper->method('find')->willReturnCallback(
-			function (int $id): Schema {
-				$this->calls[] = 'find ' . $id;
-				if ($id === 11) {
-					throw new Exception('gone');
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(
+			function (array $ids): array {
+				$this->calls[] = 'findMultiple ' . implode(',', $ids);
+				$found = [];
+				foreach ($ids as $id) {
+					if ($id !== 11) {
+						$found[] = $this->schema(id: $id, title: ($id === 10) ? 'Dossier' : null, fileProperty: ($id !== 15));
+					}
 				}
 
-				return $this->schema(id: $id, title: ($id === 10) ? 'Dossier' : null);
+				return $found;
 			}
 		);
 
@@ -173,35 +173,44 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				'find 10',
+				'findMultiple 10,11,12,13,14,15',
 				'exists openregister_table_2_10',
-				'columns openregister_table_2_10',
+				'select *',
+				'from openregister_table_2_10',
+				'limit 1',
+				'execute',
+				'close',
 				'select *',
 				'from openregister_table_2_10',
 				'eq bijlage :p77',
-				'eq extra :p77',
-				'or(bijlage=:p77|extra=:p77)',
+				'or(bijlage=:p77)',
 				'where',
 				'execute',
 				'close',
-				'find 11',
-				'find 12',
 				'exists openregister_table_2_12',
-				'columns openregister_table_2_12',
+				'select *',
+				'from openregister_table_2_12',
+				'limit 1',
+				'execute',
+				'close',
 				'select *',
 				'from openregister_table_2_12',
 				'eq bijlage :p77',
-				'eq extra :p77',
-				'or(bijlage=:p77|extra=:p77)',
+				'or(bijlage=:p77)',
 				'where',
 				'execute',
 				'close',
-				'find 13',
 				'exists openregister_table_2_13',
-				'columns openregister_table_2_13',
-				'find 14',
+				'select *',
+				'from openregister_table_2_13',
+				'limit 1',
+				'execute',
+				'close',
 				'exists openregister_table_2_14',
-				'columns openregister_table_2_14',
+				'select *',
+				'from openregister_table_2_14',
+				'limit 1',
+				'execute',
 			],
 			$this->calls
 		);
@@ -209,54 +218,70 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	}//end testObjectsForFile()
 
 	/**
+	 * A missing table is not read, an empty table is not searched, and a row
+	 * without a title is named by its uuid.
+	 *
+	 * @return void
+	 */
+	public function testMissingAndEmptyTablesAndTheUuidTitle(): void {
+		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 3, title: 'Post', schemas: [20, 21, 22])]);
+		$this->schemaMapper->method('findMultiple')->willReturnCallback(fn (array $ids): array => array_map(fn (int $id): Schema => $this->schema(id: $id, title: 'S' . $id), $ids));
+
+		$result = $this->service->getObjectsForFile(77);
+
+		$this->assertSame(
+			[
+				[
+					'uuid' => 'u-22',
+					'title' => 'u-22',
+					'register' => ['id' => 3, 'title' => 'Post'],
+					'schema' => ['id' => 22, 'title' => 'S22'],
+				],
+			],
+			$result
+		);
+		$this->assertSame(
+			[
+				'exists openregister_table_3_20',
+				'exists openregister_table_3_21',
+				'select *',
+				'from openregister_table_3_21',
+				'limit 1',
+				'execute',
+				'close',
+				'exists openregister_table_3_22',
+				'select *',
+				'from openregister_table_3_22',
+				'limit 1',
+				'execute',
+				'close',
+				'select *',
+				'from openregister_table_3_22',
+				'eq bijlage :p77',
+				'or(bijlage=:p77)',
+				'where',
+				'execute',
+				'close',
+			],
+			$this->calls
+		);
+		$this->assertSame([], $this->debug);
+	}//end testMissingAndEmptyTablesAndTheUuidTitle()
+
+	/**
 	 * A database fake: tables 2_10, 2_12, 2_13 and 2_14 exist; 2_13 holds only
-	 * system columns; listing 2_14's columns fails.
+	 * system columns; reading 2_14 fails.
 	 *
 	 * @return IDBConnection
 	 */
 	private function database(): IDBConnection {
-		$db = $this->getMockBuilder(IDBConnection::class)->addMethods(['getInner'])->getMockForAbstractClass();
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('tableExists')->willReturnCallback(
 			function (string $table): bool {
 				$this->calls[] = 'exists ' . $table;
-				return in_array($table, ['openregister_table_2_10', 'openregister_table_2_12', 'openregister_table_2_13', 'openregister_table_2_14'], true);
+				return in_array($table, ['openregister_table_2_10', 'openregister_table_2_12', 'openregister_table_2_13', 'openregister_table_2_14', 'openregister_table_3_21', 'openregister_table_3_22'], true);
 			}
 		);
-		$schemaManager = $this->createMock(AbstractSchemaManager::class);
-		$schemaManager->method('listTableColumns')->willReturnCallback(
-			function (string $table): array {
-				$this->calls[] = 'columns ' . $table;
-				if ($table === 'openregister_table_2_14') {
-					throw new Exception('no such table');
-				}
-
-				$names = ['id', 'uuid', 'register', 'schema', 'object', 'created', 'updated', 'owner', 'organisation', 'authorization', 'version', 'status', 'folder', 'textContent'];
-				if ($table !== 'openregister_table_2_13') {
-					$names = array_merge(['bijlage'], $names, ['extra']);
-				}
-
-				return array_map(static fn (string $name): Column => new Column($name, Type::getType(Types::STRING)), $names);
-			}
-		);
-		$inner = new class($schemaManager) {
-			/**
-			 * Constructor.
-			 *
-			 * @param AbstractSchemaManager $manager The schema manager.
-			 */
-			public function __construct(private readonly AbstractSchemaManager $manager) {
-			}
-
-			/**
-			 * The schema manager.
-			 *
-			 * @return AbstractSchemaManager
-			 */
-			public function createSchemaManager(): AbstractSchemaManager {
-				return $this->manager;
-			}
-		};
-		$db->method('getInner')->willReturn($inner);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 		return $db;
 	}//end database()
@@ -268,7 +293,15 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 */
 	private function queryBuilder(): IQueryBuilder {
 		$table = '';
+		$probe = false;
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('setMaxResults')->willReturnCallback(
+			function (?int $limit) use ($qb, &$probe): IQueryBuilder {
+				$this->calls[] = 'limit ' . $limit;
+				$probe = true;
+				return $qb;
+			}
+		);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			function (string $column, string $param): string {
@@ -304,11 +337,19 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 			}
 		);
 		$qb->method('executeQuery')->willReturnCallback(
-			function () use (&$table): IResult {
+			function () use (&$table, &$probe): IResult {
 				$this->calls[] = 'execute';
+				if ($probe === true) {
+					return $this->columnProbe(table: $table);
+				}
+
 				$rows = [['id' => 9]];
 				if ($table === 'openregister_table_2_10') {
 					$rows = [['uuid' => 'u-1', 'title' => '', 'name' => 'Brief'], ['id' => 5, 'title' => 7]];
+				}
+
+				if ($table === 'openregister_table_3_22') {
+					$rows = [['id' => 3, 'uuid' => 'u-22', 'title' => '', 'bijlage' => '77']];
 				}
 
 				$result = $this->createMock(IResult::class);
@@ -326,6 +367,34 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	}//end queryBuilder()
 
 	/**
+	 * The one-row read the service takes the column names from.
+	 *
+	 * @param string $table The table read.
+	 *
+	 * @return IResult
+	 */
+	private function columnProbe(string $table): IResult {
+		if ($table === 'openregister_table_2_14') {
+			throw new Exception('no such table');
+		}
+
+		$names = ['id', 'uuid', 'register', 'schema', 'object', 'created', 'updated', 'owner', 'organisation', 'authorization', 'version', 'status', 'folder', 'textContent'];
+		if ($table !== 'openregister_table_2_13') {
+			$names = array_merge(['bijlage'], $names, ['extra']);
+		}
+
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturn(($table === 'openregister_table_3_21') ? false : array_fill_keys($names, 'x'));
+		$result->method('closeCursor')->willReturnCallback(
+			function (): bool {
+				$this->calls[] = 'close';
+				return true;
+			}
+		);
+		return $result;
+	}//end columnProbe()
+
+	/**
 	 * A register fake.
 	 *
 	 * @param int         $id      The id.
@@ -335,25 +404,32 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 * @return Register
 	 */
 	private function register(int $id, ?string $title, array $schemas): Register {
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getTitle', 'getId'])->onlyMethods(['getSchemas'])->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn($title);
-		$register->method('getSchemas')->willReturn($schemas);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle($title);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end register()
 
 	/**
 	 * A schema fake.
 	 *
-	 * @param int         $id    The id.
-	 * @param string|null $title The title.
+	 * @param int         $id           The id.
+	 * @param string|null $title        The title.
+	 * @param bool        $fileProperty Whether it declares the file property `bijlage` (and the text `extra`).
 	 *
 	 * @return Schema
 	 */
-	private function schema(int $id, ?string $title): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getTitle', 'getId'])->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getTitle')->willReturn($title);
+	private function schema(int $id, ?string $title, bool $fileProperty=true): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setTitle($title);
+		$properties = ['extra' => ['type' => 'string']];
+		if ($fileProperty === true) {
+			$properties['bijlage'] = ['type' => 'file'];
+		}
+
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 }//end class

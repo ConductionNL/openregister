@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return array<int, array{register: Register, schema: Schema}>
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function optedInTables(): array {
 		$tables = [];
@@ -74,7 +74,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 				continue;
 			}
 
-			foreach (($register->getSchemas() ?? []) as $schemaId) {
+			foreach ($register->getSchemas() as $schemaId) {
 				$schema = $this->optedInSchema(register: $register, schemaId: $schemaId);
 				if ($schema !== null) {
 					$tables[] = ['register' => $register, 'schema' => $schema];
@@ -95,7 +95,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return array<int, ObjectEntity>
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
 		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
@@ -124,7 +124,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
 		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
@@ -145,7 +145,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return bool Whether it was deleted.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function delete(Register $register, Schema $schema, ObjectEntity $object): bool {
 		$this->objects->setRegister(register: $register);
@@ -167,7 +167,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void {
 		$this->removeFiles(object: $object);
@@ -179,6 +179,43 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	}//end anonymise()
 
 	/**
+	 * Put one object in the archive as the system and clear its expiry, without validation.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 * @param string       $reason   Why it was archived.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
+		$old = clone $object;
+		// The same marker a person's archive writes (ObjectEntity::archive()), with the system as archiver.
+		$object->setArchived(['by' => self::ACTOR, 'at' => (new DateTimeImmutable())->format('c'), 'reason' => $reason]);
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end archive()
+
+	/**
+	 * Clear one object's expiry so no later sweep takes it.
+	 *
+	 * @param Register     $register The register.
+	 * @param Schema       $schema   The schema.
+	 * @param ObjectEntity $object   The object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
+	 */
+	public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
+		$old = clone $object;
+		$object->setExpires(null);
+		$this->sources->magic->update($object, $register, $schema, $old);
+	}//end keep()
+
+	/**
 	 * Write one audit entry for an object, as the system.
 	 *
 	 * @param ObjectEntity         $object  The object.
@@ -187,7 +224,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function audit(ObjectEntity $object, string $action, array $context): void {
 		$this->sources->audit->createAuditTrailEntry(object: $object, action: $action, context: $context, actorId: self::ACTOR, actorName: self::ACTOR);

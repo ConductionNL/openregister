@@ -1,6 +1,6 @@
 <template>
-	<NcDialog
-		:name="t('openregister', 'Edit View')"
+	<CnDialog
+		:name="t('openregister', 'Edit view')"
 		size="large"
 		@closing="handleClose">
 		<NcNoteCard v-if="success" type="success">
@@ -19,7 +19,7 @@
 							<NcTextField
 								v-model="viewData.name"
 								:disabled="loading"
-								:label="t('openregister', 'View Name') + ' *'"
+								:label="t('openregister', 'View name') + ' *'"
 								:placeholder="
 									t('openregister', 'Enter view name...')
 								"
@@ -46,7 +46,7 @@
 								v-model="viewData.isPublic"
 								:disabled="loading"
 								type="switch">
-								{{ t('openregister', 'Public View') }}
+								{{ t('openregister', 'Public view') }}
 							</NcCheckboxRadioSwitch>
 							<p class="field-hint">
 								{{
@@ -82,7 +82,7 @@
 						<div class="form-editor">
 							<GroupSelect
 								v-model="selectedGroups"
-								:label="t('openregister', 'Share with Groups')"
+								:label="t('openregister', 'Share with groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -103,11 +103,11 @@
 
 							<div class="groups-select-container">
 								<label class="groups-label">{{
-									t('openregister', 'Share with Users')
+									t('openregister', 'Share with users')
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									inputLabel="Selected Users"
+									:inputLabel="t('openregister', 'Share with users')"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"
@@ -127,7 +127,7 @@
 									</template>
 									<template #no-options>
 										<span v-if="loadingUsers">{{
-											t('openregister', 'Loading users...')
+											t('openregister', 'Loading users…')
 										}}</span>
 										<span v-else>{{
 											t(
@@ -168,22 +168,21 @@
 					</template>
 					{{
 						loading
-							? t('openregister', 'Saving...')
+							? t('openregister', 'Saving…')
 							: t('openregister', 'Save')
 					}}
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -222,7 +221,7 @@ export default {
 	components: {
 		CnViewPresentationPicker,
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcCheckboxRadioSwitch,
@@ -268,7 +267,7 @@ export default {
 		 * only.
 		 *
 		 * @return {object|null} The schema with its `properties`.
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		viewSchema() {
 			return objectStore.searchSchema || null
@@ -311,7 +310,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		onPresentationInput(presentation) {
 			this.viewData.presentation = presentation
@@ -449,10 +448,6 @@ export default {
 		 * @return {object} The view update
 		 */
 		viewUpdate() {
-			const sharedWith = this.selectedGroups.map((g) => ({
-				group: g.id,
-				mode: g.mode || 'read',
-			}))
 			return {
 				name: this.viewData.name.trim(),
 				description: this.viewData.description || '',
@@ -460,8 +455,7 @@ export default {
 				isDefault: this.viewData.isDefault,
 				query: this.viewData.query,
 				presentation: this.viewData.presentation || { viewType: 'table' },
-				sharedWith,
-				sharedUsers: this.selectedUsers.map((u) => u.id),
+				sharedWith: sharesOf(this.selectedGroups, this.selectedUsers),
 			}
 		},
 
@@ -564,32 +558,57 @@ function viewFormData(view) {
 }
 
 /**
- * The groups a view is shared with, as select options. A view's group shares
- * are `sharedWith: [{ group, mode }]`; the mode of an existing share is kept,
- * and a share without one reads.
+ * The groups a view is shared with, as select options. A view's shares are
+ * one list, `sharedWith: [{ group, mode }, { user, mode }]`; the mode of an
+ * existing share is kept, and a share without one reads.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
  * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedGroupsOf(view) {
-	return (view.sharedWith || []).map((share) => ({
-		id: share.group,
-		name: share.group,
-		mode: share.mode || 'read',
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.group === 'string' && share.group !== '')
+		.map((share) => ({
+			id: share.group,
+			name: share.group,
+			mode: share.mode || 'read',
+		}))
 }
 
 /**
- * The users a view is shared with, as select options.
+ * The users a view is shared with, as select options: the `{ user, mode }`
+ * entries of its share list.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
- * @return {Array<{id: string, name: string}>} The options
+ * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedUsersOf(view) {
-	return (view.sharedUsers || []).map((id) => ({
-		id,
-		name: id,
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.user === 'string' && share.user !== '')
+		.map((share) => ({
+			id: share.user,
+			name: share.user,
+			mode: share.mode || 'read',
+		}))
+}
+
+/**
+ * The share list the server stores, from the chosen groups and users. The
+ * server reads users and groups from this one list; a separate list of users
+ * would be dropped without an error, leaving the view shared with nobody.
+ *
+ * @spec openspec/specs/saved-search-views/spec.md
+ * @param {Array<{id: string, mode?: string}>} groups The chosen groups
+ * @param {Array<{id: string, mode?: string}>} users The chosen users
+ * @return {Array<object>} The shares
+ */
+function sharesOf(groups, users) {
+	return [
+		...(groups || []).map((g) => ({ group: g.id, mode: g.mode || 'read' })),
+		...(users || []).map((u) => ({ user: u.id, mode: u.mode || 'read' })),
+	]
 }
 </script>
 

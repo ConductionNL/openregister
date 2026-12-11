@@ -36,9 +36,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -77,11 +77,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		'installGroups' => 'federated_config_install_groups',
 		'allowUnverifiedBundles' => self::ALLOW_UNVERIFIED_KEY,
 	];
-
-	/**
-	 * The GitHub API host for anonymous discovery.
-	 */
-	private const GITHUB_API = 'https://api.github.com';
 
 	/**
 	 * Outcome of discoverOutcome(): GitHub answered the search.
@@ -127,6 +122,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param LoggerInterface             $logger    The logger.
 	 * @param GitHubRepoReader|null       $repoReader    Reads packages out of repositories; built from the transport when null.
 	 * @param GitHubTreeCommitter|null    $treeCommitter Commits many files at once; built from the transport when null.
+	 * @param IUserSession|null           $userSession   Names who installed a bundle in the log.
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
@@ -135,6 +131,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?GitHubRepoReader $repoReader = null,
 		private readonly ?GitHubTreeCommitter $treeCommitter = null,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
@@ -186,11 +183,45 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When no type owns the id.
 	 * @throws RuntimeException When the source is not allowlisted.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When a type's install guard refuses the bundle for this caller.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
+		// An install writes registers, schemas, objects or flows as the system,
+		// so who installed what, from where, is logged whether it lands or not.
+		$context = [
+			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
+			'type' => $typeId,
+			'source' => $source,
+		];
+		try {
+			$result = $this->verifiedInstall(typeId: $typeId, bundle: $bundle, source: $source, prepare: $prepare);
+		} catch (Throwable $e) {
+			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
+			throw $e;
+		}
+
+		$this->logger->info(message: '[FederatedConfig] Installed a shared bundle', context: $context);
+
+		return $result;
+	}//end install()
+
+	/**
+	 * The install itself: source, provenance, preparation, then the type's import.
+	 *
+	 * @param string                        $typeId  The shareable type id.
+	 * @param array                         $bundle  The bundle.
+	 * @param string                        $source  Where the bundle came from.
+	 * @param (callable(array): array)|null $prepare Runs on the verified bundle before it is imported.
+	 *
+	 * @return array The type's install result.
+	 *
+	 * @throws UnexpectedValueException When no type owns the id.
+	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
+	 */
+	private function verifiedInstall(string $typeId, array $bundle, string $source, ?callable $prepare): array {
 		$this->assertSourceAllowed(source: $source);
 		$this->assertBundleVouchedFor(bundle: $bundle);
 
@@ -201,7 +232,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		return $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $bundle);
-	}//end install()
+	}//end verifiedInstall()
 
 	/**
 	 * Refuse a bundle from a source outside the org's allowlist.
@@ -419,7 +450,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			if ($this->createRepo(destination: $destination) === false) {
 				throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
 			}
-		} else {
+		}
+
+		if ($request->requiresNewRepository() === false) {
 			$this->ensureRepo(destination: $destination);
 		}
 
@@ -807,11 +840,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $path The API path (with query string).
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function anonymousRead(string $path): array {
 		try {
 			$response = $this->transport->clientService->newClient()->get(
-				self::GITHUB_API . $path,
+				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
 			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);
@@ -867,6 +902,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param BrokerIdentity $identity     Who a brokered read is made for.
 	 *
 	 * @return string The response body.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function githubGet(string $path, ?string $credentialId, BrokerIdentity $identity): string {
 		if ($credentialId !== null && $credentialId !== '') {
@@ -882,7 +919,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		$response = $this->transport->clientService->newClient()->get(
-			self::GITHUB_API . $path,
+			(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 			['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 		);
 		return (string)$response->getBody();
@@ -1004,9 +1041,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * The package reader: the injected one, else one over this service's transport.
 	 *
 	 * @return GitHubRepoReader
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
-		return ($this->repoReader ?? new GitHubRepoReader(transport: $this->transport, extractor: new GitHubArchiveExtractor(), logger: $this->logger));
+		return ($this->repoReader ?? new GitHubRepoReader(
+			transport: $this->transport,
+			extractor: new GitHubArchiveExtractor(),
+			logger: $this->logger,
+			appConfig: $this->appConfig
+		));
 	}//end repoReader()
 
 	/**

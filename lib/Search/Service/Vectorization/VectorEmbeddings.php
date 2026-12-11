@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Search\Service\Vectorization;
 use Exception;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
@@ -49,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @category Service
  * @package  OCA\OpenRegister\Service\Vectorization
  */
-class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorInterface {
+class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorInterface, VectorSearchInterface, EmbeddingAdministrationInterface {
 	/**
 	 * Constructor
 	 *
@@ -512,7 +514,11 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 */
 	public function hybridSearch(HybridSearchRequest $request): array {
 		// The query embedding comes from the configured provider.
-		$vectorQuery = new VectorQuery(embedding: $this->generateEmbedding(text: $request->query)['embedding'], limit: $request->limit);
+		$vectorQuery = new VectorQuery(
+			embedding: $this->generateEmbedding(text: $request->query)['embedding'],
+			limit: $request->limit,
+			filters: $request->filters()
+		);
 		$keyword     = new KeywordFusion(results: $request->keywordResults, weights: $request->weights);
 		return $this->handlers->search->hybridSearch(query: $vectorQuery, keyword: $keyword);
 	}//end hybridSearch()

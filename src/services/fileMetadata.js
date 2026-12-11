@@ -16,7 +16,7 @@
 
 import { withRequestToken } from './requestToken.js'
 
-const BASE = '/index.php/apps/openregister/api/objects'
+const BASE = '/index.php/apps/openregister/api/v1/objects'
 
 /**
  * Build the file metadata endpoint URL.

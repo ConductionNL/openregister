@@ -13,13 +13,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -87,7 +88,7 @@ class DraftLifetimeImportExportTest extends TestCase {
 		$this->schemaMapper->method('createFromArray')->willReturnCallback(
 			function (array $data): Schema {
 				$schema = new Schema();
-				$schema->hydrate($data);
+				CheckedSchema::settled($schema->hydrate($data));
 				$schema->setId($this->nextSchemaId);
 				$this->nextSchemaId++;
 				$this->created[(string)$schema->getSlug()] = $schema;
@@ -98,7 +99,7 @@ class DraftLifetimeImportExportTest extends TestCase {
 		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Schema {
 				$schema = new Schema();
-				$schema->hydrate($data);
+				CheckedSchema::settled($schema->hydrate($data));
 				$schema->setId($id);
 				$this->created[(string)$schema->getSlug()] = $schema;
 

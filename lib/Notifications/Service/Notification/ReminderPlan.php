@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\TimerUnits;
  * its dedupe row. A different value re-arms the reminder from the new date
  * and starts the count over; a stopped reminder stays stopped.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ReminderPlan {
 
@@ -70,7 +70,7 @@ final class ReminderPlan {
 	 *
 	 * @return string The property name.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function anchor(): string {
 		return (string)($this->reminder['anchor'] ?? '');
@@ -81,7 +81,7 @@ final class ReminderPlan {
 	 *
 	 * @return integer `repeat.max`, or 1 without a repeat.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function total(): int {
 		$repeat = ($this->reminder['repeat'] ?? null);
@@ -97,7 +97,7 @@ final class ReminderPlan {
 	 *
 	 * @return boolean True when the offset or the interval uses business days.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function needsCalendar(): bool {
 		$units = [($this->reminder['offset']['unit'] ?? null), ($this->reminder['repeat']['interval']['unit'] ?? null)];
@@ -110,7 +110,7 @@ final class ReminderPlan {
 	 *
 	 * @return array<string, mixed>|null The filter.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function stopWhen(): ?array {
 		$stopWhen = ($this->reminder['stopWhen'] ?? null);
@@ -126,7 +126,7 @@ final class ReminderPlan {
 	 *
 	 * @return string The reason, at most 255 characters.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function stopReason(): string {
 		$reason = 'stopWhen ' . (string)json_encode($this->stopWhen(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -145,7 +145,7 @@ final class ReminderPlan {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When a business unit has no calendar.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function moment(DateTimeImmutable $anchor, int $sequence, ?BusinessCalendarInterface $calendar): DateTimeImmutable {
 		$moment = $this->add(start: $anchor, amount: (array)($this->reminder['offset'] ?? []), calendar: $calendar);
@@ -168,9 +168,14 @@ final class ReminderPlan {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException When a business unit has no calendar.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function decide(mixed $anchorValue, ?ReminderProgress $stored, DateTimeImmutable $now, ?BusinessCalendarInterface $calendar): ReminderDecision {
+	public function decide(
+		mixed $anchorValue,
+		?ReminderProgress $stored,
+		DateTimeImmutable $now,
+		?BusinessCalendarInterface $calendar
+	): ReminderDecision {
 		$anchor = self::date(value: $anchorValue, calendar: $calendar);
 		if ($anchor === null) {
 			return new ReminderDecision(kind: ReminderDecision::NO_ANCHOR, progress: $stored);

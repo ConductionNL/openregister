@@ -3,7 +3,7 @@
  * changes `authorization.matrix` and nothing else, a refusal answered next to
  * the cell it names, and the per-user preview.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

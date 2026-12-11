@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;

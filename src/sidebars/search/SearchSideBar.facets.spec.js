@@ -8,6 +8,7 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -56,7 +57,7 @@ describe('SearchSideBar facet checkboxes', () => {
 				owner: { facet_types: ['terms', 'exists'] },
 			},
 		})
-		expect(metadata.title).toBe('Metadata Filters')
+		expect(metadata.title).toBe('Metadata filters')
 		expect(metadata.entries).toEqual([
 			{
 				key: '@self.created',
@@ -84,7 +85,7 @@ describe('SearchSideBar facet checkboxes', () => {
 			},
 		})
 		expect(metadata.entries).toBeNull()
-		expect(content.title).toBe('Content Filters')
+		expect(content.title).toBe('Content filters')
 		expect(
 			content.entries.map(({ key, id, label }) => [key, id, label]),
 		).toEqual([

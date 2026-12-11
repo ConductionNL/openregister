@@ -20,6 +20,7 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCP\Files\Node;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,9 +75,7 @@ class FileValidationHandlerTest extends TestCase {
 	// blockExecutableFile - extension blocking
 	// =========================================================================
 
-	/**
-	 * @dataProvider dangerousExtensionsProvider
-	 */
+	#[DataProvider('dangerousExtensionsProvider')]
 	public function testBlockExecutableFileBlocksDangerousExtensions(string $fileName): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('executable file');
@@ -155,9 +154,7 @@ class FileValidationHandlerTest extends TestCase {
 		];
 	}//end dangerousExtensionsProvider()
 
-	/**
-	 * @dataProvider safeExtensionsProvider
-	 */
+	#[DataProvider('safeExtensionsProvider')]
 	public function testBlockExecutableFileAllowsSafeExtensions(string $fileName): void {
 		// Should not throw.
 		$this->assertAccepted(fn () => $this->handler->blockExecutableFile($fileName, 'safe content'));
@@ -290,9 +287,7 @@ class FileValidationHandlerTest extends TestCase {
 	// detectExecutableMagicBytes - shebang detection in first lines
 	// =========================================================================
 
-	/**
-	 * @dataProvider shebangProvider
-	 */
+	#[DataProvider('shebangProvider')]
 	public function testDetectExecutableMagicBytesShebangInFirstLines(string $content): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('shebang');
@@ -398,9 +393,7 @@ class FileValidationHandlerTest extends TestCase {
 
 	}//end testRealPngPassesTheFullBlockExecutableFileGate()
 
-	/**
-	 * @dataProvider binaryContainerProvider
-	 */
+	#[DataProvider('binaryContainerProvider')]
 	public function testBinaryContainersSkipTheEmbeddedPhpScan(string $magic, string $fileName): void {
 		$content = $magic . str_repeat("\x00", 32) . "<?php system('whoami'); ?>" . str_repeat("\x00", 32);
 
@@ -436,9 +429,7 @@ class FileValidationHandlerTest extends TestCase {
 
 	// --- MUST-FAIL side: the protection is unchanged for everything else. ---
 
-	/**
-	 * @dataProvider stillRejectedProvider
-	 */
+	#[DataProvider('stillRejectedProvider')]
 	public function testPhpPayloadsAreStillRejected(string $content, string $fileName): void {
 		$this->expectException(Exception::class);
 

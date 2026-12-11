@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The card a schema declares, read from `x-openregister-card`.
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 final class ReferenceCardDeclaration {
 
@@ -54,7 +54,7 @@ final class ReferenceCardDeclaration {
 	 * @param string|null        $icon          The card's icon name, or null for the schema's own.
 	 * @param string|null        $imageProperty The property holding the card's image, or null.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function __construct(
 		public readonly ?string $titleProperty,
@@ -75,7 +75,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return self|null The declaration, or null.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public static function of(Schema $schema): ?self {
 		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
@@ -104,7 +104,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return array<int, string> The faults, empty when the card is valid or absent.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -115,6 +115,21 @@ final class ReferenceCardDeclaration {
 			return [self::ANNOTATION . ' must be an object.'];
 		}
 
+		return array_merge(
+			self::propertyFaults(block: $block, properties: $properties),
+			self::summaryFaults(summary: ($block['summary'] ?? null), properties: $properties)
+		);
+	}//end faults()
+
+	/**
+	 * The faults of the title and image property a card names.
+	 *
+	 * @param array<mixed>         $block      The declared block.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function propertyFaults(array $block, array $properties): array {
 		$faults = [];
 		foreach (['titleProperty', 'imageProperty'] as $key) {
 			$named = ($block[$key] ?? null);
@@ -123,23 +138,39 @@ final class ReferenceCardDeclaration {
 			}
 		}
 
-		$summary = ($block['summary'] ?? null);
-		if ($summary !== null && (is_array($summary) === false || array_is_list($summary) === false)) {
-			return array_merge($faults, [self::ANNOTATION . '.summary must be a list of property names.']);
+		return $faults;
+	}//end propertyFaults()
+
+	/**
+	 * The faults of the summary a card names: not a list, too long, or naming what the schema does not have.
+	 *
+	 * @param mixed                $summary    The declared summary.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function summaryFaults(mixed $summary, array $properties): array {
+		if ($summary === null) {
+			return [];
 		}
 
-		if (is_array($summary) === true && count($summary) > self::MAX_SUMMARY) {
+		if (is_array($summary) === false || array_is_list($summary) === false) {
+			return [self::ANNOTATION . '.summary must be a list of property names.'];
+		}
+
+		$faults = [];
+		if (count($summary) > self::MAX_SUMMARY) {
 			$faults[] = self::ANNOTATION . '.summary names more than ' . self::MAX_SUMMARY . ' properties.';
 		}
 
-		foreach ((array)$summary as $named) {
+		foreach ($summary as $named) {
 			if (self::names(property: $named, properties: $properties) === false) {
 				$faults[] = self::ANNOTATION . '.summary "' . (string)json_encode($named) . '" is not a property of this schema.';
 			}
 		}
 
 		return $faults;
-	}//end faults()
+	}//end summaryFaults()
 
 	/**
 	 * The card's title from an object, or null when the declaration names none or the value is empty.
@@ -148,7 +179,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return string|null The title.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function title(array $objectData): ?string {
 		if ($this->titleProperty === null) {
@@ -165,7 +196,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return array<int, array{label: string, value: string}> The rows, at most three.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function summaryRows(array $objectData): array {
 		$rows = [];
@@ -186,7 +217,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return string|null The image, as the object holds it.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function image(array $objectData): ?string {
 		if ($this->imageProperty === null) {
@@ -205,6 +236,8 @@ final class ReferenceCardDeclaration {
 	 * Whether the declaration names nothing at all.
 	 *
 	 * @return bool True when it names no title, summary, icon or image.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called on another instance of this class.
 	 */
 	private function declaresNothing(): bool {
 		return $this->titleProperty === null && $this->summary === [] && $this->icon === null && $this->imageProperty === null;

@@ -7,8 +7,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -65,7 +67,7 @@ class FlowLocatorTest extends TestCase {
 		// first, fallback second — is asserted in FlowLocatorTriggerCutoverTest.
 		return new FlowLocator(
 			new FlowLocatorStores($mapper, $this->createMock(FlowTriggerMapper::class), $this->publishedVersions()),
-			$this->createMock(ObjectService::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			new \Psr\Log\NullLogger()
 		);
 	}//end locator()
@@ -163,6 +165,25 @@ class FlowLocatorTest extends TestCase {
 		$this->assertSame(['good'], $this->locator($mapper)->flowsForEvent(event: 'object.created', table: new RegisterSchemaRef(register: 'r', schema: 's')));
 	}//end testADispatchableFlowIsReturned()
 
+	/**
+	 * Asking which flows listen (every file, share and tag event asks) never
+	 * builds the object service; only resolving a run's object does.
+	 */
+	public function testFindingListeningFlowsNeverBuildsTheObjectService(): void {
+		$mapper = $this->createMock(FlowMapper::class);
+		$mapper->method('findByTrigger')->willReturn([$this->flow(['uuid' => 'good', 'trigger' => 'file.created'])]);
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$locator = new FlowLocator(
+			new FlowLocatorStores($mapper, $this->createMock(FlowTriggerMapper::class), $this->publishedVersions()),
+			$container,
+			new \Psr\Log\NullLogger()
+		);
+
+		$this->assertSame(['good'], $locator->flowsForEvent(event: 'file.created', table: new RegisterSchemaRef(register: '', schema: '')));
+		$this->assertNull($locator->resolveObject(new \OCA\OpenRegister\Kernel\Contracts\ObjectRef(id: '', register: 'r', schema: 's')));
+	}//end testFindingListeningFlowsNeverBuildsTheObjectService()
+
 	public function testScheduledFlowsCarryTheirCronAndOwner(): void {
 		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('findScheduled')->willReturn(
@@ -254,7 +275,7 @@ class FlowLocatorTest extends TestCase {
 
 		$locator = new FlowLocator(
 			new FlowLocatorStores($mapper, $this->createMock(FlowTriggerMapper::class), $versions),
-			$this->createMock(ObjectService::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			new \Psr\Log\NullLogger()
 		);
 
@@ -274,7 +295,7 @@ class FlowLocatorTest extends TestCase {
 
 		$locator = new FlowLocator(
 			new FlowLocatorStores($mapper, $this->createMock(FlowTriggerMapper::class), $versions),
-			$this->createMock(ObjectService::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			new \Psr\Log\NullLogger()
 		);
 

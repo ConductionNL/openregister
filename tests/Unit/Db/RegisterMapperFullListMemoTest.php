@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class RegisterMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;

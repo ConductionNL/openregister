@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  */
 
+import { registerSidebarTab } from '@nextcloud/files'
 import { translate as t } from '@nextcloud/l10n'
 import { registerAttachAction } from './files/attachAction.js'
 
@@ -74,6 +75,17 @@ function MailThreadTab() {
 		.then((module) => module.default)
 }
 
+/**
+ * The message tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function MailMessageTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailMessageTab.vue'))
+		.then((module) => module.default)
+}
+
 // The Files action "Add to object" (files-leaf-save-to-object). Registered at
 // load, before Files renders its file list, as Files expects of an action.
 registerAttachAction()
@@ -90,6 +102,10 @@ const textBoxSearchOutlineIcon =
 // email-multiple-outline
 const emailMultipleOutlineIcon =
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 3H7C5.9 3 5 3.9 5 5V15C5 16.1 5.9 17 7 17H21C22.1 17 23 16.1 23 15V5C23 3.9 22.1 3 21 3M21 15H7V7L14 11L21 7V15M14 9L7 5H21L14 9M3 19H19V21H3C1.9 21 1 20.1 1 19V8H3V19Z" /></svg>'
+
+// email-outline
+const emailOutlineIcon =
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z" /></svg>'
 
 /**
  * A Files sidebar tab that renders a Vue component for the file shown.
@@ -147,18 +163,108 @@ function vueTab(tab) {
 }
 
 /**
+ * The same tab for Nextcloud 34's Files sidebar, which has no
+ * `OCA.Files.Sidebar` any more: a tab there is a custom element the sidebar
+ * creates and hands the shown node (`node`, with `fileid`) as a property.
+ *
+ * The element mounts the tab's Vue app inside itself the first time it is
+ * connected with a node, passes a later node on as the `fileId` prop, and
+ * unmounts when the sidebar removes it.
+ *
+ * @param {{id: string, name: string, icon: string, component: function(): Promise<object>, slot: string, enabled?: function(object): boolean}} tab The tab
+ * @param {number} order Where the tab sits among the sidebar's tabs
+ * @return {void}
+ */
+function webComponentTab(tab, order) {
+	const appKey = `_${tab.slot}App`
+	const propsKey = `_${tab.slot}Props`
+	const turnKey = `_${tab.slot}Turn`
+	const tagName = `${tab.id}-tab`
+
+	if (!window.customElements.get(tagName)) {
+		window.customElements.define(tagName, class extends HTMLElement {
+
+			set node(node) {
+				this._orNode = node
+				this.show()
+			}
+
+			get node() {
+				return this._orNode
+			}
+
+			connectedCallback() {
+				this.show()
+			}
+
+			disconnectedCallback() {
+				this[turnKey] = (this[turnKey] || 0) + 1
+				if (this[appKey]) {
+					this[appKey].unmount()
+				}
+				this[appKey] = null
+				this[propsKey] = null
+			}
+
+			show() {
+				const fileId = this._orNode?.fileid
+				if (!this.isConnected || !fileId) {
+					return
+				}
+				// Mounted, or a mount is on its way: hand it the new file.
+				if (this[propsKey]) {
+					this[propsKey].fileId = fileId
+					return
+				}
+				const turn = (this[turnKey] || 0) + 1
+				this[turnKey] = turn
+				this[propsKey] = { fileId }
+				import(/* webpackChunkName: "files-sidebar-app" */ './files-sidebar/tabApp.js')
+					.then(({ mountTabApp }) => mountTabApp({
+						el: this,
+						appKey,
+						propsKey,
+						load: tab.component,
+						isCurrent: () => this[turnKey] === turn,
+					}))
+			}
+
+		})
+	}
+
+	registerSidebarTab({
+		id: tab.id,
+		displayName: tab.name,
+		iconSvgInline: tab.icon,
+		order,
+		tagName,
+		enabled: (context) => !!context?.node
+			&& (!tab.enabled || tab.enabled({ id: context.node.fileid, name: context.node.basename, mimetype: context.node.mime })),
+	})
+}
+
+/**
  * The tab listing the register objects a file belongs to.
  *
  * @return {object} The Files sidebar tab
  */
 function objectsTab() {
-	return vueTab({
+	return vueTab(objectsTabDefinition())
+}
+
+/**
+ * What the objects tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function objectsTabDefinition() {
+	return {
 		id: 'openregister-objects',
 		name: t('openregister', 'Register objects'),
 		icon: databaseOutlineIcon,
 		component: RegisterObjectsTab,
 		slot: 'registerObjects',
-	})
+	}
 }
 
 /**
@@ -167,13 +273,22 @@ function objectsTab() {
  * @return {object} The Files sidebar tab
  */
 function extractionTab() {
-	return vueTab({
+	return vueTab(extractionTabDefinition())
+}
+
+/**
+ * What the extraction tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function extractionTabDefinition() {
+	return {
 		id: 'openregister-extraction',
 		name: t('openregister', 'Extraction'),
 		icon: textBoxSearchOutlineIcon,
 		component: ExtractionTab,
 		slot: 'extraction',
-	})
+	}
 }
 
 /**
@@ -190,17 +305,52 @@ function isMail(fileInfo) {
  * The tab showing the conversation a collected mail belongs to.
  *
  * @return {object} The Files sidebar tab
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 function mailThreadTab() {
-	return vueTab({
+	return vueTab(mailThreadTabDefinition())
+}
+
+/**
+ * What the mailThread tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function mailThreadTabDefinition() {
+	return {
 		id: 'openregister-conversation',
 		name: t('openregister', 'Conversation'),
 		icon: emailMultipleOutlineIcon,
 		component: MailThreadTab,
 		slot: 'mailThread',
 		enabled: isMail,
-	})
+	}
+}
+
+/**
+ * The tab showing a collected mail, remote references held until the reader allows them.
+ *
+ * @return {object} The Files sidebar tab
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ */
+function mailMessageTab() {
+	return vueTab(mailMessageTabDefinition())
+}
+
+/**
+ * What the mailMessage tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function mailMessageTabDefinition() {
+	return {
+		id: 'openregister-message',
+		name: t('openregister', 'Message'),
+		icon: emailOutlineIcon,
+		component: MailMessageTab,
+		slot: 'mailMessage',
+		enabled: isMail,
+	}
 }
 
 /**
@@ -210,9 +360,12 @@ function mailThreadTab() {
  * lifecycle pattern used by core Nextcloud tabs (comments, versions).
  */
 document.addEventListener('DOMContentLoaded', () => {
-	// Guard: exit gracefully if the Files sidebar API is unavailable
-	// (e.g. public share pages without sidebar).
-	if (!OCA?.Files?.Sidebar) {
+	// Nextcloud 34 has no OCA.Files.Sidebar: its tabs are custom elements.
+	if (!window.OCA?.Files?.Sidebar) {
+		webComponentTab(objectsTabDefinition(), 70)
+		webComponentTab(extractionTabDefinition(), 71)
+		webComponentTab(mailThreadTabDefinition(), 72)
+		webComponentTab(mailMessageTabDefinition(), 73)
 		return
 	}
 
@@ -224,4 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Conversation Tab, for collected `.eml` files only
 	OCA.Files.Sidebar.registerTab(mailThreadTab())
+
+	// Message Tab, for collected `.eml` files only
+	OCA.Files.Sidebar.registerTab(mailMessageTab())
 })

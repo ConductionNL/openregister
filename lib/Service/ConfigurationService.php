@@ -504,6 +504,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
 		// App config imports are code-initiated (the data is the app's own
@@ -1015,6 +1018,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @throws Exception When the remote document cannot be fetched or the import fails
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-selective-configuration-import-and-auto-update-must-import-what-they-name
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportSelection is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function importConfigurationWithSelection(Configuration $configuration, array $selection): array {
 		$remoteData = $this->fetchRemoteConfiguration(configuration: $configuration);

@@ -52,6 +52,7 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 		'groups'      => [],
 		'memberships' => [],
 		'subAdmins'   => [],
+		'skippedSubAdmins' => [],
 		'groupNames'  => [],
 		'objects'     => [],
 		'changes'     => [],
@@ -84,7 +85,7 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 	/**
 	 * The parts that hold gid and uid pairs.
 	 */
-	private const PAIRS = ['memberships', 'subAdmins'];
+	private const PAIRS = ['memberships', 'subAdmins', 'skippedSubAdmins'];
 
 	/**
 	 * The parts that hold a list of names.

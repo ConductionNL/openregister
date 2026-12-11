@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -307,8 +307,8 @@ final class TransitionEngineDelegatedAccessGoldenTest extends TestCase {
 	}
 
 	private function engine(ObjectService $objects, array $annotation, bool $allowed, LifecycleActionProviderRegistry $registry): TransitionEngine {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($schema);
 

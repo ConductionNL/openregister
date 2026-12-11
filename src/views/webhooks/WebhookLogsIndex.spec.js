@@ -61,7 +61,7 @@ describe('WebhookLogsIndex', () => {
 	it('offers all webhooks first, then each by name or url', () => {
 		const vm = list({ webhooksList: [{ id: 1, name: 'Orders' }, { id: 2, url: 'https://x' }] })
 		expect(vm.webhookOptions).toEqual([
-			{ value: null, label: 'All Webhooks' },
+			{ value: null, label: 'All webhooks' },
 			{ value: 1, label: 'Orders' },
 			{ value: 2, label: 'https://x' },
 		])
@@ -87,7 +87,7 @@ describe('WebhookLogsIndex', () => {
 		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 1 }] } })
 		const vm = list()
 		await vm.loadWebhooks()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/webhooks')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks')
 		expect(vm.webhooksList).toEqual([{ id: 1 }])
 		axios.get.mockResolvedValueOnce({ data: {} })
 		await vm.loadWebhooks()
@@ -101,14 +101,14 @@ describe('WebhookLogsIndex', () => {
 		axios.get.mockResolvedValue({ data: { results: [{ id: 9 }], total: 120 } })
 		const vm = list({ offset: 50 })
 		await vm.loadLogs()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/webhooks/logs', { params: { limit: 50, offset: 50 } })
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/logs', { params: { limit: 50, offset: 50 } })
 		expect(vm.logsList).toEqual([{ id: 9 }])
 		expect(vm.totalLogs).toBe(120)
 		expect(vm.loading).toBe(false)
 
 		vm.handleWebhookFilterChange(3)
 		expect(vm.offset).toBe(0)
-		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/webhooks/logs', { params: { limit: 50, offset: 0, webhook_id: 3 } })
+		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/v1/webhooks/logs', { params: { limit: 50, offset: 0, webhook_id: 3 } })
 	})
 
 	it('keeps the list and clears loading when the logs fail', async () => {

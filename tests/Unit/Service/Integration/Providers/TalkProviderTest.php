@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Integration\Providers;
+namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Service\Integration\Providers\TalkProvider;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;

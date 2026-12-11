@@ -57,6 +57,9 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
  */
 class ImportHandlerOrphanCleanupCompareTest extends TestCase {
 

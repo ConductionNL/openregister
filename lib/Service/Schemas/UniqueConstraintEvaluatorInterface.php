@@ -65,7 +65,7 @@ interface UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{name:string,properties:array<int,string>,action:string}> The constraints.
 	 */
-	public function constraints(?array $configuration, bool $includeLegacy = false): array;
+	public function constraints(?array $configuration, bool $includeLegacy): array;
 
 	/**
 	 * The schema's identity: the declared `refuse` constraint that says `identity: true`.
@@ -74,7 +74,7 @@ interface UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity, or null when none is declared.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identity(?array $configuration): ?array;
 
@@ -85,7 +85,7 @@ interface UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{code:string,message:string}> The refusals, empty when the declaration is sound.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identityRefusals(?array $configuration): array;
 
@@ -97,7 +97,7 @@ interface UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return string|null The key, or null when one of the values is absent, empty or not scalar.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function keyOf(array $identity, array $object): ?string;
 }//end interface

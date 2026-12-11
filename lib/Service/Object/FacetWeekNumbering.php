@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * otherwise the instance calendar. ISO, or a calendar that cannot be
  * resolved, leaves the buckets as the database keyed them.
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
  */
 class FacetWeekNumbering implements FacetWeekNumberingInterface {
 
@@ -54,7 +54,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function __construct(
 		private readonly WorkingCalendarService $calendars,
@@ -69,7 +69,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 *
 	 * @return FacetWeekRelabelInterface|null
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function labelsFor(array $schemas): ?FacetWeekRelabelInterface {
 		$slug = self::sharedCalendar(schemas: $schemas);

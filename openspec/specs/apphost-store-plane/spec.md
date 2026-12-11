@@ -851,3 +851,70 @@ produces a value the app will later read back as a string it never wrote.
 
 - **WHEN** a component sets a key to an object
 - **THEN** the component is refused and reported
+
+### Requirement: An install can go into a target the app declares
+
+A store MAY declare an install target: the object property that records it and
+the schemas whose installed objects get it. An install request carrying a
+`target` SHALL write that id into the declared property on every installed
+object of a declared schema, after the bundle's signature is checked. An install
+without a `target` SHALL behave as before. A `target` the store did not declare,
+or one that is not an id, SHALL be refused with 400 and nothing installed; the
+install posture SHALL be checked first.
+
+#### Scenario: a skill bundle is installed into one world
+
+- **GIVEN** a store declaring `installTarget` with property `setting` and schema `larping_skill`
+- **AND** a signed configuration set with two skills
+- **WHEN** an administrator installs it with target `world-1`
+- **THEN** the signature is checked on the set as published
+- **AND** both skills are imported with `setting` = `world-1`
+
+#### Scenario: a target the store does not declare is refused
+
+- **GIVEN** a store declaring no `installTarget`
+- **WHEN** an administrator installs an item with a target
+- **THEN** the answer is 400 and nothing is resolved or installed
+
+#### Scenario: a target that is not an id is refused
+
+- **GIVEN** a store declaring an `installTarget`
+- **WHEN** an administrator installs with target `../other`
+- **THEN** the answer is 400 and nothing is installed
+
+#### Scenario: a caller who may not install learns nothing about targets
+
+- **GIVEN** a store whose install posture is admin
+- **WHEN** a non-administrator installs with any target
+- **THEN** the answer is 403
+
+### Requirement: The store reports where each item is installed
+
+The engine SHALL record, per app, every store item that was installed whole and
+the target it went into, the empty target for an install without one. A store
+search SHALL answer with `installed`: each recorded item slug and its targets.
+An install that failed or was refused in part SHALL NOT be recorded. Each app
+SHALL read only its own record, and only ids SHALL be recorded.
+
+#### Scenario: a skill tree installed into one world is reported there
+
+- **GIVEN** a store declaring an install target
+- **WHEN** an administrator installs `fantasy-skills` with target `world-1` and every component installs
+- **THEN** the next search answers `installed` with `fantasy-skills` and `world-1`
+
+#### Scenario: an item installed into two worlds is reported in both
+
+- **GIVEN** `fantasy-skills` installed into `world-1`
+- **WHEN** it is installed again into `world-2`
+- **THEN** `installed` lists `world-1` and `world-2` for it, once each
+
+#### Scenario: a partial install is not reported
+
+- **WHEN** an install reports `success: false`
+- **THEN** nothing is recorded and no card can claim the item is installed
+
+#### Scenario: one app does not see another's installs
+
+- **GIVEN** larpinq installed `a-set`
+- **WHEN** dossiq's store is searched
+- **THEN** its `installed` does not list `a-set`

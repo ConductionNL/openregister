@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ConfigurationBindingMapper::class)]
 #[UsesClass(ConfigurationBinding::class)]
 #[UsesClass(HydrateBySettersTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ConfigurationBindingMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

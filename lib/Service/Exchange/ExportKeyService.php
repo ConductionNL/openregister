@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * already-gated organisation and owner, and every read of a key goes through
  * the broker's own organisation guard.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  *
  * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's and BrokeredKeys' key helpers are pure functions of their arguments.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It ties the key helpers, the broker-side store and the audit trail together, which is its job.
@@ -74,7 +74,7 @@ class ExportKeyService {
 	 *
 	 * @return EncryptedSetHeader The header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function passphraseHeader(): EncryptedSetHeader {
 		return EncryptedSetHeader::forPassphrase(
@@ -95,7 +95,7 @@ class ExportKeyService {
 	 * @throws InvalidArgumentException When the passphrase is shorter than 12 characters.
 	 * @throws EncryptedSetException    When the header is not a passphrase header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function passphraseKey(#[\SensitiveParameter] string $passphrase, EncryptedSetHeader $header): string {
 		if (mb_strlen($passphrase, 'UTF-8') < self::MIN_PASSPHRASE_LENGTH) {
@@ -129,7 +129,7 @@ class ExportKeyService {
 	 *
 	 * @return ExportKeyCreated The credential id, the fingerprint and the recovery string.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function create(string $organisation, string $owner): ExportKeyCreated {
 		$created = $this->store(organisation: $organisation, owner: $owner);
@@ -154,7 +154,7 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the previous key is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the previous key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function rotate(string $previousKeyId, string $organisation, string $owner): ExportKeyCreated {
 		$previous = $this->keys->get(keyId: $previousKeyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
@@ -186,7 +186,7 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the credential is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function delete(string $keyId, string $organisation, string $owner): bool {
 		$key     = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
@@ -216,7 +216,7 @@ class ExportKeyService {
 	 * @throws ExportKeyException When the credential is not an export key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function use(string $keyId, string $organisation): string {
 		$key = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);

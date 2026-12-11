@@ -671,39 +671,43 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	}//end testRevokingAGrantDeniesOnTheNextRequest()
 
 	/**
-	 * A grant CANNOT widen past the schema — the schema is the ceiling.
+	 * A READ grant admits the object on its own, past the schema's read rules.
 	 *
-	 * The spec is explicit: "a schema's rules would refuse a user an action, and
-	 * a private object of that schema invites them for it — the request is still
-	 * denied". A grant re-opens a private row WITHIN what the rules allow; it is
-	 * not an independent admit path (design D3b).
+	 * Decision (Ruben, 25 Nov 2026, design D3b amendment, REQ-RIC-002): for `read`
+	 * only, a grant is an independent admit path beside the owner admits, so a
+	 * dashboard shared with one colleague opens for them although the schema's
+	 * audience rules do not list them. All three paths must say so alike; the
+	 * schema stays the ceiling for every other action.
 	 */
-	public function testAGrantCannotWidenPastTheSchema(): void {
-		// A schema whose read rule names a group the caller is not in, so the
-		// ceiling excludes them however they are invited.
+	public function testAReadGrantAdmitsPastTheSchemaRules(): void {
+		// A schema whose read rule names a group the caller is not in, so only the
+		// grant can admit them.
 		[$register, $schema] = $this->createFixtureTable(readRule: 'a-group-the-caller-is-not-in');
 
-		$this->insertFixture($register, $schema, 'refused', ['scope' => 'private'], false, ownedByRealOwner: true);
+		$this->insertFixture($register, $schema, 'shared', ['scope' => 'private'], false, ownedByRealOwner: true);
 
-		$entity = $this->readBackByKey($register, $schema)['refused'];
+		$entity = $this->readBackByKey($register, $schema)['shared'];
+
+		$this->assertNotContains('shared', $this->visibleKeys($register, $schema), 'without a grant the schema refuses');
+
 		$this->grantTo($entity, $this->testUid);
 
-		$this->assertNotContains(
-			'refused',
+		$this->assertContains(
+			'shared',
 			$this->visibleKeys($register, $schema),
-			'a grant must not admit somebody the schema refuses'
+			'a read grant admits the row in the list on its own'
 		);
-		$this->assertNotContains('refused', $this->visibleKeysViaUnion($register, $schema));
+		$this->assertContains('shared', $this->visibleKeysViaUnion($register, $schema));
 
-		$this->assertFalse(
+		$this->assertTrue(
 			$this->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: 'read'))
 					->askedBy(userId: $this->testUid, objectOwner: $entity->getOwner())
 					->about(object: $entity, register: null)
 			),
-			'the single-object verdict must not let a grant widen past the schema'
+			'the single-object verdict agrees with the list: a read grant admits on its own'
 		);
-	}//end testAGrantCannotWidenPastTheSchema()
+	}//end testAReadGrantAdmitsPastTheSchemaRules()
 
 	/**
 	 * A share on a FILE inside the object's folder is NOT an object grant.
@@ -1359,7 +1363,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 			$entity->setAuthorization($authorization);
 		}
 
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		if ($authorization === null) {
 			return;

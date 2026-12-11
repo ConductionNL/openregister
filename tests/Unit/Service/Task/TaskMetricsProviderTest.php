@@ -84,7 +84,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGaugeCarriesTheMappersOverdueCount(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->expects($this->once())
 			->method('countOverdueOpen')
 			->willReturn(17);
@@ -103,7 +103,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testLabelCardinalityStaysBounded(): void {
 		$open = [];
@@ -111,7 +111,7 @@ class TaskMetricsProviderTest extends TestCase {
 			$open['flow-' . $i] = (200 - $i);
 		}
 
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOpenByFlow')->willReturnCallback(
 			static fn (?DateTime $overdueAt): array => $overdueAt === null ? $open : ['flow-120' => 3, 'flow-1' => 2, 'flow-50' => 1]
 		);
@@ -139,10 +139,10 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testFewFlowsHaveNoOtherSeries(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOpenByFlow')->willReturnCallback(
 			static fn (?DateTime $overdueAt): array => $overdueAt === null ? ['flow-a' => 4, 'flow-b' => 1] : []
 		);
@@ -169,7 +169,7 @@ class TaskMetricsProviderTest extends TestCase {
 		$temporal = new TaskTemporalProjection();
 		$seen = null;
 
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOverdueOpen')->willReturnCallback(
 			static function (DateTime $at) use (&$seen): int {
 				$seen = $at;
@@ -195,7 +195,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 */
 	public function testTheProviderIsAnEngineMetricsProvider(): void {
 		$provider = new TaskMetricsProvider(
-			mapper: $this->createMock(originalClassName: TaskMapper::class),
+			mapper: $this->createMock(TaskMapper::class),
 			temporal: new TaskTemporalProjection()
 		);
 
@@ -203,18 +203,21 @@ class TaskMetricsProviderTest extends TestCase {
 	}//end testTheProviderIsAnEngineMetricsProvider()
 
 	/**
-	 * The manifest's `provider` descriptor names the sample the provider
-	 * actually emits. The engine renders the PROVIDER's name, so a drift here
-	 * would publish a metric no dashboard is looking for while the manifest
-	 * kept advertising the old one.
+	 * The manifest's one `provider` descriptor publishes the overdue gauge. The
+	 * engine renders the PROVIDER's family names; the descriptor is named like
+	 * none of them, because a provider descriptor named like one family
+	 * receives that family alone and the other provider metrics disappear.
 	 *
 	 * @return void
 	 */
 	public function testTheManifestDescriptorNamesTheSampleTheProviderEmits(): void {
-		$descriptor = $this->declaredMetric(name: TaskMetricsProvider::METRIC_NAME);
+		// The provider entry is named like none of the provider's families, so it
+		// receives all of them, the overdue gauge included (REQ-AHO-GRP-001).
+		$descriptor = $this->declaredMetric(name: 'provider_families');
 
 		$this->assertSame('gauge', $descriptor['type'] ?? null);
 		$this->assertSame('provider', $descriptor['source']['kind'] ?? null);
+		$this->assertNotSame(TaskMetricsProvider::METRIC_NAME, $descriptor['name'] ?? null);
 	}//end testTheManifestDescriptorNamesTheSampleTheProviderEmits()
 
 	/**
@@ -243,7 +246,7 @@ class TaskMetricsProviderTest extends TestCase {
 
 		$names = array_map(static fn ($descriptor): string => $descriptor->name, $parsed->metrics);
 		$this->assertContains('tasks_total', $names);
-		$this->assertContains(TaskMetricsProvider::METRIC_NAME, $names);
+		$this->assertContains('provider_families', $names);
 		$this->assertSame([], $parsed->diagnostics, 'the observability block MUST parse without diagnostics');
 	}//end testBothTaskMetricsParseThroughTheEngineValidator()
 }//end class

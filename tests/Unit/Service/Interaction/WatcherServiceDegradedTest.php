@@ -56,6 +56,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\LockTerms
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class WatcherServiceDegradedTest extends TestCase {
 
@@ -97,10 +99,10 @@ class WatcherServiceDegradedTest extends TestCase {
 	}
 
 	private function object(string $uuid = 'uuid-1'): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn('7');
-		$object->method('getOwner')->willReturn('owner');
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema('7');
+		$object->setOwner('owner');
 
 		return $object;
 	}
@@ -181,6 +183,67 @@ class WatcherServiceDegradedTest extends TestCase {
 			->with('[WatcherService] watcher count failed for "uuid-1": timeout');
 
 		$this->assertSame(0, $this->service()->watcherCount('uuid-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testPrimedCountsAnswerWithoutTheWholeTableMapOrAPerRowCount(): void {
+		$this->mapper->expects($this->once())->method('countsForObjects')->with(['uuid-1', 'uuid-2'])->willReturn(['uuid-1' => 3]);
+		$this->mapper->expects($this->never())->method('countsByObject');
+		$this->mapper->expects($this->never())->method('countForObject');
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1', 'uuid-2', 'uuid-1', '']);
+
+		$this->assertSame(3, $service->watcherCount('uuid-1'));
+		$this->assertSame(0, $service->watcherCount('uuid-2'));
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAPrimeAsksOnlyForUuidsNotPrimedYet(): void {
+		$this->mapper->expects($this->exactly(2))->method('countsForObjects')
+			->willReturnCallback(fn (array $uuids): array => array_fill_keys($uuids, count($uuids)));
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1', 'uuid-2']);
+		$service->primeWatcherCounts(['uuid-2', 'uuid-3']);
+		$service->primeWatcherCounts(['uuid-1', 'uuid-3']);
+
+		$this->assertSame([2, 2, 1], [$service->watcherCount('uuid-1'), $service->watcherCount('uuid-2'), $service->watcherCount('uuid-3')]);
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAFailedPrimeLogsAndLeavesTheCountToItsOwnPath(): void {
+		$this->mapper->method('countsForObjects')->willThrowException(new RuntimeException('gone'));
+		$this->mapper->expects($this->once())->method('countsByObject')->willReturn(['uuid-1' => 4]);
+		$this->logger->expects($this->once())->method('warning')->with('[WatcherService] watcher counts for a page failed: gone');
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1']);
+
+		$this->assertSame(4, $service->watcherCount('uuid-1'));
+	}
+
+	/**
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAnUnwatchForgetsThePrimedCounts(): void {
+		$this->mapper->method('countsForObjects')->willReturn(['uuid-1' => 3]);
+		$this->mapper->method('unsubscribe')->willReturn(true);
+		$this->mapper->expects($this->once())->method('countsByObject')->willReturn(['uuid-1' => 2]);
+
+		$service = $this->service();
+		$service->primeWatcherCounts(['uuid-1']);
+		$this->assertSame(3, $service->watcherCount('uuid-1'));
+
+		$service->unwatch($this->object('uuid-1'));
+
+		$this->assertSame(2, $service->watcherCount('uuid-1'));
 	}
 
 	public function testAFailedCountMapCountsNobodyAndLogs(): void {

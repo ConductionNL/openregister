@@ -550,7 +550,7 @@ class AggregationRunnerIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['taskStatus' => $row['status'], 'priority' => $row['priority']]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false);
+			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 		}
 
 		// Stamp the active-organisation tenant column on the seeded rows so

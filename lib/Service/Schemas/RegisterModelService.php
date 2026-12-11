@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
  * schema as an external node; a ref that resolves to nothing is kept as a
  * dangling edge so the broken link shows. No object is read.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+ * @spec openspec/specs/schema-diagram/spec.md
  */
 class RegisterModelService {
 
@@ -67,7 +67,7 @@ class RegisterModelService {
 	 *
 	 * @return array{nodes: list<array<string, mixed>>, edges: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function model(Register $register): array {
 		$nodes = [];
@@ -112,7 +112,7 @@ class RegisterModelService {
 	 */
 	private function propertyEdges(string $from, Schema $schema): array {
 		$edges = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array($property) === false) {
 				continue;
 			}
@@ -301,7 +301,7 @@ class RegisterModelService {
 	 */
 	private static function node(Schema $schema, bool $external): array {
 		$properties = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$type = null;
 			if (is_array($property) === true) {
 				$type = self::text(value: ($property['type'] ?? null));

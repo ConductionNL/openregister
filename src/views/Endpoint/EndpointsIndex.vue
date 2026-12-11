@@ -1,4 +1,5 @@
 <script setup>
+import { translate as t } from '@nextcloud/l10n'
 import { endpointStore, navigationStore } from '../../store/store.js'
 </script>
 
@@ -14,8 +15,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					|| navigationStore.selected != 'endpoints'
 				"
 				class="detailContainer"
-				name="No endpoint"
-				description="No endpoint selected yet">
+				:name="t('openregister', 'No endpoint selected')">
 				<template #icon>
 					<Api />
 				</template>
@@ -28,7 +28,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 								navigationStore.setModal('editEndpoint')
 							}
 						">
-						Add endpoint
+						{{ t('openregister', 'Add endpoint') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>

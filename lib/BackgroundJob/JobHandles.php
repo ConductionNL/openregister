@@ -51,6 +51,11 @@ final class JobHandles {
 	public const OBJECT_CLEANUP = ObjectCleanupJob::class;
 
 	/**
+	 * Object text extraction for a chunk of objects (ObjectExtractionDeferral defers it).
+	 */
+	public const OBJECT_TEXT_EXTRACTION_CHUNK = ObjectTextExtractionChunkJob::class;
+
+	/**
 	 * Schema run job.
 	 */
 	public const SCHEMA_RUN = SchemaRunJob::class;

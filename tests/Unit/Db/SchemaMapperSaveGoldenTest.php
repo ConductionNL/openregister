@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -219,6 +220,41 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Rules\RuleScope
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AdministeredValidationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ProcessDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\RelativeTimeCalendarCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\HandoffDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Reference\TeamResourceDeclaration
+ * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
+ * @uses \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
+ * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionAst
  */
 class SchemaMapperSaveGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -382,6 +418,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema = new Schema();
 			$schema->setTitle('Golden Schema');
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$schema->setProperties($properties);
 			$actual[$name] = $this->saved($schema);
 		}
@@ -430,6 +467,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema->setTitle('Golden Schema');
 			$schema->setProperties(['link' => $property]);
 			$schema->setConfiguration(['x-openregister-relation-types' => [$type]]);
+			CheckedSchema::settled($schema);
 			$outcome = $this->saved($schema);
 			$actual[$name] = ['thrown' => ($outcome['thrown'] ?? null), 'errors' => ($outcome['errors'] ?? null), 'rowsLeft' => count($this->queuedRows)];
 		}
@@ -471,6 +509,7 @@ class SchemaMapperSaveGoldenTest extends TestCase {
 			$schema->setSlug('golden');
 			$schema->setTitle('Golden Schema');
 			$schema->setConfiguration($configuration);
+			CheckedSchema::settled($schema);
 			$schema->setProperties($properties);
 			$schema->setAuthorization($authorization);
 			$outcome = $this->saved($schema);

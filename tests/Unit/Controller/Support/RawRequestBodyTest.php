@@ -30,4 +30,17 @@ class RawRequestBodyTest extends TestCase {
 
 		$this->assertSame(10, strlen($body->read(max: 10)));
 	}//end testReadingStopsAtTheLimit()
+
+	public function testAStreamThatCannotBeOpenedReadsAsEmpty(): void {
+		$body = new RawRequestBody(stream: sys_get_temp_dir() . '/no-such-body-' . uniqid());
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$read = $body->read(max: 10);
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame('', $read);
+	}//end testAStreamThatCannotBeOpenedReadsAsEmpty()
 }//end class

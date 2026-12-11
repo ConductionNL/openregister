@@ -4,7 +4,7 @@
  * The Archiefwet record lifecycle, in one vocabulary.
  *
  * 🔴 THIS EXISTS BECAUSE `archiefstatus` MEANT TWO DIFFERENT THINGS UNDER ONE
- * NAME. Recorded as gap A4 in openspec/changes/archival-conformance:
+ * NAME. Recorded as gap A4 in openspec/changes/archive/2026-11-30-archival-conformance:
  *
  *   - {@see \OCA\OpenRegister\Service\RetentionService} wrote
  *     `retention.archiefstatus` from `nog_te_archiveren` / `gearchiveerd` /

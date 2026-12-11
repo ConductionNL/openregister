@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Merge;
 /**
  * The identity and data of an object that points at a losing record.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final readonly class ReferencingObject {
 

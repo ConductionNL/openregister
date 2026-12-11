@@ -34,7 +34,7 @@ exports[`ObjectsTab requests (golden) clears the list on a failure 1`] = `
   "objects": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/linked/mail/a1/7",
+      "/index.php/apps/openregister/api/v1/linked/mail/a1/7",
       {
         "timeout": 10000,
       },
@@ -59,7 +59,7 @@ exports[`ObjectsTab requests (golden) lists nothing on an answer without results
   "objects": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/linked/mail/a1/7",
+      "/index.php/apps/openregister/api/v1/linked/mail/a1/7",
       {
         "timeout": 10000,
       },
@@ -92,7 +92,7 @@ exports[`ObjectsTab requests (golden) lists the linked objects 1`] = `
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/linked/mail/a1/7",
+      "/index.php/apps/openregister/api/v1/linked/mail/a1/7",
       {
         "timeout": 10000,
       },
@@ -105,7 +105,7 @@ exports[`ObjectsTab requests (golden) reports a failed unlink 1`] = `
 {
   "deleted": [
     [
-      "/index.php/apps/openregister/api/objects/o1/_linked/mail/a1/7",
+      "/index.php/apps/openregister/api/v1/objects/o1/_linked/mail/a1/7",
     ],
   ],
   "error": [
@@ -126,7 +126,7 @@ exports[`ObjectsTab requests (golden) unlinks and reloads 1`] = `
 {
   "deleted": [
     [
-      "/index.php/apps/openregister/api/objects/o1/_linked/mail/a1/7",
+      "/index.php/apps/openregister/api/v1/objects/o1/_linked/mail/a1/7",
     ],
   ],
   "error": [],
@@ -161,7 +161,7 @@ exports[`ObjectsTab requests (golden) uploads an attachment named and typed 1`] 
     },
     "timeout": 20000,
   },
-  "url": "/index.php/apps/openregister/api/objects/r/s/o/files-multipart",
+  "url": "/index.php/apps/openregister/api/v1/objects/r/s/o/files-multipart",
 }
 `;
 
@@ -185,7 +185,7 @@ exports[`ObjectsTab requests (golden) uploads an attachment typed by the downloa
     },
     "timeout": 20000,
   },
-  "url": "/index.php/apps/openregister/api/objects/r/s/o/files-multipart",
+  "url": "/index.php/apps/openregister/api/v1/objects/r/s/o/files-multipart",
 }
 `;
 
@@ -209,6 +209,6 @@ exports[`ObjectsTab requests (golden) uploads an attachment without any type 1`]
     },
     "timeout": 20000,
   },
-  "url": "/index.php/apps/openregister/api/objects/r/s/o/files-multipart",
+  "url": "/index.php/apps/openregister/api/v1/objects/r/s/o/files-multipart",
 }
 `;

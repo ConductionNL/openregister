@@ -299,8 +299,8 @@ class ImportHandlerSchemaVersioningTest extends TestCase {
 		);
 
 		$location = $this->written['properties']['location'];
-		$this->assertSame(expected: ['object', 'geo:point'], actual: [$location['type'], $location['format']]);
-		$this->assertSame(expected: '1.0.1', actual: $this->written['version']);
+		$this->assertSame(['object', 'geo:point'], [$location['type'], $location['format']]);
+		$this->assertSame('1.0.1', $this->written['version']);
 	}//end testAHigherVersionReplacesAStoredProperty()
 
 	/**

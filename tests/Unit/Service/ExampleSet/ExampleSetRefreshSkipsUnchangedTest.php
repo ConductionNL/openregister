@@ -113,6 +113,9 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetRefreshSkipsUnchangedTest extends ExampleSetTestCase {
 	/**

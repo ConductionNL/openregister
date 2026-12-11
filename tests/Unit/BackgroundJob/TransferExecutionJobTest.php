@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords;

@@ -114,9 +114,13 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\DraftCaller
  * @uses \OCA\OpenRegister\Service\Object\DraftSubject
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class ObjectServiceDeleteObjectGoldenTest extends TestCase {
 	use AdminFollowsGroups;
@@ -196,7 +200,7 @@ class ObjectServiceDeleteObjectGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

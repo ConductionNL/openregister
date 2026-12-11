@@ -33,7 +33,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use DateTimeImmutable;
 /**
  * Runs the term engine read-only and returns its working.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class TermDiagnostic implements TermDiagnosticInterface {
 
@@ -93,7 +93,7 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 *
 	 * @throws FlowTimerValidationException When the SLA, the roll or the ladder is refused.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function explain(TermQuery $query): array {
 		$calendar   = $query->calendar;
@@ -154,8 +154,8 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 *
 	 * @return array{calendarScope: string, workingPattern: string, person: string|null, workingPatternSource: string|null}
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	private static function resolutionOf(TermQuery $query): array {
 		if ($query->resolution === null) {
@@ -180,7 +180,7 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 *
 	 * @return array<string, array<int, string>> Weekday name to its windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private static function windowsOf(WorkingCalendar $calendar): array {
 		$all = $calendar->getServiceHours()->all();

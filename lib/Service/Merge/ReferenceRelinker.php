@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * user's rights, validation and audit apply; a move the user may not make is
  * left and reported.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 class ReferenceRelinker {
 
@@ -70,7 +70,7 @@ class ReferenceRelinker {
 	 *
 	 * @return ReferenceRelinkPlan
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function plan(string $loserUuid, string $survivorUuid): ReferenceRelinkPlan {
 		$moves = [];
@@ -96,9 +96,10 @@ class ReferenceRelinker {
 	 * @param ReferenceRelinkPlan $plan  The plan.
 	 * @param string              $actor The merging user.
 	 *
-	 * @return array{applied: array<int, array{object: string, path: string, before: mixed, after: mixed}>, skipped: array<int, array{object: string, path: string}>}
+	 * @return array{applied: array<int, array{object: string, path: string, before: mixed, after: mixed}>, skipped: array<int,
+	 *                        array{object: string, path: string}>}
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function apply(ReferenceRelinkPlan $plan, string $actor): array {
 		$applied = [];
@@ -109,7 +110,10 @@ class ReferenceRelinker {
 				continue;
 			}
 
-			$this->logger->info('[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path . '" pointing at the losing record');
+			$this->logger->info(
+				'[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path
+				.'" pointing at the losing record'
+			);
 			$skipped[] = ['object' => $move->objectUuid, 'path' => $move->path];
 		}
 

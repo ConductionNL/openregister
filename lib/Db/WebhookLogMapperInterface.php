@@ -73,6 +73,26 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	public function findByWebhook(int $webhookId, ListQuery $page=new ListQuery(limit: ListQuery::UNBOUNDED)): array;
 
 	/**
+	 * The number of rows findAll() lists unbounded, counted in the database.
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countAll(): int;
+
+	/**
+	 * The number of logs findByWebhook() lists unbounded, counted in the database.
+	 *
+	 * @param int $webhookId Webhook ID
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByWebhook(int $webhookId): int;
+
+	/**
 	 * Find failed logs that need retry
 	 *
 	 * @param DateTime $before Before timestamp
@@ -123,4 +143,14 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Update a webhook log
+	 *
+	 * @param Entity $entity WebhookLog entity to update
+	 *
+	 * @return WebhookLog The updated log
+	 *
+	 */
+	public function update(Entity $entity): Entity;
 }//end interface

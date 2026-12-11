@@ -39,6 +39,7 @@ namespace OCA\OpenRegister\Controller;
 
 use Closure;
 use Exception;
+use OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint;
 use OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
@@ -78,6 +79,13 @@ class TimeTrackerLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
+	 * Answers a time capture on a resolved object.
+	 *
+	 * @var TimeCaptureEndpoint
+	 */
+	private readonly TimeCaptureEndpoint $timeCapture;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                           $request  HTTP request.
@@ -90,6 +98,7 @@ class TimeTrackerLinksController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->linkService = $services->linkService;
 		$this->objectService = $services->objectService;
+		$this->timeCapture = new TimeCaptureEndpoint(request: $request, capture: $services->capture, idempotency: $services->idempotency);
 	}//end __construct()
 
 	/**
@@ -119,22 +128,24 @@ class TimeTrackerLinksController extends Controller {
 	 *
 	 * Body: `{ entryType: 'client'|'task'|'time', id: string }`.
 	 *
+	 * The object comes from the `{objectId}` route parameter: a JSON body's `id`
+	 * (the entry) overrides a route parameter of the same name, so a `{id}` route
+	 * looked the entry up as the object and answered 404 (#1913).
+	 *
 	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param string $id Object id.
+	 * @param string $schema   Schema slug or id.
+	 * @param string $objectId Object id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
-	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	public function link(string $register, string $schema, string $id): JSONResponse {
+	public function link(string $register, string $schema, string $objectId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
 	}//end link()
 
 	/**
@@ -161,6 +172,35 @@ class TimeTrackerLinksController extends Controller {
 	}//end createAndLink()
 
 	/**
+	 * Book a captured stretch of work onto the object's task.
+	 *
+	 * Body: `{ start: ISO 8601, durationMinutes: 1-1440, note?: string, project?: string, idempotencyKey?: string }`;
+	 * the key may also come as the `Idempotency-Key` header. A repeated key with the same body answers the
+	 * first link again (`Idempotent-Replayed: true`) and writes nothing; the same key with another body is 409.
+	 *
+	 * @param string $register Register slug or id.
+	 * @param string $schema Schema slug or id.
+	 * @param string $id Object id.
+	 *
+	 * @return JSONResponse 201 with the time entry's link, or 400, 401, 404, 409, 501 or 503.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	public function captureTime(string $register, string $schema, string $id): JSONResponse {
+		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
+			object: $object,
+			target: $this->linkTargetOf(object: $object),
+			table: $register . '/' . $schema
+		);
+
+		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+	}//end captureTime()
+
+	/**
 	 * Unlink a TimeManager entry.
 	 *
 	 * @param string $register Register slug or id.
@@ -177,7 +217,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
-		$action = LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId));
+		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+			unlink: fn (string $uuid) => $this->linkService->unlink($uuid, $entryId)
+		);
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
@@ -198,7 +240,7 @@ class TimeTrackerLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenTimeManagerInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->linkService->getAvailableClients(LinkedSourceActions::search(request: $this->request))
+				items: $this->linkService->getAvailableClients((new LinkedSourceActions(request: $this->request))->search())
 			)
 		);
 	}//end available()

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Import\RecordImport;
 /**
  * Every column mapped or ignored, and the identifying property if one was nominated.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 final class ConfirmedMapping {
 
@@ -48,7 +48,7 @@ final class ConfirmedMapping {
 	 *
 	 * @return bool True without an identifying property.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function createsOnly(): bool {
 		return $this->identifier === null;
@@ -59,7 +59,7 @@ final class ConfirmedMapping {
 	 *
 	 * @return string The statement.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function statement(): string {
 		if ($this->identifier === null) {
@@ -78,7 +78,7 @@ final class ConfirmedMapping {
 	 *
 	 * @return array<string, mixed> The object data.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function apply(array $values): array {
 		$data = [];

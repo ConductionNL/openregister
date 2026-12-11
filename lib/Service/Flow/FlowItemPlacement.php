@@ -81,7 +81,7 @@ class FlowItemPlacement {
 	 * @return array<string, array> Items keyed by place.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function seed(ItemSeed $seed): array {
 		$placeItems = [];
@@ -228,6 +228,8 @@ class FlowItemPlacement {
 	 * @return array<int, array> The items for that output, tag removed.
 	 *
 	 * @spec openspec/specs/flow-per-item-routing/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function itemsForOutput(array $items, string $output): array {
 		// A routing step tags an item with the NODE it is routing to, and a
@@ -285,6 +287,8 @@ class FlowItemPlacement {
 	 * @return array<int, mixed>|null The pinned items, or null when not pinned.
 	 *
 	 * @spec openspec/specs/flow-pins/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function pinnedItems(FlowWalkPass|FlowStreamPass $pass, string $transitionName): ?array {
 		$pins = (array)($pass->context['pins'] ?? ($pass->flow['pins'] ?? []));

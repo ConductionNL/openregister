@@ -50,9 +50,9 @@ final class F03InterfaceBindingsTest extends TestCase {
 	public function testMagicObjectFinderIsBoundToMagicMapper(): void {
 		$bindings = (new ReflectionClass(DbRegistrar::class))->getConstant('BINDINGS');
 
-		self::assertIsArray(actual: $bindings);
-		self::assertSame(expected: MagicMapper::class, actual: $bindings[MagicObjectFinderInterface::class] ?? null);
-		self::assertTrue(condition: is_subclass_of(object_or_class: MagicMapper::class, class: MagicObjectFinderInterface::class));
+		self::assertIsArray($bindings);
+		self::assertSame(MagicMapper::class, $bindings[MagicObjectFinderInterface::class] ?? null);
+		self::assertTrue(is_subclass_of(object_or_class: MagicMapper::class, class: MagicObjectFinderInterface::class));
 	}//end testMagicObjectFinderIsBoundToMagicMapper()
 
 	/**
@@ -62,14 +62,14 @@ final class F03InterfaceBindingsTest extends TestCase {
 	 */
 	public function testBuiltinActionMap(): void {
 		self::assertSame(
-			expected: [
+			[
 				'set-fields' => SetFieldsAction::class,
 				'set-field' => SetFieldsAction::class,
 			],
-			actual: BuiltinLifecycleActionsInterface::BUILTINS
+			BuiltinLifecycleActionsInterface::BUILTINS
 		);
 		foreach (BuiltinLifecycleActionsInterface::BUILTINS as $handler) {
-			self::assertTrue(condition: is_subclass_of(object_or_class: $handler, class: LifecycleActionInterface::class));
+			self::assertTrue(is_subclass_of(object_or_class: $handler, class: LifecycleActionInterface::class));
 		}
 	}//end testBuiltinActionMap()
 
@@ -80,11 +80,11 @@ final class F03InterfaceBindingsTest extends TestCase {
 	 */
 	public function testCallersNameOnlyContracts(): void {
 		$files = (string) file_get_contents(filename: self::LIB . '/Service/Integration/BuiltinProviders/FilesProvider.php');
-		self::assertStringNotContainsString(needle: 'Db\\MagicMapper\'', haystack: $files);
-		self::assertStringContainsString(needle: 'MagicObjectFinderInterface::class', haystack: $files);
+		self::assertStringNotContainsString('Db\\MagicMapper\'', $files);
+		self::assertStringContainsString('MagicObjectFinderInterface::class', $files);
 
 		$registry = (string) file_get_contents(filename: self::LIB . '/Service/Lifecycle/LifecycleActionRegistry.php');
-		self::assertStringNotContainsString(needle: 'SetFieldsAction', haystack: $registry);
-		self::assertStringContainsString(needle: 'BuiltinLifecycleActionsInterface::BUILTINS', haystack: $registry);
+		self::assertStringNotContainsString('SetFieldsAction', $registry);
+		self::assertStringContainsString('BuiltinLifecycleActionsInterface::BUILTINS', $registry);
 	}//end testCallersNameOnlyContracts()
 }//end class

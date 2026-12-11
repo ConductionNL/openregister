@@ -35,6 +35,7 @@ use RuntimeException;
 #[CoversClass(BagAddressController::class)]
 #[UsesClass(BagAddressLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
 final class BagAddressControllerTest extends TestCase {
 
 	private function controller(array $params, array|\Throwable $rows, ?LoggerInterface $logger = null): BagAddressController {

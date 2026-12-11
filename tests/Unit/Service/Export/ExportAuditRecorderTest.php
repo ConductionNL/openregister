@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -106,4 +108,29 @@ final class ExportAuditRecorderTest extends TestCase {
 		// A hash-chain hiccup must not turn a delivered aanlevering into a failure.
 		(new ExportAuditRecorder($mapper, $logger))->recordCompleted('p', 1, 'csv');
 	}//end testALedgerThatThrowsDoesNotFailTheExport()
-}//end class
+
+	/**
+	 * A refusal for a named object carries that object's uuid in its summary; one without names none.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheObjectItWasAskedFor(): void {
+		$summaries = [];
+		$mapper    = $this->createMock(AuditTrailMapper::class);
+		$mapper->method('recordExport')->willReturnCallback(
+			function (ExportOutcome $export) use (&$summaries): AuditTrail {
+				$summaries[] = $export->summary;
+
+				return new AuditTrail();
+			}
+		);
+		$recorder = new ExportAuditRecorder($mapper, new NullLogger());
+		$refusal  = new ExportRefusal(profile: 'planninq-project-export', rule: 'export-right-missing', reason: 'Read but not export.');
+
+		$recorder->recordRefusal($refusal, new ExportScope(register: 3, schema: 7, actorId: null, object: '33333333-3333-4333-8333-333333333333'));
+		$recorder->recordRefusal($refusal, new ExportScope(register: 3, schema: 7, actorId: null));
+
+		self::assertSame('33333333-3333-4333-8333-333333333333', $summaries[0]['object']);
+		self::assertArrayNotHasKey('object', $summaries[1]);
+	}
+}

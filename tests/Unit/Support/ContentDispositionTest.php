@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\ContentDisposition;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -51,10 +52,10 @@ class ContentDispositionTest extends TestCase {
 	 * @param string $filename    The raw name.
 	 * @param string $expected    The header value.
 	 *
-	 * @dataProvider names
 	 *
 	 * @return void
 	 */
+	#[DataProvider('names')]
 	public function testHeaderValue(string $disposition, string $filename, string $expected): void {
 		$this->assertSame($expected, (new ContentDisposition(disposition: $disposition, filename: $filename))->headerValue());
 	}//end testHeaderValue()

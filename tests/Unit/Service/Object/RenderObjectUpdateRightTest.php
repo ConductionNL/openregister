@@ -48,6 +48,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -68,7 +69,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return array The serialised object.
 	 */
-	private function renderAs(array $groups, array|string $extend, array $actions = [], string $owner = 'bob', bool $wireManage = true, ?array $authorization = null): array {
+	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null): array {
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setSlug('case');
@@ -157,7 +158,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $translationHandler,
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -169,10 +170,10 @@ class RenderObjectUpdateRightTest extends TestCase {
 				)
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
-				logger: new NullLogger(),
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryptionHandler: null),
+				logger: ($logger ?? new NullLogger()),
+				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: null),
 				request: null,
-				container: $container
+				container: ($withContainer === true ? $container : null)
 			),
 			propertyRbacHandler: $this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)
 		);
@@ -184,6 +185,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$entity->setOwner($owner);
 		$entity->setObject(['reference' => 'Z-1']);
 		$entity->setAuthorization($authorization);
+		$entity->setCan($sourceCan);
 
 		return $render->renderEntity(entity: $entity, _extend: $extend)->jsonSerialize();
 	}//end renderAs()
@@ -261,9 +263,42 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$this->assertArrayNotHasKey('can', $rendered['@self']);
 	}//end testNoMarkerWithoutTheExtend()
 	/**
+	 * A render without a DI container cannot ask anybody about rights, so it
+	 * claims none even when the caller asked for them.
+	 *
+	 * @return void
+	 */
+	public function testNoMarkerWithoutAContainer(): void {
+		$debug  = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string|\Stringable $message) use (&$debug): void {
+				$debug[] = (string)$message;
+			}
+		);
+
+		$rendered = $this->renderAs(['editors'], ['@self.can'], withContainer: false, logger: $logger);
+
+		$this->assertArrayNotHasKey('can', $rendered['@self']);
+		// Skipped on purpose, not by a failure the marker step had to swallow.
+		$this->assertSame([], preg_grep('/update right marker skipped/', $debug));
+	}//end testNoMarkerWithoutAContainer()
+
+	/**
+	 * An object without an owner is judged on the caller's groups alone: an
+	 * editor may update it, but nobody owns it, so it is not theirs to manage.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessObjectIsJudgedOnGroups(): void {
+		$this->assertSame(['update' => true, 'manage' => false], $this->renderAs(['editors'], ['@self.can'], owner: null)['@self']['can'] ?? null);
+		$this->assertSame(['update' => false, 'manage' => false], $this->renderAs(['readers'], ['@self.can'], owner: null)['@self']['can'] ?? null);
+	}//end testAnOwnerlessObjectIsJudgedOnGroups()
+
+	/**
 	 * An administrator may manage an object somebody else owns.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -276,7 +311,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * A member of the object's owning group may manage it like its named owner.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -291,7 +326,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 * watchers endpoint refuses the same caller: the marker never offers what
 	 * the endpoint will refuse.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -324,7 +359,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * When the manage decision cannot be taken it reads false, and `update` still stands.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -333,4 +368,19 @@ class RenderObjectUpdateRightTest extends TestCase {
 
 		$this->assertSame(['update' => true, 'manage' => false], $rendered['@self']['can'] ?? null);
 	}//end testAManageDecisionThatCannotBeTakenReadsFalse()
-}//end class
+
+	/**
+	 * A right the object's external source denied stays denied, whatever the schema's rules give.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function testASourceDenialIsKept(): void {
+		$denied = $this->renderAs(['editors'], ['@self.can'], sourceCan: ['update' => false, 'manage' => false]);
+		$this->assertSame(['update' => false, 'manage' => false], $denied['@self']['can'] ?? null);
+
+		$granted = $this->renderAs(['readers'], ['@self.can'], sourceCan: ['update' => true, 'manage' => true]);
+		$this->assertSame(['update' => false, 'manage' => false], $granted['@self']['can'] ?? null, 'a source grant never widens the schema rules');
+	}//end testASourceDenialIsKept()
+}

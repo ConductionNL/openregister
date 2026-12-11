@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md
+ * @spec openspec/specs/deep-link-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -27,8 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 use OCA\OpenRegister\Capabilities\PlatformCapability;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +65,16 @@ class PlatformCapabilityTest extends TestCase {
 	];
 
 	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
 	 * The capability over the given registrations, or a registry that throws.
 	 *
 	 * @param array<string, DeepLinkRegistration>|null $registrations The registrations; null makes the registry throw.
@@ -71,11 +83,11 @@ class PlatformCapabilityTest extends TestCase {
 	 * @return PlatformCapability
 	 */
 	private function capability(?array $registrations, ?LoggerInterface $logger=null): PlatformCapability {
-		$api = $this->createMock(ApiCapabilitiesServiceInterface::class);
+		$api = $this->createMock(ApiVersionsInterface::class);
+		// The session capabilities are not on the port, so the public block cannot reach them.
 		$api->method('publicCapabilities')->willReturn(self::API);
-		$api->expects($this->never())->method('sessionCapabilities');
 
-		$deepLinks = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
 		if ($registrations === null) {
 			$deepLinks->method('registrations')->willThrowException(new RuntimeException('registry down'));
 		} else {
@@ -150,6 +162,46 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['deepLinks']);
 		self::assertSame([], $platform['apps']);
 	}//end testVersionsAndLimitsAreTheApiEndpointsOwn()
+
+	/**
+	 * A client learns the prefix of the versioned API paths, so it can stop calling the deprecated ones.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheVersionedApiPrefixIsPublished(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertSame('/api/v1', $platform['apiPath']);
+		self::assertSame(ApiPathAliases::VERSION_PREFIX, $platform['apiPath']);
+	}//end testTheVersionedApiPrefixIsPublished()
+
+	/**
+	 * A client learns that the aggregation batch is served, so it never posts it to an OpenRegister without the route.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 *
+	 * @return void
+	 */
+	public function testTheAggregationBatchIsAdvertised(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertTrue($platform['aggregationBatch']);
+	}//end testTheAggregationBatchIsAdvertised()
+
+	/**
+	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 *
+	 * @return void
+	 */
+	public function testTheObjectReadBatchIsAdvertised(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertTrue($platform['objectReadBatch']);
+	}//end testTheObjectReadBatchIsAdvertised()
 
 	/**
 	 * A claiming app appears under its own id, with its name, patterns and integrations.
@@ -262,4 +314,23 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['deepLinks']);
 		self::assertSame(self::API['limits'], $platform['limits']);
 	}//end testABrokenRegistryCostsOnlyTheAppBlocks()
+
+	/**
+	 * A pattern that cannot be cut into segments is kept out: unchecked, it might name the data model.
+	 *
+	 * @return void
+	 */
+	public function testAPatternThatCannotBeSplitIsLeftOut(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: ['zaken::zaak' => $this->registration('dossiq', 'zaken', 'zaak', '/apps/dossiq/#/cases/{uuid}')]
+			)
+		);
+
+		self::assertSame(['dossiq'], array_keys($platform['apps']));
+		self::assertSame([], $platform['apps']['dossiq']['deepLinks']);
+		self::assertSame([], $platform['deepLinks']);
+	}//end testAPatternThatCannotBeSplitIsLeftOut()
 }//end class

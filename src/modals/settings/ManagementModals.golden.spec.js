@@ -82,7 +82,12 @@ function mockStub(name) {
 }
 
 const ANSWERS = {
-	'/apps/openregister/api/settings/objects/vectorize': {
+	'/apps/openregister/api/v1/settings/files': {
+		vectorizationEnabled: false,
+		batchSize: 40,
+		chunkSize: 1000,
+	},
+	'/apps/openregister/api/v1/settings/objects/vectorize': {
 		success: true,
 		data: {
 			vectorizeAllViews: false,
@@ -91,13 +96,13 @@ const ANSWERS = {
 			batchSize: 50,
 		},
 	},
-	'/apps/openregister/api/views': {
+	'/apps/openregister/api/v1/views': {
 		results: [
 			{ id: 1, name: 'First view', description: 'The first' },
 			{ id: 2, name: 'Second view' },
 		],
 	},
-	'/apps/openregister/api/settings/llm': {
+	'/apps/openregister/api/v1/settings/llm': {
 		embeddingProvider: 'ollama',
 		embeddingModel: 'nomic',
 		vectorDimensions: 768,

@@ -258,7 +258,7 @@ class AttributeToolProvider implements IMcpToolProvider {
 			invocation: new AuditedInvocation(
 				arguments: $arguments,
 				call: fn (): array => $this->callEntry(entry: $entry, callArguments: $callArguments),
-				summarise: static fn (array $result): array => ToolInvocationDigest::idSummary(result: $result)
+				summarise: static fn (array $result): array => ToolInvocationDigest::answerSummary(result: $result)
 			)
 		);
 	}//end invokeTool()

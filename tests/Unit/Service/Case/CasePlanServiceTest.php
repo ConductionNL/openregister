@@ -194,11 +194,16 @@ class CasePlanServiceTest extends TestCase {
 	/**
 	 * The service.
 	 *
+	 * @param IDBConnection|null $db The connection; a stub that is never in a transaction when null.
+	 *
 	 * @return CasePlanService The service.
 	 */
-	private function service(): CasePlanService {
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('inTransaction')->willReturn(false);
+	private function service(?IDBConnection $db = null): CasePlanService {
+		if ($db === null) {
+			$db = $this->createMock(IDBConnection::class);
+			$db->method('inTransaction')->willReturn(false);
+		}
+
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'boss');
 		$groups->method('isInGroup')->willReturnCallback(
@@ -383,6 +388,37 @@ class CasePlanServiceTest extends TestCase {
 		$this->expectException(CaseValidationException::class);
 		$service->enableDiscretionary(itemUuid: 'item-6', uid: 'alice');
 	}//end testEnableIsAuthorizedFailClosedAndAudited()
+
+	/**
+	 * An ad-hoc item whose insert fails rolls its transaction back and the failure reaches the caller; nothing is committed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAdHocInsertRollsBack(): void {
+		$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$rows = $this->items->rows;
+		$this->items = new class($this) extends FakeCaseItemMapper {
+			public function insert(\OCP\AppFramework\Db\Entity $entity): CaseItem {
+				throw new \RuntimeException('disk full');
+			}
+		};
+		$this->items->rows = $rows;
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(false);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		try {
+			$this->service(db: $db)->attachAdHoc(request: new CaseAdHocRequest(objectUuid: CaseFixtures::OBJECT, data: ['key' => 'visit', 'type' => 'humanTask', 'parent' => 'intake'], actor: 'alice'));
+			$this->fail('the insert failure must reach the caller');
+		} catch (\RuntimeException $failure) {
+			$this->assertSame('disk full', $failure->getMessage());
+		}
+
+		$this->assertSame($rows, $this->items->rows);
+	}//end testAFailedAdHocInsertRollsBack()
 
 	/**
 	 * Attach: an ad-hoc item under the active stage is created, entered and

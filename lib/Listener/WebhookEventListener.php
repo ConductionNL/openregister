@@ -168,7 +168,9 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
 	public function handle(Event $event): void {
 		$eventClass = get_class($event);
@@ -187,9 +189,36 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 
 		$this->logProcessing(eventClass: $eventClass);
 
-		// Dispatch to webhook service.
-		$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		// Dispatch to webhook service. A failure there is logged, never thrown:
+		// it must not stop the other listeners or fail the write that fired the event.
+		try {
+			$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		} catch (\Exception $failure) {
+			$this->logDispatchFailure(eventClass: $eventClass, failure: $failure);
+		}
 	}//end handle()
+
+	/**
+	 * Log a webhook dispatch that failed.
+	 *
+	 * @param string     $eventClass The event class.
+	 * @param \Exception $failure    What the webhook service threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	private function logDispatchFailure(string $eventClass, \Exception $failure): void {
+		$this->logger->error(
+			message: '[WebhookEventListener] Dispatching the event to the webhooks failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => $eventClass,
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logDispatchFailure()
 
 	/**
 	 * Log an event no payload could be extracted from.
@@ -241,7 +270,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The event payload or null if not extractable
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-event-payload-input-must-include-full-context-for-mapping-templates
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
 	 */
 	private function extractPayload(Event $event): ?array {
 		foreach (self::SNAPSHOT_EVENTS as $class => [$objectType, $action, $getter]) {
@@ -328,7 +357,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 *
 	 * @return array<string, mixed> The payload with both states.
 	 *
-	 * @spec openspec/changes/publication-tells-its-source/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
+	 * @spec openspec/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
 	 */
 	private function withUpdateStates(array $payload, ObjectUpdatedEvent $event): array {
 		$payload['newObject'] = $payload['object'];

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +64,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicFacetHandlerTableTermsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -107,6 +111,10 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($world): IPreparedStatement {
+				if (($world['probeFails'] ?? false) === true) {
+					throw new RuntimeException('permission denied for information_schema');
+				}
+
 				$statement = $this->createMock(IPreparedStatement::class);
 				$statement->method('execute')->willReturnCallback(
 					function (array $params) use ($statement, $world): IResult {
@@ -154,6 +162,10 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		$config->method('getSystemValue')->willReturn('nc_');
 
 		$services  = [ObjectNameCacheInterface::class => $cacheHandler, IConfig::class => $config];
+		if (isset($world['labelCache']) === true) {
+			$services[ICacheFactory::class] = $world['labelCache'];
+		}
+
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(fn (string $id): bool => isset($services[$id]));
 		$container->method('get')->willReturnCallback(
@@ -294,7 +306,8 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 
 	/**
 	 * With a search handler the facet groups the handler's filtered query on
-	 * the aliased column, and the register is handed on.
+	 * the aliased column, and the register is handed on. No unfiltered query is
+	 * built beside it: that one used to be built on every call and thrown away.
 	 *
 	 * @return void
 	 */
@@ -323,25 +336,17 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				'#1 selectAlias(status, facet_value)',
+				'#1 buildFilteredQuery({"q":1}, 3, openregister_table_7_3, 7)',
+				'#1 selectAlias(t.status, facet_value)',
 				'#1 addSelect(COUNT(*) as doc_count)',
-				'#1 from(openregister_table_7_3, NULL)',
-				'#1 groupBy(status)',
-				'#1 orderBy(CASE WHEN status IS NULL THEN 0 ELSE 1 END, ASC)',
+				'#1 groupBy(t.status)',
+				'#1 orderBy(CASE WHEN t.status IS NULL THEN 0 ELSE 1 END, ASC)',
 				'#1 addOrderBy(doc_count, DESC)',
 				'#1 setMaxResults(10000)',
-				'#1 andWhere(_deleted IS NULL)',
-				'#1 andWhere(1 = 0)',
-				'#2 buildFilteredQuery({"q":1}, 3, openregister_table_7_3, 7)',
-				'#2 selectAlias(t.status, facet_value)',
-				'#2 addSelect(COUNT(*) as doc_count)',
-				'#2 groupBy(t.status)',
-				'#2 orderBy(CASE WHEN t.status IS NULL THEN 0 ELSE 1 END, ASC)',
-				'#2 addOrderBy(doc_count, DESC)',
-				'#2 setMaxResults(10000)',
-				'#2 executeQuery()',
+				'#1 executeQuery()',
 			],
-			$this->queryLog
+			$this->queryLog,
+			'only the search handler\'s query is built; no unfiltered query is built beside it and thrown away'
 		);
 		$this->assertSame([], $this->lookups);
 	}//end testWithASearchHandlerTheFilteredQueryIsGrouped()
@@ -449,6 +454,97 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 		$this->assertSame([], $this->queryLog);
 		$this->assertSame(['debug: [MagicFacetHandler] Column does not exist for facet'], $this->messages);
 	}//end testAMissingColumnGivesAnEmptyFacetWithoutAQuery()
+
+	/**
+	 * A schema without string properties searches the metadata columns, only those the table has.
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutStringPropertiesLooksInTheMetadataColumnsTheTableHas(): void {
+		$this->handler(
+			[
+				'columns' => ['nc_openregister_table_7_3' => ['status', '_name', '_summary']],
+				'rows' => [[['facet_value' => 'open', 'doc_count' => '1']]],
+			]
+		)->getSimpleFacets(
+			self::facetTarget('openregister_table_7_3', $this->register(), $this->schema(['aantal' => ['type' => 'integer']])),
+			['_facets' => ['status' => ['type' => 'terms']], '_search' => 'Lantaarnpaal']
+		);
+
+		$searched = array_values(preg_grep('/^#1 expr\.like\(/', $this->queryLog));
+		$this->assertSame(['#1 expr.like(LOWER(_name), :p1, NULL)', '#1 expr.like(LOWER(_summary), :p3, NULL)'], $searched, 'the uuid column the table lacks is skipped');
+		$this->assertContains('#1 andWhere(orX()+[LOWER(_name) ILIKE LOWER(:p2), LOWER(_summary) ILIKE LOWER(:p4)])', $this->queryLog);
+	}//end testASearchWithoutStringPropertiesLooksInTheMetadataColumnsTheTableHas()
+
+	/**
+	 * A table name that already carries the instance prefix is probed as it
+	 * is, not with the prefix doubled, so its columns are found.
+	 *
+	 * @return void
+	 */
+	public function testAnAlreadyPrefixedTableIsProbedWithoutADoubledPrefix(): void {
+		$facets = $this->handler(
+			[
+				'columns' => ['nc_openregister_table_7_3' => ['status']],
+				'rows' => [[['facet_value' => 'open', 'doc_count' => '2']]],
+			]
+		)->getSimpleFacets(
+			self::facetTarget('nc_openregister_table_7_3', $this->register(), $this->schema(['status' => ['type' => 'string']])),
+			['_facets' => ['status' => ['type' => 'terms']]]
+		);
+
+		$this->assertSame(['nc_openregister_table_7_3'], $this->probes);
+		$this->assertSame([['key' => 'open', 'results' => 2, 'label' => 'open']], $facets['status']['buckets']);
+	}//end testAnAlreadyPrefixedTableIsProbedWithoutADoubledPrefix()
+
+	/**
+	 * A column probe that fails is logged and the facet comes back empty, without a query.
+	 *
+	 * @return void
+	 */
+	public function testAFailedColumnProbeIsLoggedAndGivesAnEmptyFacet(): void {
+		$facets = $this->handler(['probeFails' => true])->getSimpleFacets(
+			self::facetTarget('openregister_table_7_3', $this->register(), $this->schema([])),
+			['_facets' => ['status' => ['type' => 'terms']]]
+		);
+
+		$this->assertSame(['status' => ['type' => 'terms', 'buckets' => [], 'missing' => ['results' => 0]]], $this->withoutMetrics($facets));
+		$this->assertSame([], $this->queryLog);
+		$this->assertSame(
+			['warning: [MagicFacetHandler] Failed to check column existence', 'debug: [MagicFacetHandler] Column does not exist for facet'],
+			$this->messages
+		);
+	}//end testAFailedColumnProbeIsLoggedAndGivesAnEmptyFacet()
+
+	/**
+	 * #4705: a label stored under the old caller-less distributed key is never served.
+	 *
+	 * The labels come from the object name cache, which filters them by the
+	 * caller's read right, on every request; the handler neither reads nor
+	 * writes the old `openregister_facet_labels` entries.
+	 *
+	 * @return void
+	 */
+	public function testLabelsAreNotSharedThroughADistributedCache(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->expects($this->never())->method('createDistributed');
+		$world = [
+			'columns' => ['nc_openregister_table_7_3' => ['status']],
+			'labelCache' => $factory,
+		];
+		$schema = $this->schema(['status' => ['type' => 'string', 'format' => 'uuid', '$ref' => 'status']]);
+		$query = ['_facets' => ['status' => ['type' => 'terms']]];
+		$rows = [['facet_value' => self::UNKNOWN, 'doc_count' => '2'], ['facet_value' => self::OTHER, 'doc_count' => '1']];
+
+		$first = $this->handler($world + ['rows' => [$rows]])->getSimpleFacets(self::facetTarget('openregister_table_7_3', $this->register(), $schema), $query);
+		$second = $this->handler($world + ['rows' => [$rows]])->getSimpleFacets(self::facetTarget('openregister_table_7_3', $this->register(), $schema), $query);
+
+		$this->assertCount(2, $this->lookups, 'each request asks the name cache, which applies the caller\'s read check');
+		$labels = array_column($second['status']['buckets'], 'label', 'key');
+		$this->assertSame('Afgehandeld', $labels[self::OTHER]);
+		$this->assertSame(substr(self::UNKNOWN, 0, 8) . '...', $labels[self::UNKNOWN], 'a uuid the name cache does not admit gets the short-uuid label');
+		$this->assertSame(array_column($first['status']['buckets'], 'label'), array_column($second['status']['buckets'], 'label'));
+	}//end testLabelsAreNotSharedThroughADistributedCache()
 
 	/**
 	 * The facet target of one magic table.

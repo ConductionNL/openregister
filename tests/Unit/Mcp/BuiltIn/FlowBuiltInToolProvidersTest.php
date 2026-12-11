@@ -49,7 +49,7 @@ final class FlowBuiltInToolProvidersTest extends TestCase {
 		$contribution = new FlowBuiltInToolProviders(flowTools: $flowTools);
 
 		self::assertInstanceOf(BuiltInToolProvidersInterface::class, $contribution);
-		self::assertSame(expected: [$flowTools], actual: $contribution->providers());
+		self::assertSame([$flowTools], $contribution->providers());
 	}//end testItContributesTheFlowToolProviderOnly()
 
 	/**
@@ -70,7 +70,7 @@ final class FlowBuiltInToolProvidersTest extends TestCase {
 
 		$ids = array_column((new FlowBuiltInToolProviders(flowTools: $flowTools))->providers()[0]->getTools(), 'id');
 
-		self::assertContains(needle: 'openregister.runFlow', haystack: $ids);
-		self::assertContains(needle: 'openregister.flowRunStatus', haystack: $ids);
+		self::assertContains('openregister.runFlow', $ids);
+		self::assertContains('openregister.flowRunStatus', $ids);
 	}//end testTheContributedProviderCarriesTheFlowTools()
 }//end class

@@ -44,6 +44,8 @@ namespace OCA\OpenRegister\Service\Gdpr;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
+use DomainException;
+use Exception;
 
 /**
  * EU art-12(3) data-subject-request deadline maths.
@@ -63,6 +65,27 @@ class DataSubjectDeadline {
 	 * @var string
 	 */
 	public const EXTENSION_TERM = 'P2M';
+
+	/**
+	 * Refusal: the deadline was already extended once.
+	 *
+	 * @var string
+	 */
+	public const REFUSAL_ALREADY_EXTENDED = 'The deadline has already been extended once.';
+
+	/**
+	 * Refusal: an extension needs a reason.
+	 *
+	 * @var string
+	 */
+	public const REFUSAL_NO_REASON = 'A reason for the extension is required.';
+
+	/**
+	 * Refusal: the case has no base due date to extend from.
+	 *
+	 * @var string
+	 */
+	public const REFUSAL_NO_DUE_DATE = 'The case has no legal due date to extend.';
 
 	/**
 	 * Compute the base due date: receivedAt + one month.
@@ -96,6 +119,48 @@ class DataSubjectDeadline {
 	public function extend(DateTimeInterface $dueAt): DateTimeImmutable {
 		return $this->toImmutable(value: $dueAt)->add(new DateInterval(self::EXTENSION_TERM));
 	}//end extend()
+
+	/**
+	 * The case data with the single art-12(3) extension recorded.
+	 *
+	 * Sets `extendedUntil` to the base due date plus two months and records
+	 * the reason. Refused (DomainException, its code the HTTP status) when no
+	 * reason is given (400), the case carries no readable `dueAt` (400), or the
+	 * deadline was already extended (409): the law allows one extension.
+	 *
+	 * @param array<string, mixed> $case   The case data.
+	 * @param string               $reason Why the deadline is extended.
+	 *
+	 * @return array<string, mixed> The case data with the extension recorded.
+	 *
+	 * @throws DomainException When the extension is refused.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-single-extension-adds-two-months
+	 */
+	public function extendCase(array $case, string $reason): array {
+		if (empty($case['extendedUntil']) === false) {
+			throw new DomainException(self::REFUSAL_ALREADY_EXTENDED, 409);
+		}
+
+		if (trim($reason) === '') {
+			throw new DomainException(self::REFUSAL_NO_REASON, 400);
+		}
+
+		$dueAt = $case['dueAt'] ?? null;
+		if (is_string($dueAt) === false || trim($dueAt) === '') {
+			throw new DomainException(self::REFUSAL_NO_DUE_DATE, 400);
+		}
+
+		try {
+			$base = new DateTimeImmutable($dueAt);
+		} catch (Exception) {
+			throw new DomainException(self::REFUSAL_NO_DUE_DATE, 400);
+		}
+
+		$case['extendedUntil'] = $this->extend(dueAt: $base)->format(DATE_ATOM);
+		$case['extensionReason'] = trim($reason);
+		return $case;
+	}//end extendCase()
 
 	/**
 	 * Whether the deadline has passed relative to a reference time.

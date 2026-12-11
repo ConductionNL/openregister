@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ToolRegistrationEvent;
 use OCA\OpenRegister\Mcp\Listener\ToolRegistrationListener;
@@ -174,8 +174,7 @@ class SchemaDerivedDualSurfaceTest extends TestCase {
 	}//end testDerivedToolsAreListedOnJsonRpcSurface()
 
 	public function testToolsCallRoutesToDerivedProviderInvokeTool(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 'uuid-1']);
+		$object = RealObjectEntity::fromSerialised(['id' => 'uuid-1']);
 		$this->objectService->method('find')->willReturn($object);
 
 		$service = new McpToolsService(
@@ -186,7 +185,8 @@ class SchemaDerivedDualSurfaceTest extends TestCase {
 		$result = $service->invokeTool('pipelinq.lead.get', ['id' => 'uuid-1']);
 
 		$this->assertFalse($result['isError']);
-		$this->assertSame(['id' => 'uuid-1'], $result['result']);
+		$this->assertSame($object->jsonSerialize(), $result['result']);
+		$this->assertSame('uuid-1', $result['result']['id']);
 
 	}//end testToolsCallRoutesToDerivedProviderInvokeTool()
 
@@ -360,8 +360,7 @@ class SchemaDerivedDualSurfaceTest extends TestCase {
 	}//end testDerivedToolScopeIsEmittedOnJsonRpcSurface()
 
 	public function testFacadeInvocationRoutesThroughTheSameDerivedProvider(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 'uuid-9']);
+		$object = RealObjectEntity::fromSerialised(['id' => 'uuid-9']);
 		$this->objectService->method('find')->willReturn($object);
 
 		// The facade invocation MUST hit the same audited invokeTool() path
@@ -382,7 +381,8 @@ class SchemaDerivedDualSurfaceTest extends TestCase {
 		$result = $facade->invokeTool('pipelinq.lead.get', ['id' => 'uuid-9']);
 
 		$this->assertFalse($result['isError']);
-		$this->assertSame(['id' => 'uuid-9'], $result['result']);
+		$this->assertSame($object->jsonSerialize(), $result['result']);
+		$this->assertSame('uuid-9', $result['result']['id']);
 
 	}//end testFacadeInvocationRoutesThroughTheSameDerivedProvider()
 }//end class

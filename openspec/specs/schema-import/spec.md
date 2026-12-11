@@ -251,23 +251,27 @@ holds either depending on which import era wrote it.
 - WHEN `openregister:schemas:prune-retired --app filinq --slug product --apply` runs
 - THEN the schema row is deleted and its magic table is dropped
 - AND the referencing register no longer lists that schema id
+- @e2e exclude {occ operator command (openregister:schemas:prune-retired) with no screen; a browser cannot run occ. PHPUnit PruneRetiredSchemasCommandGoldenTest::testApplyMatrix, PruneRetiredSchemasArchivalTest::testTheRegisterIsUnlinkedAfterTheTeardown and PruneRetiredSchemasCommandTest::testRemovesBothFormsAtOnce}
 
 #### Scenario: The command cannot reach another app's same-slug schema
 - GIVEN app `filinq` owns schema `product` and app `decidiq` owns a different schema also slugged `product`
 - WHEN the command runs with `--app filinq --slug product --apply`
 - THEN only filinq's schema is deleted
 - AND decidiq's schema is untouched
+- @e2e exclude {occ operator command with no screen; the lookup is scoped by --app (find <app>/<slug>), asserted in PHPUnit PruneRetiredSchemasCommandGoldenTest::testDryRunMatrix and ::testApplyMatrix}
 
 #### Scenario: A schema that still owns objects is refused
 - GIVEN app `shillinq` owns schema `Account`, which owns 115 objects
 - WHEN the command runs with `--app shillinq --slug Account --apply` and no `--force`
 - THEN nothing is deleted
 - AND the command reports the object count and the `--force` escape
+- @e2e exclude {occ operator command with no screen; PHPUnit PruneRetiredSchemasCommandGoldenTest::testObjectGuardRefusesAndForceAllows and ::testDryRunMatrix (prints the object count and the --force escape)}
 
 #### Scenario: A slug the app does not own is reported, not failed
 - GIVEN app `filinq` owns no schema slugged `task`
 - WHEN the command runs with `--app filinq --slug task`
 - THEN it reports the slug as not found and exits successfully
+- @e2e exclude {occ operator command with no screen; PHPUnit PruneRetiredSchemasCommandGoldenTest::testDryRunMatrix (SKIP ... owns no schema with that slug, exit SUCCESS)}
 
 ### Requirement: An administrator can reset one shipped part from occ and over HTTP
 
@@ -309,9 +313,57 @@ new row. It SHALL NOT reuse another app's row.
 - **GIVEN** dossiq's `workDigest` 1.0.0 in no register
 - **WHEN** dossiq imports `workDigest` 1.0.1 into its register
 - **THEN** that row is updated and linked, and no second `workDigest` row is created
+- @e2e exclude {import-time row reuse with nothing on screen to tell a reused row from a new one; PHPUnit ImportHandlerPerRegisterSlugUniquenessTest::testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked, ImportHandlerSchemaScopeLookupCharacterisationTest::testTheAppsOwnUnlinkedRowIsAdopted and ImportHandlerLookupFallbacksDirectTest::testAnOwnUnlinkedSchemaIsAdopted}
 
 #### Scenario: Another app's row
 
 - **GIVEN** pipelinq's `workDigest` in no register
 - **WHEN** dossiq imports `workDigest`
 - **THEN** dossiq gets its own row
+- @e2e exclude {import-time row choice with no screen; PHPUnit ImportHandlerPerRegisterSlugUniquenessTest::testAnotherAppsUnlinkedSchemaIsNotAdopted and ImportHandlerLookupFallbacksDirectTest::testAnOwnSchemaThatAnotherAppShipsOrARegisterLinksIsNotAdopted}
+
+### Requirement: An authorization block settles whole (REQ-LCA-005)
+
+On import, a schema's `authorization` block and each property's `authorization` block SHALL take one side for all their keys. When only the app changed the block, the app's block SHALL be written whole. When only the instance changed it, the instance's block SHALL stay whole. When both changed it, or each changed a different key, the instance's block SHALL stay whole and one conflict SHALL be reported on the block's root path.
+
+#### Scenario: The app closes read and export; the instance had added export
+
+- **GIVEN** the baseline is `authorization: {read: [authenticated]}`
+- **AND** the instance runs `{read: [authenticated], export: [authenticated]}`
+- **WHEN** an unattended upgrade ships `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
+- **THEN** the schema keeps `{read: [authenticated], export: [authenticated]}`
+- **AND** one conflict is reported, on `authorization`
+- **AND** the schema is never written with `read` from the app and `export` from the instance
+- @e2e exclude {unattended upgrade merge (a repair step, no user action); PHPUnit GuardedDescriptorMergeTest::testAnAuthorizationBlockIsNeverMergedKeyByKey and AuthorizationBlocksTest::testSettleRollsUpAndAppliesDecisions}
+
+#### Scenario: Only the app changed the block
+
+- **GIVEN** the instance runs the baseline block `{read: [authenticated], export: [authenticated]}`
+- **WHEN** the app ships `{read: [staff]}`
+- **THEN** the schema's block is `{read: [staff]}`
+- @e2e exclude {unattended upgrade merge with no screen; PHPUnit GuardedDescriptorMergeTest::testAnUpstreamOnlyBlockChangeIsTakenWhole}
+
+#### Scenario: A property's authorization is its own block
+
+- **WHEN** both sides changed `properties.bsn.authorization`
+- **THEN** one conflict is reported on `properties.bsn.authorization`
+- **AND** the property's other keys merge as before
+- @e2e exclude {unattended upgrade merge with no screen; PHPUnit GuardedDescriptorMergeTest::testAPropertyAuthorizationIsItsOwnBlock}
+
+### Requirement: An administrator's re-import takes the shipped authorization (REQ-LCA-006)
+
+An import an administrator asked for (the occ re-import, the register descriptors panel, an example-set install) SHALL count as the explicit decision of REQ-LCA-003 for every authorization block. The shipped block SHALL be written whole. Each block replaced over a local change SHALL be recorded on the audit trail as `configuration.conflict.decided`, with who asked.
+
+#### Scenario: The administrator re-imports portaliq
+
+- **GIVEN** the conflict of REQ-LCA-005's first scenario
+- **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
+- **THEN** `portalAccount` gets `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
+- **AND** the audit trail records `configuration.conflict.decided` for `authorization` with `via: occ openregister:descriptors:list --import`
+- @e2e exclude {occ re-import of another app's descriptor (portaliq must be installed; CI installs OpenRegister alone); PHPUnit GuardedDescriptorMergeTest::testADecisionOnTheBlockTakesTheShippedPolicyWhole, ShippedConfigurationGuardTest::testADecisionIsOnTheRecord and ShippedConfigurationGuardAuditGoldenTest::testDecisionAndAppliedAuthorizationRows}
+
+#### Scenario: The decision ends with the import
+
+- **WHEN** the re-import finishes, or throws
+- **THEN** a later unattended import keeps local authorization again
+- @e2e exclude {the decision's lifetime inside one import run, not visible on screen; PHPUnit GuardedDescriptorMergeDecisionDirectTest::testADecisionOutsideItsRunDecidesNothing and ::testWithoutADecisionNothingDecided}

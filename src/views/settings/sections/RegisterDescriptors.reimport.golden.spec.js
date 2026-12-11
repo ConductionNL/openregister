@@ -113,7 +113,7 @@ describe('RegisterDescriptors.load', () => {
 	])('shows %s', async (label, data) => {
 		answer = () => Promise.resolve({ data })
 		expect(await load()).toMatchSnapshot()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/register-descriptors')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/register-descriptors')
 	})
 
 	it.each([

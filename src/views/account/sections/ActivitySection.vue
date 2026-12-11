@@ -4,7 +4,7 @@
 		<div class="activity-section__filters">
 			<NcSelect
 				v-model="typeFilter"
-				inputLabel="Type Filter"
+				:inputLabel="t('openregister', 'Filter by type')"
 				:options="typeOptions"
 				:placeholder="t('openregister', 'Filter by type')"
 				@update:modelValue="loadActivity" />
@@ -93,7 +93,7 @@ export default {
 			this.loading = true
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/user/me/activity'),
+					generateUrl('/apps/openregister/api/v1/user/me/activity'),
 					{ params: this.activityParams() },
 				)
 				this.activities = [...this.activities, ...(data.results || [])]

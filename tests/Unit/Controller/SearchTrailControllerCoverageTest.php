@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SearchTrailController;
 use OCA\OpenRegister\Db\SearchTrailMapper;
@@ -11,6 +11,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
@@ -91,12 +92,14 @@ class SearchTrailControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroyMultipleReturnsNotImplemented(): void {
+		$this->request->method('getParam')->willReturn([1]);
+		$this->searchTrailMapper->method('find')->willReturn(new \OCA\OpenRegister\Db\SearchTrail());
 		$result = $this->controller->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	// =========================================================================
@@ -104,8 +107,8 @@ class SearchTrailControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroyWithExistingTrail(): void {
-		$trailMock = $this->createMock(\OCA\OpenRegister\Db\SearchTrail::class);
-		$this->searchTrailService->method('getSearchTrail')
+		$trailMock = new \OCA\OpenRegister\Db\SearchTrail();
+		$this->searchTrailMapper->method('find')
 			->with(1)
 			->willReturn($trailMock);
 
@@ -114,11 +117,11 @@ class SearchTrailControllerCoverageTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertStringContainsString('not implemented', $data['message']);
+		$this->assertStringNotContainsString('not implemented', $data['message']);
 	}
 
 	public function testDestroyWithGeneralException(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->with(99)
 			->willThrowException(new \Exception('DB error'));
 
@@ -176,9 +179,7 @@ class SearchTrailControllerCoverageTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider guardedEndpointProvider
-	 */
+	#[DataProvider('guardedEndpointProvider')]
 	public function testGuardedEndpointRejectsNonAdminWith403(string $method, array $args): void {
 		$controller = $this->buildNonAdminController();
 

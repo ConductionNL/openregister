@@ -134,10 +134,20 @@ describe('RuleConditionEditor draft', () => {
 	})
 
 	it('accepts a JSONLogic condition without judging its operators', async () => {
-		const wrapper = mountEditor()
+		// A lifecycle condition may be JSONLogic; a calculation may not.
+		const wrapper = mountEditor({ ...RULE, kind: 'lifecycleCondition' })
 		const draft = { '==': [{ var: 'a' }, 1] }
 		await type(wrapper, JSON.stringify(draft))
 		expect(wrapper.emitted('update:draft').at(-1)).toEqual([draft])
+	})
+
+	it('refuses an operator no engine holds in a calculation, naming it', async () => {
+		// A calculation runs on the JSON AST alone, so an operator outside the
+		// catalogue is refused before the request is made.
+		const wrapper = mountEditor()
+		await type(wrapper, JSON.stringify({ isVerySure: [{ var: 'bedrag' }] }))
+		expect(wrapper.emitted('update:draft').at(-1)).toEqual([null])
+		expect(wrapper.find('.refusal').text()).toContain('isVerySure')
 	})
 
 	it('accepts an AST node with more than one key as it stands', async () => {
@@ -198,12 +208,16 @@ describe('RuleConditionEditor operator walk', () => {
 		['a list of AST nodes', [{ eq: [{ var: 'a' }, 1] }, { and: [true] }]],
 		['a literal holding an unknown spelling', { lit: { nope: 1 } }],
 		['a nested AST tree', { and: [{ eq: [{ var: 'a' }, { lit: 2 }] }] }],
-		['a JSONLogic node', { '==': [{ nope: 1 }, 1] }],
 		['a node with two keys', { eq: 1, and: 2 }],
 		['an empty object', {}],
 	])('walks %s and finds no unknown operator', (name, node) => {
 		const wrapper = mountEditor()
 		expect(wrapper.vm.firstUnknownOperator(node)).toBe('')
+	})
+
+	it('walks a JSONLogic node of a rule that may be JSONLogic and finds no unknown operator', () => {
+		const wrapper = mountEditor({ ...RULE, kind: 'lifecycleCondition' })
+		expect(wrapper.vm.firstUnknownOperator({ '==': [{ nope: 1 }, 1] })).toBe('')
 	})
 
 	it('emits exactly one draft per edit, valid or not', async () => {

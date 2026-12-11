@@ -55,10 +55,14 @@ class AccessLinkPageControllerTest extends TestCase {
 			$this->assertSame(AccessLinkPageController::TEMPLATE, $response->getTemplateName());
 			$this->assertSame([], $response->getParams(), 'The page itself carries no record data.');
 		} catch (Error $outsideNextcloud) {
-			// PublicTemplateResponse loads core scripts through OCP\Util, which
+			// PublicTemplateResponse's constructor reaches into the server, which
 			// needs a running Nextcloud (same as PublicPageResolverTest). Getting
 			// that far proves a public HTML page, not a JSONResponse, is built.
-			$this->assertStringContainsString('AppScriptDependency', $outsideNextcloud->getMessage());
+			$this->assertContains(
+				needle: PublicTemplateResponse::class.'::__construct',
+				haystack: array_map(static fn (array $frame): string => ($frame['class'] ?? '').'::'.$frame['function'], $outsideNextcloud->getTrace()),
+				message: $outsideNextcloud->getMessage()
+			);
 		}
 	}
 

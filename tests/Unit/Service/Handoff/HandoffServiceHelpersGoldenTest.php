@@ -19,12 +19,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Handoff;
+namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -312,7 +312,7 @@ final class HandoffServiceHelpersGoldenTest extends TestCase {
 			function (ObjectEntity $object, string $action, array $context = []) {
 				$this->audits[] = [(string)$object->getUuid(), $action, $context];
 
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 	}

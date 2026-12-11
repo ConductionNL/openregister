@@ -31,6 +31,9 @@ export function tokenAvailability() {
 	return {
 		hasGithubToken: false,
 		hasGitlabToken: false,
+		// Why GitHub/GitLab refused the saved token (expired, revoked), '' when not refused
+		githubTokenRefusal: '',
+		gitlabTokenRefusal: '',
 	}
 }
 

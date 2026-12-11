@@ -3,7 +3,7 @@
  * host and rules, offers only the decisions its state allows, and reads the list
  * again after a decision.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -25,7 +25,7 @@ jest.mock('@nextcloud/router', () => ({
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const LIST_URL = '/gen/apps/openregister/api/credentials/providers/declared'
+const LIST_URL = '/gen/apps/openregister/api/v1/credentials/providers/declared'
 
 /**
  * A section instance over plain state.
@@ -124,7 +124,7 @@ describe('DeclaredCredentialProviders', () => {
 
 		await vm.decide(row(), 'approve')
 
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/credentials/providers/alpha:codeberg/approve')
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/credentials/providers/alpha:codeberg/approve')
 		expect(axios.get).toHaveBeenCalledWith(LIST_URL)
 		expect(vm.providers[0].status).toBe('admitted')
 		expect(vm.busy).toBe('')

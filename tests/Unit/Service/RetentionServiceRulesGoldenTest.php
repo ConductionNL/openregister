@@ -27,8 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\RecordUpdate;
 use OCA\OpenRegister\Service\DisposalSweep;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -46,6 +45,7 @@ use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,9 +58,9 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	/**
 	 * Object mapper mock.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var MagicMapper&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/**
 	 * Schema mapper mock.
@@ -118,7 +118,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objectMapper   = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper   = $this->createMock(MagicMapper::class);
 		$this->schemaMapper   = $this->createMock(SchemaMapperInterface::class);
 		$this->registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$this->settings       = $this->createMock(ArchivalSettingsReaderInterface::class);
@@ -150,10 +150,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 			fn (ObjectEntity $entry): array => ['listRevision' => 'rev-'.$entry->getObject()['bron']]
 		);
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper),
-				$this->createMock(AuditTrailMapperInterface::class)
-			),
+			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)),
 			new RetentionRules($this->settings, $this->rowScanner, $calculator, $resolver),
 			$this->userSession,
 			$logger
@@ -169,9 +166,9 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(?array $archive, array $configuration=[]): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schema()
 
@@ -271,10 +268,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param array      $data      Object data
 	 * @param array|null $expected  Expected retention
 	 *
-	 * @dataProvider archivalMetadataCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('archivalMetadataCases')]
 	public function testApplyArchivalMetadata(?array $archive, ?array $retention, array $data, ?array $expected): void {
 		$object = $this->object($retention, $data);
 		$result = $this->service->applyArchivalMetadata($object, $this->schema($archive));
@@ -375,10 +372,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param class-string $exception Expected exception class
 	 * @param string       $message   Expected message
 	 *
-	 * @dataProvider classificationRefusalCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('classificationRefusalCases')]
 	public function testApplyClassificationOnUpdateRefusals(array $retention, array $data, string $exception, string $message): void {
 		$object = $this->object($retention, $data);
 		try {
@@ -459,10 +456,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param list<string> $excluded  Excluded UUIDs
 	 * @param string|null  $expected  Expected refusal
 	 *
-	 * @dataProvider destructionCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('destructionCases')]
 	public function testDestructionRefusal(?array $retention, string $uuid, array $excluded, ?string $expected): void {
 		$this->assertSame($expected, $this->service->destructionRefusalIn($this->object($retention, [], $uuid), new DisposalSweep('2030-06-01', $excluded)));
 	}//end testDestructionRefusal()
@@ -496,10 +493,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param list<string> $excluded  Excluded UUIDs
 	 * @param string|null  $expected  Expected refusal
 	 *
-	 * @dataProvider anonymisationCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('anonymisationCases')]
 	public function testAnonymisationRefusal(?array $retention, string $uuid, array $excluded, ?string $expected): void {
 		$this->assertSame($expected, $this->service->anonymisationRefusalIn($this->object($retention, [], $uuid), new DisposalSweep('2030-06-01', $excluded)));
 	}//end testAnonymisationRefusal()

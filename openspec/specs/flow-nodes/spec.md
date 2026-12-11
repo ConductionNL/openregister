@@ -22,12 +22,14 @@ contribution path is exercised by its owner.
 - **GIVEN** an app listening for `RegisterFlowNodesEvent`
 - **WHEN** the node catalogue is first read
 - **THEN** the app's node appears in it
+- @e2e exclude {a node contributed by another app through a PHP event listener needs a second app installed, and the registry collection itself has no screen; PHPUnit FlowNodeRegistryTest::testAnAppContributesANodeThroughTheEvent}
 
 #### Scenario: Contribution is collected once per request
 
 - **GIVEN** a registry whose catalogue is read three times
 - **WHEN** those reads happen in one request
 - **THEN** the registration event is dispatched exactly once
+- @e2e exclude {how often the registration event is dispatched within one request is registry internals with nothing on screen; PHPUnit FlowNodeRegistryTest::testContributionIsCollectedOnlyOncePerRequest}
 
 ### Requirement: A node declares metadata the way an IOperation does (REQ-FN-002)
 
@@ -51,6 +53,7 @@ A node SHALL additionally provide the two things `IOperation` cannot:
 - **GIVEN** one admin-scoped node and one user-scoped node
 - **WHEN** the palette is requested for the user scope
 - **THEN** only the user-scoped node is offered
+- @e2e exclude {user-scoped and admin-scoped palettes need test nodes from contributing apps, and narrowing happens in the registry; PHPUnit FlowNodeRegistryTest::testThePaletteIsNarrowedToTheRequestedScope}
 
 ### Requirement: A node type is owned by exactly one app (REQ-FN-003)
 
@@ -68,6 +71,7 @@ defect that only ever appears on someone else's system.
 - **WHEN** the catalogue is read
 - **THEN** the first registration is the one resolved
 - **AND** the collision is logged as a warning
+- @e2e exclude {two apps registering the same node id is an app-to-app PHP collision whose only outcome is a logged warning; PHPUnit FlowNodeRegistryTest::testADuplicateTypeIsRefusedRatherThanOverwriting}
 
 ### Requirement: An unknown step type fails loudly (REQ-FN-004)
 
@@ -86,12 +90,14 @@ author drew an edge to shape the graph and asked for no work on it.
 - **GIVEN** a step of type `ghost.step` that no app provides
 - **WHEN** the run reaches it
 - **THEN** it throws, naming `ghost.step`
+- @e2e exclude {a step whose type no installed app provides throws inside the step dispatcher during a background run; PHPUnit FlowNodeRegistryTest::testAnUnknownTypeThrowsRatherThanBeingSkipped and ::testTheDispatcherPropagatesAnUnknownType}
 
 #### Scenario: A routing-only edge passes items through
 
 - **GIVEN** a step with no `type`
 - **WHEN** it is dispatched
 - **THEN** its input items are returned unchanged
+- @e2e exclude {a typeless step passing items unchanged is step dispatcher internals with nothing distinct on screen; PHPUnit FlowNodeRegistryTest::testAStepWithNoTypePassesItemsThrough}
 
 ### Requirement: Consumers need no dispatcher of their own (REQ-FN-005)
 
@@ -109,6 +115,7 @@ fleet acquired six of them.
 - **WHEN** a step of that type is dispatched with a config
 - **THEN** that node's `execute()` receives the step's items and config
 - **AND** its returned items are the step's output
+- @e2e exclude {routing a step to the execute method of the node that owns its type is engine dispatch internals; PHPUnit FlowNodeRegistryTest::testTheDispatcherRoutesAStepToTheNodeThatOwnsItsType}
 
 ### Requirement: A node is configured once and applied per item (REQ-FN-006)
 
@@ -123,6 +130,7 @@ from.
 - **WHEN** the step runs
 - **THEN** all three items carry `status`
 - **AND** each output item's `pairedItem` names its own input
+- @e2e exclude {the per-item output and the pairedItem link of an Edit fields step are engine item data the run page does not lay out per item; PHPUnit SetFieldsNodeTest::testOneConfigurationIsAppliedToEveryItem and ::testEveryOutputItemPointsBackAtItsOwnInput}
 
 ### Requirement: A configuration that would do nothing is refused (REQ-FN-007)
 
@@ -177,6 +185,7 @@ the flow is saved (REQ-FN-007).
 - **WHEN** the step runs
 - **THEN** the item carries `stages.review.status = "done"`
 - **AND** it does NOT carry a key literally named `stages.{{stage}}.status`
+- @e2e exclude {where a templated field path writes inside an item is engine item data with no screen that asserts the item shape; PHPUnit SetFieldsNodeTemplatedPathTest::testAPlaceholderInThePathDecidesThePosition}
 
 #### Scenario: One configuration writes each item to its own position
 
@@ -184,6 +193,7 @@ the flow is saved (REQ-FN-007).
 - **AND** one step setting `stages.{{stage}}.ok`
 - **WHEN** the step runs
 - **THEN** the first item carries `stages.build.ok` and the second `stages.ship.ok`
+- @e2e exclude {per-item placement from one templated path is engine item data with no screen that asserts the item shape; PHPUnit SetFieldsNodeTemplatedPathTest::testTwoItemsWriteToDifferentPositionsFromOneConfiguration}
 
 #### Scenario: A rendered segment cannot introduce nesting
 
@@ -192,6 +202,7 @@ the flow is saved (REQ-FN-007).
 - **WHEN** the step runs
 - **THEN** the item fails with an error naming the segment and the dot
 - **AND** nothing is written
+- @e2e exclude {a per-item failure inside the Edit fields node when a rendered segment holds a dot is engine item handling with nothing written to show; PHPUnit SetFieldsNodeTemplatedPathTest::testARenderedSegmentMayNotIntroduceNesting}
 
 #### Scenario: A segment resolving to nothing is refused
 
@@ -199,6 +210,7 @@ the flow is saved (REQ-FN-007).
 - **AND** a step setting `stages.{{stage}}.status`
 - **WHEN** the step runs
 - **THEN** the item fails rather than writing to an empty field name
+- @e2e exclude {a per-item failure inside the Edit fields node when a placeholder renders empty is engine item handling with nothing written to show; PHPUnit SetFieldsNodeTemplatedPathTest::testASegmentThatResolvesToNothingIsRefused}
 
 #### Scenario: An empty field path is refused when the flow is saved
 

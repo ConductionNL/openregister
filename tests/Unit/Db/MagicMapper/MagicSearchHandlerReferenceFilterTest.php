@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 class MagicSearchHandlerReferenceFilterTest extends TestCase {
 

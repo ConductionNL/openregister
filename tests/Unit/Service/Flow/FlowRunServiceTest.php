@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
@@ -20,7 +20,6 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowResumeState;
-use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
@@ -35,7 +34,6 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Workflow\Marking;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
@@ -804,12 +802,12 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getLog()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getItems()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getContext()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getLog()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getItems()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getContext()));
 		// The control: the storable input is still there, so the step did run.
-		$this->assertStringContainsString(needle: 'approved', haystack: (string)json_encode(value: $run->getItems()));
+		$this->assertStringContainsString('approved', (string)json_encode(value: $run->getItems()));
 	}//end testAWriteOnlyInputIsNotStoredInTheRunLogOrItems()
 
 	/**
@@ -841,17 +839,17 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $run->getStatus());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
 		$json = $run->getItems()[0]['json'];
-		$this->assertSame(expected: $uuid, actual: $json['uuid']);
-		$this->assertSame(expected: 1, actual: $json['count']);
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $json['inputs']['pin']);
-		$this->assertSame(expected: 1, actual: $run->getLog()[0]['itemsIn']);
+		$this->assertSame($uuid, $json['uuid']);
+		$this->assertSame(1, $json['count']);
+		$this->assertSame(ObjectActionSecrets::REDACTED, $json['inputs']['pin']);
+		$this->assertSame(1, $run->getLog()[0]['itemsIn']);
 
 		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new IdentifiedSubject(fields: ['uuid' => $uuid, 'count' => 1])), origin: new FlowRunOrigin());
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: $uuid, actual: $run->getItems()[0]['json']['uuid']);
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame($uuid, $run->getItems()[0]['json']['uuid']);
 	}//end testAShortSecretRedactsOnlyTheInputAndTheResumeKeepsTheSubject()
 
 	/**
@@ -880,9 +878,9 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $run->getItems()[0]['json']['code']);
-		$this->assertStringNotContainsString(needle: '"4321"', haystack: (string)json_encode(value: $run->getLog()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame(ObjectActionSecrets::REDACTED, $run->getItems()[0]['json']['code']);
+		$this->assertStringNotContainsString('"4321"', (string)json_encode(value: $run->getLog()));
 	}//end testACopiedWriteOnlyInputIsNotStored()
 
 	public function testTheLogAccumulatesAcrossASuspension(): void {
@@ -1005,34 +1003,5 @@ class FlowRunServiceTest extends TestCase {
 			'the run decides who it acts as; a caller-supplied context must not'
 		);
 		$this->assertNotSame('mallory', ($this->capturer->seenContext['runAs'] ?? null));
-	}
-}
-
-class FlowRunMarkingStoreTest extends TestCase {
-	public function testTheMarkingRoundTripsThroughTheRun(): void {
-		$run = new FlowRun();
-		$store = new FlowRunMarkingStore($run);
-
-		$store->setMarking(new RunSubject(), new Marking(['a' => 1, 'b' => 1]));
-
-		$this->assertSame(['a' => 1, 'b' => 1], $run->getMarking());
-		$this->assertSame(['a' => 1, 'b' => 1], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	public function testAnEmptyRunStartsWithAnEmptyMarking(): void {
-		$store = new FlowRunMarkingStore(new FlowRun());
-
-		$this->assertSame([], $store->getMarking(new RunSubject())->getPlaces());
-	}
-
-	/**
-	 * A hand-authored fixture tends to be a list of place names rather than a
-	 * place => tokens map; accept it rather than silently marking nothing.
-	 */
-	public function testAListOfPlaceNamesIsAccepted(): void {
-		$run = new FlowRun();
-		$run->setMarking(['a', 'b']);
-
-		$this->assertSame(['a' => 1, 'b' => 1], (new FlowRunMarkingStore($run))->getMarking(new RunSubject())->getPlaces());
 	}
 }

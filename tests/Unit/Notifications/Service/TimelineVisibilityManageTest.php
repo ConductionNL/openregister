@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -71,9 +72,7 @@ class TimelineVisibilityManageTest extends TestCase {
 		return ['manager' => [true], 'colleague with update only' => [false]];
 	}
 
-	/**
-	 * @dataProvider verdictProvider
-	 */
+	#[DataProvider('verdictProvider')]
 	public function testTheVerdictIsTheManagePermissionOfTheSignedInUser(bool $holds): void {
 		$schema = new Schema();
 		$object = $this->object();

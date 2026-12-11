@@ -86,8 +86,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
  * @uses \OCA\OpenRegister\Service\Configuration\SeedReferenceResolver
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  *
- * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+ * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
  */
 final class ImportHandlerSeedReferencesTest extends TestCase {
 

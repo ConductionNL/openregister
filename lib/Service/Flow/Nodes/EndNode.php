@@ -142,6 +142,9 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @param array $config The step configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
+	 *     this node takes no configuration to check.
 	 */
 	public function validateConfig(array $config): void {
 
@@ -218,7 +221,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_EVENT;

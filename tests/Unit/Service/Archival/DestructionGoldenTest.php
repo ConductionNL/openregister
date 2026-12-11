@@ -49,6 +49,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -621,12 +622,12 @@ class DestructionGoldenTest extends TestCase {
 	}//end refusedAnswers()
 
 	/**
-	 * @dataProvider refusedAnswers
 	 *
 	 * @param array<string, mixed> $list      The list.
 	 * @param array<int, mixed>    $arguments The positional arguments after the list.
 	 * @param string               $message   The refusal.
 	 */
+	#[DataProvider('refusedAnswers')]
 	public function testRecordingAnAnswerRefuses(array $list, array $arguments, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

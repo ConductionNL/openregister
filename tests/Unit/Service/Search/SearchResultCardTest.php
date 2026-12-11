@@ -15,13 +15,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -96,7 +98,7 @@ class SearchResultCardTest extends TestCase {
 			$urls,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)

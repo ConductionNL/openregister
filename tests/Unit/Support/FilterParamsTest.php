@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Support\AggregationFilterRequest;

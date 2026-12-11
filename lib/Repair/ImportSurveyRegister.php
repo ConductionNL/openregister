@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-001-a-survey-is-its-own-object-with-its-own-questions
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-001-a-survey-is-its-own-object-with-its-own-questions
  */
 
 declare(strict_types=1);
@@ -50,12 +50,6 @@ class ImportSurveyRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/survey_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -76,7 +70,7 @@ class ImportSurveyRegister extends AbstractRegisterImportStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-001-a-survey-is-its-own-object-with-its-own-questions
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-001-a-survey-is-its-own-object-with-its-own-questions
 	 */
 	public function getName(): string {
 		return 'Import OpenRegister survey register (surveys register + its four schemas)';

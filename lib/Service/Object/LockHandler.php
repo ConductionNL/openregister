@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
+use InvalidArgumentException;
 
 /**
  * LockHandler
@@ -131,7 +132,7 @@ class LockHandler {
 	 */
 	public function claim(LockRequest $request, string $ownerId): bool {
 		if (trim($ownerId) === '') {
-			throw new \InvalidArgumentException('A lock claim needs an owner id.');
+			throw new InvalidArgumentException('A lock claim needs an owner id.');
 		}
 
 		try {
@@ -179,6 +180,8 @@ class LockHandler {
 	 * @throws \Exception If lock operation fails.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function lock(PublishedLockRequest $request, bool $advisory = false): array {
 		$this->logRequest(request: $request, advisory: $advisory);
@@ -204,9 +207,15 @@ class LockHandler {
 	 * @throws NotAuthorizedException If a user who may not update the object asks for its lock.
 	 *
 	 * @spec openspec/specs/lock-needs-update-permission/spec.md#requirement-a-user-lock-needs-update-permission-on-the-object
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function lockStoredObject(array $context, PublishedLockRequest $request): array {
 		$this->authorization->assertMayLock(context: $context);
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; locking it stays with that organisation.
+		if ($this->stores->magicMapper->readsOnlyAsShippedConfiguration(row: $context['object']) === true) {
+			throw new NotAuthorizedException(message: 'You may not lock this object.');
+		}
 
 		// Use MagicMapper for lock operation.
 		$objectAfter = $this->stores->magicMapper->lockObjectEntity(
@@ -220,7 +229,7 @@ class LockHandler {
 		// The run bookkeeping lets the terminal listener and the sweep find a run's
 		// lock without reading objects; the payload on the object stays the sole
 		// authority for the write guard.
-		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep($request->runUuid, $request->nodeId));
+		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep(runUuid: $request->runUuid, nodeId: $request->nodeId));
 		$this->stores->auditTrailMapper->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'lock'));
 		$this->logLocked(after: $objectAfter, request: $request);
 
@@ -256,7 +265,7 @@ class LockHandler {
 	 *
 	 * @throws \Exception If unlock operation fails
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function unlock(PublishedUnlockRequest $request): bool {
 		$this->logger->debug(
@@ -323,7 +332,7 @@ class LockHandler {
 	 *
 	 * @throws Exception If the caller is not an administrator.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
 	 */
 	public function breakLock(string $identifier): bool {
 		if ($this->authorization->mayBreak() === false) {

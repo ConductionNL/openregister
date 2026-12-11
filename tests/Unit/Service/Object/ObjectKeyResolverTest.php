@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -106,6 +106,12 @@ final class ObjectKeyResolverTest extends TestCase {
 
 		$this->assertSame(['uuid-1', 'uuid-2'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
 	}//end testTwoMatchesAreBothReturned()
+
+	public function testEntriesWithoutAUsableUuidAreLeftOut(): void {
+		$this->objects->method('findAll')->willReturn(['a string', ['uuid' => ['nested']], ['id' => 'uuid-3']]);
+
+		$this->assertSame(['uuid-3'], $this->resolver()->resolve(register: $this->register, schema: $this->schema, values: ['gemeentecode' => '0363', 'zaaknummer' => 'Z-1']));
+	}
 
 	public function testAMissingValueIsNamedAndLooksNothingUp(): void {
 		$this->objects->expects($this->never())->method('findAll');

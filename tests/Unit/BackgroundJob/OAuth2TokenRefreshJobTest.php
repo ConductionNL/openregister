@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\JobRuntime;
 use OCA\OpenRegister\BackgroundJob\OAuth2TokenRefreshJob;

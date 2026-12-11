@@ -194,7 +194,11 @@ export async function createObject(
 		headers: JSON_HEADERS,
 		data,
 	})
-	expect(resp.status(), 'createObject').toBeLessThanOrEqual(201)
+	// The message carries the answer, so a refusal names its reason.
+	expect(
+		resp.status(),
+		`createObject: ${(await resp.text()).slice(0, 500)}`,
+	).toBeLessThanOrEqual(201)
 	const body = await resp.json()
 	const id = objectId(body)
 	expect(id, 'created object must have an id').toBeTruthy()

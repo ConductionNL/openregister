@@ -390,7 +390,7 @@ class MemberOfResolver {
 		foreach ($rows as $row) {
 			$data = $row;
 			if ($row instanceof ObjectEntity === true) {
-				$data = ($row->getObject() ?? []);
+				$data = $row->getObject();
 			}
 
 			if (is_array($data) === true && $this->rowCounts(data: $data, spec: $spec) === true) {

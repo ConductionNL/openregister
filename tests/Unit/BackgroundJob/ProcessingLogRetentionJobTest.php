@@ -25,9 +25,11 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\ProcessingLogRetentionJob;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -84,7 +86,7 @@ class ProcessingLogRetentionJobTest extends TestCase {
 			)
 		);
 
-		$job = new ProcessingLogRetentionJob(new ConfiguredJobRuntime($time, $config, $this->createMock(LoggerInterface::class)), new ProcessingLogRetentionStores($entries, $audit));
+		$job = new ProcessingLogRetentionJob(new ConfiguredJobRuntime($time, $config, $this->createMock(LoggerInterface::class)), new ProcessingLogRetentionStores($entries, new AuditEntryWriter($audit)));
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -100,9 +102,7 @@ class ProcessingLogRetentionJobTest extends TestCase {
 		$this->assertSame('2021-11-05', $this->cutoffs[0]->format('Y-m-d'));
 	}
 
-	/**
-	 * @dataProvider unusableRetention
-	 */
+	#[DataProvider('unusableRetention')]
 	public function testAnUnusableSettingFallsBackToTheDefault(string $configured): void {
 		$this->runJob($configured);
 
@@ -125,6 +125,15 @@ class ProcessingLogRetentionJobTest extends TestCase {
 		$this->assertSame('P3Y', $changed['retention']);
 		$this->assertSame(42, $changed['deleted']);
 		$this->assertStringStartsWith('2023-11-05', $changed['before']);
+	}
+
+	public function testThePurgeRowIsTheSystemsDatedNowWithItsOwnUuid(): void {
+		$this->runJob('P3Y', 42);
+
+		$row = $this->records[0];
+		$this->assertSame(['system', 'System', '2026-11-05T12:00:00+00:00'], [$row->getUser(), $row->getUserName(), $row->getCreated()->format('c')]);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/', (string)$row->getUuid());
+		$this->assertNull($row->getObjectUuid());
 	}
 
 	public function testARunThatRemovesNothingRecordsNothing(): void {

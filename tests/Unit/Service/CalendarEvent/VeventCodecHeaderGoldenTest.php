@@ -70,7 +70,7 @@ class VeventCodecHeaderGoldenTest extends TestCase {
 				'X-OPENREGISTER-REGISTER:1',
 				'X-OPENREGISTER-SCHEMA:2',
 				'X-OPENREGISTER-OBJECT:obj-1',
-				'LINK;LINKREL="related";LABEL="Case 1";VALUE=URI:/apps/openregister/api/objects/1/2/obj-1',
+				'LINK;LINKREL="related";LABEL="Case 1";VALUE=URI:/apps/openregister/api/v1/objects/1/2/obj-1',
 				'END:VEVENT',
 				'END:VCALENDAR',
 			],

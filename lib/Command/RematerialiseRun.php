@@ -35,6 +35,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * One run of the rematerialise-calculations command over a (register, schema).
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class RematerialiseRun {
 
@@ -95,6 +97,20 @@ final class RematerialiseRun {
 	public int $failed = 0;
 
 	/**
+	 * Each failure: the row's uuid and why it failed.
+	 *
+	 * @var array<int, array{id: string, reason: string}>
+	 */
+	public array $failures = [];
+
+	/**
+	 * The user whose update right each row is checked against; null runs as the system.
+	 *
+	 * @var string|null
+	 */
+	public ?string $actor = null;
+
+	/**
 	 * The register the rows live in.
 	 *
 	 * @var Register
@@ -153,6 +169,25 @@ final class RematerialiseRun {
 			static fn ($spec): bool => is_array($spec) === true && ($spec['fallback'] ?? false) === true
 		);
 	}//end fallbacks()
+
+	/**
+	 * Count a failure, keep its row and reason, and write its line.
+	 *
+	 * @param string      $id      The row's uuid.
+	 * @param string      $reason  Why it failed: forbidden, not_found, aggregate, calculation, save or not_materialised.
+	 * @param string|null $message The console line, null for none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function fail(string $id, string $reason, ?string $message=null): void {
+		$this->failed++;
+		$this->failures[] = ['id' => $id, 'reason' => $reason];
+		if ($message !== null) {
+			$this->output->writeln($message);
+		}
+	}//end fail()
 
 	/**
 	 * The command's exit code: failure when anything failed.

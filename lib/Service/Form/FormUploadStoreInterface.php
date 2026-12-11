@@ -44,7 +44,7 @@ interface FormUploadStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the file breaks the property's rules or did not arrive.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function issue(string $formId, string $property, array $rule, array $file): array;
 
@@ -53,7 +53,7 @@ interface FormUploadStoreInterface {
 	 *
 	 * @return int How many tokens were deleted, so a zero is a counted zero.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function purge(): int;
 }//end interface

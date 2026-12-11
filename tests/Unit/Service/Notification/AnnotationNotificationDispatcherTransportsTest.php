@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Db\HistoryEntry;
 use OCA\OpenRegister\Notifications\Db\NotificationHistory;
@@ -36,6 +36,7 @@ use OCP\IUserManager;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -255,6 +256,114 @@ class AnnotationNotificationDispatcherTransportsTest extends TestCase {
 		$this->assertCount(1, $eventIds, 'one firing must record under one event id');
 		$this->assertNotNull($eventIds[array_key_first($eventIds)]);
 		$this->assertSame($eventIds[array_key_first($eventIds)], $transport->sawEventId);
+	}
+
+	/**
+	 * Drop the function overrides.
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * An exhausted entropy source does not stop the firing: its transports still share one, weaker, event id.
+	 */
+	public function testWithoutEntropyTheFiringStillSharesOneEventId(): void {
+		FunctionShadow::override(
+			'random_bytes',
+			static fn (array $args, callable $real): never => throw new \Random\RandomException('no entropy')
+		);
+		$transport = new class implements OutboundTransportInterface {
+			/**
+			 * The event id this transport was handed.
+			 *
+			 * @var string|null
+			 */
+			public ?string $sawEventId = null;
+
+			public function send(
+				ObjectEntity $object,
+				string $notificationName,
+				array $recipients,
+				array $context,
+				array $config,
+				string $eventId,
+			): ?string {
+				$this->sawEventId = $eventId;
+				return null;
+			}
+		};
+		$this->serverServices['zgw.transport'] = $transport;
+
+		$schema = $this->schemaWith(
+			[
+				'zaak-gewijzigd' => [
+					'trigger' => ['type' => 'updated'],
+					'channels' => ['nc-notification'],
+					'transports' => [['kind' => 'outbound', 'handler' => 'zgw.transport']],
+					'recipients' => [['kind' => 'users', 'users' => ['anna']]],
+					'subject' => 'zaak gewijzigd',
+				],
+			]
+		);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$this->dispatcher()->dispatch($this->objectOn($schema), 'updated');
+
+		$this->assertContains('outbound', array_column($this->recorded, 'channel'));
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{19}$/', (string)$transport->sawEventId);
+		$this->assertSame([$transport->sawEventId], array_values(array_unique(array_column($this->recorded, 'eventId'))));
+	}
+
+	/**
+	 * A rule that resolves no account still runs the outbound transport it
+	 * declares (#3975 finding 3): there the integration is the whole point.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
+	 */
+	public function testARuleWithoutRecipientsStillRunsItsTransport(): void {
+		$transport = new class implements OutboundTransportInterface {
+			/**
+			 * How often this transport was handed the firing.
+			 *
+			 * @var integer
+			 */
+			public int $calls = 0;
+
+			public function send(
+				ObjectEntity $object,
+				string $notificationName,
+				array $recipients,
+				array $context,
+				array $config,
+				string $eventId,
+			): ?string {
+				$this->calls++;
+				return null;
+			}
+		};
+		$this->serverServices['only.transport'] = $transport;
+
+		$schema = $this->schemaWith(
+			[
+				'alleen-koppeling' => [
+					'trigger' => ['type' => 'updated'],
+					'channels' => ['nc-notification'],
+					'transports' => [['kind' => 'outbound', 'handler' => 'only.transport']],
+					'recipients' => [['kind' => 'users', 'users' => []]],
+					'subject' => 'alleen de koppeling',
+				],
+			]
+		);
+		$this->schemaMapper->method('find')->willReturn($schema);
+
+		$this->dispatcher()->dispatch($this->objectOn($schema), 'updated');
+
+		$this->assertSame(1, $transport->calls);
+		$channels = array_column($this->recorded, 'channel');
+		$this->assertContains('outbound', $channels);
+		$this->assertNotContains('nc-notification', $channels);
 	}
 
 	/**

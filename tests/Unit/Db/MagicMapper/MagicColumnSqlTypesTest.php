@@ -79,7 +79,7 @@ class MagicColumnSqlTypesTest extends TestCase {
 	}//end testOnlyMariaDbChecksAJsonColumn()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testOrderedJsonOnMysqlIsTextThatMustHoldJson(): void {
 		$mysql = new MagicColumnSql(false, false, true);
@@ -92,7 +92,7 @@ class MagicColumnSqlTypesTest extends TestCase {
 	}//end testOrderedJsonOnMysqlIsTextThatMustHoldJson()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testOnlyMysqlReordersJsonKeys(): void {
 		$this->assertTrue(MagicColumnSql::reordersJsonKeys(new MySQLPlatform()));
@@ -105,4 +105,18 @@ class MagicColumnSqlTypesTest extends TestCase {
 		$this->assertSame('`we``ird`', (new MagicColumnSql(false))->quote('we`ird'));
 		$this->assertSame('"we""ird"', (new MagicColumnSql(true))->quote('we"ird'));
 	}//end testQuotingEscapesTheQuoteCharacterOfThePlatform()
+
+	/**
+	 * #4259: on SQLite a JSON column is declared TEXT, which Doctrine's schema introspection can read.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	public function testJsonOnSqliteIsDeclaredText(): void {
+		$sqlite = new MagicColumnSql(isPostgres: false, isSqlite: true);
+
+		$this->assertSame('TEXT', $sqlite->type('json', []));
+		$this->assertSame('TEXT', $sqlite->type('json_ordered', []));
+		$this->assertSame('', $sqlite->check('json', '_files'));
+		$this->assertSame('VARCHAR(255)', $sqlite->type('string', []));
+	}//end testJsonOnSqliteIsDeclaredText()
 }//end class

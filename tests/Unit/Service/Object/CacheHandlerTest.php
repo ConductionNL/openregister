@@ -412,7 +412,7 @@ class CacheHandlerTest extends TestCase {
 
 		$result = $this->handler->preloadObjects(identifiers: ['uuid-1'], registerId: 23);
 
-		$this->assertCount(expectedCount: 1, haystack: $result);
+		$this->assertCount(1, $result);
 	}
 
 	/**
@@ -435,7 +435,7 @@ class CacheHandlerTest extends TestCase {
 
 		$result = $this->handler->preloadObjects(identifiers: ['uuid-1', 'uuid-2'], registerId: 23);
 
-		$this->assertCount(expectedCount: 2, haystack: $result);
+		$this->assertCount(2, $result);
 	}
 
 	/**

@@ -44,6 +44,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\AuditTrail\RevertOptions
  */
 class AuditTrailMapperRevertQueryTest extends TestCase {
 	private const OBJECT = '11111111-1111-4111-8111-111111111111';

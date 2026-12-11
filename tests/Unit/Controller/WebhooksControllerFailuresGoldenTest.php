@@ -38,7 +38,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Controller\WebhooksController
+ * @covers \OCA\OpenRegister\Db\Webhook
+ * @uses   \OCA\OpenRegister\Controller\Support\TasksPlatform
+ * @uses   \OCA\OpenRegister\Controller\Support\WebhooksControllerServices
+ * @uses   \OCA\OpenRegister\Controller\Support\WebhooksMappers
+ * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Controller\Support\RequestListPage
+ * @uses   \OCA\OpenRegister\Service\WebhookDelivery
+ * @uses   \OCA\OpenRegister\Service\WebhookEvent
  */
 final class WebhooksControllerFailuresGoldenTest extends TestCase {
 	/**

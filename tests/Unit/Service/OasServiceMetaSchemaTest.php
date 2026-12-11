@@ -24,9 +24,11 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\OasValidationException;
+use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +64,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
  * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
  * @uses \OCA\OpenRegister\Exception\OasValidationException
+ * @uses \OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
+ * @uses \OCA\OpenRegister\Service\Oas\OasIssueLog
  */
 class OasServiceMetaSchemaTest extends TestCase {
 
@@ -89,6 +95,33 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->validator = $this->createMock(OasRequestValidator::class);
 
 	}//end setUp()
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+
+	}//end tearDown()
+
+	/**
+	 * Make file_get_contents() answer $content for files with this basename; the rest read normally.
+	 *
+	 * @param string       $basename The file's basename.
+	 * @param string|false $content  What the read answers.
+	 *
+	 * @return void
+	 */
+	private static function readAs(string $basename, string|false $content): void {
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => (basename((string) $args[0]) === $basename) ? $content : $real(...$args)
+		);
+
+	}//end readAs()
 
 	/**
 	 * A service over no registers, with the validator and logger.
@@ -172,7 +205,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 
 		$this->expectException(OasValidationException::class);
 
-		$this->service()->createOas(null, true);
+		$this->service()->createStrictOas(null);
 
 	}//end testAStrictRunFailsOnAViolation()
 
@@ -191,7 +224,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 		);
 
 		$service = $this->service();
-		$oas     = $service->createOas(null, true);
+		$oas     = $service->createStrictOas(null);
 
 		$this->assertArrayHasKey('openapi', $oas);
 		$this->assertContains('[OasService] meta-schema validation pass errored: schema too deep', $warnings);
@@ -246,4 +279,166 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$this->assertContains(['OAS validation: Top-level tag "Lonely" is declared but not referenced by any operation.', 'unused_tag'], $warnings);
 
 	}//end testAWarningIsLoggedAtWarningLevel()
+	/**
+	 * With the remembering check wired in, the same document is judged once
+	 * across generations, and its findings still reach the report every time.
+	 *
+	 * @return void
+	 */
+	public function testTheVerdictIsRememberedAcrossGenerations(): void {
+		$this->validator->expects($this->once())->method('validate')->willReturn([['path' => '/paths', 'message' => 'must be object']]);
+		$stored = [];
+		$cache  = $this->createMock(\OCP\ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$stored): mixed {
+			return $stored[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('findMultiple')->willReturn([]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
+		$service = new OasService(
+			new OasSources($registers, $schemas, $urls, $this->logger),
+			$this->validator,
+			null,
+			new OasMetaSchemaCheck($factory, null)
+		);
+
+		$first  = $service->createOas();
+		$firstErrors = $service->getLastValidationReport()->getErrors();
+		$second = $service->createOas();
+		$first['x-nl-api-design-rules'] = $second['x-nl-api-design-rules'];
+		$this->assertSame($first, $second);
+		$this->assertSame($firstErrors, $service->getLastValidationReport()->getErrors());
+		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
+
+		$this->expectException(OasValidationException::class);
+		$service->createStrictOas(null);
+
+	}//end testTheVerdictIsRememberedAcrossGenerations()
+
+	/**
+	 * With an issue log, generating the same document twice logs its issues
+	 * once; the report still carries them on both runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	public function testTheSameIssuesAreLoggedOnceAcrossGenerations(): void {
+		$this->validator->method('validate')->willReturn([['path' => '/paths', 'message' => 'must be object']]);
+		$logged = 0;
+		$this->logger->method('error')->willReturnCallback(
+			static function () use (&$logged): void {
+				$logged++;
+			}
+		);
+		$stored = [];
+		$cache  = $this->createMock(\OCP\ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$stored): mixed {
+			return $stored[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$stored): bool {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('findAll')->willReturn([]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('findMultiple')->willReturn([]);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
+		$service = new OasService(
+			new OasSources($registers, $schemas, $urls, $this->logger),
+			$this->validator,
+			null,
+			null,
+			new \OCA\OpenRegister\Service\Oas\OasIssueLog($factory)
+		);
+
+		$service->createOas();
+		$afterFirst = $logged;
+		$service->createOas();
+
+		$this->assertGreaterThan(0, $afterFirst);
+		$this->assertSame($afterFirst, $logged);
+		$this->assertContains('meta-schema-violation', array_column($service->getLastValidationReport()->getErrors(), 'code'));
+
+	}//end testTheSameIssuesAreLoggedOnceAcrossGenerations()
+
+	/**
+	 * A base document that cannot be read stops the generation with its own message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBaseDocumentStopsTheGeneration(): void {
+		self::readAs(basename: 'BaseOas.json', content: false);
+		$this->validator->expects($this->never())->method('validate');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Could not read base OAS file');
+		$this->service()->createOas();
+
+	}//end testAnUnreadableBaseDocumentStopsTheGeneration()
+
+	/**
+	 * A base document that is not JSON stops the generation and names the parse error.
+	 *
+	 * @return void
+	 */
+	public function testABaseDocumentThatIsNotJsonStopsTheGeneration(): void {
+		self::readAs(basename: 'BaseOas.json', content: '{"openapi": ');
+		$this->validator->expects($this->never())->method('validate');
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Could not parse base OAS file: Syntax error');
+		$this->service()->createOas();
+
+	}//end testABaseDocumentThatIsNotJsonStopsTheGeneration()
+
+	/**
+	 * Without the vendored meta-schema the document is still generated, unvalidated.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheMetaSchemaTheDocumentIsNotValidated(): void {
+		FunctionShadow::override(
+			'file_exists',
+			static fn (array $args, callable $real): bool => (basename((string) $args[0]) === 'openapi-3.1.0.json') ? false : $real(...$args)
+		);
+		$this->validator->expects($this->never())->method('validate');
+
+		$oas = $this->service()->createOas();
+
+		$this->assertSame('https://or.example/apps/openregister/api', $oas['servers'][0]['url']);
+
+	}//end testWithoutTheMetaSchemaTheDocumentIsNotValidated()
+
+	/**
+	 * A meta-schema that is not a JSON object is no meta-schema: nothing is validated against it.
+	 *
+	 * @return void
+	 */
+	public function testAMetaSchemaThatIsNotAnObjectIsNotUsed(): void {
+		self::readAs(basename: 'openapi-3.1.0.json', content: '"not a schema"');
+		$this->validator->expects($this->never())->method('validate');
+
+		$oas = $this->service()->createOas();
+
+		$this->assertSame('https://or.example/apps/openregister/api', $oas['servers'][0]['url']);
+
+	}//end testAMetaSchemaThatIsNotAnObjectIsNotUsed()
 }//end class

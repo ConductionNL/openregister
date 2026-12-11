@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormUploadStoreInterface;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -62,7 +61,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One controller for the three form routes;
  * each collaborator serves one of them.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormsController extends Controller {
 
@@ -72,6 +71,14 @@ class FormsController extends Controller {
 	 * @var string
 	 */
 	public const HONEYPOT = '_hp';
+
+	/**
+	 * Brute-force throttler action for form submits and uploads; one of the
+	 * surfaces ThrottledSurfacesInterface lists (FORM_SUBMIT).
+	 *
+	 * @var string
+	 */
+	public const THROTTLE_ACTION = 'openregister_form_submit';
 
 	/**
 	 * Resolves a stored form.
@@ -169,7 +176,7 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the findings, 404 when the schema does not exist.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	#[NoAdminRequired]
 	public function validate(): JSONResponse {
@@ -213,13 +220,13 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 with reference, id, receivedAt and confirmation; 202 for a honeypot hit;
 	 *                      401, 403, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
 	#[UserRateLimit(limit: 60, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function submit(string $formId): JSONResponse {
 		// D7: the honeypot first. A hit stores nothing and tells the bot nothing.
 		if (trim((string)$this->request->getParam(self::HONEYPOT, '')) !== '') {
@@ -291,7 +298,7 @@ class FormsController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{ id, status }`; 401, 404, 422 or 503 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]
@@ -343,13 +350,13 @@ class FormsController extends Controller {
 	 * @return JSONResponse 201 `{ token, expiresAt }`; 401 for an anonymous visitor of a sign-in-only form;
 	 *                      404 or 422 with `{ message, findings }`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[UserRateLimit(limit: 120, period: 60)]
-	#[BruteForceProtection(action: ThrottledSurfacesInterface::FORM_SUBMIT)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function upload(string $formId): JSONResponse {
 		$property = trim((string)$this->request->getParam('property', ''));
 		$file = $this->request->getUploadedFile('file');
@@ -432,7 +439,7 @@ class FormsController extends Controller {
 			return $this->resolver->resolve(formId: $formId);
 		} catch (FormSubmitRefusedException $refused) {
 			try {
-				$this->throttler->registerAttempt(ThrottledSurfacesInterface::FORM_SUBMIT, $this->request->getRemoteAddress());
+				$this->throttler->registerAttempt(self::THROTTLE_ACTION, $this->request->getRemoteAddress());
 			} catch (Throwable $throttlerFailure) {
 				$this->logger->warning(
 					message: '[FormsController] registerAttempt failed',
@@ -479,7 +486,7 @@ class FormsController extends Controller {
 	 */
 	private function schemaProperties(array $write): array {
 		try {
-			return $this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties();
+			return ($this->schemas->find((string)($write['schema'] ?? ''), _multitenancy: false)->getProperties());
 		} catch (Throwable) {
 			return [];
 		}

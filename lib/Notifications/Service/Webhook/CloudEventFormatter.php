@@ -237,13 +237,14 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 * @param IRequest $request The HTTP request
 	 *
 	 * @return null|string Event subject identifier or null
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function getSubject(IRequest $request): ?string {
 		$path = $request->getPathInfo();
 
 		// Extract resource identifiers from path.
 		// Example: /api/objects/{register}/{schema}/{id}.
-		if (preg_match('#/api/objects/([^/]+)/([^/]+)(?:/([^/]+))?#', $path, $matches) === 1) {
+		if (preg_match('#/api/(?:v1/)?objects/([^/]+)/([^/]+)(?:/([^/]+))?#', $path, $matches) === 1) {
 			if (($matches[3] ?? null) !== null) {
 				return 'object:' . $matches[1] . '/' . $matches[2] . '/' . $matches[3];
 			}

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Service\Export\ExportProfileValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -110,9 +111,8 @@ class ExportProfileValidatorTest extends TestCase {
 	 * @param string               $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refused
 	 */
+	#[DataProvider('refused')]
 	public function testAFaultyProfileIsRefused(array $data, bool $partial, string $message): void {
 		$this->assertSame($message, $this->refusal(data: $data, partial: $partial));
 	}//end testAFaultyProfileIsRefused()

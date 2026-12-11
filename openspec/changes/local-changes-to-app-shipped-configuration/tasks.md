@@ -36,12 +36,21 @@
       fifth name (`converged`) for both sides having moved to the SAME value,
       because calling that a conflict would report something with nothing to
       resolve.
-- [ ] 2.2 🔴 **BLOCKED, and not by this change.** A schema is an ENTITY, not
-      an object, and entity edits do not reach the object audit trail, so
-      there is nowhere to read the actor and the moment from. The report
-      returns the divergence without inventing a `null` that reads as
-      "nobody". Naming a schema edit on the trail is its own change and it is
-      the same gap `settings-change-audit` closed for settings.
+- [x] 2.2 The actor and the moment of each local change. The premise that
+      blocked this is gone: every schema edit is on the audit trail now as a
+      `schema.updated` row with the paths it touched, who and when
+      (`EntityEditAuditor`, history-schema-and-settings-edits-audited).
+      > or-p1, 7 Dec 2026: `LocalEditAttribution` names on each divergence of
+      > `GET /api/configuration/effective?key=schema.shippedBaseline&subject=schema:<slug>`
+      > the last edit that touched its path (the same path, a part inside it,
+      > or the part holding it): `changedBy`, `changedByName`, `changedAt`,
+      > `changedCause`. It reads the edits through the Kernel contract
+      > `SchemaEditHistoryInterface` (bound in Compliance to
+      > `Service/Audit/SchemaEditHistory`, over `AuditTrailPageQueryInterface`),
+      > so Configuration names no trail class (ADR-013 Rule 1). A divergence
+      > the trail does not explain (an edit from before the trail recorded
+      > schema edits) carries none of the fields: absent, never a `null` actor
+      > that reads as "nobody".
 - [x] 2.3 Beside the explainer: the baseline is already a value the
       explainer can address (that is why it lives in its store), but joining
       it into `ConfigurationExplainer::explain()` is a change to that service
@@ -90,10 +99,20 @@
       conflict, the per-part decision, the upstream removal both ways,
       `required` as a set, and the absent-versus-empty baseline.
 - [x] 5.2a At the service level: `testAnUnattendedUpgradeWithConflictsCompletes`.
-- [ ] 5.2b Through a real repair step against a database, which needs an
+- [x] 5.2b Through a real repair step against a database, which needs an
       instance; the seam in `ImportHandler` is covered by reading, not by a
       test that executes it.
+      > Live 5 Dec 2026 (or-x4; Nextcloud 34 + PostgreSQL 16, OpenRegister main): `ConfigurationService::importFromApp()`,
+      > the call an app's repair step makes, run unattended (no session) for a throwaway app. v1.0.0 imports the
+      > schema and records the baseline. An administrator then edits `status.description` and adds
+      > `titel.maxLength` through `PUT /api/schemas/{id}`; the explainer's `divergence` lists both as `local`.
+      > v1.1.0 changes `status.description` upstream and adds `zaaktype`: the import completes, the local
+      > description and maxLength stay, `zaaktype` lands, and `GET .../shipped-baseline/conflicts` holds one
+      > conflict with both definitions. `POST .../conflicts/accept` for that path writes the shipped
+      > "Shipped v1.1", keeps maxLength 80 and leaves no conflict.
 - [ ] 5.3 e2e: needs the surface from 2.3 to read.
+      Open (or-x4, 5 Dec): the surface is API-only (no page), and an app import has no HTTP route, so an e2e
+      cannot set up an app-shipped schema; 5.2b covers the flow against a real database.
 - [x] 5.4 Recorded in the PR body: it generalises `specs/schema-import`'s
       "Imported schemas MUST record provenance and support guarded
       update-from-source" from the standards dialects to the app-shipped

@@ -4,7 +4,7 @@ import axios from '@nextcloud/axios'
  * canvas, the table beside it, opening a schema from a box, a line or a row,
  * keeping a moved box per user, and the SVG download.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -89,8 +89,8 @@ describe('RegisterModelDiagram', () => {
 	it('fetches the model and the saved layout of its register', async () => {
 		await mountDiagram()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/7/model')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/preferences/register-model-layout-7')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/7/model')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/preferences/register-model-layout-7')
 	})
 
 	it('draws every schema, a nameless box for one the reader cannot open, and the broken link', async () => {
@@ -152,7 +152,7 @@ describe('RegisterModelDiagram', () => {
 		canvas.vm.$emit('nodes-change', [{ type: 'position', id: '2', dragging: false }])
 		await flushPromises()
 		expect(axios.put).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/preferences/register-model-layout-7',
+			'/index.php/apps/openregister/api/v1/preferences/register-model-layout-7',
 			{ value: JSON.stringify({ 1: { x: 5, y: 6 }, 2: { x: 40, y: 50 } }) },
 		)
 	})

@@ -52,7 +52,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -107,7 +107,7 @@ class AnonymisationRun {
 	 *
 	 * @return string|null The refusal, or null when it may run.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function refuse(AnonymisationClearance $clearance): ?string {
 		if ($clearance->hasLegalHold === true) {
@@ -189,7 +189,7 @@ class AnonymisationRun {
 	 *
 	 * @throws AnonymisationRefusedException When the plan would change nothing.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function plan(AnonymisationSubject $subject, string $salt): AnonymisationPlan {
 		$plan = $this->draftPlan(subject: $subject, salt: $salt);
@@ -242,7 +242,7 @@ class AnonymisationRun {
 	 *
 	 * @throws AnonymisationRefusedException When any target cannot be reached.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function apply(AnonymisationPlan $plan, array $targets): array {
 		if ($targets === []) {
@@ -352,7 +352,7 @@ class AnonymisationRun {
 	 *
 	 * @return array<string, mixed> The marker.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function marker(AnonymisationPlan $plan, string $state): array {
 		return [
@@ -376,7 +376,7 @@ class AnonymisationRun {
 	 *
 	 * @return string The fingerprint.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function fingerprint(string $salt): string {
 		return substr(hash('sha256', 'anonymisation-salt::'.$salt), 0, 12);

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Closure;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
 use OCP\EventDispatcher\Event;
 
@@ -42,10 +43,36 @@ final class SchemaDeclarationChecksEvent extends Event {
 	 * Constructor.
 	 *
 	 * @param Closure|null $warnsOnUnlinkable Answers, when a check runs, whether the save only warns about an unlinkable notification action.
+	 * @param Closure|null $storedSchema      Answers, when a check runs, the stored row of the schema an update is checking.
 	 */
-	public function __construct(private readonly ?Closure $warnsOnUnlinkable = null) {
+	public function __construct(
+		private readonly ?Closure $warnsOnUnlinkable = null,
+		private readonly ?Closure $storedSchema = null,
+	) {
 		parent::__construct();
 	}//end __construct()
+
+	/**
+	 * The stored row of the schema being checked: null on a create.
+	 *
+	 * Read when a check runs, not when it is contributed.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function storedSchema(): ?Schema {
+		if ($this->storedSchema === null) {
+			return null;
+		}
+
+		$stored = ($this->storedSchema)();
+		if ($stored instanceof Schema) {
+			return $stored;
+		}
+
+		return null;
+	}//end storedSchema()
 
 	/**
 	 * Whether the save being checked only warns about a notification url action that cannot be linked to.

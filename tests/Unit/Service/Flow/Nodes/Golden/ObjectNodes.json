@@ -147,14 +147,14 @@
                     "label": "Register",
                     "type": "select",
                     "help": "Create mode: the register the new object is created in. Name a register and schema, or a handoff, not both.",
-                    "optionsFrom": "/apps/openregister/api/registers"
+                    "optionsFrom": "/apps/openregister/api/v1/registers"
                 },
                 {
                     "key": "schema",
                     "label": "Schema",
                     "type": "select",
                     "help": "Create mode: the schema of the new object. Its properties are edited in the JSON pane as \"data\"; placeholders such as {{uuid}} are filled in from each item.",
-                    "optionsFrom": "/apps/openregister/api/schemas"
+                    "optionsFrom": "/apps/openregister/api/v1/schemas"
                 },
                 {
                     "key": "relation",
@@ -266,7 +266,7 @@
                     "type": "select",
                     "help": "The register the objects are read from.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/registers"
+                    "optionsFrom": "/apps/openregister/api/v1/registers"
                 },
                 {
                     "key": "schema",
@@ -274,7 +274,7 @@
                     "type": "select",
                     "help": "The schema of the objects to read. The filters are edited in the JSON pane as property/value pairs; placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/schemas"
+                    "optionsFrom": "/apps/openregister/api/v1/schemas"
                 },
                 {
                     "key": "fanOut",
@@ -404,7 +404,7 @@
                     "type": "select",
                     "help": "The register the objects are written into.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/registers"
+                    "optionsFrom": "/apps/openregister/api/v1/registers"
                 },
                 {
                     "key": "schema",
@@ -412,7 +412,7 @@
                     "type": "select",
                     "help": "The schema the objects are validated against. A slug is resolved within the chosen register only.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/schemas"
+                    "optionsFrom": "/apps/openregister/api/v1/schemas"
                 },
                 {
                     "key": "operation",

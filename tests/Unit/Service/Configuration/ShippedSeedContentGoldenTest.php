@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ShippedSeedContent;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Configuration\ShippedSeed;
 
@@ -81,9 +82,8 @@ class ShippedSeedContentGoldenTest extends TestCase {
 	 * @param array|null  $expected   What is written, or null.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testUpdate(array $stored, array $shipped, ?string $remembered, ?array $expected): void {
 		$content = new ShippedSeedContent();
 		if ($remembered === 'HASH') {

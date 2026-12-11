@@ -1,12 +1,12 @@
 <?php
 
-namespace Unit\Middleware;
+namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\TenantQuotaMiddleware;
 use OCA\OpenRegister\Middleware\TenantStatusException;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
@@ -19,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 class TenantQuotaMiddlewareTest extends TestCase {
-	/** @var OrganisationService&MockObject */
-	private OrganisationService $organisationService;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationService;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $userSession;
@@ -34,7 +34,7 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	private TenantQuotaMiddleware $middleware;
 
 	protected function setUp(): void {
-		$this->organisationService = $this->createMock(OrganisationService::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -74,6 +74,27 @@ class TenantQuotaMiddlewareTest extends TestCase {
 		$this->expectExceptionCode(403);
 
 		$this->middleware->beforeController('TestController', 'index');
+	}
+
+	/**
+	 * The way out of a suspended organisation stays open: switching away,
+	 * reading the list and reactivating it; every other request is refused.
+	 */
+	public function testSuspendedOrganisationLeavesTheWayOutOpen(): void {
+		$user = $this->createMock(IUser::class);
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$org = new Organisation();
+		$org->setStatus('suspended');
+		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
+
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'setActive');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'activate');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'index');
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\UiController', 'organisation');
+
+		$this->expectException(TenantStatusException::class);
+		$this->middleware->beforeController('OCA\\OpenRegister\\Controller\\OrganisationController', 'update');
 	}
 
 	public function testBlocksDeprovisioningOrganisation(): void {
@@ -180,9 +201,8 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	}
 
 	public function testANonJsonResponseIsReturnedUntouched(): void {
-		$org = new Organisation();
-		$org->setUuid('test-uuid');
-		$this->organisationService->expects($this->once())->method('getActiveOrganisation')->willReturn($org);
+		// Only JSON answers count against the bandwidth, so no organisation is read.
+		$this->organisationService->expects($this->never())->method('getActiveOrganisation');
 
 		$response = new Response();
 		$response->setStatus(204);
@@ -205,5 +225,44 @@ class TenantQuotaMiddlewareTest extends TestCase {
 
 		$this->assertSame($response, $returned);
 		$this->assertSame(['value' => INF], $returned->getData());
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
+	 */
+	public function testTheRenderedJsonBodyCountsAgainstTheBandwidth(): void {
+		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+			$this->markTestSkipped('APCu is not enabled for the CLI (apc.enable_cli=1).');
+		}
+
+		$org = new Organisation();
+		$org->setUuid('bandwidth-' . uniqid());
+		$this->organisationService->expects($this->once())->method('getActiveOrganisation')->willReturn($org);
+		$key = 'or_bw_' . $org->getUuid() . '_' . (new \DateTime())->format('YmdH');
+
+		$response = new JSONResponse(['a' => '<b>']);
+		$this->assertSame($response, $this->middleware->afterController('TestController', 'index', $response));
+		$this->assertFalse(apcu_fetch($key), 'nothing is counted before the body is rendered');
+
+		$body = $response->render();
+		$this->assertSame($body, $this->middleware->beforeOutput('TestController', 'index', $body));
+		$this->assertSame(strlen($body), apcu_fetch($key), 'the bytes of the body Nextcloud renders');
+
+		// A later output without a JSON answer before it counts nothing more.
+		$this->middleware->beforeOutput('TestController', 'index', 'more');
+		$this->assertSame(strlen($body), apcu_fetch($key));
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
+	 */
+	public function testANonJsonBodyAndAnAnswerWithoutOrganisationCountNothing(): void {
+		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
+
+		$this->middleware->afterController('TestController', 'index', new Response());
+		$this->assertSame('<html>', $this->middleware->beforeOutput('TestController', 'index', '<html>'));
+
+		$this->middleware->afterController('TestController', 'index', new JSONResponse(['x' => 1]));
+		$this->assertSame('{"x":1}', $this->middleware->beforeOutput('TestController', 'index', '{"x":1}'));
 	}
 }

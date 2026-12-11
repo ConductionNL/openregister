@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  */
 class DeclaredCredentialProvidersControllerTest extends TestCase {
 

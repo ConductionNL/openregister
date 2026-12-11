@@ -474,8 +474,6 @@ docker exec master-database-mysql-1 mysql -u nextcloud -pnextcloud -e "SELECT 1"
 ## References
 
 - [OpenRegister Documentation](../index.md)
-- [CMS Tool Source Code](../../lib/Tool/CMSTool.php)
-- [Agent Mapper](../../lib/Db/AgentMapper.php)
-- [Endpoint Service](../../lib/Service/EndpointService.php)
-- [Newman Tests](../../tests/newman/README.md)
+- [Endpoint Service](https://github.com/ConductionNL/openregister/blob/main/lib/Service/EndpointService.php)
+- [Newman Tests](https://github.com/ConductionNL/openregister/blob/main/tests/newman/README.md)
 

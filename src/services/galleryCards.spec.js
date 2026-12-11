@@ -1,5 +1,5 @@
 /**
- * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -89,9 +89,9 @@ describe('gallery cards', () => {
 		const record = { titel: 'Rood', foto: { id: 297 }, '@self': { id: 'uuid-1', register: 51, schema: 68 } }
 
 		expect(recordCover(record, { coverField: 'foto', cardSize: 'medium' }, {}))
-			.toBe('/index.php/apps/openregister/api/objects/51/68/uuid-1/files/297/preview?width=256&height=256')
+			.toBe('/index.php/apps/openregister/api/v1/objects/51/68/uuid-1/files/297/preview?width=256&height=256')
 		expect(previewUrl(297, 'medium', record))
-			.toBe('/index.php/apps/openregister/api/objects/51/68/uuid-1/files/297/preview?width=256&height=256')
+			.toBe('/index.php/apps/openregister/api/v1/objects/51/68/uuid-1/files/297/preview?width=256&height=256')
 	})
 
 	it('falls back to Nextcloud\'s preview service when the record is not known', () => {

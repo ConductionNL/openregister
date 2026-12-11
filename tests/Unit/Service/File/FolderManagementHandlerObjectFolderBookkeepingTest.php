@@ -33,9 +33,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
+use Exception;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
+use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
@@ -53,7 +57,7 @@ class FolderManagementHandlerObjectFolderBookkeepingTest extends TestCase {
 
 	private const REGISTER_PATH = 'Open Registers/Cases Register';
 
-	/** @var array<string, Folder&MockObject> Every folder in the fake root, by path below the user folder. */
+	/** @var array<string, Node&MockObject> Every node in the fake root, by path below the user folder. */
 	private array $folders = [];
 
 	private int $nextId = 500;
@@ -109,7 +113,7 @@ class FolderManagementHandlerObjectFolderBookkeepingTest extends TestCase {
 			userSession: $userSession,
 			groupManager: $groupManager,
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $recorder
 		);
@@ -128,7 +132,7 @@ class FolderManagementHandlerObjectFolderBookkeepingTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getId')->willReturn($id);
 		$folder->method('get')->willReturnCallback(
-			function (string $child) use ($path): Folder {
+			function (string $child) use ($path): Node {
 				$full = ltrim($path . '/' . $child, '/');
 				if (isset($this->folders[$full]) === false) {
 					throw new NotFoundException($full);
@@ -235,4 +239,57 @@ class FolderManagementHandlerObjectFolderBookkeepingTest extends TestCase {
 
 		$this->assertSame($this->folders[self::REGISTER_PATH . '/case-4'], $folder);
 	}//end testAnObjectGivenByUuidRecordsNothing()
+
+	/**
+	 * The first call makes the object folder under the register folder and returns its id, without saving the object.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutUpdateMakesTheFolderAndReturnsItsId(): void {
+		$object = $this->object(uuid: 'case-5');
+
+		$this->objectMapper->expects($this->never())->method('recordFolder');
+
+		$id = $this->handler->createObjectFolderWithoutUpdate(objectEntity: $object);
+
+		$this->assertArrayHasKey(self::REGISTER_PATH . '/case-5', $this->folders);
+		$this->assertSame($this->folders[self::REGISTER_PATH . '/case-5']->getId(), $id);
+		$this->assertNull($object->getFolder());
+	}//end testCreateWithoutUpdateMakesTheFolderAndReturnsItsId()
+
+	/**
+	 * A folder that already exists is reused: its id comes back and no second folder is made.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutUpdateReusesAnExistingFolder(): void {
+		$first  = $this->handler->createObjectFolderWithoutUpdate(objectEntity: $this->object(uuid: 'case-6'));
+		$count  = count($this->folders);
+		$second = $this->handler->createObjectFolderWithoutUpdate(objectEntity: $this->object(uuid: 'case-6'));
+
+		$this->assertSame($first, $second);
+		$this->assertCount($count, $this->folders);
+	}//end testCreateWithoutUpdateReusesAnExistingFolder()
+
+	/**
+	 * A file where the object folder should be is refused instead of being used as a folder.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCreateWithoutUpdateRefusesAFileInTheFoldersPlace(): void {
+		// Make the register folder, then put a file where case-7's folder goes.
+		$this->handler->createObjectFolderWithoutUpdate(objectEntity: $this->object(uuid: 'case-0'));
+		$this->folders[self::REGISTER_PATH . '/case-7'] = $this->createMock(File::class);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Object folder case-7 is a file, not a folder');
+
+		$this->handler->createObjectFolderWithoutUpdate(objectEntity: $this->object(uuid: 'case-7'));
+	}//end testCreateWithoutUpdateRefusesAFileInTheFoldersPlace()
 }//end class

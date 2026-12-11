@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectOwnershipControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectSharingControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -104,9 +105,8 @@ final class ObjectEndpointRouteAddressTest extends TestCase {
 	 * @param array<int, string> $extra      Route parameters after the id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testTheRouteAddressIsWhatTheBoundaryResolves(string $controller, string $action, array $extra): void {
 		$instance = $this->controller(kind: $controller);
 

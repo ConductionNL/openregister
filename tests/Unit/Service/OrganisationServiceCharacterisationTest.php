@@ -40,6 +40,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -372,10 +373,10 @@ class OrganisationServiceCharacterisationTest extends TestCase {
 	 * @param mixed $entry     The cached entry.
 	 * @param mixed $timestamp The cached timestamp.
 	 *
-	 * @dataProvider staleEntries
 	 *
 	 * @return void
 	 */
+	#[DataProvider('staleEntries')]
 	public function testAStaleCacheEntryFallsThroughToTheDatabase(mixed $entry, mixed $timestamp): void {
 		$this->signIn('alice');
 		$this->session->method('get')->willReturnMap(

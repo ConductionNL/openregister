@@ -43,6 +43,7 @@ use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
+use OCA\OpenRegister\Service\Outbound\OutboundAllowlist;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookService;
@@ -440,6 +441,13 @@ class WebhooksController extends Controller {
 	private ?IGroupManager $groupManager;
 
 	/**
+	 * The administered outbound allowlist a destination is checked against at save; null checks nothing.
+	 *
+	 * @var OutboundAllowlist|null
+	 */
+	private ?OutboundAllowlist $allowlist = null;
+
+	/**
 	 * Lets a holder of `webhook.own` manage their own webhooks; null: administrators only.
 	 *
 	 * @var WebhookOwnership|null
@@ -463,6 +471,7 @@ class WebhooksController extends Controller {
 		$this->logger = $services->mappers->logger;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
+		$this->allowlist = $services->allowlist;
 		$this->ownership = $services->ownership;
 	}//end __construct()
 
@@ -490,6 +499,36 @@ class WebhooksController extends Controller {
 
 		return $this->groupManager->isAdmin($user->getUID());
 	}//end isCurrentUserAdmin()
+
+	/**
+	 * The 422 a destination outside the administered outbound allowlist is refused with, or null.
+	 *
+	 * Checked at save, so the person who typed the destination hears it while
+	 * they are still there, not a delivery job at night (D-C40-3).
+	 *
+	 * @param mixed $url The destination as sent.
+	 *
+	 * @return JSONResponse|null The refusal naming the allowlist, or null when admitted.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+	 */
+	private function destinationRefused(mixed $url): ?JSONResponse {
+		if ($this->allowlist === null) {
+			return null;
+		}
+
+		$destination = '';
+		if (is_string($url) === true) {
+			$destination = $url;
+		}
+
+		$refusal = $this->allowlist->refusal(url: $destination);
+		if ($refusal === null) {
+			return null;
+		}
+
+		return new JSONResponse(data: ['error' => 'url: ' . $refusal, 'field' => 'url'], statusCode: 422);
+	}//end destinationRefused()
 
 	/**
 	 * The signed-in user, or null.
@@ -673,7 +712,7 @@ class WebhooksController extends Controller {
 	 * >
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)      Complex request parameter handling for flexible API
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
@@ -792,6 +831,27 @@ class WebhooksController extends Controller {
 	}//end show()
 
 	/**
+	 * The request's parameters for a new webhook, without what the client may not set.
+	 *
+	 * Drops internal `_` parameters and `id` (so a new record is created) and
+	 * `organisation`, which setOrganisationOnCreate() in the mapper sets from the
+	 * active session so the frontend cannot override it.
+	 *
+	 * @return array<string, mixed> The cleaned parameters.
+	 */
+	private function newWebhookInput(): array {
+		$data = $this->request->getParams();
+		foreach (array_keys($data) as $key) {
+			if (str_starts_with($key, '_') === true) {
+				unset($data[$key]);
+			}
+		}
+
+		unset($data['id'], $data['organisation']);
+		return $data;
+	}//end newWebhookInput()
+
+	/**
 	 * Create a new webhook
 	 *
 	 * @return JSONResponse JSON response with created webhook
@@ -810,24 +870,7 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove internal parameters (starting with '_').
-			foreach (array_keys($data) as $key) {
-				if (str_starts_with($key, '_') === true) {
-					unset($data[$key]);
-				}
-			}
-
-			// Remove ID if present to ensure a new record is created.
-			if (($data['id'] ?? null) !== null) {
-				unset($data['id']);
-			}
-
-			// Remove organisation from request data - it will be set automatically
-			// by setOrganisationOnCreate() in the mapper based on the active session.
-			// This prevents frontend from overriding the organisation assignment.
-			unset($data['organisation']);
+			$data = $this->newWebhookInput();
 
 			// Validate required fields.
 			if (empty($data['name']) === true || empty($data['url']) === true) {
@@ -837,6 +880,11 @@ class WebhooksController extends Controller {
 					],
 					statusCode: 400
 				);
+			}
+
+			$refused = $this->destinationRefused(url: $data['url']);
+			if ($refused !== null) {
+				return $refused;
 			}
 
 			if ($this->isCurrentUserAdmin() === false) {
@@ -886,6 +934,13 @@ class WebhooksController extends Controller {
 
 			// Remove ID from data if present.
 			unset($data['id']);
+
+			if (array_key_exists('url', $data) === true) {
+				$refused = $this->destinationRefused(url: $data['url']);
+				if ($refused !== null) {
+					return $refused;
+				}
+			}
 
 			$data = $this->ownedUpdate(id: $id, data: $data);
 			if ($data instanceof JSONResponse) {
@@ -1109,7 +1164,7 @@ class WebhooksController extends Controller {
 	 *   (the built-in ones plus those the installed apps declare); no tenant data.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -1260,7 +1315,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
@@ -1462,13 +1517,20 @@ class WebhooksController extends Controller {
 	 * @param WebhookLogQuery $query The query.
 	 *
 	 * @return array{results: array, total: int} The page.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(WebhookLogQuery $query): array {
-		$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
-		$total = count($this->webhookLogMapper->findAll(limit: null, offset: null));
+		$logs  = [];
+		$total = 0;
 		if ($query->webhookId !== null) {
 			$logs  = $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset));
-			$total = count($this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: ListQuery::unbounded()));
+			$total = $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId);
+		}
+
+		if ($query->webhookId === null) {
+			$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
+			$total = $this->webhookLogMapper->countAll();
 		}
 
 		if ($query->success !== null) {
@@ -1591,7 +1653,7 @@ class WebhooksController extends Controller {
 	 * @throws DoesNotExistException When no log entry has this id; retry() answers 404.
 	 * @throws \Exception When reading or redelivering the log fails; retry() answers 500.
 	 */
-	private function retryLog(int $logId, bool $isAdmin=true): JSONResponse {
+	private function retryLog(int $logId, bool $isAdmin): JSONResponse {
 		$log = $this->webhookLogMapper->find($logId);
 		if ($isAdmin === false
 			&& $this->mayManage(webhook: $this->webhookMapper->find($log->getWebhook())) === false
@@ -1645,7 +1707,7 @@ class WebhooksController extends Controller {
 	 */
 	private function retryPayload(WebhookLog $log): array {
 		if ($log->getRequestBody() !== null) {
-			$decoded = json_decode($log->getRequestBody() ?? '{}', true);
+			$decoded = json_decode($log->getRequestBody(), true);
 			if (is_array($decoded) === true) {
 				return $decoded;
 			}

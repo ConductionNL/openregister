@@ -24,42 +24,28 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
  * The object, schema and register mappers of TextExtractionService.
+ *
+ * The schema and register mappers are Kernel contracts. The object mapper stays
+ * MagicMapperInterface until ObjectHandler reads through the object reader port.
+ *
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class TextExtractionObjects {
 	/**
-	 * Mapper for object entities.
+	 * Bundle the mappers.
 	 *
-	 * @var MagicMapperInterface
+	 * @param MagicMapperInterface    $objectEntityMapper Finds the object a queued extraction is for.
+	 * @param SchemaMapperInterface   $schemaMapper       Mapper for schemas.
+	 * @param RegisterMapperInterface $registerMapper     Mapper for registers.
 	 */
-	public readonly MagicMapperInterface $objectEntityMapper;
-
-	/**
-	 * Mapper for schemas.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	public readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Mapper for registers.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Take the mappers from the schema catalog.
-	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
-	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
-		$this->objectEntityMapper = $catalog->tables();
-		$this->schemaMapper = $catalog->schemas();
-		$this->registerMapper = $catalog->registers();
+	public function __construct(
+		public readonly MagicMapperInterface $objectEntityMapper,
+		public readonly SchemaMapperInterface $schemaMapper,
+		public readonly RegisterMapperInterface $registerMapper,
+	) {
 	}//end __construct()
 }//end class

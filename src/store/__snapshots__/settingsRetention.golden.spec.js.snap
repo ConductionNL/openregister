@@ -12,7 +12,7 @@ exports[`settings retention and mass validate golden mass validates: all options
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 50,
         "collectErrors": true,
@@ -52,7 +52,7 @@ exports[`settings retention and mass validate golden mass validates: all options
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 50,
         "collectErrors": true,
@@ -101,7 +101,7 @@ exports[`settings retention and mass validate golden mass validates: all options
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 50,
         "collectErrors": true,
@@ -150,7 +150,7 @@ exports[`settings retention and mass validate golden mass validates: all options
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 50,
         "collectErrors": true,
@@ -190,7 +190,7 @@ exports[`settings retention and mass validate golden mass validates: empty optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -230,7 +230,7 @@ exports[`settings retention and mass validate golden mass validates: empty optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -279,7 +279,7 @@ exports[`settings retention and mass validate golden mass validates: empty optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -328,7 +328,7 @@ exports[`settings retention and mass validate golden mass validates: empty optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -368,7 +368,7 @@ exports[`settings retention and mass validate golden mass validates: falsy optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -408,7 +408,7 @@ exports[`settings retention and mass validate golden mass validates: falsy optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -457,7 +457,7 @@ exports[`settings retention and mass validate golden mass validates: falsy optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -506,7 +506,7 @@ exports[`settings retention and mass validate golden mass validates: falsy optio
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -546,7 +546,7 @@ exports[`settings retention and mass validate golden mass validates: no options,
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -586,7 +586,7 @@ exports[`settings retention and mass validate golden mass validates: no options,
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -635,7 +635,7 @@ exports[`settings retention and mass validate golden mass validates: no options,
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,
@@ -684,7 +684,7 @@ exports[`settings retention and mass validate golden mass validates: no options,
   },
   "posted": [
     [
-      "url:/apps/openregister/api/settings/mass-validate",
+      "url:/apps/openregister/api/v1/settings/mass-validate",
       {
         "batchSize": 1000,
         "collectErrors": false,

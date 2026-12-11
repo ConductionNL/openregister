@@ -21,7 +21,7 @@ jest.mock('vue-material-design-icons/Plus.vue', () => ({ __esModule: true, defau
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../../../modals/settings/EditWorkingCalendarModal.vue', () => ({ __esModule: true, default: {} }))
 
-const LIST = '/gen/apps/openregister/api/objects/flow-timers/working-calendar'
+const LIST = '/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar'
 
 /**
  * A section context with its data, its methods and an identity `t`.

@@ -166,6 +166,11 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 			'rule' => $refusal->rule,
 			'reason' => $refusal->reason,
 		];
+		// The object a row grant was judged against, so the refusal names what was refused.
+		if ($scope->object !== null) {
+			$summary['object'] = $scope->object;
+		}
+
 		$this->write(entry: new ExportAuditEntry(outcome: self::OUTCOME_REFUSED, summary: $summary, scope: $scope));
 	}//end recordRefusal()
 

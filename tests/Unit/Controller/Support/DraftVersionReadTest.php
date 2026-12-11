@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class DraftVersionReadTest extends TestCase {
 
@@ -102,6 +102,10 @@ class DraftVersionReadTest extends TestCase {
 			$read->stamped(rendered: ['title' => 'New title', '@self' => ['id' => 'obj-1']])
 		);
 		self::assertSame(['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3'], $read->stamped(rendered: [])['@self']['_version']);
+		self::assertSame(
+			['@self' => ['_version' => ['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3']]],
+			$read->stamped(rendered: ['@self' => 'not an object'])
+		);
 	}//end testTheRenderedObjectIsStampedWithItsVersion()
 
 	/**

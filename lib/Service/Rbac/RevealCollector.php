@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Collects the reveals of audited properties, for one request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealCollector {
 
@@ -111,7 +111,7 @@ class RevealCollector {
 	 *
 	 * @return bool True only on an explicit true.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function isAudited(?array $propertyRules): bool {
 		if ($propertyRules === null) {
@@ -129,7 +129,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function recordReveal(PropertyReveal $reveal, ?int $registerId = null): void {
 		// A reveal that cannot name all three is not an answer to "who saw
@@ -158,6 +158,37 @@ class RevealCollector {
 	}//end recordReveal()
 
 	/**
+	 * Record one trusted match on a reveal-only identifier, as a reveal.
+	 *
+	 * Every match is its own entry (no deduplication): each one tells the
+	 * calling app again whether a person with that number exists. The entry
+	 * names the first matching row, or none; the number itself is never kept.
+	 *
+	 * @param IdentifierMatchReveal $match      Who asked, through which app, on which property, and what matched.
+	 * @param int|null              $schemaId   The schema, for the entry.
+	 * @param int|null              $registerId The register, for the entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/semantic-schema-references/spec.md
+	 */
+	public function recordIdentifierMatch(IdentifierMatchReveal $match, ?int $schemaId = null, ?int $registerId = null): void {
+		$this->pending['match|' . count($this->pending) . '|' . bin2hex(random_bytes(4))] = [
+			'action' => self::ACTION,
+			'user' => $match->userId,
+			'object' => ($match->matchedUuids[0] ?? ''),
+			'property' => $match->property,
+			'schema' => $schemaId,
+			'register' => $registerId,
+			'match' => [
+				'identifier' => $match->identifier,
+				'callingApp' => $match->callingApp,
+				'matched' => count($match->matchedUuids),
+			],
+		];
+	}//end recordIdentifierMatch()
+
+	/**
 	 * Record that a trusted internal run read audited properties (D-3).
 	 *
 	 * ONE ENTRY PER RUN, not per row. An export job or a retention sweep reads
@@ -170,7 +201,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function recordProcess(RevealingProcess $run, int $revealed): void {
 		if ($run->process === '') {
@@ -197,7 +228,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function beginProcess(RevealingProcess $run): void {
 		$this->processes[] = ['run' => $run, 'revealed' => 0];
@@ -208,7 +239,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function endProcess(): void {
 		$frame = array_pop($this->processes);
@@ -224,7 +255,7 @@ class RevealCollector {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function inProcess(): bool {
 		return $this->processes !== [];
@@ -237,7 +268,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function countProcessReveals(int $revealed): void {
 		if ($this->processes === [] || $revealed <= 0) {
@@ -256,7 +287,7 @@ class RevealCollector {
 	 *
 	 * @return array<int, array<string, mixed>> The entries, in the order they were seen.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function take(): array {
 		$entries = array_values($this->pending);
@@ -271,7 +302,7 @@ class RevealCollector {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function count(): int {
 		return count($this->pending);
@@ -285,7 +316,7 @@ class RevealCollector {
 	 *
 	 * @return bool True when the bound was passed.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function overflowed(): bool {
 		return $this->overflowed;

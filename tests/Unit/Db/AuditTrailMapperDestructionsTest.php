@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
  */
 
 declare(strict_types=1);
@@ -39,6 +39,10 @@ use Psr\Log\NullLogger;
  *
  * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 class AuditTrailMapperDestructionsTest extends TestCase {
 

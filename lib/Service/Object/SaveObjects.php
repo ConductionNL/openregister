@@ -60,8 +60,9 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -401,7 +402,7 @@ class SaveObjects {
 	 */
 	private function openBulkSaveRun(int $totalObjects): BulkSaveRun {
 		$run = new BulkSaveRun();
-		$run->startTime    = microtime(true);
+		$run->timings->startTime = microtime(true);
 		$run->totalObjects = $totalObjects;
 		$run->result       = $this->initializeSaveResult(totalObjects: $totalObjects);
 
@@ -450,7 +451,7 @@ class SaveObjects {
 	 *
 	 * @return array<int, array<string, mixed>> The rows within the cap.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private function applyBulkQuota(BulkSaveRun $run, array $rows): array {
 		$quota = $this->checks->rowRules?->quota;
@@ -544,7 +545,7 @@ class SaveObjects {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
@@ -559,7 +560,7 @@ class SaveObjects {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function allRejectedResult(BulkSaveRun $run): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 		$run->result['performance'] = [
 			'totalTime' => round($totalTime, 3),
 			'totalTimeMs' => round($totalTime * 1000, 2),
@@ -614,7 +615,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -735,7 +736,7 @@ class SaveObjects {
 	 * @return array<string, int|float>
 	 */
 	private function bulkPerformance(BulkSaveRun $run, int $processedCount): array {
-		$totalTime = microtime(true) - $run->startTime;
+		$totalTime = microtime(true) - $run->timings->startTime;
 
 		return [
 			'totalTime' => round($totalTime, 3),
@@ -744,8 +745,8 @@ class SaveObjects {
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
-			'safeguardsMs' => $run->safeguardMs,
-			'prepareMs' => $run->prepareMs,
+			'safeguardsMs' => $run->timings->safeguardMs,
+			'prepareMs' => $run->timings->prepareMs,
 		];
 	}//end bulkPerformance()
 
@@ -899,7 +900,7 @@ class SaveObjects {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private static function noteStoredRow(SafeguardBatchRun $batch, BulkSafeguardRun $run): void {
 		if ($run->rowExisting !== null && (string)$run->rowUuid !== '') {
@@ -1066,7 +1067,7 @@ class SaveObjects {
 
 		$run->rowSchema = $this->resolveSafeguardRowSchema(object: $row, defaultSchema: $run->defaultSchema);
 		if ($run->rowSchema === null) {
-			return [$row, $this->schemalessRowRefusal(run: $run)];
+			return [$row, $this->schemalessRowRefusal(row: $row, run: $run)];
 		}
 
 		$this->resolveSafeguardRowTarget(row: $row, run: $run);
@@ -1106,7 +1107,11 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $run->rowSchema, incoming: $row, stored: ($run->rowExisting->getObject() ?? [])));
+		return ExplicitRevealRules::restoreMasked(write: new MaskedWrite(
+			schema: $run->rowSchema,
+			incoming: $row,
+			stored: $run->rowExisting->getObject()
+		));
 	}//end restoreRevealedValues()
 
 	/**
@@ -1115,15 +1120,28 @@ class SaveObjects {
 	 * A row that names no schema in a mixed-schema batch is let through, so the downstream
 	 * preparation records it as invalid with the proper error. A row without a schema
 	 * because the batch schema could not be loaded is refused while RBAC applies: the RBAC
-	 * gate is the check, and skipping it would be a decision to write without one.
+	 * gate is the check, and skipping it would be a decision to write without one. The
+	 * same holds for a row whose own `@self.schema` names a schema that cannot be loaded
+	 * (#5144): imports, flows and MCP reach saveObjects() without the controller's
+	 * refusedRowSchemas() gate, so a failed load must not become an unchecked write.
 	 *
+	 * @param array            $row The row
 	 * @param BulkSafeguardRun $run The safeguard pass
 	 *
 	 * @return string|null
 	 */
-	private function schemalessRowRefusal(BulkSafeguardRun $run): ?string {
-		if ($run->rbac === true && $run->schemaUnresolved === true) {
+	private function schemalessRowRefusal(array $row, BulkSafeguardRun $run): ?string {
+		if ($run->rbac === false) {
+			return null;
+		}
+
+		if ($run->schemaUnresolved === true) {
 			return 'Schema could not be resolved; refusing to write a row whose permissions cannot be checked.';
+		}
+
+		$named = ($row['@self']['schema'] ?? null);
+		if ($named !== null && $named !== '') {
+			return 'The schema this row names could not be loaded; refusing to write a row whose permissions cannot be checked.';
 		}
 
 		return null;
@@ -1584,7 +1602,7 @@ class SaveObjects {
 	 * @return string|null
 	 */
 	private static function unguardedPropertyRefusal(Schema $schema): ?string {
-		if ($schema->hasPropertyAuthorization() === true) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true) {
 			return 'Property authorization is unavailable, so a row of a schema with property rules cannot be checked';
 		}
 
@@ -4264,7 +4282,7 @@ class SaveObjects {
 			return [];
 		}
 
-		$declared = array_keys($schema->getProperties() ?? []);
+		$declared = array_keys($schema->getProperties());
 
 		return array_values(array_filter(self::OVERLAPPING_METADATA_FIELDS, static fn (string $field): bool => in_array($field, $declared, true)));
 	}//end declaredMetadataFields()

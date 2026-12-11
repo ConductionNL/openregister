@@ -215,7 +215,10 @@ class ConflictReport implements ConflictReportInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
 	 */
 	private function readingsFor(ConflictRun $run, string $property): array {
-		if ($this->properties->canReadProperty(property: new SchemaProperty(schema: $run->schema, name: $property), request: new PropertyAccessRequest(object: $run->current)) === false) {
+		if ($this->properties->canReadProperty(
+			property: new SchemaProperty(schema: $run->schema, name: $property),
+			request: new PropertyAccessRequest(object: $run->current)
+		) === false) {
 			// Named, valueless. The caller learns their write collided and
 			// learns nothing they could not have read.
 			return ['status' => self::WITHHELD];

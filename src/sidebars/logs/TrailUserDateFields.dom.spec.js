@@ -70,7 +70,7 @@ describe('TrailUserDateFields', () => {
 		expect(fromPicker.props('type')).toBe('datetime-local')
 		expect(toPicker.props('modelValue')).toBe('2026-02-01T00:00')
 		expect(toPicker.props('label')).toBe('To date')
-		expect(wrapper.find('.filterGroup label').text()).toBe('Date Range')
+		expect(wrapper.find('.filterGroup label').text()).toBe('Date range')
 	})
 
 	it('defaults to no users, no options and no dates', () => {

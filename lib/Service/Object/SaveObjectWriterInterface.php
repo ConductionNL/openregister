@@ -53,6 +53,8 @@ interface SaveObjectWriterInterface {
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function saveObject(
 		array $data,

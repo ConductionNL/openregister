@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Service\Configuration
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -89,6 +90,7 @@ class SeedDirectoryImporterTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$this->removeTree(path: dirname($this->dir));
 		WriteCause::reset();
 	}//end tearDown()
@@ -262,6 +264,32 @@ class SeedDirectoryImporterTest extends TestCase {
 		self::assertSame(2, $report->files[1]['counts']['objects']['imported']);
 		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
 	}//end testAFileTheImportRejectsIsNamedAndOthersImport()
+
+	public function testAFileThatFailsToReadIsRefusedAndOthersImport(): void {
+		$this->seedFiles();
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): string|false => basename((string) $args[0]) === '20-objects.json' ? false : $real(...$args)
+		);
+
+		$report = $this->importer()->import();
+
+		self::assertSame(['openregister-seed.10-registers'], array_column($this->imports, 'appId'));
+		self::assertSame('20-objects.json', $report->files[1]['file']);
+		self::assertSame(SeedReport::FILE_REFUSED, $report->files[1]['status']);
+		self::assertSame('20-objects.json could not be read', $report->files[1]['failures'][0]['reason']);
+		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
+	}//end testAFileThatFailsToReadIsRefusedAndOthersImport()
+
+	public function testADirectoryThatCannotBeListedImportsNothing(): void {
+		$this->seedFiles();
+		FunctionShadow::override('scandir', static fn (array $args, callable $real): false => false);
+
+		$report = $this->importer()->import();
+
+		self::assertSame([], $this->imports);
+		self::assertSame([], $report->files);
+	}//end testADirectoryThatCannotBeListedImportsNothing()
 
 	public function testNoSettingDoesNothing(): void {
 		$this->setting = '  ';

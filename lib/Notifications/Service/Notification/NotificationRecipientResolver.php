@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IServerContainer;
@@ -204,7 +204,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @return array{uids: array<int, string>, unresolved: array<int, array{kind: string, id: string, reason: string}>}
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
 	 */
 	private function resolveReferrersEntry(array $entry, RecipientSource $source): array {
 		try {
@@ -214,7 +214,10 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		}
 
 		if (($referrers instanceof ReferrerRecipients) === false) {
-			return ['uids' => [], 'unresolved' => [['kind' => 'referrers', 'id' => (string)($entry['schema'] ?? ''), 'reason' => 'referrers lookup unavailable']]];
+			return [
+				'uids' => [],
+				'unresolved' => [['kind' => 'referrers', 'id' => (string)($entry['schema'] ?? ''), 'reason' => 'referrers lookup unavailable']]
+			];
 		}
 
 		return $referrers->resolve(
@@ -517,7 +520,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			return [];
 		}
 
-		$readable = $this->serverContainer->get(PermissionHandlerInterface::class)
+		$readable = $this->serverContainer->get(ObjectAccessInterface::class)
 			->getReadableByUsers(object: $object);
 		if ($readable === []) {
 			return $uids;

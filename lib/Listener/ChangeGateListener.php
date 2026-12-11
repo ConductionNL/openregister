@@ -39,21 +39,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\DraftVersion;
-use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
-use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -115,19 +115,17 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemas       Resolves the written object's schema.
-	 * @param DraftService          $drafts        Stores the pending change.
-	 * @param DraftVersionMapper    $draftVersions Finds the pending changes already open.
-	 * @param IUserSession          $userSession   The submitter.
-	 * @param IGroupManager         $groups        The submitter's groups, for the exemption.
-	 * @param LoggerInterface       $logger        Logs a gate that fails closed.
+	 * @param SchemaMapperInterface $schemas     Resolves the written object's schema.
+	 * @param ObjectDraftsInterface $drafts      Stores, finds, merges and discards the pending changes (draft versions).
+	 * @param IUserSession          $userSession The submitter.
+	 * @param IGroupManager         $groups      The submitter's groups, for the exemption.
+	 * @param LoggerInterface       $logger      Logs a gate that fails closed.
 	 * @param ApprovalChainSequences|null $sequences The chain's task sequence, started for each held change.
 	 * @param ObjectOperationsInterface|null $objects The object write path an approved change is applied through.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly DraftService $drafts,
-		private readonly DraftVersionMapper $draftVersions,
+		private readonly ObjectDraftsInterface $drafts,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groups,
 		private readonly LoggerInterface $logger,
@@ -287,24 +285,25 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		$submitter = (string)$this->userSession->getUser()?->getUID();
-		$draft = $this->drafts->create(
-			object: $base,
-			key: $this->nextKey(objectUuid: (string)$base->getUuid()),
-			name: $chainKey,
-			changes: $changes,
-			actor: $submitter
-		);
+		$key       = $this->nextKey(objectUuid: (string)$base->getUuid());
 
-		if ($template !== null) {
-			$this->startDecision(template: $template, base: $base, submitter: $submitter);
-		}
+		// The held write throws out of the save and its transaction rolls back;
+		// the pending change and its approval tasks are written once it has.
+		AfterCommitQueue::afterSettle(
+			function () use ($base, $key, $chainKey, $changes, $submitter, $template): void {
+				$this->drafts->createDraftVersion(object: $base, key: $key, name: $chainKey, changes: $changes, actor: $submitter);
+				if ($template !== null) {
+					$this->startDecision(template: $template, base: $base, submitter: $submitter);
+				}
+			}
+		);
 
 		$event->setErrors(
 			[
 				'code' => self::CODE_PENDING,
 				'status' => 202,
 				'message' => sprintf('This change waits for approval through chain "%s".', $chainKey),
-				'pendingChange' => (string)$draft->getDraftKey(),
+				'pendingChange' => $key,
 				'object' => (string)$base->getUuid(),
 				'chain' => $chainKey,
 			]
@@ -453,7 +452,7 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		if ($approved === false) {
-			$this->draftVersions->delete($held['draft']);
+			$this->drafts->deleteDraftVersion(draft: $held['draft']);
 			$this->logger->info(
 				message: '[ChangeGateListener] the pending change {key} of {object} was rejected and discarded.',
 				context: ['key' => (string)$held['draft']->getDraftKey(), 'object' => $held['anchor']]
@@ -528,7 +527,7 @@ class ChangeGateListener implements IEventListener {
 		$live   = $this->liveRecord(uuid: $anchor);
 		$data   = ($draft->getDelta() ?? []);
 		if ($live !== null) {
-			$data = $this->drafts->merged(object: $live, draft: $draft);
+			$data = $this->drafts->mergedDraftVersion(object: $live, draft: $draft);
 		}
 
 		$register = (string)($draft->getObjectRegister() ?? $live?->getRegister() ?? '');
@@ -552,7 +551,7 @@ class ChangeGateListener implements IEventListener {
 			unset(self::$releasing[$anchor]);
 		}
 
-		$this->draftVersions->delete($draft);
+		$this->drafts->deleteDraftVersion(draft: $draft);
 	}//end applyChange()
 
 	/**
@@ -601,7 +600,7 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function openPendingChange(string $objectUuid, string $chainKey): ?DraftVersion {
-		foreach ($this->draftVersions->findForObject(objectUuid: $objectUuid) as $draft) {
+		foreach ($this->drafts->draftVersionsOf(objectUuid: $objectUuid) as $draft) {
 			if (str_starts_with((string)$draft->getDraftKey(), self::KEY_PREFIX) === true && $draft->getName() === $chainKey) {
 				return $draft;
 			}
@@ -619,7 +618,7 @@ class ChangeGateListener implements IEventListener {
 	 */
 	private function nextKey(string $objectUuid): string {
 		$highest = 0;
-		foreach ($this->draftVersions->findForObject(objectUuid: $objectUuid) as $draft) {
+		foreach ($this->drafts->draftVersionsOf(objectUuid: $objectUuid) as $draft) {
 			$key = (string)$draft->getDraftKey();
 			if (preg_match('/^' . self::KEY_PREFIX . '(\d+)$/', $key, $match) === 1) {
 				$highest = max($highest, (int)$match[1]);
@@ -681,9 +680,6 @@ class ChangeGateListener implements IEventListener {
 	 */
 	private static function dataOf(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		$own = [];
 		foreach ($data as $field => $value) {

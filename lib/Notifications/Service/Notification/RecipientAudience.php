@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
  * caller states which side of the organisation the recipient is on, and a
  * reader of the call site can see the answer without opening this file.
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 enum RecipientAudience: string {
 
@@ -50,7 +50,7 @@ enum RecipientAudience: string {
 	 *
 	 * @return boolean True when the recipient belongs to the organisation.
 	 *
-	 * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function isInternal(): bool {
 		return $this === self::Internal;

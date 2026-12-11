@@ -34,6 +34,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Party\PartyParent
  * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
+ * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
+ * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class PartyParentTest extends TestCase {
 
@@ -68,7 +71,7 @@ final class PartyParentTest extends TestCase {
 		$answer = (new PartyParent())->parentOf(schema: $this->schema(party: $party));
 
 		// A tree of parties names its nodes by it when an object has no name of its own.
-		self::assertSame(expected: 'handelsnaam', actual: $answer['nameProperty']);
+		self::assertSame('handelsnaam', $answer['nameProperty']);
 	}
 
 	public function testAMissingDepthFallsBackToThePartyModelsDefault(): void {

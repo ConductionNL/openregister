@@ -47,13 +47,16 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -82,8 +85,6 @@ use Throwable;
  *
  * @package OCA\OpenRegister\Db
  *
- * @method AuditTrail insert(Entity $entity)
- * @method AuditTrail update(Entity $entity)
  * @method AuditTrail insertOrUpdate(Entity $entity)
  * @method AuditTrail delete(Entity $entity)
  * @method AuditTrail findEntity(IQueryBuilder $query)
@@ -105,7 +106,10 @@ use Throwable;
  */
 class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
-	use TrailRetentionTrait;
+	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
+	use TrailRetentionTrait {
+		clearAllLogs as private;
+	}
 
 	/**
 	 * The trail this mapper holds, as its retention log messages name it.
@@ -113,6 +117,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @var string
 	 */
 	private const TRAIL_NOUN = 'audit trail';
+
+	/**
+	 * Rows tombstoned per transaction by a purge.
+	 *
+	 * @var integer
+	 */
+	private const TOMBSTONE_WINDOW = 500;
 
 	/**
 	 * The only slug backfill mode: fill slugs that are missing (a set slug is never rewritten).
@@ -265,7 +276,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -284,6 +295,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *   that produced this row.
 	 * - Token: which token, whose, and for which consumer.
 	 * - Organisation context: the organisation code acted for.
+	 * - Acting agent: the MCP agent a tool call was made for.
 	 * - Elevation: the declared action that elevated the write, who ran it,
 	 *   and that it ran as the system (ADR-099).
 	 *
@@ -296,13 +308,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function applyAttributions(AuditTrail $auditTrail): void {
 		$this->processContext()?->stampFlowFrame(auditTrail: $auditTrail);
 		AuditTrailCollaborators::purposeAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::tokenAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::organisationContextAttribution()->apply(auditTrail: $auditTrail);
+		AuditTrailCollaborators::actingAgentAttribution()->apply(auditTrail: $auditTrail);
 		$this->applyElevation(auditTrail: $auditTrail);
 	}//end applyAttributions()
 
@@ -555,44 +568,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end find()
 
 	/**
-	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
-	 *
-	 * @var string[]
-	 */
-	public const QUERY_COLUMNS = [
-		'id',
-		'uuid',
-		'schema',
-		'register',
-		'object',
-		'object_uuid',
-		'action',
-		'changed',
-		'user',
-		'user_name',
-		'session',
-		'request',
-		'ip_address',
-		'version',
-		'created',
-		// Flow attribution. Absent from this allowlist a filter is
-		// not rejected — it is silently DROPPED by the `continue`
-		// in findTrail(), so `?flow_run=<uuid>` would return the whole
-		// unfiltered audit trail with a 200 and read as a run that
-		// had touched everything on the instance.
-		'flow_run',
-		'flow_node',
-		'flow_step',
-		// The cause and its run. Absent from this allowlist a
-		// filter is not rejected, it is silently DROPPED by the
-		// `continue` in findTrail() — so `?cause=import` would answer the
-		// WHOLE unfiltered trail with a 200 and read as a load
-		// that had touched everything on the instance.
-		'cause',
-		'cause_run',
-	];
-
-	/**
 	 * Request-shaped filter names findTrail() reads as their column.
 	 *
 	 * The audit-trail rows serialise their attribution as `flowRun`,
@@ -637,6 +612,35 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end findTrail()
 
 	/**
+	 * The number of audit trails a listing's filters match, counted in the database.
+	 *
+	 * The same filters as findTrail() (system variables and unknown columns
+	 * ignored, FILTER_ALIASES applied, `created` ranges); no search, sort or
+	 * page. Before, the count read and hydrated every matching row.
+	 *
+	 * @param array $filters The filters, keyed by column.
+	 *
+	 * @return int The number of matching rows.
+	 *
+	 * @throws InvalidArgumentException When a `created` bound uses an unsupported operator.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 */
+	public function countTrail(array $filters): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from('openregister_audit_trails');
+
+		$this->applyFindFilters(qb: $qb, filters: $filters);
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countTrail()
+
+	/**
 	 * Find all audit trails with filters and sorting.
 	 *
 	 * The released signature, kept for apps written against it; it answers
@@ -677,6 +681,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Add the search on the changed field, when a search term is provided.
 	 *
+	 * The column is JSON: PostgreSQL has no LIKE on `json` ("operator does not
+	 * exist: json ~~ unknown"), so the column is cast to text first, and the
+	 * term matches literally, ignoring case. The SQL mirrors Db\LikeOperator,
+	 * restated here because the audit trail (Compliance) may not reach that
+	 * Core class directly (ADR-013 Rule 1).
+	 *
 	 * @param IQueryBuilder $qb     The query being built.
 	 * @param string|null   $search The search term, if any.
 	 *
@@ -685,12 +695,43 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyChangedSearch(IQueryBuilder $qb, string|null $search): void {
-		if ($search !== null && $search !== '') {
-			$qb->andWhere(
-				$qb->expr()->like('changed', $qb->createNamedParameter('%' . $search . '%'))
-			);
+		if ($search === null || $search === '') {
+			return;
 		}
+
+		$pattern = (string)$qb->createNamedParameter('%' . addcslashes($search, '\\%_') . '%');
+		$qb->andWhere($qb->createFunction($this->changedLikeCondition(patternSql: $pattern)));
 	}//end applyChangedSearch()
+
+	/**
+	 * The case-insensitive LIKE on the `changed` column, cast to text, for this platform.
+	 *
+	 * @param string $patternSql The bound pattern placeholder.
+	 *
+	 * @return string The SQL condition.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function changedLikeCondition(string $patternSql): string {
+		$platform = $this->db->getDatabasePlatform();
+		$class    = '';
+		if (is_object($platform) === true) {
+			$class = $platform::class;
+		}
+
+		if (stripos($class, 'PostgreSQL') !== false) {
+			// ILIKE is case-insensitive; backslash is the default LIKE escape.
+			return "CAST(changed AS TEXT) ILIKE {$patternSql}";
+		}
+
+		if (stripos($class, 'Sqlite') !== false) {
+			// SQLite has no default LIKE escape character, so name it.
+			return "LOWER(CAST(changed AS TEXT)) LIKE LOWER({$patternSql}) ESCAPE '\\'";
+		}
+
+		// MySQL / MariaDB: LOWER on both sides stays case-insensitive under a binary collation.
+		return "LOWER(CAST(changed AS CHAR)) LIKE LOWER({$patternSql})";
+	}//end changedLikeCondition()
 
 	/**
 	 * Apply the filters of findTrail(): system variables (starting with _) and
@@ -703,7 +744,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 * @spec openspec/changes/flow-object-attribution
+	 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
 	 */
 	private function applyFindFilters(IQueryBuilder $qb, array $filters): void {
 		$filters = array_filter(
@@ -715,12 +756,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		);
 
 		foreach ($filters as $field => $value) {
-			$field = (self::FILTER_ALIASES[$field] ?? $field);
+			$field = self::filterColumn(field: (self::FILTER_ALIASES[$field] ?? $field), value: $value);
 			if (in_array(
 				$field,
 				self::QUERY_COLUMNS
 			) === false
 			) {
+				continue;
+			}
+
+			if ($field === 'created' && is_array($value) === true && array_is_list($value) === false) {
+				self::applyCreatedRange(qb: $qb, bounds: $value);
 				continue;
 			}
 
@@ -732,6 +778,50 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$qb->andWhere($this->scalarFilterExpression(qb: $qb, term: new AuditTrailFilterTerm(field: $field, value: $value)));
 		}
 	}//end applyFindFilters()
+
+	/**
+	 * The column a filter reads: `object` holds the object's numeric id, so an
+	 * `object` filter that is not a number (a UUID, as the audit page's object
+	 * field sends) reads `object_uuid`. Compared with the integer column it
+	 * matched nothing on MySQL and failed the whole list on PostgreSQL.
+	 *
+	 * @param string $field The filter's column.
+	 * @param mixed  $value The filter's value.
+	 *
+	 * @return string The column to read.
+	 */
+	private static function filterColumn(string $field, mixed $value): string {
+		if ($field === 'object' && is_scalar($value) === true && ctype_digit((string)$value) === false) {
+			return 'object_uuid';
+		}
+
+		return $field;
+	}//end filterColumn()
+
+	/**
+	 * Bound the creation time: `created` as `['gte' => ..., 'lte' => ..., 'lt' => ...]`,
+	 * each a `Y-m-d H:i:s` datetime. Any other operator is refused rather than
+	 * dropped, because a dropped bound answers the whole trail.
+	 *
+	 * @param IQueryBuilder         $qb     The query being built.
+	 * @param array<string, mixed>  $bounds The operators and their datetimes.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an operator other than gte, lte or lt is given.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	private static function applyCreatedRange(IQueryBuilder $qb, array $bounds): void {
+		$unknown = array_diff(array_keys($bounds), ['gte', 'lte', 'lt']);
+		if ($unknown !== []) {
+			throw new InvalidArgumentException('Unsupported audit trail filter operator for created: ' . implode(', ', $unknown));
+		}
+
+		foreach ($bounds as $operator => $datetime) {
+			$qb->andWhere($qb->expr()->$operator('created', $qb->createNamedParameter((string) $datetime, IQueryBuilder::PARAM_STR)));
+		}
+	}//end applyCreatedRange()
 
 	/**
 	 * The predicate for one scalar filter: a NULL check, an `action` prefix
@@ -787,7 +877,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending.
+	 * and a direction other than DESC (any case) sorts ascending. A sort on
+	 * `created` is followed by `id` in the same direction, unless the caller
+	 * sorts on `id` itself: `created` has the grain of one second, two writes
+	 * in the same second tie on it and the database may return them either
+	 * way round, and the id is the order they were written in.
 	 *
 	 * @param IQueryBuilder $qb   The query being built.
 	 * @param array         $sort Direction keyed by column.
@@ -797,6 +891,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
+		$createdOrder = null;
 		foreach ($sort as $field => $direction) {
 			if (in_array(
 				$field,
@@ -819,6 +914,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			}
 
 			$qb->addOrderBy($field, $order);
+			if ($field === 'created') {
+				$createdOrder = $order;
+			}
+		}
+
+		if ($createdOrder !== null && array_key_exists('id', $sort) === false) {
+			$qb->addOrderBy('id', $createdOrder);
 		}
 	}//end applyFindSort()
 
@@ -940,7 +1042,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The `read` entry.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
 		return $this->recordChange(
@@ -1114,7 +1216,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function buildEntry(AuditedChange $change): AuditTrail {
 		$pair = ['old' => $change->old, 'new' => $change->new];
@@ -1133,6 +1235,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setObject($objectEntity->getId());
 		$auditTrail->setObjectUuid($objectEntity->getUuid());
 		$auditTrail->setAction($action);
+		// REQ-HSA-011: an object write is record history.
+		$auditTrail->setCategory(AuditCategory::DOMAIN);
 		$auditTrail->setChanged($this->payloadHelper->capChangedPayload(changed: $changed));
 		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $change->cascadeContext));
 		// The rule that granted a read: set before the row is sealed, as the chain covers it.
@@ -1207,8 +1311,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * The per-field changes between the old and new state.
 	 *
-	 * Delete, read and referential-integrity actions record no diff: their new
-	 * state is legitimately absent. Only an update records removed fields.
+	 * A delete records every property value the object held, as a change to
+	 * null, so the entry still says what was deleted once the row is purged.
+	 * Read and the other referential-integrity actions record no diff. Only an
+	 * update records removed fields.
 	 *
 	 * @param array{old: ObjectEntity|null, new: ObjectEntity|null} $pair   The old and new states.
 	 * @param string                                                $action The resolved action.
@@ -1218,6 +1324,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function diffForAudit(array $pair, string $action): array {
+		if (self::recordsSnapshot(action: $action) === true) {
+			// The deleted row is purged later; the entry keeps what was deleted (#4299).
+			return $this->removedFields(oldArray: ($pair['old']?->getObject() ?? []), newArray: []);
+		}
+
 		if (self::recordsNoDiff(action: $action) === true) {
 			return [];
 		}
@@ -1235,7 +1346,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end diffForAudit()
 
 	/**
-	 * Whether an action records no diff: delete, read and referential-integrity actions.
+	 * Whether an action deletes the object: a delete, or a referential-integrity root or cascade delete.
+	 *
+	 * @param string $action The resolved action.
+	 *
+	 * @return bool True when the entry records the deleted object's values.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function recordsSnapshot(string $action): bool {
+		return in_array($action, ['delete', 'referential_integrity.cascade_delete', 'referential_integrity.root_delete'], true);
+	}//end recordsSnapshot()
+
+	/**
+	 * Whether an action records no diff: read and the other referential-integrity actions.
 	 *
 	 * @param string $action The resolved action.
 	 *
@@ -1249,6 +1373,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * The fields the new state sets to a value the old state did not hold.
+	 * A null over an absent or null field is no change.
 	 *
 	 * @param array $oldArray The serialised old state.
 	 * @param array $newArray The serialised new state.
@@ -1260,7 +1385,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private static function setFields(array $oldArray, array $newArray): array {
 		$changed = [];
 		foreach ($newArray as $key => $value) {
-			if ((isset($oldArray[$key]) === false) || ($oldArray[$key] !== $value)) {
+			// Absent and null are the same empty value: a save that writes
+			// null over an unset key, or null over null, changes nothing.
+			if (($oldArray[$key] ?? null) !== $value) {
 				$changed[$key] = ['old' => ($oldArray[$key] ?? null), 'new' => $value];
 			}
 		}
@@ -1281,7 +1408,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	private function removedFields(array $oldArray, array $newArray): array {
 		$removed = [];
 		foreach ($oldArray as $key => $value) {
-			if (isset($newArray[$key]) === false) {
+			// A field that was already null is not removed by leaving it out.
+			if ($value !== null && isset($newArray[$key]) === false) {
 				$removed[$key] = ['old' => $value, 'new' => null];
 			}
 		}
@@ -1300,7 +1428,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return string|null The triggering object's uuid, or null when the entry is not part of a cascade.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	public static function triggerObjectOf(?array $cascadeContext): ?string {
 		$trigger = ($cascadeContext['triggerObject'] ?? null);
@@ -1355,7 +1483,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @return array The changed fields with any markers.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	private function markTransitionOrigin(array $changed, ObjectEntity $objectEntity): array {
 		$processContext  = $this->processContext();
@@ -1367,6 +1495,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$systemApp = $this->transitionSystemApp(uuid: (string)$objectEntity->getUuid());
 		if ($systemApp !== null) {
 			$changed['transitionAsSystem'] = ['app' => $systemApp];
+		}
+
+		$offEdge = $this->offEdgeMark(uuid: (string)$objectEntity->getUuid());
+		if ($offEdge !== null) {
+			$changed['offEdge'] = ['offEdge' => true, 'app' => $offEdge['app'], 'reason' => $offEdge['reason']];
 		}
 
 		// A declared reopen out of a terminal state is audited as a reopen, so
@@ -1408,8 +1541,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setRegister($objectEntity->getRegister());
-		$auditTrail->setSchema($objectEntity->getSchema());
+		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
 
@@ -1427,7 +1559,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause holds the ambient acting context
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function markClientSuppliedCause(array $changed, ObjectEntity $objectEntity): array {
 		if (WriteCause::clientAttemptedFor(objectUuid: (string)$objectEntity->getUuid()) === true) {
@@ -1504,6 +1636,29 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end transitionSystemApp()
 
 	/**
+	 * The move off the declared transitions this object is in, if any: the app and its reason.
+	 *
+	 * Read through the container like the system mark; unavailable means an ordinary write.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return array{app: string, reason: string}|null The mark, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offEdgeMark(string $uuid): ?array {
+		if ($uuid === '') {
+			return null;
+		}
+
+		try {
+			return AuditTrailCollaborators::offEdgeMarksFrom(container: $this->container)->markFor($uuid);
+		} catch (\Throwable $marksUnavailable) {
+			return null;
+		}
+	}//end offEdgeMark()
+
+	/**
 	 * The flow run and lifecycle move in flight, as Processes answers it, or null when it is not wired.
 	 *
 	 * Read through the container like the other ambient frames: unavailable
@@ -1511,7 +1666,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditProcessContextInterface|null The process context, or null.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	private function processContext(): ?AuditProcessContextInterface {
 		try {
@@ -1627,7 +1782,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	public static function keepUntil(AuditTrail $auditTrail, ?\DateTimeImmutable $until): void {
 		$expires = $auditTrail->getExpires();
@@ -1723,7 +1878,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		$auditTrails = [];
 		foreach ($entries as $entry) {
-			$auditTrails[] = $this->auditTrailFromEntry(entry: $entry);
+			$auditTrails[] = $this->stampCategory(auditTrail: $this->auditTrailFromEntry(entry: $entry));
 		}
 
 		foreach (array_chunk($auditTrails, max(1, $chunkSize)) as $chunk) {
@@ -1732,6 +1887,72 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		return $auditTrails;
 	}//end insertAuditTrails()
+
+	/**
+	 * Insert one row, with its category and, for an administrative row, its retention.
+	 *
+	 * Every single-row writer reaches the table through here, so the category
+	 * is set wherever the row was built (REQ-HSA-011).
+	 *
+	 * @param AuditTrail $entity The row.
+	 *
+	 * @return AuditTrail The stored row.
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs during insert
+	 * @throws InvalidArgumentException When the entity is not an audit row.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	public function insert(Entity $entity): Entity {
+		if ($entity instanceof AuditTrail === false) {
+			throw new InvalidArgumentException('The audit trail table holds AuditTrail rows only, got ' . $entity::class . '.');
+		}
+
+		return parent::insert(entity: $this->stampCategory(auditTrail: $entity));
+	}//end insert()
+
+	/**
+	 * Give a row its category, from its action unless a writer set one, and
+	 * give an administrative row the administrative retention.
+	 *
+	 * Before the INSERT, so the retention it sets is inside what the seal
+	 * sweep later hashes. The category itself is outside the canonical JSON.
+	 *
+	 * @param AuditTrail $auditTrail The row.
+	 *
+	 * @return AuditTrail The same row.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	public function stampCategory(AuditTrail $auditTrail): AuditTrail {
+		if (AuditCategory::isCategory(value: $auditTrail->getCategory()) === false) {
+			$auditTrail->setCategory(AuditCategory::forAction(action: $auditTrail->getAction()));
+		}
+
+		if ($auditTrail->getCategory() === AuditCategory::ADMINISTRATIVE) {
+			$this->administrativeRetention()->apply(row: $auditTrail);
+		}
+
+		return $auditTrail;
+	}//end stampCategory()
+
+	/**
+	 * The administrative retention, from the container; the default period without one.
+	 *
+	 * @return AdministrativeRetention
+	 */
+	private function administrativeRetention(): AdministrativeRetention {
+		try {
+			$retention = $this->container->get(AdministrativeRetention::class);
+			if ($retention instanceof AdministrativeRetention) {
+				return $retention;
+			}
+		} catch (\Throwable $e) {
+			$this->logger->debug('[AuditTrailMapper] Administrative retention unavailable, using the default: ' . $e->getMessage());
+		}
+
+		return new AdministrativeRetention();
+	}//end administrativeRetention()
 
 	/**
 	 * The row one insertAuditTrails() entry stands for.
@@ -2344,13 +2565,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @psalm-return array{total: int, size: int}
 	 */
 	public function statisticsTotals(AuditStatisticsScope $scope): array {
-		return $this->statistics()->totals(scope: $scope);
+		return $this->trailStatistics()->totals(scope: $scope);
 	}//end statisticsTotals()
 
 	/**
 	 * Updates an entity in the database
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param AuditTrail $entity The entity to update
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the entity does not exist
@@ -2495,8 +2716,26 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @psalm-return array{objects: list<array{count: int, id: mixed, name: string}>}
 	 */
 	public function mostActiveObjects(AuditStatisticsScope $scope): array {
-		return $this->statistics()->mostActiveObjects(scope: $scope);
+		return $this->trailStatistics()->mostActiveObjects(scope: $scope);
 	}//end mostActiveObjects()
+
+	/**
+	 * The statistics of the audit trail in one answer, keyed by the method that reads each part.
+	 *
+	 * @param AuditStatisticsScope $scope The register, schema, window and limit, passed to each part unchanged.
+	 *
+	 * @return array{totals: array, actionChart: array, actionDistribution: array, mostActiveObjects: array}
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	public function statistics(AuditStatisticsScope $scope): array {
+		return [
+			'totals'             => $this->statisticsTotals(scope: $scope),
+			'actionChart'        => $this->actionChartData(scope: $scope),
+			'actionDistribution' => $this->actionDistribution(scope: $scope),
+			'mostActiveObjects'  => $this->mostActiveObjects(scope: $scope),
+		];
+	}//end statistics()
 
 	/**
 	 * Purge expired audit rows, leaving a verifiable chain tombstone.
@@ -2540,7 +2779,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return bool True when the tombstone write succeeded.
 	 *
-	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
 	 */
 	public function clearLogs(): bool {
 		return $this->purgeExpiredLogs() > 0;
@@ -2558,42 +2797,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @throws \Exception Database operation exceptions
 	 *
-	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
 	 */
 	public function purgeExpiredLogs(): int {
 		try {
-			// Get the query builder for database operations.
-			$qb = $this->db->getQueryBuilder();
-
-			// Tombstone rather than delete: destroy the payload, keep the row
-			// and its chain links. `changed` holds the actual before/after
-			// data; user/session/request/ip are the personal identifiers a
-			// retention purge is meant to remove. Everything retained here is
-			// structural: which register/schema/object was acted on, when, and
-			// the hash pair that proves the row was not substituted.
-			//
-			// ⚠️ `changed` and `user` are NOT NULL; the other four are nullable.
-			// Blanking all six to NULL made this statement throw on EVERY run,
-			// and the catch below swallowed it — so the retention purge had
-			// never once succeeded: 3,254,448 rows on the dev instance, 0 of
-			// them purged, 13,472 already past their `expires`. An empty JSON
-			// object and an empty string destroy the payload and the identifier
-			// just as completely while satisfying the constraints, which keeps
-			// this a data change rather than a migration.
-			$qb->update('openregister_audit_trails')
-				->set('purged_at', $qb->createFunction('NOW()'))
-				->set('changed', $qb->createNamedParameter('{}'))
-				->set('user', $qb->createNamedParameter(''))
-				->set('user_name', $qb->createNamedParameter(null))
-				->set('session', $qb->createNamedParameter(null))
-				->set('request', $qb->createNamedParameter(null))
-				->set('ip_address', $qb->createNamedParameter(null))
-				->where($qb->expr()->isNotNull('expires'))
-				->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')))
-				->andWhere($qb->expr()->isNull('purged_at'));
-
-			// The number of affected rows is the number of entries tombstoned.
-			return $qb->executeStatement();
+			return $this->tombstoneWhere(
+				scope: static function (IQueryBuilder $qb): void {
+					$qb->andWhere($qb->expr()->isNotNull('expires'))
+						->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')));
+				},
+				reason: AuditTombstoneLedgerInterface::REASON_RETENTION
+			);
 		} catch (\Exception $e) {
 			$this->rethrowLogged(failure: 'clear expired ' . self::TRAIL_NOUN . ' logs', exception: $e);
 		}//end try
@@ -2660,7 +2874,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching rows, oldest first.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function findTriggeredActions(string $triggerObject, ActionLookupOptions $options): array {
 		$qb = $this->db->getQueryBuilder();
@@ -2690,7 +2904,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -2716,7 +2930,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int {
 		$qb = $this->db->getQueryBuilder();
@@ -2737,7 +2951,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable {
 		$qb = $this->db->getQueryBuilder();
@@ -2771,7 +2985,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function whereDestruction(IQueryBuilder $qb, DestructionQuery $query): void {
 		$since = DateTime::createFromImmutable($query->since)->setTimezone(new DateTimeZone('UTC'));
@@ -2805,22 +3019,101 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update('openregister_audit_trails')
-			->set('purged_at', $qb->createFunction('NOW()'))
-			->set('changed', $qb->createNamedParameter('{}'))
-			->set('user', $qb->createNamedParameter(''))
-			->set('user_name', $qb->createNamedParameter(null))
-			->set('session', $qb->createNamedParameter(null))
-			->set('request', $qb->createNamedParameter(null))
-			->set('ip_address', $qb->createNamedParameter(null))
-			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
-			->andWhere($qb->expr()->isNull('purged_at'));
-
-		self::andActionScope(qb: $qb, scope: $scope);
-
-		return (int)$qb->executeStatement();
+		return $this->tombstoneWhere(
+			scope: static function (IQueryBuilder $qb) use ($objectUuid, $scope): void {
+				$qb->andWhere($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)));
+				self::andActionScope(qb: $qb, scope: $scope);
+			},
+			reason: AuditTombstoneLedgerInterface::REASON_DESTRUCTION
+		);
 	}//end tombstoneObjectTrail()
+
+	/**
+	 * Tombstone the live rows a scope selects, recording each in the tombstone ledger.
+	 *
+	 * Rows are read first, then tombstoned by id and recorded in the same
+	 * transaction, in windows. The ledger entry is what proves a tombstone
+	 * lawful (#2328): a `purged_at` stamp with no entry reads as a break in
+	 * verifyChain(). If the entry cannot be written, the tombstone rolls back.
+	 *
+	 * Tombstoning rather than deleting: the payload is destroyed, but the row,
+	 * its id, `created` and hash pair survive, so the chain still links across
+	 * it. `changed` and `user` are NOT NULL, hence the empty object and string.
+	 *
+	 * @param \Closure(IQueryBuilder): void $scope  Adds the scope's conditions to a select.
+	 * @param string                        $reason Why the rows are purged, as the ledger records it.
+	 *
+	 * @return int The rows tombstoned.
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
+	 */
+	private function tombstoneWhere(\Closure $scope, string $reason): int {
+		$ledger = $this->container->get(AuditTombstoneLedgerInterface::class);
+		// Older tombstones are taken in first, so this run's rows are never mistaken for them.
+		$ledger->adopt();
+
+		$total = 0;
+		do {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id', 'hash')
+				->from('openregister_audit_trails')
+				->where($qb->expr()->isNull('purged_at'))
+				->orderBy('id', 'ASC')
+				->setMaxResults(self::TOMBSTONE_WINDOW);
+			$scope($qb);
+			$result = $qb->executeQuery();
+			$rows = $result->fetchAll();
+			$result->closeCursor();
+
+			if ($rows !== []) {
+				$total += $this->tombstoneRows(rows: $rows, ledger: $ledger, reason: $reason);
+			}
+		} while (count($rows) === self::TOMBSTONE_WINDOW);
+
+		return $total;
+	}//end tombstoneWhere()
+
+	/**
+	 * Tombstone one window of rows and record them in the ledger, in one transaction.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows, with id and hash.
+	 * @param AuditTombstoneLedgerInterface    $ledger The ledger.
+	 * @param string                           $reason Why the rows are purged.
+	 *
+	 * @return int The rows tombstoned.
+	 *
+	 * @throws Throwable When the write or the ledger entry fails; nothing is kept then.
+	 */
+	private function tombstoneRows(array $rows, AuditTombstoneLedgerInterface $ledger, string $reason): int {
+		$hashes = [];
+		foreach ($rows as $row) {
+			$hashes[(int)$row['id']] = (string)($row['hash'] ?? '');
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->update('openregister_audit_trails')
+				->set('purged_at', $qb->createFunction('NOW()'))
+				->set('changed', $qb->createNamedParameter('{}'))
+				->set('user', $qb->createNamedParameter(''))
+				->set('user_name', $qb->createNamedParameter(null))
+				->set('session', $qb->createNamedParameter(null))
+				->set('request', $qb->createNamedParameter(null))
+				->set('ip_address', $qb->createNamedParameter(null))
+				->where($qb->expr()->in('id', $qb->createNamedParameter(array_keys($hashes), IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->isNull('purged_at'));
+			$tombstoned = (int)$qb->executeStatement();
+
+			$ledger->record(hashesById: $hashes, reason: $reason);
+			$this->db->commit();
+
+			return $tombstoned;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}//end tombstoneRows()
 
 	/**
 	 * Restrict a query on one object's trail to an action scope.
@@ -2864,6 +3157,30 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end andActionNotIn()
 
 	/**
+	 * Totals per register and schema for the given registers, in one grouped read.
+	 *
+	 * @param int[] $registerIds The register ids.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>> Stored register value => stored schema value ('' when none) => totals.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function statisticsTotalsPerPair(array $registerIds): array {
+		return $this->trailStatistics()->totalsPerPair(registerIds: $registerIds);
+	}//end statisticsTotalsPerPair()
+
+	/**
+	 * The audit totals of every stored register/schema pair in one grouped read.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array {
+		return $this->trailStatistics()->totalsOfEveryPair();
+	}//end statisticsTotalsOfEveryPair()
+
+	/**
 	 * Get audit trail statistics grouped by schema for multiple schemas in a single query
 	 *
 	 * Returns per-schema statistics using GROUP BY instead of one query per schema.
@@ -2874,7 +3191,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @return array<int, array{total: int, size: int}> Map of schemaId => statistics array
 	 */
 	public function getStatisticsGroupedBySchema(array $schemaIds): array {
-		return $this->statistics()->totalsPerSchema(schemaIds: $schemaIds);
+		return $this->trailStatistics()->totalsPerSchema(schemaIds: $schemaIds);
 	}//end getStatisticsGroupedBySchema()
 
 	/**
@@ -2903,7 +3220,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The created audit trail entry
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
 	 */
 	public function createAuditTrailEntry(
@@ -2928,15 +3245,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The created audit trail entry
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function recordObjectEvent(ObjectAuditEvent $event): AuditTrail {
 		$actor = $this->entryActor(actorId: $event->options->actor->id, actorName: $event->options->actor->name);
 		$auditTrail = self::actorEntry(action: $event->action, actor: $actor);
 		$auditTrail->setObject($event->object->getId());
 		$auditTrail->setObjectUuid($event->object->getUuid());
-		$auditTrail->setRegister($event->object->getRegister());
-		$auditTrail->setSchema($event->object->getSchema());
+		$auditTrail->stampObjectScope(register: $event->object->getRegister(), schema: $event->object->getSchema());
 		$auditTrail->setChanged($event->context);
 		self::stampIpAddress(auditTrail: $auditTrail, ipAddress: $event->options->ipAddress);
 
@@ -3056,6 +3372,23 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		return $this->insertHashChained(auditTrail: $auditTrail);
 	}//end recordToolInvocation()
+
+	/**
+	 * Record one MCP tool call, also one refused before it ran (see ToolCallAuditInterface).
+	 *
+	 * @param string               $toolId        The full namespaced tool id.
+	 * @param string               $paramsDigest  SHA-256 digest of the canonical arguments.
+	 * @param array<string, mixed> $resultSummary What happened.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
+	 */
+	public function recordToolCall(string $toolId, string $paramsDigest, array $resultSummary): void {
+		$this->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: $toolId, paramsDigest: $paramsDigest, resultSummary: $resultSummary)
+		);
+	}//end recordToolCall()
 
 	/**
 	 * The verb of a namespaced tool id: the part after the last dot, or the whole id without one.
@@ -3751,9 +4084,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrailStatistics
 	 */
-	private function statistics(): AuditTrailStatistics {
+	private function trailStatistics(): AuditTrailStatistics {
 		return new AuditTrailStatistics(db: $this->db, tableName: $this->getTableName());
-	}//end statistics()
+	}//end trailStatistics()
 
 	/**
 	 * The reads that count audit actions.

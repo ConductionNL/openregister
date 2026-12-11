@@ -228,6 +228,14 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
+		// An id that cannot fit an integer id column names no row: answer
+		// not-found here rather than let the database raise a type error
+		// that would surface as a 502 (#2157).
+		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
+		if ((new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs) === false) {
+			return null;
+		}
+
 		$target = $this->openForFind(ref: $ref);
 		if ($target === null) {
 			return null;
@@ -671,7 +679,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return SourceInterface|null The source, or null when not found / not a database source.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	private function resolveSource(array $config): ?SourceInterface {
 		$sourceId = (string)($config['sourceId'] ?? '');
@@ -719,7 +727,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DependencyRefusalInterface While the source's breaker is open.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function connect(SourceInterface $source): Connection {
 		$breaker = $this->breakers;
@@ -749,7 +757,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function countOutcome(Connection $connection, bool $failed): void {
 		$breaker = $this->breakers;
@@ -956,7 +964,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return mixed What the read returned.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function readOf(Connection $connection, array $config, callable $read): mixed {
 		if ($this->isQueryBacked(config: $config) === false) {
@@ -979,6 +987,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @param array<string, mixed> $config The object-source config block.
 	 *
 	 * @return string The FROM expression (quoted table, or aliased sub-select).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function fromExpression(Connection $connection, array $config): string {
 		if ($this->isQueryBacked(config: $config) === true) {
@@ -1635,6 +1645,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return DbalWriteException The sanitized exception (never contains SQL or secrets).
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DbalWriteException is built through its named constructor.
 	 */
 	private function translateWriteError(DbalException $exception): DbalWriteException {
 		// Doctrine's typed constraint exceptions are platform-independent

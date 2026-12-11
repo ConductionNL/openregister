@@ -5,7 +5,7 @@
  * never switched off by accident. The note on the switch names the
  * unattended pipelines that wait once it is on.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -89,6 +89,19 @@ describe('FileConfiguration review gate setting', () => {
 		vm.fileSettings.requireReview = true
 		await vm.saveSettings()
 
+		expect(store.saveFileSettings).toHaveBeenCalledWith(
+			expect.objectContaining({ anonymisation: { requireReview: true } }),
+		)
+	})
+
+	it('switches the gate through setRequireReview and saves it', async () => {
+		const store = storeWith({ anonymisation: { requireReview: false } })
+		const vm = section(store)
+		await vm.loadSettings()
+
+		await vm.setRequireReview(true)
+
+		expect(vm.fileSettings.requireReview).toBe(true)
 		expect(store.saveFileSettings).toHaveBeenCalledWith(
 			expect.objectContaining({ anonymisation: { requireReview: true } }),
 		)

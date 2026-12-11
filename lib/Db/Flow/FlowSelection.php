@@ -36,12 +36,18 @@ final class FlowSelection {
 	 * @param string|null $applicationSlug Restrict to one OpenBuild virtual-app slug.
 	 * @param string|null $organisation    Restrict to one organisation uuid.
 	 * @param bool|null   $enabled         Restrict to enabled or disabled flows.
+	 * @param FlowViewer|null $viewer       Restrict to the flows this caller may see; null for no restriction.
+	 * @param bool        $sharedOnly      Only flows shared with the viewer, not their own.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?string $app = null,
 		public readonly ?string $applicationSlug = null,
 		public readonly ?string $organisation = null,
 		public readonly ?bool $enabled = null,
+		public readonly ?FlowViewer $viewer = null,
+		public readonly bool $sharedOnly = false,
 	) {
 	}//end __construct()
 

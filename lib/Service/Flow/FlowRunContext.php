@@ -48,7 +48,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Holds the ambient attribution frame for the step currently being dispatched.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 class FlowRunContext implements FlowRunContextInterface {
 	/**
@@ -110,7 +110,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function push(FlowRunFrame $frame): void {
 		if ($frame->runUuid === null || trim($frame->runUuid) === '') {
@@ -135,7 +135,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function pop(): void {
 		array_pop($this->frames);
@@ -146,7 +146,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return array{run: string, node: string, step: int}|null The innermost frame, or null outside any run.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function current(): ?array {
 		if ($this->frames === []) {
@@ -177,7 +177,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function currentRunUuid(): ?string {
 		$frame = $this->current();
@@ -202,7 +202,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @return integer The number of frames currently held.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function depth(): int {
 		return count($this->frames);

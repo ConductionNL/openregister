@@ -21,7 +21,7 @@
 				}}</label>
 				<NcSelect
 					v-model="prefs.emailDigest"
-					inputLabel="Prefs Email Digest"
+					:inputLabel="t('openregister', 'Email digest frequency')"
 					:options="digestOptions"
 					inputId="email-digest"
 					@update:modelValue="save" />
@@ -76,7 +76,7 @@ function toggleLabels() {
  */
 function sendPreferences(prefs) {
 	return axios.put(
-		generateUrl('/apps/openregister/api/user/me/notifications'),
+		generateUrl('/apps/openregister/api/v1/user/me/notifications'),
 		prefs,
 	)
 }
@@ -102,7 +102,7 @@ export default {
 	async mounted() {
 		try {
 			const { data } = await axios.get(
-				generateUrl('/apps/openregister/api/user/me/notifications'),
+				generateUrl('/apps/openregister/api/v1/user/me/notifications'),
 			)
 			this.prefs = { ...this.prefs, ...data }
 		} catch {

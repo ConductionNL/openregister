@@ -101,7 +101,7 @@ class AuthenticationServiceCallConfigGoldenTest extends TestCase {
 			$this->clientConfig($service, $this->base('body'))
 		);
 		$this->assertSame(
-			['form_params' => ['grant_type' => 'client_credentials', 'scope' => 'api'], 'auth' => ['username' => 'id-1', 'password' => 's-1']],
+			['form_params' => ['grant_type' => 'client_credentials', 'scope' => 'api'], 'auth' => ['id-1', 's-1']],
 			$this->clientConfig($service, $this->base('basic_auth'))
 		);
 		$this->assertSame(
@@ -142,7 +142,7 @@ class AuthenticationServiceCallConfigGoldenTest extends TestCase {
 					'client_assertion_type' => 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
 					'client_assertion' => 'signed-assertion',
 				],
-				'auth' => ['username' => 'id-1', 'password' => 's-1'],
+				'auth' => ['id-1', 's-1'],
 			],
 			$this->clientConfig($service, $this->base('basic_auth') + $assertion)
 		);

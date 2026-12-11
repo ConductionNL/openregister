@@ -43,6 +43,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class UnknownMetadataConditionsCommandTest extends TestCase {
 

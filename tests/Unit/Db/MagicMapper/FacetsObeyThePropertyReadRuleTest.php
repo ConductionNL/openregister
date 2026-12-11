@@ -34,7 +34,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db\MagicMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\Schema;
@@ -56,6 +56,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class FacetsObeyThePropertyReadRuleTest extends TestCase {
 

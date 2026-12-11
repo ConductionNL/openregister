@@ -104,6 +104,28 @@ describe('ObjectsIndex.loadFromRoute (golden)', () => {
 		}
 	}
 
+	it('reads the record while the register, schema and list are still loading', async () => {
+		let releaseContext
+		const contextPending = new Promise((resolve) => { releaseContext = resolve })
+		objectStore.setFilters = jest.fn()
+		registerStore.getRegister = jest.fn(() => contextPending)
+		schemaStore.getSchema = jest.fn(() => contextPending)
+		objectStore.refreshObjectList = jest.fn(() => Promise.resolve())
+		objectStore.setObjectItem = jest.fn()
+		global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: async () => ({ id: 'o/1' }) }))
+
+		const loading = ObjectsIndex.methods.loadFromRoute.call({ $route: { params: { register: 'r', schema: 's', id: 'i' } } })
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		expect(global.fetch).toHaveBeenCalledTimes(1)
+		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ id: 'o/1' })
+		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
+
+		releaseContext()
+		await loading
+		expect(objectStore.refreshObjectList).toHaveBeenCalledTimes(1)
+	})
+
 	it.each([
 		[undefined],
 		[{}],

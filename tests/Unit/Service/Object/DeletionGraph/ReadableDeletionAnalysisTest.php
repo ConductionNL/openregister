@@ -25,6 +25,7 @@ use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -231,9 +232,8 @@ class ReadableDeletionAnalysisTest extends TestCase {
 
 	/**
 	 * A read that answers with an object whose uuid only resembles the referrer's does not reveal it.
-	 *
-	 * @dataProvider otherUuids
 	 */
+	#[DataProvider('otherUuids')]
 	public function testAReadIsMatchedOnTheExactUuid(string $found): void {
 		$this->collisions['theirs-9'] = $found;
 

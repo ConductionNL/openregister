@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\AvgRetentionErasureRun
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class AvgRetentionErasureRunTest extends TestCase {
 

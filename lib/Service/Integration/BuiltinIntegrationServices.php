@@ -120,7 +120,7 @@ final class BuiltinIntegrationServices {
 			'runMapper'      => \OCA\OpenRegister\Db\SchemaRunMapperInterface::class,
 			'runEntryMapper' => \OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class,
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'objectService'  => \OCA\OpenRegister\Service\ObjectService::class,
+			'objectSource'   => self::CONTAINER,
 		],
 	];
 
@@ -131,7 +131,7 @@ final class BuiltinIntegrationServices {
 	 */
 	public const FACTORIES = [
 		\OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider::class => [
-			'fileService' => \OCA\OpenRegister\Service\FileService::class,
+			'fileService' => \OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface::class,
 			'container'   => self::CONTAINER,
 			'l10n'        => \OCP\IL10N::class,
 		],
@@ -174,8 +174,9 @@ final class BuiltinIntegrationServices {
 		],
 		// @spec openspec/specs/integration-registry/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\KvkProvider::class => [
-			'routing' => self::CONNECTOR_ROUTING,
-			'logger'  => \Psr\Log\LoggerInterface::class,
+			'routing'      => self::CONNECTOR_ROUTING,
+			'logger'       => \Psr\Log\LoggerInterface::class,
+			'mockRegister' => [\OCA\OpenRegister\Service\Integration\Providers\KvkMockRegister::class, ['container' => self::CONTAINER]],
 		],
 		// @spec openspec/specs/integration-registry/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider::class => [
@@ -242,7 +243,6 @@ final class BuiltinIntegrationServices {
 		\OCA\OpenRegister\Service\Integration\Providers\EmailProvider::class => [
 			'emailService'     => \OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class,
 			'emailLinkService' => \OCA\OpenRegister\Service\EmailLinkService::class,
-			'appManager'       => \OCP\App\IAppManager::class,
 			'l10n'             => \OCP\IL10N::class,
 		],
 		// @spec openspec/specs/integration-activity/spec.md

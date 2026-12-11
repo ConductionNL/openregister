@@ -158,6 +158,43 @@ existed verify exactly as before.
 - Background jobs enforce the minimum retention period before any physical removal
 - Audit trail is included in e-Depot SIP packages for permanent archival
 
+## Schema, Register and Organisation Edits
+
+Every create, update and delete of a schema, a register or an organisation writes one sealed row on the same hash-chained audit trail, whichever door the write came through: the API, `updateFromArray`, a tool provider, a configuration import or a repair step. The row is written by a listener on the entity's own event, so a door added later is covered without changes.
+
+### Actions
+
+| Action | Written when |
+|-|-|
+| `schema.created`, `schema.updated`, `schema.deleted` | A schema is stored, changed or removed. |
+| `register.created`, `register.updated`, `register.deleted` | A register is stored, changed or removed. |
+| `organisation.created`, `organisation.updated`, `organisation.deleted` | An organisation is stored, changed or removed. |
+
+A save that changes nothing writes no row. Derived fields (`updated`, `created`, `facets`, `version`) never count as a change on their own.
+
+### Row shape
+
+Each row carries the actor (`user`, `userName`, or `system` without a session), the `organisationId` (the entity's organisation, or the organisation itself for `organisation.*`), the `cause` and `causeRun` of the write (`person`, `import`, `migration`, `scheduled`, ...) and a `changed` block:
+
+- **created**: `slug`, `title`, `version` and, for a schema, the property names.
+- **updated**: `slug`, for a schema or register `versionBefore` and `versionAfter`, and `fields`: one `{path, old, new}` per changed path, for example `properties.age.maxLength` or `authorization.read`.
+- **deleted**: `slug`, `title`, `version`, the property count and a `sha256` of the definition as it was; the definition itself is not kept.
+
+A value longer than 2 KB is stored as its hash and length instead of the value.
+
+### Masking
+
+A value under a key that names a credential (`password`, `secret`, `token`, `apiKey`, `clientSecret`, `privateKey`, in any case) is never stored: the row shows `********` for it, old and new. A changed credential is still visible as a changed path.
+
+### Reading the edits
+
+```
+GET /api/schemas/{id}/changes?_page=1&_limit=20
+GET /api/registers/{id}/changes?_page=1&_limit=20
+```
+
+Both are for administrators only (403 otherwise) and answer `{results, page, limit, hasMore}`, newest first. `_limit` defaults to 20 and is at most 100. Organisation edits are read from the audit trail list, `GET /api/audit-trails?action=organisation.updated`.
+
 ## Deletion Audit Trail
 
 The deletion audit trail documents the full lifecycle of every deletion:
@@ -212,6 +249,34 @@ GET  /api/audit/verify                                 Verify hash chain integri
 GET  /api/audit/export                                 Export audit trail (CSV/JSON)
 ```
 
+## The instance-wide audit log on your own page
+
+Administrators read the whole instance's trail at `GET /api/audit-trails?cursor=`. The list pages by cursor (newest first, the table is never counted) and filters on `actor`, `from` / `to`, `action`, `register`, `schema`, `object` and `search`. A bad date answers 400. `GET /api/audit-trails/export?cursor=&format=csv|json` exports the same filtered list with `hash` and `previousHash` on every row, so the file can be checked against the chain offline. Past 10,000 rows the export runs in the background and lands under "Audit exports" in your Files, with a notification.
+
+A fleet app places this list with one manifest page and writes no list code. nextcloud-vue's `CnLogsPage` (`type: "logs"`) reads the URL, sends its filters, pages by cursor and draws the export buttons:
+
+```json
+{
+  "id": "audit-log", "route": "/audit", "type": "logs", "title": "Audit log",
+  "config": {
+    "source": "/apps/openregister/api/audit-trails",
+    "sourceFilters": true,
+    "cursorPagination": true,
+    "pagination": { "limit": 50 },
+    "exportUrl": "/apps/openregister/api/audit-trails/export",
+    "exportFormats": ["csv", "json"],
+    "columns": ["created", "user", "action", "object", "hash"],
+    "filterControls": [
+      { "key": "actor", "label": "Actor", "type": "text" },
+      { "key": "created", "label": "Period", "type": "dateRange", "range": { "fromParam": "from", "toParam": "to", "defaultDays": 30 } },
+      { "key": "search", "label": "Search", "type": "text" }
+    ]
+  }
+}
+```
+
+The list answers administrators only. A non-administrator reads the narrower `GET /api/audit-trails/readable`, which holds the entries of objects they may read.
+
 ## Standards
 
 | Standard | Role |
@@ -225,5 +290,5 @@ GET  /api/audit/export                                 Export audit trail (CSV/J
 
 - [Object Storage & Lifecycle](object-storage.md) — objects being versioned and audited
 - [Archiving & Records Management](archiving.md) — long-term retention and e-Depot transfer
-- [Access Control (RBAC)](access-control.md) — audit entries record access decisions
+- [Access Control (RBAC)](../Features/access-control.md) — audit entries record access decisions
 - [Event-Driven Architecture](event-driven-architecture.md) — audit entries are created from lifecycle events

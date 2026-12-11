@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 
 declare(strict_types=1);
@@ -127,6 +127,12 @@ class TaskCalendarProjectorGoldenTest extends TestCase {
 				}
 
 				return ['id' => $id, 'uri' => 'personal'];
+			}
+		);
+		// A person without a task calendar whose list cannot be made either: the recorded skip path.
+		$calendars->method('ensureForUser')->willReturnCallback(
+			static function (string $uid): array {
+				throw new NoVtodoCalendarException('no calendar for ' . $uid);
 			}
 		);
 

@@ -73,12 +73,12 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	public function testTheFilterReadsTheRecordsMetadata(): void {
 		$result = $this->filter(data: ['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']]);
 
-		$this->assertSame(expected: 'org-b', actual: $this->seen['@self']['organisation']);
-		$this->assertSame(expected: 'bob', actual: $this->seen['@self']['owner']);
-		$this->assertSame(expected: 'rec-1', actual: $this->seen['@self']['id']);
+		$this->assertSame('org-b', $this->seen['@self']['organisation']);
+		$this->assertSame('bob', $this->seen['@self']['owner']);
+		$this->assertSame('rec-1', $this->seen['@self']['id']);
 		$this->assertSame(
-			expected: ['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']],
-			actual: $result
+			['title' => 't', '@self' => ['organisation' => 'org-a', 'owner' => 'alice']],
+			$result
 		);
 	}//end testTheFilterReadsTheRecordsMetadata()
 
@@ -90,8 +90,8 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	public function testDataWithoutSelfComesBackWithoutOne(): void {
 		$result = $this->filter(data: ['title' => 't', 'secret' => 's']);
 
-		$this->assertSame(expected: 'org-b', actual: $this->seen['@self']['organisation']);
-		$this->assertSame(expected: ['title' => 't'], actual: $result);
+		$this->assertSame('org-b', $this->seen['@self']['organisation']);
+		$this->assertSame(['title' => 't'], $result);
 	}//end testDataWithoutSelfComesBackWithoutOne()
 
 	/**
@@ -104,7 +104,7 @@ class RenderObjectPropertyRuleMetadataTest extends TestCase {
 	 * @return array<int|string, mixed>
 	 */
 	private function filter(array $data): array {
-		$rbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('filterReadableProperties')->willReturnCallback(
 			function (Schema $schema, array $object): array {
 				$this->seen = $object;

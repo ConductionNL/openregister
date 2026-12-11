@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class DocumentStoreObjectsTest extends TestCase {
 
 	private static function object(string $uuid, ?string $folder, array $data): ObjectEntity {

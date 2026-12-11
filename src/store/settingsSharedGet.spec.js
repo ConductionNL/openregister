@@ -43,7 +43,7 @@ describe('sharedGet', () => {
 		const a = sharedGet('settings')
 		const b = sharedGet('settings')
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings')
 
 		first.resolve({ data: 'first' })
 		await expect(a).resolves.toEqual({ data: 'first' })
@@ -61,9 +61,9 @@ describe('sharedGet', () => {
 		await sharedGet('settings')
 
 		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
-			'/gen/apps/openregister/api/files/stats',
-			'/gen/apps/openregister/api/files/stats',
-			'/gen/apps/openregister/api/settings',
+			'/gen/apps/openregister/api/v1/files/stats',
+			'/gen/apps/openregister/api/v1/files/stats',
+			'/gen/apps/openregister/api/v1/settings',
 		])
 	})
 

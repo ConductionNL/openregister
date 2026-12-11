@@ -47,6 +47,9 @@ use JsonSerializable;
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/office-document-sanitization/spec.md
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
+ *                                       audit result and are passed by name; a shorter name changes that contract.
  */
 final class SanitizationReport implements JsonSerializable {
 	/**
@@ -185,7 +188,7 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @return array<string, list<array{field: string, reason: string}>>
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	private function unmaskableBlock(): array {
 		if ($this->unmaskableFields === null) {

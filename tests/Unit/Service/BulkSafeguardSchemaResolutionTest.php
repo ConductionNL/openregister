@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -72,6 +72,12 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class BulkSafeguardSchemaResolutionTest extends TestCase {
 
@@ -236,4 +242,25 @@ class BulkSafeguardSchemaResolutionTest extends TestCase {
 		$this->assertSame(1, $result['statistics']['invalid']);
 
 	}//end testAResolvableSchemaStillRefusesADeniedRow()
+
+	/**
+	 * #5144: in a mixed-schema batch (no call-level schema) a row whose own
+	 * `@self.schema` names a schema that cannot be loaded is refused while
+	 * RBAC applies, instead of passing without the permission gate.
+	 *
+	 * @return void
+	 */
+	public function testAMixedBatchRowNamingAnUnloadableSchemaIsRefused(): void {
+		$this->schemaMapper->method('find')
+			->willThrowException(new \RuntimeException('transient database failure'));
+		$this->permissionHandler->expects($this->never())->method('hasPermission');
+
+		[$passed, $result] = $this->runSafeguards([['@self' => ['schema' => 'zaak'], 'title' => 'smuggled'], ['title' => 'no schema named']], null);
+
+		$this->assertCount(1, $passed, 'only the row that names no schema passes on to the downstream prep');
+		$this->assertSame('no schema named', $passed[0]['title']);
+		$this->assertSame(1, $result['statistics']['invalid']);
+		$this->assertStringContainsString('could not be loaded', $result['invalid'][0]['error']);
+
+	}//end testAMixedBatchRowNamingAnUnloadableSchemaIsRefused()
 }//end class

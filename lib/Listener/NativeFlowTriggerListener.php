@@ -45,6 +45,7 @@ use OCP\IUserSession;
 use OCP\Share\Events\ShareCreatedEvent;
 use OCP\Share\Events\ShareDeletedEvent;
 use OCP\Share\IShare;
+use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAssignedEvent;
 use OCP\SystemTag\TagUnassignedEvent;
 use OCP\User\Events\UserCreatedEvent;
@@ -62,10 +63,12 @@ class NativeFlowTriggerListener implements IEventListener {
 	 *
 	 * @param FlowTriggerServiceInterface $triggers Queues the runs.
 	 * @param IUserSession $userSession The acting user, for attribution.
+	 * @param ISystemTagManager $tagManager Names the tags of a tag event.
 	 */
 	public function __construct(
 		private readonly FlowTriggerServiceInterface $triggers,
 		private readonly IUserSession $userSession,
+		private readonly ISystemTagManager $tagManager,
 	) {
 
 	}//end __construct()
@@ -218,13 +221,39 @@ class NativeFlowTriggerListener implements IEventListener {
 			readers: [
 				'objectType' => static fn (): string => $event->getObjectType(),
 				'objectIds' => static fn (): array => $event->getObjectIds(),
-				'tags' => static fn (): array => array_map(
-					static fn ($tag): array => ['id' => $tag->getId(), 'name' => $tag->getName()],
-					$event->getTags()
-				),
+				'tags' => fn (): array => $this->tagRows(tagIds: $event->getTags()),
 			]
 		);
 	}//end tagPayload()
+
+	/**
+	 * The tags of a tag event as id and name; the event carries only ids.
+	 *
+	 * A tag deleted before the flow runs keeps its id with a null name.
+	 *
+	 * @param array<int> $tagIds The event's tag ids.
+	 *
+	 * @return list<array{id: string, name: string|null}> The tags.
+	 *
+	 * @spec openspec/specs/flow-share-tag-triggers/spec.md#requirement-flows-fire-on-native-share-and-tag-events-req-st-001
+	 */
+	private function tagRows(array $tagIds): array {
+		$names = [];
+		try {
+			foreach ($this->tagManager->getTagsByIds($tagIds) as $tag) {
+				$names[$tag->getId()] = $tag->getName();
+			}
+		} catch (Throwable $e) {
+			$names = [];
+		}
+
+		$rows = [];
+		foreach ($tagIds as $tagId) {
+			$rows[] = ['id' => (string) $tagId, 'name' => $names[(string) $tagId] ?? null];
+		}
+
+		return $rows;
+	}//end tagRows()
 
 	/**
 	 * The payload describing a file event.

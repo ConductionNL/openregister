@@ -293,7 +293,8 @@ class DuplicateController extends Controller {
 		$objectB = (string)$this->request->getParam('objectB', '');
 		$reason = (string)$this->request->getParam('reason', '');
 
-		$pair    = new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $register, schemaSlug: $schema);
+		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
+		$pair = new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 		$refusal = $this->dismissRefusal(pair: $pair);
 		if ($refusal !== null) {
 			return $refusal;
@@ -415,8 +416,9 @@ class DuplicateController extends Controller {
 			);
 		}
 
+		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
 		$row = $this->dismissals->undismiss(
-			pair: new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $register, schemaSlug: $schema),
+			pair: new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $registerSlug, schemaSlug: $schemaSlug),
 			reversedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
 		);
 
@@ -541,7 +543,7 @@ class DuplicateController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function nearDuplicates(): JSONResponse {
 		if ($this->session->userSession->getUser() === null) {

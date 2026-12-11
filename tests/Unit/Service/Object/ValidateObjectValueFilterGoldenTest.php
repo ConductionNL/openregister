@@ -37,6 +37,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses   \OCA\OpenRegister\Formats\IbanFormat
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
  */
 class ValidateObjectValueFilterGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/validate-object-value-filter-golden.json';

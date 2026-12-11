@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * The two states of one payload a report compares.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class PayloadChange {
 	/**

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
  */
 
 namespace OCA\OpenRegister\Service\Settings;
@@ -92,7 +92,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @throws \RuntimeException If backend configuration retrieval fails.
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function getSearchBackendConfig(): array {

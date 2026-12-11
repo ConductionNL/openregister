@@ -54,8 +54,8 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ComplianceServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame(expected: [], actual: ComplianceServiceBindings::BINDINGS);
-		$this->assertSame(expected: ComplianceServiceBindings::BINDINGS, actual: array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertNotSame([], ComplianceServiceBindings::BINDINGS);
+		$this->assertSame(ComplianceServiceBindings::BINDINGS, array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
 	}//end testComplianceServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -65,7 +65,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
 		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
 
@@ -80,8 +80,8 @@ final class ComplianceServiceBindingsTest extends TestCase {
 
 		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
-			$this->assertSame(expected: [$class], actual: $targets, message: $interface . ' is aliased once, to ' . $class);
-			$this->assertNotContains(needle: $interface, haystack: $context->services, message: $interface . ' has no factory of its own');
+			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
+			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
 		}
 	}//end testTheAppBindsEveryIdOnceToItsClass()
 
@@ -95,7 +95,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame(expected: [], actual: array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
 
 	/**
@@ -114,7 +114,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $elsewhere);
+		$this->assertSame([], $elsewhere);
 	}//end testEveryClassCountsToCompliance()
 
 	/**
@@ -125,7 +125,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	public function testNoOtherServiceMapListsAComplianceId(): void {
 		$others = (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS);
 
-		$this->assertSame(expected: [], actual: array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
+		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
 	}//end testNoOtherServiceMapListsAComplianceId()
 
 	/**
@@ -135,7 +135,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 */
 	private function csvRows(): array {
 		$handle = fopen(self::ROOT . '/scripts/component-map.csv', 'r');
-		$this->assertNotFalse(condition: $handle);
+		$this->assertNotFalse($handle);
 		$header = (array) fgetcsv($handle, null, ',', '"', '');
 		$files  = [];
 		$dirs   = [];

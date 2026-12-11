@@ -42,7 +42,8 @@
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
-		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener"
+		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Service\\Archival\\DraftTrailRedactionListener"
 	],
 	"OCA\\OpenRegister\\Event\\DraftUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
@@ -61,11 +62,15 @@
 		"OCA\\OpenRegister\\Listener\\CaseItemTimerListener",
 		"OCA\\OpenRegister\\Listener\\TaskDueSoonListener"
 	],
+	"OCA\\OpenRegister\\Event\\FolderAccessDeniedEvent": [
+		"OCA\\OpenRegister\\Listener\\FolderAccessDeniedAuditListener"
+	],
 	"OCA\\OpenRegister\\Event\\ObjectCreatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
 		"OCA\\OpenRegister\\Listener\\SourceRecordChangeListener",
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
@@ -74,6 +79,7 @@
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
 		"OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener",
+		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
@@ -96,6 +102,8 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarValidationListener",
 		"OCA\\OpenRegister\\Listener\\DecisionTableValidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\ObjectWriteValidatorInterface",
+		"OCA\\OpenRegister\\Listener\\JourneyValidationListener",
+		"OCA\\OpenRegister\\Listener\\FormBodyValidationListener",
 		"OCA\\OpenRegister\\Listener\\CodedValueValidationListener",
 		"OCA\\OpenRegister\\Listener\\DependentValueListener",
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
@@ -112,9 +120,11 @@
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
 		"OCA\\OpenRegister\\Listener\\ContentReportRemovalListener",
 		"OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener",
+		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener",
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
 		"OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener",
+		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
@@ -130,11 +140,13 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\FrozenObjectDeleteGuardListener",
-		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener"
+		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener",
+		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLeavingEvent": [
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
-		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener"
+		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener",
+		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLockedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
@@ -169,6 +181,7 @@
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
 		"OCA\\OpenRegister\\Listener\\CaseObjectEventListener",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarChangedListener",
@@ -181,6 +194,7 @@
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
 		"OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener",
+		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Listener\\ReadStateInvalidationListener",
@@ -189,7 +203,8 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener"
+		"OCA\\OpenRegister\\Listener\\LifecycleActionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleMoveAnnounceListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectUpdatingEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyTreeGuardListener",
@@ -207,6 +222,8 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarValidationListener",
 		"OCA\\OpenRegister\\Listener\\DecisionTableValidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\ObjectWriteValidatorInterface",
+		"OCA\\OpenRegister\\Listener\\JourneyValidationListener",
+		"OCA\\OpenRegister\\Listener\\FormBodyValidationListener",
 		"OCA\\OpenRegister\\Listener\\CodedValueValidationListener",
 		"OCA\\OpenRegister\\Listener\\DependentValueListener",
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
@@ -217,6 +234,15 @@
 	],
 	"OCA\\OpenRegister\\Event\\ObjectsMergedEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyMergeListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationCreatedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationUpdatedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\PersonLinkUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\SlotOccupantAuditListener"
@@ -232,7 +258,6 @@
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\RegisterDeletedEvent": [
@@ -240,16 +265,15 @@
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\RegisterUpdatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener",
+		"OCA\\OpenRegister\\Listener\\RegisterFilesShareListener",
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\SchemaCreatedEvent": [
@@ -264,7 +288,6 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupeAnnotationSyncListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\SchemaDeletedEvent": [
@@ -274,7 +297,6 @@
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\SchemaUpdatedEvent": [
@@ -292,7 +314,6 @@
 		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\SchemaAuthorizationAuditListener",
-		"OCA\\OpenRegister\\Listener\\RecordTypeAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\SourceCreatedEvent": [
@@ -341,6 +362,7 @@
 	],
 	"OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent": [
 		"OCA\\OpenRegister\\Listener\\MailAppScriptListener",
+		"OCA\\OpenRegister\\Listener\\TalkAppScriptListener",
 		"OCA\\OpenRegister\\Listener\\IntegrationGlobalScriptListener",
 		"OCA\\OpenRegister\\Listener\\LeafScriptListener",
 		"OCA\\OpenRegister\\Listener\\PushClientScriptListener"
@@ -351,6 +373,9 @@
 	"OCP\\App\\Events\\AppEnableEvent": [
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\HandoffQueueDrainListener"
+	],
+	"OCP\\Authentication\\Events\\TokenInvalidatedEvent": [
+		"OCA\\OpenRegister\\Listener\\PersonalTokenGrantRevokedListener"
 	],
 	"OCP\\Calendar\\Events\\CalendarObjectDeletedEvent": [
 		"OCA\\OpenRegister\\Listener\\TaskVtodoWriteBackListener"

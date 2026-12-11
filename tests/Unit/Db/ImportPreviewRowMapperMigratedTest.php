@@ -31,6 +31,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\ImportPreviewRowMapper
  * @uses \OCA\OpenRegister\Db\ImportPreviewRow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ImportPreviewRowMapperMigratedTest extends TestCase {
 

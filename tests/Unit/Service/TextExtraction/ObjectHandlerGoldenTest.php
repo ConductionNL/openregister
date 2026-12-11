@@ -41,6 +41,7 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\ObjectHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -144,9 +145,7 @@ class ObjectHandlerGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testObjectHandlerMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 
@@ -192,7 +191,9 @@ class ObjectHandlerGoldenTest extends TestCase {
 		$schemas = $this->schemaMapper(spec: ($scenario['schema'] ?? null));
 		$handler = new ObjectHandler(
 			new TextExtractionObjects(
-				new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper(spec: ($scenario['register'] ?? null)), $schemas, $objects)
+				objectEntityMapper: $objects,
+				schemaMapper: $schemas,
+				registerMapper: $this->registerMapper(spec: ($scenario['register'] ?? null))
 			),
 			$this->chunkMapper(scenario: $scenario),
 			$logger

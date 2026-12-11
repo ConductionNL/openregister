@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,7 @@ final class AppImportJobRecorderWarningTest extends TestCase {
 	 * @return AppImportJobRecorder
 	 */
 	private function recorder(LoggerInterface $logger): AppImportJobRecorder {
-		$auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		$auditTrailMapper = $this->createMock(AuditRecorderInterface::class);
 		$auditTrailMapper->method('countByImportJobId')->willReturnCallback(
 			function (string $importJobId, ?string $action = 'create'): int {
 				$this->counted[] = [$importJobId, $action];

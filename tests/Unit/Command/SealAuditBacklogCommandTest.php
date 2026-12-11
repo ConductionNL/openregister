@@ -15,14 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+ * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
  */
 
 declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Command;
+namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\SealAuditBacklogCommand;
 use OCA\OpenRegister\Service\Audit\AuditSealBacklogInterface;

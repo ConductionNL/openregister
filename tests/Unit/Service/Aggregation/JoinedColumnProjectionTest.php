@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Service\Aggregation\JoinedColumnProjection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -57,12 +57,12 @@ class JoinedColumnProjectionTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: [
+			[
 				'a' => ['id' => 1, 'org' => 'o-1', 'orgName' => 'Gemeente A'],
 				'b' => ['id' => 2, 'org' => 'o-2', 'orgName' => 'Gemeente B'],
 				'c' => ['id' => 3, 'org' => 'o-1', 'orgName' => 'Gemeente A'],
 			],
-			actual: $this->projection()->stamp(rows: $rows, joinedRows: $joined)
+			$this->projection()->stamp(rows: $rows, joinedRows: $joined)
 		);
 	}//end testEachRowGetsTheValueOfItsJoinedRow()
 
@@ -77,9 +77,9 @@ class JoinedColumnProjectionTest extends TestCase {
 
 		$stamped = $this->projection()->stamp(rows: $rows, joinedRows: $joined);
 
-		$this->assertSame(expected: [null, null, null, null], actual: array_column($stamped, 'orgName'));
+		$this->assertSame([null, null, null, null], array_column($stamped, 'orgName'));
 		foreach ($stamped as $row) {
-			$this->assertArrayHasKey(key: 'orgName', array: $row);
+			$this->assertArrayHasKey('orgName', $row);
 		}
 	}//end testAnUnmatchedRowGetsANullColumn()
 
@@ -94,7 +94,7 @@ class JoinedColumnProjectionTest extends TestCase {
 
 		$stamped = $projection->stamp(rows: [['ref' => '5'], ['ref' => 6]], joinedRows: $joined);
 
-		$this->assertSame(expected: ['second', 0], actual: array_column($stamped, 'refLabel'));
+		$this->assertSame(['second', 0], array_column($stamped, 'refLabel'));
 	}//end testKeysMatchAsStringsAndTheLastJoinedRowWins()
 
 	/**
@@ -105,7 +105,7 @@ class JoinedColumnProjectionTest extends TestCase {
 	public function testTheColumnIsOverwrittenAndNoRowsStayNone(): void {
 		$stamped = $this->projection()->stamp(rows: [['org' => 'o-1', 'orgName' => 'stale']], joinedRows: [['uuid' => 'o-1', 'name' => 'fresh']]);
 
-		$this->assertSame(expected: 'fresh', actual: $stamped[0]['orgName']);
-		$this->assertSame(expected: [], actual: $this->projection()->stamp(rows: [], joinedRows: [['uuid' => 'o-1', 'name' => 'x']]));
+		$this->assertSame('fresh', $stamped[0]['orgName']);
+		$this->assertSame([], $this->projection()->stamp(rows: [], joinedRows: [['uuid' => 'o-1', 'name' => 'x']]));
 	}//end testTheColumnIsOverwrittenAndNoRowsStayNone()
 }//end class

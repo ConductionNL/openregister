@@ -18,10 +18,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -57,9 +58,8 @@ class ProviderCatalogueTest extends TestCase {
 	 * with a valid PAT. Pin the three issue-workflow grants by (method, pattern)
 	 * against a realistic path, so a rewording of a pattern that stops matching
 	 * a real GitHub URL fails here rather than at runtime with a 403.
-	 *
-	 * @dataProvider githubIssueWorkflowCallProvider
 	 */
+	#[DataProvider('githubIssueWorkflowCallProvider')]
 	public function testGithubAllowsTheIssueWorkflowCalls(string $method, string $path): void {
 		$github = $this->catalogue->get('github');
 		$this->assertIsArray($github);
@@ -176,9 +176,7 @@ class ProviderCatalogueTest extends TestCase {
 		];
 	}//end fleetProviderProvider()
 
-	/**
-	 * @dataProvider fleetProviderProvider
-	 */
+	#[DataProvider('fleetProviderProvider')]
 	public function testFleetProviderIsBrokerable(string $id, string $baseUrl, string $header): void {
 		$entry = $this->catalogue->get($id);
 
@@ -211,9 +209,8 @@ class ProviderCatalogueTest extends TestCase {
 	/**
 	 * Every call integriq makes to Mollie is allowed. Before v1.13.0 the key check, the
 	 * terminal list and the settlement pull were refused with "no allow-rule matches".
-	 *
-	 * @dataProvider mollieCallProvider
 	 */
+	#[DataProvider('mollieCallProvider')]
 	public function testMollieAllowsEveryCallIntegriqMakes(string $method, string $path): void {
 		$entry = $this->catalogue->get('mollie');
 		$this->assertIsArray($entry);
@@ -242,6 +239,45 @@ class ProviderCatalogueTest extends TestCase {
 
 		$this->assertSame(['POST /v2/payments', 'POST /v2/payments/*/refunds'], $writes);
 	}//end testMollieWritesStayPaymentsAndRefunds()
+
+	/**
+	 * A connected Page's or Instagram Business account's own conversations can be read.
+	 * Before v1.14.0 the broker refused the social inbox read with "no allow-rule matches".
+	 */
+	public function testMetaGraphAllowsTheConversationsRead(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$allowed = false;
+		foreach ($entry['allowRules'] as $rule) {
+			$allowed = $allowed || ($rule['method'] === 'GET' && fnmatch($rule['pathPattern'], '/v21.0/104738291/conversations') === true);
+		}
+
+		$this->assertTrue($allowed, 'meta-graph must allow GET /v21.0/{page}/conversations');
+	}//end testMetaGraphAllowsTheConversationsRead()
+
+	/**
+	 * The conversations rule is a read only: meta-graph's writes stay the four publish calls,
+	 * and the messaging scopes are not asked for before Meta's App Review grants them.
+	 */
+	public function testMetaGraphConversationsAddsNoWriteAndNoScope(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$writes = [];
+		foreach ($entry['allowRules'] as $rule) {
+			if ($rule['method'] !== 'GET') {
+				$writes[] = $rule['method'] . ' ' . $rule['pathPattern'];
+			}
+		}
+
+		$this->assertSame(
+			['POST /v21.0/*/feed', 'POST /v21.0/*/photos', 'POST /v21.0/*/media', 'POST /v21.0/*/media_publish'],
+			$writes
+		);
+		$this->assertNotContains('pages_messaging', $entry['oauth2']['defaultScopes']);
+		$this->assertNotContains('instagram_manage_messages', $entry['oauth2']['defaultScopes']);
+	}//end testMetaGraphConversationsAddsNoWriteAndNoScope()
 
 	// -------------------------------------------------------------------------
 	// Security invariants. The allow-rules ARE the security control — they bound
@@ -405,7 +441,12 @@ class ProviderCatalogueTest extends TestCase {
 			// Its secret is only ever reachable app-side via resolveInjectable().
 			$this->assertArrayNotHasKey('baseUrl', $entry, $id . ' (inject-only) must not carry a baseUrl');
 			$this->assertArrayNotHasKey('allowRules', $entry, $id . ' (inject-only) must not carry allowRules');
-			$this->assertNotEmpty($entry['authScheme']['header'] ?? '', $id . ' must still describe its auth header');
+			// An inject-only entry describes its auth header when the app injects the
+			// secret into a request; key material the app uses itself (a signing key)
+			// carries no authScheme at all, since nothing is injected (#4008).
+			if (array_key_exists('authScheme', $entry) === true) {
+				$this->assertNotEmpty(actual: $entry['authScheme']['header'] ?? '', message: $id . ' must still describe its auth header');
+			}
 		}
 
 		// Guard against the flag silently disappearing from the catalogue.
@@ -414,6 +455,13 @@ class ProviderCatalogueTest extends TestCase {
 
 	public function testEverySecretIsCarriedInASingleHeaderTemplate(): void {
 		foreach ($this->catalogue->all() as $id => $entry) {
+			// Only an inject-only entry may leave the authScheme out: request()
+			// refuses it before injectAuth() runs, so no call can go out without
+			// the secret (#4008, key material the app uses itself).
+			if (array_key_exists('authScheme', $entry) === false && ($entry['inject_only'] ?? false) === true) {
+				continue;
+			}
+
 			$scheme = ($entry['authScheme'] ?? []);
 
 			// injectAuth() can only substitute {secret} into ONE header. An entry

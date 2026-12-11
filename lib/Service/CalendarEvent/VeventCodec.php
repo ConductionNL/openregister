@@ -189,7 +189,7 @@ final class VeventCodec {
 	 *
 	 * @return array<int, string> The VALARM lines, empty when no reminder is asked.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
 	 */
 	private function eventAlarmLines(array $data): array {
 		$minutes = ($data['reminderMinutesBefore'] ?? null);
@@ -212,9 +212,10 @@ final class VeventCodec {
 	 * @param array $link The linked object: registerId, schemaId, objectUuid, objectTitle.
 	 *
 	 * @return list<string> The iCalendar lines.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function eventLinkLines(array $link): array {
-		$linkUri = '/apps/openregister/api/objects/' . $link['registerId'] . '/' . $link['schemaId'] . '/' . $link['objectUuid'];
+		$linkUri = '/apps/openregister/api/v1/objects/' . $link['registerId'] . '/' . $link['schemaId'] . '/' . $link['objectUuid'];
 
 		return [
 			'X-OPENREGISTER-REGISTER:' . $link['registerId'],
@@ -293,7 +294,7 @@ final class VeventCodec {
 	 *
 	 * @return int|null The minutes before start, or null.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
 	 */
 	private function veventReminderMinutes(mixed $vevent): ?int {
 		foreach (($vevent->VALARM ?? []) as $alarm) {

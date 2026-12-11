@@ -1,7 +1,7 @@
 /**
  * The access-link panel over each subject type, and the holder page.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -111,7 +111,7 @@ describe('SubjectAccessLinks (#4061)', () => {
 		await ctx.create()
 		expect(axios.post).toHaveBeenCalledTimes(1)
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/access-links')
+		expect(url).toBe('/apps/openregister/api/v1/access-links')
 		expect([body.subjectType, body.subjectId, body.capabilities]).toEqual([subjectType, sent, ['read']])
 		expect(ctx.created).toEqual({ id: 9, url: 'u', pageUrl: 'p' })
 		expect(ctx.load).toHaveBeenCalledTimes(1)

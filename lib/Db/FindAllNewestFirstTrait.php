@@ -46,4 +46,23 @@ trait FindAllNewestFirstTrait {
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * The number of rows findAll() lists unbounded, counted in the database.
+	 *
+	 * @return int The number of rows.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countAll(): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName());
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countAll()
 }//end trait

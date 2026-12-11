@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * The public surface of the Files component's UrlFileFetcher.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 interface UrlFileFetchInterface {
 
@@ -43,7 +43,9 @@ interface UrlFileFetchInterface {
 	 *
 	 * @throws \RuntimeException A UrlFetchRefused carrying the reason when no bytes can be returned.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string;
 }//end interface

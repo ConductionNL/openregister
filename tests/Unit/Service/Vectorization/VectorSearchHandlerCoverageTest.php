@@ -350,4 +350,27 @@ class VectorSearchHandlerCoverageTest extends TestCase {
 		$this->assertGreaterThanOrEqual(2, $hybrid['total']);
 		$this->assertGreaterThanOrEqual(1, $hybrid['source_breakdown']['both']);
 	}
+
+	public function testAHybridSearchThatFailsIsLoggedAndRethrownWrapped(): void {
+		// The vector side's database read fails, and so does the warning it logs: the failure leaves the vector side.
+		$this->db->method('getQueryBuilder')->willThrowException(new \RuntimeException('database gone'));
+		$this->logger->method('warning')->willThrowException(new \RuntimeException('log sink full'));
+		$errors = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message, array $context) use (&$errors): void {
+				$errors[$message] = $context;
+			}
+		);
+
+		try {
+			$this->handler->hybridSearch(new VectorQuery(embedding: [0.1], limit: 5), new KeywordFusion(results: [], weights: ['keyword' => 0.5, 'vector' => 0.5]));
+			$this->fail('expected the hybrid search to fail');
+		} catch (\Exception $e) {
+			$this->assertSame('Hybrid search failed: log sink full', $e->getMessage());
+		}
+
+		$this->assertArrayHasKey('[VectorSearchHandler] Hybrid search failed', $errors);
+		$this->assertSame('log sink full', $errors['[VectorSearchHandler] Hybrid search failed']['error']);
+		$this->assertIsFloat($errors['[VectorSearchHandler] Hybrid search failed']['search_time_ms']);
+	}
 }

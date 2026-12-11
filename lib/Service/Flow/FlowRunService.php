@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Exception\FlowRunExpired;
@@ -155,7 +156,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowPlaceClaims::newOwner() mints a pass token; no instance state.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
 		$streams = $this->stores->streams;
@@ -254,7 +255,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
 		$run = $pass->run;
@@ -447,6 +448,9 @@ class FlowRunService implements FlowRunServiceInterface {
 		// carries. See the docblock — a context-supplied acting identity would be
 		// an authoring-time privilege escalation.
 		$context[self::RUN_AS_CONTEXT_KEY] = $run->getRunAs();
+		// Same rule as runAs: from the run, never the stored context, so a
+		// step handing it to the broker as `actingUserId` cannot be steered.
+		$context[FlowCredentialIdentity::CONTEXT_KEY] = ($run->getCredentialIdentity() ?? $run->getRunAs());
 		$context[self::FLOW_ID_CONTEXT_KEY] = $run->getFlowId();
 
 		return $context;
@@ -619,6 +623,8 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 * @spec openspec/specs/delegated-identity/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
 	 */
 	public function queueRun(string $flowId, FlowRunQueueOptions $options): FlowRun {
 		$trigger = $options->trigger;
@@ -675,10 +681,35 @@ class FlowRunService implements FlowRunServiceInterface {
 			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
 		);
 
-		$run = (new FlowRunRow(attribution: $attribution, version: $version?->getVersion()))->build(flowId: $flowId, options: $options);
+		$identity = FlowCredentialIdentity::resolve(flow: $this->flowFor(flowId: $flowId), runAs: $attribution['user']);
+		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
+		$run = $row->build(flowId: $flowId, options: $options);
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()
+
+	/**
+	 * The flow a run is queued for, or null when it cannot be read.
+	 *
+	 * Null falls back to the `runner` identity, which is today's behaviour.
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return Flow|null
+	 */
+	private function flowFor(string $flowId): ?Flow {
+		try {
+			$flow = $this->container->get(FlowMapperInterface::class)->findByUuid($flowId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if ($flow instanceof Flow) {
+			return $flow;
+		}
+
+		return null;
+	}//end flowFor()
 
 	/**
 	 * Log, record on the flow, and throw the refusal of a run nothing attributes.
@@ -774,13 +805,17 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * Only a terminal run can be retried: a queued or running one is already on
 	 * its way, and a suspended one resumes rather than restarts.
 	 *
-	 * @param FlowRun $run The run to repeat.
+	 * The new run acts as `$retriedBy` when given: a retry is a new start by
+	 * that person, never a way to act with the original trigger's rights.
+	 *
+	 * @param FlowRun     $run       The run to repeat.
+	 * @param string|null $retriedBy The uid retrying it; null keeps the original's `triggeredBy`.
 	 *
 	 * @return FlowRun|null The new queued run, or null when the source is not terminal.
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
-	public function retry(FlowRun $run): ?FlowRun {
+	public function retry(FlowRun $run, ?string $retriedBy = null): ?FlowRun {
 		if ($run->isTerminal() === false) {
 			return null;
 		}
@@ -795,7 +830,7 @@ class FlowRunService implements FlowRunServiceInterface {
 				],
 				trigger: 'retry',
 				context: ($run->getContext() ?? []),
-				user: $run->getTriggeredBy()
+				user: ($retriedBy ?? $run->getTriggeredBy())
 			)
 		);
 
@@ -1119,7 +1154,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The updated run.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are
 	 * stateless value normalisers, the same ones execute() calls under the same
@@ -1180,7 +1215,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return array<string, mixed> The step to dispatch.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function withCallerConfig(array $step, array $config): array {
 		if ($config === []) {
@@ -1204,7 +1239,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function failNode(FlowNodeCallRun $call, Throwable $error): void {
 		if ($error instanceof FlowSuspension) {
@@ -1223,7 +1258,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The step, or null when no node carries that id.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function stepById(array $pinned, string $nodeId): ?array {
 		foreach ((array)($pinned['nodes'] ?? []) as $candidate) {
@@ -1251,7 +1286,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return array The caller's config limited to the node's declared keys.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
+	 * @spec openspec/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
 	 */
 	private function callerConfigFor(string $stepType, array $config): array {
 		try {
@@ -1297,7 +1332,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The failed run.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function failMissingNode(FlowRun $run, string $nodeId): FlowRun {
 		$run->setStatus(FlowRun::STATUS_FAILED);
@@ -1318,7 +1353,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return array<string, mixed> The log entry.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function completedEntry(FlowNodeCallRun $call, array $output): array {
 		$entry = $call->hop->logEntry(status: 'completed', detail: ['itemsIn' => $call->itemsIn, 'itemsOut' => count($output)]);
@@ -1342,7 +1377,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function completeNodeRun(FlowNodeCallRun $call, array $output): void {
 		$entry = $this->completedEntry(call: $call, output: $output);
@@ -1367,7 +1402,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function failSuspendedNode(FlowNodeCallRun $call, FlowSuspension $suspension): void {
 		$run = $call->run;
@@ -1387,7 +1422,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function failThrownNode(FlowNodeCallRun $call, Throwable $error): void {
 		$run = $call->run;

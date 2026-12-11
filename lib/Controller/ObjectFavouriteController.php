@@ -123,7 +123,11 @@ class ObjectFavouriteController extends Controller {
 			return $object;
 		}
 
-		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(object: $object, register: (string)$ref->register, schema: (string)$ref->schema));
+		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
+			object: $object,
+			register: (string)$ref->register,
+			schema: (string)$ref->schema
+		));
 		$favourite = $this->endpoint->run(operation: $star, context: 'star');
 		if ($favourite instanceof JSONResponse) {
 			return $favourite;

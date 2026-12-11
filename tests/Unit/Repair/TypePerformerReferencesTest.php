@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -124,6 +124,20 @@ final class TypePerformerReferencesTest extends TestCase {
 	private array $warnings = [];
 
 	/**
+	 * Warnings the step logged.
+	 *
+	 * @var list<string>
+	 */
+	private array $logged = [];
+
+	/**
+	 * The uuid of the flow whose write-back fails, if any.
+	 *
+	 * @var string|null
+	 */
+	private ?string $updateFailsFor = null;
+
+	/**
 	 * A flow with one step carrying this config.
 	 *
 	 * @param array<string, mixed> $config The step configuration.
@@ -155,6 +169,10 @@ final class TypePerformerReferencesTest extends TestCase {
 		);
 		$mapper->method('update')->willReturnCallback(
 			function (Flow $flow): Flow {
+				if ((string)$flow->getUuid() === $this->updateFailsFor) {
+					throw new RuntimeException('row locked');
+				}
+
 				$this->stored[] = $flow;
 
 				return $flow;
@@ -187,7 +205,14 @@ final class TypePerformerReferencesTest extends TestCase {
 			}
 		);
 
-		(new TypePerformerReferences($container, $this->createMock(LoggerInterface::class)))->run($output);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message): void {
+				$this->logged[] = $message;
+			}
+		);
+
+		(new TypePerformerReferences($container, $logger))->run($output);
 	}//end runStep()
 
 	/**
@@ -394,6 +419,24 @@ final class TypePerformerReferencesTest extends TestCase {
 		$this->assertCount(1, $this->stored);
 		$this->assertSame('flow-good', (string)$this->stored[0]->getUuid());
 	}//end testOneUnreadableFlowDoesNotStopTheRest()
+
+	/**
+	 * A flow that cannot be written back is logged by uuid; the next flow is still typed.
+	 *
+	 * @return void
+	 */
+	public function testAFlowThatCannotBeWrittenBackIsLoggedAndTheRestGoOn(): void {
+		$this->flows = [
+			$this->flowWith(['assignee' => 'bezwaar'], 'flow-locked'),
+			$this->flowWith(['assignee' => 'bezwaar'], 'flow-good'),
+		];
+		$this->updateFailsFor = 'flow-locked';
+
+		$this->runStep([new NamedResolver('group', ['bezwaar'])]);
+
+		$this->assertSame(['flow-good'], array_map(static fn (Flow $flow): string => (string)$flow->getUuid(), $this->stored));
+		$this->assertSame(['[TypePerformerReferences] Could not type flow "flow-locked": row locked'], $this->logged);
+	}//end testAFlowThatCannotBeWrittenBackIsLoggedAndTheRestGoOn()
 
 	/**
 	 * Missing tables are a skip, not a failure.

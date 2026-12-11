@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) DateTime conversions between the
  * mutable clock the inbox takes and the immutable one the evaluator takes.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 class TaskScheduledNotificationJob extends TimedJob {
 
@@ -101,7 +101,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	protected function run($argument): void {
 		$now = $this->time->getTime();
@@ -152,7 +152,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	private function fire(string $name, array $rule): void {
 		$trigger = (array)$rule['trigger'];
@@ -212,7 +212,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 */
 	private function fireTask(TaskInterface $task, TaskSweepRun $run): void {
 		$adapter = new TaskObjectAdapter(task: $task, row: $this->candidates->inbox->enrich(task: $task));
-		$payload = ($adapter->getObject() ?? []);
+		$payload = $adapter->getObject();
 
 		$target = new ScheduledFilterTarget(objectData: $payload, now: $run->nowDt);
 		if ($this->candidates->filters->matchesTarget(filter: $run->sweep->filter, target: $target) === false) {
@@ -254,7 +254,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 			$this->delivery->dedupe->upsert(
 				key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $name, objectUuid: $uuid),
 				sighting: new DedupeSighting(
-					fingerprint: $this->fingerprint(payload: ($adapter->getObject() ?? []), watched: $run->sweep->watched),
+					fingerprint: $this->fingerprint(payload: $adapter->getObject(), watched: $run->sweep->watched),
 					now: $run->now,
 					dispatched: true
 				)
@@ -277,7 +277,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @return array<int, TaskInterface> The page.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	private function candidates(DateTime $now, int $offset): array {
 		try {
@@ -298,7 +298,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @return Schema The one-rule schema.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	private function schemaFor(string $name, array $rule): Schema {
 		$schema = $this->candidates->rules->buildSchema();
@@ -314,7 +314,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @return int The last fire time.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	private function lastFiredAt(string $name): int {
 		return (int)$this->delivery->appConfig->getValueString('openregister', $this->stateKey(name: $name), '0');

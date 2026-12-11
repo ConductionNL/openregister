@@ -2,7 +2,7 @@
  * Record templates on the create dialog: the templates a user may start a
  * record from, and a template's values as they still fit the schema.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+ * @spec openspec/specs/record-templates/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -24,7 +24,7 @@ const RECORD_KEYS = ['@self', 'id', 'uuid']
 export async function fetchRecordTemplates({ register, schema }) {
 	if (!register || !schema) return []
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/record-templates'), {
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-templates'), {
 			params: { register, schema },
 		})
 		const results = response?.data?.results
@@ -112,7 +112,7 @@ const RELATION_FORMATS = ['uri', 'url', 'relation', 'objectId']
  * @param {string} field The property name.
  * @param {object|undefined} property The schema property; undefined when the schema does not declare it.
  * @return {boolean} True when the field starts unticked.
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 export function belongsToOneRecord(field, property) {
 	if (['id', 'uuid', 'identifier'].includes(field)) return true
@@ -145,7 +145,7 @@ function hasValue(value) {
  * @param {object} record The record being saved as a template.
  * @param {object|null} schema The record's schema, with its properties.
  * @return {Array<{field: string, label: string, keep: boolean}>} The choices.
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 export function templateFieldChoices(record, schema) {
 	const properties = schema?.properties || {}
@@ -202,11 +202,11 @@ export function templateSharing(visibility, group = '') {
  * @param {object} template `{name, description, register, schema, values, isPublic, sharedWith}`.
  * @return {Promise<object>} The stored template.
  * @throws {Error} With the server's message when it refuses.
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  */
 export async function saveRecordTemplate(template) {
 	try {
-		const response = await axios.post(generateUrl('/apps/openregister/api/record-templates'), template)
+		const response = await axios.post(generateUrl('/apps/openregister/api/v1/record-templates'), template)
 		return response?.data
 	} catch (e) {
 		const message = e?.response?.data?.message || e?.response?.data?.error || e?.message

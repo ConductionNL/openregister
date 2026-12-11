@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 
 declare(strict_types=1);
@@ -27,16 +27,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the read and the rewrite.
  */
 #[CoversClass(AuditDiffStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 final class AuditDiffStoreTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -113,4 +116,20 @@ final class AuditDiffStoreTest extends TestCase {
 
 		return ['result' => $call(new AuditDiffStore($db)), 'queries' => $this->queryLog];
 	}//end recorded()
+	/**
+	 * recordAct inserts the act entry as given and answers the stored row.
+	 *
+	 * @return void
+	 */
+	public function testRecordActInsertsTheEntry(): void {
+		$entry  = new AuditTrail();
+		$stored = new AuditTrail();
+		$store  = $this->getMockBuilder(AuditDiffStore::class)
+			->setConstructorArgs([$this->createMock(IDBConnection::class)])
+			->onlyMethods(['insert'])
+			->getMock();
+		$store->expects($this->once())->method('insert')->with($this->identicalTo($entry))->willReturn($stored);
+
+		$this->assertSame($stored, $store->recordAct(entry: $entry));
+	}//end testRecordActInsertsTheEntry()
 }//end class

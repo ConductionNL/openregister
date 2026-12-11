@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue|null The value row, or null when there is none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAtAddress(string $layer, ?string $layerRef, string $configKey): ?ConfigurationValue {
 		$qb = $this->db->getQueryBuilder();
@@ -113,7 +113,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue[] The value rows.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByKey(string $configKey): array {
 		$qb = $this->db->getQueryBuilder();
@@ -138,7 +138,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue[] The rows, by key.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAtLayer(string $layer, ?string $layerRef, ?string $prefix = null): array {
 		$qb = $this->db->getQueryBuilder();
@@ -147,11 +147,12 @@ class ConfigurationValueMapper extends QBMapper {
 			->where($qb->expr()->eq('layer', $qb->createNamedParameter($layer)))
 			->orderBy('config_key', 'ASC');
 
-		if ($layerRef === null) {
-			$qb->andWhere($qb->expr()->isNull('layer_ref'));
-		} else {
-			$qb->andWhere($qb->expr()->eq('layer_ref', $qb->createNamedParameter($layerRef)));
+		$layerRefMatch = $qb->expr()->isNull('layer_ref');
+		if ($layerRef !== null) {
+			$layerRefMatch = $qb->expr()->eq('layer_ref', $qb->createNamedParameter($layerRef));
 		}
+
+		$qb->andWhere($layerRefMatch);
 
 		if ($prefix !== null && $prefix !== '') {
 			$qb->andWhere(
@@ -172,7 +173,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue[] The rows, by reference then key.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAllAtLayer(string $layer): array {
 		$qb = $this->db->getQueryBuilder();
@@ -192,7 +193,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue The persisted value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationValue {
 		$value = new ConfigurationValue();
@@ -220,7 +221,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue The updated value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function save(ConfigurationValue $value): ConfigurationValue {
 		$value->setUpdated(new DateTime());
@@ -236,7 +237,7 @@ class ConfigurationValueMapper extends QBMapper {
 	 *
 	 * @return ConfigurationValue The removed value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function remove(ConfigurationValue $value): ConfigurationValue {
 		return $this->delete(entity: $value);

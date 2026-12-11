@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Exception;
  * that does not parse. The controller answers it as a 400 with code
  * `READ_ONLY`, so a client can tell a rejected query from a server fault.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class ReadOnlyQueryException extends Exception {
 }//end class

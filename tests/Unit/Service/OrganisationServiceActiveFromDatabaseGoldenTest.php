@@ -19,6 +19,7 @@ use OCP\IGroupManager;
 use OCP\ISession;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -195,9 +196,7 @@ class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testFetchActiveOrganisationFromDatabaseGolden(array $s): void {
 		$service = $this->service($s);
 		$method = new ReflectionMethod(OrganisationService::class, 'fetchActiveOrganisationFromDatabase');

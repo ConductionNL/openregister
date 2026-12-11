@@ -157,17 +157,17 @@ describe('ClearAuditTrails mounted', () => {
 	it('shows the entry count and every non-empty filter when it opens', async () => {
 		const wrapper = await open()
 		expect(frame(wrapper).vm.$attrs).toMatchObject({
-			name: 't:Clear Filtered Audit Trails',
+			name: 't:Clear filtered audit trails',
 			showConfirm: true,
 			closeLabel: 't:Cancel',
-			confirmLabel: 't:Clear Entries',
+			confirmLabel: 't:Clear entries',
 			loading: false,
 		})
 		expect(wrapper.get('.clear-info p').text()).toBe('t:Entries to be deleted: 12')
 		const filters = wrapper.findAll('.filter-item').map((item) => item.text())
 		expect(filters).toEqual([
 			't:Action:delete',
-			't:Only With Changes:t:Yes',
+			't:Only with changes:t:Yes',
 			't:Schema:5, 6',
 			'custom:7',
 		])
@@ -192,7 +192,7 @@ describe('ClearAuditTrails mounted', () => {
 
 		const [url, init] = global.fetch.mock.calls[0]
 		expect(url).toBe(
-			'/index.php/apps/openregister/api/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
+			'/index.php/apps/openregister/api/v1/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
 		)
 		expect(init.method).toBe('DELETE')
 		expect(init.headers['Content-Type']).toBe('application/json')

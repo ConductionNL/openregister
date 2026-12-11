@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -118,6 +118,10 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 			'facetable true'                   => ['query' => ['_facetable' => true]],
 			'facetable string'                 => ['query' => ['_facetable' => 'true']],
 			'facetable other string'           => ['query' => ['_facetable' => '1']],
+			'facets ignore a posture in query' => [
+				'query'        => ['_facets' => 'x', '_facetable' => true, '_rbac' => false, '_multitenancy' => false],
+				'multitenancy' => true,
+			],
 		];
 	}//end cases()
 
@@ -148,6 +152,30 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 	public function testThePaginatedSearchAnswersAsRecorded(array $case, array $expected): void {
 		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testThePaginatedSearchAnswersAsRecorded()
+
+	/**
+	 * The facet path reads with the search's own posture, never one carried in the query.
+	 *
+	 * @return void
+	 */
+	public function testTheFacetPathReadsWithTheArgumentsPosture(): void {
+		$recorded = $this->runCase(
+			case: ['query' => ['_facets' => 'x', '_facetable' => true, '_rbac' => false, '_multitenancy' => false], 'multitenancy' => true]
+		);
+
+		$facetQueries = [];
+		foreach ($recorded['calls'] as $call) {
+			if (in_array($call[0], ['getFacetsForObjects', 'getFacetableFields'], true) === true) {
+				$facetQueries[$call[0]] = ($call[1][0] ?? $call[1]['baseQuery'] ?? []);
+			}
+		}
+
+		$this->assertCount(2, $facetQueries);
+		foreach ($facetQueries as $method => $facetQuery) {
+			$this->assertTrue($facetQuery['_rbac'], $method.' must read with RBAC on');
+			$this->assertTrue($facetQuery['_multitenancy'], $method.' must read with multitenancy on');
+		}
+	}//end testTheFacetPathReadsWithTheArgumentsPosture()
 
 	/**
 	 * Run one case and record the collaborator calls and the response.
@@ -183,8 +211,8 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 	private function handlerFor(array $case, \ArrayObject $calls): QueryHandler {
 		$answer = ($case['answer'] ?? []) + ['results' => [], 'total' => 0];
 		if (in_array('entity-authz', $answer['schemas'] ?? [], true) === true) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('hasPropertyAuthorization')->willReturn(true);
+			$schema = new Schema();
+			$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
 			$answer['schemas'] = [1 => $schema];
 		}
 

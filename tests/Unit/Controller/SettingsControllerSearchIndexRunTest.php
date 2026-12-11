@@ -53,19 +53,19 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 	 * @return SettingsController The controller under test.
 	 */
 	private function controllerWith(IJobList $jobList, ?LoggerInterface $logger = null): SettingsController {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')
 			->with(IJobList::class)
 			->willReturn($jobList);
 
 		return SettingsControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
-			config: $this->createMock(originalClassName: IAppConfig::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			request: $this->createMock(IRequest::class),
+			config: $this->createMock(IAppConfig::class),
+			db: $this->createMock(IDBConnection::class),
 			container: $container,
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			settingsService: $this->createMock(SettingsService::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end controllerWith()
 
@@ -75,7 +75,7 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunIsQueuedAsTheRebuildJob(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->expects($this->once())->method('has')
 			->with(SearchIndexRebuildJob::class, null)
 			->willReturn(false);
@@ -84,8 +84,8 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 
 		$response = $this->controllerWith(jobList: $jobList)->queueSearchIndexRun();
 
-		$this->assertSame(expected: 202, actual: $response->getStatus());
-		$this->assertSame(expected: ['queued' => true, 'alreadyQueued' => false], actual: $response->getData());
+		$this->assertSame(202, $response->getStatus());
+		$this->assertSame(['queued' => true, 'alreadyQueued' => false], $response->getData());
 	}//end testARunIsQueuedAsTheRebuildJob()
 
 	/**
@@ -94,14 +94,14 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWaitingRunIsNotQueuedTwice(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('has')->willReturn(true);
 		$jobList->expects($this->never())->method('add');
 
 		$response = $this->controllerWith(jobList: $jobList)->queueSearchIndexRun();
 
-		$this->assertSame(expected: 202, actual: $response->getStatus());
-		$this->assertSame(expected: ['queued' => false, 'alreadyQueued' => true], actual: $response->getData());
+		$this->assertSame(202, $response->getStatus());
+		$this->assertSame(['queued' => false, 'alreadyQueued' => true], $response->getData());
 	}//end testAWaitingRunIsNotQueuedTwice()
 
 	/**
@@ -110,11 +110,11 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingJobListAnswers500WithoutTheCause(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('has')->willReturn(false);
 		$jobList->method('add')->willThrowException(new RuntimeException('database is gone'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with(
 				'[SettingsController] Could not queue the search index run',
@@ -123,7 +123,7 @@ class SettingsControllerSearchIndexRunTest extends TestCase {
 
 		$response = $this->controllerWith(jobList: $jobList, logger: $logger)->queueSearchIndexRun();
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'The search index run could not be queued.'], actual: $response->getData());
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'The search index run could not be queued.'], $response->getData());
 	}//end testAFailingJobListAnswers500WithoutTheCause()
 }//end class

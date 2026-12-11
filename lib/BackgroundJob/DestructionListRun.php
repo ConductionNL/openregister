@@ -24,13 +24,16 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface;
 use OCA\OpenRegister\Service\Archival\DestructionCopies;
 use OCA\OpenRegister\Service\Archival\DestructionCopy;
@@ -38,10 +41,6 @@ use OCA\OpenRegister\Service\Archival\DestructionCopyWriter;
 use OCA\OpenRegister\Service\Archival\AppraisalInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
-use OCA\OpenRegister\Service\Object\DeleteObject;
-use OCA\OpenRegister\Service\Object\DeletionRequest;
-use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
@@ -92,39 +91,32 @@ final class DestructionListRun {
 	private readonly RetentionServiceInterface $retentionService;
 
 	/**
-	 * Reads and updates the list and its objects.
+	 * Reads the list and its objects.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectReaderInterface
 	 */
-	private readonly MagicMapperInterface $objectMapper;
+	private readonly ObjectReaderInterface $objectReader;
+
+	/**
+	 * Updates the list and saves the destruction certificate.
+	 *
+	 * @var ObjectWriterInterface
+	 */
+	private readonly ObjectWriterInterface $objectWriter;
 
 	/**
 	 * Writes the audit trail entry of each destroyed object.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ObjectAuditRecorderInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditMapper;
+	private readonly ObjectAuditRecorderInterface $auditRecorder;
 
 	/**
-	 * Permanently deletes an object.
+	 * Permanently deletes an object inside the retention-destruction frame, so no lock or archive stops the delete.
 	 *
-	 * @var DeleteObject
+	 * @var ObjectDestructionInterface
 	 */
-	private readonly DeleteObject $deleteObject;
-
-	/**
-	 * Opens the retention-destruction frame, so no lock or archive stops the delete.
-	 *
-	 * @var RetentionDestructionInterface
-	 */
-	private readonly RetentionDestructionInterface $retentionDestruction;
-
-	/**
-	 * Saves the destruction certificate.
-	 *
-	 * @var SaveObjectWriterInterface
-	 */
-	private readonly SaveObjectWriterInterface $saveObject;
+	private readonly ObjectDestructionInterface $destruction;
 
 	/**
 	 * Writes the restorable copy of each object before it is destroyed.
@@ -180,15 +172,14 @@ final class DestructionListRun {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->retentionService     = $container->get(RetentionServiceInterface::class);
-		$settingsHandler            = $container->get(ArchivalSettingsInterface::class);
-		$this->objectMapper         = $container->get(MagicMapperInterface::class);
-		$this->auditMapper          = $container->get(AuditTrailMapperInterface::class);
-		$this->deleteObject         = $container->get(DeleteObject::class);
-		$this->retentionDestruction = $container->get(RetentionDestructionInterface::class);
-		$this->saveObject           = $container->get(SaveObjectWriterInterface::class);
-		$this->settings             = $settingsHandler->getArchivalSettingsOnly();
-		$this->copyWriter           = new DestructionCopyWriter();
+		$this->retentionService = $container->get(RetentionServiceInterface::class);
+		$settingsHandler        = $container->get(ArchivalSettingsInterface::class);
+		$this->objectReader     = $container->get(ObjectReaderInterface::class);
+		$this->auditRecorder    = $container->get(ObjectAuditRecorderInterface::class);
+		$this->destruction      = $container->get(ObjectDestructionInterface::class);
+		$this->objectWriter     = $container->get(ObjectWriterInterface::class);
+		$this->settings         = $settingsHandler->getArchivalSettingsOnly();
+		$this->copyWriter       = new DestructionCopyWriter();
 	}//end __construct()
 
 	/**
@@ -230,10 +221,10 @@ final class DestructionListRun {
 	 *
 	 * @return ObjectEntity|null The claimed list, or null when it is not approved
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function claimList(): ?ObjectEntity {
-		$listObject = $this->objectMapper->find($this->listUuid, null, null, false, false, false);
+		$listObject = $this->objectReader->find($this->listUuid, null, null, false, false, false);
 		$listData   = $listObject->getObject();
 		if (($listData['status'] ?? '') !== 'approved') {
 			$this->logger->warning('[DestructionExecutionJob] List not approved: '.$this->listUuid);
@@ -243,7 +234,7 @@ final class DestructionListRun {
 		$listData['status']      = 'executing';
 		$listData['executingAt'] = (new DateTime())->format('c');
 		$listObject->setObject($listData);
-		$this->objectMapper->update($listObject);
+		$this->objectWriter->update($listObject);
 
 		$this->listData = $listData;
 		$this->copies   = new DestructionCopies(
@@ -343,7 +334,7 @@ final class DestructionListRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	private static function isNominatedToAnonymise(array $objRef): bool {
 		return ($objRef['action'] ?? null) === AppraisalInterface::ANONYMISE
@@ -364,7 +355,7 @@ final class DestructionListRun {
 	 */
 	private function destroyObject(array $objRef): void {
 		$uuid   = $objRef['uuid'];
-		$object = $this->objectMapper->find($uuid, null, null, false, false, false);
+		$object = $this->objectReader->find($uuid, null, null, false, false, false);
 		if ($this->retentionService->hasActiveLegalHold($object) === true) {
 			$this->count['held']++;
 			return;
@@ -379,9 +370,14 @@ final class DestructionListRun {
 		$object->setRetention($retention);
 		$this->audit(object: $object, objRef: $objRef, copy: $copy);
 
-		$request = new DeletionRequest(register: $object->getRegister(), schema: $object->getSchema(), uuid: (string)$uuid);
-		$this->retentionDestruction->run(
-			fn (): bool => $this->deleteObject->deleteObject($request, false, false)
+		// Permanent: an approved destruction destroys the record and its files
+		// (REQ-004); a tombstone would keep both until the instance purge date.
+		$this->destruction->delete(
+			new ObjectDeletion(
+				uuid: (string)$uuid,
+				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+				permanent: true
+			)
 		);
 		$this->count['destroyed']++;
 	}//end destroyObject()
@@ -401,7 +397,7 @@ final class DestructionListRun {
 	 * @throws RuntimeException When the copy cannot be written or must be encrypted without a usable key; the message names why
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#requirement-a-destruction-writes-a-restorable-copy-first-req-ipc-004
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function copy(ObjectEntity $object): ?DestructionCopy {
 		if ($this->copies === null) {
@@ -420,7 +416,7 @@ final class DestructionListRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function audit(ObjectEntity $object, array $objRef, ?DestructionCopy $copy=null): void {
 		$context = [
@@ -433,7 +429,7 @@ final class DestructionListRun {
 			// encrypted copy, the fingerprint of the key that opens it (D-6).
 			$context = array_merge($context, $copy->auditContext());
 		}
-		$this->auditMapper->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: 'archival.destroyed', context: $context));
+		$this->auditRecorder->writeObjectEvent(new ObjectAuditEntry(object: $object, action: 'archival.destroyed', context: $context));
 	}//end audit()
 
 	/**
@@ -443,7 +439,7 @@ final class DestructionListRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	private function finish(ObjectEntity $listObject): void {
 		$this->listData['status']           = 'executed';
@@ -460,7 +456,7 @@ final class DestructionListRun {
 
 		$this->saveCertificate();
 		$listObject->setObject($this->listData);
-		$this->objectMapper->update($listObject);
+		$this->objectWriter->update($listObject);
 
 		if ($this->count['held'] > 0) {
 			$this->notifySkippedHolds();
@@ -476,7 +472,11 @@ final class DestructionListRun {
 	 */
 	private function saveCertificate(): void {
 		$data        = $this->listData;
-		$certificate = $this->retentionService->certify(new ExecutedDestruction($data, $this->count['destroyed'], $data['executedAt']));
+		$certificate = $this->retentionService->certify(new ExecutedDestruction(
+			destructionList: $data,
+			destroyedCount: $this->count['destroyed'],
+			executedAt: $data['executedAt']
+		));
 		if (empty($this->settings['archivalRegister']) === true || empty($this->settings['destructionListSchema']) === true) {
 			return;
 		}
@@ -485,7 +485,7 @@ final class DestructionListRun {
 			$register  = $this->settings['archivalRegister'];
 			$schema    = $this->settings['destructionListSchema'];
 			$options   = new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), policy: new SavePolicy(silent: true));
-			$savedCert = $this->saveObject->saveObject(data: $certificate, options: $options, _rbac: false, _multitenancy: false);
+			$savedCert = $this->objectWriter->saveUnscoped(data: $certificate, options: $options);
 			$this->listData['certificateUuid'] = $savedCert->getUuid();
 		} catch (Exception $e) {
 			$this->logger->warning('[DestructionExecutionJob] Certificate save error: '.$e->getMessage());

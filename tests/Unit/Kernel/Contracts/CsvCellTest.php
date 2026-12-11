@@ -28,8 +28,8 @@ class CsvCellTest extends TestCase {
 	 */
 	public function testAFormulaLeadGetsAnApostrophe(): void {
 		$this->assertSame(
-			expected: ["'=1", "'+a b", "'-x", "'@SUM(A1)", "'\t=1", "'\r=1", '-3', 'Jansen', '', 7, null, true],
-			actual: CsvCell::row(row: ['=1', '+a b', '-x', '@SUM(A1)', "\t=1", "\r=1", '-3', 'Jansen', '', 7, null, true])
+			["'=1", "'+a b", "'-x", "'@SUM(A1)", "'\t=1", "'\r=1", '-3', 'Jansen', '', 7, null, true],
+			CsvCell::row(row: ['=1', '+a b', '-x', '@SUM(A1)', "\t=1", "\r=1", '-3', 'Jansen', '', 7, null, true])
 		);
 	}//end testAFormulaLeadGetsAnApostrophe()
 
@@ -39,7 +39,7 @@ class CsvCellTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowKeepsItsKeys(): void {
-		$this->assertSame(expected: ['a' => "'=x", 'b' => 'y'], actual: CsvCell::row(row: ['a' => '=x', 'b' => 'y']));
+		$this->assertSame(['a' => "'=x", 'b' => 'y'], CsvCell::row(row: ['a' => '=x', 'b' => 'y']));
 	}//end testARowKeepsItsKeys()
 
 	/**
@@ -49,7 +49,7 @@ class CsvCellTest extends TestCase {
 	 */
 	public function testSpreadsheetCellDelegatesHere(): void {
 		$row = ['=1', '@a', 'plain', '12', ['nested']];
-		$this->assertSame(expected: CsvCell::row(row: $row), actual: SpreadsheetCell::csvRow(row: $row));
-		$this->assertSame(expected: CsvCell::value(value: '+1 call'), actual: SpreadsheetCell::csvValue(value: '+1 call'));
+		$this->assertSame(CsvCell::row(row: $row), SpreadsheetCell::csvRow(row: $row));
+		$this->assertSame(CsvCell::value(value: '+1 call'), SpreadsheetCell::csvValue(value: '+1 call'));
 	}//end testSpreadsheetCellDelegatesHere()
 }//end class

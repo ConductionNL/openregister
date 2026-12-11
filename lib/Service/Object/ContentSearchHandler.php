@@ -197,7 +197,8 @@ class ContentSearchHandler {
 	 * @param bool                  $_rbac         Whether to apply RBAC checks when resolving chunk-hit objects.
 	 * @param bool                  $_multitenancy Whether to apply multitenancy filtering when resolving chunk-hit objects.
 	 *
-	 * @return array{results: ObjectEntity[], total: int}
+	 * @return array{results: ObjectEntity[], total: int, chunkOnlyGroups?: array<int, array{register: int, schema: int, uuids: array<int, string>}>}
+	 *               `chunkOnlyGroups`: the owners only the chunk arm matched, per table, for the facets (#4039).
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)  RBAC/multitenancy flags mirror the
 	 *   established QueryHandler/MagicMapper API pattern.
@@ -211,12 +212,16 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$candidates = $this->resolveCandidates(term: $term, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		$candidates = $this->resolveCandidates(term: $term, groups: $widening->termGroups, _rbac: $_rbac, _multitenancy: $_multitenancy);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
 		}
 
 		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
+		// The id restriction the metadata arm ran under (a selection, or the set a
+		// history predicate narrowed to) holds for the chunk arm too (#4038).
+		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
+		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
 		// Owners the metadata arm matches too are already in its total; the
 		// rest is the chunk arm. See the docblock for why this is asked of the
@@ -227,8 +232,43 @@ class ContentSearchHandler {
 		return [
 			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
 			'total' => $page->total + count($chunkOnly),
+			'chunkOnlyGroups' => array_values($this->groupOwnersByTable(owners: $chunkOnly)),
 		];
 	}//end widen()
+
+	/**
+	 * The facet query over one table's chunk-only owners (#4039).
+	 *
+	 * The search's own count query, with the term and the content-search flag
+	 * removed (these owners match through attachment text, which the metadata
+	 * query cannot see), narrowed to the table and to exactly these uuids. The
+	 * owners already passed the query's other filters and the caller's read
+	 * rights in widen(), and the facet query applies them again.
+	 *
+	 * @param array<string, mixed>                                            $countQuery The search's facet query.
+	 * @param array{register: int, schema: int, uuids: array<int, string>} $group      One table's chunk-only owners.
+	 *
+	 * @return array<string, mixed> The facet query.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
+	 */
+	public function chunkArmFacetQuery(array $countQuery, array $group): array {
+		foreach (['_search', '_content_search', '_registers', '_schemas', 'register', 'schema'] as $key) {
+			unset($countQuery[$key]);
+		}
+
+		if (is_array($countQuery['@self'] ?? null) === true) {
+			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
+				unset($countQuery['@self'][$key]);
+			}
+		}
+
+		$countQuery['_register'] = $group['register'];
+		$countQuery['_schema']   = $group['schema'];
+		$countQuery['_ids']      = $group['uuids'];
+
+		return $countQuery;
+	}//end chunkArmFacetQuery()
 
 	/**
 	 * The resolved candidates inside the caller's register/schema scope, keyed by uuid.
@@ -348,7 +388,72 @@ class ContentSearchHandler {
 	private function metadataArmOverlap(ContentSearchWidening $widening, array $owners, bool $_rbac, bool $_multitenancy): array {
 		$probe = $this->probeQuery(query: $widening->query);
 
-		$overlap = [];
+		return $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
+	}//end metadataArmOverlap()
+
+	/**
+	 * The resolved owners that also satisfy the caller's property filters.
+	 *
+	 * The chunk arm finds owners by their text alone; `ownersInScope()` keeps
+	 * them to the requested register and schema, but a filter on a property
+	 * (`portal=a`, `status=published`, an `@self` filter) never reached them.
+	 * A caller that scopes a search by property therefore got rows outside that
+	 * scope as soon as the objects were text-indexed: measured on 1 Dec 2026
+	 * with portaliq's public content search, `portal=open-tilburg&status=published`
+	 * with `_content_search=true` answered the published page of another portal
+	 * and, for an admin, a draft.
+	 *
+	 * Asked of the metadata arm itself, the same way as the overlap: the
+	 * caller's query without the term and without paging, restricted to these
+	 * owners, one probe per table. A query without property filters skips the
+	 * probe, so an unfiltered search is unchanged.
+	 *
+	 * @param ContentSearchWidening       $widening      The query and the caller's organisation for the tenancy filter.
+	 * @param array<string, ObjectEntity> $owners        The resolved chunk owners, keyed by uuid.
+	 * @param bool                        $_rbac         Whether RBAC applied to the metadata arm.
+	 * @param bool                        $_multitenancy Whether multitenancy applied to the metadata arm.
+	 *
+	 * @return array<string, ObjectEntity> The owners that pass the filters, keyed by uuid, in hit order.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
+	 *   established QueryHandler/MagicMapper API pattern.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private function ownersPassingFilters(ContentSearchWidening $widening, array $owners, bool $_rbac, bool $_multitenancy): array {
+		$probe = $this->probeQuery(query: $widening->query);
+		unset($probe['_search']);
+		if ($owners === [] || self::hasPropertyFilters(probe: $probe) === false) {
+			return $owners;
+		}
+
+		$passing = $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
+
+		return array_intersect_key($owners, $passing);
+	}//end ownersPassingFilters()
+
+	/**
+	 * Which owners a probe matches, asked of the metadata arm one table at a
+	 * time with the probe restricted to that table's owners (`_ids`).
+	 *
+	 * @param array                       $probe         The probe template (see probeQuery()).
+	 * @param array<string, ObjectEntity> $owners        The resolved chunk owners, keyed by uuid.
+	 * @param ContentSearchWidening       $widening      The caller's organisation for the tenancy filter.
+	 * @param bool                        $_rbac         Whether RBAC applies.
+	 * @param bool                        $_multitenancy Whether multitenancy applies.
+	 *
+	 * @psalm-param   array<string, mixed> $probe
+	 * @phpstan-param array<string, mixed> $probe
+	 *
+	 * @return array<string, true> The uuids the probe matches, as a set.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
+	 *   established QueryHandler/MagicMapper API pattern.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private function ownersTheProbeMatches(array $probe, array $owners, ContentSearchWidening $widening, bool $_rbac, bool $_multitenancy): array {
+		$matchedUuids = [];
 		foreach ($this->groupOwnersByTable(owners: $owners) as $group) {
 			$tableProbe = self::tableProbe(probe: $probe, group: $group);
 			$matched    = $this->objectMapper->searchObjectsPaginated(
@@ -359,11 +464,41 @@ class ContentSearchHandler {
 				_multitenancy: $_multitenancy
 			);
 
-			$overlap += self::uuidSet(rows: ($matched['results'] ?? []));
+			$matchedUuids += self::uuidSet(rows: ($matched['results'] ?? []));
 		}
 
-		return $overlap;
-	}//end metadataArmOverlap()
+		return $matchedUuids;
+	}//end ownersTheProbeMatches()
+
+	/**
+	 * Whether a probe carries a filter on a property or on `@self`: any key
+	 * that is not an underscore option.
+	 *
+	 * @param array $probe The probe template.
+	 *
+	 * @psalm-param   array<string, mixed> $probe
+	 * @phpstan-param array<string, mixed> $probe
+	 *
+	 * @return bool True when the probe filters.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private static function hasPropertyFilters(array $probe): bool {
+		foreach ($probe as $key => $value) {
+			if (is_string($key) === false || $key === '' || $key[0] === '_') {
+				continue;
+			}
+
+			// `@self` without anything left after the scope keys is no filter.
+			if ($key === '@self' && (is_array($value) === false || $value === [])) {
+				continue;
+			}
+
+			return true;
+		}
+
+		return false;
+	}//end hasPropertyFilters()
 
 	/**
 	 * The probe template aimed at one table's owners.
@@ -487,7 +622,8 @@ class ContentSearchHandler {
 	 * the caller's metadata arm and the caller's register/schema scope are
 	 * NOT applied here: they differ per call and stay in the caller.
 	 *
-	 * @param string $term The search term.
+	 * @param string                         $term   The search term.
+	 * @param array<int, array<int, string>> $groups The term as the dictionary expanded it (#4038), or [].
 	 * @param bool $_rbac Whether to apply RBAC checks when resolving.
 	 * @param bool $_multitenancy Whether to apply multitenancy filtering when resolving.
 	 *
@@ -496,14 +632,14 @@ class ContentSearchHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
 	 *   established QueryHandler/MagicMapper API pattern.
 	 */
-	private function resolveCandidates(string $term, bool $_rbac, bool $_multitenancy): array {
-		$key = json_encode([$term, $_rbac, $_multitenancy]);
+	private function resolveCandidates(string $term, array $groups, bool $_rbac, bool $_multitenancy): array {
+		$key = json_encode([$term, $groups, $_rbac, $_multitenancy]);
 		if (is_string($key) === true && array_key_exists($key, $this->candidateCache) === true) {
 			return $this->candidateCache[$key];
 		}
 
 		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, allowUnrankedFallback: true)
+			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $groups)
 		);
 
 		$owners = [];
@@ -530,7 +666,7 @@ class ContentSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -558,8 +694,8 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {

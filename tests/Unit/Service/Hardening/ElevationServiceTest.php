@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Service\Hardening\HardeningFact;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
@@ -61,6 +62,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningFact
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class ElevationServiceTest extends TestCase {
 
@@ -115,7 +117,7 @@ class ElevationServiceTest extends TestCase {
 			time: $time,
 			posture: new HardeningPosture(
 				policy: new HardeningPolicy($appConfig),
-				store: new HardeningSettingsStore($appConfig, $this->createMock(AuditTrailMapperInterface::class), $this->createMock(LoggerInterface::class)),
+				store: new HardeningSettingsStore($appConfig, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)), $this->createMock(LoggerInterface::class)),
 				audit: $this->audit,
 				platform: $this->createMock(PlatformSecurityReader::class),
 			)

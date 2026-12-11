@@ -29,7 +29,7 @@ use OCP\Http\Client\IResponse;
  * call; load shedding (Platform) keeps the breakers, refuses while one is open,
  * counts the outcome and binds its answer in its own wiring.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface OutboundBreakerInterface {
 
@@ -48,7 +48,7 @@ interface OutboundBreakerInterface {
 	 * @throws \RuntimeException While the dependency's breaker is open.
 	 * @throws \Throwable What the call threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function send(string $dependency, callable $send): IResponse;
 }//end interface

@@ -140,7 +140,7 @@ async function go(page: Page, route: string): Promise<void> {
 }
 
 /**
- * Open the create dialog on a list view ("Add Register" / "Add Schema" /
+ * Open the create dialog on a list view ("Add register" / "Add schema" /
  * "Add Object" / etc.) if the button is present, screenshot it, and
  * close it again. Returns whether the dialog appeared.
  */

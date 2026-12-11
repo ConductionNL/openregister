@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ApplicationsController;
 use OCA\OpenRegister\Db\Application;
@@ -123,8 +123,18 @@ class ApplicationsControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_CREATED, $result->getStatus());
 	}
 
+	public function testCreateWithoutANameAnswers400AndCreatesNothing(): void {
+		$this->request->method('getParams')->willReturn(['name' => '  ', '_route' => 'x']);
+		$this->applicationService->expects($this->never())->method('create');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertSame(['error' => 'name is required', 'field' => 'name'], $result->getData());
+	}
+
 	public function testCreateException(): void {
-		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['name' => 'App']);
 		$this->applicationService->method('create')
 			->willThrowException(new \Exception('Validation error'));
 

@@ -1,11 +1,11 @@
 <script setup>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
-		:name="t('openregister', 'Add User to Organisation')"
+	<CnDialog
+		:name="t('openregister', 'Add user to organisation')"
 		size="normal"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
@@ -60,7 +60,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 									{{ description }}
 								</p>
 								<span class="organisation-meta">{{
-									t('openregister', '{count} members', {
+									n('openregister', '{count} member', '{count} members', users?.length || 0, {
 										count: users?.length || 0,
 									})
 								}}</span>
@@ -132,16 +132,16 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 					<NcLoadingIcon v-if="joining" :size="20" />
 					<AccountPlus v-else :size="20" />
 				</template>
-				{{ t('openregister', 'Add User') }}
+				{{ t('openregister', 'Add user') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -171,7 +171,7 @@ function preselectedOption(organisation) {
 export default {
 	name: 'JoinOrganisation',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcButton,
 		NcLoadingIcon,

@@ -55,7 +55,7 @@ class AuditTrailSealedFormTest extends TestCase {
 	/**
 	 * A read-rule field is sealed when set and left out when null, so an older row hashes as it did.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
 	 */
 	public function testReadRuleFieldsAreSealedOnlyWhenSet(): void {
 		$values = $this->values();

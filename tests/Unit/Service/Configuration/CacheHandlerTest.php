@@ -18,7 +18,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\ISession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,15 +38,15 @@ class CacheHandlerTest extends TestCase {
 	/** @var ConfigurationMapper&MockObject */
 	private ConfigurationMapper $configurationMapper;
 
-	/** @var OrganisationService&MockObject */
-	private OrganisationService $organisationService;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationService;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->session = $this->createMock(ISession::class);
 		$this->configurationMapper = $this->createMock(ConfigurationMapper::class);
-		$this->organisationService = $this->createMock(OrganisationService::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 
 		$this->handler = new CacheHandler(
 			$this->session,
@@ -133,7 +133,7 @@ class CacheHandlerTest extends TestCase {
 		foreach ([serialize([new \stdClass()]), serialize('text'), serialize([new \DateTime()])] as $blob) {
 			$session = $this->createMock(ISession::class);
 			$session->method('get')->willReturn($blob);
-			$handler = new CacheHandler(session: $session, configurationMapper: $this->configurationMapper, organisationService: $this->organisationService);
+			$handler = new CacheHandler(session: $session, configurationMapper: $this->configurationMapper, tenancy: $this->organisationService);
 
 			$result = $handler->getConfigurationsForActiveOrganisation();
 

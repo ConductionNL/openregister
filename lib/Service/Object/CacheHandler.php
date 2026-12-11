@@ -37,10 +37,10 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCP\IAppConfig;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
-use OCP\IMemcache;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -197,9 +197,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Distributed cache for object names
 	 *
-	 * @var IMemcache|null
+	 * @var ICache|null
 	 */
-	private ?IMemcache $nameDistributedCache = null;
+	private ?ICache $nameDistributedCache = null;
 
 	/**
 	 * Cache hit statistics
@@ -220,9 +220,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Distributed cache for query results
 	 *
-	 * @var IMemcache|null
+	 * @var ICache|null
 	 */
-	private ?IMemcache $queryCache = null;
+	private ?ICache $queryCache = null;
 
 	/**
 	 * In-memory cache for frequently accessed query results
@@ -1157,12 +1157,12 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Clear a distributed cache, reporting a failure instead of raising it.
 	 *
-	 * @param IMemcache|null $cache   The cache, null when there is none.
-	 * @param array          $failure The warning's `message` and what it reports beside the error.
+	 * @param ICache|null $cache   The cache, null when there is none.
+	 * @param array       $failure The warning's `message` and what it reports beside the error.
 	 *
 	 * @return bool True when the cache was cleared.
 	 */
-	private function clearDistributed(?IMemcache $cache, array $failure): bool {
+	private function clearDistributed(?ICache $cache, array $failure): bool {
 		if ($cache === null) {
 			return false;
 		}
@@ -2413,7 +2413,10 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$loadedCount = 0;
 
 		try {
-			foreach ($this->stores->registerMapper->findAll() as $register) {
+			$registers = $this->stores->registerMapper->findAll();
+			// One read for every schema isMagicNameTable() finds below.
+			$this->stores->schemaMapper->preloadFiltered(ids: self::schemaIdsOfRegisters(registers: $registers));
+			foreach ($registers as $register) {
 				foreach ($register->getSchemas() ?? [] as $schemaId) {
 					if ($this->isMagicNameTable(register: $register, schemaId: (int)$schemaId) === true) {
 						$loadedCount += $this->loadNamesFromMagicTable(registerId: $register->getId(), schemaId: $schemaId);
@@ -2429,6 +2432,35 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $loadedCount;
 	}//end loadNamesFromMagicTables()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdsOfRegisters(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			try {
+				$schemaIds = ($register->getSchemas() ?? []);
+			} catch (\Throwable) {
+				// The walk below meets this register and handles it as before; the preload only skips it.
+				continue;
+			}
+
+			foreach ($schemaIds as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOfRegisters()
 
 	/**
 	 * Whether a register keeps a schema's objects in a magic table; an unknown schema is looked up without a slug.
@@ -2602,7 +2634,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function batchLoadNamesFromRegister(MagicNameLoadRun $run, Register $register): bool {
-		foreach ($register->getSchemas() ?? [] as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			if (count($run->results) >= count($run->uuidList)) {
 				return true;
 			}

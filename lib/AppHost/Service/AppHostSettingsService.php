@@ -271,7 +271,7 @@ class AppHostSettingsService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function auditImport(array $before, bool $forced): void {
 		try {
@@ -318,7 +318,7 @@ class AppHostSettingsService {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function overwrittenKeyCount(array $before, array $after): int {
 		$count = 0;
@@ -371,7 +371,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, mixed> The declared toggles.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	protected function featureDeclarations(): array {
 		if ($this->featureDeclarations !== null) {
@@ -410,7 +410,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, bool> The toggles.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function getFeatures(): array {
 		$toggles = $this->featureToggles();
@@ -422,6 +422,19 @@ class AppHostSettingsService {
 	}//end getFeatures()
 
 	/**
+	 * The toggles and how to show them: the merged map and the declarations
+	 * (`key`, `label`, `description`, `default`) the admin page draws its
+	 * Features section from. Empty for an app that declares none.
+	 *
+	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 */
+	public function featureSettings(): array {
+		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
+	}//end featureSettings()
+
+	/**
 	 * Set instance overrides for declared toggles.
 	 *
 	 * @param array<string, mixed> $overrides The submitted overrides.
@@ -430,7 +443,7 @@ class AppHostSettingsService {
 	 *
 	 * @throws \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateFeatures(array $overrides): array {
 		$toggles = $this->featureToggles();
@@ -458,7 +471,7 @@ class AppHostSettingsService {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function isFeatureEnabled(string $key): bool {
 		$toggles = $this->featureToggles();
@@ -504,7 +517,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, string> The secret keys.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function secretKeysFor(object $auditor, array $changedKeys): array {
 		$keys = $this->secretConfigKeys();
@@ -525,7 +538,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>|null The configuration.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function readableRegisterConfiguration(): ?array {
 		try {
@@ -574,6 +587,8 @@ class AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function loadConfiguration(bool $force = false): array {
 		if ($this->isOpenRegisterAvailable() === false) {

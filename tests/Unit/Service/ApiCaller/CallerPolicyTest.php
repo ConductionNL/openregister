@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -104,9 +105,7 @@ class CallerPolicyTest extends TestCase {
 		$this->assertSame(5, $policy->limitFor(principal: '')['limit']);
 	}//end testAnAnonymousCallerIsLookedUpUnderItsOwnName()
 
-	/**
-	 * @dataProvider provideUnusableCeilings
-	 */
+	#[DataProvider('provideUnusableCeilings')]
 	public function testAMalformedCeilingMeansNoCeilingRatherThanAGuessedOne(mixed $declared): void {
 		$policy = $this->policy(limits: json_encode(['leverancier' => $declared]));
 

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * What a clearance check reads: the record's marker, its legal hold and the
  * salt the run would use.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class AnonymisationClearance {
 	/**

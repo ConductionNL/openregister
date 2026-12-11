@@ -15,7 +15,7 @@
 				<template v-if="preset === option.id" #icon>
 					<CalendarRange :size="16" />
 				</template>
-				{{ t('openregister', option.label) }}
+				{{ option.label }}
 			</NcActionButton>
 		</NcActions>
 	</div>
@@ -50,7 +50,7 @@ export default {
 
 		/** @return {string} Compact label for the active range. */
 		rangeText() {
-			return t('openregister', presetOf(this.preset).label)
+			return presetOf(this.preset).label
 		},
 	},
 

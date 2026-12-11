@@ -155,7 +155,7 @@ test.describe('records as a gallery', () => {
 
 		// 2.3: build the view in the save-view form.
 		await page.getByRole('button', { name: 'Save current search as view' }).dispatchEvent('click')
-		await page.getByRole('textbox', { name: 'View Name' }).fill(VIEW)
+		await page.getByRole('textbox', { name: 'View name' }).fill(VIEW)
 
 		const picker = page.locator('.cn-view-presentation__types')
 		await picker.getByText('Gallery', { exact: true }).click()
@@ -173,7 +173,8 @@ test.describe('records as a gallery', () => {
 
 		const saved = page.waitForResponse(
 			(response) => response.request().method() === 'POST'
-				&& new URL(response.url()).pathname.endsWith('/apps/openregister/api/views'),
+				// The app writes to the versioned route (`/api/v1/views`); the unversioned one is accepted too.
+				&& /\/apps\/openregister\/api\/(v1\/)?views$/.test(new URL(response.url()).pathname),
 			{ timeout: 15_000 },
 		)
 		await page.locator('.saveViewForm').getByRole('button', { name: 'Save', exact: true }).dispatchEvent('click')
@@ -195,7 +196,7 @@ test.describe('records as a gallery', () => {
 		// The record's own preview route: a file attached to a record lives in
 		// OpenRegister's storage, where Nextcloud's preview service answers 404.
 		const coverSrc = String(await cover.getAttribute('src'))
-		expect(coverSrc).toContain(`/api/objects/${registerId}/${schemaId}/`)
+		expect(coverSrc).toMatch(new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}/`))
 		const coverResponse = await page.request.get(coverSrc)
 		expect(coverResponse.status(), 'the cover thumbnail is not served').toBe(200)
 		expect(coverResponse.headers()['content-type']).toContain('image/')

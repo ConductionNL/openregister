@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -45,6 +45,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Object\SearchLenses
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  */
 class SearchQueryHandlerAnonymousOwnerTest extends TestCase {
 
@@ -56,9 +59,8 @@ class SearchQueryHandlerAnonymousOwnerTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(?string $uid): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 

@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -60,9 +60,9 @@ class QualityScoreOnSaveListenerTest extends TestCase {
 	 * @param array $quality    The `x-openregister-quality` annotation.
 	 */
 	private function schema(array $properties, array $quality = ['rules' => [['field' => 'title']]]): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-quality' => $quality]);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => $quality]);
+		$schema->setProperties($properties);
 
 		return $schema;
 	}
@@ -147,15 +147,51 @@ class QualityScoreOnSaveListenerTest extends TestCase {
 		$object->setSchema(1);
 		$object->setObject(['title' => 'A case']);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
+		$schema->setProperties([]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertEmpty($object->getQuality());
 		$this->assertArrayNotHasKey('qualityScore', $object->getObject());
+	}
+
+	public function testAnObjectWithoutASchemaIsNotScored(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->scorer->expects($this->never())->method('score');
+
+		$object = new ObjectEntity();
+		$object->setObject(['title' => 'A case']);
+		$this->listener->handle(new ObjectCreatingEvent($object));
+		$object->setSchema('');
+		$this->listener->handle(new ObjectCreatingEvent($object));
+
+		$this->assertEmpty($object->getQuality());
+		$this->assertSame('A case', $object->getObject()['title']);
+		$this->assertArrayNotHasKey('qualityScore', $object->getObject());
+	}
+
+	public function testASchemaThatCannotBeReadLeavesTheObjectUnscored(): void {
+		$this->schemaMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema 1'));
+		$this->scorer->expects($this->never())->method('score');
+
+		$object = new ObjectEntity();
+		$object->setSchema(1);
+		$object->setObject(['title' => 'A case']);
+		$this->listener->handle(new ObjectCreatingEvent($object));
+
+		$this->assertEmpty($object->getQuality());
+		$this->assertSame('A case', $object->getObject()['title']);
+		$this->assertArrayNotHasKey('qualityScore', $object->getObject());
+	}
+
+	public function testAnEventThatIsNotASaveIsIgnored(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->scorer->expects($this->never())->method('score');
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
 	}
 
 	/**

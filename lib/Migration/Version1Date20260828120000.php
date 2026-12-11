@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\Migration\IOutput;
 /**
  * Add flow_run / flow_node / flow_step to openregister_audit_trails.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 class Version1Date20260828120000 extends TargetedMigrationStep {
 	/**
@@ -57,7 +57,7 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema, or null when nothing changed.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

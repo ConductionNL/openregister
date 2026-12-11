@@ -49,7 +49,7 @@ describe('notification rule reach section', () => {
 	it('reads the reach record from the administrator endpoint', async () => {
 		await section(() => Promise.resolve({ data: { rulesReachingNobody: [] } }))
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/notification-rule-reach')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/notification-rule-reach')
 	})
 
 	it('names each rule that reached nobody with how often and when last', async () => {

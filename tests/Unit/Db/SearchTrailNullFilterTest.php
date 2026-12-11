@@ -28,7 +28,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\SearchTrailCriteria
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
  */
 final class SearchTrailNullFilterTest extends TestCase {
 	use RecordingQueryBuilderTrait;

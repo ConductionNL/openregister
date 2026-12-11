@@ -52,4 +52,33 @@ interface LifecycleTransitionResolverInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
 	public function writesDeclaredState(string $uuid): bool;
+
+	/**
+	 * Whether the write of this object in flight is a transition named by the engine.
+	 *
+	 * True while TransitionEngine saves the object for a named action, also when
+	 * that action is a self-transition (from and to the same state) that leaves
+	 * the lifecycle value as it was.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function namesTransition(string $uuid): bool;
+
+	/**
+	 * Whether the write of this object in flight is a move off the declared transitions an app asked for.
+	 *
+	 * True only inside LifecycleOffEdgeMove, which checked the target state and
+	 * marks the write as the system for the app that checked its caller.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function movesOffTheEdges(string $uuid): bool;
 }//end interface

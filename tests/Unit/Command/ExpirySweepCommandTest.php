@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
@@ -45,6 +46,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 final class ExpirySweepCommandTest extends TestCase {
 
@@ -86,7 +89,8 @@ final class ExpirySweepCommandTest extends TestCase {
 					store: $store,
 					retention: $this->createMock(RetentionServiceInterface::class),
 					appConfig: $appConfig,
-					logger: $this->createMock(LoggerInterface::class)
+					logger: $this->createMock(LoggerInterface::class),
+					trail: $this->createMock(ObjectTrailRedaction::class)
 				)
 			)
 		);
@@ -106,7 +110,7 @@ final class ExpirySweepCommandTest extends TestCase {
 
 		$this->assertSame(0, $tester->execute(['--dry-run' => true]));
 		$this->assertSame(
-			"  portal / portalIntakeSubmission: 1 deleted, 1 anonymised, 0 kept for a legal hold, 0 failed, 1 left for the next run\nDry run: nothing was changed.\n",
+			"  portal / portalIntakeSubmission: 1 deleted, 1 anonymised, 0 archived, 0 kept for good, 0 kept for a legal hold, 0 failed, 1 left for the next run\nDry run: nothing was changed.\n",
 			$tester->getDisplay()
 		);
 	}//end testADryRunWritesNothing()
@@ -137,7 +141,7 @@ final class ExpirySweepCommandTest extends TestCase {
 		$store = $this->createMock(ExpiredObjectStoreInterface::class);
 		$store->method('optedInTables')->willReturn([]);
 		$appConfig = $this->createMock(IAppConfig::class);
-		$tester = new CommandTester(new ExpirySweepCommand(sweeper: new ExpiredObjectSweeper(store: $store, retention: $this->createMock(RetentionServiceInterface::class), appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class))));
+		$tester = new CommandTester(new ExpirySweepCommand(sweeper: new ExpiredObjectSweeper(store: $store, retention: $this->createMock(RetentionServiceInterface::class), appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class), trail: $this->createMock(ObjectTrailRedaction::class))));
 
 		$this->assertSame(0, $tester->execute(['--dry-run' => true]));
 		$this->assertSame("No schema opts in to expiry.\n", $tester->getDisplay());

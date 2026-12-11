@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Sabre\VObject\Component\VCalendar;
 /**
  * The VTODO renderer behind {@see TaskCalendarProjector::render()}.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
  */
 final class TaskVtodoRenderer {
 
@@ -63,7 +63,7 @@ final class TaskVtodoRenderer {
 	 *
 	 * @return string The VCALENDAR document.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public function render(Task $task): string {
 		$title = $this->inbox->displayTitle(task: $task, subject: null);
@@ -167,6 +167,7 @@ final class TaskVtodoRenderer {
 	 * @param Task $task The task.
 	 *
 	 * @return void
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private static function addObjectLink(Component $vtodo, Task $task): void {
 		$objectUuid = trim((string)$task->getObjectUuid());
@@ -177,7 +178,7 @@ final class TaskVtodoRenderer {
 		$vtodo->add('X-OPENREGISTER-REGISTER', (string)$task->getRegisterId());
 		$vtodo->add('X-OPENREGISTER-SCHEMA', (string)$task->getSchemaId());
 		$vtodo->add('X-OPENREGISTER-OBJECT', $objectUuid);
-		$href = sprintf('/apps/openregister/api/objects/%d/%d/%s', $task->getRegisterId(), $task->getSchemaId(), $objectUuid);
+		$href = sprintf('/apps/openregister/api/v1/objects/%d/%d/%s', $task->getRegisterId(), $task->getSchemaId(), $objectUuid);
 		$vtodo->add('LINK', $href, self::linkParameters(title: (string)($vtodo->select('SUMMARY')[0] ?? '')));
 	}//end addObjectLink()
 

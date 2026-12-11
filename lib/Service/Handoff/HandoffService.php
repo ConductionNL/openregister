@@ -6,7 +6,7 @@
  * The OR-owned semantic-object-handoff engine (ADR-051, ADR-022 exclusivity).
  * Executes a handoff declared via the `x-openregister-handoff` dialect by
  * resolving the installed schema implementing the target kind
- * ({@see \OCA\OpenRegister\Service\SemanticTypeResolver}, filtered to schemas
+ * ({@see \OCA\OpenRegister\Service\SemanticTypeResolverInterface}, filtered to schemas
  * with a COMPLETE `handoffContract` binding), creating the target object
  * through the normal `ObjectService` write path under the CALLER's RBAC,
  * linking `handoff` provenance both ways, writing one immutable audit row per
@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -54,8 +54,9 @@ use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\AppPrincipalContext;
+use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
-use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\WriteCause;
 use Symfony\Component\Uid\Uuid;
@@ -69,7 +70,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  *   composes the shipped OR capabilities (resolver, object write path,
  *   relations, audit, queue, events) rather than reimplementing any of them.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
  */
 class HandoffService implements HandoffServiceInterface {
@@ -135,7 +136,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws \Exception When the object cannot be read by the caller.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
 	public function listAvailability(HandoffSourceRef $ref): array {
@@ -151,6 +152,8 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws HandoffException When the object does not exist.
 	 * @throws \Exception       When the object cannot be read by the caller.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
 	 */
 	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
 		$source = WriteCause::asLookup(fn () => $this->objects->objectService->find(
@@ -252,8 +255,10 @@ class HandoffService implements HandoffServiceInterface {
 	 * @throws NotAuthorizedException When the caller lacks write-on-source or create-on-target.
 	 * @throws \Exception Underlying write-path errors (surfaced after rollback).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function execute(
 		string $register,
@@ -269,6 +274,89 @@ class HandoffService implements HandoffServiceInterface {
 	}//end execute()
 
 	/**
+	 * Execute a declared handoff unattended, as the app that declared it.
+	 *
+	 * For an automated intake (an inbound webhook, a connector adapter) that has
+	 * no user. The caller must already act for an organisation as this app, inside
+	 * `ObjectService::runForOrganisationAsApp($appId, $organisation, ...)`; no
+	 * request can open that scope. Three explicit opt-ins decide, and each is
+	 * audited:
+	 *
+	 * 1. the source schema's handoff entry names the app: `"unattended": {"app": "<appId>"}`;
+	 * 2. the source schema's `read` and `update` rules name `app:<appId>`;
+	 * 3. the provider schema's `create` rule names `app:<appId>`.
+	 *
+	 * Nothing else is widened: the system scope is never used, the organisation
+	 * filter always applies, and a missing provider is never parked (nobody would
+	 * drain it), so `whenUnavailable: queue` answers provider-unavailable here.
+	 * Both audit rows carry the actor `app:<appId>`.
+	 *
+	 * @param string $appId     The declaring app's id.
+	 * @param string $register  The source register slug or id.
+	 * @param string $schema    The source schema slug or id.
+	 * @param string $id        The source object id/uuid.
+	 * @param string $handoffId The declared handoff entry id.
+	 *
+	 * @return array<string, mixed> `{status: executed, target: {...}, correlationId}`.
+	 *
+	 * @throws NotAuthorizedException When the caller does not act as this app for an organisation,
+	 *                                the entry does not name the app, or a rule does not admit it.
+	 * @throws HandoffException       For not-declared / provider-unavailable.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext and OrganisationContext are request-wide static scopes by design.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
+		if (AppPrincipalContext::current() !== $appId || OrganisationContext::current() === null) {
+			throw new NotAuthorizedException(
+				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
+			);
+		}
+
+		$request = new HandoffRequest(
+			source: new HandoffSourceRef(register: $register, schema: $schema, id: $id),
+			handoffId: $handoffId,
+			deferred: false,
+			correlationId: Uuid::v4()->toRfc4122(),
+			appId: $appId
+		);
+
+		return AppPrincipalContext::run(
+			$appId,
+			fn (): array => $this->run(request: $request),
+			['read', 'create', 'update']
+		);
+	}//end executeAsApp()
+
+	/**
+	 * Refuse an unattended run whose handoff entry does not name the acting app.
+	 *
+	 * @param HandoffPlan $plan The plan.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the entry does not declare an unattended run for the app.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	private function assertDeclaredForApp(HandoffPlan $plan): void {
+		$appId = $plan->request->appId;
+		if ($appId === null) {
+			return;
+		}
+
+		$unattended = ($plan->entry['unattended'] ?? null);
+		if (is_array($unattended) === true && ($unattended['app'] ?? null) === $appId) {
+			return;
+		}
+
+		throw new NotAuthorizedException(
+			message: sprintf('Handoff "%s" does not declare an unattended run for app "%s".', $plan->request->handoffId, $appId)
+		);
+	}//end assertDeclaredForApp()
+
+	/**
 	 * Run one handoff request: the flow documented on {@see self::execute()}.
 	 *
 	 * @param HandoffRequest $request The request.
@@ -282,6 +370,7 @@ class HandoffService implements HandoffServiceInterface {
 	private function run(HandoffRequest $request): array {
 		// 1-2. Load the source under the caller's RBAC (read) and read the declared entry.
 		$plan = $this->plan(request: $request);
+		$this->assertDeclaredForApp(plan: $plan);
 
 		// Write permission on the source, as the calling user (never escalate).
 		$this->objects->permissionHandler->checkPermission(
@@ -483,7 +572,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array{drained: int, failed: int, skipped: int} Drain summary.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function drainParked(?string $kindUri = null): array {
@@ -553,7 +642,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return bool True when the entry executed; false when it failed (status updated accordingly).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function drainEntry(HandoffQueueEntry $entry): bool {
@@ -618,7 +707,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws HandoffException In hide mode (provider unavailable).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	private function degrade(HandoffPlan $plan): array {
@@ -627,7 +716,7 @@ class HandoffService implements HandoffServiceInterface {
 		$kindUri = $plan->kindUri();
 		$handoffId = $plan->request->handoffId;
 		$mode = (string)($entry['whenUnavailable'] ?? 'hide');
-		if ($mode !== 'queue') {
+		if ($mode !== 'queue' || $plan->request->appId !== null) {
 			throw new HandoffException(
 				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
 				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $kindUri)
@@ -686,7 +775,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return Schema|null The provider schema, or null when none qualifies.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Graceful degradation when no provider implements the kind)
 	 */
 	private function resolveProvider(string $kindUri, ?int $consumingRegisterId = null): ?Schema {
@@ -716,6 +805,8 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param string $kindUri The canonical kind URI.
 	 *
 	 * @return bool True when the binding is an array and complete.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffContractBindingValidator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function hasCompleteBinding(Schema $schema, string $kindUri): bool {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -725,7 +816,7 @@ class HandoffService implements HandoffServiceInterface {
 		}
 
 		return HandoffContractBindingValidator::isCompleteBinding(
-			kind: new HandoffKindBinding(kindUri: $kindUri, fieldMap: ($binding[$kindUri] ?? null), properties: ($schema->getProperties() ?? []))
+			kind: new HandoffKindBinding(kindUri: $kindUri, fieldMap: ($binding[$kindUri] ?? null), properties: $schema->getProperties())
 		);
 	}//end hasCompleteBinding()
 
@@ -739,7 +830,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed> Provider property → value.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	private function translateThroughBinding(array $fieldMap, array $contractData): array {
@@ -777,7 +868,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed> The provenance pointer.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
 	 */
 	private function buildProvenance(ObjectEntity $source, Schema $sourceSchema): array {
@@ -802,7 +893,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Target create fails mid-handoff)
 	 */
 	private function compensate(
@@ -869,7 +960,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function applyOnSuccess(HandoffPlan $plan): void {
@@ -905,7 +996,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function writeProvenanceRelations(HandoffRun $run): void {
@@ -955,7 +1046,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function writeAuditRows(HandoffRun $run): void {
@@ -970,6 +1061,9 @@ class HandoffService implements HandoffServiceInterface {
 			'deferred' => $plan->request->deferred,
 			'drainedAt' => null,
 		];
+		if ($plan->request->appId !== null) {
+			$context['actor'] = AppPrincipalContext::PREFIX . $plan->request->appId;
+		}
 		if ($plan->request->deferred === true) {
 			$context['drainedAt'] = (new DateTime())->format('c');
 		}
@@ -998,7 +1092,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function auditDequeued(HandoffQueueEntry $entry): void {
@@ -1044,7 +1138,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function notifyDrainFailure(HandoffQueueEntry $entry): void {
@@ -1084,7 +1178,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The declared entries (empty when none).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public function declaredHandoffs(Schema $schema): array {
@@ -1112,7 +1206,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The entry, or null when not declared.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Execute endpoint on an object whose schema declares no handoffs)
 	 */
 	private function declaredHandoff(Schema $schema, string $handoffId): ?array {

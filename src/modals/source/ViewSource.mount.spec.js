@@ -11,7 +11,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ViewSource from './ViewSource.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text) => `t:${text}`,
+	translate: (app, text, vars = {}) => `t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}`,
 	translatePlural: (app, one) => one,
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -109,7 +109,7 @@ const router = { push: jest.fn() }
 async function open() {
 	const wrapper = mount(ViewSource, {
 		global: {
-			config: { globalProperties: { $router: router, t: (app, text) => `t:${text}` } },
+			config: { globalProperties: { $router: router, t: (app, text, vars = {}) => `t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}` } },
 		},
 	})
 	await flushPromises()
@@ -162,7 +162,7 @@ describe('ViewSource mounted', () => {
 	it('names the dialog after the source and shows its properties', async () => {
 		const wrapper = await open()
 		const dialog = wrapper.findComponent({ name: 'NcDialog' })
-		expect(dialog.attributes('name')).toBe('View Source: Main DB')
+		expect(dialog.attributes('name')).toBe('t:View source: Main DB')
 		expect(wrapper.get('h2').text()).toBe('Main DB')
 		expect(wrapper.get('.sourceDescription').text()).toBe('The primary store')
 		const properties = wrapper.findAll('.propertyItem').map((item) => item.text())
@@ -174,7 +174,7 @@ describe('ViewSource mounted', () => {
 	it('falls back to Unknown and hides the optional properties', async () => {
 		sourceStore.sourceItem = { id: 5 }
 		const wrapper = await open()
-		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('View Source: Unknown')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('t:View source: t:Unknown')
 		expect(wrapper.find('.sourceDescription').exists()).toBe(false)
 		expect(wrapper.findAll('.propertyItem').map((item) => item.text())).toEqual(['t:Type:Unknown'])
 	})
@@ -242,10 +242,10 @@ describe('ViewSource mounted', () => {
 
 	it('edits, deletes and closes through its dialog actions', async () => {
 		const wrapper = await open()
-		action(wrapper, 'Edit Source').vm.$emit('click')
+		action(wrapper, 'Edit source').vm.$emit('click')
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith('editSource')
 
-		action(wrapper, 'Delete Source').vm.$emit('click')
+		action(wrapper, 'Delete source').vm.$emit('click')
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith(false)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith('deleteSource')
 

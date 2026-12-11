@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCA\OpenRegister\Files\Db\ChunkMapper;

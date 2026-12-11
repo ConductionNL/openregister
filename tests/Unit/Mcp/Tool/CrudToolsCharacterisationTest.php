@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +80,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class CrudToolsCharacterisationTest extends TestCase
 {
@@ -367,7 +372,7 @@ class CrudToolsCharacterisationTest extends TestCase
                 $changeSet = new SchemaChangeSet([['kind' => 'x']], 'breaking', 'major');
             }
 
-            $versioning = $this->createMock(SchemaVersioningService::class);
+            $versioning = $this->createMock(SchemaEvolutionInterface::class);
             $versioning->method('classify')->willReturnCallback(
                 function (Schema $existing, IncomingDefinition $incoming) use (&$log, $changeSet): SchemaChangeSet {
                     $log[] = 'classify:' . $existing->getTitle() . ':' . json_encode($incoming->definition);

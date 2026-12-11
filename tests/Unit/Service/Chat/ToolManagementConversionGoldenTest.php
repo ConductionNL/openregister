@@ -12,13 +12,13 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  Unit\Service\Chat
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Chat
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.OpenRegister.nl
  */
 
-namespace Unit\Service\Chat;
+namespace OCA\OpenRegister\Tests\Unit\Service\Chat;
 
 use LLPhant\Chat\FunctionInfo\FunctionInfo;
 use LLPhant\Chat\FunctionInfo\Parameter;

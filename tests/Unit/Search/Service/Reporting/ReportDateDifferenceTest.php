@@ -1,0 +1,186 @@
+<?php
+
+/**
+ * ReportDateDifference: DATEDIFF averages a per-object date difference with the caller's rights.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+// phpcs:disable PEAR.Commenting.FunctionComment.MissingReturn -- PHPUnit fixtures and tests; the signature IS the contract.
+// phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+final class ReportDateDifferenceTest extends TestCase {
+	private RegisterMapperInterface&MockObject $registers;
+	private SchemaMapperInterface&MockObject $schemas;
+	private ObjectOperationsInterface&MockObject $objects;
+	private PermissionHandlerInterface&MockObject $permissions;
+	private PropertyRbacHandlerInterface&MockObject $propertyRbac;
+
+	/** @var list<array<string, mixed>> */
+	private array $queries = [];
+
+	protected function setUp(): void {
+		$register = new Register();
+		$register->setId(4);
+		$register->setSlug('zaken');
+		$register->setSchemas([12]);
+		$schema = new Schema();
+		$schema->setId(12);
+		$schema->setSlug('meldingen');
+
+		$this->registers = $this->createMock(RegisterMapperInterface::class);
+		$this->registers->method('find')->willReturn($register);
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
+		$this->schemas->method('findBySlugInIds')->willReturn($schema);
+		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->propertyRbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$this->propertyRbac->method('couldReadProperty')->willReturnCallback(
+			static fn (Schema $schema, string $property): bool => $property !== 'geheim_op'
+		);
+		$this->objects = $this->createMock(ObjectOperationsInterface::class);
+		$this->objects->method('buildSearchQuery')->willReturnCallback(
+			function (array $requestParams): array {
+				$this->queries[] = $requestParams;
+				return $requestParams;
+			}
+		);
+	}
+
+	private function service(): ReportDateDifference {
+		return new ReportDateDifference(
+			reader: new ReportRowReader(
+				registers: $this->registers,
+				schemas: $this->schemas,
+				objects: $this->objects,
+				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac)
+			)
+		);
+	}
+
+	private static function source(): ReportSectionSource {
+		return new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen']], section: []);
+	}
+
+	private static function row(string $created, ?string $updated, ?string $closed=null): array {
+		return ['afgehandeld_op' => $closed, '@self' => ['id' => 'x', 'created' => $created, 'updated' => $updated]];
+	}
+
+	public function testTheAverageHandlingTimeInDays(): void {
+		$this->objects->expects($this->once())->method('searchObjectsPaginated')
+			->with($this->anything(), true, true)
+			->willReturn([
+				'total' => 3,
+				'results' => [
+					self::row(created: '2026-03-01T10:00:00+00:00', updated: '2026-03-03T10:00:00+00:00'),
+					self::row(created: '2026-03-01T10:00:00+00:00', updated: '2026-03-05T22:00:00+00:00'),
+					self::row(created: '2026-03-01T10:00:00+00:00', updated: null),
+				],
+			]);
+
+		$average = $this->service()->average(
+			source: self::source(),
+			filter: ['status' => 'afgehandeld', '_created' => ['gte' => '2026-03-01', 'lt' => '2026-04-01']],
+			dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']
+		);
+
+		// (2 days + 4.5 days) / 2; the object without an update does not count.
+		$this->assertEqualsWithDelta(3.25, $average, 0.0001);
+		$this->assertSame('afgehandeld', $this->queries[0]['status']);
+		$this->assertSame(['created' => ['gte' => '2026-03-01', 'lt' => '2026-04-01']], $this->queries[0]['@self']);
+		$this->assertSame(['@self.uuid' => 'ASC'], $this->queries[0]['_order']);
+	}
+
+	public function testItPagesThroughEveryObjectAndHasNoValueWithoutAny(): void {
+		$full = array_fill(0, 500, self::row(created: '2026-03-01T00:00:00+00:00', updated: null, closed: '2026-03-01T12:00:00+00:00'));
+		$this->objects->expects($this->exactly(2))->method('searchObjectsPaginated')
+			->willReturnOnConsecutiveCalls(
+				['total' => 501, 'results' => $full],
+				['total' => 501, 'results' => [self::row(created: '2026-03-01T00:00:00+00:00', updated: null, closed: '2026-03-02T00:00:00+00:00')]]
+			);
+
+		$hours = $this->service()->average(
+			source: self::source(),
+			filter: [],
+			dates: ['later' => 'afgehandeld_op', 'earlier' => '_created', 'unit' => 'hours']
+		);
+
+		$this->assertEqualsWithDelta(((500 * 12) + 24) / 501, $hours, 0.0001);
+		$this->assertSame([0, 500], array_column($this->queries, '_offset'));
+	}
+
+	public function testNoObjectWithBothDatesHasNoValue(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 0, 'results' => []]);
+
+		$dates = ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'];
+
+		$this->assertNull($this->service()->average(source: self::source(), filter: [], dates: $dates));
+	}
+
+	public function testAnUnknownUnitIsRefusedBeforeAnythingIsRead(): void {
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unknown DATEDIFF unit "fortnights"');
+
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'fortnights']);
+	}
+
+	public function testADatePropertyTheCallerMayNotReadRefusesTheMetric(): void {
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('geheim_op');
+
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => 'geheim_op', 'earlier' => '@self.created', 'unit' => 'days']);
+	}
+
+	public function testAnUnreadableSchemaRefusesTheMetric(): void {
+		$this->permissions->method('checkPermission')->willThrowException(new NotAuthorizedException('no'));
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
+		$this->expectException(NotAuthorizedException::class);
+
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']);
+	}
+
+	public function testTooManyObjectsAreRefusedRatherThanCountedInPart(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 50001, 'results' => []]);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('narrow the period');
+
+		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']);
+	}
+
+	public function testTheFilterSpellingAndAnExactValue(): void {
+		$this->assertSame(
+			['status' => 'open', '@self' => ['owner' => 'jan', 'updated' => ['gt' => '2026-01-01']]],
+			ReportRowFields::searchParams(filter: ['status' => ['eq' => 'open'], '_owner' => 'jan', '@self.updated' => ['gt' => '2026-01-01']])
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		ReportRowFields::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
+	}
+}//end class

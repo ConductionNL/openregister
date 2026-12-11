@@ -5,7 +5,7 @@ import MergeOperationsIndex from './MergeOperationsIndex.vue'
  * The merge-operations list names the survivor and the merged objects as the
  * stored `mergeOperation` object records them.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-mdm-merge-relinks-every-reference/tasks.md#task-3.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

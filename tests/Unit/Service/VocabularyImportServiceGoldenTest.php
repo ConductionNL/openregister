@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\VocabularyImportService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -49,6 +50,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\VocabularyImportTally
  * @uses \OCA\OpenRegister\Service\VocabularyObjectStore
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class VocabularyImportServiceGoldenTest extends TestCase {
 
@@ -184,7 +190,6 @@ class VocabularyImportServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param string                $kind   json|csv.
 	 * @param array<mixed>          $input  JSON-LD document or [csv content, scheme meta].
@@ -193,6 +198,7 @@ class VocabularyImportServiceGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testImportMatchesGolden(string $kind, array $input, array $seed, ?array $second): void {
 		$this->store = [];
 		$this->log = [];

@@ -54,7 +54,7 @@ interface StoredViewQueriesInterface {
 	 *
 	 * @throws \Exception When the view cannot be resolved or the user may not use it.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function usableQueryOf(int|string $viewId, string $owner): ?array;
 }//end interface

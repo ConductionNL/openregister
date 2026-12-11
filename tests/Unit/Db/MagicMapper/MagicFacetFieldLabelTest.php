@@ -23,6 +23,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -70,7 +71,6 @@ class MagicFacetFieldLabelTest extends TestCase {
 	}//end labels()
 
 	/**
-	 * @dataProvider labels
 	 *
 	 * @param string                     $field  The field.
 	 * @param mixed                      $value  The value.
@@ -81,6 +81,7 @@ class MagicFacetFieldLabelTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('labels')]
 	public function testTheLabelOfAValue(string $field, mixed $value, mixed $stored, ?array $names, string $label, ?string $query): void {
 		$queries = [];
 

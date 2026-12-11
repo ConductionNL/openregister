@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
@@ -147,6 +147,38 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 			// ObjectEntity::getObject() prepends the uuid as `id`.
 			'_newData' => ['id' => 'u1', 'title' => 'after'],
 			'_oldData' => ['title' => 'before'],
+		];
+		$this->assertSame(
+			[
+				['u1', 'updated', $expectedContext],
+				['u1', 'calculatedChange', $expectedContext],
+			],
+			$this->dispatched
+		);
+	}
+
+	public function testUpdatedEntryWithChangesComparesTheDataThatUpdateLeft(): void {
+		// A later update set paymentReminderAt before this job ran; this
+		// entry's own update only changed the notes, so its context must not
+		// show the reminder as changed.
+		$this->resolver->method('resolve')->willReturn(
+			$this->liveObject('u1', ['notes' => 'two', 'paymentReminderAt' => '2026-12-07'])
+		);
+
+		$this->runJob([
+			[
+				'uuid' => 'u1',
+				'register' => 'r',
+				'schema' => 's',
+				'trigger' => 'updated',
+				'oldData' => ['notes' => 'one'],
+				'changes' => ['set' => ['notes' => 'two'], 'unset' => []],
+			],
+		]);
+
+		$expectedContext = [
+			'_newData' => ['notes' => 'two'],
+			'_oldData' => ['notes' => 'one'],
 		];
 		$this->assertSame(
 			[

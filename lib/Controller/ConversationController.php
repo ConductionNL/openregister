@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -98,9 +98,9 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	/**
 	 * Organisation service
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private OrganisationServiceInterface $organisationService;
+	private TenancyInterface $organisationService;
 
 	/**
 	 * Chat service

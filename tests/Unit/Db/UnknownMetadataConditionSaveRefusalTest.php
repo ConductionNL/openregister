@@ -65,6 +65,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Rbac\GrantDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 
@@ -83,18 +84,18 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 
 		$dispatcher = $reflection->getProperty('eventDispatcher');
 		$dispatcher->setAccessible(true);
-		$dispatcher->setValue($mapper, $this->createMock(originalClassName: IEventDispatcher::class));
+		$dispatcher->setValue($mapper, $this->createMock(IEventDispatcher::class));
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturn($row ?? false);
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		foreach (['select', 'from', 'where'] as $step) {
 			$queryBuilder->method($step)->willReturnSelf();
 		}
 
-		$queryBuilder->method('expr')->willReturn($this->createMock(originalClassName: IExpressionBuilder::class));
+		$queryBuilder->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
 		$queryBuilder->method('executeQuery')->willReturn($result);
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db = new ReflectionProperty(QBMapper::class, 'db');
 		$db->setAccessible(true);
@@ -256,9 +257,8 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 	 * @param string $rule          How the message names the rule.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedSchemas
 	 */
+	#[DataProvider('refusedSchemas')]
 	public function testASchemaRuleOnPublishedIsRefused(array $authorization, array $properties, string $rule): void {
 		try {
 			$this->validateAsTheSaveDoes(mapperClass: SchemaMapper::class, entity: $this->schemaWith($authorization, $properties));

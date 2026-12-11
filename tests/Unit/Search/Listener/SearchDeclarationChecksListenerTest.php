@@ -39,6 +39,13 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
  * @uses   \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 final class SearchDeclarationChecksListenerTest extends TestCase {
 

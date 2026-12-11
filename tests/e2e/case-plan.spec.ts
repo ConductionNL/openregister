@@ -32,15 +32,30 @@
  * @spec openspec/specs/flow-cases/spec.md#requirement-business-state-is-written-through-to-the-register-never-owned-by-the-engine
  */
 import type { APIRequestContext } from '@playwright/test'
+import type { SeededTarget } from './_fixtures.ts'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as playwrightRequest, test } from '@playwright/test'
+import { seedRegisterWithSchema, teardownTarget } from './_fixtures.ts'
 
 const RUN_ID = `e2e-case-${Date.now().toString(36)}`
 const ADMIN = process.env.OR_USER || 'admin'
 
-// Known register + schema from the dev seed (same pair core-crud.spec.ts uses).
-const REGISTER_ID = process.env.OR_CASE_REGISTER || '8'
-const SCHEMA_ID = process.env.OR_CASE_SCHEMA || '18'
+// The anchor objects live in a register and schema this file creates, unless
+// OR_CASE_REGISTER and OR_CASE_SCHEMA name a pair to use. The fixed ids 8/18 it
+// used to default to are the dev seed's: on any other instance they name some
+// other schema (a fresh install's 18 is the brokered-credential schema), and
+// every anchor object was refused for that schema's required fields.
+let REGISTER_ID = process.env.OR_CASE_REGISTER || ''
+let SCHEMA_ID = process.env.OR_CASE_SCHEMA || ''
+let seeded: SeededTarget | null = null
+
+/** The properties an anchor object writes, plus what the plan writes through. */
+const ANCHOR_PROPERTIES = {
+	title: { type: 'string', title: 'Title' },
+	name: { type: 'string', title: 'Name' },
+	status: { type: 'string', title: 'Status' },
+	statusReachedAt: { type: 'string', title: 'Status reached at' },
+}
 
 // Same reasoning as task-inbox.spec.ts: Basic auth, no session cookie, so no
 // CSRF token is demanded; `OCS-APIRequest` marks the calls as API traffic.
@@ -55,7 +70,10 @@ const ADMIN_HEADERS = {
 
 const CASES = '/index.php/apps/openregister/api/cases'
 const TASKS = '/index.php/apps/openregister/api/flow-tasks'
-const OBJECTS = `/index.php/apps/openregister/api/objects/${REGISTER_ID}/${SCHEMA_ID}`
+/** The objects route of the anchor register and schema. */
+function objects(): string {
+	return `/index.php/apps/openregister/api/objects/${REGISTER_ID}/${SCHEMA_ID}`
+}
 
 test.use({ storageState: NO_SESSION, extraHTTPHeaders: ADMIN_HEADERS })
 
@@ -156,7 +174,7 @@ function permitDefinition() {
 
 /** Create the anchor object and hand back its uuid. */
 async function createObject(request: APIRequestContext): Promise<string> {
-	const response = await request.post(OBJECTS, {
+	const response = await request.post(objects(), {
 		data: { title: `${RUN_ID} case`, name: `${RUN_ID} case`, status: 'nieuw' },
 	})
 	expect(response.status(), await response.text()).toBe(201)
@@ -195,7 +213,7 @@ async function cleanup(request: APIRequestContext, objectUuid: string | null) {
 	if (objectUuid === null) return
 	try {
 		await request.delete(`${CASES}/${objectUuid}`)
-		await request.delete(`${OBJECTS}/${objectUuid}`)
+		await request.delete(`${objects()}/${objectUuid}`)
 	} catch (error) {
 		console.warn('[case-plan] cleanup failed:', error)
 	}
@@ -203,6 +221,38 @@ async function cleanup(request: APIRequestContext, objectUuid: string | null) {
 
 test.describe('flow-cases — a case plan anchored to an object', () => {
 	let objectUuid: string | null = null
+
+	test.beforeAll(async ({ baseURL }) => {
+		if (REGISTER_ID !== '' && SCHEMA_ID !== '') {
+			return
+		}
+		const api = await playwrightRequest.newContext({
+			baseURL,
+			extraHTTPHeaders: ADMIN_HEADERS,
+		})
+		try {
+			seeded = await seedRegisterWithSchema(api, RUN_ID, ANCHOR_PROPERTIES)
+		} finally {
+			await api.dispose()
+		}
+		REGISTER_ID = String(seeded.register.id)
+		SCHEMA_ID = String(seeded.schema.id)
+	})
+
+	test.afterAll(async ({ baseURL }) => {
+		if (seeded === null) {
+			return
+		}
+		const api = await playwrightRequest.newContext({
+			baseURL,
+			extraHTTPHeaders: ADMIN_HEADERS,
+		})
+		try {
+			await teardownTarget(api, seeded)
+		} finally {
+			await api.dispose()
+		}
+	})
 
 	test.afterEach(async ({ request }) => {
 		await cleanup(request, objectUuid)
@@ -315,7 +365,7 @@ test.describe('flow-cases — a case plan anchored to an object', () => {
 
 		// Scenario 6: the object carries the mirrored status, read by a consumer
 		// that knows nothing about plan items.
-		const object = await request.get(`${OBJECTS}/${objectUuid}`)
+		const object = await request.get(`${objects()}/${objectUuid}`)
 		expect(object.status(), await object.text()).toBe(200)
 		const body = await object.json()
 		expect(body.status).toBe('Aanvraag volledig')

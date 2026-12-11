@@ -58,6 +58,25 @@ final class MagicUnionArm {
 	public array $existingColumns = [];
 
 	/**
+	 * The property columns to project, keyed by column name; null projects the whole superset.
+	 *
+	 * A search picks its page on a narrow projection (metadata, the order's
+	 * property columns, score) and re-reads only the page's rows in full, so
+	 * a wide superset is not built and planned once per arm. existingColumns
+	 * still covers the whole superset: the WHERE and score do not change.
+	 *
+	 * @var array<string, true>|null
+	 */
+	public ?array $projectedColumns = null;
+
+	/**
+	 * Row ids the arm is narrowed to (the page being re-read), or null for every matching row.
+	 *
+	 * @var array<int, int>|null
+	 */
+	public ?array $onlyIds = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string   $tableName The bare table name of this arm.

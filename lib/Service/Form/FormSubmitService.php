@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -48,12 +48,10 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftAddress;
-use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
-use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
-use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Object\OwnDraftSearch;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -73,9 +71,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * write, compensate, answer, idempotency, uploads); the steps are the contract, not incidental helpers.
  * @SuppressWarnings(PHPMD.StaticAccess) FormDestinationValidator::marker() and
  * markedProperties() are pure reads of a schema property's `x-openregister` block;
- * DraftStatusPolicy's promotion allowance is request-scoped state shared with the save path.
+ * DraftOwner::resolve() builds a value.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormSubmitService implements FormSubmitServiceInterface {
 
@@ -99,13 +97,6 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @var string
 	 */
 	private const MODE_DRAFT = 'draft';
-
-	/**
-	 * Finds an owner's drafts.
-	 *
-	 * @var DraftFinder
-	 */
-	private readonly DraftFinder $drafts;
 
 	/**
 	 * Maps a payload onto the object a write stores.
@@ -141,13 +132,14 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @param FormSubmitDestinations $destinations The register and schema lookups, the validator and the object write path.
 	 * @param FormSubmitKeeping $keeping The refusal findings, the idempotency keys and the upload tokens.
 	 * @param FormSubmitPlatform $platform Translations, the log, the receipt event and the clock.
+	 * @param ObjectDraftsInterface $drafts Finds, reads and promotes an owner's draft, and announces it left draft.
 	 */
 	public function __construct(
 		private readonly FormSubmitDestinations $destinations,
 		private readonly FormSubmitKeeping $keeping,
 		private readonly FormSubmitPlatform $platform,
+		private readonly ObjectDraftsInterface $drafts,
 	) {
-		$this->drafts       = new DraftFinder(objects: $destinations->objects);
 		$this->payloads     = new FormPayloadMapper(uploads: $keeping->uploads);
 		$this->references   = new FormWriteReferences(l10n: $platform->l10n);
 		$this->compensation = new FormWriteCompensation(objects: $destinations->objects, logger: $platform->logger);
@@ -170,7 +162,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 refused payload, 403 not allowed, 404 no destination, 409 key taken or in use, 503 try again later.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
 	public function submit(FormSubmission $submission, ?string $idempotencyKey = null): array {
 		return $this->submitKeyed(submission: $submission, key: trim((string)$idempotencyKey));
@@ -187,7 +179,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 401 anonymous, 404 unknown draft, 422 type-invalid, 503.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function saveDraft(FormSubmission $submission): array {
 		$owner = DraftOwner::resolve(subject: $submission->subject, owner: $submission->owner);
@@ -330,7 +322,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 
 		$receivedAt = DateTimeImmutable::createFromMutable($this->platform->time->getDateTime());
 		// Creation side effects run now, once (decision 227): the created event, then the receipt.
-		(new ObjectEventGate(events: $this->platform->events))->leftDraft(object: $created[0]['object'], receivedAt: $receivedAt);
+		$this->drafts->leftDraft(object: $created[0]['object'], receivedAt: $receivedAt);
 
 		return [$created, $receivedAt];
 	}//end promoteDraft()
@@ -352,14 +344,9 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	private function writePromotion(array $plans, OwnedDraft $draft): array {
 		$owner   = $draft->owner;
 		$context = new FormWriteContext(subject: $owner?->user(), status: ObjectEntity::STATUS_ACTIVE, uuid: $draft->draftId, owner: $owner);
-		DraftStatusPolicy::allowPromotion(uuid: $draft->draftId);
-		try {
-			$created = $this->writeAll(plans: $plans, context: $context);
-			if (DraftStatusPolicy::promotionWasUsed(uuid: $draft->draftId) === false) {
-				throw $this->refusals->draftGone();
-			}
-		} finally {
-			DraftStatusPolicy::resetPromotions();
+		$created = $this->drafts->promoteOnce(uuid: $draft->draftId, write: fn (): array => $this->writeAll(plans: $plans, context: $context));
+		if ($created === null) {
+			throw $this->refusals->draftGone();
 		}
 
 		return $created;
@@ -393,7 +380,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @return bool True when it is the subject's own draft; false without a draft id.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isOwnerOfDraft(array $destination, FormSubmitter $submitter): bool {
 		$pair = $this->destinationOrNull(destination: $destination);
@@ -431,7 +418,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return DraftFinder::dataOf(object: $stored);
+		return $this->drafts->draftData(draft: $stored);
 	}//end draftData()
 
 	/**
@@ -447,7 +434,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 404 no draft id, unknown or not the owner's draft, 404 unknown destination.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function readDraft(array $destination, FormSubmitter $submitter): array {
 		$register = $this->register(reference: $destination['register'] ?? null);
@@ -461,7 +448,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			throw $this->refusals->draftGone();
 		}
 
-		return DraftFinder::answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end readDraft()
 
 	/**
@@ -477,7 +464,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string}|null The draft, or null.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function findDraft(array $destination, FormSubmitter $submitter, array $match = []): ?array {
 		$owner = DraftOwner::resolve(subject: $submitter->subject, owner: $submitter->owner);
@@ -503,7 +490,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			return null;
 		}
 
-		return DraftFinder::answer(draft: $draft);
+		return $this->drafts->draftAnswer(draft: $draft);
 	}//end answerOf()
 
 	/**
@@ -526,7 +513,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @param FormSubmission $submission The submit: its writes, payload, form id and draft.
 	 *
-	 * @return array<int, array<string, mixed>> The plans: as, named, register, schema, mapping, object, files, tokens.
+	 * @return array<int, array<string, mixed>> The plans: as, named, uuid, register, schema, mapping, object, files, tokens.
 	 *
 	 * @throws FormSubmitRefusedException 404 when a destination does not exist; 422 for a bad upload token.
 	 */
@@ -537,7 +524,8 @@ class FormSubmitService implements FormSubmitServiceInterface {
 				'as' => $this->writeNameOf(write: $write, index: $index),
 				'named' => trim((string)($write['as'] ?? '')) !== '' && count($submission->writes) > 1,
 			];
-			$plans[] = array_merge($name, $this->planOne(write: $write, submission: $submission));
+			$name['uuid'] = ($submission->uuids[$name['as']] ?? null);
+			$plans[]      = array_merge($name, $this->planOne(write: $write, submission: $submission));
 		}
 
 		if ($plans === []) {
@@ -566,11 +554,34 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			'register' => $this->register(reference: $write['register'] ?? null),
 			'schema' => $schema,
 			'mapping' => $mapping,
-			'object' => (new NestedIdentityGuard())->strip(object: $object, schema: $schema),
+			'object' => $this->withExtendingValues(object: (new NestedIdentityGuard())->strip(object: $object, schema: $schema), schema: $schema),
 			'files' => $files,
 			'tokens' => $tokens,
 		];
 	}//end planOne()
+
+	/**
+	 * Fold answers to an extending form's definitions into the array the schema keeps them in.
+	 *
+	 * A field that names no top-level property of a schema that declares
+	 * `x-openregister-extends-form.values` (mode array) lands there as a
+	 * `{name, value}` entry; any other schema gets the object back unchanged.
+	 *
+	 * @param array<string, mixed> $object The mapped object.
+	 * @param Schema               $schema The destination schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+	 */
+	private function withExtendingValues(array $object, Schema $schema): array {
+		$values = ExtendingFormValues::fromProperties(properties: $schema->getProperties());
+		if ($values === null) {
+			return $object;
+		}
+
+		return $values->fold(object: $object);
+	}//end withExtendingValues()
 
 	/**
 	 * A write's name: its `as`, else `write<index>`.
@@ -658,11 +669,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 * @return array<string, string> Property => why it is excused.
 	 */
 	private function excusalsOf(array $plan, string $mode): array {
-		$policy = new DraftStatusPolicy();
-		$excused = $policy->serverFilledExcusals(schema: $plan['schema'], object: $plan['object']);
-		if ($mode === self::MODE_DRAFT) {
-			$excused = array_merge($policy->requiredExcusals(schema: $plan['schema']), $excused);
-		}
+		$excused = $this->drafts->excusals(schema: $plan['schema'], object: $plan['object'], draft: $mode === self::MODE_DRAFT);
 
 		foreach (array_keys($plan['files']) as $uploaded) {
 			$excused[(string)$uploaded] = 'uploaded';
@@ -744,7 +751,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			object: $this->withStatus(object: $plan['object'], status: $context->status),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $plan['register'], schema: $plan['schema']),
-				uuid: $context->uuid,
+				uuid: ($plan['uuid'] ?? $context->uuid),
 				uploadedFiles: $this->filesOf(plan: $plan),
 				actor: new SaveActor(currentUser: $context->subject, owner: $context->explicitOwner(), unowned: $context->unowned())
 			),

@@ -39,6 +39,8 @@ final class ImportOptions {
 	 * @param array<int, string> $propertySubset Explicit property names to import; empty = all direct properties.
 	 * @param bool $includeAncestors When true, inherited (ancestor) properties are also imported.
 	 * @param int|null $targetRegister Register id the resulting schema should be associated with, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
 	 */
 	public function __construct(
 		public readonly array $propertySubset = [],

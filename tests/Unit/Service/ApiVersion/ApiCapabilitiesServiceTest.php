@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -82,7 +83,7 @@ class ApiCapabilitiesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testTheAnswerSaysAListQueryTakesAConditionTree(): void {
 		$this->assertSame(['where' => true], $this->service()->publicCapabilities()['listQuery']);
@@ -174,9 +175,7 @@ class ApiCapabilitiesServiceTest extends TestCase {
 		$this->assertContains('1', array_column($published['apiVersions'], 'version'));
 	}//end testAWithdrawnVersionIsListedButGetsNoContractLink()
 
-	/**
-	 * @dataProvider provideSizeShorthands
-	 */
+	#[DataProvider('provideSizeShorthands')]
 	public function testPhpSizeShorthandIsParsed(string $value, ?int $expected): void {
 		$this->assertSame($expected, ApiCapabilitiesService::toBytes(value: $value));
 	}//end testPhpSizeShorthandIsParsed()

@@ -185,4 +185,34 @@ class LocalStoreRegistryBehaviourTest extends TestCase {
 			$registry->write(new RegisterSchemaRef(register: 'store', schema: 'item'), ['slug' => 'demo'])
 		);
 	}//end testASucceedingSaveIsOk()
+
+	/**
+	 * The object that already carries the slug is updated by its id; a stored row that is not an object is no match and a new one is created.
+	 *
+	 * @return void
+	 */
+	public function testAWriteUpdatesTheObjectCarryingTheSlugAndIgnoresARowThatIsNotAnObject(): void {
+		$uuids = [];
+		foreach ([[['id' => 'item-7', 'slug' => 'demo']], ['not-an-object']] as $found) {
+			$objects = $this->createMock(ObjectServiceInterface::class);
+			$objects->method('searchObjectsBySlug')->willReturn($found);
+			$objects->expects($this->once())->method('saveObject')->with(
+				['slug' => 'demo'],
+				$this->callback(
+					static function (ObjectSaveOptions $options) use (&$uuids): bool {
+						$uuids[] = $options->uuid;
+						return true;
+					}
+				)
+			);
+
+			$registry = new LocalStoreRegistry($this->container($objects, $objects), $this->createMock(LoggerInterface::class));
+			$this->assertSame(
+				GenericStoreService::OUTCOME_OK,
+				$registry->write(new RegisterSchemaRef(register: 'store', schema: 'item'), ['slug' => 'demo'])['outcome']
+			);
+		}
+
+		$this->assertSame(['item-7', null], $uuids);
+	}//end testAWriteUpdatesTheObjectCarryingTheSlugAndIgnoresARowThatIsNotAnObject()
 }//end class

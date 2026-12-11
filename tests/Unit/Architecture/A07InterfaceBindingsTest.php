@@ -78,6 +78,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'warmupNameCache',
 		],
 		PermissionHandlerInterface::class => [
+			'assertFileWritable',
 			'checkPermission',
 			'clearInheritFromPublicCache',
 			'clearPermissionCache',
@@ -96,6 +97,7 @@ final class A07InterfaceBindingsTest extends TestCase {
 			'permittedActionsFor',
 			'previewDepartmentMatrix',
 			'provenanceFor',
+			'readsAreOpen',
 			'remoteRecipientDenial',
 			'resolveAuthorization',
 			'resolveDeclaredAuthorization',

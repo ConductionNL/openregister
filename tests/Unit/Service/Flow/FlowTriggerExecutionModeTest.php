@@ -9,8 +9,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
@@ -22,6 +23,7 @@ use stdClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
+ * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Db\FlowRun
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
@@ -125,6 +127,62 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 
 	}//end testASyncFlowIsExecutedInline()
+
+	/**
+	 * Inside a save's transaction the sync run waits for the commit, then runs.
+	 *
+	 * @return void
+	 */
+	public function testASyncFlowInsideASaveRunsAfterTheCommit(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
+		$ran = 0;
+		$this->runs->method('executePass')->willReturnCallback(function () use (&$ran): FlowRun {
+			$ran++;
+			return new FlowRun();
+		});
+
+		AfterCommitQueue::open();
+		try {
+			$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
+			$this->assertSame(0, $ran, 'the sync run started inside the transaction');
+		} finally {
+			AfterCommitQueue::commit();
+		}
+
+		$this->assertSame(1, $ran);
+
+	}//end testASyncFlowInsideASaveRunsAfterTheCommit()
+
+	/**
+	 * A save that rolls back runs no sync flow.
+	 *
+	 * @return void
+	 */
+	public function testASyncFlowOfARolledBackSaveNeverRuns(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
+		$this->runs->expects($this->never())->method('executePass');
+
+		AfterCommitQueue::open();
+		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		AfterCommitQueue::rollBack();
+
+	}//end testASyncFlowOfARolledBackSaveNeverRuns()
+
+	/**
+	 * An inline failure after the commit is logged, not thrown into the save.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSyncRunAfterTheCommitDoesNotThrow(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'sync']);
+		$this->runs->method('executePass')->willThrowException(new RuntimeException('boom'));
+
+		AfterCommitQueue::open();
+		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		AfterCommitQueue::commit();
+		$this->addToAssertionCount(1);
+
+	}//end testAFailingSyncRunAfterTheCommitDoesNotThrow()
 
 	/**
 	 * The mode is read case-insensitively, so "Sync" is not silently async.

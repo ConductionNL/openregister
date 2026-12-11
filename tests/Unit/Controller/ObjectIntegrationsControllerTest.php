@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -164,6 +165,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
 		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
+		?SchemaMapper $schemaMapper = null,
 	): ObjectIntegrationsController {
 		$request = $request ?? $this->createMock(IRequest::class);
 		return new ObjectIntegrationsController(
@@ -172,7 +174,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				domain: new ObjectIntegrationsDomain(
 					registry: $registry,
 					objectService: $objectService ?? $this->accessibleObjectService(),
-					schemaMapper: $this->createMock(SchemaMapper::class)
+					schemaMapper: $schemaMapper ?? $this->createMock(SchemaMapper::class)
 				),
 				access: new ObjectIntegrationsAccess(
 					visibility: $visibility ?? $this->passThroughVisibility(),
@@ -324,9 +326,8 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 	/**
 	 * The same holds for the other four verbs, which share the guard.
-	 *
-	 * @dataProvider guardedVerbProvider
 	 */
+	#[DataProvider('guardedVerbProvider')]
 	public function testEveryGuardedVerbReturns404WhenTheObjectDoesNotExist(string $verb): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('stub'));
@@ -402,6 +403,37 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertNull($body['nextCursor']);
 		$this->assertSame(['_limit' => '5'], $stub->listCalled['filters']);
 	}//end testIndexDispatchesAndReturnsItems()
+
+	public function testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal']);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn($schema);
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['results']);
+		$this->assertSame([], $stub->listCalled);
+	}//end testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider()
+
+	public function testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willThrowException(new \RuntimeException('no schema'));
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], $response->getData()['items']);
+	}//end testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual()
 
 	public function testIndexPassesThroughProviderEnvelope(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -606,6 +638,24 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testARefusedCreateNeverReachesTheKeyStore()
 
+	public function testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('o-uuid');
+		$objectService->method('getObject')->willReturn($object);
+		$objectService->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['title' => 'X']), objectService: $objectService, permissions: $permissions);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->create('r', 's', 'o', 'stub')->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights()
+
 	public function testAnItemOfAnotherObjectAnswers404(): void {
 		$provider = new class('stub') extends _ControllerStubProvider {
 			public function delete(ObjectRef $ref, string $entityId): void {
@@ -713,6 +763,29 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->destroy('r', 's', 'o', 'stub', 'e')->getStatus());
 		$this->assertSame([], $stub->deleteCalled);
 	}//end testAnObjectWithoutAUuidIsNotFound()
+
+	/**
+	 * A provider refusing an argument answers 400 with the provider's own message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnInvalidArgumentFromTheProviderAnswers400(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class('stub') extends _ControllerStubProvider {
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw new \InvalidArgumentException('entityId must be numeric');
+				}//end get()
+			}
+		);
+
+		$response = $this->buildController($registry)->show('r', 's', 'o', 'stub', 'not-a-number');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entityId must be numeric'], $response->getData());
+	}//end testAnInvalidArgumentFromTheProviderAnswers400()
 
 	public function testUnknownIntegrationReturns404(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -832,4 +905,80 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$handler->method('hasPermission')->willReturn($verdict);
 		return $handler;
 	}//end permissionHandlerAnswering()
+
+	/**
+	 * A provider whose read throws the given failure.
+	 *
+	 * @param \Throwable $failure The failure.
+	 *
+	 * @return IntegrationRegistry A registry holding it under `stub`.
+	 */
+	private static function registryFailingWith(\Throwable $failure): IntegrationRegistry {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class($failure) extends _ControllerStubProvider {
+				public function __construct(private \Throwable $failure) {
+					parent::__construct('stub');
+				}
+
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw $this->failure;
+				}
+			}
+		);
+
+		return $registry;
+	}//end registryFailingWith()
+
+	/**
+	 * A provider failure answers a fixed 500 message, never the provider's own text.
+	 *
+	 * @return void
+	 */
+	public function testAProviderFailureAnswersAFixed500(): void {
+		$response = $this->buildController(self::registryFailingWith(new \RuntimeException('imap password rejected')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['message' => 'Integration call failed'], $response->getData());
+	}//end testAProviderFailureAnswersAFixed500()
+
+	/**
+	 * A linked thing the provider cannot find answers 404 with its message.
+	 *
+	 * @return void
+	 */
+	public function testALinkedThingThatIsNotFoundAnswers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Exception('Mail not found', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Mail not found'], $response->getData());
+	}//end testALinkedThingThatIsNotFoundAnswers404()
+
+	/**
+	 * An error (not an exception) carrying 404 is a 404 too.
+	 *
+	 * @return void
+	 */
+	public function testAnErrorCarrying404Answers404(): void {
+		$response = $this->buildController(self::registryFailingWith(new \Error('Gone', Http::STATUS_NOT_FOUND)))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Gone'], $response->getData());
+	}//end testAnErrorCarrying404Answers404()
+
+	/**
+	 * A provider refusing its arguments answers 400 with its message.
+	 *
+	 * @return void
+	 */
+	public function testAProviderRefusingItsArgumentsAnswers400(): void {
+		$response = $this->buildController(self::registryFailingWith(new \InvalidArgumentException('entity id must be numeric')))
+			->show('r', 's', 'o', 'stub', 'entity-id');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entity id must be numeric'], $response->getData());
+	}//end testAProviderRefusingItsArgumentsAnswers400()
 }//end class

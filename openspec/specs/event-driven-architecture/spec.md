@@ -7,6 +7,7 @@ status: in-progress
 **OpenSpec changes**
 - `actor-forwarded-listener-jobs` (active, implemented — not yet archived) — the actor-forwarding deferral contract: `ListenerDeferralService`, `DeferredListenerContext`, `DeferredEntryObjectResolver` and the abstract `ActorForwardedJob` (capture-at-dispatch, re-establish-in-job, guaranteed `finally` restore, chunk-level enqueueing, stale no-op idempotency). Defers `TranslationProjectionListener`, `AnnotationNotificationListener` and `AggregationThresholdListener`.
 - `object-event-sync-async-split` (active) — applies the ADR-078 fleet rule to OpenRegister's own 21 listener classes / 51 registrations: post-`*ed` listener work is asynchronous by default, synchronous execution is reserved for pre-`*ing` veto/mutate listeners plus four closed exception categories (`realtime`, `sapi-memory`, `cheap-bounded`, `correctness`), delete-path deferral requires an explicit payload contract, trigger/flow resolution must filter at query time (`OpenRegisterFlowResolver::flowsForTrigger()`), and the classification is mechanically enforced by hydra gate 61.
+- `object-text-extraction-in-chunks` (active) — `ObjectChangeListener` defers object text extraction through the Kernel contract `ObjectExtractionDeferralInterface` and `ListenerDeferralService` into `ObjectTextExtractionChunkJob`s of at most `textExtractionChunkSize` objects (default 100) instead of one job per object (openregister#4241).
 
 ## Purpose
 
@@ -876,7 +877,7 @@ locale map unchanged.
 
 ### Requirement: A deferred listener chunk fits the job argument limit
 
-The listener deferral service SHALL enqueue a buffered chunk as one or more background jobs whose JSON-encoded argument each stays within the running Nextcloud's job argument limit (4,000 characters on Nextcloud 32 and 33, 32,000 from 34; read from the server when it names the limit, 4,000 otherwise), keeping every entry once and in order. An entry that alone exceeds the limit SHALL be enqueued without its `oldData` and the reduction logged, naming that conditioned `updated` rules and `calculatedChange` rules are skipped for that object (they fail closed without the previous data); an entry that still exceeds it SHALL be left out and logged with its job class and uuid. The other entries of its chunk SHALL still be enqueued.
+The listener deferral service SHALL enqueue a buffered chunk as one or more background jobs whose JSON-encoded argument each stays within the running Nextcloud's job argument limit (4,000 characters on Nextcloud 32 and 33, 32,000 from 34; read from the server when it names the limit, 4,000 otherwise), keeping every entry once and in order. An entry that alone exceeds the limit SHALL be enqueued without its `oldData` and the reduction logged, naming that conditioned `updated` rules and `calculatedChange` rules are skipped for that object (they fail closed without the previous data); an entry that still exceeds it SHALL be stored aside whole (previous data included) in the app's data folder and enqueued, in its place, as a reference carrying its uuid; the job SHALL put the stored entry back before it runs and remove it from the store, so the entry is delivered once (openregister#4707). Only an entry that cannot be stored aside SHALL be left out and logged with its job class and uuid; a job whose stored entry can no longer be read SHALL skip and log that entry. The other entries of its chunk SHALL still be enqueued and run.
 
 #### Scenario: Twenty-five updates of large cases
 - GIVEN a schema that declares update notifications and 25 updates of cases of about 2,000 characters each in one request
@@ -893,8 +894,364 @@ The listener deferral service SHALL enqueue a buffered chunk as one or more back
 #### Scenario: One entry too large for any job
 - GIVEN three updates of which the middle one is larger than a job may carry
 - WHEN the buffer is flushed
+- THEN all three are enqueued in order, the middle one as a reference to the whole entry stored aside
+- AND the job that runs them gets the whole middle entry back, and the store no longer holds it
+- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo` and `ActorForwardedJobTest::testAnEntryStoredAsideIsPutBackInItsPlace`
+
+#### Scenario: An entry that cannot be stored aside
+- GIVEN three updates of which the middle one is larger than a job may carry, and the app's data folder refuses the write
+- WHEN the buffer is flushed
 - THEN the other two are enqueued and the log names the uuid of the one left out
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo`
+- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo`
+
+### Requirement: Object text extraction in background mode is deferred in chunks
+
+With the extraction mode `background` (the default), the object change
+listener MUST NOT queue one background job per created or updated object. It
+MUST hand the object id to the listener deferral service, which queues
+object-extraction chunk jobs of at most `textExtractionChunkSize` objects (app
+config, default 100; a value below 1 MUST be read as 100), so N object events
+in one process leave at most ⌈N / chunk size⌉ jobs. An entry MUST carry only
+the object id, which is also its dedupe key, so an object saved twice before
+its chunk is flushed is queued once. A chunk job MUST extract its objects one by one,
+MUST skip an object that no longer exists, MUST continue after a failure on
+one object, and MUST extract nothing when `objectManagement.objectExtractionMode`
+is `none`. With `openregister/listenerDeferral` set to `inline` the listener
+MUST queue one per-object extraction job per object, as before this
+requirement. For this listener that overrides the kill-switch scenario of
+"Deferred listener jobs MUST be chunk-level, idempotent, and stale-safe",
+where an inline listener enqueues nothing: object extraction stays a
+background job, one per object.
+
+See: "Deferred listener jobs MUST be chunk-level, idempotent, and stale-safe"
+and "A deferred listener chunk fits the job argument limit" in this spec.
+
+#### Scenario: A flow run writing objects item by item leaves chunk jobs
+
+- GIVEN extraction mode `background` and no `textExtractionChunkSize` set
+- WHEN one process saves 250 objects one by one
+- THEN 3 chunk jobs MUST be queued, holding objects 1–100, 101–200 and 201–250
+- AND no per-object extraction job MUST be queued
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testObjectsOfOneProcessAreQueuedInChunks`; measured on a rig in openregister#4241
+
+#### Scenario: The chunk size is configurable
+
+- GIVEN `textExtractionChunkSize` set to 25
+- WHEN one process saves 60 objects
+- THEN 3 chunk jobs MUST be queued, holding 25, 25 and 10 objects
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheChunkSizeIsTheAppConfig`
+
+#### Scenario: An invalid chunk size falls back to the default
+
+- GIVEN `textExtractionChunkSize` set to 0
+- WHEN one process saves 150 objects
+- THEN 2 chunk jobs MUST be queued, holding 100 and 50 objects
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnInvalidChunkSizeFallsBackToTheDefault`
+
+#### Scenario: A chunk of 100 fits the smallest job argument limit
+
+- GIVEN 100 objects with seven-digit ids saved in one process
+- WHEN the buffer is flushed
+- THEN one job MUST be queued
+- AND its JSON argument MUST be at most 4,000 characters
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAChunkOfOneHundredFitsTheSmallestJobArgumentLimit`
+
+#### Scenario: An object saved twice within one chunk is queued once
+
+- GIVEN one process that creates object 7 and then updates it
+- WHEN the buffer is flushed
+- THEN one chunk job MUST be queued, holding object 7 once
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnObjectSavedTwiceWithinOneChunkIsQueuedOnce`
+
+#### Scenario: A failure on one object does not stop the chunk
+
+- GIVEN a chunk job for objects 1, 2 and 3, where extracting object 2 fails
+- WHEN the job runs
+- THEN objects 1, 2 and 3 MUST each be attempted once, in that order
+- AND the failure MUST be logged with the object id
+- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testAFailureOnOneObjectDoesNotStopTheChunk`
+
+#### Scenario: Object extraction switched off makes a chunk a no-op
+
+- GIVEN `objectManagement.objectExtractionMode` set to `none`
+- WHEN a chunk job runs
+- THEN no object MUST be extracted
+- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testNothingIsExtractedWhenObjectExtractionIsOff`
+
+#### Scenario: The kill switch restores one job per object
+
+- GIVEN `openregister/listenerDeferral` set to `inline`
+- WHEN one process saves 5 objects
+- THEN 5 per-object extraction jobs MUST be queued
+- AND no chunk job MUST be queued
+- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheKillSwitchQueuesOneJobPerObject`
+
+### Requirement: Post-event object listeners MUST defer heavy work through the existing deferral contract
+
+A post-event listener MUST NOT perform outbound I/O, a database write, or an
+unbounded query inside the request that produced the event — this covers every
+listener registered on `ObjectCreatedEvent`, `ObjectUpdatedEvent` or
+`ObjectDeletedEvent`. It MUST route the work through `ListenerDeferralService` (or `ListenerDeferralInterface`) into an
+`ActorForwardedJob` subclass, keeping only a cheap interest gate and a buffered
+entry append on the request path.
+
+Post-events expose no mutation and no veto API — `ObjectCreatedEvent` exposes
+only `getObject()`, `ObjectUpdatedEvent` adds `getNewObject()` /
+`getOldObject()`, and neither implements `StoppableEventInterface`. Any
+`stopPropagation()` or `setModifiedData()` call inside a post-event listener is
+therefore dead code and MUST NOT be relied upon.
+
+No new deferral mechanism MAY be introduced. The contract established by
+`actor-forwarded-listener-jobs` is the only one, including its
+`listenerDeferral` kill switch, which MUST continue to restore full synchronous
+behaviour for every listener this requirement covers.
+
+#### Scenario: Cleanup work leaves the delete request
+
+- **GIVEN** an object is hard-deleted and `ObjectCleanupListener` is registered
+  on `ObjectDeletedEvent`
+- **WHEN** the delete request runs
+- **THEN** the request-path work SHALL be limited to an interest gate plus an
+  enqueue through `ListenerDeferralService`
+- **AND** the CalDAV calendar scan, calendar unlink, vCard rewrite and the deck,
+  email and comment deletions SHALL be performed by the resulting background job
+
+#### Scenario: Kill switch restores synchronous behaviour
+
+- **GIVEN** `openregister listenerDeferral` is set to `inline`
+- **WHEN** any object lifecycle event covered by this requirement is dispatched
+- **THEN** the listener SHALL execute its full work inline exactly as before
+  this change
+- **AND** no background job SHALL be enqueued for it
+
+#### Scenario: A post-event listener cannot veto
+
+- **GIVEN** a listener on `ObjectCreatedEvent` calls `stopPropagation()`
+- **WHEN** the event completes
+- **THEN** the write SHALL already have been persisted and SHALL NOT be affected
+
+### Requirement: Pre-event listeners MUST remain synchronous and MUST NOT be deferred
+
+Pre-event listeners MUST run inline within the write — that is, every listener
+registered on `ObjectCreatingEvent`, `ObjectUpdatingEvent` or
+`ObjectDeletingEvent`. They mutate the object
+via `setObject()` before persistence, or may veto it, and deferral would produce
+either a lost mutation or a write that cannot be stopped.
+
+`CalculationOnSaveListener` MUST additionally be invoked exactly once per create,
+because it consumes a sequence number; any change that could cause it to run
+twice for one create is prohibited.
+
+#### Scenario: Pre-event mutation reaches persistence
+
+- **GIVEN** `LifecycleInitialStateListener` is registered on `ObjectCreatingEvent`
+- **WHEN** an object is created
+- **THEN** the listener SHALL run inline and its `setObject()` mutation SHALL be
+  present in the persisted row
+
+#### Scenario: Sequence number is consumed once per create
+
+- **GIVEN** a schema whose create path runs `CalculationOnSaveListener`
+- **WHEN** one object is created
+- **THEN** exactly one sequence number SHALL be consumed
+
+### Requirement: A post-event listener that stays synchronous MUST declare a named exception category
+
+A post-event listener that is not deferred MUST carry a
+`@listener-placement inline <category> — <reason>` annotation naming exactly one
+of `realtime`, `sapi-memory`, `cheap-bounded` or `correctness`, with free text
+stating the specific blocking fact.
+
+The following OpenRegister listeners are exempted under this requirement, each
+for the stated reason:
+
+| Listener | Category | Blocking fact |
+|---|---|---|
+| `NotifyPushListener` | `realtime` | it is the realtime delivery channel, and it holds per-request static state (`self::$seen`, `$batchMode`, `$batchedCollections`) that assumes one request lifetime |
+| `GraphQLSubscriptionListener` | `sapi-memory` | `SubscriptionService::pushEvent` stores via `apcu_store`; APCu is per-SAPI, so a cron worker writes a segment SSE readers never see |
+| `AggregationCacheInvalidationListener` | `cheap-bounded` | one cache get plus one set; a later read in the same request would otherwise see stale aggregations |
+| `ObjectMetricsListener` | `cheap-bounded` | one fail-soft INSERT; a job row plus a cron round trip costs more, and would blur the metric timestamp |
+| `NotificationDedupePruneListener` | `correctness` | a prune landing after a same-UUID re-create would wipe freshly-armed state |
+| `FlowTriggerListener` (`runInline` path) | `realtime` | `FlowTriggerService::runInline()` executes `executionMode: sync` flows inside the triggering request as a published read-after-write contract |
+
+#### Scenario: Deferring the APCu-backed listener is prohibited
+
+- **GIVEN** `GraphQLSubscriptionListener` writes subscription state via
+  `apcu_store` on the web SAPI
+- **WHEN** a change proposes to move it into a background job
+- **THEN** the change SHALL be rejected
+- **AND** the stated reason SHALL be that a cron worker writes a different
+  per-SAPI APCu segment, so SSE readers would silently never observe the event
+
+#### Scenario: An inline post-event listener without a category is a defect
+
+- **GIVEN** a post-event listener that performs outbound I/O inline
+- **AND** it carries no `@listener-placement inline <category>` annotation
+- **WHEN** the mechanical gate evaluates it
+- **THEN** the gate SHALL report a failure
+- **AND** the run SHALL exit with a non-zero status
+
+### Requirement: Deferred entries MUST carry every value that cannot be re-fetched at job time
+
+A deferred handler that needs deleted-object state or pre-update state MUST
+carry that state in the deferred entry payload, because `ObjectDeletedEvent` is
+dispatched after a hard delete (`MagicMapper.php:8721`, following
+`deleteObjectEntity(hardDelete: true)`) and the row no longer exists when the
+job runs.
+
+`SourceRecordChangeListener` MUST resolve the affected master UUIDs **inline**,
+while the data still exists, and MUST carry the resolved **new and old** master
+UUIDs in the entry — not the source object's uuid. The old master is required so
+that a source record re-parented to a different master refreshes both masters.
+The entry's dedupe key MUST be the master uuid, so a bulk edit of many source
+records collapses to one recompute per master.
+
+Delivery is at-least-once. Every deferred handler MUST re-resolve its target and
+MUST no-op when the object is absent or soft-deleted.
+
+#### Scenario: Re-parented source refreshes both masters
+
+- **GIVEN** a source record whose master changes from master A to master B in one
+  update
+- **WHEN** the deferred recompute runs
+- **THEN** both A and B SHALL be recomputed
+- **AND** the entry SHALL have carried both master UUIDs, resolved inline
+
+#### Scenario: Deferred delete-content no-ops after a same-UUID re-create
+
+- **GIVEN** a deferred `ContextChatSubmissionListener` entry to delete content
+  for `00000000-0000-0000-0000-000000000000`
+- **AND** an object with that same uuid has since been created
+- **WHEN** the job runs
+- **THEN** it SHALL check existence first and SHALL NOT delete the content of the
+  live object
+
+#### Scenario: Bulk source edit collapses to one recompute per master
+
+- **GIVEN** 500 source records belonging to one master are updated in a bulk save
+- **WHEN** the deferred entries are flushed
+- **THEN** the master SHALL be recomputed once, not 500 times
+
+### Requirement: Trigger, flow and rule resolution MUST filter at query time
+
+Resolution performed in reaction to an object event MUST constrain its query by
+trigger, register and schema, MUST apply a bound, and MUST NOT render results it
+only intends to filter. Loading every candidate object and filtering in PHP is
+prohibited.
+
+Flow triggers MUST resolve through the indexed trigger store, keyed by trigger,
+register and schema, and MUST NOT list or render flow objects to find out
+whether any flow is wired to the event.
+
+The webhook listener MUST ask whether any webhook listens for the event
+(`WebhookService::hasWebhooksFor()`) **before** `extractPayload()` serializes
+the entity, so a write on an instance with no webhooks configured pays no
+serialization cost.
+
+#### Scenario: Flow resolution does not load every flow
+
+- **GIVEN** an instance with many flow objects and one flow matching the write's
+  trigger, register and schema
+- **WHEN** an object is created
+- **THEN** the matching flow SHALL be found through the trigger store
+- **AND** no unfiltered or unlimited `findAll()` of flow objects SHALL run
+
+#### Scenario: No webhooks configured means no serialization
+
+- **GIVEN** an instance with zero webhooks configured
+- **WHEN** an object is created
+- **THEN** the webhook listener SHALL return before `extractPayload()` runs
+- **AND** the entity SHALL NOT be `jsonSerialize()`d
+
+### Requirement: OpenRegister MUST provide registration-time filtered event subscription
+
+OpenRegister owns the object event dispatcher and SHALL expose a registration
+helper that records, at listener **registration** time, the register and schema
+slugs a listener reacts to, so that a listener whose declaration excludes the
+dispatched object's register or schema is NOT invoked at all rather than being
+invoked and self-filtering inside its handler body.
+
+The declaration SHALL live at the registration site as arguments to the helper,
+NOT as a manifest block and NOT as an attribute on the listener class: an
+attribute is only readable by reflecting the class, and reflecting it requires
+autoloading exactly the file the mechanism exists to avoid touching.
+
+Omitting both declarations SHALL mean "all", so adoption is a strictly opt-in
+narrowing and an undeclared subscription behaves as a global registration does.
+
+Slug-to-id resolution SHALL be memoized per request and SHALL NOT be performed
+per dispatch. The filter's own cost SHALL be measured and SHALL be lower than
+the handler time it removes; a filter that costs more than it saves MUST be
+reported as such rather than shipped.
+
+The mechanism SHALL NOT change Nextcloud's dispatch semantics other than
+ordering: an exception thrown by a subscribed handler SHALL propagate as it
+does today, and a listener that cannot be resolved SHALL be logged and skipped
+as `ServiceEventListener` already does. Because subscriptions share one
+dispatcher slot, ordering relative to other apps' listeners changes; the helper
+SHALL therefore expose no priority parameter, and SHALL be used only for
+post-events, which expose neither mutation nor veto.
+
+A runtime kill switch SHALL restore unfiltered invocation instance-wide without
+a deploy.
+
+#### Scenario: An uninterested listener is not invoked
+
+- **GIVEN** a listener registered through the helper declaring register
+  `procest` and schemas `bezwaar`, `objection`
+- **WHEN** an object of schema `character` in register `larpingapp` is created
+- **THEN** the listener's `handle()` SHALL NOT be invoked
+
+#### Scenario: An interested listener is still invoked
+
+- **GIVEN** the same listener and declaration
+- **WHEN** an object of schema `bezwaar` in register `procest` is created
+- **THEN** the listener's `handle()` SHALL be invoked
+
+#### Scenario: Slug resolution is memoized rather than repeated
+
+- **GIVEN** a request that dispatches several object lifecycle events
+- **WHEN** the proxy resolves declared slugs to register and schema ids
+- **THEN** it SHALL issue at most one bounded query per table for the whole
+  request
+- **AND** it SHALL NOT issue a query per dispatch
+
+#### Scenario: The kill switch restores unfiltered invocation
+
+- **GIVEN** `objectEventFilter` set to `off`
+- **WHEN** an object of an undeclared schema is created
+- **THEN** every subscription SHALL be invoked, as a global registration would
+
+### Requirement: The listener placement classification MUST be recorded and mechanically enforced
+
+Every listener registered on an object lifecycle event MUST have its sync/async
+verdict recorded in the change's `tasks.md` as an auditable table stating,
+per listener: the events it is registered on, whether it is pre- or post-event,
+whether it is deferred, and — when it is not — the specific blocking fact and
+its exception category.
+
+A mechanical gate MUST fail the build when a listener is registered on a `*ed`
+post-event and its handler performs outbound I/O, a write, or an unbounded query
+without either routing through `ListenerDeferralService` or carrying a valid
+`@listener-placement inline <category> — <reason>` annotation. The gate MUST run
+unconditionally and MUST propagate its failure to the process exit code.
+
+#### Scenario: A new undeclared synchronous post-event listener fails the build
+
+- **GIVEN** a PR adds a listener on `ObjectCreatedEvent` that posts to an
+  external API inline
+- **AND** it carries no deferral and no `@listener-placement` annotation
+- **WHEN** the gate runs
+- **THEN** it SHALL report a failure naming the listener
+- **AND** the gate run SHALL exit with a non-zero status
+
+#### Scenario: The classification table covers every registration
+
+- **GIVEN** the change's `tasks.md`
+- **WHEN** the recorded classification is compared to the listener registrations
+  in `lib/AppInfo/Application.php`
+- **THEN** every object lifecycle registration SHALL appear in the table with a
+  verdict
 
 ## Current Implementation Status
 - **Implemented:**

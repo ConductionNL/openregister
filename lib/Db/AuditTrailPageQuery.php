@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IDBConnection;
 /**
  * Keyset-paged reader of the audit trail.
  *
- * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
  */
 class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 
@@ -60,6 +60,8 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 		'register' => 'register',
 		'schema' => 'schema',
 		'object' => 'object_uuid',
+		// REQ-HSA-011: domain or administrative history.
+		'category' => 'category',
 		'tool' => 'tool_id',
 	];
 
@@ -98,7 +100,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	 *
 	 * @throws \InvalidArgumentException When `from` or `to` is not a date.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function page(AuditPageRequest $request): array {
 		$limit = max(1, min($request->limit, self::MAX_LIMIT));
@@ -176,7 +178,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	 *
 	 * @return array{results: AuditTrail[], truncated: bool} The rows, and whether more matched than the ceiling.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function collect(AuditTrailCriteria $criteria, int $ceiling): array {
 		$rows = [];
@@ -225,7 +227,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	private function applyPrefixFilter(IQueryBuilder $qb, string $column, mixed $prefix): void {
 		if (is_scalar($prefix) === false) {

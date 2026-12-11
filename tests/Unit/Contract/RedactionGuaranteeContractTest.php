@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-6.1
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 class RedactionGuaranteeContractTest extends TestCase {
 

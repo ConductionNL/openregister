@@ -15,12 +15,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -51,6 +51,15 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectPatch
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
@@ -185,7 +194,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 
 	/**
 	 * @param list<AuditTrail>   $rows    The evidence the lookup returns.
-	 * @param list<ObjectEntity> $objects The objects the batched lookup returns.
+	 * @param list<ObjectEntity> $objects The objects as stored, deleted state included.
 	 */
 	private function given(array $rows, array $objects): void {
 		$this->auditTrails->method('findTriggeredActions')->willReturnCallback(
@@ -204,7 +213,19 @@ final class CascadeRestoreServiceTest extends TestCase {
 				return $rows;
 			}
 		);
-		$this->objects->method('findMultipleAcrossAllMagicTables')->willReturn($objects);
+		$this->objects->method('findStoredAcrossAllMagicTables')->willReturn($objects);
+		// The plain lookup fills only name, register, schema and data, as the real one does: a service that
+		// classified from it would read every dependant as never deleted.
+		$this->objects->method('findMultipleAcrossAllMagicTables')->willReturn(
+			array_map(
+				static function (ObjectEntity $object): ObjectEntity {
+					$plain = clone $object;
+					$plain->setDeleted(null);
+					return $plain;
+				},
+				$objects
+			)
+		);
 	}//end given()
 
 	/**
@@ -341,6 +362,73 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame('deleted since', $plan->items[0]->reason);
 	}//end testASurvivorDeletedSinceIsChanged()
 
+	/**
+	 * A set_null entry that does not record which property it cleared, or what it held, cannot be reversed: the
+	 * survivor is gone from the plan's point of view and nothing is written back to it.
+	 *
+	 * @return void
+	 */
+	public function testASurvivorEntryWithoutTheReferenceIsGone(): void {
+		$noPrevious = self::row(uuid: 'quote-1', action: CascadeRestoreService::ACTION_SET_NULL, changed: ['property' => 'lead'], schema: 3);
+		$noProperty = self::row(uuid: 'quote-2', action: CascadeRestoreService::ACTION_SET_NULL, changed: ['previousValue' => self::ROOT], schema: 3);
+		$this->given(
+			rows: [$noPrevious, $noProperty],
+			objects: [
+				self::object(uuid: 'quote-1', schema: 3, data: ['lead' => null]),
+				self::object(uuid: 'quote-2', schema: 3, data: ['lead' => null]),
+			]
+		);
+
+		$plan = $this->service->preview(root: self::root(), now: self::now());
+
+		self::assertSame(['quote-1' => 'gone', 'quote-2' => 'gone'], $this->classes());
+		self::assertSame('the entry does not record the reference', $plan->items[0]->reason);
+		self::assertSame('lead', $plan->items[0]->property);
+		self::assertSame('', $plan->items[1]->property);
+		self::assertNull($plan->items[0]->relinkTo);
+	}//end testASurvivorEntryWithoutTheReferenceIsGone()
+
+	/**
+	 * A destroyed dependant whose entry names no schema is listed as gone without a schema, not as schema "0".
+	 *
+	 * @return void
+	 */
+	public function testADestroyedDependantWithoutASchemaOnItsEntryIsNamedByNothing(): void {
+		$row = self::cascadeRow(uuid: 'act-1');
+		$row->setSchema(null);
+		$this->given(rows: [$row], objects: []);
+
+		$plan = $this->service->preview(root: self::root(), now: self::now());
+
+		self::assertSame(['reason' => 'destroyed', 'schema' => null], $plan->items[0]->toArray());
+	}//end testADestroyedDependantWithoutASchemaOnItsEntryIsNamedByNothing()
+
+	/**
+	 * When the object's schema no longer resolves, the item is named by the schema id the object still carries.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId(): void {
+		$authorizer = $this->createMock(DeletedObjectAuthorizerInterface::class);
+		$authorizer->method('userMayActOnDeletedObject')->willReturn(true);
+		$authorizer->method('resolveSchema')->willReturn(null);
+		$this->authorizer = $authorizer;
+		$this->service = new CascadeRestoreService(
+			auditTrails: $this->auditTrails,
+			objects: $this->objects,
+			authorizer: $authorizer,
+			windows: $this->windows,
+			operations: $this->operations,
+			db: $this->db
+		);
+		$this->given(rows: [self::cascadeRow(uuid: 'act-1', schema: 4)], objects: [self::object(uuid: 'act-1', schema: 4, deletedAt: self::DELETED_AT)]);
+
+		$item = $this->service->preview(root: self::root(), now: self::now())->items[0];
+
+		self::assertSame('restore', $item->class);
+		self::assertSame('4', $item->schema);
+	}//end testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId()
+
 	public function testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed(): void {
 		$this->noUpdate['act-secret'] = true;
 		$this->given(
@@ -378,7 +466,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 
 	public function testADeleteWithoutEvidenceSaysTheCascadeIsNotKnown(): void {
 		$this->given(rows: [], objects: []);
-		$this->objects->expects($this->never())->method('findMultipleAcrossAllMagicTables');
+		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
 
 		$plan = $this->service->preview(root: self::root(), now: self::now());
 
@@ -444,7 +532,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->once())->method('commit');
 		$this->db->expects($this->never())->method('rollBack');
 
-		$result = $this->service->restore(root: self::root());
+		$result = $this->service->restore(root: self::root(), cascade: true);
 
 		self::assertSame([self::ROOT, 'act-1', 'act-2'], $restored);
 		self::assertSame([['quote-1', ['lead' => self::ROOT], '7', '3']], $patches);
@@ -470,7 +558,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->never())->method('beginTransaction');
 
 		try {
-			$this->service->restore(root: self::root());
+			$this->service->restore(root: self::root(), cascade: true);
 			self::fail('A forbidden dependant must refuse the act');
 		} catch (CascadeRestoreRefusedException $refusal) {
 			self::assertSame(403, $refusal->status);
@@ -496,7 +584,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('validation failed');
 
-		$this->service->restore(root: self::root());
+		$this->service->restore(root: self::root(), cascade: true);
 	}//end testAFailedRelinkRollsBackTheWholeAct()
 
 	public function testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion(): void {
@@ -507,4 +595,21 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertFalse(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:02+00:00'), root: $root));
 		self::assertFalse(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:54:59+00:00'), root: $root));
 	}//end testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion()
+
+	public function testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable(): void {
+		$root = self::root();
+
+		// No deletion metadata on the dependant: nothing to compare, so it counts as deleted with the root.
+		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2), root: $root));
+
+		// A deletedAt that is not a string, or not a date, is unreadable and counts the same way.
+		$numeric = self::object(uuid: 'b', schema: 2);
+		$numeric->setDeleted(['deletedAt' => 1763632800, 'deletedBy' => 'manager']);
+		self::assertTrue(CascadeRestoreService::deletedWith(object: $numeric, root: $root));
+		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'c', schema: 2, deletedAt: 'not-a-date'), root: $root));
+
+		// The same holds when the root's own moment is missing.
+		$dependant = self::object(uuid: 'd', schema: 2, deletedAt: '2020-01-01T00:00:00+00:00');
+		self::assertTrue(CascadeRestoreService::deletedWith(object: $dependant, root: self::object(uuid: 'root', schema: 1)));
+	}//end testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable()
 }//end class

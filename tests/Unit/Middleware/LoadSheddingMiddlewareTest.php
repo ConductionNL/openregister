@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Oas\ProblemDescription
  * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
  * @uses   \OCA\OpenRegister\Service\Oas\ProblemStatement
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class LoadSheddingMiddlewareTest extends TestCase {
 
@@ -136,4 +137,19 @@ class LoadSheddingMiddlewareTest extends TestCase {
 			exception: new RuntimeException('not mine')
 		);
 	}//end testAnotherExceptionIsRethrown()
-}//end class
+
+	/**
+	 * Without a pressure meter nothing is shed and a response passes through unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPressureMeterNothingIsShed(): void {
+		$controller = $this->createMock(\OCP\AppFramework\Controller::class);
+		$response   = new JSONResponse(['ok' => true]);
+		$middleware = $this->middleware();
+
+		$middleware->beforeController($controller, 'index');
+
+		$this->assertSame($response, $middleware->afterController($controller, 'index', $response));
+	}
+}

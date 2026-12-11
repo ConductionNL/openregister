@@ -39,8 +39,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
 final class MagicMapperDutchIndexTest extends TestCase {
 

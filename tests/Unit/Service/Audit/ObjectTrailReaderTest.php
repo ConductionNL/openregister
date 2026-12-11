@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ObjectTrailReader
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  */
 class ObjectTrailReaderTest extends TestCase {
 
@@ -50,7 +52,7 @@ class ObjectTrailReaderTest extends TestCase {
 		$undated = new AuditTrail();
 		$undated->setAction('create');
 
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->expects($this->once())->method('findObjectActions')->with(
 			'object-1',
 			$this->callback(static fn (ActionLookupOptions $options): bool => $options->actions === [] && $options->limit === 7)
@@ -75,7 +77,7 @@ class ObjectTrailReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsThrown(): void {
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->method('findObjectActions')->willThrowException(new DBException('down'));
 
 		$this->expectException(DBException::class);

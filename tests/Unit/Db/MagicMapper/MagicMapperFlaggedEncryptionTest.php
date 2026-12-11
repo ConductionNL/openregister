@@ -65,9 +65,7 @@ class MagicMapperFlaggedEncryptionTest extends TestCase {
 	private array $handedToBulk = [];
 
 	private function schema(bool $encrypted, ?string $slug = 'people'): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getLinkedTypes', 'hasEncryptedProperties'])->getMock();
-		$schema->method('getLinkedTypes')->willReturn([]);
-		$schema->method('hasEncryptedProperties')->willReturn($encrypted);
+		$schema = new Schema();
 		$schema->setId(5);
 		$schema->setSlug($slug);
 		$schema->setProperties(['bsn' => ['type' => 'string', 'x-openregister-encrypted' => $encrypted]]);

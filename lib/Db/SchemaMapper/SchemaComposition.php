@@ -132,7 +132,7 @@ final class SchemaComposition {
 	 */
 	private function propertiesOf(mixed $parentRef): array {
 		try {
-			return ($this->resolve(schema: ($this->loadSchema)($parentRef))->getProperties() ?? []);
+			return ($this->resolve(schema: ($this->loadSchema)($parentRef))->getProperties());
 		} catch (Exception $e) {
 			return [];
 		}

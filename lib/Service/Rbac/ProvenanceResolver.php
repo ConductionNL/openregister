@@ -20,6 +20,8 @@
  *   role     the role name, when a role is what carried the grant
  *   slot     the party role on the record, when a grant to a slot carried it
  *            (source `slot`, with `declaredAt` naming the level it was written on)
+ *   relationship the current party relationship, when one carried the grant
+ *            (source `relationship`: its record, type, ends and period)
  *   deny     the deny that removed the verb, when one did
  *
  * THE ABSENCES MATTER MOST. A verb a broader rule would have granted and a deny
@@ -102,6 +104,13 @@ class ProvenanceResolver {
 	public const SOURCE_SLOT = 'slot';
 
 	/**
+	 * The grant comes from a current party relationship the caller acts in.
+	 *
+	 * @var string
+	 */
+	public const SOURCE_RELATIONSHIP = 'relationship';
+
+	/**
 	 * A deny removed the verb.
 	 *
 	 * @var string
@@ -174,6 +183,10 @@ class ProvenanceResolver {
 		$provenance = [];
 		foreach ($actions as $action) {
 			$grant = $this->grantFor(action: $action, blocks: $options->blocks, heldSlots: $options->heldSlots);
+			if ($grant['granted'] !== true && isset($options->relationships[$action]) === true) {
+				$grant = self::relationshipGrant(action: $action, relationship: $options->relationships[$action]);
+			}
+
 			if ($options->enforced === true) {
 				$provenance[$action] = $this->withDenial(grant: $grant, denial: ($options->denials[$action] ?? null));
 				continue;
@@ -184,6 +197,32 @@ class ProvenanceResolver {
 
 		return $provenance;
 	}//end forActions()
+
+	/**
+	 * The grant half of a record carried by a party relationship.
+	 *
+	 * Read after every level, the order the verdict takes, so a relationship
+	 * is named only where no rule granted the verb; a deny still beats it.
+	 *
+	 * @param string               $action       The verb.
+	 * @param array<string, mixed> $relationship The relationship, as the resolver names it.
+	 *
+	 * @return array<string, mixed> The grant half of the record.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	private static function relationshipGrant(string $action, array $relationship): array {
+		return [
+			'action' => $action,
+			'granted' => true,
+			'source' => self::SOURCE_RELATIONSHIP,
+			'rule' => null,
+			'principal' => 'partyRelationship:' . ($relationship['type'] ?? ''),
+			'role' => null,
+			'relationship' => $relationship,
+			'declaredAt' => 'relationship',
+		];
+	}//end relationshipGrant()
 
 	/**
 	 * The cascade's levels, most specific first.
@@ -461,10 +500,10 @@ class ProvenanceResolver {
 			return null;
 		}
 
-		foreach (PartyRoleSlotResolver::slotEntriesOf(entries: $entries) as $entry) {
-			$slot = (string)PartyRoleSlotResolver::slotOf(entry: $entry);
+		foreach (PartyRoleSlots::slotEntriesOf(entries: $entries) as $entry) {
+			$slot = (string)PartyRoleSlots::slotOf(entry: $entry);
 			if (in_array(needle: $slot, haystack: $heldSlots, strict: true) === true) {
-				return ['rule' => $entry, 'principal' => PartyRoleSlotResolver::ENTRY_KEY . ':' . $slot, 'slot' => $slot];
+				return ['rule' => $entry, 'principal' => PartyRoleSlots::ENTRY_KEY . ':' . $slot, 'slot' => $slot];
 			}
 		}
 

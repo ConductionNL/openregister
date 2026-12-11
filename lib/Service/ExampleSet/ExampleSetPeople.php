@@ -201,6 +201,11 @@ class ExampleSetPeople {
 				continue;
 			}
 
+			if ($this->isForeignGroup(gid: $gid, record: $run->record) === true) {
+				$this->skipSubAdmin(run: $run, pair: [$gid, $uid]);
+				continue;
+			}
+
 			if ($this->accounts->addSubAdmin(gid: $gid, uid: $uid) === false) {
 				$run->report['dropped'][] = 'sub-admin '.$name.': the group or the account is not there';
 				continue;
@@ -211,6 +216,26 @@ class ExampleSetPeople {
 			$this->written(run: $run);
 		}
 	}//end installSubAdmins()
+
+	/**
+	 * Report and record a sub-admin grant skipped on a group the set did not create.
+	 *
+	 * @param ExampleSetPeopleRun          $run  The install; its report and record grow.
+	 * @param array{0: string, 1: string} $pair The group id and the account id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	private function skipSubAdmin(ExampleSetPeopleRun $run, array $pair): void {
+		$run->report['subAdmins'][$pair[0].' / '.$pair[1]] = 'skipped';
+		if (in_array($pair, $run->record['skippedSubAdmins'] ?? [], true) === true) {
+			return;
+		}
+
+		$run->record['skippedSubAdmins'][] = $pair;
+		$this->written(run: $run);
+	}//end skipSubAdmin()
 
 	/**
 	 * Every group sub-admin the set declares, as gid and uid pairs: `subAdmins` (cast keys) on a cast or fragment group.
@@ -417,11 +442,10 @@ class ExampleSetPeople {
 		$today   = new DateTimeImmutable('today', new DateTimeZone((string) ($run->install->plan['timezone'] ?? 'UTC')));
 		$profile = $this->profiles->fromPerson(person: $person, today: $today);
 		// An adopted account only gains what it lacks; a created one gets the whole profile.
-		if ($held === 'adopted') {
-			$reasons = $this->profiles->fillMissing(uid: $uid, profile: $profile);
-		} else {
-			$reasons = $this->profiles->apply(uid: $uid, profile: $profile);
-		}
+		$reasons = match ($held === 'adopted') {
+			true => $this->profiles->fillMissing(uid: $uid, profile: $profile),
+			false => $this->profiles->apply(uid: $uid, profile: $profile),
+		};
 
 		foreach ($reasons as $reason) {
 			$run->report['dropped'][] = $reason;
@@ -523,8 +547,37 @@ class ExampleSetPeople {
 			$refusals = array_merge($refusals, $this->accountRefusals(uid: $account['uid'], vouched: $vouched));
 		}
 
-		return array_merge($refusals, $this->groupRefusals(plan: $plan), $this->memberRefusals(plan: $plan));
+		return array_merge(
+			$refusals,
+			$this->groupRefusals(plan: $plan),
+			$this->memberRefusals(plan: $plan)
+		);
 	}//end refusals()
+
+	/**
+	 * Whether a group exists and this set did not create it.
+	 *
+	 * A sub-admin manages the group's accounts, so making a cast person one of a
+	 * group somebody else runs would hand out that group behind its owner's
+	 * back. Such a grant is skipped, never made; the rest of the set installs
+	 * and the skipped grant is reported under `missing` (decided 8 Dec 2026, on
+	 * dossiq's KvK set: dossiq and OpenRegister themselves create the groups the
+	 * set names sub-admins of, so refusing the whole set left no set at all).
+	 * Members are not affected: a set adds its cast to groups an app made
+	 * (dossiq's `behandelaars`), which the example-sets spec requires.
+	 *
+	 * @param string               $gid    The group id.
+	 * @param array<string, mixed> $record The set's record.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-group-may-name-its-sub-admins-from-the-cast
+	 */
+	private function isForeignGroup(string $gid, array $record): bool {
+		$own = array_map('strval', (array) ($record['groups'] ?? []));
+
+		return in_array($gid, $own, true) === false && $this->accounts->groupExists(gid: $gid) === true;
+	}//end isForeignGroup()
 
 	/**
 	 * What the declared groups refuse: Nextcloud's administrators group, and a sub-admin that is not a cast person
@@ -785,6 +838,12 @@ class ExampleSetPeople {
 		foreach (($record['subAdmins'] ?? []) as [$gid, $uid]) {
 			if ($this->accounts->isSubAdmin(gid: $gid, uid: $uid) === false) {
 				$missing[] = 'sub-admin '.$gid.' / '.$uid;
+			}
+		}
+
+		foreach (($record['skippedSubAdmins'] ?? []) as [$gid, $uid]) {
+			if ($this->accounts->isSubAdmin(gid: $gid, uid: $uid) === false) {
+				$missing[] = 'sub-admin '.$gid.' / '.$uid.': not granted, the group exists and this set did not create it';
 			}
 		}
 

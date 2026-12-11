@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
  * A form opens to visitors only when it says so, and its fields come from the form or its destination.
  *
  * @covers \OCA\OpenRegister\Service\Form\PublicFormDefinition
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class PublicFormDefinitionTest extends TestCase {
 
@@ -159,6 +162,20 @@ class PublicFormDefinitionTest extends TestCase {
 		$this->assertSame([['id' => 'one', 'fields' => ['name']]], $form['steps']);
 		$this->assertSame([], $this->schemaLookups);
 	}//end testDeclaredFieldsAndStepsAreShownAsTheyAre()
+
+	/**
+	 * Only a declared boolean `indexable` is passed on; an undeclared one leaves the form as before.
+	 *
+	 * @return void
+	 */
+	public function testOnlyADeclaredIndexingAnswerIsPassedOn(): void {
+		$body = ['published' => true, 'writes' => [['schema' => 's', 'register' => 'r']], 'fields' => [['key' => 'x']]];
+
+		$this->assertFalse($this->forms(body: $body + ['indexable' => false])->forVisitor(formId: 'form-1')['indexable']);
+		$this->assertTrue($this->forms(body: $body + ['indexable' => true])->forVisitor(formId: 'form-1')['indexable']);
+		$this->assertArrayNotHasKey('indexable', $this->forms(body: $body)->forVisitor(formId: 'form-1'));
+		$this->assertArrayNotHasKey('indexable', $this->forms(body: $body + ['indexable' => 'no'])->forVisitor(formId: 'form-1'));
+	}//end testOnlyADeclaredIndexingAnswerIsPassedOn()
 
 	/**
 	 * A form with several writes and no declared fields, or an unreadable schema, shows no fields.

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * Retry-After becomes the cool-down when longer); any other response, a 404
  * included, is the caller's problem and counts as a success.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 final class OutboundBreaker implements OutboundBreakerInterface {
 
@@ -64,10 +64,10 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 * @throws DependencyUnavailableException While the dependency's breaker is open.
 	 * @throws Throwable What the call threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function send(string $dependency, callable $send): IResponse {
-		$key = BreakerRegistry::outboundKey(hostOrName: $dependency);
+		$key = BreakerKeys::outboundKey(hostOrName: $dependency);
 
 		$breaker = $this->breakers->breaker();
 		$breaker->allow(key: $key);
@@ -138,9 +138,12 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 * @return int|null The seconds, or null.
 	 */
 	private static function retryAfter(IResponse|ResponseInterface $response): ?int {
+		$value = '';
 		if ($response instanceof ResponseInterface) {
 			$value = $response->getHeaderLine('Retry-After');
-		} else {
+		}
+
+		if (($response instanceof ResponseInterface) === false) {
 			$value = $response->getHeader('Retry-After');
 		}
 

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -74,9 +74,9 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	private IConfig $config;
 
 	/**
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectTablesInterface&MockObject
 	 */
-	private MagicMapperInterface $magic;
+	private ObjectTablesInterface $magic;
 
 	/**
 	 * @var LoggerInterface&MockObject
@@ -91,7 +91,7 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->db     = $this->createMock(IDBConnection::class);
 		$this->config = $this->createMock(IConfig::class);
-		$this->magic  = $this->createMock(MagicMapperInterface::class);
+		$this->magic  = $this->createMock(ObjectTablesInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
@@ -101,7 +101,7 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	 * @return SchemaTableMigrator
 	 */
 	private function migrator(): SchemaTableMigrator {
-		return new SchemaTableMigrator(db: $this->db, config: $this->config, magicMapper: $this->magic, logger: $this->logger);
+		return new SchemaTableMigrator(db: $this->db, config: $this->config, tables: $this->magic, logger: $this->logger);
 	}//end migrator()
 
 	/**
@@ -286,6 +286,19 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 
 		$this->assertSame(-1, $this->migrator()->countRows(table: 't; DROP TABLE x'));
 	}//end testCountRowsRefusesUnsafeTableName()
+
+	/**
+	 * A table name with a trailing newline is no plain identifier either.
+	 *
+	 * @return void
+	 */
+	public function testCountRowsRefusesATableNameWithALineEnding(): void {
+		$this->config->method('getSystemValue')->willReturn('oc_');
+		$this->tableProbe(answer: 1);
+		$this->db->expects($this->never())->method('executeQuery');
+
+		$this->assertSame(-1, $this->migrator()->countRows(table: "openregister_table_1_2\n"));
+	}//end testCountRowsRefusesATableNameWithALineEnding()
 
 	/**
 	 * migrate() with no source table moves nothing and touches no DDL.

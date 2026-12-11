@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * register does not carry, or another register than the batch's, is left as it is
  * and resolves exactly as before.
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 final class RowSchemaRefsInRegister {
 
@@ -42,7 +42,7 @@ final class RowSchemaRefsInRegister {
 	 *
 	 * @param SchemaRefInRegister $lookup The register-scoped slug lookup.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaRefInRegister $lookup,
@@ -57,7 +57,7 @@ final class RowSchemaRefsInRegister {
 	 *
 	 * @return array<mixed> The rows, keys and order kept.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function scope(array $objects, int|string|null $register): array {
 		if ($register === null || $register === '' || $register === 0 || $register === '0') {

@@ -111,7 +111,7 @@ final class McpScopeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('stripCases')]
 	public function testStripMatchesTheOldOutput(?array $input, ?array $expected): void {
-		$this->assertSame(expected: $expected, actual: McpScope::strip(authorization: $input));
+		$this->assertSame($expected, McpScope::strip(authorization: $input));
 	}//end testStripMatchesTheOldOutput()
 
 	/**
@@ -124,7 +124,7 @@ final class McpScopeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('stripCases')]
 	public function testTheOldStripEntryPointIsUnchanged(?array $input, ?array $expected): void {
-		$this->assertSame(expected: $expected, actual: PermissionHandler::stripMcpScope(authorization: $input));
+		$this->assertSame($expected, PermissionHandler::stripMcpScope(authorization: $input));
 	}//end testTheOldStripEntryPointIsUnchanged()
 
 	/**
@@ -137,7 +137,7 @@ final class McpScopeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('offeredCases')]
 	public function testOfferedActionsMatchTheOldOutput(?array $input, array $expected): void {
-		$this->assertSame(expected: $expected, actual: McpScope::offeredActions(authorization: $input));
+		$this->assertSame($expected, McpScope::offeredActions(authorization: $input));
 	}//end testOfferedActionsMatchTheOldOutput()
 
 	/**
@@ -150,7 +150,7 @@ final class McpScopeGoldenTest extends TestCase {
 	 */
 	#[DataProvider('offeredCases')]
 	public function testTheOldOfferedEntryPointIsUnchanged(?array $input, array $expected): void {
-		$this->assertSame(expected: $expected, actual: PermissionHandler::mcpOfferedActions(authorization: $input));
+		$this->assertSame($expected, PermissionHandler::mcpOfferedActions(authorization: $input));
 	}//end testTheOldOfferedEntryPointIsUnchanged()
 
 	/**
@@ -159,8 +159,8 @@ final class McpScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheScopeNameIsUnchanged(): void {
-		$this->assertSame(expected: 'mcp', actual: McpScope::SCOPE);
-		$this->assertSame(expected: McpScope::SCOPE, actual: PermissionHandler::SCOPE_MCP);
+		$this->assertSame('mcp', McpScope::SCOPE);
+		$this->assertSame(McpScope::SCOPE, PermissionHandler::SCOPE_MCP);
 	}//end testTheScopeNameIsUnchanged()
 
 	/**
@@ -169,11 +169,11 @@ final class McpScopeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeEntryRecognition(): void {
-		$this->assertTrue(condition: McpScope::isScopeEntry(entry: 'mcp'));
-		$this->assertTrue(condition: McpScope::isScopeEntry(entry: ['group' => 'mcp']));
-		$this->assertTrue(condition: McpScope::isScopeEntry(entry: ['group' => 'mcp', 'extra' => 1]));
+		$this->assertTrue(McpScope::isScopeEntry(entry: 'mcp'));
+		$this->assertTrue(McpScope::isScopeEntry(entry: ['group' => 'mcp']));
+		$this->assertTrue(McpScope::isScopeEntry(entry: ['group' => 'mcp', 'extra' => 1]));
 		foreach (['MCP', ' mcp', 42, null, true, ['group' => ['mcp']], ['user' => 'mcp'], [], new stdClass()] as $entry) {
-			$this->assertFalse(condition: McpScope::isScopeEntry(entry: $entry));
+			$this->assertFalse(McpScope::isScopeEntry(entry: $entry));
 		}
 	}//end testScopeEntryRecognition()
 }//end class

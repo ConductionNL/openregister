@@ -193,7 +193,7 @@ class GetObject
      *
      * @throws DoesNotExistException When the source has no such object, or the caller may not read it.
      *
-     * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
+     * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
      */
     private function findInSource(ObjectSourceBinding $source, ObjectFindRequest $request): ObjectEntity
     {

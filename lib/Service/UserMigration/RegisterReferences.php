@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Translates register and schema references between an instance's ids and portable slugs.
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 class RegisterReferences {
 
@@ -74,7 +74,7 @@ class RegisterReferences {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function portable(string $kind, string|int $reference): string {
 		$slug = $this->lookup(kind: $kind, reference: $reference)['slug'] ?? null;
@@ -93,7 +93,7 @@ class RegisterReferences {
 	 *
 	 * @return string|null The id on this instance.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function local(string $kind, string $reference): ?string {
 		if ($reference === '') {
@@ -121,11 +121,10 @@ class RegisterReferences {
 	 */
 	private function lookup(string $kind, string|int $reference): array {
 		try {
-			if ($kind === self::REGISTER) {
-				$entity = $this->registers->find(id: $reference, _rbac: false, _multitenancy: false);
-			} else {
-				$entity = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
-			}
+			$entity = match ($kind === self::REGISTER) {
+				true => $this->registers->find(id: $reference, _rbac: false, _multitenancy: false),
+				false => $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false),
+			};
 		} catch (Throwable) {
 			return [];
 		}

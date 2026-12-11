@@ -443,6 +443,19 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	// ── getRegisteredAppContainer() seam (real, fail-soft) ────────────
 
 	/**
+	 * Skip before a test declares its `\OC_FakeServer` subclass: under a booted
+	 * real Nextcloud that class does not exist, and declaring the anonymous
+	 * subclass errors before invokeRealSeam() can skip.
+	 *
+	 * @return void
+	 */
+	private function skipUnlessFakeServerSeam(): void {
+		if (class_exists(\OC_FakeServer::class) === false) {
+			self::markTestSkipped('\\OC_FakeServer is absent: real Nextcloud is loaded, \\OC::$server is typed \\OC\\Server (see invokeRealSeam()).');
+		}
+	}//end skipUnlessFakeServerSeam()
+
+	/**
 	 * Reflect-invoke the REAL getRegisteredAppContainer() seam (not the
 	 * RecordingApplication override) with a controlled `\OC::$server`,
 	 * through the AppContainerLocator bound as the app container finder.
@@ -496,6 +509,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end invokeRealSeam()
 
 	public function testRealSeamReturnsNullWhenServerThrows(): void {
+		$this->skipUnlessFakeServerSeam();
 		$server = new class extends \OC_FakeServer {
 			public function getRegisteredAppContainer(string $appName): object {
 				throw new RuntimeException('no container for ' . $appName);
@@ -508,6 +522,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end testRealSeamReturnsNullWhenServerThrows()
 
 	public function testRealSeamReturnsContainerWhenRegistered(): void {
+		$this->skipUnlessFakeServerSeam();
 		$appContainer = $this->container([]);
 		$server = new class($appContainer) extends \OC_FakeServer {
 			public function __construct(
@@ -526,6 +541,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 	}//end testRealSeamReturnsContainerWhenRegistered()
 
 	public function testRealSeamReturnsNullForNonContainer(): void {
+		$this->skipUnlessFakeServerSeam();
 		$server = new class extends \OC_FakeServer {
 			public function getRegisteredAppContainer(string $appName): object {
 				// A non-PSR-container object (e.g. an unexpected NC internal).

@@ -1,0 +1,66 @@
+<?php
+
+/**
+ * Unit tests for ReportSectionSource: where a report section counts, and under which filter.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
+ */
+class ReportSectionSourceTest extends TestCase {
+
+	public function testASectionInheritsTheTemplatesSourceAndFiltersAndAddsItsOwn(): void {
+		$source = new ReportSectionSource(
+			template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'filters' => ['status' => 'open']], 'dateField' => 'ontvangen'],
+			section: ['filters' => ['type' => 'klacht']]
+		);
+
+		$this->assertSame(['zaken', 'meldingen', 'ontvangen'], [$source->register, $source->schema, $source->dateField]);
+		$this->assertSame(['status' => 'open', 'type' => 'klacht'], $source->filter);
+	}
+
+	public function testASectionNamingItsOwnSchemaDropsTheTemplatesFilters(): void {
+		$source = new ReportSectionSource(
+			template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'filters' => ['status' => 'open']]],
+			section: ['schema' => 'klachten']
+		);
+
+		$this->assertSame(['zaken', 'klachten'], [$source->register, $source->schema]);
+		$this->assertSame([], $source->filter);
+	}
+
+	public function testADataSourceOrFiltersThatAreNotMapsCountAsNone(): void {
+		$source = new ReportSectionSource(
+			template: ['dataSource' => 'zaken/meldingen'],
+			section: ['register' => 'zaken', 'schema' => 'meldingen', 'filters' => 'status=open']
+		);
+
+		$this->assertSame([], $source->filter);
+		$this->assertSame('_created', $source->dateField);
+
+		$this->expectException(InvalidArgumentException::class);
+		new ReportSectionSource(template: ['dataSource' => 'zaken/meldingen'], section: []);
+	}
+}

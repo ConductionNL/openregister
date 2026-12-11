@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
  */
 
 declare(strict_types=1);
@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class FacetHandlerWeekNumberingTest extends TestCase {
 
@@ -64,7 +65,7 @@ class FacetHandlerWeekNumberingTest extends TestCase {
 	 * @return void
 	 */
 	public function testWeekBucketsFollowTheFacetedSchemasCalendar(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->once())->method('findMultiple')->with([7])->willReturn([$schema]);
 

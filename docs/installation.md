@@ -449,13 +449,24 @@ sudo lsof -i :8080
 
 After installation:
 
-1. **Read the User Guide**: [User Documentation](./user-guide/getting-started.md)
-2. **Explore Features**: [Feature Documentation](./features/)
-3. **Set Up Access Control**: [Access Control Guide](./features/access-control.md)
-4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./features/multi-tenancy.md)
-5. **API Documentation**: [API Reference](./api/)
+1. **Read the User Guide**: [User Documentation](./tutorials/user/01-first-launch.md)
+2. **Explore Features**: [Feature Documentation](./Features/index.md)
+3. **Set Up Access Control**: [Access Control Guide](./Features/access-control.md)
+4. **Configure Multi-Tenancy**: [Multi-Tenancy Guide](./Features/multi-tenancy.md)
+5. **API Documentation**: [API Reference](pathname:///api)
 
 ## Upgrading
+
+### Security changes to check before you upgrade
+
+- **A consumer or JWT issuer whose `userId` names a missing or disabled account
+  is refused with 401.** It used to run without a user under the consumer's grant.
+  Point such a consumer at an existing, enabled service account, or clear its
+  `userId`, before upgrading. A static API key whose account is missing or
+  disabled is refused too, and Basic auth refuses a disabled account.
+- **Federated-config writes need the `OCS-APIRequest: true` header** when called
+  from a script (`PUT /api/federated-config/trust`, `POST /api/federated-config/install`);
+  see [Federated configuration](federated-configuration.md).
 
 ### From Nextcloud App Store
 
@@ -463,6 +474,21 @@ Updates are automatic via the Nextcloud update mechanism:
 1. Navigate to **Settings** → **Apps**
 2. Look for OpenRegister updates
 3. Click **"Update"**
+
+The Update button and `occ app:update openregister` put the new files in place
+and run the update inside the PHP process that still runs the previous release.
+Where that release registered other services than the new one needs, the update
+stops before it migrates anything, with the message *"OpenRegister … cannot
+finish its update in this process … Run `occ upgrade` to finish the update"*
+(#11363). The app is then marked as needing an upgrade. Finish it from the
+command line:
+
+```bash
+php occ upgrade
+```
+
+`occ upgrade` runs the same update in a fresh process. Updating through
+VersionIQ 1.6.7 or newer does that by itself.
 
 ### From GitHub Release
 

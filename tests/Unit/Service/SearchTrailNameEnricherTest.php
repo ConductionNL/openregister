@@ -22,6 +22,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\SearchTrailNameEnricher
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SearchTrail
  */
 class SearchTrailNameEnricherTest extends TestCase {
 

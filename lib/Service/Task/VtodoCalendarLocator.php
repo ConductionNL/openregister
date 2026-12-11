@@ -20,12 +20,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
+
+use OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface;
 
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
@@ -33,14 +35,19 @@ use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 /**
  * Calendar selection by uid.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
-class VtodoCalendarLocator {
+class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 
 	/**
 	 * The CalDAV property naming a calendar's supported component set.
 	 */
 	private const COMPONENT_SET = '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set';
+
+	/**
+	 * The uri of a task list made by {@see self::ensureForUser()}.
+	 */
+	private const NEW_LIST_URI = 'tasks';
 
 	/**
 	 * Constructor.
@@ -62,7 +69,7 @@ class VtodoCalendarLocator {
 	 *
 	 * @throws NoVtodoCalendarException When the user has no calendar accepting tasks.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function forUser(string $uid): array {
 		$calendars = $this->calDavBackend->getCalendarsForUser('principals/users/' . $uid);
@@ -80,6 +87,51 @@ class VtodoCalendarLocator {
 	}//end forUser()
 
 	/**
+	 * The user's first task list, made on the spot when there is none (#977).
+	 *
+	 * The new calendar takes tasks only, so it does not show up as an empty
+	 * event calendar in the Calendar app. Its uri is `tasks`, or `tasks-2`,
+	 * `tasks-3` ... when the user already has a calendar of that uri.
+	 *
+	 * @param string $uid  The calendar owner.
+	 * @param string $name The display name of a new list.
+	 *
+	 * @return array{id: int, uri: string, created: bool} The list, and whether it was made now.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 */
+	public function ensureForUser(string $uid, string $name): array {
+		try {
+			return $this->forUser(uid: $uid) + ['created' => false];
+		} catch (NoVtodoCalendarException) {
+			// None yet: make one below.
+		}
+
+		$principal = 'principals/users/' . $uid;
+		$taken     = array_map(
+			static fn (array $calendar): string => (string)($calendar['uri'] ?? ''),
+			$this->calDavBackend->getCalendarsForUser($principal)
+		);
+		$uri    = self::NEW_LIST_URI;
+		$suffix = 2;
+		while (in_array($uri, $taken, true) === true) {
+			$uri = self::NEW_LIST_URI . '-' . $suffix++;
+		}
+
+		$this->calDavBackend->createCalendar(
+			$principal,
+			$uri,
+			[
+				'{DAV:}displayname' => $name,
+				// CalDavBackend's internal spelling of the component set, so no Sabre property object is needed.
+				'components' => 'VTODO',
+			]
+		);
+
+		return $this->forUser(uid: $uid) + ['created' => true];
+	}//end ensureForUser()
+
+	/**
 	 * Whether a supported-calendar-component-set value names VTODO.
 	 *
 	 * Handles the object, string and iterable shapes the backend has been
@@ -89,7 +141,7 @@ class VtodoCalendarLocator {
 	 *
 	 * @return bool True when VTODO is supported.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function supportsVtodo(mixed $components): bool {
 		if (is_string($components) === true) {

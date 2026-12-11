@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
  * A block with faults is not ignored: ConfidentialityRule treats it as fail
  * closed, so every object carrying a tier is hidden until the block is fixed.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
  */
 final class ConfidentialityAnnotationValidator {
 
@@ -45,7 +45,7 @@ final class ConfidentialityAnnotationValidator {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	public function validate(mixed $block, array $properties): array {
 		if (is_array($block) === false) {
@@ -165,7 +165,7 @@ final class ConfidentialityAnnotationValidator {
 	 *
 	 * @return string|null Null when the entry is valid.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	private function clearanceEntryError(string $tier, mixed $group, array $tiers): ?string {
 		if (in_array($tier, $tiers, true) === false) {

@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -80,6 +80,8 @@ use OCA\OpenRegister\Service\Credential\TokenSetAddress;
  * @uses \OCA\OpenRegister\Service\Credential\RedeemedConnection
  * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
  * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class OAuth2ReauthorisationTest extends TestCase {
 	/** @var integer How many brand-new credentials were minted. */

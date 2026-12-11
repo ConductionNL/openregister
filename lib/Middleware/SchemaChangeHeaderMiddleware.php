@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Middleware;
 
 use DateTime;
 use OCA\OpenRegister\Db\SchemaChangelog;
-use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -73,16 +73,16 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                       $request   The request, for its schema parameter.
-	 * @param SchemaMapperInterface          $schemas   Resolves the schema parameter.
-	 * @param SchemaChangelogMapperInterface $changelog The changelog.
+	 * @param IRequest                 $request   The request, for its schema parameter.
+	 * @param SchemaMapperInterface    $schemas   Resolves the schema parameter.
+	 * @param SchemaEvolutionInterface $changelog The schema changelog.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly SchemaChangelogMapperInterface $changelog,
+		private readonly SchemaEvolutionInterface $changelog,
 	) {
 	}//end __construct()
 
@@ -152,7 +152,7 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 		try {
 			$schemaId = (int)$this->schemas->find(id: $schema, _rbac: false, _multitenancy: false)->getId();
 
-			return $this->changelog->findLatestBreakingSince(
+			return $this->changelog->latestBreakingSince(
 				schemaId: $schemaId,
 				since: new DateTime(sprintf('-%d days', self::DAYS))
 			);

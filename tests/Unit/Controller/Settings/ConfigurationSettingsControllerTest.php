@@ -8,6 +8,7 @@ use OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController;
 use OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider settingsGetterProvider
-	 */
+	#[DataProvider('settingsGetterProvider')]
 	public function testGetSettingsSuccess(string $method, string $serviceMethod): void {
 		$data = ['setting1' => 'value1'];
 		$this->settingsService->method($serviceMethod)->willReturn($data);
@@ -43,12 +42,14 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	/**
-	 * @dataProvider settingsGetterProvider
-	 */
+	#[DataProvider('settingsGetterProvider')]
 	public function testGetSettingsException(string $method, string $serviceMethod): void {
 		$this->settingsService->method($serviceMethod)
 			->willThrowException(new \Exception('Error'));
+		$this->logger->expects($this->once())->method('error')
+			->with($this->anything(), $this->callback(
+				static fn (array $context): bool => $context['action'] === $method && $context['exception'] instanceof \Exception
+			));
 
 		$result = $this->controller->$method();
 
@@ -64,9 +65,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider settingsUpdaterProvider
-	 */
+	#[DataProvider('settingsUpdaterProvider')]
 	public function testUpdateSettingsSuccess(string $method, string $serviceMethod): void {
 		$this->request->method('getParams')->willReturn(['key' => 'value']);
 		$this->settingsService->method($serviceMethod)->willReturn(['updated' => true]);
@@ -76,9 +75,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	/**
-	 * @dataProvider settingsUpdaterProvider
-	 */
+	#[DataProvider('settingsUpdaterProvider')]
 	public function testUpdateSettingsException(string $method, string $serviceMethod): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->settingsService->method($serviceMethod)
@@ -109,6 +106,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 	}
 
 	public function testGetObjectSettingsException(): void {
+		$this->logger->expects($this->once())->method('error');
 		$this->settingsService->method('getObjectSettingsOnly')
 			->willThrowException(new \Exception('Error'));
 

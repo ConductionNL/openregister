@@ -30,7 +30,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -112,7 +112,8 @@ final class GraphQLAggregationFilterTest extends TestCase {
 			),
 			new GraphQLResolverRights(
 				$permissionHandler,
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
 			new GraphQLResolverShaping(
 				$this->createMock(TranslationHandler::class),

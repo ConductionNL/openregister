@@ -67,6 +67,9 @@ use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
  * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  */
 class ImportHandlerImportJobTest extends TestCase {
 	/**

@@ -30,6 +30,7 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -145,9 +146,8 @@ class FetchHandlerGoldenTest extends TestCase {
 	 * @param array  $log      The log.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bodies
 	 */
+	#[DataProvider('bodies')]
 	public function testGetJsonFromUrl(string $type, string $body, array $expected, array $log): void {
 		$headers = [];
 		if ($type !== '') {

@@ -1,0 +1,234 @@
+<?php
+
+/**
+ * McpClientNode: config checks, per-item templating, the acting identity and tool errors.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
+use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
+use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
+use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use UnexpectedValueException;
+
+/**
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ */
+class McpClientNodeTest extends TestCase {
+
+	/**
+	 * The tool caller.
+	 *
+	 * @var McpToolCallerInterface&MockObject
+	 */
+	private McpToolCallerInterface&MockObject $caller;
+
+	/**
+	 * The node under test.
+	 *
+	 * @var McpClientNode
+	 */
+	private McpClientNode $node;
+
+	private const CONFIG = [
+		'serverUrl' => 'https://mcp.example.org/mcp',
+		'toolName' => 'lookup',
+		'arguments' => ['query' => '{{ name }}', 'limit' => 3],
+	];
+
+	protected function setUp(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $params = []): string => vsprintf($text, $params)
+		);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('imagePath')->willReturn('/core/img/actions/external.svg');
+
+		$this->caller = $this->createMock(McpToolCallerInterface::class);
+		$this->node   = new McpClientNode($this->caller, $l10n, $urls);
+	}//end setUp()
+
+	private static function item(array $json): array {
+		return ['json' => $json];
+	}//end item()
+
+	private static function toolAnswer(string $text, bool $isError = false): array {
+		return ['content' => [['type' => 'text', 'text' => $text]], 'structuredContent' => null, 'isError' => $isError];
+	}//end toolAnswer()
+
+	public function testItIsTheMcpClientType(): void {
+		$this->assertSame('openregister.mcp-client', $this->node->getId());
+		$this->assertSame('Call an MCP tool', $this->node->getDisplayName());
+		$this->assertSame('serviceTask', $this->node->getKind());
+		$this->assertSame('integrations', $this->node->getCategory());
+	}//end testItIsTheMcpClientType()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function badConfigs(): array {
+		return [
+			'no server' => [['toolName' => 'lookup']],
+			'not http' => [['serverUrl' => 'file:///etc/passwd', 'toolName' => 'lookup']],
+			'no host' => [['serverUrl' => 'https://', 'toolName' => 'lookup']],
+			'no tool' => [['serverUrl' => 'https://mcp.example.org/mcp']],
+			'blank tool' => [['serverUrl' => 'https://mcp.example.org/mcp', 'toolName' => ' ']],
+			'arguments a list' => [[...self::CONFIG, 'arguments' => [1, 2]]],
+			'arguments bad json' => [[...self::CONFIG, 'arguments' => '{nope']],
+			'credential not a string' => [[...self::CONFIG, 'credentialId' => 12]],
+			'result key with a dot' => [[...self::CONFIG, 'resultKey' => 'a.b']],
+		];
+	}//end badConfigs()
+
+	/**
+	 * @param array<string, mixed> $config The config.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('badConfigs')]
+	public function testABadConfigIsRefused(array $config): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->node->validateConfig($config);
+	}//end testABadConfigIsRefused()
+
+	public function testArgumentsWrittenAsJsonAreAccepted(): void {
+		$this->node->validateConfig([...self::CONFIG, 'arguments' => '{"query": "x"}']);
+		$this->node->validateConfig([...self::CONFIG, 'arguments' => '']);
+		$this->addToAssertionCount(1);
+	}//end testArgumentsWrittenAsJsonAreAccepted()
+
+	public function testNoItemsCallsNothing(): void {
+		$this->caller->expects($this->never())->method('callTool');
+		$this->assertSame([], $this->node->execute(new FlowNodeCall(items: [], config: self::CONFIG)));
+	}//end testNoItemsCallsNothing()
+
+	public function testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer(): void {
+		$calls = [];
+		$this->caller->method('callTool')->willReturnCallback(
+			function (string $serverUrl, string $toolName, array $arguments, ?string $credentialId, ?string $actingUserId) use (&$calls): array {
+				$calls[] = [$serverUrl, $toolName, $arguments, $credentialId, $actingUserId];
+				return self::toolAnswer('found '.$arguments['query']);
+			}
+		);
+
+		$out = $this->node->execute(new FlowNodeCall(
+			items: [self::item(['name' => 'Ada']), self::item(['name' => 'Bob'])],
+			config: self::CONFIG
+		));
+
+		$this->assertSame(
+			[
+				['https://mcp.example.org/mcp', 'lookup', ['query' => 'Ada', 'limit' => 3], null, null],
+				['https://mcp.example.org/mcp', 'lookup', ['query' => 'Bob', 'limit' => 3], null, null],
+			],
+			$calls
+		);
+		$this->assertCount(2, $out);
+		$this->assertSame('Ada', $out[0]['json']['name']);
+		$this->assertSame('found Ada', $out[0]['json']['mcp']['text']);
+		$this->assertFalse($out[0]['json']['mcp']['isError']);
+		$this->assertSame([['type' => 'text', 'text' => 'found Bob']], $out[1]['json']['mcp']['content']);
+		$this->assertSame(['item' => 1], $out[1][FlowItems::PAIRED_ITEM]);
+	}//end testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer()
+
+	public function testTheCredentialResolvesAsTheRunsCredentialIdentity(): void {
+		$this->caller->expects($this->once())->method('callTool')->with(
+			'https://mcp.example.org/mcp',
+			'lookup',
+			$this->anything(),
+			'cred-1',
+			'owner-uid'
+		)->willReturn(self::toolAnswer('ok'));
+
+		$this->node->execute(new FlowNodeCall(
+			items: [self::item(['name' => 'Ada'])],
+			config: [...self::CONFIG, 'credentialId' => ' cred-1 '],
+			context: [FlowCredentialIdentity::CONTEXT_KEY => 'owner-uid', FlowRunServiceInterface::RUN_AS_CONTEXT_KEY => 'runner-uid']
+		));
+	}//end testTheCredentialResolvesAsTheRunsCredentialIdentity()
+
+	public function testWithoutACredentialIdentityTheRunAsUserIsUsed(): void {
+		$this->caller->expects($this->once())->method('callTool')->with(
+			$this->anything(),
+			$this->anything(),
+			$this->anything(),
+			null,
+			'runner-uid'
+		)->willReturn(self::toolAnswer('ok'));
+
+		$this->node->execute(new FlowNodeCall(
+			items: [self::item([])],
+			config: [...self::CONFIG, 'arguments' => []],
+			context: [FlowRunServiceInterface::RUN_AS_CONTEXT_KEY => 'runner-uid']
+		));
+	}//end testWithoutACredentialIdentityTheRunAsUserIsUsed()
+
+	public function testAToolErrorFailsTheItem(): void {
+		$this->caller->method('callTool')->willReturn(self::toolAnswer('quota exceeded', true));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The MCP tool lookup reported an error: quota exceeded');
+		$this->node->execute(new FlowNodeCall(items: [self::item(['name' => 'Ada'])], config: self::CONFIG));
+	}//end testAToolErrorFailsTheItem()
+
+	public function testAToolErrorIsKeptWhenTheStepKeepsGoing(): void {
+		$this->caller->method('callTool')->willReturn(self::toolAnswer('quota exceeded', true));
+
+		$out = $this->node->execute(new FlowNodeCall(
+			items: [self::item(['name' => 'Ada'])],
+			config: [...self::CONFIG, 'continueOnToolError' => true, 'resultKey' => 'answer']
+		));
+
+		$this->assertTrue($out[0]['json']['answer']['isError']);
+		$this->assertSame('quota exceeded', $out[0]['json']['answer']['text']);
+		$this->assertArrayNotHasKey('mcp', $out[0]['json']);
+	}//end testAToolErrorIsKeptWhenTheStepKeepsGoing()
+
+	public function testARefusedCallFailsTheItemWithTheReason(): void {
+		$this->caller->method('callTool')->willThrowException(new McpToolCallRefused('The MCP server could not be reached.'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The MCP server could not be reached.');
+		$this->node->execute(new FlowNodeCall(items: [self::item(['name' => 'Ada'])], config: self::CONFIG));
+	}//end testARefusedCallFailsTheItemWithTheReason()
+
+	public function testTheFormDescribesEveryKeyItReads(): void {
+		$keys = array_column($this->node->configForm(), 'key');
+		$this->assertSame($this->node->configKeys(), $keys);
+	}//end testTheFormDescribesEveryKeyItReads()
+}//end class

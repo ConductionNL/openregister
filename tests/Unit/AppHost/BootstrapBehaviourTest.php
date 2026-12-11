@@ -69,8 +69,8 @@ class BootstrapBehaviourTest extends TestCase {
 			),
 			install: new GenericStoreInstall(
 				installer: $this->createMock(GenericStoreInstaller::class),
-				actionAuthorizer: $this->createMock(originalClassName: StoreActionAuthorizer::class),
-				ledger: $this->createMock(originalClassName: \OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
+				actionAuthorizer: $this->createMock(StoreActionAuthorizer::class),
+				ledger: $this->createMock(\OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
 			),
 			platform: new GenericStorePlatform(
 				userSession: $this->createMock(IUserSession::class),
@@ -99,4 +99,22 @@ class BootstrapBehaviourTest extends TestCase {
 		$this->assertSame(['OCP\\IRequest', GenericStoreControllerServices::class], $requested);
 		$this->assertSame('decidiq', (new ReflectionProperty($controller, 'appName'))->getValue($controller));
 	}//end testStoreControllerFactoryBuildsTheGenericControllerForTheLeafApp()
+
+	/**
+	 * A call that names neither an app id nor an adoption is refused before anything is registered.
+	 *
+	 * @return void
+	 */
+	public function testACallWithoutAnAppIdOrAdoptionIsRefused(): void {
+		$context = new RecordingRegistrationContext();
+
+		try {
+			Bootstrap::aliasStoreController(context: $context);
+			$this->fail('Registered without an app id');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('Bootstrap needs an app id or a LeafAdoption.', $e->getMessage());
+		}
+
+		$this->assertSame([], $context->factories);
+	}//end testACallWithoutAnAppIdOrAdoptionIsRefused()
 }//end class

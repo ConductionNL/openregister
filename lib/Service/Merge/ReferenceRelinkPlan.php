@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * more places than one merge should rewrite is refused with the count, not
  * truncated and applied in part (design, Risks).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final readonly class ReferenceRelinkPlan {
 
@@ -52,7 +52,7 @@ final readonly class ReferenceRelinkPlan {
 	 *
 	 * @return array<int, array{schema: string, count: int}>
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function references(): array {
 		$counts = [];

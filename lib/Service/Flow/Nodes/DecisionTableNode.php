@@ -60,7 +60,7 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The flow-node interfaces account for four of
  *   the thirteen; the rest are the evaluator, validator, store and flow item helpers it runs.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTableNodeInterface,
 	IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy
@@ -155,6 +155,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		return [
@@ -170,7 +171,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				'key' => 'tableRef',
 				'label' => $this->l10n->t('Stored decision table'),
 				'type' => 'select',
-				'optionsFrom' => '/apps/openregister/api/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
+				'optionsFrom' => '/apps/openregister/api/v1/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
 				'help' => $this->l10n->t('A table from the decision-tables register. Use this or an inline table, not both.'),
 			],
 			[
@@ -349,7 +350,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @throws UnexpectedValueException When the configuration names no executable table.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function resolveTable(array $config): array {
 		$table     = ($config['table'] ?? null);
@@ -674,7 +675,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_BUSINESS_RULE_TASK;

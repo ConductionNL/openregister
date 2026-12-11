@@ -1,7 +1,7 @@
 <?php
 
 /**
- * GrantActor: who asks Schema::hasPermission().
+ * GrantActor: who asks SchemaGrantEvaluator::allows().
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

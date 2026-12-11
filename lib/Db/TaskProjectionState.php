@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getRenderedAt()
  * @method void setRenderedAt(?DateTime $renderedAt)
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
  */
 class TaskProjectionState extends Entity implements JsonSerializable {
 	use TypedFieldsJsonTrait;

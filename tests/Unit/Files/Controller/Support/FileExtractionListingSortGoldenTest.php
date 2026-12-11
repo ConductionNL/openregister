@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionListing;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -71,9 +72,8 @@ final class FileExtractionListingSortGoldenTest extends TestCase {
 	 * @param list<int> $expected The ids, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testSortRows(string $sort, string $order, array $expected): void {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(

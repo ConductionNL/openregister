@@ -106,6 +106,54 @@
 					</table>
 				</section>
 
+				<section
+					v-if="form && task.isTerminal !== true"
+					class="taskForm"
+					data-testid="task-form">
+					<h2>{{ t('openregister', 'Form') }}</h2>
+					<NcNoteCard
+						v-if="formRefusal"
+						type="error"
+						data-testid="task-form-refusal">
+						{{ formRefusal }}
+					</NcNoteCard>
+					<CnTaskFormFields
+						:form="form"
+						:values="formValues"
+						:errors="formErrors"
+						idPrefix="task-form-field"
+						@answer="onAnswer" />
+				</section>
+
+				<section
+					v-if="checklist.length > 0"
+					class="taskChecklist"
+					data-testid="task-checklist">
+					<h2>{{ t('openregister', 'Checklist') }}</h2>
+					<p v-if="task.requireChecklist === true" class="taskChecklistHint">
+						{{ t('openregister', 'Check every item before you complete the task.') }}
+					</p>
+					<NcCheckboxRadioSwitch
+						v-for="item in checklist"
+						:key="item.id"
+						:modelValue="item.checked === true"
+						:disabled="acting || !canComplete"
+						data-testid="task-checklist-item"
+						:data-item-id="item.id"
+						@update:modelValue="(checked) => checkItem(item, checked)">
+						{{ item.label || item.id }}
+					</NcCheckboxRadioSwitch>
+				</section>
+
+				<NcTextArea
+					v-if="canComplete"
+					class="taskComment"
+					data-testid="task-comment"
+					:label="t('openregister', 'Comment')"
+					:helperText="commentHint"
+					:modelValue="comment"
+					@update:modelValue="(value) => (comment = value)" />
+
 				<section v-if="canClaim || canComplete" class="taskActions">
 					<NcButton
 						v-if="canClaim"
@@ -120,10 +168,38 @@
 						:key="outcomeId(outcome)"
 						variant="primary"
 						data-testid="task-complete"
-						:disabled="acting"
+						:disabled="acting || needsComment(outcome)"
 						@click="complete(outcomeId(outcome))">
 						{{ completeLabel(outcome) }}
 					</NcButton>
+				</section>
+
+				<section
+					v-if="audit.length > 0"
+					class="taskAudit"
+					data-testid="task-audit">
+					<h2>{{ t('openregister', 'Audit trail') }}</h2>
+					<table class="taskAuditTable">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('openregister', 'Date') }}</th>
+								<th scope="col">{{ t('openregister', 'Action') }}</th>
+								<th scope="col">{{ t('openregister', 'User') }}</th>
+								<th scope="col">{{ t('openregister', 'Reason') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="entry in audit"
+								:key="entry.id"
+								:data-action="entry.action">
+								<td>{{ formatDateTime(entry.created) }}</td>
+								<td>{{ entry.action }}</td>
+								<td>{{ auditActor(entry) }}</td>
+								<td>{{ entry.reason || '' }}</td>
+							</tr>
+						</tbody>
+					</table>
 				</section>
 			</template>
 		</div>
@@ -131,6 +207,7 @@
 </template>
 
 <script>
+import { CnTaskFormFields } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
@@ -138,10 +215,18 @@ import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppContent,
 	NcButton,
+	NcCheckboxRadioSwitch,
 	NcEmptyContent,
 	NcLoadingIcon,
+	NcNoteCard,
+	NcTextArea,
 } from '@nextcloud/vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
+
+/**
+ * Outcomes the server refuses without a comment (TaskInterface::REJECTING_OUTCOMES).
+ */
+const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied']
 
 /**
  * A URL of the flow task API.
@@ -150,7 +235,7 @@ import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline
  * @return {string} The URL
  */
 function flowTaskUrl(path) {
-	return generateUrl(`/apps/openregister/api/flow-tasks/${path}`)
+	return generateUrl(`/apps/openregister/api/v1/flow-tasks/${path}`)
 }
 
 export default {
@@ -158,10 +243,14 @@ export default {
 
 	components: {
 		ClipboardListOutline,
+		CnTaskFormFields,
 		NcAppContent,
 		NcButton,
+		NcCheckboxRadioSwitch,
 		NcEmptyContent,
 		NcLoadingIcon,
+		NcNoteCard,
+		NcTextArea,
 	},
 
 	data() {
@@ -170,16 +259,47 @@ export default {
 			loading: true,
 			notFound: false,
 			acting: false,
+			audit: [],
+			comment: '',
+			formValues: {},
+			formErrors: {},
+			formRefusal: '',
 		}
 	},
 
 	computed: {
 		/**
+		 * The form the task presents, as the server resolved it on this read
+		 * (null when the step declares none). Derived per read from the
+		 * pinned declaration and the live schema: a field the schema no
+		 * longer offers comes back not renderable and shows as a disabled
+		 * row saying why, never as a missing row.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+		 * @return {object|null} The form description.
+		 */
+		form() {
+			const form = this.task?.form
+			return form && typeof form === 'object' && form.kind ? form : null
+		},
+
+		/**
+		 * The task's checklist items, beside the form and never merged into it.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @return {Array<object>} The items.
+		 */
+		checklist() {
+			const items = this.task?.checklist
+			return Array.isArray(items) ? items.filter((item) => item && item.id !== undefined) : []
+		},
+
+		/**
 		 * The lifecycle state, in words. The six CMMN states of
 		 * flow-task-entity; an unknown value renders as itself rather than
 		 * disappearing.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {string} The state label.
 		 */
 		stateLabel() {
@@ -214,7 +334,7 @@ export default {
 		 * never disagree about what overdue means. Wording, never colour
 		 * alone: the signal survives monochrome and a screen reader.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 		 * @return {string} The due label.
 		 */
 		dueLabel() {
@@ -229,7 +349,7 @@ export default {
 		 * The assignee as an identity, or the pool wording. Never parsed out
 		 * of prose: the row carries the uid.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 		 * @return {string} The assignee label.
 		 */
 		assigneeLabel() {
@@ -271,51 +391,93 @@ export default {
 		},
 
 		/**
-		 * Whether claim is offered: a pooled, non-terminal row. The same
-		 * heuristic CnTasksWidget uses; the server still authorizes.
+		 * What the server says this viewer may do with the task, when it says.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
-		 * @return {boolean} True when claim is offered.
+		 * The task row carries `can`, worked out for the signed-in user. It is
+		 * the only answer that knows about a group or position assignee: the
+		 * client cannot tell that `group:vergunningen` includes the viewer.
+		 *
+		 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
+		 * @return {Array<string>|null} The verbs, or null when the row has none.
 		 */
-		canClaim() {
-			return (
-				!!this.task && !this.task.assignee && this.task.isTerminal !== true
-			)
+		allowed() {
+			return Array.isArray(this.task?.can) ? this.task.can : null
 		},
 
 		/**
-		 * Whether complete is offered: the viewer's own open row. A watcher
-		 * fails this check and sees the task with no buttons.
+		 * Whether claim is offered: what the server allows, else a pooled,
+		 * non-terminal row (the heuristic CnTasksWidget uses).
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @return {boolean} True when claim is offered.
+		 */
+		canClaim() {
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			if (this.allowed !== null) {
+				return this.allowed.includes('claim')
+			}
+			return !this.task.assignee
+		},
+
+		/**
+		 * Whether complete is offered: what the server allows, else the
+		 * viewer's own open row. A watcher fails this check and sees the task
+		 * with no buttons.
+		 *
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when complete is offered.
 		 */
 		canComplete() {
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			// A member of the group or position the task is assigned to may
+			// answer it; only the server can tell (flow-typed-principals).
+			if (this.allowed !== null) {
+				return this.allowed.includes('complete')
+			}
 			const uid = getCurrentUser()?.uid || ''
-			return (
-				uid !== ''
-				&& !!this.task
-				&& this.task.assignee === uid
-				&& this.task.isTerminal !== true
-			)
+			return uid !== '' && this.task.assignee === uid
 		},
 
 		/**
 		 * The outcomes to offer on complete: the row's declared list, else
 		 * one entry for the server's default outcome.
 		 *
-		 * @spec exclude UI plumbing — mirrors CnTasksWidget's outcome fallback
+		 * A flow step stores the outcomes it offers in the task's metadata,
+		 * which is also the list the server checks a completion against.
+		 * Reading only a top-level `outcomes` offered "Complete" alone, and
+		 * the server refused that answer as not one the task offers.
+		 *
+		 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-a-downstream-switch-branches-on-the-outcome
 		 * @return {Array<object|string>} The outcome entries.
 		 */
 		completeOutcomes() {
 			if (this.canComplete === false) {
 				return []
 			}
-			const outcomes = this.task?.outcomes
-			if (Array.isArray(outcomes) && outcomes.length > 0) {
-				return outcomes
+			for (const outcomes of [this.task?.outcomes, this.task?.metadata?.outcomes]) {
+				if (Array.isArray(outcomes) && outcomes.length > 0) {
+					return outcomes
+				}
 			}
 			return ['done']
+		},
+
+		/**
+		 * The hint under the comment field, shown while a rejecting outcome
+		 * is on offer: the server refuses one without a comment.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @return {string} The hint, or ''.
+		 */
+		commentHint() {
+			const rejecting = this.completeOutcomes.some((outcome) => this.isRejecting(outcome))
+			return rejecting
+				? this.t('openregister', 'A comment is required to reject or return the task.')
+				: ''
 		},
 	},
 
@@ -327,6 +489,8 @@ export default {
 		 * @spec exclude UI plumbing — param-watch reload, no contract of its own
 		 */
 		'$route.params.uuid': function () {
+			this.comment = ''
+			this.resetForm()
 			this.load()
 		},
 	},
@@ -346,9 +510,7 @@ export default {
 		overdueLabel(task) {
 			const days = Number(task.daysOverdue)
 			if (Number.isFinite(days) && days > 0) {
-				return days === 1
-					? this.t('openregister', 'Overdue by 1 day')
-					: this.t('openregister', 'Overdue by {days} days', { days })
+				return this.n('openregister', 'Overdue by {days} day', 'Overdue by {days} days', days, { days })
 			}
 			return this.t('openregister', 'Overdue')
 		},
@@ -371,7 +533,7 @@ export default {
 			}
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
-				: this.t('openregister', 'Due in {days} days', { days: until })
+				: this.n('openregister', 'Due in {days} day', 'Due in {days} days', until, { days: until })
 		},
 
 		/**
@@ -433,6 +595,45 @@ export default {
 			} finally {
 				this.loading = false
 			}
+			await this.loadAudit(uuid)
+		},
+
+		/**
+		 * Read the task's audit trail. It is a supplement to the page: when it
+		 * cannot be read the section stays hidden and the task still shows.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/tasks.md#task-4.2
+		 * @param {string} uuid The task uuid.
+		 * @return {Promise<void>} Resolves when the read settled.
+		 */
+		async loadAudit(uuid) {
+			this.audit = []
+			if (this.task === null || uuid === '') {
+				return
+			}
+			try {
+				const response = await axios.get(flowTaskUrl(`${uuid}/audit`))
+				const results = response.data?.results
+				this.audit = Array.isArray(results) ? results : []
+			} catch (error) {
+				// eslint-disable-next-line no-console
+				console.warn('[FlowTaskDetail] audit read failed', error)
+			}
+		},
+
+		/**
+		 * Who took an audit step, and for whom when it was on someone's behalf.
+		 *
+		 * @spec exclude UI wording — joins the actor and onBehalfOf fields
+		 * @param {object} entry The audit entry.
+		 * @return {string} The label.
+		 */
+		auditActor(entry) {
+			const actor = String(entry?.actor || '')
+			const onBehalfOf = String(entry?.onBehalfOf || '')
+			return onBehalfOf !== '' && onBehalfOf !== actor
+				? `${actor} (${onBehalfOf})`
+				: actor
 		},
 
 		/**
@@ -454,7 +655,110 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		complete(outcome) {
-			return this.postVerb('complete', { outcome })
+			const comment = this.comment.trim()
+			const body = comment === '' ? { outcome } : { outcome, comment }
+			if (this.form && this.form.kind === 'fields') {
+				// The declared field values travel as `data`, the key the
+				// object transition endpoint uses; the server's allowlist
+				// is the only validator.
+				body.data = { ...this.formValues }
+			}
+			return this.postVerb('complete', body)
+		},
+
+		/**
+		 * Keep one typed answer and clear that field's flag.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {{field: string, value: unknown}} answer The answer.
+		 * @return {void}
+		 */
+		onAnswer({ field, value }) {
+			this.formValues = { ...this.formValues, [field]: value }
+			if (this.formErrors[field]) {
+				const { [field]: _, ...rest } = this.formErrors
+				this.formErrors = rest
+			}
+		},
+
+		/**
+		 * Forget the typed answers and their flags (another task, or done).
+		 *
+		 * @spec exclude UI plumbing — resets the form state
+		 * @return {void}
+		 */
+		resetForm() {
+			this.formValues = {}
+			this.formErrors = {}
+			this.formRefusal = ''
+		},
+
+		/**
+		 * Flag the fields a refused completion named, in the server's words,
+		 * and keep what was typed: the form stays open with its values.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {object} error The failure.
+		 * @return {void}
+		 */
+		flagRefusedFields(error) {
+			const data = error?.response?.data
+			const message = typeof data?.error === 'string' ? data.error : ''
+			const fields = Array.isArray(data?.fields) ? data.fields.map(String) : []
+			this.formRefusal = message
+			this.formErrors = Object.fromEntries(fields.map((field) => [field, message]))
+		},
+
+		/**
+		 * Check or uncheck one checklist item through the task's own verb;
+		 * the item is task state, never a form value.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @param {object} item The checklist item.
+		 * @param {boolean} checked The new state.
+		 * @return {Promise<void>} Resolves when the verb settled.
+		 */
+		async checkItem(item, checked) {
+			const uuid = String(this.task?.uuid || '')
+			if (uuid === '') {
+				return
+			}
+			this.acting = true
+			try {
+				const response = await axios.patch(
+					flowTaskUrl(`${uuid}/checklist/${encodeURIComponent(String(item.id))}`),
+					{ checked: checked === true },
+				)
+				if (Array.isArray(response.data?.checklist)) {
+					this.task = { ...this.task, checklist: response.data.checklist }
+				}
+			} catch (error) {
+				this.showRefusal(error)
+			} finally {
+				this.acting = false
+			}
+		},
+
+		/**
+		 * Whether an outcome entry rejects or returns the task.
+		 *
+		 * @spec exclude UI plumbing — mirrors TaskState::isRejectingOutcome
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True for a rejecting outcome.
+		 */
+		isRejecting(outcome) {
+			return REJECTING_OUTCOMES.includes(this.outcomeId(outcome).trim().toLowerCase())
+		},
+
+		/**
+		 * Whether an outcome waits for a comment before it can be sent.
+		 *
+		 * @spec exclude UI plumbing — keeps a refused completion from being sent
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True while the comment is empty for a rejecting outcome.
+		 */
+		needsComment(outcome) {
+			return this.isRejecting(outcome) && this.comment.trim() === ''
 		},
 
 		/**
@@ -475,8 +779,14 @@ export default {
 			this.acting = true
 			try {
 				await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
+				if (verb === 'complete') {
+					this.resetForm()
+				}
 			} catch (error) {
 				this.showRefusal(error)
+				if (verb === 'complete') {
+					this.flagRefusedFields(error)
+				}
 			} finally {
 				this.acting = false
 				await this.load()
@@ -514,6 +824,23 @@ export default {
 					? String(outcome.label)
 					: id
 			return this.t('openregister', 'Complete: {outcome}', { outcome: label })
+		},
+
+		/**
+		 * A locale date and time for an audit entry.
+		 *
+		 * @spec exclude UI wording — audit timestamp formatting only
+		 * @param {string|null} value The ISO timestamp.
+		 * @return {string} The formatted date and time, or ''.
+		 */
+		formatDateTime(value) {
+			if (!value) {
+				return ''
+			}
+			const parsed = new Date(value)
+			return Number.isNaN(parsed.getTime())
+				? String(value)
+				: parsed.toLocaleString()
 		},
 
 		/**
@@ -569,6 +896,40 @@ export default {
 .taskFactsTable td.overdue {
 	color: var(--color-error-text);
 	font-weight: 600;
+}
+
+.taskAudit {
+	margin-top: 24px;
+}
+
+.taskAuditTable {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.taskAuditTable th,
+.taskAuditTable td {
+	text-align: start;
+	padding: 6px 16px 6px 0;
+	vertical-align: top;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.taskAuditTable th {
+	font-weight: 600;
+}
+
+.taskComment {
+	margin-top: 24px;
+}
+
+.taskForm,
+.taskChecklist {
+	margin-top: 24px;
+}
+
+.taskChecklistHint {
+	color: var(--color-text-maxcontrast);
 }
 
 .taskActions {

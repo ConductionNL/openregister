@@ -54,6 +54,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -93,6 +94,7 @@ use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -126,9 +128,9 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyFields)            File service orchestrates many handler classes
  * @SuppressWarnings(PHPMD.LongVariable)             Handler properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
-class FileService implements FileServiceInterface, FileHandlerSupportInterface {
+class FileService implements FileServiceInterface, FileHandlerSupportInterface, FileAccountInterface {
 
 
 
@@ -315,33 +317,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @var array<string, true>
 	 */
 	private array $folderAccessRevalidationCache = [];
-
-	/**
-	 * Application group name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_GROUP = 'openregister';
-
-	/**
-	 * Application user name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_USER = 'OpenRegister';
-
-	/**
-	 * File tag type identifier.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const FILE_TAG_TYPE = 'files';
 
 	/**
 	 * The handlers, by property name, that get this service through setFileService() as
@@ -692,34 +667,23 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
-	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly = false): array {
+	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array {
+		$folder = null;
 		if ($entity instanceof Register) {
 			$folder = $this->getRegisterFolderById(register: $entity);
 
 			if ($folder === null) {
 				throw new Exception('Cannot access folder for entity ' . $entity->getId());
 			}
-		} else {
-			// Read/list path for an object. Objects that have never had a files
-			// folder created (null/legacy/empty folder property), whose bound
-			// folder node no longer resolves, or whose folder is not accessible
-			// to the current caller simply have no files to list. Resolving the
-			// folder must not fail the whole request: degrade to an empty list
-			// (HTTP 200) instead of surfacing a 500. See ObjectFilesController::index.
-			try {
-				$folder = $this->getObjectFolder(objectEntity: $entity);
-			} catch (\Throwable $e) {
-				$this->logger->info(
-					message: '[FileService] No accessible files folder for object ' . $entity->getId() . '; returning empty list: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return [];
-			}
+		}
 
-			if ($folder === null) {
-				return [];
-			}
-		}//end if
+		if ($entity instanceof ObjectEntity) {
+			$folder = $this->listableObjectFolder(objectEntity: $entity);
+		}
+
+		if ($folder === null) {
+			return [];
+		}
 
 		$files = $folder->getDirectoryListing();
 
@@ -735,6 +699,32 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		return array_values($files);
 	}//end getFilesForEntity()
+
+	/**
+	 * The files folder of an object for listing, or null when it has none to list.
+	 *
+	 * Objects that have never had a files folder created (null/legacy/empty
+	 * folder property), whose bound folder node no longer resolves, or whose
+	 * folder is not accessible to the current caller simply have no files to
+	 * list. Resolving the folder must not fail the whole request: the caller
+	 * degrades to an empty list (HTTP 200) instead of surfacing a 500. See
+	 * ObjectFilesController::index.
+	 *
+	 * @param ObjectEntity $objectEntity The object whose files are listed.
+	 *
+	 * @return Folder|null The folder, or null when there is nothing to list.
+	 */
+	private function listableObjectFolder(ObjectEntity $objectEntity): ?Folder {
+		try {
+			return $this->getObjectFolder(objectEntity: $objectEntity);
+		} catch (\Throwable $e) {
+			$this->logger->info(
+				message: '[FileService] No accessible files folder for object ' . $objectEntity->getId() . '; returning empty list: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end listableObjectFolder()
 
 	/**
 	 * Get a register folder by its stored ID.
@@ -784,6 +774,19 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 			registerId: $registerId
 		);
 	}//end getObjectFolder()
+
+	/**
+	 * A file or folder node by its id, through the current user's folder first and the root folder after.
+	 *
+	 * @param int $nodeId The node id.
+	 *
+	 * @return Node|null The node, or null when it is not found.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function getNodeById(int $nodeId): ?Node {
+		return $this->folderManagementHandler->getNodeById(nodeId: $nodeId);
+	}//end getNodeById()
 
 	/**
 	 * Re-validate the access check on an existing object's bound folder.
@@ -963,6 +966,27 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	}//end transferFolderOwnershipIfNeeded()
 
 	/**
+	 * Transfer file ownership to the OpenRegister user and share it back with the current user.
+	 *
+	 * Part of the Core port FileAccountInterface. The sharing handler is passed
+	 * explicitly, for the same reason as for a folder above.
+	 *
+	 * @param File $file The file to potentially transfer ownership for.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If ownership transfer fails.
+	 *
+	 * @spec exclude Ownership-transfer delegation; the behaviour is specified on FileOwnershipHandler, this adds no rule of its own.
+	 */
+	public function transferFileOwnershipIfNeeded(File $file): void {
+		$this->fileOwnershipHandler->transferFileOwnershipIfNeeded(
+			file: $file,
+			fileSharingHandler: $this->fileSharingHandler
+		);
+	}//end transferFileOwnershipIfNeeded()
+
+	/**
 	 * Formats a single Node file into a metadata array (DELEGATED to FileFormattingHandler).
 	 *
 	 * @param Node $file The Node file to format.
@@ -1112,8 +1136,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @psalm-return   IUser|null
 	 * @phpstan-return IUser|null
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function getCurrentUser(): ?IUser {
+	public function getCurrentUser(): ?IUser {
 		return $this->fileOwnershipHandler->getCurrentUser();
 	}//end getCurrentUser()
 
@@ -1730,6 +1756,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @param ObjectEntity|string $object The object entity or object UUID/ID
 	 * @param string|null $zipName Optional custom name for the ZIP file
+	 * @param bool $publishedOnly Only the object's published files (default); false for a signed-in reader of the object
 	 *
 	 * @throws Exception If ZIP creation fails or object not found
 	 * @throws NotFoundException If the object folder is not found
@@ -1742,10 +1769,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array {
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
 		return $this->filePublishingHandler->createObjectFilesZip(
 			object: $object,
-			zipName: $zipName
+			zipName: $zipName,
+			publishedOnly: $publishedOnly
 		);
 	}//end createObjectFilesZip()
 
@@ -1819,7 +1847,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return Node The anonymized file node.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function anonymizeDocument(
 		Node $node,
@@ -1844,17 +1872,37 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		// NOTHING IS WRITTEN UNTIL A PERSON HAS CHECKED IT, whoever calls:
 		// the endpoint, another app or a batch path (REQ-RRS-002).
-		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId());
+		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
 
+		$profile = $anonymization->profile;
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,
 			fileKey: $anonymization->fileKey,
-			preserveStructure: $anonymization->preserveStructure
+			preserveStructure: $anonymization->preserveStructure,
+			profile: $profile,
+			maskForms: self::profileMaskForms(profile: $profile)
 		);
 		return $this->documentProcessingHandler->anonymize(
 			request: new DocumentAnonymisationRequest(node: $node, entities: $anonymization->entities, options: $options)
 		);
 	}//end anonymizeDocument()
+
+	/**
+	 * The mask forms a `mask` profile sets (`IBAN: last4`); null leaves the instance's own.
+	 *
+	 * @param array<string, mixed>|null $profile The redaction profile the run is under.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private static function profileMaskForms(?array $profile): ?array {
+		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
+			return null;
+		}
+
+		return $profile['maskForms'];
+	}//end profileMaskForms()
 
 	/**
 	 * Residual entities from the most recent anonymizeDocument() call.
@@ -1892,7 +1940,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @return array<string, mixed>|null Verdict, mayBePublished, outputMode, routesChecked and
 	 *                                   findings (route and count), or null when no copy was verified.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array {
 		return $this->documentProcessingHandler->getLastVerification();
@@ -1977,7 +2025,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		$file = $this->readFileHandler->getFile(object: $rename->object, file: $rename->fileId);
 		if ($file === null) {
-			throw new Exception('File not found');
+			throw new FileActionRefusedException(message: 'File not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$this->assertValidFileName(name: $rename->newName);
@@ -2006,12 +2054,12 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 */
 	private function assertValidFileName(string $name): void {
 		if (empty(trim($name)) === true) {
-			throw new Exception('File name is required');
+			throw new FileActionRefusedException(message: 'File name is required');
 		}
 
 		foreach (['/', '\\', ':', '*', '?', '"', '<', '>', '|'] as $char) {
 			if (str_contains($name, $char) === true) {
-				throw new Exception('File name contains invalid characters');
+				throw new FileActionRefusedException(message: 'File name contains invalid characters');
 			}
 		}
 	}//end assertValidFileName()
@@ -2029,7 +2077,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private function assertNameIsFree(\OCP\Files\Folder $folder, string $name): void {
 		try {
 			$folder->get($name);
-			throw new Exception('A file with name "' . $name . '" already exists for this object');
+			throw new FileActionRefusedException(message: 'A file with name "' . $name . '" already exists for this object', httpStatus: FileActionRefusedException::CONFLICT);
 		} catch (\OCP\Files\NotFoundException $e) {
 			// Name is available.
 		}
@@ -2080,7 +2128,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
 		if ($sourceFile === null) {
-			throw new Exception('Source file not found');
+			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$content = $sourceFile->getContent();

@@ -263,8 +263,44 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		await save(ctx)
 		expect(schemaStore.saveSchema).not.toHaveBeenCalled()
 		expect([ctx.loading, ctx.success, ctx.error, schemaStore.schemaItem.properties]).toEqual([
-			false, false, 'Schema item could not be created, missing schema id', {},
+			false, false, 'The property could not be created because the schema has no id', {},
 		])
+	})
+
+	// REQ-MSR-004: a property saved in the form is usable on the next create.
+	// A `null` numeric keyword made the object validator refuse every object.
+	it('leaves unset numeric keywords out and keeps the ones that are set', async () => {
+		schemaStore.schemaPropertyKey = null
+		schemaStore.schemaItem = { id: 3, properties: {} }
+		schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
+		const ctx = form({ propertyTitle: 'prioriteit' })
+		Object.assign(ctx.properties, { type: 'string', minLength: '2', maxLength: 0, minimum: '', maximum: null, order: '3' })
+		await save(ctx)
+
+		const saved = schemaStore.saveSchema.mock.calls[0][0].properties.prioriteit
+		for (const keyword of ['maxLength', 'minimum', 'maximum', 'multipleOf', 'minItems', 'maxItems']) {
+			expect(saved).not.toHaveProperty(keyword)
+		}
+		expect(saved.minLength).toBe(2)
+		expect(saved.order).toBe(3)
+	})
+
+	// register-i18n: the Translatable switch sets `translatable: true` on a
+	// string property; switched off, or on a property that is not a string,
+	// the key is left out so an untouched property keeps its stored shape.
+	it.each([
+		['string', true, true],
+		['string', false, undefined],
+		['number', true, undefined],
+	])('a %s property with Translatable %s saves translatable %s', async (type, on, expected) => {
+		schemaStore.schemaPropertyKey = null
+		schemaStore.schemaItem = { id: 3, properties: {} }
+		schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
+		const ctx = form({ propertyTitle: 'omschrijving' })
+		Object.assign(ctx.properties, { type, translatable: on })
+		await save(ctx)
+
+		expect(schemaStore.saveSchema.mock.calls[0][0].properties.omschrijving.translatable).toBe(expected)
 	})
 
 	it('records a failed save', async () => {

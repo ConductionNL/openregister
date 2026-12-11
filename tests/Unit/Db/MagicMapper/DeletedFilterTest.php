@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DeletedFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletionMoment::class)]
 class DeletedFilterTest extends TestCase {
 
 	public function testANamedRegisterAndSchemaKeepOnlyTheirTable(): void {

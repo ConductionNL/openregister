@@ -73,6 +73,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\OasSources
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  */
 class SchemaShapeExposureTest extends TestCase {
 

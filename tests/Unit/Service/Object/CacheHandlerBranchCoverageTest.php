@@ -111,18 +111,15 @@ class CacheHandlerBranchCoverageTest extends TestCase {
 		?string $organisation = null,
 		?string $name = null,
 		?string $deleted = null,
-	): ObjectEntity&MockObject {
-		$mock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getUuid', 'getRegister', 'getSchema', 'getOrganisation'])
-			->addMethods(['getId', 'getName', 'getDeleted'])
-			->getMock();
-		$mock->method('getId')->willReturn($id);
-		$mock->method('getUuid')->willReturn($uuid);
-		$mock->method('getRegister')->willReturn($register);
-		$mock->method('getSchema')->willReturn($schema);
-		$mock->method('getOrganisation')->willReturn($organisation);
-		$mock->method('getName')->willReturn($name);
-		$mock->method('getDeleted')->willReturn($deleted);
+	): ObjectEntity {
+		$mock = new ObjectEntity();
+		$mock->setId($id);
+		$mock->setUuid($uuid);
+		$mock->setRegister($register);
+		$mock->setSchema($schema);
+		$mock->setOrganisation($organisation);
+		$mock->setName($name);
+		$mock->setDeleted($deleted);
 		return $mock;
 	}
 

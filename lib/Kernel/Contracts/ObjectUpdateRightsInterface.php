@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * identity's RBAC and asks its schema-level permission check for `update`. Processes
  * asks it before a flow step changes an object (the tag-object step).
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 interface ObjectUpdateRightsInterface {
 
@@ -40,7 +40,7 @@ interface ObjectUpdateRightsInterface {
 	 *
 	 * @throws \Throwable When loading the object or its schema fails.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function mayUpdateObject(string $uuid, string $userId): bool;
 }//end interface

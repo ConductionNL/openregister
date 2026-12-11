@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 
 declare(strict_types=1);
@@ -294,7 +294,7 @@ class ViewAlertOnSaveTest extends TestCase {
 		$response = $this->controllerFor(uid: 'member', groups: ['sales'])->patch('7');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(expected: array_replace(self::STORED_ALERT, ['recipients' => ['user:member']]), actual: $this->written?->getAlert());
+		$this->assertSame(array_replace(self::STORED_ALERT, ['recipients' => ['user:member']]), $this->written?->getAlert());
 	}//end testAWriteMemberMaySetTheAlert()
 
 	/**

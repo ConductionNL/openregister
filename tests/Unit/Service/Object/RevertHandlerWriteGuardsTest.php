@@ -62,6 +62,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Service\Object\RevertStores
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\StoredObjectUpdate
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class RevertHandlerWriteGuardsTest extends TestCase {
 	/**
@@ -200,7 +201,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testRevertIsWrittenThroughTheSavePathAsARevert(): void {
 		$this->validator->method('validateObject')->willReturn($this->valid());
@@ -231,7 +232,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertToATimeOrAnEntryNamesThatPoint(): void {
 		$this->validator->method('validateObject')->willReturn($this->valid());
@@ -301,7 +302,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
 	 */
 	public function testArchivedObjectRefusesRevert(): void {
 		$this->current->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);
@@ -334,6 +335,25 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 
 		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
 	}//end testNoUpdatePermissionRefusesRevertBeforeTheLock()
+
+	/**
+	 * A Default Organisation row the caller reads only as shipped configuration
+	 * is not reverted, even with update permission, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testShippedConfigurationOfAnotherOrganisationIsNotReverted(): void {
+		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->current)->willReturn(true);
+
+		$this->save->expects($this->never())->method('updateObject');
+		$this->audit->expects($this->never())->method('revertObjectWith');
+		$this->events->expects($this->never())->method('dispatchTyped');
+
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->expectExceptionMessage('You do not have permission to revert this object');
+
+		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
+	}//end testShippedConfigurationOfAnotherOrganisationIsNotReverted()
 
 	/**
 	 * An object locked by someone else refuses a revert, names the holder, and is checked before the freeze.
@@ -426,7 +446,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testAVersionWithoutANowRequiredFieldIsNotRestored(): void {
 		$this->schema->setRequired(['title', 'einddatum']);

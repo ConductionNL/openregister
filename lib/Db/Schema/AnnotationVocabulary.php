@@ -65,6 +65,11 @@ final class AnnotationVocabulary {
 		// having declared nothing — the same or#460/#462-class silent drop the
 		// entries around this one record.
 		'x-openregister-card',
+		// Why a schema ships no generated demo data (rules an administrator
+		// keeps, such as glossary terms or decision tables). Prose for the
+		// reader; the bundled translation glossary and decision table schemas
+		// carry it, and without this entry every install logged it as a typo.
+		'x-openregister-demo-data',
 		// The property naming the team that owns an object, which puts the
 		// schema's objects on that team's Nextcloud page (platform-team-resources).
 		'x-openregister-team-resources',
@@ -96,6 +101,12 @@ final class AnnotationVocabulary {
 		// close, wearing the appearance of a saved setting. The comments around
 		// this list record that same loss six times over.
 		'x-openregister-purpose-required',
+		// Whether a machine write to this schema must name the human it acts
+		// for (`required`), read by ActingHumanGuard (REQ-SAT-006). Absent from
+		// this list setConfiguration() would drop it, and a schema whose author
+		// had just required an acting human would keep storing anonymous
+		// machine writes behind a saved-looking setting.
+		'x-openregister-acting-human',
 		// Read by ProcessingLogService::ANNOTATION_KEY (the AVG `logReads`
 		// dialect). Was absent from this list, so setConfiguration() silently
 		// DROPPED it and per-schema read-logging could never be enabled —
@@ -174,6 +185,18 @@ final class AnnotationVocabulary {
 		// key earlier. The two comments above record the same bug twice.
 		'x-openregister-action',
 		'x-openregister-approval-chains',
+		// Which of the object's own properties names the organisation its rights
+		// are scoped to: `{"fromProperty": "organization"}`. Read by
+		// OrganisationFromProperty on every save, and refused at save by
+		// AccessDeclarationChecks::checkOrganisation().
+		//
+		// ⚠️ Absent from this list setConfiguration() DROPS it, and the loss is
+		// the quiet, security-shaped one: every object would keep taking the
+		// caller's active organisation, so a record naming unit A would still have
+		// its rights follow unit B while the schema's author reads a 200 and
+		// believes the two were tied together. The comments above this list record
+		// the same shape of loss six times over.
+		'x-openregister-organisation',
 		// What makes an object unread again, and which sub-resources badge a
 		// tab (`object-read-state`). Read by SubstantiveChangeEvaluator. Absent
 		// from this list the key would be silently dropped, every schema would
@@ -303,6 +326,12 @@ final class AnnotationVocabulary {
 		// every subsequent invite would answer 403 "does not allow", the
 		// same silent no-op class every entry above records.
 		'x-openregister-talk-participants',
+		// The profile fields an app manifest may copy into runtime.user,
+		// read by ManifestService beside the materialised calculations.
+		// Absent from this list setConfiguration() would drop it and only
+		// the default fields and materialised calculations would surface,
+		// the same silent no-op every entry above records.
+		'x-openregister-manifest-user-fields',
 		// An ordered classification vocabulary, the property carrying the
 		// label, group clearances, scope ceilings and a floor. Read by
 		// ClassificationScale, refused at save by
@@ -323,6 +352,14 @@ final class AnnotationVocabulary {
 		// setConfiguration() would drop it and every take would be refused as
 		// undeclared while its author read a 200.
 		Schema::BREAK_GLASS_ANNOTATION,
+		// The verbs a party relationship type grants on the records of the
+		// party at the other end, and where the relationship record keeps its
+		// ends, type and period (REQ-GSR-002). Read by
+		// RelationshipGrantDeclaration, refused at save by
+		// AccessDeclarationChecks::checkRelationshipGrants(). Absent from this
+		// list setConfiguration() would drop it and no relationship would ever
+		// grant anything while its author read a 200.
+		Schema::RELATIONSHIP_GRANTS_ANNOTATION,
 		// Whether reading this schema's objects requires a verified second
 		// factor (REQ-IHC-003). Read by SecondFactorReadGate on the find and
 		// list paths. Absent from this list setConfiguration() would drop it

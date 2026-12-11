@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest;
 use Exception;
@@ -60,7 +60,7 @@ class DocumentProcessingHandlerReplaceWordsContractTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-				anonymisationLogMapper: $this->createMock(AnonymisationLogMapper::class)
+				anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

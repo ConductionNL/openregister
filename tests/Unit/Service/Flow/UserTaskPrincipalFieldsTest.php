@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
  */
 final class UserTaskPrincipalFieldsTest extends TestCase {
 

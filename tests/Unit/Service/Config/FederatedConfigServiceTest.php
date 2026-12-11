@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
@@ -275,6 +275,61 @@ class FederatedConfigServiceTest extends TestCase {
 		$service->install('demo.type', [], 'ConductionNL/pack');
 	}
 
+	/**
+	 * A service that logs to the given logger, with a signed-in installer.
+	 *
+	 * @param \Psr\Log\LoggerInterface $logger The logger.
+	 *
+	 * @return FederatedConfigService The service.
+	 */
+	private function loggingService(\Psr\Log\LoggerInterface $logger): FederatedConfigService {
+		$signer = $this->createMock(\OCA\OpenRegister\Service\Config\BundleSigner::class);
+		$signer->method('verify')->willReturn(['signed' => false, 'valid' => false, 'trusted' => true, 'publicKey' => null]);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('installer');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new FederatedConfigService(
+			transport: new FederatedConfigTransport(
+				$this->createMock(CredentialBrokerService::class),
+				$signer,
+				$this->createMock(\OCP\Http\Client\IClientService::class)
+			),
+			registry: $this->registry,
+			appConfig: $this->config,
+			logger: $logger,
+			userSession: $session
+		);
+	}
+
+	public function testAnInstallIsLoggedWithItsActorTypeAndSource(): void {
+		$this->allowlist = ['ConductionNL'];
+		$this->registry->method('get')->willReturn($this->type());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->once())->method('info')->with(
+			$this->stringContains('Installed a shared bundle'),
+			['actor' => 'installer', 'type' => 'demo.type', 'source' => 'ConductionNL/pack']
+		);
+
+		$this->loggingService($logger)->install('demo.type', [], 'ConductionNL/pack');
+	}
+
+	public function testARefusedInstallIsLoggedWithItsActorTypeAndSource(): void {
+		$this->allowlist = ['ConductionNL'];
+		$this->registry->method('get')->willReturn($this->type());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->never())->method('info');
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused a bundle install'),
+			['actor' => 'installer', 'type' => 'demo.type', 'source' => 'evil/repo']
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->loggingService($logger)->install('demo.type', [], 'evil/repo');
+	}
+
 	public function testInstallAcceptsAValidTrustedBundle(): void {
 		$this->allowlist = ['ConductionNL'];
 		$this->registry->method('get')->willReturn($this->type());
@@ -295,30 +350,30 @@ class FederatedConfigServiceTest extends TestCase {
 		$this->allowlist = ['ConductionNL'];
 		$verified = [];
 		$received = [];
-		$signer   = $this->createMock(originalClassName: \OCA\OpenRegister\Service\Config\BundleSigner::class);
+		$signer   = $this->createMock(\OCA\OpenRegister\Service\Config\BundleSigner::class);
 		$signer->method('verify')->willReturnCallback(
 			callback: static function (array $bundle) use (&$verified): array {
 				$verified = $bundle;
 				return ['signed' => true, 'valid' => true, 'trusted' => true, 'publicKey' => 'k'];
 			}
 		);
-		$type = $this->createMock(originalClassName: IShareableConfigType::class);
+		$type = $this->createMock(IShareableConfigType::class);
 		$type->method('deserialise')->willReturnCallback(
 			callback: static function (array $bundle) use (&$received): array {
 				$received = $bundle;
 				return ['installed' => ['x']];
 			}
 		);
-		$this->registry->method('get')->willReturn(value: $type);
+		$this->registry->method('get')->willReturn($type);
 		$service = new FederatedConfigService(
 			new FederatedConfigTransport(
-				$this->createMock(originalClassName: CredentialBrokerService::class),
+				$this->createMock(CredentialBrokerService::class),
 				$signer,
-				$this->createMock(originalClassName: \OCP\Http\Client\IClientService::class)
+				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->registry,
 			$this->config,
-			$this->createMock(originalClassName: \Psr\Log\LoggerInterface::class)
+			$this->createMock(\Psr\Log\LoggerInterface::class)
 		);
 		$bundle = ['components' => ['objects' => [['@self' => ['schema' => 'larping_skill'], 'name' => 'Herbalism']]]];
 
@@ -329,8 +384,8 @@ class FederatedConfigServiceTest extends TestCase {
 			(new \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp(property: 'setting', schemas: ['larping_skill'], value: 'world-1'))->applyTo(...)
 		);
 
-		$this->assertSame(expected: $bundle, actual: $verified, message: 'the signature is checked on the bundle as published');
-		$this->assertSame(expected: 'world-1', actual: $received['components']['objects'][0]['setting']);
+		$this->assertSame($bundle, $verified, 'the signature is checked on the bundle as published');
+		$this->assertSame('world-1', $received['components']['objects'][0]['setting']);
 	}
 
 	public function testFetchBundleDecodesTheRepoContentsFile(): void {

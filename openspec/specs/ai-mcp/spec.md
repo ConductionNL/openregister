@@ -179,7 +179,7 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 
 ### Requirement: REQ-005 — Dotted-id to safe-name round-trip and invocation forwarding
 
-The bridge MUST expose each MCP tool under two function names: the raw dotted MCP id (e.g., `decidesk.createMeeting`) AND a safe alias produced by replacing every `.` with `_` (e.g., `decidesk_createMeeting`). LLM tool-call invocations using either form MUST route back to the same `IMcpToolProvider::invokeTool($mcpId, $arguments)` call. The bridge's `__call(functionName, args)` magic method MUST be the dispatch entry from LLPhant's `$toolInstance->{$functionName}(...$args)` call site; it MUST flatten single-array argument lists to the MCP arguments object shape and forward to `executeFunction`. When the provider throws, the bridge MUST log at error level and return a structured envelope `['isError' => true, 'error' => 'internal_error', 'message' => $exceptionMessage]`. When the function name cannot be resolved, the bridge MUST return `['isError' => true, 'error' => 'unknown_function', 'message' => 'No MCP tool registered for function: {name}']`.
+The bridge MUST expose each MCP tool under two function names: the raw dotted MCP id (e.g., `decidesk.createMeeting`) AND a safe alias produced by replacing every `.` with `_` (e.g., `decidesk_createMeeting`). LLM tool-call invocations using either form MUST route back to the same `IMcpToolProvider::invokeTool($mcpId, $arguments)` call. The bridge's `__call(functionName, args)` magic method MUST be the dispatch entry from LLPhant's `$toolInstance->{$functionName}(...$args)` call site; it MUST flatten single-array argument lists to the MCP arguments object shape and forward to `executeFunction`. Every error the bridge answers MUST use the MCP `CallToolResult` error shape that `McpToolsService::callTool` uses: `content` holding one `text` item with the message, and `isError: true`; the bridge MUST keep its machine-readable `error` code and the `message` beside them (`McpToolErrorEnvelope::of($code, $message)`). When the provider throws, the bridge MUST log at error level and return that envelope with code `internal_error` and the exception message. When the function name cannot be resolved, it MUST return code `unknown_function` with message `No MCP tool registered for function: {name}`. When `__call` cannot JSON-encode a result, it MUST return the envelope with code `encode_failed`, JSON-encoded. A result that carries `isError: true`, as an array or as JSON text, MUST be reported as a failure by the chat stream's `tool_result` frame (`StreamingToolInstanceWrapper`) and by `ToolRegistryFacade::invokeTool` (`isError: true` in its envelope), even when the tool did not throw.
 
 #### Scenario: Raw MCP id routes back to the provider
 - **GIVEN** a bridge wrapping a provider with descriptor id `decidesk.listMeetings`
@@ -199,13 +199,13 @@ The bridge MUST expose each MCP tool under two function names: the raw dotted MC
 - **WHEN** `bridge->executeFunction('decidesk.listMeetings', $args)` is called
 - **THEN** the bridge MUST catch the throwable
 - **AND** MUST log at error level with message `'[McpProviderBridge] Provider invocation failed'` and context containing `function`, `mcpId`, `error`
-- **AND** MUST return `['isError' => true, 'error' => 'internal_error', 'message' => 'boom']`
+- **AND** MUST return `['content' => [['type' => 'text', 'text' => 'boom']], 'isError' => true, 'error' => 'internal_error', 'message' => 'boom']`
 - **AND** MUST NOT re-throw
 
 #### Scenario: Unresolvable function name returns unknown_function envelope
 - **GIVEN** a bridge wrapping a provider with NO descriptor matching `'ghost.tool'`
 - **WHEN** `bridge->executeFunction('ghost.tool', [])` is called
-- **THEN** the result MUST be `['isError' => true, 'error' => 'unknown_function', 'message' => 'No MCP tool registered for function: ghost.tool']`
+- **THEN** the result MUST be `['content' => [['type' => 'text', 'text' => 'No MCP tool registered for function: ghost.tool']], 'isError' => true, 'error' => 'unknown_function', 'message' => 'No MCP tool registered for function: ghost.tool']`
 - **AND** the provider's `invokeTool` MUST NOT be called
 
 #### Scenario: __call flattens single-array argument list
@@ -214,10 +214,15 @@ The bridge MUST expose each MCP tool under two function names: the raw dotted MC
 - **THEN** the `__call` magic method MUST detect the single-array shape
 - **AND** MUST pass the inner array as the MCP `$arguments` map (not a positional list)
 
+#### Scenario: An error envelope answered as JSON text is a failed tool call
+- **GIVEN** a chat tool reached through the bridge, whose `__call` answers the `unknown_function` envelope as JSON text
+- **WHEN** the chat stream wrapper emits its `tool_result` frame
+- **THEN** the frame's `isError` MUST be `true`
+- **AND** `ToolRegistryFacade::invokeTool` for a tool that returns an error envelope without throwing MUST answer `isError: true`
+
 #### Notes
 - The safe-alias indirection exists because OpenAI and Ollama function-name validators reject `.` (and several Ollama models reject `:` too). LLPhant inherits those validators, so even though MCP ids are dotted by spec, the chat path must round-trip through an underscore alias. The mapping is bidirectional and lossless when the raw id contains no underscores; ambiguity is acceptable because the bridge is per-provider and providers don't typically use both `.` and `_` in the same id.
-- The `isError` envelope shape mirrors `McpToolsService::callTool`'s soft-error shape so downstream consumers (the SSE streaming wrapper, the chat orchestrator, the LLM follow-up message) can detect failures uniformly.
-- Observed-but-suspicious: the `'unknown_function'` and `'internal_error'` envelopes use different shapes from `McpToolsService::callTool` (which wraps errors in a `content` array). This is an inconsistency that should be reconciled in a future spec — the bridge envelope is currently consumed by LLPhant's tool result path, not by an MCP client, so the divergence is not user-visible.
+- The envelope is `McpToolsService::callTool`'s soft-error shape (`content` + `isError`), so downstream consumers (the SSE streaming wrapper, the chat orchestrator, the LLM follow-up message, an MCP client) detect failures uniformly. The extra `error` and `message` keys are allowed by MCP's `Result` type and keep older readers working (#14263, which reconciled the two shapes).
 
 ### Requirement: REQ-DIALECT-001 — The `x-openregister-mcp` schema dialect
 
@@ -454,6 +459,12 @@ for an agent to page deliberately.
 - **WHEN** the tool returns
 - **THEN** the payload MUST be limited to the page size
 - **AND** the response MUST indicate more results exist (has-more / total count)
+
+#### Scenario: Derived reads carry the schema's virtual calculations
+- **GIVEN** a schema declaring `x-openregister-calculations` with `materialise: false` (for example a lead's `daysSinceActivity`)
+- **WHEN** an agent calls the derived `search` or `get` tool
+- **THEN** each returned object MUST carry those calculated values, as the REST read gives them with `_extend=calculations`
+- **AND** an agent MUST NOT need a separate aggregation tool to read a value the schema already declares
 
 ### Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact
 
@@ -840,3 +851,40 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - The facade does not set `setAgent()` on the underlying tool instances; see
   design.md's Non-Goals for the accepted trade-off this implies for
   `AbstractTool`-derived built-in tools' view-scoped filtering.
+
+### Requirement: A derived tool entry may declare its reach
+
+A verb entry of the `x-openregister-mcp` dialect MAY carry a `reach` key whose value MUST be one of `self`, `user`, `instance` or `external` (`ToolReachLevels::ORDER`). The schema save MUST refuse any other value with the error code `mcp-bad-reach`. The tool derived from that verb MUST carry the declared value on its descriptor under `reach`, the key `ToolReachResolver` reads, and a verb that declares no `reach` MUST NOT get one invented. `reach` is advisory and MUST NOT gate invocation.
+
+#### Scenario: a declared reach reaches the descriptor
+- **GIVEN** a schema whose `x-openregister-mcp` tools declare `get` with `reach: user` and `update` with `reach: instance`
+- **WHEN** the derived tools are listed
+- **THEN** the `get` descriptor carries `reach: user` and the `update` descriptor `reach: instance`
+- **AND** a `delete` verb that declares no reach carries no `reach` key
+
+#### Scenario: an unknown reach is refused
+- **WHEN** a schema is saved with a verb entry declaring `reach: everyone`
+- **THEN** the save is refused with `mcp-bad-reach`
+
+### Requirement: REQ-AGENT-001 — An invocation made for an agent names the agent
+
+An MCP caller acting for an agent MUST be able to name that agent through `OCA\OpenRegister\Contract\ActingAgentContextInterface::run(agentId, operation)`. Every audit row inserted while the frame is open MUST carry `resultSummary.agentId`, stamped before the insert so the hash chain seals it. The row's `user` MUST stay the signed-in user. Outside a frame no `agentId` is written. Frames nest (the innermost agent is current), close when the operation returns or throws, and an empty agent id MUST be refused.
+
+#### Scenario: a tool call inside a frame names the agent
+
+- **GIVEN** a caller runs `shillinq.receipt.book` inside `run('agent-7', ...)`
+- **WHEN** the invocation is audited
+- **THEN** the `mcp.book` row's `resultSummary` holds `agentId: agent-7`
+- **AND** its `user` is the signed-in user
+
+#### Scenario: a tool call outside a frame names no agent
+
+- **GIVEN** no acting-agent frame is open
+- **WHEN** a tool invocation is audited
+- **THEN** its `resultSummary` has no `agentId`
+
+#### Scenario: a failing call still closes the frame
+
+- **GIVEN** the operation inside `run()` throws
+- **WHEN** the exception passes through
+- **THEN** `current()` returns null afterwards

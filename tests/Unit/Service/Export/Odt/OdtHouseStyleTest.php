@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -138,5 +138,12 @@ class OdtHouseStyleTest extends TestCase {
 		// Adding the logo afterwards keeps the fonts.
 		$this->assertSame($heading, OdtHouseStyle::withLogo($combined, $logo)?->headingFont);
 		$this->assertSame($body, OdtHouseStyle::withLogo($combined, $logo)?->bodyFont);
+	}
+
+	public function testFooterLinesThatAreNotAListAreIgnoredButTheLinksStay(): void {
+		$style = OdtHouseStyle::fromProfile(profile: ['footer' => ['lines' => 'Gemeente Hilversum', 'privacyUrl' => 'https://example.org/privacy']]);
+
+		$this->assertNotNull($style);
+		$this->assertSame(['https://example.org/privacy'], $style->footerLines);
 	}
 }//end class

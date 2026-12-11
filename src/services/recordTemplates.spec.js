@@ -1,5 +1,5 @@
 /**
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+ * @spec openspec/specs/record-templates/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -80,7 +80,7 @@ describe('record templates', () => {
 	it('lists the templates of a register and schema, none when it cannot', async () => {
 		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 't1', name: 'Afval' }], total: 1 } })
 		await expect(fetchRecordTemplates({ register: 3, schema: 9 })).resolves.toEqual([{ id: 't1', name: 'Afval' }])
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/record-templates', { params: { register: 3, schema: 9 } })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/record-templates', { params: { register: 3, schema: 9 } })
 
 		axios.get.mockRejectedValueOnce(new Error('403'))
 		await expect(fetchRecordTemplates({ register: 3, schema: 9 })).resolves.toEqual([])
@@ -162,7 +162,7 @@ describe('record templates', () => {
 			const template = { name: 'Melding wateroverlast', register: '3', schema: '9', values: { categorie: 'Wateroverlast' }, isPublic: false, sharedWith: [] }
 			axios.post.mockResolvedValueOnce({ data: { id: 't1', ...template } })
 			await expect(saveRecordTemplate(template)).resolves.toEqual({ id: 't1', ...template })
-			expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/record-templates', template)
+			expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/record-templates', template)
 
 			axios.post.mockRejectedValueOnce({ response: { data: { error: 'You may not create records in this schema.' } } })
 			await expect(saveRecordTemplate(template)).rejects.toThrow('You may not create records in this schema.')

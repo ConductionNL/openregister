@@ -247,7 +247,7 @@ class CalendarProviderIntegrationTest extends TestCase {
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject($data);
 
-		$entity = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$entity = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
 		$this->createdObjectUuids[] = $entity->getUuid();
 		return $entity;
 	}

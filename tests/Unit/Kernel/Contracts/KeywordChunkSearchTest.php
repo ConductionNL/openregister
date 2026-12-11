@@ -38,7 +38,7 @@ class KeywordChunkSearchTest extends TestCase {
 	}//end testRowCapIsTheLimitButNeverBelowOne()
 
 	public function testTheUnrankedFallbackIsOffUnlessAsked(): void {
-		$this->assertFalse((new KeywordChunkSearch(query: 'q', limit: 5))->allowUnrankedFallback);
-		$this->assertTrue((new KeywordChunkSearch(query: 'q', limit: 5, allowUnrankedFallback: true))->allowUnrankedFallback);
+		$this->assertFalse((new KeywordChunkSearch(query: 'q', limit: 5))->unrankedFallback);
+		$this->assertTrue((new KeywordChunkSearch(query: 'q', limit: 5, unrankedFallback: true))->unrankedFallback);
 	}//end testTheUnrankedFallbackIsOffUnlessAsked()
 }//end class

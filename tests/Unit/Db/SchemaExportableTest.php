@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
 
@@ -46,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemaExportableTest extends TestCase {
 
@@ -58,7 +61,7 @@ class SchemaExportableTest extends TestCase {
 	 */
 	private function schema(array $payload): Schema {
 		$schema = new Schema();
-		$schema->hydrate(object: array_merge(['title' => 'Case', 'properties' => ['name' => ['type' => 'string']]], $payload));
+		CheckedSchema::settled($schema->hydrate(object: array_merge(['title' => 'Case', 'properties' => ['name' => ['type' => 'string']]], $payload)));
 
 		return $schema;
 

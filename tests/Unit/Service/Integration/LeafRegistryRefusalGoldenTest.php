@@ -144,6 +144,18 @@ class LeafRegistryRefusalGoldenTest extends TestCase {
 	}//end testRefusalMessages()
 
 	/**
+	 * An id with a trailing line ending is not kebab-case either.
+	 *
+	 * @return void
+	 */
+	public function testAnIdWithALineEndingIsRefused(): void {
+		$registry = $this->registry(descriptors: [$this->leaf(id: "mail\n"), $this->leaf(id: 'mail')]);
+
+		$this->assertSame(['mail'], array_map(static fn (LeafDescriptor $d) => $d->getId(), $registry->getDescriptors()));
+		$this->assertSame([['warning', "[LeafRegistry] leaf id \"mail\n\" is not kebab-case — skipping"]], $this->lines);
+	}//end testAnIdWithALineEndingIsRefused()
+
+	/**
 	 * A render surface of a disabled app, or of an app whose state cannot be read,
 	 * is registered without judging its bundle.
 	 *

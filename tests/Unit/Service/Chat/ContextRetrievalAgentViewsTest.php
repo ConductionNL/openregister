@@ -225,4 +225,46 @@ class ContextRetrievalAgentViewsTest extends TestCase {
 
 		$this->assertSame([], $this->objectUuids(context: $context));
 	}//end testAFailingViewSearchWithholdsTheObjects()
+
+	/**
+	 * An object hit that names no uuid (none in its metadata, no entity id)
+	 * cannot be shown to lie inside a view, so it is withheld rather than
+	 * passed through unscoped like a file.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectHitWithoutAUuidIsWithheld(): void {
+		$vectors = $this->createMock(VectorEmbeddings::class);
+		$vectors->method('semanticSearch')->willReturn(
+			[
+				$this->hit(uuid: 'in-view', title: 'Open case'),
+				['entity_type' => 'object', 'chunk_text' => 'Nameless case', 'similarity' => 0.8, 'metadata' => '{"object_title":"Nameless case"}'],
+			]
+		);
+		$this->vectors = $vectors;
+
+		$context = $this->retrieve(agent: $this->agent(views: ['open-cases']));
+
+		$this->assertSame(['in-view'], $this->objectUuids(context: $context));
+		$this->assertStringNotContainsString('Nameless case', $context['text']);
+		$this->assertSame(['in-view', ''], $this->scopedCalls[0]['ids']);
+	}//end testAnObjectHitWithoutAUuidIsWithheld()
+
+	/**
+	 * A view search that answers a count instead of a list of objects admits
+	 * no object: nothing is known to lie inside the view.
+	 *
+	 * @return void
+	 */
+	public function testAViewSearchAnsweringACountAdmitsNoObject(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('searchObjectsPaginated')->willReturn(['results' => []]);
+		$objects->expects($this->once())->method('searchObjects')->willReturn(2);
+		$this->objects = $objects;
+
+		$context = $this->retrieve(agent: $this->agent(views: ['open-cases']));
+
+		$this->assertSame([], $this->objectUuids(context: $context));
+		$this->assertStringContainsString('memo.pdf', json_encode($context['sources']));
+	}//end testAViewSearchAnsweringACountAdmitsNoObject()
 }//end class

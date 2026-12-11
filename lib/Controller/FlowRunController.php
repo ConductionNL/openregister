@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use DateTimeZone;
+use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -42,14 +43,17 @@ use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
+use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignals;
+use OCA\OpenRegister\Service\Flow\FlowUnattributedInterface;
 use OCA\OpenRegister\Service\Flow\RunSignal;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -94,6 +98,8 @@ use Throwable;
  * several controllers would move the shared run guard into a second place.
  */
 class FlowRunController extends Controller {
+	use FlowLifecycleRefusalTrait;
+
 	/**
 	 * Reads runs.
 	 *
@@ -125,9 +131,9 @@ class FlowRunController extends Controller {
 	/**
 	 * Scopes the active-runs list to the caller's tenant.
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Whether the caller may run the flow a run belongs to.
@@ -193,7 +199,9 @@ class FlowRunController extends Controller {
 	 *
 	 * `flowIds` (comma separated) narrows to any of several flows and `since`
 	 * (ISO 8601) to runs created at or after that moment; an unreadable
-	 * `since` is a 400 rather than an unfiltered list.
+	 * `since` is a 400 rather than an unfiltered list. A `flowIds` list is
+	 * served as light rows (no marking, placeItems, items, context or log) with
+	 * their `outcome`; one flow's history and the run itself still serve whole runs.
 	 *
 	 * @return JSONResponse The runs plus the paging window.
 	 *
@@ -226,12 +234,10 @@ class FlowRunController extends Controller {
 			return $this->badSince();
 		}
 
-		$runs = $this->mapper->findAllRuns(
-			listing: $this->historyListing(since: $since, window: $window),
-			viewer: $scope
-		);
+		$listing = $this->historyListing(since: $since, window: $window);
+		$runs = $this->mapper->findAllRuns(listing: $listing, viewer: $scope);
 
-		return $this->historyPage(runs: $runs, window: $window);
+		return $this->historyPage(runs: $runs, window: $listing);
 	}//end index()
 
 	/**
@@ -240,7 +246,12 @@ class FlowRunController extends Controller {
 	 * @param DateTime|null  $since  The lower bound on the run's start, already parsed
 	 * @param FlowRunListing $window The clamped limit and offset
 	 *
-	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window
+	 * A cross-flow list (`flowIds`, the "runs this week" page) reads LIGHT rows:
+	 * a run's log holds every step's full input and output, and 200 whole runs
+	 * of a synchronization flow exhausted the memory limit. One flow's history
+	 * keeps whole runs; its canvas reads their logs.
+	 *
+	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window and the columns
 	 */
 	private function historyListing(?DateTime $since, FlowRunListing $window): FlowRunListing {
 		$filter = new FlowRunFilter(
@@ -250,21 +261,34 @@ class FlowRunController extends Controller {
 			flowIds: $this->flowIdsParam()
 		);
 
-		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset);
+		$columns = ['*'];
+		if ($filter->flowIds !== []) {
+			$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
+		}
+
+		return new FlowRunListing(filter: $filter, limit: $window->limit, offset: $window->offset, columns: $columns);
 	}//end historyListing()
 
 	/**
 	 * One page of run history with its paging window.
 	 *
+	 * A page read with the light columns is served as light rows, each with the
+	 * outcome read from that one run's log.
+	 *
 	 * @param array<int, FlowRun> $runs   The runs on the page
-	 * @param FlowRunListing      $window The clamped limit and offset
+	 * @param FlowRunListing      $window The clamped limit and offset, and the columns read
 	 *
 	 * @return JSONResponse The runs plus the paging window
 	 */
 	private function historyPage(array $runs, FlowRunListing $window): JSONResponse {
+		$serialise = static fn (FlowRun $r): array => $r->jsonSerialize();
+		if ($window->columns === FlowRunMapperInterface::LIGHT_COLUMNS) {
+			$serialise = fn (FlowRun $r): array => $r->jsonSerializeSummary(outcome: $this->mapper->outcomeOf(run: $r));
+		}
+
 		return new JSONResponse(
 			[
-				'results' => array_map(static fn (FlowRun $r): array => $r->jsonSerialize(), $runs),
+				'results' => array_map($serialise, $runs),
 				'limit' => $window->limit,
 				'offset' => $window->offset,
 			]
@@ -660,7 +684,7 @@ class FlowRunController extends Controller {
 	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function activeOrganisation(): ?string {
-		$uuid = $this->organisationService->getActiveOrganisation()?->getUuid();
+		$uuid = $this->organisationService->activeOrganisationUuid();
 		if ($uuid === null || $uuid === '') {
 			return null;
 		}
@@ -799,7 +823,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -896,7 +920,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return FlowRun|null The run, or null when absent or not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	private function visibleRun(string $uuid): ?FlowRun {
 		if ($this->isAdmin() === true) {
@@ -932,7 +956,18 @@ class FlowRunController extends Controller {
 			return $run;
 		}
 
-		$new = $this->runner->retry($run);
+		try {
+			// Acts as the caller: a run-share recipient retrying the owner's run
+			// must not get a run with the owner's rights.
+			$new = $this->runner->retry(run: $run, retriedBy: $this->callerUid());
+		} catch (FlowLifecycleRefusedInterface $refused) {
+			// A retry queues a real (non-test) run, so a flow with no published
+			// version refuses it. Uncaught, that was an HTML 500 hiding the reason.
+			return $this->lifecycleRefusal(refusal: $refused);
+		} catch (FlowDeadEndInterface | FlowUnattributedInterface $refused) {
+			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_CONFLICT);
+		}
+
 		if ($new === null) {
 			// The source is not terminal — queued, running, or suspended. Retry
 			// is for finished runs; the others are already progressing.

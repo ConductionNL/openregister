@@ -50,6 +50,13 @@ final class RbacSqlDialect {
 	private ?bool $isMysqlCache = null;
 
 	/**
+	 * Cached answer to whether the provider is SQLite.
+	 *
+	 * @var boolean|null
+	 */
+	private ?bool $isSqliteCache = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The container the connection is read from.
@@ -92,6 +99,23 @@ final class RbacSqlDialect {
 
 		return $this->isMysqlCache;
 	}//end isMysql()
+
+	/**
+	 * Whether the connected database is SQLite.
+	 *
+	 * @return bool True for SQLite; a provider that cannot be read counts as false.
+	 */
+	public function isSqlite(): bool {
+		if ($this->isSqliteCache === null) {
+			try {
+				$this->isSqliteCache = $this->container->get(IDBConnection::class)->getDatabaseProvider() === IDBConnection::PLATFORM_SQLITE;
+			} catch (Throwable $e) {
+				$this->isSqliteCache = false;
+			}
+		}
+
+		return $this->isSqliteCache;
+	}//end isSqlite()
 
 	/**
 	 * Quote a value for safe use in raw SQL.

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IDBConnection;
  * of an object cannot be anti-joined against one table here; the probes read the
  * file sources, which is where the backlog and the orphans of a deleted file are.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class IndexReconciliationProbes {
 
@@ -108,7 +108,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return array<string, array<string, mixed>> The probes.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function probes(): array {
 		$vectorisationOff = null;
@@ -181,7 +181,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function missingFilesQuery(IQueryBuilder $qb): IQueryBuilder {
 		$qb->select('fc.fileid', 'fc.path')
@@ -209,7 +209,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function orphanedChunksQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
@@ -231,7 +231,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function staleChunksQuery(IQueryBuilder $qb): IQueryBuilder {
 		$modified = $qb->createFunction(self::unixToDatetime(provider: $qb->getConnection()->getDatabaseProvider(), column: 'fc.mtime'));
@@ -254,7 +254,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function missingEmbeddingsQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
@@ -274,7 +274,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function orphanedEmbeddingsQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('v.id', 'v.entity_id', 'v.chunk_index')
@@ -335,7 +335,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return string The SQL expression.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function unixToDatetime(string $provider, string $column): string {
 		return match ($provider) {

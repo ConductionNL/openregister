@@ -98,7 +98,7 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/settings/translation'))
+				const response = await axios.get(generateUrl('/apps/openregister/api/v1/settings/translation'))
 				this.apply(response.data)
 			} catch (error) {
 				showError(this.t('openregister', 'Failed to load settings: {error}', { error: error?.message || '' }))
@@ -142,7 +142,7 @@ export default {
 		async save() {
 			this.saving = true
 			try {
-				const response = await axios.put(generateUrl('/apps/openregister/api/settings/translation'), {
+				const response = await axios.put(generateUrl('/apps/openregister/api/v1/settings/translation'), {
 					provider: this.useTaskProcessing ? 'taskprocessing' : 'identity',
 					allowExternal: this.useTaskProcessing && this.allowExternal,
 				})

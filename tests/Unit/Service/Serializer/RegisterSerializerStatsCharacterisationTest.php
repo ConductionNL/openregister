@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
  * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class RegisterSerializerStatsCharacterisationTest extends TestCase {
 
@@ -116,7 +117,7 @@ class RegisterSerializerStatsCharacterisationTest extends TestCase {
 	public function testSerializeManyGivesARegisterMissingFromTheMapZero(): void {
 		$registers = [$this->register(1, [10]), $this->register(2, [20])];
 
-		$result = $this->serializer()->serializePage($registers, new RegisterListExtension(extend: ['schemas', '@self.stats'], schemaStatsByRegisterId: [1 => [10 => ['total' => 3]]]));
+		$result = $this->serializer()->serializePage($registers, new RegisterListExtension(extend: ['schemas', '@self.stats'], statsByRegister: [1 => [10 => ['total' => 3]]]));
 
 		$this->assertSame([3], $this->totals($result[0]));
 		$this->assertSame([0], $this->totals($result[1]));

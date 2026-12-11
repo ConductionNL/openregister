@@ -4,7 +4,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -101,7 +101,7 @@ describe('TermDiagnosticPanel', () => {
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flow-timers/diagnostic',
+			'/apps/openregister/api/v1/flow-timers/diagnostic',
 			{
 				calendar: CALENDAR,
 				anchorAt: '2026-04-02T09:00',

@@ -1,0 +1,430 @@
+{
+	"set": "frankendesk",
+	"title": "La Frankendesk (demo)",
+	"$comment": "The cast of the La Frankendesk example set: the shared workplace office (Joint Office for Shared Workplaces) that onboards public organisations onto a shared Nextcloud workplace, as the La Frankendesk boards draw it. Stadt Freiburg is onboarding: its project lead Mathilde Lefèvre, head of IT Klaus Berger, data protection officer Anja Schmitt and purchaser Rolf Maier are contacts without an account; Inês Carvalho owns the relation and handles the onboarding case, Jonas Weber sets up identity and Sofia Oliveira handles purchase and contracts. Piotr Rutkowski and Nadia Amrani are Inês's colleagues in the digital policy unit and Anneli Koskinen audits access; they handle the other rows of board DqCases (Dossiq's fragment holds those cases). Everything is fictional: e-mail addresses end in .example and nobody but the example resident Noor Lindqvist has a BSN, and hers is a test number. Inês's account comes from Launchpad's frankendesk-boards seed, so the demo installs with `occ openregister:example-set:install frankendesk --adopt ines`. The groups are the seed's own and stay when the set is removed. OpenRegister's fragment carries the cast only; dossiq and pipelinq add the case and the client in their own lib/Settings/example-sets/frankendesk.json. The ministry of the citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark), Ministerie van Burgerzaken en Binnenland, is an OpenRegister organisation of the cast with three teams as groups (Team Bevolkingsregister, Team Reisdocumenten, Team Openbaarheid); its example resident Noor Lindqvist has an account and a test persoonsnummer, and acts for her daughter Ava, who has none.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [
+		{
+			"register": "brp",
+			"mock": true
+		}
+	],
+	"apps": [
+		"openregister",
+		"dossiq",
+		"pipelinq",
+		"portaliq"
+	],
+	"cast": {
+		"groups": [
+			{
+				"key": "staff",
+				"gid": "staff",
+				"displayName": "All staff"
+			},
+			{
+				"key": "digitalpolicy",
+				"gid": "digital-policy",
+				"displayName": "Digital policy unit"
+			},
+			{
+				"key": "bevolkingsregister",
+				"gid": "lm-bevolkingsregister",
+				"displayName": "Team Bevolkingsregister"
+			},
+			{
+				"key": "reisdocumenten",
+				"gid": "lm-reisdocumenten",
+				"displayName": "Team Reisdocumenten"
+			},
+			{
+				"key": "openbaarheid",
+				"gid": "lm-openbaarheid",
+				"displayName": "Team Openbaarheid"
+			}
+		],
+		"people": [
+			{
+				"key": "ines",
+				"uid": "ines",
+				"displayName": "Inês Carvalho",
+				"givenName": "Inês",
+				"prefix": "",
+				"familyName": "Carvalho",
+				"email": "ines@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Adviseur gedeelde werkplekken",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Adviseur gedeelde werkplekken"
+				],
+				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt ines."
+			},
+			{
+				"key": "jonas",
+				"uid": "jonas",
+				"displayName": "Jonas Weber",
+				"givenName": "Jonas",
+				"prefix": "",
+				"familyName": "Weber",
+				"email": "jonas@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Beheerder identiteit",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Beheerder identiteit"
+				]
+			},
+			{
+				"key": "sofia",
+				"uid": "sofia",
+				"displayName": "Sofia Oliveira",
+				"givenName": "Sofia",
+				"prefix": "",
+				"familyName": "Oliveira",
+				"email": "sofia@joint-office.example",
+				"role": "employee",
+				"department": "Inkoop en contracten",
+				"function": "Inkoop en contracten",
+				"groups": [
+					"staff"
+				],
+				"roles": [
+					"Inkoop en contracten"
+				]
+			},
+			{
+				"key": "piotr",
+				"uid": "piotr",
+				"displayName": "Piotr Rutkowski",
+				"givenName": "Piotr",
+				"prefix": "",
+				"familyName": "Rutkowski",
+				"email": "piotr@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Adviseur gedeelde werkplekken",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Adviseur gedeelde werkplekken"
+				]
+			},
+			{
+				"key": "nadia",
+				"uid": "nadia",
+				"displayName": "Nadia Amrani",
+				"givenName": "Nadia",
+				"prefix": "",
+				"familyName": "Amrani",
+				"email": "nadia@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Adviseur gedeelde werkplekken",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Adviseur gedeelde werkplekken"
+				]
+			},
+			{
+				"key": "anneli",
+				"uid": "anneli",
+				"displayName": "Anneli Koskinen",
+				"givenName": "Anneli",
+				"prefix": "",
+				"familyName": "Koskinen",
+				"email": "anneli@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Auditor toegang",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Auditor toegang"
+				]
+			},
+			{
+				"key": "lukas",
+				"uid": "lukas",
+				"displayName": "Lukas Novák",
+				"givenName": "Lukas",
+				"prefix": "",
+				"familyName": "Novák",
+				"email": "lukas@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Hoofd Digital policy unit",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Hoofd Digital policy unit"
+				],
+				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt lukas. Signs off the policy brief in the La Frankendesk movie (decidiq's route, the Deck board)."
+			},
+			{
+				"key": "matteo",
+				"uid": "matteo",
+				"displayName": "Matteo Ferrante",
+				"givenName": "Matteo",
+				"prefix": "",
+				"familyName": "Ferrante",
+				"email": "matteo@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Juridisch adviseur",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Juridisch adviseur"
+				],
+				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt matteo. Gives the legal advice on the policy brief in the La Frankendesk movie (decidiq's route)."
+			},
+			{
+				"key": "mathilde",
+				"displayName": "Mathilde Lefèvre",
+				"givenName": "Mathilde",
+				"prefix": "",
+				"familyName": "Lefèvre",
+				"email": "m.lefevre@freiburg.example",
+				"role": "business-contact",
+				"function": "Projectleider digitale werkplek",
+				"organisation": "stadtfreiburg",
+				"address": {
+					"street": "Rathausplatz",
+					"number": 2,
+					"postcode": "79098",
+					"city": "Freiburg",
+					"country": "Duitsland"
+				}
+			},
+			{
+				"key": "klaus",
+				"displayName": "Klaus Berger",
+				"givenName": "Klaus",
+				"prefix": "",
+				"familyName": "Berger",
+				"email": "k.berger@freiburg.example",
+				"role": "business-contact",
+				"function": "Hoofd IT",
+				"organisation": "stadtfreiburg",
+				"address": {
+					"street": "Rathausplatz",
+					"number": 2,
+					"postcode": "79098",
+					"city": "Freiburg",
+					"country": "Duitsland"
+				}
+			},
+			{
+				"key": "anja",
+				"displayName": "Anja Schmitt",
+				"givenName": "Anja",
+				"prefix": "",
+				"familyName": "Schmitt",
+				"email": "a.schmitt@freiburg.example",
+				"role": "business-contact",
+				"function": "Functionaris gegevensbescherming",
+				"organisation": "stadtfreiburg",
+				"address": {
+					"street": "Rathausplatz",
+					"number": 2,
+					"postcode": "79098",
+					"city": "Freiburg",
+					"country": "Duitsland"
+				}
+			},
+			{
+				"key": "rolf",
+				"displayName": "Rolf Maier",
+				"givenName": "Rolf",
+				"prefix": "",
+				"familyName": "Maier",
+				"email": "r.maier@freiburg.example",
+				"role": "business-contact",
+				"function": "Inkoop",
+				"organisation": "stadtfreiburg",
+				"address": {
+					"street": "Rathausplatz",
+					"number": 2,
+					"postcode": "79098",
+					"city": "Freiburg",
+					"country": "Duitsland"
+				}
+			},
+			{
+				"key": "noor",
+				"uid": "noor.lindqvist",
+				"displayName": "Noor Lindqvist",
+				"givenName": "Noor",
+				"firstNames": "Noor Elin",
+				"prefix": "",
+				"familyName": "Lindqvist",
+				"email": "noor@voorbeeld.example",
+				"role": "resident",
+				"function": "Inwoner van Lindenstad",
+				"bsn": "999903731",
+				"gender": "V",
+				"birthDate": "1988-05-03",
+				"address": {
+					"street": "Kastanjehof",
+					"number": 4,
+					"postcode": "1017KH",
+					"city": "Lindenstad"
+				},
+				"represents": [
+					"ava"
+				],
+				"$comment": "The example resident of the ministry's citizen portal Mijn Lindenmark (portaliq site mijn-lindenmark), boards frankendesk/PtOverview, PtCase, PtMessages, PtDocuments and PtMyData: portaliq's fragment writes her portal account, mandates and messages; dossiq's fragment holds her cases (LM-2026-nnnnn). Her persoonsnummer is a test number ending in 731, as PtMyData masks it. This fragment gives her and Ava a row in the mock brp register (brp-noor, brp-ava), so a BRP source flagged mock answers her own number with her registered name, birth date, address and daughter, as Mijn gegevens (PtMyData) shows them."
+			},
+			{
+				"key": "ava",
+				"displayName": "Ava Lindqvist",
+				"givenName": "Ava",
+				"prefix": "",
+				"familyName": "Lindqvist",
+				"role": "resident",
+				"function": "Dochter van Noor Lindqvist (12)",
+				"gender": "V",
+				"birthDate": "2014-06-18",
+				"address": {
+					"street": "Kastanjehof",
+					"number": 4,
+					"postcode": "1017KH",
+					"city": "Lindenstad"
+				},
+				"$comment": "Noor's daughter, no account: Noor acts for her (parental authority), so her passport case is filed by Noor on her behalf."
+			}
+		],
+		"organisations": [
+			{
+				"key": "stadtfreiburg",
+				"name": "Stadt Freiburg",
+				"officialName": "Stadt Freiburg im Breisgau",
+				"identifier": "ORG-2026-0087",
+				"kind": "Gemeente",
+				"country": "Duitsland",
+				"contact": "mathilde",
+				"owner": "ines",
+				"relationSince": "{{date:-6}}",
+				"stage": "In onboarding",
+				"email": "digitalisierung@freiburg.example",
+				"website": "freiburg.example",
+				"address": {
+					"street": "Rathausplatz",
+					"number": 2,
+					"postcode": "79098",
+					"city": "Freiburg",
+					"country": "Duitsland"
+				},
+				"languages": "Duits, Engels",
+				"workplaces": 320,
+				"euroOfficeSeats": 40,
+				"identity": "Keycloak, koppeling Active Directory",
+				"billing": "Landesamt · inkoopnummer volgt",
+				"$comment": "A German municipality: no KVK number, no vestigingsnummer and no BRP rows. The organisation id ORG-2026-0087 is the shared workplace office's own number."
+			}
+		],
+		"openregisterOrganisations": [
+			{
+				"key": "mbb",
+				"name": "Ministerie van Burgerzaken en Binnenland (demo)",
+				"slug": "ministerie-van-burgerzaken-en-binnenland",
+				"description": "The ministry behind the citizen portal Mijn Lindenmark in the La Frankendesk example set. Everything of this organisation is demo content.",
+				"members": []
+			}
+		]
+	},
+	"objects": [
+		{
+			"key": "brp-noor",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:noor.bsn}}",
+				"voornamen": "{{cast:noor.firstNames}}",
+				"voorletters": "N.E.",
+				"voorvoegsel": "",
+				"geslachtsnaam": "{{cast:noor.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:noor.gender}}",
+				"geboortedatum": "{{cast:noor.birthDate}}",
+				"geboorteland": "Lindenmark",
+				"nationaliteit": "Lindenmarkse",
+				"verblijfplaats": {
+					"straat": "{{cast:noor.address.street}}",
+					"huisnummer": "{{cast:noor.address.number}}",
+					"postcode": "{{cast:noor.address.postcode}}",
+					"woonplaats": "{{cast:noor.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999030000000004"
+				},
+				"gemeenteVanInschrijving": "Lindenstad",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2014-06-18",
+				"partners": [],
+				"ouders": [],
+				"kinderen": [
+					{
+						"burgerservicenummer": "999903743",
+						"naam": "{{cast:ava.displayName}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "brp-ava",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999903743",
+				"voornamen": "Ava",
+				"voorletters": "A.",
+				"voorvoegsel": "",
+				"geslachtsnaam": "{{cast:ava.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:ava.gender}}",
+				"geboortedatum": "{{cast:ava.birthDate}}",
+				"geboorteland": "Lindenmark",
+				"nationaliteit": "Lindenmarkse",
+				"verblijfplaats": {
+					"straat": "{{cast:noor.address.street}}",
+					"huisnummer": "{{cast:noor.address.number}}",
+					"postcode": "{{cast:noor.address.postcode}}",
+					"woonplaats": "{{cast:noor.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999030000000004"
+				},
+				"gemeenteVanInschrijving": "Lindenstad",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2014-06-18",
+				"partners": [],
+				"ouders": [
+					{
+						"burgerservicenummer": "{{cast:noor.bsn}}",
+						"naam": "{{cast:noor.displayName}}"
+					}
+				],
+				"kinderen": []
+			}
+		}
+	]
+}

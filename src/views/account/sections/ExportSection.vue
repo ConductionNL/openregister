@@ -1,6 +1,6 @@
 <template>
 	<div class="section">
-		<h2>{{ t('openregister', 'Personal Data Export') }}</h2>
+		<h2>{{ t('openregister', 'Personal data export') }}</h2>
 		<p>
 			{{
 				t(
@@ -35,7 +35,7 @@ import { sectionStatus } from '../../../composables/sectionStatus.js'
  * @return {Promise<object>} The response; its data is the export blob
  */
 function fetchExport() {
-	return axios.get(generateUrl('/apps/openregister/api/user/me/export'), {
+	return axios.get(generateUrl('/apps/openregister/api/v1/user/me/export'), {
 		responseType: 'blob',
 	})
 }

@@ -75,6 +75,11 @@ final class RedactionSettingsPortTest extends TestCase {
 		$this->assertSame(RedactionSettingsInterface::ORIGINAL_RETENTION_KEEP, FileSettingsHandler::ORIGINAL_RETENTION_KEEP);
 	}
 
+	public function testTheFourEyesKeyIsOnThePortAndReachesTheHandler(): void {
+		$this->assertSame('fourEyes', RedactionSettingsInterface::FOUR_EYES_KEY);
+		$this->assertSame(RedactionSettingsInterface::FOUR_EYES_KEY, FileSettingsHandler::FOUR_EYES_KEY);
+	}
+
 	public function testTheRedactionBagCarriesWhateverAnswersThePort(): void {
 		$settings = new class implements RedactionSettingsInterface {
 			public function confidenceThreshold(): float {
@@ -86,6 +91,10 @@ final class RedactionSettingsPortTest extends TestCase {
 			}
 
 			public function requireReview(): bool {
+				return false;
+			}
+
+			public function fourEyes(): bool {
 				return false;
 			}
 

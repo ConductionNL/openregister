@@ -65,7 +65,7 @@ describe('ClearAuditTrails with the real audit trail store', () => {
 		expect(ctx.displayFilters).toEqual({ action: 'delete', register: 5 })
 		await ctx.clearAuditTrails()
 		expect(urls).toEqual([
-			'/index.php/apps/openregister/api/audit-trails?action=delete&register=5',
+			'/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=5',
 		])
 	})
 
@@ -75,7 +75,7 @@ describe('ClearAuditTrails with the real audit trail store', () => {
 		expect(ctx.hasActiveFilters).toBe(false)
 		expect(ctx.displayFilters).toEqual({})
 		await ctx.clearAuditTrails()
-		expect(urls).toEqual(['/index.php/apps/openregister/api/audit-trails?'])
+		expect(urls).toEqual(['/index.php/apps/openregister/api/v1/audit-trails?'])
 	})
 
 	it('counts the entries the active filters match when the dialog opens', () => {

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -70,7 +71,7 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 		);
 		$notification->setLink($changelog);
 		$notification->addParsedAction(
-			$this->primaryAction(notification: $notification, label: $l->t('Open changelog'))->setLink(link: $changelog, requestType: 'GET')
+			$this->primaryAction(notification: $notification, label: $l->t('Open changelog'))->setLink(link: $changelog, requestType: IAction::TYPE_WEB)
 		);
 
 		return $notification;

@@ -27,12 +27,12 @@
 					{{ subject }}
 				</h3>
 
-				<ObjectsTab
-					ref="objectsTab"
+				<ActionsTab
+					ref="actionsTab"
 					:accountId="accountId"
 					:messageId="messageId"
-					@count="objectsCount = $event"
-					@objects="connected = $event" />
+					@linked="onLinked"
+					@titles="kindNames = $event" />
 
 				<p v-if="justConnected" class="or-mail-panel__connected" role="status">
 					<Check :size="18" class="or-mail-panel__connected-icon" />
@@ -42,11 +42,13 @@
 					</button>
 				</p>
 
-				<ActionsTab
-					ref="actionsTab"
+				<ObjectsTab
+					ref="objectsTab"
 					:accountId="accountId"
 					:messageId="messageId"
-					@linked="onLinked" />
+					:kindNames="kindNames"
+					@count="objectsCount = $event"
+					@objects="connected = $event" />
 
 				<div class="or-mail-panel__found">
 					<button
@@ -149,7 +151,7 @@ export default {
 		const connected = ref([])
 		const objectsTab = ref(null)
 		const addLabel = computed(() => (connected.value.length > 0
-			? t('openregister', 'Add to {name}', { name: sentenceName(connected.value[0].schema) })
+			? t('openregister', 'Add to {name}', { name: sentenceName(connected.value[0].kind || connected.value[0].schema) })
 			: ''))
 		useAddToObject(addLabel, (attachment) => objectsTab.value?.addAttachment(attachment))
 		useSubjectLine(connected)
@@ -165,6 +167,8 @@ export default {
 			objectsCount: null,
 			// The connection just made, for the "Connected to" line with Undo.
 			justConnected: null,
+			// What the reader calls each kind of item, by schema id (the create sections' names).
+			kindNames: {},
 		}
 	},
 
@@ -177,7 +181,7 @@ export default {
 		justConnectedText() {
 			const link = this.justConnected
 			if (!link) return ''
-			const name = sentenceName(link.schema?.title || '')
+			const name = link.name || sentenceName(link.schema?.title || '')
 			const number = objectIdentifier(link.object)
 			return number
 				? t('openregister', 'Connected to {name} #{number}', { name, number })
@@ -275,7 +279,8 @@ export default {
 		},
 
 		/**
-		 * Search the first kind of item for a value found in the mail.
+		 * Search every kind of item for a value found in the mail: the value
+		 * fills the Connect to row.
 		 *
 		 * @param {string} value The found value.
 		 * @spec openspec/specs/mail-sidebar/spec.md

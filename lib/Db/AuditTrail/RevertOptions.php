@@ -34,6 +34,8 @@ final class RevertOptions {
 	 *
 	 * @param DateTime|int|string|null $until            DateTime or AuditTrail ID to revert to; null for the whole trail.
 	 * @param bool                 $overwriteVersion Whether to overwrite the version rather than increment it.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly DateTime|int|string|null $until = null,

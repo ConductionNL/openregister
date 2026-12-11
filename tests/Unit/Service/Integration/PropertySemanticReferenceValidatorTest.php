@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
 class PropertySemanticReferenceValidatorTest extends TestCase {
 

@@ -36,7 +36,7 @@ final class ConfigPublishTarget {
 	 *
 	 * @var bool
 	 */
-	private bool $userNamespaceFallback = true;
+	private bool $userNsFallback = true;
 
 	/**
 	 * The description a repository created on demand gets; '' sets none.
@@ -54,6 +54,8 @@ final class ConfigPublishTarget {
 	 * @param bool   $private Whether a repo created on demand is private.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $repo,
@@ -77,7 +79,7 @@ final class ConfigPublishTarget {
 	 */
 	public function withoutUserNamespaceFallback(): self {
 		$copy = clone $this;
-		$copy->userNamespaceFallback = false;
+		$copy->userNsFallback = false;
 
 		return $copy;
 	}//end withoutUserNamespaceFallback()
@@ -90,7 +92,7 @@ final class ConfigPublishTarget {
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function allowsUserNamespaceFallback(): bool {
-		return $this->userNamespaceFallback;
+		return $this->userNsFallback;
 	}//end allowsUserNamespaceFallback()
 
 	/**

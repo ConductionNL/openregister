@@ -24,19 +24,19 @@ exports[`OperationsConsoleIndex.load falls back to empty panes and a 24-hour win
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
@@ -59,7 +59,7 @@ exports[`OperationsConsoleIndex.load falls back to empty panes and a 24-hour win
 }
 `;
 
-exports[`OperationsConsoleIndex.load fills the panes, then loads the runs, maintenance and facts 1`] = `
+exports[`OperationsConsoleIndex.load fills the panes and loads the runs, maintenance and facts beside them 1`] = `
 {
   "ctx": {
     "acting": null,
@@ -99,42 +99,42 @@ exports[`OperationsConsoleIndex.load fills the panes, then loads the runs, maint
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
     [
       "loadRuns",
       true,
-      1,
+      0,
     ],
     [
       "loadMaintenance",
       true,
-      1,
+      0,
     ],
     [
       "loadFacts",
       true,
-      1,
+      0,
     ],
   ],
 }
 `;
 
-exports[`OperationsConsoleIndex.load shows the error and loads no further pane when a read fails 1`] = `
+exports[`OperationsConsoleIndex.load shows the error when a console read fails, the further panes already asked 1`] = `
 {
   "ctx": {
     "acting": null,
@@ -158,21 +158,36 @@ exports[`OperationsConsoleIndex.load shows the error and loads no further pane w
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
+    ],
+    [
+      "loadRuns",
+      true,
+      0,
+    ],
+    [
+      "loadMaintenance",
+      true,
+      0,
+    ],
+    [
+      "loadFacts",
+      true,
+      0,
     ],
   ],
 }
@@ -218,36 +233,36 @@ exports[`OperationsConsoleIndex.load shows the error when a further pane fails 1
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
     [
       "loadRuns",
       true,
-      1,
+      0,
     ],
     [
       "loadMaintenance",
       true,
-      1,
+      0,
     ],
     [
       "loadFacts",
       true,
-      1,
+      0,
     ],
   ],
 }

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses   \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class EntityRelationDecisionTest extends TestCase {
 

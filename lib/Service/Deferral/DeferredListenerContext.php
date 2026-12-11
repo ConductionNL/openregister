@@ -68,7 +68,7 @@ final class DeferredListenerContext {
 	 *
 	 * @return CauseFrame|null The cause and its run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function getCause(): ?CauseFrame {
 		return $this->cause;
@@ -95,6 +95,19 @@ final class DeferredListenerContext {
 	public function getOrganisationUuid(): ?string {
 		return $this->orgUuid;
 	}//end getOrganisationUuid()
+
+	/**
+	 * The same context carrying other entries (entries stored aside, restored).
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	public function withEntries(array $entries): self {
+		return new self(userId: $this->userId, orgUuid: $this->orgUuid, entries: $entries, cause: $this->cause);
+	}//end withEntries()
 
 	/**
 	 * The per-object entries the job must process.

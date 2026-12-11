@@ -38,13 +38,22 @@ use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator;
 use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCA\OpenRegister\Service\Integration\Providers\TimeProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
+use OCA\OpenRegister\Listener\MailMessageLinksListener;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
+use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
+use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\OutboundBreakerInterface;
+use OCA\OpenRegister\Service\Outbound\OutboundClientFactory;
+use OCA\OpenRegister\Service\Outbound\ProxySettingsInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Federation\ICloudFederationProviderManager;
+use OCP\Http\Client\IClientService;
 use OCP\Calendar\Events\CalendarObjectUpdatedEvent;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -56,11 +65,13 @@ use RuntimeException;
  * IntegrationWiring.
  *
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
  * @uses \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  */
 class IntegrationWiringTest extends TestCase {
 
@@ -166,7 +177,7 @@ class IntegrationWiringTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				['Psr\Log\LoggerInterface', $this->createMock(LoggerInterface::class)],
-				[JsonLdContextService::class, new JsonLdContextService($this->createMock(IURLGenerator::class))],
+				[AbsoluteIriCheckInterface::class, new JsonLdContextService($this->createMock(IURLGenerator::class))],
 			]
 		);
 
@@ -229,8 +240,8 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
-		$this->assertSame(expected: [], actual: $built, message: 'boot() constructs no provider.');
-		$this->assertIsCallable(actual: $loader);
+		$this->assertSame([], $built, 'boot() constructs no provider.');
+		$this->assertIsCallable($loader);
 		$loader();
 
 		$this->assertSame(array_values($built), $added);
@@ -261,7 +272,7 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::boot($server);
-		$this->assertIsCallable(actual: $loader);
+		$this->assertIsCallable($loader);
 		$loader();
 	}//end testAFailingProviderIsDroppedSilentlyWithoutALogger()
 
@@ -288,10 +299,10 @@ class IntegrationWiringTest extends TestCase {
 		);
 
 		IntegrationWiring::bootObjectSources($server);
-		$this->assertSame(expected: [ObjectSourceRegistry::class], actual: $asked, message: 'bootObjectSources() resolves no provider.');
+		$this->assertSame([ObjectSourceRegistry::class], $asked, 'bootObjectSources() resolves no provider.');
 
 		$loader($registry);
-		$this->assertSame(expected: [ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], actual: $asked);
+		$this->assertSame([ObjectSourceRegistry::class, OpenConnectorHttpProvider::class], $asked);
 	}//end testBootObjectSourcesAddsTheExternalRegisterProvider()
 
 	public function testBootObjectSourcesLogsAProviderThatCannotBeResolved(): void {
@@ -368,4 +379,135 @@ class IntegrationWiringTest extends TestCase {
 			$listeners
 		);
 	}//end testTheInboundCalendarLinkListenersAreRegistered()
+
+	/**
+	 * Mail's message events reach the email link listener after Mail's own listeners.
+	 *
+	 * @return void
+	 */
+	public function testTheMailMessageLinkListenerIsRegisteredAfterMail(): void {
+		$listeners = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$listeners): void {
+				$listeners[] = [$event, $listener, $priority];
+			}
+		);
+
+		IntegrationWiring::register($context);
+
+		foreach (MailMessageLinksListener::EVENTS as $event) {
+			$this->assertContains([$event, MailMessageLinksListener::class, -1], $listeners);
+		}
+	}//end testTheMailMessageLinkListenerIsRegisteredAfterMail()
+
+	public function testTheOutboundClientWrapsTheServerClientAndNeverAsksTheAppContainerForIt(): void {
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->expects($this->once())->method('registerService')->willReturnCallback(
+			function (string $name, callable $factory): void {
+				$this->factories[$name] = $factory;
+			}
+		);
+
+		IntegrationWiring::registerOutboundClient(context: $context);
+		$this->assertSame([IClientService::class], array_keys($this->factories));
+
+		$requested = [];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use (&$requested) {
+				$requested[] = $id;
+				return $this->createMock($id);
+			}
+		);
+
+		try {
+			$client = $this->factories[IClientService::class]($container);
+			$this->assertInstanceOf(OutboundClientFactory::class, $client);
+		} catch (\TypeError $e) {
+			// A unit run has no server IClientService; the factory got past the
+			// app container lookups before the constructor refused the null.
+			$this->assertStringContainsString('clientService', $e->getMessage());
+		}
+
+		$this->assertSame([ProxySettingsInterface::class, OutboundBreakerInterface::class], $requested);
+	}//end testTheOutboundClientWrapsTheServerClientAndNeverAsksTheAppContainerForIt()
+
+	public function testTheCalendarProviderIsRegistered(): void {
+		$providers = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerCalendarProvider')->willReturnCallback(
+			function (string $class) use (&$providers): void {
+				$providers[] = $class;
+			}
+		);
+
+		IntegrationWiring::register($context);
+
+		$this->assertSame([RegisterCalendarProvider::class], $providers);
+	}//end testTheCalendarProviderIsRegistered()
+
+	public function testBootFederationAddsTheOcmProviderLazily(): void {
+		$provider = $this->createMock(OpenRegisterCloudFederationProvider::class);
+		$manager  = $this->createMock(ICloudFederationProviderManager::class);
+		$added    = [];
+		$manager->expects($this->once())->method('addCloudFederationProvider')->willReturnCallback(
+			function (string $type, string $name, \Closure $factory) use (&$added): void {
+				$added = [$type, $name, $factory];
+			}
+		);
+		$server = $this->createMock(ContainerInterface::class);
+		$server->method('get')->willReturnMap(
+			[
+				[ICloudFederationProviderManager::class, $manager],
+				[OpenRegisterCloudFederationProvider::class, $provider],
+			]
+		);
+
+		IntegrationWiring::bootFederation(server: $server);
+
+		$this->assertSame(['openregister', 'OpenRegister'], [$added[0], $added[1]]);
+		$this->assertSame($provider, ($added[2])());
+	}//end testBootFederationAddsTheOcmProviderLazily()
+
+	public function testBootFederationLogsAndContinuesWithoutAFederationStack(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[Federation] could not register OCM provider: no federation');
+		$server = $this->createMock(ContainerInterface::class);
+		$server->method('get')->willReturnCallback(
+			static function (string $id) use ($logger) {
+				if ($id === LoggerInterface::class) {
+					return $logger;
+				}
+
+				throw new RuntimeException('no federation');
+			}
+		);
+
+		IntegrationWiring::bootFederation(server: $server);
+	}//end testBootFederationLogsAndContinuesWithoutAFederationStack()
+
+	public function testBootFederationStaysQuietWhenNothingCanBeResolved(): void {
+		$server = $this->createMock(ContainerInterface::class);
+		$server->method('get')->willThrowException(new RuntimeException('nothing'));
+
+		IntegrationWiring::bootFederation(server: $server);
+
+		$this->addToAssertionCount(1);
+	}//end testBootFederationStaysQuietWhenNothingCanBeResolved()
+
+	public function testTheFormerServiceBindingsEntriesAreIntegrationsOwn(): void {
+		foreach (
+			[
+				\OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface::class => \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class,
+				\OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface::class => \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing::class,
+				\OCA\OpenRegister\Kernel\Contracts\ObjectRoleOccupantsInterface::class => \OCA\OpenRegister\Service\ContactLinkRoleOccupants::class,
+				\OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface::class => \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords::class,
+				\OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface::class => \OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory::class,
+			] as $contract => $service
+		) {
+			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract] ?? null, $contract);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::BINDINGS, $contract);
+		}
+	}//end testTheFormerServiceBindingsEntriesAreIntegrationsOwn()
 }//end class

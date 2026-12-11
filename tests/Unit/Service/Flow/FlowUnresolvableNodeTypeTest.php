@@ -98,6 +98,7 @@ class UnresolvableNodeSubject {
  * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
  * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses \OCA\OpenRegister\Service\Flow\FlowHop
@@ -130,6 +131,8 @@ class UnresolvableNodeSubject {
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeInvoker
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
  * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
  */
 class FlowUnresolvableNodeTypeTest extends TestCase {
 

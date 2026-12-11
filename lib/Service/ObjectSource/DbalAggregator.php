@@ -38,6 +38,9 @@ use Psr\Log\LoggerInterface;
  * Turns a bound aggregation into SQL and shapes the rows it returns.
  *
  * @spec openspec/specs/dbal-virtual-registers/spec.md
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One aggregation touches the DBAL query builder, the platform,
+ *   the bound spec and its value types; splitting it would scatter one SQL statement.
  */
 final class DbalAggregator {
 

@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\EntityLink;
  * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
  * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class LinkedEntityServiceTest extends TestCase {
 
@@ -150,7 +151,7 @@ class LinkedEntityServiceTest extends TestCase {
 		// PermissionHandler permits the write (checkPermission() returns void).
 		$object->setSchema('schema-1');
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->magicMapper->method('find')->willReturn($object);

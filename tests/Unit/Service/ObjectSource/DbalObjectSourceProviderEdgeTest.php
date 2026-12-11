@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -54,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
  */
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
@@ -225,6 +227,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	}//end testIsDisabledWhenNoSupportedDriverIsAvailable()
 
 	/**
+	 * Without Doctrine DBAL the provider is disabled, without asking for any driver.
+	 *
+	 * @return void
+	 */
+	public function testIsDisabledWithoutDoctrineDbal(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->expects($this->never())->method('isDriverAvailable');
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] === DriverManager::class) ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertFalse($this->provider(factory: $factory)->isEnabled());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testIsDisabledWithoutDoctrineDbal()
+
+	/**
 	 * A list on a source whose driver extension is missing degrades to an empty list.
 	 *
 	 * @return void
@@ -385,4 +407,29 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->fail('Expected DbalWriteException was not thrown.');
 	}//end testACompositeIdOfTheWrongShapeIsRefused()
+	/**
+	 * A slug-shaped id against an integer key is not found, without a query (#2157).
+	 *
+	 * @return void
+	 */
+	public function testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->method('isDriverAvailable')->willReturn(true);
+		$factory->expects($this->never())->method('getConnection');
+
+		$this->assertNull($this->provider(factory: $factory)->find(source: $this->table(properties: $this->peopleProperties()), id: 'public_sector'));
+	}//end testASlugAgainstAnIntegerKeyIsNotFoundWithoutConnecting()
+
+	/**
+	 * A numeric id against an integer key still reads the row.
+	 *
+	 * @return void
+	 */
+	public function testANumericIdAgainstAnIntegerKeyIsFound(): void {
+		$provider = $this->provider(factory: $this->factoryReturning(connections: [self::connection()]));
+		$object   = $provider->find(source: $this->table(properties: $this->peopleProperties()), id: '2');
+
+		$this->assertNotNull($object);
+		$this->assertSame('Person 2', $object->getObject()['name']);
+	}//end testANumericIdAgainstAnIntegerKeyIsFound()
 }//end class

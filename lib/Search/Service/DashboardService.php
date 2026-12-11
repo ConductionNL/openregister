@@ -64,6 +64,38 @@ class DashboardService {
 	 */
 	private const EMPTY_CHART = ['labels' => [], 'series' => []];
 
+	/**
+	 * Whether one dashboard answer is being built, so the webhook log totals are read once for it.
+	 *
+	 * @var boolean
+	 */
+	private bool $buildingAnswer = false;
+
+	/**
+	 * The webhook log totals of the answer being built, once read.
+	 *
+	 * Every entry carries the same instance-wide count, which was read once per entry.
+	 *
+	 * @var array<string, int>|null
+	 */
+	private ?array $webhookLogTotalsMemo = null;
+
+	/**
+	 * The audit totals of the answer being built, by stored register then schema
+	 * value; null outside an answer or when the grouped read failed.
+	 *
+	 * @var array<int|string, array<int|string, array{total: int, size: int}>>|null
+	 */
+	private ?array $auditPairTotals = null;
+
+	/**
+	 * Whether the audit pair memo holds every stored pair (one read over the
+	 * whole table), so the instance totals and the orphans come from it too.
+	 *
+	 * @var boolean
+	 */
+	private bool $auditPairsCoverAll = false;
+
 
 	/**
 	 * Constructor for DashboardService
@@ -99,7 +131,7 @@ class DashboardService {
 			$logScope = new AuditStatisticsScope(registerId: $registerId, schemaId: $schemaId);
 			return [
 				'objects' => $this->objectTotals(stats: $this->mappers->catalog->tables()->getStatistics(scope: $scope)),
-				'logs' => $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $logScope)),
+				'logs' => $this->auditTotals(scope: $logScope),
 				'webhookLogs' => $this->webhookLogTotals(),
 				'files' => self::ZERO_TOTALS,
 			];
@@ -110,13 +142,98 @@ class DashboardService {
 	}//end getStats()
 
 	/**
+	 * The audit trail totals of a scope. While an answer is built, a register's
+	 * and a register/schema pair's totals come from the one grouped read made for
+	 * the answer (sum over the register's schemas, or the pair's entry), instead
+	 * of one COUNT query per entry; elsewhere, and for the instance totals, the
+	 * scope is counted on its own.
+	 *
+	 * @param AuditStatisticsScope $scope The register and schema to count.
+	 *
+	 * @return array{total: int, size: int}
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The keep-everything filter takes the register and schema sumAuditPairs() passes to every filter.
+	 */
+	private function auditTotals(AuditStatisticsScope $scope): array {
+		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
+			return $this->sumAuditPairs(keep: static fn (string $register, string $schema): bool => true);
+		}
+
+		if ($this->auditPairTotals === null || $scope->registerId === null) {
+			return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $scope));
+		}
+
+		$perSchema = ($this->auditPairTotals[(string) $scope->registerId] ?? []);
+		if ($scope->schemaId !== null) {
+			return ($perSchema[(string) $scope->schemaId] ?? self::ZERO_TOTALS);
+		}
+
+		$totals = self::ZERO_TOTALS;
+		foreach ($perSchema as $pair) {
+			$totals['total'] += $pair['total'];
+			$totals['size'] += $pair['size'];
+		}
+
+		return $totals;
+	}//end auditTotals()
+
+	/**
+	 * Read the audit totals of every stored pair in one grouped query, which then
+	 * also answers the instance totals and the orphans; when that read is not
+	 * available, the totals of the answer's registers in one grouped query.
+	 *
+	 * A failed read leaves the memo unset, so each entry counts its own scope as before.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers of the answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
+	 */
+	private function readAuditPairTotals(array $registers): void {
+		$every = $this->mappers->auditTrailMapper->statisticsTotalsOfEveryPair();
+		if ($every !== null) {
+			$this->auditPairTotals = $every;
+			$this->auditPairsCoverAll = true;
+			return;
+		}
+
+		$ids = [];
+		foreach ($registers as $register) {
+			$ids[] = (int) $register->getId();
+		}
+
+		try {
+			$this->auditPairTotals = $this->mappers->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
+		} catch (Throwable $e) {
+			// Not a failure of the answer: each entry counts its own scope instead.
+			$this->auditPairTotals = null;
+			$this->logger->debug(
+				message: '[DashboardService] Audit totals per register and schema unavailable, counting per entry: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end readAuditPairTotals()
+
+	/**
 	 * The webhook log count across all webhooks; webhook log size is not tracked.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function webhookLogTotals(): array {
+		if ($this->webhookLogTotalsMemo !== null) {
+			return $this->webhookLogTotalsMemo;
+		}
+
 		$webhookLogStats = $this->mappers->webhookLogMapper->getStatistics(webhookId: 0);
-		return ['total' => $webhookLogStats['total'] ?? 0, 'size' => 0];
+		$totals = ['total' => $webhookLogStats['total'] ?? 0, 'size' => 0];
+		if ($this->buildingAnswer === true) {
+			$this->webhookLogTotalsMemo = $totals;
+		}
+
+		return $totals;
 	}//end webhookLogTotals()
 
 	/**
@@ -129,11 +246,9 @@ class DashboardService {
 	private function getOrphanedStats(): array {
 		try {
 			$valid = $this->validCombinations();
-			$logScope = new AuditStatisticsScope();
-			$logScope->exclude = $valid;
 			return [
 				'objects' => $this->objectTotals(stats: $this->mappers->catalog->tables()->getStatistics(scope: new StatisticsScope(exclude: $valid))),
-				'logs' => $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $logScope)),
+				'logs' => $this->orphanedAuditTotals(valid: $valid),
 				'files' => self::ZERO_TOTALS,
 			];
 		} catch (Throwable $e) {
@@ -143,14 +258,71 @@ class DashboardService {
 	}//end getOrphanedStats()
 
 	/**
+	 * The audit totals of the rows outside every valid combination: from the
+	 * every-pair memo when it is held (a row is valid only when both its stored
+	 * register and schema equal a combination's ids, as the exclusion query
+	 * compares them), else one count with an exclusion per combination.
+	 *
+	 * @param array<int, array{register: int, schema: int}> $valid The valid combinations.
+	 *
+	 * @return array{total: int, size: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
+	 */
+	private function orphanedAuditTotals(array $valid): array {
+		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true) {
+			$isValid = [];
+			foreach ($valid as $combination) {
+				$isValid[(string) $combination['register']][(string) $combination['schema']] = true;
+			}
+
+			return $this->sumAuditPairs(
+				keep: static fn (string $register, string $schema): bool => isset($isValid[$register][$schema]) === false
+			);
+		}
+
+		$logScope = new AuditStatisticsScope();
+		$logScope->exclude = $valid;
+
+		return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $logScope));
+	}//end orphanedAuditTotals()
+
+	/**
+	 * The sum of the memoised audit pair totals that a filter keeps.
+	 *
+	 * @param callable(string, string): bool $keep Whether a stored register/schema pair counts.
+	 *
+	 * @return array{total: int, size: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
+	 */
+	private function sumAuditPairs(callable $keep): array {
+		$totals = self::ZERO_TOTALS;
+		foreach (($this->auditPairTotals ?? []) as $register => $perSchema) {
+			foreach ($perSchema as $schema => $pair) {
+				if ($keep((string) $register, (string) $schema) === true) {
+					$totals['total'] += $pair['total'];
+					$totals['size'] += $pair['size'];
+				}
+			}
+		}
+
+		return $totals;
+	}//end sumAuditPairs()
+
+	/**
 	 * Every register/schema combination that exists.
 	 *
 	 * @return array<int, array{register: int, schema: int}>
+	 *
+	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
 	 */
 	private function validCombinations(): array {
 		$combinations = [];
-		foreach ($this->mappers->catalog->registers()->findAll() as $register) {
-			foreach ($this->mappers->catalog->registers()->getSchemasByRegisterId($register->getId()) as $schema) {
+		$registers    = $this->mappers->catalog->registers()->findAll();
+		$this->preloadLinkedSchemas(registers: $registers);
+		foreach ($registers as $register) {
+			foreach ($this->mappers->catalog->registers()->getSchemasOfRegister(register: $register) as $schema) {
 				$combinations[] = ['register' => $register->getId(), 'schema' => $schema->getId()];
 			}
 		}
@@ -159,25 +331,130 @@ class DashboardService {
 	}//end validCombinations()
 
 	/**
+	 * Load the schemas the registers link in one query, before the walk finds them one by one.
+	 *
+	 * A register- or schema-scoped answer's statistics walk reads only its own
+	 * pairs' schemas, so without this the orphaned walk read every other
+	 * register's schemas with a query each (~380 on a fleet install, ~67 ms).
+	 * A failed bulk read leaves each schema to its own read.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
+	 */
+	private function preloadLinkedSchemas(array $registers): void {
+		$linked = array_merge([], ...array_map(static fn ($register): array => ($register->getSchemas() ?? []), $registers));
+		$ids    = array_values(array_unique(array_map('intval', array_filter($linked, 'is_numeric'))));
+		if (count($ids) < 2) {
+			return;
+		}
+
+		try {
+			$this->mappers->catalog->schemas()->preloadUnfiltered(ids: $ids);
+		} catch (Exception $e) {
+			return;
+		}
+	}//end preloadLinkedSchemas()
+
+	/**
 	 * Get all registers with their schemas and statistics
 	 *
-	 * @param int|null $registerId The register ID to filter by
-	 * @param int|null $schemaId The schema ID to filter by
+	 * With $schemaStatsOnly each schema in a register entry is only its `id` and
+	 * `stats`: the caller puts the schema objects back from the schema list it
+	 * reads anyway, so the answer does not carry every schema a second time.
+	 *
+	 * @param int|null $registerId      The register ID to filter by
+	 * @param int|null $schemaId        The schema ID to filter by
+	 * @param bool     $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @throws \Exception If there is an error getting the registers with schemas
 	 *
 	 * @return array Registers with their schemas and statistics for dashboard display.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request's `_schemas=stats`, passed through.
 	 */
-	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null): array {
-		try {
-			return $this->dashboardEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId));
-		} catch (Exception $e) {
-			$this->logFailure(what: 'registers with schemas', error: $e);
-			throw new Exception('Failed to get registers with schemas: ' . $e->getMessage());
-		}
+	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null, bool $schemaStatsOnly = false): array {
+		return $this->answer(
+			what: 'registers with schemas',
+			work: fn (): array => $this->dashboardEntries(
+				scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId),
+				schemaStatsOnly: $schemaStatsOnly
+			)
+		);
 	}//end getRegistersWithSchemas()
+
+	/**
+	 * Only the System Totals and Orphaned Items entries of the dashboard answer.
+	 *
+	 * The same two entries, with the same statistics, as getRegistersWithSchemas()
+	 * opens and closes with; no register entry, schema list or per-register
+	 * statistics are built (the Registers sidebar shows only these totals).
+	 *
+	 * @param int|null $registerId The register ID to filter by
+	 * @param int|null $schemaId The schema ID to filter by
+	 *
+	 * @throws \Exception If the totals cannot be read
+	 *
+	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	public function getDashboardTotals(?int $registerId = null, ?int $schemaId = null): array {
+		return $this->answer(
+			what: 'dashboard totals',
+			work: fn (): array => $this->totalsEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
+		);
+	}//end getDashboardTotals()
+
+	/**
+	 * Build one dashboard answer with each register/schema pair counted once,
+	 * and drop the answer's memos afterwards.
+	 *
+	 * @param string            $what What is built, for the failure message.
+	 * @param callable(): array $work The read-only work that builds it.
+	 *
+	 * @throws \Exception If the work fails
+	 *
+	 * @return array The answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	private function answer(string $what, callable $work): array {
+		try {
+			// One count per register/schema pair for the whole answer: the totals,
+			// register and schema entries walk the same pairs.
+			$this->buildingAnswer = true;
+			return $this->mappers->catalog->tables()->rememberPairCounts(work: $work);
+		} catch (Exception $e) {
+			$this->logFailure(what: $what, error: $e);
+			throw new Exception('Failed to get ' . $what . ': ' . $e->getMessage());
+		} finally {
+			$this->buildingAnswer = false;
+			$this->webhookLogTotalsMemo = null;
+			$this->auditPairTotals = null;
+			$this->auditPairsCoverAll = false;
+		}
+	}//end answer()
+
+	/**
+	 * Run read-only dashboard work with each register/schema pair counted once.
+	 *
+	 * @param callable(): T $work Read-only work; it must not write objects.
+	 *
+	 * @return T What $work returns.
+	 *
+	 * @template T
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	public function countingPairsOnce(callable $work): mixed {
+		return $this->mappers->catalog->tables()->rememberPairCounts(work: $work);
+	}//end countingPairsOnce()
 
 	/**
 	 * The size recalculation of the dashboard.
@@ -200,22 +477,45 @@ class DashboardService {
 	/**
 	 * The system totals, each register in scope, then the orphaned items.
 	 *
-	 * @param DashboardScope $scope The register and schema to narrow to.
+	 * @param DashboardScope $scope           The register and schema to narrow to.
+	 * @param bool           $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<int, array<string, mixed>> The dashboard entries.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function dashboardEntries(DashboardScope $scope): array {
+	private function dashboardEntries(DashboardScope $scope, bool $schemaStatsOnly): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
+
+		$this->readAuditPairTotals(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
 		foreach ($registers as $register) {
-			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId);
+			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId, schemaStatsOnly: $schemaStatsOnly);
 		}
 
 		$result[] = $this->orphanedEntry();
 
 		return $result;
 	}//end dashboardEntries()
+
+	/**
+	 * The system totals and the orphaned items, without any register entry.
+	 *
+	 * The audit totals are read for the same registers as the full answer, so
+	 * both entries hold the same statistics as there.
+	 *
+	 * @param DashboardScope $scope The register and schema to narrow to.
+	 *
+	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	private function totalsEntries(DashboardScope $scope): array {
+		$this->readAuditPairTotals(registers: $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters()));
+
+		return [$this->totalsEntry(scope: $scope), $this->orphanedEntry()];
+	}//end totalsEntries()
 
 	/**
 	 * The system totals, shaped as the first "register".
@@ -256,14 +556,17 @@ class DashboardService {
 	 * schema-format conflict, openregister#2087) must degrade to a flagged
 	 * entry, not blank the whole dashboard for every register and every user.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register The register.
-	 * @param int|null $schemaId Restrict to one schema, or null for all.
+	 * @param \OCA\OpenRegister\Db\Register $register        The register.
+	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
+	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<string, mixed> The register entry.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId): array {
+	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
 		try {
-			return $this->buildRegisterEntry(register: $register, schemaId: $schemaId);
+			return $this->buildRegisterEntry(register: $register, schemaId: $schemaId, schemaStatsOnly: $schemaStatsOnly);
 		} catch (Throwable $registerError) {
 			$this->logger->warning(
 				message: '[DashboardService] Skipping a register whose schemas could not be loaded: ' . $registerError->getMessage(),
@@ -286,22 +589,24 @@ class DashboardService {
 	 * (a schema-hydration conflict, a stats query error) is the caller's to
 	 * turn into a flagged entry.
 	 *
-	 * @param \OCA\OpenRegister\Db\Register $register The register.
-	 * @param int|null $schemaId Restrict to one schema, or null for all.
+	 * @param \OCA\OpenRegister\Db\Register $register        The register.
+	 * @param int|null                      $schemaId        Restrict to one schema, or null for all.
+	 * @param bool                          $schemaStatsOnly Whether a schema entry is only its id and statistics.
 	 *
 	 * @return array<string, mixed> The register entry, with `stats` and `schemas`.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId): array {
-		$schemas = $this->mappers->catalog->registers()->getSchemasByRegisterId($register->getId());
+	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
+		$schemas = $this->mappers->catalog->registers()->getSchemasOfRegister(register: $register);
 
 		$registerArray = $register->jsonSerialize();
 		$registerArray['stats'] = $this->getStats(registerId: $register->getId());
 		$registerArray['schemas'] = [];
 		foreach ($schemas as $schema) {
 			if ($schemaId === null || $schema->getId() === $schemaId) {
-				$registerArray['schemas'][] = $this->schemaEntry(schema: $schema, registerId: $register->getId());
+				$registerArray['schemas'][] = $this->schemaEntry(schema: $schema, registerId: $register->getId(), statsOnly: $schemaStatsOnly);
 			}
 		}
 
@@ -311,14 +616,22 @@ class DashboardService {
 	/**
 	 * One schema's dashboard entry within a register.
 	 *
-	 * @param \OCA\OpenRegister\Db\Schema $schema The schema.
-	 * @param int $registerId The register it is listed under.
+	 * @param \OCA\OpenRegister\Db\Schema $schema     The schema.
+	 * @param int                         $registerId The register it is listed under.
+	 * @param bool                        $statsOnly  Whether the entry is only the schema's id and statistics.
 	 *
 	 * @return array<string, mixed> The schema entry, with `stats`.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
-	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId): array {
+	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId, bool $statsOnly): array {
+		$stats = $this->getStats(registerId: $registerId, schemaId: $schema->getId());
+		if ($statsOnly === true) {
+			return ['id' => $schema->getId(), 'stats' => $stats];
+		}
+
 		$schemaArray = $schema->jsonSerialize();
-		$schemaArray['stats'] = $this->getStats(registerId: $registerId, schemaId: $schema->getId());
+		$schemaArray['stats'] = $stats;
 
 		return $schemaArray;
 	}//end schemaEntry()

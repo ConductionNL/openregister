@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -84,7 +84,7 @@ class ObjectsControllerJsonLdTest extends TestCase {
 			$this->groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			null,
 			null,
@@ -181,5 +181,46 @@ class ObjectsControllerJsonLdTest extends TestCase {
 		$this->assertArrayHasKey('@context', $data);
 		$this->assertSame('https://nc.test/o/uuid-1', $data['@id']);
 		$this->assertArrayNotHasKey('@self', $data);
+	}
+
+	public function testIndexEmitsAJsonLdGraphWhenNegotiatedAndEntitiesResolve(): void {
+		$controller = $this->buildController(withJsonLd: true);
+		$this->setupAdmin();
+
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setSlug('personen');
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(1);
+		$schema->setSlug('persoon');
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
+
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturn('application/ld+json');
+		$this->request->method('getRequestUri')->willReturn('/api/objects/personen/persoon');
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(1);
+		$this->objectService->method('buildSearchQuery')->willReturn(['_limit' => 20]);
+		$this->objectService->method('searchObjectsPaginated')->willReturn([
+			'results' => [
+				['title' => 'Test', '@self' => ['id' => 'uuid-1', 'uri' => 'https://nc.test/o/uuid-1', 'register' => 'personen', 'schema' => 'persoon']],
+			],
+			'total' => 1,
+			'page' => 1,
+			'pages' => 1,
+			'limit' => 20,
+		]);
+
+		$result = $controller->index('personen', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame('application/ld+json', $result->getHeaders()['Content-Type']);
+		$this->assertSame('Accept', $result->getHeaders()['Vary']);
+		$data = $result->getData();
+		$this->assertArrayHasKey('@context', $data);
+		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][0]['@id']);
 	}
 }

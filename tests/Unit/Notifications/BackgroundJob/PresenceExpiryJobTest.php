@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
  */
 
 declare(strict_types=1);

@@ -156,6 +156,8 @@ function editSourceModal() {
 	]
 	const bindings = {
 		...library,
+		// The dialog shell, as the NcDialog stand-in.
+		CnDialog: library.NcDialog,
 		...Object.fromEntries(icons.map((name) => [name, mockStub(name)])),
 		BusyButton,
 		CloseCancelButton,

@@ -392,6 +392,6 @@ class RegisterI18nIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject(['title' => ['nl' => 'Hoi'], 'body' => ['nl' => 'Tekst']]);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
 	}
 }

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -55,6 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskSequenceServices
  * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
  * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
+ * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
  */
 class TaskSequenceServiceTest extends TestCase {
 
@@ -385,9 +387,7 @@ class TaskSequenceServiceTest extends TestCase {
 		];
 	}//end undecidedOutcomes()
 
-	/**
-	 * @dataProvider undecidedOutcomes
-	 */
+	#[DataProvider('undecidedOutcomes')]
 	public function testAnOutcomeThatNeitherApprovesNorRejectsDoesNotEnableTheNextPosition(?string $outcome): void {
 		$sequence = $this->runningSequence();
 		$this->firstPositionCompletedWith($outcome);
@@ -446,9 +446,7 @@ class TaskSequenceServiceTest extends TestCase {
 		];
 	}//end defaultApprovingOutcomes()
 
-	/**
-	 * @dataProvider defaultApprovingOutcomes
-	 */
+	#[DataProvider('defaultApprovingOutcomes')]
 	public function testTheDefaultSetApprovesDoneAndApproved(string $outcome): void {
 		$sequence = $this->runningSequence();
 		$this->firstPositionCompletedWith($outcome);

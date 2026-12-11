@@ -23,11 +23,11 @@ final class ContactsControllerFactory {
 	 * @param ContactService $contactService Constructor argument.
 	 * @param ObjectService $objectService Constructor argument.
 	 * @param ContactMatcherInterface $matchingService Constructor argument.
-	 * @param DeepLinkRegistryService $deepLinkRegistry Constructor argument.
+	 * @param AppDeepLinksInterface $deepLinkRegistry Constructor argument.
 	 * @param IL10N $l10n Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param PersonLinkService $personLinks Constructor argument.
-	 * @param PermissionHandler $permissions Constructor argument.
+	 * @param ObjectAccessInterface $permissions Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -37,11 +37,11 @@ final class ContactsControllerFactory {
 		\OCA\OpenRegister\Service\ContactService $contactService,
 		\OCA\OpenRegister\Service\ObjectService $objectService,
 		\OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface $matchingService,
-		\OCA\OpenRegister\Service\DeepLinkRegistryService $deepLinkRegistry,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface $deepLinkRegistry,
 		\OCP\IL10N $l10n,
 		\Psr\Log\LoggerInterface $logger,
 		\OCA\OpenRegister\Service\PersonLinkService $personLinks,
-		\OCA\OpenRegister\Service\Object\PermissionHandler $permissions,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface $permissions,
 	): array {
 		return [
 			$request,

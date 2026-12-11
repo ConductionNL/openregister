@@ -44,6 +44,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -194,9 +195,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param array  $args   Its arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider guardedEndpoints
 	 */
+	#[DataProvider('guardedEndpoints')]
 	public function testNoSessionIsRefusedWith401(string $method, array $args): void {
 		$this->userService->method('getCurrentUser')->willReturn(null);
 		$this->userService->expects($this->never())->method($this->logicalNot($this->equalTo('getCurrentUser')));
@@ -250,9 +250,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unexpectedFailures
 	 */
+	#[DataProvider('unexpectedFailures')]
 	public function testUnexpectedFailureIsLoggedAndHiddenBehindA500(
 		string $method,
 		array $args,
@@ -293,9 +292,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runtimeFailures
 	 */
+	#[DataProvider('runtimeFailures')]
 	public function testRuntimeFailureMapsItsCodeOnlyWhereTheEndpointDoes(
 		string $method,
 		array $args,
@@ -326,9 +324,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runtimeFailures
 	 */
+	#[DataProvider('runtimeFailures')]
 	public function testRuntimeFailureWithoutCodeBecomesA500(
 		string $method,
 		array $args,
@@ -436,9 +433,17 @@ class UserControllerA24GoldenTest extends TestCase {
 		$this->securityService->expects($this->never())->method('recordSuccessfulLogin');
 		$this->userSession->expects($this->never())->method('setUser');
 
-		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $this->controller->login());
+		$response = $this->controller->login();
+		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $response);
+		$this->assertTrue($response->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $response->getThrottleMetadata());
 	}
 
+	/**
+	 * Re-recorded deliberately (stable2.1 3bc4424689f78d3885acac73a3f286dca69add43):
+	 * a disabled account now answers exactly like a wrong password, throttled;
+	 * the reason stays in the failed-attempt record.
+	 */
 	public function testDisabledAccountIsRefusedWith401AndRecorded(): void {
 		$this->loginWith(self::valid());
 		$this->userManager->method('checkPassword')->willReturn($this->user('alice', false));
@@ -446,7 +451,10 @@ class UserControllerA24GoldenTest extends TestCase {
 			->with(new FailedAttempt('alice', '10.0.0.1', 'account_disabled'));
 		$this->userSession->expects($this->never())->method('setUser');
 
-		$this->assertOutcome(401, ['error' => 'Account is disabled'], true, $this->controller->login());
+		$response = $this->controller->login();
+		$this->assertOutcome(401, ['error' => 'Invalid username or password'], true, $response);
+		$this->assertTrue($response->isThrottled());
+		$this->assertSame(['action' => 'openregister_login'], $response->getThrottleMetadata());
 	}
 
 	public function testValidLoginRecordsSuccessThenCreatesTheSession(): void {
@@ -515,9 +523,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param int    $bytes The expected bytes.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider memoryLimits
 	 */
+	#[DataProvider('memoryLimits')]
 	public function testMemoryLimitConversion(string $limit, int $bytes): void {
 		$method = new ReflectionMethod(UserController::class, 'convertToBytes');
 

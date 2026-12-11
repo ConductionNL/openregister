@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -167,9 +167,9 @@ class TransitionEngineGraphTest extends TestCase {
 		];
 	}//end graphAnnotation()
 
-	private function schema(array $annotation): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+	private function schema(array $annotation): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		return $schema;
 	}//end schema()
 
@@ -338,7 +338,7 @@ class TransitionEngineGraphTest extends TestCase {
 		$result = $this->engine->transition(objectId: self::CASE, action: 'move-to-' . self::S2);
 
 		// The commit stands and the caller gets the saved object back.
-		$this->assertSame(expected: $saved, actual: $result);
+		$this->assertSame($saved, $result);
 	}//end testThrowingPostEventListenerDoesNotFailACommittedTransition()
 
 	/**
@@ -364,9 +364,9 @@ class TransitionEngineGraphTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('error')
 			->with(
-				$this->stringContains(string: 'ObjectTransitionedEvent'),
+				$this->stringContains('ObjectTransitionedEvent'),
 				$this->callback(
-					callback: static function (array $context) use ($boom): bool {
+					static function (array $context) use ($boom): bool {
 						return ($context['exception'] ?? null) === $boom
 							&& ($context['action'] ?? null) !== null;
 					}

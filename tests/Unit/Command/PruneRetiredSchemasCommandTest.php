@@ -121,4 +121,19 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 		);
 
 	}//end testEmptyListStaysEmpty()
+
+	/**
+	 * Entries that are neither an integer nor a string (null, an array, a float) are not the id and are kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testKeepsEntriesThatAreNeitherIntNorString(): void {
+		$this->assertSame(
+			[null, ['id' => 74], 74.0],
+			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [null, ['id' => 74], 74.0, 74], schemaId: 74)
+		);
+
+	}//end testKeepsEntriesThatAreNeitherIntNorString()
 }//end class

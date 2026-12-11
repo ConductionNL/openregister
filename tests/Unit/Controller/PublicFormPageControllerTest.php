@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,8 @@ use ReflectionMethod;
  * The page hands the form to its script only when the form is open to visitors.
  *
  * @covers \OCA\OpenRegister\Controller\PublicFormPageController
+ * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
+ * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
 class PublicFormPageControllerTest extends TestCase {
 
@@ -69,9 +71,13 @@ class PublicFormPageControllerTest extends TestCase {
 		try {
 			$page = $controller->show(formId: 'form-1');
 		} catch (Error $outsideNextcloud) {
-			// PublicTemplateResponse loads core scripts through OCP\Util, which
+			// PublicTemplateResponse's constructor reaches into the server, which
 			// needs a running Nextcloud (as in AccessLinkPageControllerTest).
-			$this->assertStringContainsString('AppScriptDependency', $outsideNextcloud->getMessage());
+			$this->assertContains(
+				PublicTemplateResponse::class.'::__construct',
+				array_map(static fn (array $frame): string => ($frame['class'] ?? '').'::'.$frame['function'], $outsideNextcloud->getTrace()),
+				$outsideNextcloud->getMessage()
+			);
 			$page = null;
 		}
 
@@ -94,6 +100,30 @@ class PublicFormPageControllerTest extends TestCase {
 			$this->assertSame(Http::STATUS_OK, $page->getStatus());
 		}
 	}//end testAnOpenFormIsHandedToThePage()
+
+	/**
+	 * A form answers noindex unless it declares it may be indexed; one that declares nothing answers as before.
+	 *
+	 * @return void
+	 */
+	public function testTheRobotsAnswerFollowsTheDeclaration(): void {
+		$form = ['id' => 'form-1', 'title' => 'Inloggen', 'description' => '', 'fields' => [], 'steps' => []];
+
+		[, $hidden] = $this->open(form: $form + ['indexable' => false]);
+		[, $open] = $this->open(form: $form + ['indexable' => true]);
+		[, $undeclared] = $this->open(form: $form);
+		if ($hidden === null || $open === null || $undeclared === null) {
+			$this->markTestSkipped('PublicTemplateResponse needs a running Nextcloud.');
+		}
+
+		$this->assertSame(
+			PublicFormPageController::NOINDEX,
+			($hidden->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null)
+		);
+		$this->assertSame(PublicFormPageController::INDEX, ($open->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null));
+		// Nextcloud's own answer, unchanged.
+		$this->assertSame('noindex, nofollow', ($undeclared->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null));
+	}//end testTheRobotsAnswerFollowsTheDeclaration()
 
 	/**
 	 * A form that is not open hands nothing to the page.

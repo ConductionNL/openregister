@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * How the task sweep fires, deduplicates, remembers its last run and reports.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 final readonly class TaskNotificationDelivery {
 	/**

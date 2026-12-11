@@ -41,7 +41,7 @@ use Throwable;
  * Owner and admin bypass are not decided here; the enforcement point that
  * consumes these conditions applies them as it does for every authored rule.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  */
 final class ConfidentialityRule {
 
@@ -78,7 +78,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function fromBlock(mixed $block, array $properties): self {
 		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $block, properties: $properties);
@@ -113,7 +113,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function failsClosed(): bool {
 		return $this->errors !== [];
@@ -124,7 +124,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function errors(): array {
 		return $this->errors;
@@ -139,7 +139,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	public function requiredGroup(?string $tier): ?string {
 		return ($this->required[$this->effectiveTier(tier: $tier)] ?? null);
@@ -153,7 +153,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return array<int, array{group: string, match: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	public function readRules(): array {
 		if ($this->tierProperty === null) {
@@ -188,7 +188,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	public function admits(array $object, array $groups, DateTimeInterface $now): bool {
 		$tier = $this->tierOf(object: $object);
@@ -216,7 +216,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return array{tier: string|null, ground: mixed, releaseAt: mixed, released: bool}
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
 	public function describe(array $object, DateTimeInterface $now): array {
 		$ground = null;
@@ -250,7 +250,7 @@ final class ConfidentialityRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	public function isReleased(array $object, DateTimeInterface $now): bool {
 		if ($this->releaseAtProperty === null || $this->failsClosed() === true) {

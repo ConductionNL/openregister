@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Import\BaserowCells;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseTable;
+use OCA\OpenRegister\Service\Import\BaseViewNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -37,8 +38,11 @@ use ZipArchive;
 #[CoversClass(BaseSetReader::class)]
 #[UsesClass(BaseSet::class)]
 #[UsesClass(BaseTable::class)]
+#[UsesClass(BaseViewNames::class)]
 #[UsesClass(BaseColumn::class)]
 #[CoversClass(BaserowCells::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 final class BaserowBaseReaderTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';
@@ -72,6 +76,16 @@ final class BaserowBaseReaderTest extends TestCase {
 		$this->assertSame('Projecten', $taken->columns[1]->linkTable);
 		$this->assertFalse($taken->columns[1]->multiple);
 		$this->assertTrue($taken->columns[0]->primary);
+	}
+
+	public function testRecordViewsAreReadFormsLeftOutAndATrialKeepsThem(): void {
+		$set = (new BaserowBaseReader())->read(self::FIXTURE);
+
+		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);
+		$this->assertSame([], $set->table('Projecten')->views);
+		$this->assertSame(['Alle taken', 'Per status'], $set->firstRows(limit: 1)->table('Taken')->views);
+		$this->assertSame(['A', 'B'], BaseViewNames::of(views: [['name' => 'A'], ['title' => 'B'], ['name' => 'A'], ['name' => ''], 'x', ['name' => 'F', 'type' => 'FORM']]));
+		$this->assertSame([], BaseViewNames::of(views: null));
 	}
 
 	public function testComputedFieldsAreLeftOutAndNumbersAreNumbers(): void {
@@ -132,12 +146,48 @@ final class BaserowBaseReaderTest extends TestCase {
 	public function testTheFacadeReadsByFormatAndRefusesAnUnknownOneNamingTheKnownOnes(): void {
 		$reader = new BaseSetReader(new BaserowBaseReader());
 
-		$this->assertSame(['baserow'], $reader->formats());
+		$this->assertSame(['baserow', 'airtable', 'nocodb'], $reader->formats());
 		$this->assertSame('Projectbeheer', $reader->read(' Baserow ', self::FIXTURE)->name);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('format "grist" cannot be read; readable formats: baserow.');
+		$this->expectExceptionMessage('format "grist" cannot be read; readable formats: baserow, airtable, nocodb.');
 		$reader->read('grist', self::FIXTURE);
+	}
+
+	public function testADatabaseWithoutTablesIsRefusedNamingIt(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The Baserow database "Leeg" holds no tables.');
+
+		(new BaserowBaseReader())->read($this->fileWith('{"applications": [{"type": "database", "name": "Leeg", "tables": []}]}'));
+	}
+
+	public function testDecimalNumbersAndTimedDatesKeepTheirPrecision(): void {
+		$export = ['applications' => [[
+			'type' => 'database',
+			'name' => 'Metingen',
+			'tables' => [[
+				'id' => 1,
+				'name' => 'Meting',
+				'fields' => [
+					['id' => 10, 'type' => 'text', 'name' => 'Naam', 'primary' => true],
+					['id' => 11, 'type' => 'number', 'name' => 'Waarde', 'number_decimal_places' => 2],
+					['id' => 12, 'type' => 'date', 'name' => 'Gemeten', 'date_include_time' => true],
+					['id' => 13, 'type' => 'date', 'name' => 'Dag'],
+				],
+				'views' => [],
+				'rows' => [],
+			]],
+		]]];
+
+		$set   = (new BaserowBaseReader())->read($this->fileWith((string) json_encode($export)));
+		$types = [];
+		foreach ($set->table('Meting')->columns as $column) {
+			$types[$column->name] = $column->type;
+		}
+
+		$this->assertSame(BaseColumn::TYPE_NUMBER, $types['Waarde']);
+		$this->assertSame(BaseColumn::TYPE_DATETIME, $types['Gemeten']);
+		$this->assertSame(BaseColumn::TYPE_DATE, $types['Dag']);
 	}
 
 	private function fileWith(string $contents): string {

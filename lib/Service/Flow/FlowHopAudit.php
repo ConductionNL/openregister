@@ -41,13 +41,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
+use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -83,13 +83,13 @@ class FlowHopAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $audit     Writes the row.
-	 * @param FlowMapperInterface                $flows     Reads the flow's own flag.
+	 * @param AuditEntryWriterInterface $audit     Writes the row.
+	 * @param FlowMapperInterface       $flows     Reads the flow's own flag.
 	 * @param IAppConfig                $appConfig Reads the instance default.
 	 * @param LoggerInterface           $logger    Records a row that could not be written.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly AuditEntryWriterInterface $audit,
 		private readonly FlowMapperInterface $flows,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
@@ -109,7 +109,7 @@ class FlowHopAudit {
 	public function record(FlowRun $run, FlowRunStep $step): void {
 		try {
 			if ($this->auditsHops(flowId: (string)$run->getFlowId()) === true) {
-				$this->audit->insertAuditTrails(entries: [$this->rowFor(run: $run, step: $step)]);
+				$this->audit->writeAuditEntries(entries: [$this->entryFor(run: $run, step: $step)]);
 			}
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -163,30 +163,29 @@ class FlowHopAudit {
 	}//end decide()
 
 	/**
-	 * The audit row for a hop.
+	 * The audit entry for a hop.
 	 *
-	 * `insertAuditTrails()` persists a pre-built row as it is, so the attribution
+	 * The writer inserts the entry as a pre-built row, so the flow attribution
 	 * set here survives even under the ambient frame of a parent run's step.
 	 *
 	 * @param FlowRun     $run  The run.
 	 * @param FlowRunStep $step The hop's step row.
 	 *
-	 * @return AuditTrail The unsaved row.
+	 * @return AuditEntry The entry.
 	 */
-	private function rowFor(FlowRun $run, FlowRunStep $step): AuditTrail {
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		$row->setAction(AuditFlowAttributionInterface::ACTION_HOP);
-		$row->setUser(($run->getRunAs() ?? $run->getTriggeredBy() ?? 'system'));
-		$row->setUserName(($run->getRunAs() ?? $run->getTriggeredBy() ?? 'System'));
-		$row->setChanged($this->summary(run: $run, step: $step));
-		$row->setFlowRun($run->getUuid());
-		$row->setFlowNode($step->getNodeId());
-		$row->setFlowStep($step->getSequence());
-		$row->setCreated(new DateTime());
-
-		return $row;
-	}//end rowFor()
+	private function entryFor(FlowRun $run, FlowRunStep $step): AuditEntry {
+		return new AuditEntry(
+			uuid: Uuid::v4()->toRfc4122(),
+			action: AuditFlowAttributionInterface::ACTION_HOP,
+			user: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'system'),
+			userName: ($run->getRunAs() ?? $run->getTriggeredBy() ?? 'System'),
+			changed: $this->summary(run: $run, step: $step),
+			created: new DateTimeImmutable(),
+			flowRun: $run->getUuid(),
+			flowNode: $step->getNodeId(),
+			flowStep: $step->getSequence(),
+		);
+	}//end entryFor()
 
 	/**
 	 * What the row says about the hop: identifiers and counts, no run values.

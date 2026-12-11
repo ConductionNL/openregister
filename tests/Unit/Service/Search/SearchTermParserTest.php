@@ -37,6 +37,7 @@ use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Search\SearchTermNode;
 use OCA\OpenRegister\Service\Search\SearchTermParser;
 use OCA\OpenRegister\Service\Search\SearchTermSqlCompiler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -89,10 +90,10 @@ class SearchTermParserTest extends TestCase {
 	 *
 	 * @param string $term The search term.
 	 *
-	 * @dataProvider operatorFreeTerms
 	 *
 	 * @return void
 	 */
+	#[DataProvider('operatorFreeTerms')]
 	public function testAnOperatorFreeTermIsNotParsed(string $term): void {
 		$this->assertFalse(
 			$this->parser->needsParsing(term: $term),
@@ -120,10 +121,10 @@ class SearchTermParserTest extends TestCase {
 	/**
 	 * @param string $term The search term.
 	 *
-	 * @dataProvider parsedTerms
 	 *
 	 * @return void
 	 */
+	#[DataProvider('parsedTerms')]
 	public function testAnOperatorBearingTermIsParsed(string $term): void {
 		$this->assertTrue($this->parser->needsParsing(term: $term));
 	}//end testAnOperatorBearingTermIsParsed()
@@ -240,10 +241,10 @@ class SearchTermParserTest extends TestCase {
 	 * @param string $term     The malformed term.
 	 * @param int    $position The 1-based position of the fault.
 	 *
-	 * @dataProvider malformedTerms
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformedTerms')]
 	public function testAMalformedTermIsRefusedWithItsPosition(string $term, int $position): void {
 		$this->assertTrue(
 			$this->parser->needsParsing(term: $term),

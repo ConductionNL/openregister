@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * A published form's writes and audience, or one identical 404 for everything else.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormDefinitionResolver implements FormDefinitionResolverInterface {
 
@@ -74,7 +74,7 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	 *
 	 * @throws FormSubmitRefusedException 404.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function resolve(string $formId): array {
 		$body = $this->bodyOf(formId: $formId);
@@ -131,7 +131,7 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	 *
 	 * @return string The audience.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function audienceOf(array $body): string {
 		if (array_key_exists('access', $body) === true) {

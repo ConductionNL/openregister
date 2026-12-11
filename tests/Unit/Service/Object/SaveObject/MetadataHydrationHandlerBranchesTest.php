@@ -126,6 +126,50 @@ class MetadataHydrationHandlerBranchesTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A relation that names its schema is named from that schema's table, without the lookup over every table.
+	 *
+	 * @return void
+	 */
+	public function testARelationThatNamesItsSchemaIsReadInThatSchema(): void {
+		$product = new ObjectEntity();
+		$product->setUuid(self::UUID);
+		$product->setName('Lucht-water warmtepomp 8 kW');
+		$this->cache->expects($this->once())->method('preloadObjects')->with([self::UUID], null, [46])->willReturn([$product]);
+		$this->cache->expects($this->never())->method('getMultipleObjectNames');
+		$entity = new ObjectEntity();
+		$entity->setObject(['product' => self::UUID]);
+		$schema = $this->schema(
+			configuration: ['objectNameField' => '{{ product }}'],
+			properties: ['product' => ['type' => 'string', 'format' => 'uuid', '$ref' => 46]]
+		);
+
+		$this->handler()->hydrateObjectMetadata($entity, $schema);
+
+		$this->assertSame('Lucht-water warmtepomp 8 kW', $entity->getName());
+	}//end testARelationThatNamesItsSchemaIsReadInThatSchema()
+
+	/**
+	 * Not found in the schema it names (or that read fails), the relation is named from every table as before.
+	 *
+	 * @return void
+	 */
+	public function testARelationNotFoundInItsSchemaFallsBackToEveryTable(): void {
+		$this->cache->method('preloadObjects')->willReturnOnConsecutiveCalls([], $this->throwException(new Exception('table gone')));
+		$this->cache->expects($this->exactly(2))->method('getMultipleObjectNames')->willReturn([self::UUID => 'Acme B.V.']);
+		$schema = $this->schema(
+			configuration: ['objectNameField' => '{{ company }}'],
+			properties: ['company' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid', '$ref' => '12']]]
+		);
+
+		foreach ([1, 2] as $round) {
+			$entity = new ObjectEntity();
+			$entity->setObject(['company' => self::UUID]);
+			$this->handler()->hydrateObjectMetadata($entity, $schema);
+			$this->assertSame('Acme B.V.', $entity->getName(), 'round '.$round);
+		}
+	}//end testARelationNotFoundInItsSchemaFallsBackToEveryTable()
+
 	public function testEmptyConfiguredValuesFallBackToCommonFields(): void {
 		$entity = new ObjectEntity();
 		$entity->setName('kept');

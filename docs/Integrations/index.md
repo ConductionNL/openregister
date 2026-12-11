@@ -20,7 +20,7 @@ Open Register ships **18 leaves** plus the 5 always-available built-ins. Every l
 
 ### Always-available built-ins
 
-- **[Files](../features/files)** — files attached to an object (magic-column).
+- **[Files](../Features/files.md)** — files attached to an object (magic-column).
 - **Notes** — free-form notes (link-table). Documented under the [pluggable integration registry](./pluggable-integration-registry.md).
 - **Tags** — system tags (link-table).
 - **Tasks** — to-dos (link-table).

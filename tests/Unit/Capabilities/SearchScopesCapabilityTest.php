@@ -38,8 +38,9 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 /**
  * @covers \OCA\OpenRegister\Capabilities\SearchScopesCapability
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 final class SearchScopesCapabilityTest extends TestCase {
 
@@ -142,7 +143,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testOffersOnlyTheScopesOfReadableSchemas(): void {
 		$this->signIn('alice');
@@ -189,7 +190,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAScopeIsOfferedInLowerCase(): void {
 		$this->signIn('admin');
@@ -203,7 +204,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAReadCheckThatThrowsKeepsTheSchemaOut(): void {
 		$this->signIn('bob');
@@ -227,7 +228,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testNobodySignedInIsOfferedNothing(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -241,7 +242,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testIsExcludedFromTheInitialState(): void {
 		self::assertInstanceOf(IInitialStateExcludedCapability::class, $this->capability());
@@ -252,7 +253,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testOffersTheProviderIdentitiesOfTheReadableSchemas(): void {
 		$this->signIn('alice');
@@ -285,7 +286,7 @@ final class SearchScopesCapabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testOffersNoProviderIdentityWithoutAUser(): void {
 		$this->permissions->expects(self::never())->method('hasPermission');

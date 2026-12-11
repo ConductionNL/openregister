@@ -82,7 +82,7 @@ class RelationHandler {
 	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard the referrer tables are read under.
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		private readonly RelationHandlerStores $stores,
@@ -305,7 +305,7 @@ class RelationHandler {
 	 *
 	 * Rows are serialised rather than entities, and each carries a `relation`
 	 * block naming the property the link came in through and what it is called
-	 * from each side (openspec/changes/relation-types-with-inverses).
+	 * from each side (openspec/changes/archive/2026-12-05-relation-types-with-inverses).
 	 *
 	 * @param RelationLookup $lookup The object, paging, access filters and pinned register and schema.
 	 *
@@ -609,7 +609,7 @@ class RelationHandler {
 	 *
 	 * @return array<string, mixed> The row, with `relation` attached.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function withRelation(array $row, RelationLink $link): array {
 		if ($this->stores->relationTypes === null) {

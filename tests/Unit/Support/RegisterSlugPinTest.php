@@ -78,6 +78,10 @@ class RegisterSlugPinTest extends TestCase {
 		'/\'register\'\s*=>\s*\'([a-zA-Z0-9_-]+)\'/',
 		'/\bconst\s+[A-Z0-9_]*REGISTER[A-Z0-9_]*\s*=\s*\'([a-zA-Z0-9_-]+)\'/',
 		'/\$[a-zA-Z0-9_]*(?:[Rr]egister|[Ss]lug)[a-zA-Z0-9_]*\s*=\s*\'([a-zA-Z0-9_-]+)\'/',
+		// A `??` or `?:` default in register position falls back to the literal
+		// whenever the input lacks a register: the shape RegisterSlugResolverInterface
+		// warns reinstates the pin (#3579).
+		'/(?:\bregister:|\'register\'\s*=>)\s*\(?[^,;]*?\?[?:]\s*\'([a-zA-Z0-9_-]+)\'/',
 	];
 
 	/**
@@ -178,6 +182,7 @@ class RegisterSlugPinTest extends TestCase {
 			'/\'register\'\s*=>\s*\'([a-zA-Z0-9_-]+)\'/'              => "'filters' => ['register' => 'openbuild', 'schema' => 'application'],",
 			'/\bconst\s+[A-Z0-9_]*REGISTER[A-Z0-9_]*\s*=\s*\'([a-zA-Z0-9_-]+)\'/' => "\tprivate const OB_REGISTER_SLUG = 'openbuild';",
 			'/\$[a-zA-Z0-9_]*(?:[Rr]egister|[Ss]lug)[a-zA-Z0-9_]*\s*=\s*\'([a-zA-Z0-9_-]+)\'/' => "\t\t\$register = 'openbuild';",
+			'/(?:\bregister:|\'register\'\s*=>)\s*\(?[^,;]*?\?[?:]\s*\'([a-zA-Z0-9_-]+)\'/' => "\t\tregister: (\$data['register'] ?? 'openconnector'),",
 		];
 
 		$superseded = RegisterSlugAliases::supersededSlugs();

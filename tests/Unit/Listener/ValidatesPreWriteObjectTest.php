@@ -103,10 +103,10 @@ final class ValidatesPreWriteObjectTest extends TestCase {
 
 		$listener->handle($event);
 
-		$this->assertCount(expectedCount: 1, haystack: $listener->calls);
-		$this->assertSame(expected: $event, actual: $listener->calls[0]['event']);
-		$this->assertSame(expected: $object, actual: $listener->calls[0]['object']);
-		$this->assertSame(expected: ['id' => 'uuid-1', 'name' => 'Amsterdam'], actual: $listener->calls[0]['data']);
+		$this->assertCount(1, $listener->calls);
+		$this->assertSame($event, $listener->calls[0]['event']);
+		$this->assertSame($object, $listener->calls[0]['object']);
+		$this->assertSame(['id' => 'uuid-1', 'name' => 'Amsterdam'], $listener->calls[0]['data']);
 	}//end testCreatingEventValidatesTheCreatedObject()
 
 	/**
@@ -122,10 +122,10 @@ final class ValidatesPreWriteObjectTest extends TestCase {
 
 		$listener->handle($event);
 
-		$this->assertCount(expectedCount: 1, haystack: $listener->calls);
-		$this->assertSame(expected: $event, actual: $listener->calls[0]['event']);
-		$this->assertSame(expected: $new, actual: $listener->calls[0]['object']);
-		$this->assertSame(expected: ['id' => 'uuid-1', 'name' => 'new'], actual: $listener->calls[0]['data']);
+		$this->assertCount(1, $listener->calls);
+		$this->assertSame($event, $listener->calls[0]['event']);
+		$this->assertSame($new, $listener->calls[0]['object']);
+		$this->assertSame(['id' => 'uuid-1', 'name' => 'new'], $listener->calls[0]['data']);
 	}//end testUpdatingEventValidatesTheNewObject()
 
 	/**
@@ -138,7 +138,7 @@ final class ValidatesPreWriteObjectTest extends TestCase {
 
 		$listener->handle(new ObjectDeletingEvent(object: $this->objectWith(data: ['name' => 'x'])));
 
-		$this->assertSame(expected: [], actual: $listener->calls);
+		$this->assertSame([], $listener->calls);
 	}//end testOtherEventsAreIgnored()
 
 	/**
@@ -154,7 +154,7 @@ final class ValidatesPreWriteObjectTest extends TestCase {
 
 		$listener->handle(new ObjectCreatingEvent(object: $object));
 
-		$this->assertCount(expectedCount: 1, haystack: $listener->calls);
-		$this->assertSame(expected: ['id' => 'uuid-2'], actual: $listener->calls[0]['data']);
+		$this->assertCount(1, $listener->calls);
+		$this->assertSame(['id' => 'uuid-2'], $listener->calls[0]['data']);
 	}//end testObjectWithoutDataReadsAsItsIdentifier()
 }//end class

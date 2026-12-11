@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
+ * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
@@ -56,6 +56,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
 class GetObjectSourcedReadParityTest extends TestCase {
 	/** @var list<PermissionAsk> The read questions the permission check was asked. */
 	private array $asked = [];

@@ -38,6 +38,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -63,6 +65,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
+use XMLReader;
 
 /**
  * Serves the export of a register and schema's objects.
@@ -95,6 +98,32 @@ class ObjectExportController extends Controller {
 	}//end __construct()
 
 	/**
+	 * The refusal of an export whose schema asks for a purpose the request does not carry, or null.
+	 *
+	 * Without a guard in the container (an older one) the export reads as before.
+	 *
+	 * @param Register $register The register exported.
+	 * @param Schema   $schema   The schema exported.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the export may proceed.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 */
+	private function purposeRefusal(Register $register, Schema $schema): ?JSONResponse {
+		if ($this->container->has(ReadPurposeCheckInterface::class) === false) {
+			return null;
+		}
+
+		try {
+			$this->container->get(ReadPurposeCheckInterface::class)->enforce(register: $register, schema: $schema);
+		} catch (ReadPurposeRefusalReaderInterface $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
+		return null;
+	}//end purposeRefusal()
+
+	/**
 	 * Export objects to specified format
 	 *
 	 * @param string $register The register slug or identifier
@@ -119,7 +148,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/export-pdf-format/spec.md
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 10, period: 60)]
@@ -150,6 +179,13 @@ class ObjectExportController extends Controller {
 			// register a boundary: a fallback lookup would be a second, unscoped
 			// chance to find *a* schema with this slug, which is the whole defect.
 			return new JSONResponse(data: ['error' => 'Register or schema not found'], statusCode: 404);
+		}
+
+		// DOELBINDING, before any row is read (#3976): an export answers the
+		// schema's objects in bulk, so it needs the purpose show() needs.
+		$purposeRefusal = $this->purposeRefusal(register: $registerEntity, schema: $schemaEntity);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
 		}
 
 		// WITHOUT A SESSION the public principal exports, through its own path:
@@ -205,7 +241,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return bool True when there is no signed-in user.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function exportsAsThePublic(): bool {
 		return ($this->userSession->getUser() === null);
@@ -219,7 +255,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The page with its paging headers, or the refusal.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function publicExport(ObjectExport $export, string $format): DataDownloadResponse|JSONResponse {
 		$service = null;
@@ -490,7 +526,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return DataDownloadResponse The file.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	private function odsExport(ObjectExport $export): DataDownloadResponse {
 		$spreadsheet = $this->exportService->exportToExcel(
@@ -551,7 +587,9 @@ class ObjectExportController extends Controller {
 			);
 		}
 
-		$refusal = $rightService->refusalFor(schema: $schema);
+		// The rows are read as the caller with RBAC (ExportService), so a
+		// row grant on read may export the rows it selects (REQ-EXP-003).
+		$refusal = $rightService->refusalForFilteredList(schema: $schema);
 		if ($refusal === null) {
 			return null;
 		}
@@ -627,7 +665,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordExportRun(ObjectExport $export, ServedExport $served): void {
 		try {
@@ -734,7 +772,7 @@ class ObjectExportController extends Controller {
 	 */
 	private static function countXmlExportRows(string $xml): int {
 		$previous = libxml_use_internal_errors(true);
-		$reader = new \XMLReader();
+		$reader = new XMLReader();
 		$count = 0;
 		if ($reader->XML($xml) === true) {
 			while ($reader->read() === true) {

@@ -19,12 +19,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-rule-digest-is-part-of-the-hash-chain
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
@@ -35,6 +35,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,6 +43,10 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\AuditHashService
  * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Db\EndpointLog
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class AuditHashReadRuleChainTest extends TestCase {
 
@@ -189,11 +194,11 @@ class AuditHashReadRuleChainTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider tampering
 	 *
 	 * @param string      $column The column changed in the database.
 	 * @param string|null $value  The value written over it.
 	 */
+	#[DataProvider('tampering')]
 	public function testTamperingWithASealedRuleBreaksTheChainAtThatEntry(string $column, ?string $value): void {
 		$this->seal(1, ['rule_digest' => null, 'rule_version' => null]);
 		$this->seal(2, ['rule_digest' => str_repeat('a', 64), 'rule_version' => '1.4.0']);

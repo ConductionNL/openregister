@@ -21,7 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
@@ -43,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPosture
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningReading
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningSettingsStore
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class HardeningReportServiceGoldenTest extends TestCase {
 
@@ -80,9 +83,7 @@ class HardeningReportServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testControlsGolden(array $password, array $session, ?int $throttler, ?int $upload, array $stored, array $ints): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -104,7 +105,7 @@ class HardeningReportServiceGoldenTest extends TestCase {
 		$service = new HardeningReportService(
 			new HardeningPosture(
 				new HardeningPolicy($appConfig),
-				new HardeningSettingsStore($appConfig, $this->createMock(AuditTrailMapperInterface::class), $this->createMock(LoggerInterface::class)),
+				new HardeningSettingsStore($appConfig, new AuditTrailRecorder($this->createMock(AuditTrailMapperInterface::class)), $this->createMock(LoggerInterface::class)),
 				$this->createMock(HardeningAuditWriter::class),
 				$platform
 			),

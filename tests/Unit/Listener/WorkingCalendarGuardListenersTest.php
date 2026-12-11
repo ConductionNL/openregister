@@ -93,8 +93,8 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->schemas = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->timers = $this->createMock(originalClassName: FlowTimerMapper::class);
+		$this->schemas = $this->createMock(SchemaMapper::class);
+		$this->timers = $this->createMock(FlowTimerMapper::class);
 		$this->guard = new WorkingCalendarWriteGuard(schemas: $this->schemas, timers: $this->timers);
 	}//end setUp()
 
@@ -127,7 +127,7 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 	private function validationListener(): WorkingCalendarValidationListener {
 		return new WorkingCalendarValidationListener(
 			guard: $this->guard,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end validationListener()
 
@@ -140,8 +140,8 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectCreatingEvent(object: $this->objectOf(data: WorkingCalendarYearBoundaryTest::dutchMunicipal()));
 		$this->validationListener()->handle($event);
 
-		self::assertFalse(condition: $event->isPropagationStopped());
-		self::assertSame(expected: [], actual: $event->getErrors());
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getErrors());
 	}//end testAValidCalendarIsSaved()
 
 	/**
@@ -160,9 +160,9 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectCreatingEvent(object: $this->objectOf(data: $definition));
 		$this->validationListener()->handle($event);
 
-		self::assertTrue(condition: $event->isPropagationStopped());
-		self::assertSame(expected: WorkingCalendarValidationListener::ERROR_CODE, actual: $event->getErrors()['code']);
-		self::assertStringContainsString(needle: 'declare computed rules', haystack: (string)$event->getErrors()['message']);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(WorkingCalendarValidationListener::ERROR_CODE, $event->getErrors()['code']);
+		self::assertStringContainsString('declare computed rules', (string)$event->getErrors()['message']);
 	}//end testAnEnumeratedOnlyCalendarIsRefusedOnCreate()
 
 	/**
@@ -180,8 +180,8 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		);
 		$this->validationListener()->handle($event);
 
-		self::assertTrue(condition: $event->isPropagationStopped());
-		self::assertStringContainsString(needle: 'hoursPerWorkingDay', haystack: (string)$event->getErrors()['message']);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertStringContainsString('hoursPerWorkingDay', (string)$event->getErrors()['message']);
 	}//end testAMissingHoursPerWorkingDayIsRefusedOnUpdate()
 
 	/**
@@ -198,7 +198,7 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectCreatingEvent(object: $this->objectOf(data: $definition, schemaSlug: 'zaak'));
 		$this->validationListener()->handle($event);
 
-		self::assertFalse(condition: $event->isPropagationStopped());
+		self::assertFalse($event->isPropagationStopped());
 	}//end testAnObjectOfAnotherSchemaIsLeftAlone()
 
 	/**
@@ -219,7 +219,7 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		);
 		$this->validationListener()->handle($event);
 
-		self::assertFalse(condition: $event->isPropagationStopped(), message: 'a PATCH that never touched the slug must not be refused for it');
+		self::assertFalse($event->isPropagationStopped(), 'a PATCH that never touched the slug must not be refused for it');
 	}//end testAnUpdateThatOmitsTheSlugKeepsTheStoredOne()
 
 	/**
@@ -230,7 +230,7 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 	private function deleteListener(): WorkingCalendarDeleteGuardListener {
 		return new WorkingCalendarDeleteGuardListener(
 			guard: $this->guard,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end deleteListener()
 
@@ -249,13 +249,13 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectDeletingEvent(object: $this->objectOf(data: ['slug' => 'gemeente-x']));
 		$this->deleteListener()->handle($event);
 
-		self::assertTrue(condition: $event->isPropagationStopped());
+		self::assertTrue($event->isPropagationStopped());
 		$errors = $event->getErrors();
-		self::assertSame(expected: WorkingCalendarDeleteGuardListener::ERROR_CODE, actual: $errors['code']);
-		self::assertSame(expected: 409, actual: $errors['status'], message: 'a referenced row is a conflict, not a malformed body');
-		self::assertSame(expected: 1, actual: $errors['openTimers']);
-		self::assertSame(expected: ['11111111-1111-1111-1111-111111111111'], actual: $errors['timers']);
-		self::assertStringContainsString(needle: 'gemeente-x', haystack: (string)$errors['message']);
+		self::assertSame(WorkingCalendarDeleteGuardListener::ERROR_CODE, $errors['code']);
+		self::assertSame(409, $errors['status'], 'a referenced row is a conflict, not a malformed body');
+		self::assertSame(1, $errors['openTimers']);
+		self::assertSame(['11111111-1111-1111-1111-111111111111'], $errors['timers']);
+		self::assertStringContainsString('gemeente-x', (string)$errors['message']);
 	}//end testACalendarWithAnArmedTimerSurvivesTheDelete()
 
 	/**
@@ -270,8 +270,8 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectLeavingEvent(object: $this->objectOf(data: ['slug' => 'gemeente-x']));
 		$this->deleteListener()->handle($event);
 
-		self::assertTrue(condition: $event->isPropagationStopped());
-		self::assertSame(expected: WorkingCalendarDeleteGuardListener::ERROR_CODE, actual: $event->getErrors()['code']);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(WorkingCalendarDeleteGuardListener::ERROR_CODE, $event->getErrors()['code']);
 	}//end testACalendarWithAnArmedTimerDoesNotMoveAway()
 
 	/**
@@ -286,7 +286,7 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectDeletingEvent(object: $this->objectOf(data: ['slug' => 'gemeente-x']));
 		$this->deleteListener()->handle($event);
 
-		self::assertFalse(condition: $event->isPropagationStopped());
+		self::assertFalse($event->isPropagationStopped());
 	}//end testACalendarNoOpenTimerNamesIsDeleted()
 
 	/**
@@ -310,8 +310,8 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectDeletingEvent(object: $this->objectOf(data: ['slug' => 'gemeente-x']));
 		$this->deleteListener()->handle($event);
 
-		self::assertSame(expected: 11, actual: $event->getErrors()['openTimers']);
-		self::assertCount(expectedCount: WorkingCalendarWriteGuard::BLOCKER_SAMPLE, haystack: $event->getErrors()['timers']);
+		self::assertSame(11, $event->getErrors()['openTimers']);
+		self::assertCount(WorkingCalendarWriteGuard::BLOCKER_SAMPLE, $event->getErrors()['timers']);
 	}//end testTheCountIsReadFromTheDatabaseNotFromTheCappedSample()
 
 	/**
@@ -325,6 +325,6 @@ class WorkingCalendarGuardListenersTest extends TestCase {
 		$event = new ObjectDeletingEvent(object: $this->objectOf(data: ['slug' => 'gemeente-x'], schemaSlug: 'zaak'));
 		$this->deleteListener()->handle($event);
 
-		self::assertFalse(condition: $event->isPropagationStopped());
+		self::assertFalse($event->isPropagationStopped());
 	}//end testDeletingAnObjectOfAnotherSchemaIsNotGuarded()
 }//end class

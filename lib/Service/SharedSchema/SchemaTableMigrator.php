@@ -26,7 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SharedSchema;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IConfig;
@@ -79,16 +80,18 @@ class SchemaTableMigrator {
 	 *
 	 * @param IDBConnection   $db          Database connection for the row move.
 	 * @param IConfig         $config      System config, read for `dbtableprefix`.
-	 * @param MagicMapperInterface     $magicMapper Magic-table DDL and introspection.
+	 * @param ObjectTablesInterface    $tables      Magic-table DDL and introspection (the Core tables port).
 	 * @param LoggerInterface $logger      Audit trail for every mutation.
+	 * @param ObjectIndexInvalidatorInterface|null $objectIndex Marked incomplete when rows move between tables.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly IConfig $config,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTablesInterface $tables,
 		private readonly LoggerInterface $logger,
+		private readonly ?ObjectIndexInvalidatorInterface $objectIndex=null,
 	) {
 	}//end __construct()
 
@@ -233,7 +236,7 @@ class SchemaTableMigrator {
 	 */
 	private function columnsOf(string $table): array {
 		try {
-			return array_map('strval', array_keys($this->magicMapper->getExistingTableColumns(tableName: $table)));
+			return array_map('strval', array_keys($this->tables->getExistingTableColumns(tableName: $table)));
 		} catch (Throwable $e) {
 			unset($e);
 			return [];
@@ -258,7 +261,7 @@ class SchemaTableMigrator {
 			$transient->hydrate($definition);
 			return array_map(
 				'strval',
-				array_keys($this->magicMapper->buildTableColumnsFromSchema(schema: $transient))
+				array_keys($this->tables->buildTableColumnsFromSchema(schema: $transient))
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -358,8 +361,8 @@ class SchemaTableMigrator {
 	 * @return string The bare (unprefixed) target table name.
 	 */
 	private function ensureTargetTable(RegisterSchema $table): string {
-		$this->magicMapper->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
-		return $this->magicMapper->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+		$this->tables->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
+		return $this->tables->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 	}//end ensureTargetTable()
 
 	/**
@@ -459,6 +462,8 @@ class SchemaTableMigrator {
 		);
 
 		$this->rewriteUris(table: $table, restamp: $restamp);
+		// Rows moved between tables by SQL: the object index no longer says where they live.
+		$this->objectIndex?->markIncomplete(reason: 'rows moved into ' . $table);
 
 		return $rows;
 	}//end restamp()
@@ -590,7 +595,7 @@ class SchemaTableMigrator {
 	 * @throws RuntimeException When the name is not a plain SQL identifier.
 	 */
 	private static function quoteIdentifier(string $name, string $quote): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1) {
 			throw new RuntimeException(sprintf('Refusing to quote unsafe identifier "%s".', $name));
 		}
 

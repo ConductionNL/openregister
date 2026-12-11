@@ -152,7 +152,9 @@ final class ChunkRelationCarryOver {
 			->andWhere(
 				$expr->orX(
 					$expr->isNull('bases'),
-					$expr->in('bases', $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
+					// Compared as text: `bases` is a json column, and PostgreSQL has no
+					// equality operator for json, so a bare IN failed every re-extraction.
+					$expr->in($expr->castColumn('bases', IQueryBuilder::PARAM_STR), $qb->createNamedParameter(['', '[]'], IQueryBuilder::PARAM_STR_ARRAY))
 				)
 			)
 			->andWhere($expr->neq('detection_method', $qb->createNamedParameter(DetectionMethod::MANUAL)));

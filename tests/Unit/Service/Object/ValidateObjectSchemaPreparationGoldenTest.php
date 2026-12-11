@@ -67,7 +67,7 @@ class ValidateObjectSchemaPreparationGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testScenariosMatchTheGolden()
 
 	/**
@@ -209,7 +209,7 @@ class ValidateObjectSchemaPreparationGoldenTest extends TestCase {
 		}
 
 		if (is_array($result) === true) {
-			$this->assertSame(expected: ['kept' => true], actual: $result[1]);
+			$this->assertSame(['kept' => true], $result[1]);
 			$result = $result[0];
 		}
 

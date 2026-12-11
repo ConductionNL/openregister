@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Hinge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Hinge;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -116,9 +117,7 @@ final class LensResolverAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider outcomes
-	 */
+	#[DataProvider('outcomes')]
 	public function testOutcome(bool $mayRead, bool $schemaReadable, bool $rbac, mixed $expected): void {
 		$data = $this->resolver($mayRead, $schemaReadable)->apply($this->lensSchema(), ['besluit' => 'https://x/uuid-besluit'], $rbac);
 

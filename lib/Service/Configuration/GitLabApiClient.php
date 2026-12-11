@@ -101,7 +101,7 @@ class GitLabApiClient {
 	 *
 	 * @throws GuzzleException If the request fails.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function sendJson(string $method, string $path, array $body): mixed {
 		$response = $this->client->request($method, $this->apiBase.$path, ['json' => $body, 'headers' => $this->settings->headers()]);

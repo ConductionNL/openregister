@@ -12,7 +12,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -53,6 +53,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\OasSources
  * @uses \OCA\OpenRegister\Service\Oas\OasIssue
+ * @uses \OCA\OpenRegister\Service\Oas\OasByKeyPaths
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  */
 class OasServiceCreateOasGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/oas-create-oas-golden.json';
@@ -107,7 +111,7 @@ class OasServiceCreateOasGoldenTest extends TestCase {
 		}
 
 		try {
-			$service->createOas('1', true);
+			$service->createStrictOas('1');
 			$actual['strict'] = 'returned';
 		} catch (OasValidationException $e) {
 			$actual['strict'] = $e->getMessage();

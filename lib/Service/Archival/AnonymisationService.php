@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class AnonymisationService {
 	 *
 	 * @return array<string, mixed> The anonymised payload.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function apply(array $payload, SaltedProfile $profile): array {
 		$pass = new AnonymisationPass(profile: $profile, payload: $payload);
@@ -102,7 +102,7 @@ class AnonymisationService {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function report(PayloadChange $change, string $profileName = ''): array {
 		$split = $this->split(change: $change);
@@ -176,7 +176,7 @@ class AnonymisationService {
 	 *
 	 * @return string The token.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function pseudonymFor(string $value, string $salt): string {
 		return 'anon-'.substr(hash('sha256', $salt.'::'.mb_strtolower(trim($value))), 0, 16);

@@ -45,7 +45,6 @@ use OCA\OpenRegister\Db\SchemaRunEntry;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
  * Population revalidation orchestrator.
@@ -90,11 +89,11 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object read/save pipeline.
+	 * The run ledger and the object population, resolved on first use.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var SchemaPopulationRuns
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private readonly SchemaPopulationRuns $runs;
 
 	/**
 	 * Constructor.
@@ -109,7 +108,7 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 		$this->runMapper      = $runs->runMapper;
 		$this->runEntryMapper = $runs->runEntryMapper;
 		$this->schemaMapper   = $runs->schemaMapper;
-		$this->objectService  = $runs->objectService;
+		$this->runs           = $runs;
 	}//end __construct()
 
 	/**
@@ -204,11 +203,12 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 		$errors = $this->validate(object: $object, schema: $batch->schema);
 		if (count($errors) === 0) {
 			$batch->tally(key: 'valid');
-		} else {
-			$batch->tally(key: 'invalid');
-			$this->recordEntry(run: $batch->run, entry: $this->invalidEntry(object: $object, errors: $errors));
+			$batch->markProcessed();
+			return;
 		}
 
+		$batch->tally(key: 'invalid');
+		$this->recordEntry(run: $batch->run, entry: $this->invalidEntry(object: $object, errors: $errors));
 		$batch->markProcessed();
 	}//end revalidateOne()
 

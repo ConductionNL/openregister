@@ -211,23 +211,27 @@ class UpdateFileHandler {
 	public function updateFile(FileOverwrite $overwrite): File {
 		$this->note(level: 'debug', message: "Original file path received: '$overwrite->filePath'");
 		$file = $this->findFile(filePath: $overwrite->filePath, object: $overwrite->object);
+		if ($file instanceof File === false) {
+			throw new Exception('Path ' . $overwrite->filePath . ' is a folder, not a file');
+		}
+
 		return $this->applyChange(file: $file, change: new FileContentChange(content: $overwrite->content, tags: $overwrite->tags));
 	}//end updateFile()
 
 	/**
 	 * Write the new content when it differs, then replace the user tags.
 	 *
-	 * @param Node              $file   The file found for the update.
+	 * @param File              $file   The file found for the update.
 	 * @param FileContentChange $change The new content and tags.
 	 *
-	 * @return Node The updated file.
+	 * @return File The updated file.
 	 *
 	 * @throws Exception If file operations fail.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function applyChange(Node $file, FileContentChange $change): Node {
-		if ($change->content !== null && $file instanceof File) {
+	private function applyChange(File $file, FileContentChange $change): File {
+		if ($change->content !== null) {
 			$this->writeContentIfChanged(file: $file, content: $change->content);
 		}
 
@@ -664,15 +668,25 @@ class UpdateFileHandler {
 	}//end writeContent()
 
 	/**
-	 * String content decoded when it is base64; a stream resource as given.
+	 * String content decoded when it is base64; a stream resource, or a string
+	 * that is not base64 (raw bytes), as given.
+	 *
+	 * The strict decode answers false for raw bytes; that false must not reach
+	 * base64_encode(), which only takes a string (it threw a TypeError, so an
+	 * update with raw content always failed with 500).
 	 *
 	 * @param mixed $content A byte string or a readable stream resource
 	 *
 	 * @return mixed The content to write
 	 */
 	private function decodedBase64(mixed $content): mixed {
-		if (is_resource($content) === false && base64_encode(base64_decode($content, true)) === $content) {
-			return base64_decode($content);
+		if (is_string($content) === false) {
+			return $content;
+		}
+
+		$decoded = base64_decode($content, true);
+		if ($decoded !== false && base64_encode($decoded) === $content) {
+			return $decoded;
 		}
 
 		return $content;

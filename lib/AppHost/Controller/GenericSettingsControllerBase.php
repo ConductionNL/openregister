@@ -62,6 +62,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
+use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
 use OCA\OpenRegister\AppHost\Service\GenericSettingsService;
 use OCA\OpenRegister\AppHost\Settings\GenericAdminSettings;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -124,7 +125,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 			unset($settings['register']);
 		}
 
-		return new JSONResponse($settings);
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
 	}//end index()
 
 	/**
@@ -137,13 +138,21 @@ abstract class GenericSettingsControllerBase extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: GenericAdminSettings::class)]
 	public function update(): JSONResponse {
+		$params = $this->request->getParams();
 		try {
-			$settings = $this->settingsService->updateSettings($this->request->getParams());
+			// The toggles first: an undeclared key refuses the whole request, settings included.
+			if (is_array($params['features'] ?? null) === true) {
+				$this->settingsService->updateFeatures($params['features']);
+			}
+
+			$settings = $this->settingsService->updateSettings($params);
+		} catch (FeatureToggleRefusedException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage(), 'error' => 'feature-toggle-refused'], statusCode: 422);
 		} catch (Throwable $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to update settings');
 		}
 
-		return new JSONResponse($settings);
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
 	}//end update()
 
 	/**

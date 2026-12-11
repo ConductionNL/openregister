@@ -1237,8 +1237,10 @@ class UserService implements UserServiceInterface {
 	/**
 	 * Export personal data for the current user (GDPR Article 20)
 	 *
-	 * Assembles profile data, organisation memberships, and audit trail entries
-	 * into a downloadable JSON structure. Rate limited to once per hour.
+	 * Assembles profile data, organisation memberships, the objects the user
+	 * owns (at most OwnedObjectsExport::LIMIT, read under the user's own read
+	 * rules) and audit trail entries into a downloadable JSON structure. Rate
+	 * limited to once per hour.
 	 *
 	 * @param IUser $user The user requesting data export
 	 *
@@ -1287,7 +1289,7 @@ class UserService implements UserServiceInterface {
 			'exportDate' => date('c'),
 			'profile' => $profile,
 			'organisations' => $profile['organisations'] ?? [],
-			'objects' => [],
+			'objects' => ($this->storage->ownedObjects?->forUser(userId: $userId) ?? []),
 			'auditTrail' => $auditTrail,
 		];
 	}//end exportPersonalData()
@@ -1619,7 +1621,7 @@ class UserService implements UserServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	private function auditToken(string $action, array $token, string $ownerId): void {
 		(new AuditEntryRecorder(trail: $this->storage->auditEntries, logger: $this->platform->logger))->record(
@@ -1782,7 +1784,7 @@ class UserService implements UserServiceInterface {
 			'm' => 'minutes',
 		];
 
-		$interval = $intervalMap[$unit] ?? 'days';
+		$interval = $intervalMap[$unit];
 		$date = new DateTime();
 		$date->modify('+' . $value . ' ' . $interval);
 

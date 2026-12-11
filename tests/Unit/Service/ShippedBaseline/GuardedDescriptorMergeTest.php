@@ -530,4 +530,88 @@ class GuardedDescriptorMergeTest extends TestCase {
 		$this->assertEquals($local, $result['merged']['authorization']);
 		$this->assertSame([], $result['replacedLocal']);
 	}//end testADecisionKeepsALocalBlockTheShippedDefinitionLacks()
+
+	/**
+	 * 🔴 An ordered list keeps its order through the merge.
+	 *
+	 * A classification scale's `levels` rank from low to high. Sorted, the
+	 * default clearance `intern` admitted `beperkt_openbaar`, `confidentieel`
+	 * and `geheim` and refused `openbaar` (dossiq informatieobject, 6 Dec).
+	 *
+	 * @return void
+	 */
+	public function testAnOrderedListKeepsItsOrderThroughTheMerge(): void {
+		$levels = ['openbaar', 'beperkt_openbaar', 'intern', 'zaakvertrouwelijk', 'geheim'];
+		$baseline = $this->shipped();
+		$live = $baseline;
+		$incoming = $baseline;
+		$incoming['configuration']['x-openregister-classification']['levels'] = $levels;
+		$incoming['properties']['zaaknummer']['enum'] = ['z', 'a'];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame($levels, $result['merged']['configuration']['x-openregister-classification']['levels']);
+		$this->assertSame(['z', 'a'], $result['merged']['properties']['zaaknummer']['enum']);
+		$this->assertSame($levels, $result['baseline']['configuration']['x-openregister-classification']['levels']);
+	}//end testAnOrderedListKeepsItsOrderThroughTheMerge()
+
+	/**
+	 * A list an earlier import stored sorted gets the app's order back.
+	 *
+	 * The comparison reads both as the same, so the part is settled and the
+	 * app's copy is written.
+	 *
+	 * @return void
+	 */
+	public function testAListStoredSortedGetsTheAppsOrderBack(): void {
+		$levels = ['openbaar', 'intern', 'geheim'];
+		$sorted = ['geheim', 'intern', 'openbaar'];
+		$baseline = $this->shipped();
+		$baseline['configuration']['x-openregister-classification']['levels'] = $sorted;
+		$live = $baseline;
+		$incoming = $baseline;
+		$incoming['configuration']['x-openregister-classification']['levels'] = $levels;
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame($levels, $result['merged']['configuration']['x-openregister-classification']['levels']);
+		$this->assertSame([], $result['conflicts']);
+	}//end testAListStoredSortedGetsTheAppsOrderBack()
+
+	/**
+	 * The destruction-list schema imported at 1.0.0 (no authorization) takes the
+	 * authorization 1.1.0 ships: the instance's empty block (`getAuthorization() ?? []`)
+	 * is no local change against a baseline that has none.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade(): void {
+		$descriptor = json_decode((string) file_get_contents(__DIR__ . '/../../../../lib/Settings/destruction_list_register.json'), true);
+		$schema     = $descriptor['components']['schemas']['destructionList'];
+		$incoming   = ['properties' => $schema['properties'], 'required' => $schema['required'], 'authorization' => $schema['authorization']];
+		$baseline   = ['properties' => $schema['properties'], 'required' => $schema['required']];
+		$live       = $baseline + ['authorization' => []];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame([], $result['conflicts']);
+		foreach (['read', 'create', 'update', 'delete'] as $action) {
+			$this->assertEqualsCanonicalizing(['archivaris', 'admin'], $result['merged']['authorization'][$action], $action);
+		}
+	}//end testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade()
+
+	/**
+	 * A block the instance itself filled in is still its own: only an EMPTY one equals absence.
+	 *
+	 * @return void
+	 */
+	public function testALocalAuthorizationAgainstAnAbsentBaselineStaysLocal(): void {
+		$baseline = $this->shipped();
+		$live     = $baseline + ['authorization' => ['read' => ['medewerkers']]];
+		$incoming = $baseline + ['authorization' => ['read' => ['admin']]];
+
+		$result = $this->merge->mergeRevisions(revisions: new DescriptorRevisions(baseline: $baseline, live: $live, incoming: $incoming));
+
+		$this->assertSame(['medewerkers'], $result['merged']['authorization']['read']);
+	}//end testALocalAuthorizationAgainstAnAbsentBaselineStaysLocal()
 }//end class

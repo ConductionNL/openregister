@@ -42,6 +42,8 @@ use Psr\Log\NullLogger;
 #[CoversClass(AdvisoryLockStore::class)]
 #[UsesClass(LockRequest::class)]
 #[UsesClass(LockedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 class AdvisoryLockStoreClaimTest extends TestCase {
 
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 
 declare(strict_types=1);
@@ -38,6 +38,8 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
  * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
  * @uses   \OCA\OpenRegister\Files\Db\MailHeader
+ * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
+ * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
 final class MailThreadContractTest extends TestCase {
 

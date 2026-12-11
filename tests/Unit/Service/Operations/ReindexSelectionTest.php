@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -222,13 +222,18 @@ final class ReindexSelectionTest extends TestCase {
 				$this->assertSame($admin, $user);
 				return $operation();
 			});
-		// uuid-00042 is no longer readable; the rest come back, a batch at a time.
-		$batches = [];
-		$this->objects->method('searchObjects')->willReturnCallback(function (array $query, bool $rbac, bool $multi, SearchOptions $options) use (&$batches): array {
-			$this->assertSame([], $query);
-			$batch = (array)$options->selection->ids;
-			$batches[] = count($batch);
-			return $this->entities(uuids: array_values(array_diff($batch, ['uuid-00042'])));
+		// An id selection names no register or schema, so each object is found
+		// by its uuid in its own table, never through a search (which does not
+		// reach the per-schema tables). uuid-00042 is no longer readable.
+		$this->objects->expects($this->never())->method('searchObjects');
+		$found = [];
+		$this->objects->method('findSilent')->willReturnCallback(function (string $id) use (&$found): ObjectEntity {
+			$found[] = $id;
+			if ($id === 'uuid-00042') {
+				throw new RuntimeException('Object not found');
+			}
+
+			return $this->entities(uuids: [$id])[0];
 		});
 		// Object 7 fails to extract; object 1 has two files, re-extracted with force.
 		$this->extractor->method('extractObject')->willReturnCallback(function (int $objectId, bool $forceReExtract): void {
@@ -265,7 +270,7 @@ final class ReindexSelectionTest extends TestCase {
 		);
 		$this->assertFalse($final['failuresTruncated']);
 		$this->assertSame([11, 12], $reextracted);
-		$this->assertSame([100, 100, 50], $batches);
+		$this->assertSame($uuids, $found);
 	}
 
 	public function testARunWhoseSelectionIsGoneFailsAndClearsItsKey(): void {

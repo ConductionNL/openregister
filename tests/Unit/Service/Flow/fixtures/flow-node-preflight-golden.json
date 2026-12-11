@@ -120,7 +120,7 @@
         "logged": []
     },
     "assertRunnable: pre-inversion edges": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 3 step(s) this instance cannot run as written: \"openregister.plain\" (step e1) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"x.y\" (step named) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"nodot\" (step 2) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 3 step(s) this instance cannot run as written: \"openregister.plain\" (step e1) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"x.y\" (step named) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"nodot\" (step 2) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: healthy": {
@@ -167,7 +167,7 @@
         "logged": []
     },
     "assertRunnable: index as step id": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"nodot\" (step nm) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\". Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"nodot\" (step nm) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\". A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": [
             {
                 "message": "[FlowNodePreflight] Flow \"golden\" uses step type \"missing.thing\", which app \"missing\" owns. That app is not enabled here, so this flow cannot run until it is.",
@@ -199,7 +199,7 @@
         "logged": []
     },
     "assertRunnable: unknown keys": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — config key(s) c, d, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — config key(s) c, d, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: empty vocabulary": {
@@ -219,7 +219,7 @@
         "logged": []
     },
     "assertRunnable: empty vocabulary": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.end\" (step n) — config key(s) q, which that node never reads; it reads no config at all. Ignored keys make the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.end\" (step n) — config key(s) q, which that node never reads; it reads no config at all. Ignored keys make the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: onError default": {
@@ -276,7 +276,7 @@
         "logged": []
     },
     "assertRunnable: onError other": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 2 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — config.onError=\"continue\" is read by nothing; the engine takes the policy from the EDGE, beside \"type\". As written this step gets \"stop\"; \"openregister.keyed\" (step n) — config key(s) zz, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 2 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — config.onError=\"continue\" is read by nothing; the engine takes the policy from the EDGE, beside \"type\". As written this step gets \"stop\"; \"openregister.keyed\" (step n) — config key(s) zz, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: onError on plain node": {
@@ -306,7 +306,7 @@
         "logged": []
     },
     "assertRunnable: config not array": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — the node exists but refuses this step's config: Step config must be an object.. A config it cannot read makes the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.keyed\" (step n) — the node exists but refuses this step's config: Step config must be an object.. A config it cannot read makes the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: config empty": {
@@ -344,7 +344,7 @@
         "logged": []
     },
     "assertRunnable: rejects invalid argument": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 2 step(s) this instance cannot run as written: \"openregister.rejects-ia\" (step n) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success; \"openregister.rejects-ia\" (step n) — config key(s) y, which that node never reads; it reads x. Ignored keys make the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 2 step(s) this instance cannot run as written: \"openregister.rejects-ia\" (step n) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success; \"openregister.rejects-ia\" (step n) — config key(s) y, which that node never reads; it reads x. Ignored keys make the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: rejects unexpected value": {
@@ -363,7 +363,7 @@
         "logged": []
     },
     "assertRunnable: rejects unexpected value": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.rejects-uv\" (step n) — the node exists but refuses this step's config: uv refusal. A config it cannot read makes the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"openregister.rejects-uv\" (step n) — the node exists but refuses this step's config: uv refusal. A config it cannot read makes the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: node breaks": {
@@ -435,7 +435,7 @@
         "logged": []
     },
     "assertRunnable: missing from enabled app": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"stale.step\" (step n) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \"stale.step\" (step n) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: owner not enabled": {
@@ -528,7 +528,7 @@
         "logged": []
     },
     "assertRunnable: leading dot type": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \".step\" (step n) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\". Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 1 step(s) this instance cannot run as written: \".step\" (step n) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\". A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": []
     },
     "inspect: dead end and exit flag": {
@@ -655,7 +655,7 @@
         "logged": []
     },
     "assertRunnable: mixed blocking and warnings": {
-        "outcome": "UnexpectedValueException: Flow \"golden\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"golden\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": [
             {
                 "message": "[FlowNodePreflight] Flow \"golden\" uses step type \"absent.step\", which app \"absent\" owns. That app is not enabled here, so this flow cannot run until it is.",
@@ -681,7 +681,7 @@
         ]
     },
     "assertRunnable: labelled": {
-        "outcome": "UnexpectedValueException: Flow \"Label\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"Label\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": [
             {
                 "message": "[FlowNodePreflight] Flow \"Label\" uses step type \"absent.step\", which app \"absent\" owns. That app is not enabled here, so this flow cannot run until it is.",
@@ -707,7 +707,7 @@
         ]
     },
     "assertRunnable: unnamed": {
-        "outcome": "UnexpectedValueException: Flow \"flow\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+        "outcome": "UnexpectedValueException: Flow \"flow\" has 3 step(s) this instance cannot run as written: \"stale.step\" (step n2) — app \"stale\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"openregister.keyed\" (step n3) — config key(s) bad, which that node never reads; it reads a, b, 7. Ignored keys make the step a pass-through that reports success; \"openregister.rejects-ia\" (step n4) — the node exists but refuses this step's config: ia refusal. A config it cannot read makes the step a pass-through that reports success. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
         "logged": [
             {
                 "message": "[FlowNodePreflight] Flow \"flow\" uses step type \"absent.step\", which app \"absent\" owns. That app is not enabled here, so this flow cannot run until it is.",
@@ -732,6 +732,6 @@
             }
         ]
     },
-    "describe: none": "Flow \"Golden flow\" has 0 step(s) this instance cannot run as written: . Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
-    "describe: every reason": "Flow \"Golden flow\" has 8 step(s) this instance cannot run as written: \"t.a\" (step s1) — config key(s) k, which that node never reads; it reads no config at all. Ignored keys make the step a pass-through that reports success; \"t.a\" (step s2) — config key(s) k, which that node never reads; it reads a, b. Ignored keys make the step a pass-through that reports success; \"t.a\" (step s3) — config.onError=\"continue\" is read by nothing; the engine takes the policy from the EDGE, beside \"type\". As written this step gets \"stop\"; \"t.a\" (step s4) — the node exists but refuses this step's config: no detail. A config it cannot read makes the step a pass-through that reports success; \"t.a\" (step s5) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"nodot\" (step s6) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\"; \"t.a\" (step s7) — app \"t\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"t.a\" (step s8) — app \"\" would own it and IS enabled here, but does not provide it; that app is behind the flow. Refusing the save: a step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing."
+    "describe: none": "Flow \"Golden flow\" has 0 step(s) this instance cannot run as written: . A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing.",
+    "describe: every reason": "Flow \"Golden flow\" has 8 step(s) this instance cannot run as written: \"t.a\" (step s1) — config key(s) k, which that node never reads; it reads no config at all. Ignored keys make the step a pass-through that reports success; \"t.a\" (step s2) — config key(s) k, which that node never reads; it reads a, b. Ignored keys make the step a pass-through that reports success; \"t.a\" (step s3) — config.onError=\"continue\" is read by nothing; the engine takes the policy from the EDGE, beside \"type\". As written this step gets \"stop\"; \"t.a\" (step s4) — the node exists but refuses this step's config: no detail. A config it cannot read makes the step a pass-through that reports success; \"t.a\" (step s5) — the step is on an EDGE. A node is the action that runs and an edge is sequence, so nothing reads this step. The flow has not been migrated; run or-flow-migrate-definitions; \"nodot\" (step s6) — not namespaced, so no app can provide it; step types are \"<app>.<node>\", e.g. \"openregister.route\"; \"t.a\" (step s7) — app \"t\" would own it and IS enabled here, but does not provide it; that app is behind the flow; \"t.a\" (step s8) — app \"\" would own it and IS enabled here, but does not provide it; that app is behind the flow. A step that cannot run only fails once the flow is already halfway through, after earlier steps have made changes that do not roll back — and a step whose config is ignored does not fail at all, it reports success having done nothing."
 }

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  *
  * Bound to \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 interface AdminQueryRunnerInterface {
 

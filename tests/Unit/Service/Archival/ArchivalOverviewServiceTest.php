@@ -9,12 +9,12 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ArchivalOverviewService;
@@ -168,6 +168,29 @@ class ArchivalOverviewServiceTest extends TestCase {
 		$this->assertTrue($overview['legalHoldsTruncated']);
 		$this->assertNull($overview['edepot']['lastTransferAt']);
 		$this->assertNull($overview['selectionList']['version']);
+	}
+
+	public function testSourcesThatFailLeaveTheirPartEmptyAndTheOverviewStands(): void {
+		$this->lists->method('isConfigured')->willReturn(true);
+		$this->lists->method('findLists')->willReturn([
+			$this->list('l-3', ['status' => 'approved', 'excluded' => 'not a list', 'objects' => []], 'l-3'),
+		]);
+		$this->retention->method('scanObjectsWithRetention')->willThrowException(new \RuntimeException('index offline'));
+		$this->transfers->method('listTransferLists')->willReturn([]);
+		$this->selectielijst->method('versions')->willThrowException(new \RuntimeException('register gone'));
+		$this->settings->method('getArchivalSettingsOnly')->willThrowException(new \RuntimeException('config gone'));
+
+		$overview = $this->service->overview();
+
+		$list = $overview['destructionLists'][0];
+		$this->assertSame('Destruction list', $list['title'], 'a name that is only the uuid, and no date: the plain label');
+		$this->assertSame('Approved', $list['statusLabel']);
+		$this->assertSame(0, $overview['heldOffLists']);
+		$this->assertSame([], $overview['legalHolds']);
+		$this->assertTrue($overview['legalHoldsTruncated'], 'a scan that could not run is not a scan that found nothing');
+		$this->assertSame(0, $overview['counts']['selectionListVersions']);
+		$this->assertNull($overview['selectionList']['version']);
+		$this->assertNull($overview['selectionList']['statusLabel']);
 	}
 
 	public function testTheHoldScanOnlyAcceptsRecordsWithAnActiveHold(): void {

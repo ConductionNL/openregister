@@ -90,7 +90,7 @@ class StoredRuleBlocks {
 		$storedProperties = ($save->stored?->getProperties() ?? []);
 		$blocks = [];
 
-		foreach (($save->schema->getProperties() ?? []) as $property => $config) {
+		foreach ($save->schema->getProperties() as $property => $config) {
 			if (is_array($config) === false || is_array(($config['authorization'] ?? null)) === false) {
 				continue;
 			}

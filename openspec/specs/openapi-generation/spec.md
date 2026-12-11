@@ -583,7 +583,7 @@ A 4xx or 5xx JSON response under the app's `/api/` MUST be served as `applicatio
 
 ### Requirement: API paths are versioned, and the unversioned paths are deprecated aliases (REQ-OAS-PATH-001)
 
-Every route under `/api/` MUST also be served under `/api/v1/` with the same controller, requirements and defaults, after the original routes so their precedence is unchanged. Routes that already carry a version and standard protocol paths (`StandardProtocolPaths`) MUST get no alias. The unversioned paths MUST keep working; their responses MUST carry the RFC 9745 `Deprecation` header and a `Link` with `rel="successor-version"` naming the `/api/v1/` path. `/api/objects/{register}/{schema}/{id}/files-multipart` MUST serve the multipart upload, and `filesMultipart` MUST remain as its deprecated name. The root OpenAPI document MUST name `/api/v1` in its server URL and list each unversioned path as a deprecated twin. It MUST NOT list `filesMultipart`, whose camelCase spelling breaks the kebab-case path rule of the NL API Design Rules.
+Every route under `/api/` MUST also be served under `/api/v1/` with the same controller, requirements and defaults, after the original routes so their precedence is unchanged. Routes that already carry a version and standard protocol paths (`StandardProtocolPaths`) MUST get no alias. The unversioned paths MUST keep working; their responses MUST carry the RFC 9745 `Deprecation` header, a `Link` with `rel="successor-version"` naming the `/api/v1/` path, and the RFC 8594 `Sunset` header `Mon, 01 Mar 2027 00:00:00 GMT`, the date they stop answering (perf-K2 decision (a), 28 November 2026); a `Sunset` the controller set itself is kept. `/api/objects/{register}/{schema}/{id}/files-multipart` MUST serve the multipart upload, and `filesMultipart` MUST remain as its deprecated name. The root OpenAPI document MUST name `/api/v1` in its server URL and list each unversioned path as a deprecated twin. It MUST NOT list `filesMultipart`, whose camelCase spelling breaks the kebab-case path rule of the NL API Design Rules.
 
 #### Scenario: an existing integration keeps working and learns the new path
 
@@ -593,6 +593,7 @@ Every route under `/api/` MUST also be served under `/api/v1/` with the same con
 - WHEN the upload succeeds
 - THEN the response MUST be the same as before
 - AND it MUST carry `Deprecation` and `Link: </index.php/apps/openregister/api/v1/objects/zaken/zaak/42/files-multipart>; rel="successor-version"`
+- AND it MUST carry `Sunset: Mon, 01 Mar 2027 00:00:00 GMT`
 
 #### Scenario: a versioned path answers without a deprecation
 
@@ -601,7 +602,55 @@ Every route under `/api/` MUST also be served under `/api/v1/` with the same con
 - GIVEN a client that calls `GET /api/v1/objects/zaken/zaak`
 - WHEN the call succeeds
 - THEN it MUST receive the same result as `GET /api/objects/zaken/zaak`
-- AND the response MUST NOT carry a `Deprecation` header
+- AND the response MUST NOT carry a `Deprecation` or `Sunset` header
+
+### Requirement: Clients can learn the versioned API prefix, and OpenRegister's own frontend uses it (REQ-OAS-PATH-002)
+
+The public platform capability MUST publish `apiPath` under
+`openregister.platform`, the app-relative prefix of the versioned API paths
+(`/api/v1`). OpenRegister's own frontend MUST call the `/api/v1/` path of every
+API route that has one, and MUST keep the unversioned path for routes that get
+no alias (standard protocol paths and already versioned paths).
+
+#### Scenario: a client sees the versioned prefix
+
+- **GIVEN** any page or capabilities request
+- **WHEN** the client reads `openregister.platform`
+- **THEN** it SHALL find `apiPath: "/api/v1"`
+
+#### Scenario: an OpenRegister page calls no deprecated path
+
+- **GIVEN** the registers page of OpenRegister
+- **WHEN** it loads its data
+- **THEN** its requests SHALL go to `/api/v1/` paths
+- **AND** no response SHALL carry a `Deprecation` header
+
+### Requirement: Paths the server hands out are versioned, and object paths are recognised on both (REQ-OAS-PATH-003)
+
+Every API path OpenRegister hands out in a response or a stored item (flow
+node `optionsFrom`, flow webhook addresses, task and calendar event `LINK`s,
+collaboration and URN object URLs) MUST name the `/api/v1/` path. Every place
+that recognises an object API path (CloudEvent subjects, object references,
+URN resolution, the schema breaking-change caller count) MUST accept the
+`/api/v1/` path as well as the unversioned one until the sunset.
+
+#### Scenario: a webhook address survives the sunset
+
+- **GIVEN** a flow with an incoming webhook trigger
+- **WHEN** the administrator reads its address
+- **THEN** the address SHALL be under `/index.php/apps/openregister/api/v1/flows/hooks/`
+
+#### Scenario: a write through the versioned path has a CloudEvent subject
+
+- **GIVEN** a request to `/api/v1/objects/{register}/{schema}/{id}`
+- **WHEN** its CloudEvent is formatted
+- **THEN** its subject SHALL be `object:{register}/{schema}/{id}`
+
+#### Scenario: a versioned object link gets a preview
+
+- **GIVEN** a link `/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}`
+- **WHEN** the reference provider is asked to match it
+- **THEN** it SHALL match and resolve to that object
 
 ## Current Implementation Status
 - **Fully implemented -- OAS generation from schemas**: `OasService` (`lib/Service/OasService.php`) generates OpenAPI specs from register/schema definitions via `createOas()`. It maps schema properties to OpenAPI types, generates paths for CRUD operations, and handles multi-register generation with operationId prefixing.

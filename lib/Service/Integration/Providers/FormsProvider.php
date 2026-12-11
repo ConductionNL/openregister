@@ -406,7 +406,7 @@ class FormsProvider extends AbstractIntegrationProvider {
 	private function formData(array $row): array {
 		$formId = (int)($row['id'] ?? 0);
 		$expires = (int)($row['expires'] ?? 0);
-		$status = FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires);
+		$status = $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires);
 
 		return [
 			'id' => $formId,
@@ -449,6 +449,15 @@ class FormsProvider extends AbstractIntegrationProvider {
 			return 0;
 		}
 
-		return FormsAppRows::submissionCount(db: $this->db, formId: $formId);
+		return $this->formsRows()->submissionCount(formId: $formId);
 	}//end countSubmissions()
+
+	/**
+	 * The NC Forms rows over the database this provider holds.
+	 *
+	 * @return FormsAppRows
+	 */
+	private function formsRows(): FormsAppRows {
+		return new FormsAppRows(db: $this->db);
+	}//end formsRows()
 }//end class

@@ -95,6 +95,31 @@ final class DatabaseHealthMetricsProviderTest extends TestCase {
 	 *
 	 * @return IDBConnection
 	 */
+	/**
+	 * isHealthy answers the round trip directly: exactly the limit is still healthy, a microsecond over it
+	 * is not.
+	 *
+	 * @return void
+	 */
+	public function testIsHealthyAtTheLimit(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[Observability] database round-trip took 5000 ms');
+
+		$atLimit = new DatabaseHealthMetricsProvider(
+			db: $this->answeringDb(),
+			time: $this->clock(start: '2026-11-14 12:00:00.000000', end: '2026-11-14 12:00:05.000000'),
+			logger: $logger
+		);
+		$overLimit = new DatabaseHealthMetricsProvider(
+			db: $this->answeringDb(),
+			time: $this->clock(start: '2026-11-14 12:00:00.000000', end: '2026-11-14 12:00:05.000001'),
+			logger: $logger
+		);
+
+		$this->assertTrue($atLimit->isHealthy());
+		$this->assertFalse($overLimit->isHealthy());
+	}//end testIsHealthyAtTheLimit()
+
 	private function answeringDb(): IDBConnection {
 		$result = $this->createMock(IResult::class);
 		$result->expects($this->once())->method('fetch')->willReturn([1]);

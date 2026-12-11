@@ -43,8 +43,8 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -70,7 +70,7 @@ class TranslationProjectionListener implements IEventListener {
 	 *
 	 * @param TranslationProjectionInterface $projection Projection service.
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup (request-cached) for the enqueue gate.
-	 * @param TranslationHandlerInterface $translationHandler Translatable-property gate.
+	 * @param ObjectReaderInterface $objects Translatable-property gate (Core's object reader port).
 	 * @param ListenerDeferralInterface $deferral Actor-forwarding deferral service.
 	 *
 	 * @return void
@@ -80,7 +80,7 @@ class TranslationProjectionListener implements IEventListener {
 	public function __construct(
 		private readonly TranslationProjectionInterface $projection,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly TranslationHandlerInterface $translationHandler,
+		private readonly ObjectReaderInterface $objects,
 		private readonly ListenerDeferralInterface $deferral,
 	) {
 	}//end __construct()
@@ -98,7 +98,12 @@ class TranslationProjectionListener implements IEventListener {
 		if ($event instanceof ObjectDeletedEvent) {
 			// Delete-time purge stays inline: bounded sidecar DELETE and
 			// the object row is not re-fetchable once the delete lands.
-			$this->projection->purge($event->getObject());
+			// A soft-deleted object can be restored: its projection stays
+			// until the permanent delete.
+			if ($event->isSoft() === false) {
+				$this->projection->purge($event->getObject());
+			}
+
 			return;
 		}
 
@@ -173,7 +178,7 @@ class TranslationProjectionListener implements IEventListener {
 			return false;
 		}
 
-		return count($this->translationHandler->getTranslatableProperties($schema)) > 0;
+		return count($this->objects->translatableProperties(schema: $schema)) > 0;
 	}//end hasTranslatableProperties()
 
 	/**

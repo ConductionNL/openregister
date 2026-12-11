@@ -73,7 +73,7 @@ class ViewsController extends Controller {
 	 *
 	 * @var ViewPresentationService
 	 */
-	private ViewPresentationService $viewPresentationService;
+	private ViewPresentationService $viewPresentation;
 
 	/**
 	 * The logger interface
@@ -99,7 +99,7 @@ class ViewsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->viewService             = $services->viewService;
-		$this->viewPresentationService = $services->viewPresentationService;
+		$this->viewPresentation = $services->viewPresentation;
 		$this->logger                  = $services->logger;
 		$this->viewers                 = $services->viewers;
 	}//end __construct()
@@ -131,6 +131,35 @@ class ViewsController extends Controller {
 
 		return $view;
 	}//end requireReachableView()
+
+	/**
+	 * The view with the `_presentation` of this request, when one is sent.
+	 *
+	 * A reader who switched the open view for this page only (REQ-VIEW-PRES-07)
+	 * sends the presentation as `_presentation` (JSON). Nothing is stored.
+	 *
+	 * @param View $view The view the caller may read
+	 *
+	 * @return View The view, or a copy carrying the session presentation
+	 *
+	 * @throws InvalidArgumentException If `_presentation` is not an object or cannot render
+	 */
+	private function sessionPresented(View $view): View {
+		$raw = $this->request->getParam('_presentation');
+		if ($raw === null || $raw === '') {
+			return $view;
+		}
+
+		if (is_string($raw) === true) {
+			$raw = json_decode($raw, true);
+		}
+
+		if (is_array($raw) === false) {
+			throw new InvalidArgumentException('_presentation must be a presentation object');
+		}
+
+		return $this->viewService->withSessionPresentation(view: $view, presentation: $raw);
+	}//end sessionPresented()
 
 	/**
 	 * Refuse a share list that names a group that does not exist, or is malformed.
@@ -483,15 +512,20 @@ class ViewsController extends Controller {
 	/**
 	 * Update an existing view
 	 *
-	 * @param string $id The view ID
+	 * A body that carries the view's own `id` (a read sent back as it came) is
+	 * accepted: the view written is always the one the URL names.
+	 *
+	 * @param int|string $id The view ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse JSON response with updated view or error
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function update(string $id): JSONResponse {
+	public function update(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->updateView(id: $id);
 		} catch (DoesNotExistException $e) {
@@ -567,6 +601,32 @@ class ViewsController extends Controller {
 	}//end saveUpdate()
 
 	/**
+	 * The view id as the URL gave it.
+	 *
+	 * Nextcloud hands a controller argument the merged request parameter, and a
+	 * JSON body merges over the route's. A view read sent back as its own write
+	 * carries the stored integer `id`, which would otherwise fail the argument's
+	 * type before any check ran, and a body naming another view's id would move
+	 * the write onto that view.
+	 *
+	 * @param int|string $given The value the controller was handed.
+	 *
+	 * @return string The URL's id, or the given one when the request has no route parameters.
+	 *
+	 * @psalm-suppress NoInterfaceProperties `urlParams` is a documented read-only property of IRequest.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+	 */
+	private function routeId(int|string $given): string {
+		$routed = $this->request->urlParams ?? null;
+		if (is_array($routed) === true && is_string($routed['id'] ?? null) === true && $routed['id'] !== '') {
+			return $routed['id'];
+		}
+
+		return (string) $given;
+	}//end routeId()
+
+	/**
 	 * The 401 answer for a request without a session user.
 	 *
 	 * @return JSONResponse The 401 response.
@@ -581,7 +641,7 @@ class ViewsController extends Controller {
 	 * Updates only the fields provided in the request.
 	 * This is different from PUT (update) which requires all fields.
 	 *
-	 * @param string $id View ID.
+	 * @param int|string $id View ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -590,8 +650,10 @@ class ViewsController extends Controller {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function patch(string $id): JSONResponse {
+	public function patch(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->patchView(id: $id);
 		} catch (DoesNotExistException $e) {
@@ -737,8 +799,10 @@ class ViewsController extends Controller {
 				return $this->unauthenticated();
 			}
 
-			$view = $this->requireReachableView(id: $id, userId: $userId);
-			$board = $this->viewPresentationService->getKanbanBoard(
+			$view = $this->sessionPresented(
+				view: $this->requireReachableView(id: $id, userId: $userId)
+			);
+			$board = $this->viewPresentation->getKanbanBoard(
 				view: $view,
 				requestParams: $this->request->getParams()
 			);
@@ -813,7 +877,7 @@ class ViewsController extends Controller {
 		}
 
 		return $this->calendarObjectsOf(
-			view: $this->requireReachableView(id: $id, userId: $userId),
+			view: $this->sessionPresented(view: $this->requireReachableView(id: $id, userId: $userId)),
 			range: new CalendarRange(start: $rangeStart, end: $rangeEnd)
 		);
 	}//end calendarRangeFor()
@@ -832,7 +896,7 @@ class ViewsController extends Controller {
 		// reserved for a filter passthrough nobody wrote, and an argument
 		// that is thrown away is an argument a reader has to check before
 		// they can rule it out.
-		$result = $this->viewPresentationService->getCalendarObjects(view: $view, range: $range);
+		$result = $this->viewPresentation->getCalendarObjects(view: $view, range: $range);
 
 		return new JSONResponse(data: $result);
 	}//end calendarObjectsOf()

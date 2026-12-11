@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 
 declare(strict_types=1);
@@ -79,6 +79,15 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\ClientWrite
  */
 class ObjectsControllerCopyTest extends TestCase {
 
@@ -259,6 +268,34 @@ class ObjectsControllerCopyTest extends TestCase {
 	}//end testAnAnonymousCallerIsRefused()
 
 	/**
+	 * Overrides that are not a map are ignored: the copy is the source as it stands.
+	 *
+	 * @return void
+	 */
+	public function testNonMapOverridesAreIgnored(): void {
+		$response = $this->controller(params: ['overrides' => 'naam=B'], rights: ['create'])->copy('1', '10', 'u-1', $this->objectService);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame([['naam' => 'Zaaksysteem A', 'leverancier' => 'Conduction']], $this->saved);
+	}//end testNonMapOverridesAreIgnored()
+
+	/**
+	 * A copy with links that cannot be read back after the create rolls back and links nothing.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatCannotBeReadBackRollsBack(): void {
+		$controller = $this->controller(params: ['include' => ['relationRows']], rights: ['create'], readBack: false);
+		$this->copyObject->expects($this->never())->method('links');
+
+		$response = $controller->copy('1', '10', 'u-1', $this->objectService);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'The copy could not be made; nothing was written.'], $response->getData());
+		$this->assertSame(['begin', 'rollBack'], $this->transaction);
+	}//end testACopyThatCannotBeReadBackRollsBack()
+
+	/**
 	 * The object service of the controller under test.
 	 *
 	 * @var ObjectService&MockObject
@@ -293,7 +330,7 @@ class ObjectsControllerCopyTest extends TestCase {
 	 *
 	 * @return ObjectsController
 	 */
-	private function controller(array $params, array $rights, bool $readable = true, bool $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []]): ObjectsController {
+	private function controller(array $params, array $rights, bool $readable = true, bool $saveFails = false, bool $signedIn = true, array $links = ['relationRows' => [], 'incoming' => []], bool $readBack = true): ObjectsController {
 		$source = new ObjectEntity();
 		$source->setUuid('u-1');
 		$source->setOwner('anna');
@@ -308,9 +345,13 @@ class ObjectsControllerCopyTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 		if ($readable === true) {
 			$this->objectService->method('find')->willReturnCallback(
-				function (int|string $id) use ($source): ?ObjectEntity {
+				function (int|string $id) use ($source, $readBack): ?ObjectEntity {
 					if ($id !== 'u-2') {
 						return $source;
+					}
+
+					if ($readBack === false) {
+						return null;
 					}
 
 					$copy = new ObjectEntity();
@@ -393,7 +434,7 @@ class ObjectsControllerCopyTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			windowService: $this->createMock(DeletionWindowService::class)
 		);

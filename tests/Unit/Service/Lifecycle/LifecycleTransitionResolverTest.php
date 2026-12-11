@@ -79,7 +79,7 @@ class LifecycleTransitionResolverTest extends TestCase {
 		$matched = $this->resolver->resolve(self::TWINS, new StateMove(self::UUID, 'received', 'verifying'));
 
 		$this->assertSame('assign', $matched[0]);
-		$this->assertArrayHasKey(key: 'condition', array: $matched[1]);
+		$this->assertArrayHasKey('condition', $matched[1]);
 	}//end testADeclaredActionWinsOverItsEarlierTwin()
 
 	/**

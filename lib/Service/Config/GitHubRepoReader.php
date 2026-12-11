@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
+use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -39,11 +40,6 @@ use Throwable;
  * @spec openspec/changes/store-through-federated-config
  */
 class GitHubRepoReader {
-
-	/**
-	 * The GitHub API host for anonymous reads.
-	 */
-	private const GITHUB_API = 'https://api.github.com';
 
 	/**
 	 * Where the package came from: one archive download.
@@ -66,11 +62,15 @@ class GitHubRepoReader {
 	 * @param FederatedConfigTransport $transport The broker and the HTTP client.
 	 * @param GitHubArchiveExtractor   $extractor Unpacks a tarball.
 	 * @param LoggerInterface          $logger    The logger.
+	 * @param IAppConfig|null          $appConfig Names another API base for anonymous reads; GitHub when null.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
 		private readonly GitHubArchiveExtractor $extractor,
 		private readonly LoggerInterface $logger,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
 	}//end __construct()
 
@@ -172,6 +172,7 @@ class GitHubRepoReader {
 	 *
 	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool}
 	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-through-federated-config
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {
@@ -197,7 +198,7 @@ class GitHubRepoReader {
 
 		try {
 			$response = $this->transport->clientService->newClient()->get(
-				self::GITHUB_API . $fullPath,
+				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $fullPath,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
 			return self::answer(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);

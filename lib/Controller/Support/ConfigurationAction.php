@@ -36,6 +36,8 @@ final class ConfigurationAction {
 	 * @param string $verb    The verb of the failure log ("Failed to <verb> configuration <id>")
 	 * @param string $failure The message of the 500, or with $generic its log context
 	 * @param bool   $generic Whether the 500 is the generic one, with $failure only logged
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int $id,

@@ -27,6 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -57,6 +60,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses   \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ObjectPreviewFormatterTest extends TestCase {
 
@@ -147,7 +152,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
@@ -189,6 +194,19 @@ class ObjectPreviewFormatterTest extends TestCase {
 	}//end testParseReferenceApiUrl()
 
 	/**
+	 * Test parseReference recognises the versioned API endpoint pattern.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 */
+	public function testParseReferenceVersionedApiUrl(): void {
+		$parsed = $this->formatter->parseReference('https://cloud.example.com/index.php/apps/openregister/api/v1/objects/10/20/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+
+		$this->assertSame(['registerId' => 10, 'schemaId' => 20, 'uuid' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'], $parsed);
+	}//end testParseReferenceVersionedApiUrl()
+
+	/**
 	 * Test parseReference recognises the direct object route pattern.
 	 *
 	 * @return void
@@ -227,7 +245,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 		$uuid = '550e8400-e29b-41d4-a716-446655440000';
 		$urls = $this->formatter->buildCanonicalUrls(new ObjectRef(5, 12, $uuid));
 
-		$this->assertCount(3, $urls);
+		$this->assertCount(4, $urls);
 
 		foreach ($urls as $url) {
 			$parsed = $this->formatter->parseReference($url);
@@ -282,7 +300,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 			$urls
 		);
 
-		$this->assertSame(['5/12/' . $uuid, '5/12/' . $uuid, '5/12/' . $uuid], $prefixes);
+		$this->assertSame(['5/12/' . $uuid, '5/12/' . $uuid, '5/12/' . $uuid, '5/12/' . $uuid], $prefixes);
 		$this->assertCount(1, array_unique($prefixes));
 	}//end testAllCanonicalUrlsCollapseToTheSameCachePrefix()
 
@@ -349,8 +367,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 		$uuid = '550e8400-e29b-41d4-a716-446655440000';
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/' . $uuid;
 
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn([
+		$object = RealObjectEntity::fromSerialised([
 			'@self' => ['name' => 'Test Object', 'updated' => '2026-03-25T10:00:00Z'],
 			'status' => 'Active',
 			'category' => 'Test',
@@ -511,7 +528,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveSchemaNameFallsBackOnException(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Schema', $this->formatter->resolveSchemaName(999));
+		$this->assertSame('Unknown schema', $this->formatter->resolveSchemaName(999));
 	}//end testResolveSchemaNameFallsBackOnException()
 
 	/**
@@ -522,6 +539,6 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 */
 	public function testResolveRegisterNameFallsBackOnException(): void {
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->assertSame('Unknown Register', $this->formatter->resolveRegisterName(999));
+		$this->assertSame('Unknown register', $this->formatter->resolveRegisterName(999));
 	}//end testResolveRegisterNameFallsBackOnException()
 }//end class

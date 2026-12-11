@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\OutdatedTranslations;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -82,7 +83,6 @@ class OutdatedTranslationsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param mixed $old     The old property value.
 	 * @param mixed $new     The new property value.
@@ -90,6 +90,7 @@ class OutdatedTranslationsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('changes')]
 	public function testFlagsOnlyASourceChange(mixed $old, mixed $new, bool $flagged): void {
 		$this->flag(old: ['title' => $old], new: ['title' => $new], uuid: 'u-1');
 

@@ -54,6 +54,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\WritePhase
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  */
 class SchemaMapperIdentityMapTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -127,6 +131,59 @@ class SchemaMapperIdentityMapTest extends TestCase {
 		$this->assertSame(2, $this->executedQueries());
 		$this->assertNotSame($before, $after);
 	}//end testClearingASchemaDropsItFromTheMap()
+
+	public function testAnIdScopedReadOfAnIdTheMapHoldsReadsNothing(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'uuid' => 'uuid-7', 'slug' => 'seven']]];
+
+		$found = $mapper->find(7, [], true, false);
+		$scoped = $mapper->findInIds('7', [3, 7]);
+
+		$this->assertSame(1, $this->executedQueries());
+		$this->assertSame($found, $scoped);
+	}//end testAnIdScopedReadOfAnIdTheMapHoldsReadsNothing()
+
+	public function testAnIdScopedReadOutsideItsIdSetStillReturnsNothing(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'slug' => 'seven']], [], [], []];
+
+		$mapper->find(7, [], true, false);
+
+		$this->assertNull($mapper->findInIds(7, [3, 4]));
+	}//end testAnIdScopedReadOutsideItsIdSetStillReturnsNothing()
+
+	public function testAnIdScopedHitByIdAnswersTheUnfilteredFind(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'uuid' => 'uuid-7', 'slug' => 'seven']]];
+
+		$scoped = $mapper->findInIds(7, [7]);
+		$found = $mapper->find(7, [], true, false);
+
+		$this->assertSame(1, $this->executedQueries());
+		$this->assertSame($scoped, $found);
+	}//end testAnIdScopedHitByIdAnswersTheUnfilteredFind()
+
+	public function testAnIdScopedHitBySlugDoesNotAnswerTheUnfilteredFind(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'slug' => 'seven']], [['id' => 9, 'slug' => 'seven']]];
+
+		$scoped = $mapper->findInIds('seven', [7]);
+		$found = $mapper->find('seven', [], true, false);
+
+		$this->assertSame(2, $this->executedQueries());
+		$this->assertSame(7, $scoped->getId());
+		$this->assertSame(9, $found->getId());
+	}//end testAnIdScopedHitBySlugDoesNotAnswerTheUnfilteredFind()
+
+	public function testTheOrganisationFilteredMapEntryDoesNotAnswerAnIdScopedRead(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'slug' => 'seven']], [['id' => 7, 'slug' => 'seven']]];
+
+		$mapper->find('seven', [], true, true);
+		$mapper->findInIds('seven', [7]);
+
+		$this->assertSame(2, $this->executedQueries());
+	}//end testTheOrganisationFilteredMapEntryDoesNotAnswerAnIdScopedRead()
 
 	private function makeMapper(): SchemaMapper {
 		$this->queryLog = [];

@@ -453,7 +453,7 @@
                 {
                     "timeout": 15,
                     "query": {
-                        "_limit": "10",
+                        "_limit": "50",
                         "_offset": "0"
                     }
                 }

@@ -93,6 +93,7 @@ final class FilePropertyOptionsValidatorTest extends TestCase {
 		$this->assertRefused(property: ['allowedTypes' => ['application/pdf', 7]], message: "'allowedTypes[1]' at 'attachment' must be a string");
 		$this->assertRefused(property: ['allowedTypes' => ['pdf']], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'pdf'");
 		$this->assertRefused(property: ['allowedTypes' => ['application/']], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'application/'");
+		$this->assertRefused(property: ['allowedTypes' => ["application/pdf\n"]], message: "'allowedTypes[0]' at 'attachment' contains invalid MIME type format: 'application/pdf\n'");
 	}//end testAllowedTypesRefusals()
 
 	/**

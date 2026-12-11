@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -32,11 +32,12 @@ namespace OCA\OpenRegister\Service\Dbal;
 use Doctrine\DBAL\Exception as DbalException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
+use ReflectionClass;
 
 /**
  * Previews a query against a database source (design D-3).
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class QueryPreviewService {
 
@@ -87,7 +88,9 @@ class QueryPreviewService {
 	 * @throws DbalConnectionException  When the source cannot be connected to.
 	 * @throws QueryPreviewException    When the database refuses the query.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope::platformName() is a pure lookup of the connection's platform.
 	 */
 	public function preview(SourceInterface $source, string $query): array {
 		$sql = trim($query);
@@ -108,7 +111,7 @@ class QueryPreviewService {
 				timeoutMs: self::TIMEOUT_MS
 			);
 		} catch (DbalException $exception) {
-			throw new QueryPreviewException(errorClass: (new \ReflectionClass($exception))->getShortName(), previous: $exception);
+			throw new QueryPreviewException(errorClass: (new ReflectionClass($exception))->getShortName(), previous: $exception);
 		}
 
 		return ['columns' => self::columnsOf(rows: $rows), 'rows' => $rows];
@@ -124,7 +127,7 @@ class QueryPreviewService {
 	 *
 	 * @return array<int, array{name: string, type: string}> The columns, in order.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public static function columnsOf(array $rows): array {
 		if ($rows === []) {

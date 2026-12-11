@@ -115,7 +115,7 @@ class FlowWebhookSecrets {
 			// belongs to the trigger it was issued to, and taking it over would
 			// silently break that trigger.
 			$token = (string)($config['token'] ?? '');
-			if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/', $token) !== 1
+			if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1
 				|| isset($seen[$token]) === true
 				|| $this->heldElsewhere(token: $token, flowId: (string)$flow->getUuid(), nodeId: (string)$node['id']) === true
 			) {
@@ -193,7 +193,7 @@ class FlowWebhookSecrets {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function find(string $token): ?array {
-		if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/', $token) !== 1) {
+		if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1) {
 			return null;
 		}
 
@@ -219,9 +219,10 @@ class FlowWebhookSecrets {
 	 * @return string
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public static function address(string $token): string {
-		return '/index.php/apps/openregister/api/flows/hooks/' . $token;
+		return '/index.php/apps/openregister/api/v1/flows/hooks/' . $token;
 	}//end address()
 
 	/**

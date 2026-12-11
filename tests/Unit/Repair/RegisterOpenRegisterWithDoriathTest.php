@@ -27,15 +27,17 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Tests\Fixtures\Doriath\FakeApplicationService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -44,6 +46,52 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->applicationService = new FakeApplicationService();
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	/**
+	 * Each openssl step that can fail, with the reason the warning carries.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function failingOpensslSteps(): array {
+		return [
+			'keypair generation' => ['openssl_pkey_new', 'RSA keypair generation failed'],
+			'public key export' => ['openssl_pkey_get_details', 'RSA public key export failed'],
+		];
+	}
+
+	/**
+	 * An openssl step that fails stops the registration with a warning naming
+	 * that step: nothing is registered with Doriath and nothing is persisted.
+	 *
+	 */
+	#[DataProvider('failingOpensslSteps')]
+	public function testAFailingOpensslStepIsAWarningAndRegistersNothing(string $function, string $reason): void {
+		// A 1024-bit key keeps the steps that do succeed fast; only $function fails.
+		$smallKey = openssl_pkey_new(['private_key_bits' => 1024, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		FunctionShadow::override('openssl_pkey_new', static fn (array $args, callable $real): mixed => $smallKey);
+		FunctionShadow::override($function, static fn (array $args, callable $real): mixed => false);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$output->expects($this->once())->method('warning')->with('Doriath self-registration skipped: ' . $reason);
+
+		$this->makeStep(
+			doriathEnabled: true,
+			appConfig: $appConfig,
+			credentialsManager: $this->createMock(ICredentialsManager::class)
+		)->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
 	}
 
 	/**
@@ -189,6 +237,73 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 
 		$this->assertCount(1, $this->applicationService->registerCalls, 'Stale UUID triggers re-registration');
 	}
+
+	/**
+	 * A key that cannot be stored stops the registration with a warning, not a failed upgrade,
+	 * and nothing is registered or persisted.
+	 */
+	public function testAKeyThatCannotBeStoredIsAWarning(): void {
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->method('store')->willThrowException(new \RuntimeException('credentials table read-only'));
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Doriath self-registration skipped: credentials table read-only');
+
+		$this->makeStep(doriathEnabled: true, appConfig: $appConfig, credentialsManager: $credentialsManager)->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
+	}
+
+	/**
+	 * The ApplicationService goes away after the availability check: the stored
+	 * id is not confirmed, and the registration stops with a warning before
+	 * anything reaches the app config.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAServiceThatGoesAwayMidRunStopsTheRegistration(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('a1b2c3d4-0000-0000-0000-000000000000');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->expects($this->once())->method('store');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('info');
+		$output->expects($this->once())->method('warning')
+			->with('Doriath self-registration skipped: Doriath ApplicationService unavailable');
+
+		$answers = [$this->applicationService, null, null];
+		$step = new class($this->credentialAppManager(enabled: true), $appConfig, $credentialsManager, $this->createMock(LoggerInterface::class), $answers) extends RegisterOpenRegisterWithDoriath {
+			/**
+			 * @param array<int, object|null> $answers What each resolution answers, in order.
+			 */
+			public function __construct(
+				IAppManager $appManager,
+				IAppConfig $appConfig,
+				ICredentialsManager $credentialsManager,
+				LoggerInterface $logger,
+				private array $answers,
+			) {
+				parent::__construct($appManager, $appConfig, $credentialsManager, $logger);
+			}
+
+			protected function resolveApplicationService(): ?object {
+				return array_shift($this->answers);
+			}
+		};
+
+		$step->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
+	}//end testAServiceThatGoesAwayMidRunStopsTheRegistration()
 
 	/**
 	 * An app manager reporting the credential app under ONE concrete id.

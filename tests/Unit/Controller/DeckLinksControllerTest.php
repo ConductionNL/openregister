@@ -25,7 +25,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\DeckLinksController;
@@ -237,6 +237,53 @@ class DeckLinksControllerTest extends TestCase {
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame(123, $response->getData()['cardId']);
 	}//end testCreateNewReturns201OnSuccess()
+
+	/**
+	 * A create over the schema's slug also stores the default under the
+	 * schema id, which the app's own pages read (/default/{id}).
+	 */
+	public function testCreateNewStoresTheDefaultUnderTheRouteNameAndTheSchemaId(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return (['boardId' => 10, 'stackId' => 20, 'title' => 'New card'][$key] ?? $default);
+			}
+		);
+		$this->service->method('createAndLinkCard')->willReturn(new DeckLink());
+
+		$stored = [];
+		$this->settingsService->method('setDeckDefault')->willReturnCallback(
+			static function (string $schemaSlug, DeckPlacement $placement) use (&$stored): void {
+				$stored[$schemaSlug] = [$placement->boardId, $placement->stackId];
+			}
+		);
+
+		$response = $this->controller->createNew('reg', 'melding', 'obj');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['melding' => [10, 20], '2' => [10, 20]], $stored);
+	}//end testCreateNewStoresTheDefaultUnderTheRouteNameAndTheSchemaId()
+
+	/**
+	 * A create over the schema id stores the default once.
+	 */
+	public function testCreateNewOverTheSchemaIdStoresTheDefaultOnce(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return (['boardId' => 10, 'stackId' => 20, 'title' => 'New card'][$key] ?? $default);
+			}
+		);
+		$this->service->method('createAndLinkCard')->willReturn(new DeckLink());
+
+		$this->settingsService->expects($this->once())
+			->method('setDeckDefault')
+			->with('2', new DeckPlacement(boardId: 10, stackId: 20));
+
+		$this->assertSame(201, $this->controller->createNew('reg', '2', 'obj')->getStatus());
+	}//end testCreateNewOverTheSchemaIdStoresTheDefaultOnce()
 
 	public function testDestroyReturns200OnSuccess(): void {
 		$this->service->method('isDeckAvailable')->willReturn(true);

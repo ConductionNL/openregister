@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\FlowEngineRegistrationListener;
+use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntityInterface;
 use OCP\EventDispatcher\Event;
+use OCP\WorkflowEngine\Events\RegisterEntitiesEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
 use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IOperation;
@@ -90,6 +92,23 @@ final class FlowEngineRegistrationListenerTest extends TestCase {
 		$this->assertContains('openregister/js/openregister-flow-operator', $scripts['openregister'] ?? []);
 		$this->assertFileExists(dirname(__DIR__, 3) . '/js/openregister-flow-operator.js');
 	}//end testRegisteringTheOperationQueuesTheFlowNameInput()
+
+	/**
+	 * The entity registration: the engine is handed the register-object entity
+	 * resolved by its id, and nothing else is registered for that event.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterObjectEntityIsHandedToTheEngine(): void {
+		$entity = $this->createMock(RegisterObjectEntityInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')
+			->with(RegisterObjectEntityInterface::ENTITY_ID)->willReturn($entity);
+		$event = $this->createMock(RegisterEntitiesEvent::class);
+		$event->expects($this->once())->method('registerEntity')->with($entity);
+
+		(new FlowEngineRegistrationListener($container))->handle($event);
+	}//end testTheRegisterObjectEntityIsHandedToTheEngine()
 
 	/**
 	 * Any other event registers nothing.

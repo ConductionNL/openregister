@@ -95,12 +95,13 @@ class ObjectMetricSource implements MetricSourceInterface {
 		$source = $descriptor->source;
 		$help   = $descriptor->help ?? sprintf('%s for %s', $descriptor->kind, $source['schema'] ?? 'objects');
 
+		$samples   = [];
 		$baseQuery = $this->resolvedBaseQuery(appId: $appId, descriptor: $descriptor);
-		if ($baseQuery === null) {
-			return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: [])];
+		if ($baseQuery !== null) {
+			$samples = GroupedLabels::relabelled(samples: $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery), source: $source);
 		}
 
-		$samples = $this->samplesFor(descriptor: $descriptor, baseQuery: $baseQuery);
+		$samples = GroupedLabels::withZeroes(samples: $samples, source: $source);
 		return [new MetricSample(name: $descriptor->name, type: $descriptor->type, help: $help, samples: $samples)];
 	}//end collect()
 
@@ -388,8 +389,16 @@ class ObjectMetricSource implements MetricSourceInterface {
 
 		$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
 
-		// External standardized format: { "_<field>": { data: { buckets: [{value,count}] } } }.
-		$node = $facets['_' . $field] ?? $facets[$field] ?? null;
+		// FacetHandler answers { "facets": { "<field>": { data: { buckets: [{value,count}] } } } }
+		// (a metadata field is listed as "_<field>"). Reading the top level instead found no
+		// node, so every grouped metric emitted no samples at all (#2308). The top-level
+		// shapes stay accepted for a facet layer that answers without the envelope.
+		$listed = $facets['facets'] ?? [];
+		if (is_array($listed) === false) {
+			$listed = [];
+		}
+
+		$node = $listed[$field] ?? $listed['_' . $field] ?? $facets['_' . $field] ?? $facets[$field] ?? null;
 		$buckets = $node['data']['buckets'] ?? $node['buckets'] ?? [];
 
 		$values = [];

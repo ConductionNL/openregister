@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Outbound\ProxySettings;
 use OCA\OpenRegister\Service\Outbound\ProxySettingsInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,7 +49,7 @@ final class F05OutboundInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		ProxySettings::class => [ProxySettingsInterface::class, ContractBindings::class],
+		ProxySettings::class => [ProxySettingsInterface::class, IntegrationWiring::class],
 	];
 
 	/**

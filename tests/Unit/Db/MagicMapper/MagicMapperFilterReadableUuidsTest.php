@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -68,6 +69,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
 class MagicMapperFilterReadableUuidsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -268,4 +272,58 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->assertCount(3, $this->boundChunks);
 		$this->assertCount(3, $this->accessControlCalls, 'Every chunk goes through the read rule.');
 	}//end testALongListIsAskedInChunks()
+
+	/**
+	 * readableUuidsOrNull() tells a failed check (null) apart from "none readable" ([]).
+	 */
+	public function testAFailedCheckIsNullNotEmpty(): void {
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$registerMapper->method('find')->willThrowException(new \RuntimeException('register gone'));
+		$this->registerMapper = $registerMapper;
+
+		$this->assertNull($this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-readable']));
+	}//end testAFailedCheckIsNullNotEmpty()
+
+	/**
+	 * A failure in the query itself is null too, and asked nothing past the failing chunk.
+	 */
+	public function testAFailingQueryIsNull(): void {
+		$this->searchHandler = $this->createMock(MagicSearchHandler::class);
+		$this->searchHandler->method('applyAccessControlToQuery')->willThrowException(new \RuntimeException('rule broken'));
+
+		$this->assertNull($this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-readable']));
+		$this->assertCount(1, $this->boundChunks);
+	}//end testAFailingQueryIsNull()
+
+	/**
+	 * A check that ran and admitted nothing is an empty list, not null.
+	 */
+	public function testACheckThatAdmitsNothingIsEmptyNotNull(): void {
+		$this->admitted = [];
+
+		$this->assertSame([], $this->makeMapper()->readableUuidsOrNull(26, 961, ['uuid-refused']));
+		$this->assertCount(1, $this->accessControlCalls);
+	}//end testACheckThatAdmitsNothingIsEmptyNotNull()
+
+	/**
+	 * A missing table and an empty list are complete answers: empty, not null.
+	 */
+	public function testAMissingTableAndAnEmptyListAreEmptyNotNull(): void {
+		$this->assertSame([], $this->makeMapper(tableExists: false)->readableUuidsOrNull(26, 961, ['uuid-readable']));
+		$this->assertSame([], $this->makeMapper()->readableUuidsOrNull(26, 961, ['', '']));
+		$this->assertSame([], $this->accessControlCalls);
+	}//end testAMissingTableAndAnEmptyListAreEmptyNotNull()
+
+	/**
+	 * readableUuidsIn() answers for the table its ref names, with non-string uuids dropped.
+	 */
+	public function testReadableUuidsInUsesTheRefAndDropsNonStrings(): void {
+		$this->admitted = ['uuid-readable'];
+
+		$readable = $this->makeMapper()->readableUuidsIn(new RegisterSchemaRef(register: 26, schema: 961), ['uuid-readable', 7, null, 'uuid-refused']);
+
+		$this->assertSame(['uuid-readable'], $readable);
+		$this->assertSame([['uuid-readable', 'uuid-refused']], $this->boundChunks);
+		$this->assertSame(26, $this->accessControlCalls[0]['registerId']);
+	}//end testReadableUuidsInUsesTheRefAndDropsNonStrings()
 }//end class

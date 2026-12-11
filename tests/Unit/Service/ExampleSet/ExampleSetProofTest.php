@@ -40,7 +40,7 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['name' => 'bouwkosten', 'title' => 'Bouwkosten']
 		);
 
-		$this->assertSame(expected: [], actual: $lost);
+		$this->assertSame([], $lost);
 	}//end testALanguageMapReadInOneLanguageIsKept()
 
 	/**
@@ -54,7 +54,7 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['title' => 'Bouwsom']
 		);
 
-		$this->assertSame(expected: ['title.nl', 'title.en'], actual: $lost);
+		$this->assertSame(['title.nl', 'title.en'], $lost);
 	}//end testALanguageMapReadAsAnotherTextIsLost()
 
 	/**
@@ -68,6 +68,6 @@ class ExampleSetProofTest extends TestCase {
 			stored: ['address' => 'Lindelaan']
 		);
 
-		$this->assertSame(expected: ['address.street', 'address.number'], actual: $lost);
+		$this->assertSame(['address.street', 'address.number'], $lost);
 	}//end testAMapOfOtherKeysIsComparedKeyByKey()
 }//end class

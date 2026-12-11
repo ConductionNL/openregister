@@ -34,6 +34,8 @@ final class AddressQuery {
 	 * @param string $query    The free-text address, trimmed.
 	 * @param int    $maxItems Maximum suggestions to return.
 	 * @param bool   $bagOnly  Restrict to BAG `type:adres` results.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $query,

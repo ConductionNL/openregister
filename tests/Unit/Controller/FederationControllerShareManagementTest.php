@@ -54,6 +54,7 @@ use Throwable;
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 final class FederationControllerShareManagementTest extends TestCase {
 	/** @var FederationShareService&MockObject */
 	private FederationShareService $shares;
@@ -131,7 +132,7 @@ final class FederationControllerShareManagementTest extends TestCase {
 	 * @return void
 	 */
 	public function testACreatePassesTheParametersWithDefaultsAndAnswers201(): void {
-		$share = $this->createMock(FederatedShare::class);
+		$share = new FederatedShare();
 		$this->shares->expects($this->once())
 			->method('createOutgoingShare')
 			->with(
@@ -203,7 +204,7 @@ final class FederationControllerShareManagementTest extends TestCase {
 	 * @return void
 	 */
 	public function testARevokeSetsTheStatusToRevoked(): void {
-		$share = $this->createMock(FederatedShare::class);
+		$share = new FederatedShare();
 		$this->shares->expects($this->once())->method('setStatus')->with(4, 'revoked')->willReturn($share);
 
 		$response = $this->controller()->revokeShare(4);

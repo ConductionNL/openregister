@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
  */
 
 declare(strict_types=1);
@@ -63,6 +63,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 final class MagicSearchHandlerDraftLensTest extends TestCase {
 

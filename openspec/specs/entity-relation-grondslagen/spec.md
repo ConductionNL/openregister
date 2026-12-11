@@ -6,7 +6,9 @@ status: done
 
 ## Purpose
 Lets operators annotate detected entity-relations with legal-basis (`bases`) UUIDs and a `skipAnonymization` flag through an audited `PATCH /api/entity-relations/{id}` endpoint, and add manual entities to a file via chunk-aware exact-string matching. The anonymisation flow honours `skipAnonymization` so flagged relations are never redacted, substitutes entities with stable `[<TYPE>: <id>]` placeholders for byte-identical re-runs, and records every decision write in OpenRegister's audit trail while keeping operator-supplied values out of HTTP logs and error bodies.
+
 ## Requirements
+
 ### Requirement: `EntityRelation` MUST gain an optional `bases` JSON column
 
 The `oc_openregister_entity_relations` table MUST gain a column named `bases` of type JSON (or the platform-equivalent JSON column type), nullable, with default `NULL`. The column MUST hold either `NULL`, an empty array `[]`, or an array of strings (UUIDs). No JSON-schema validation of the array contents is enforced at the database or mapper layer.
@@ -20,6 +22,7 @@ The `EntityRelation` PHP entity (`lib/Db/EntityRelation.php`) MUST expose `getBa
 - **THEN** the `bases` column MUST be added to `oc_openregister_entity_relations`
 - **AND** every existing row MUST read with `bases = null` via `EntityRelation::getBases()`
 - **AND** no other columns or rows MUST be modified beyond those added by this change
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by Version1Date20260512120000Test::testChangeSchemaAddsBothColumnsWhenMissing; gap: existing rows reading bases=null and untouched rows not asserted
 
 #### Scenario: Mapper reads and writes bases
 
@@ -27,12 +30,14 @@ The `EntityRelation` PHP entity (`lib/Db/EntityRelation.php`) MUST expose `getBa
 - **WHEN** the row is read back via `EntityRelationMapper::find($id)`
 - **THEN** `getBases()` MUST return the array `["uuid-a", "uuid-b"]`
 - **AND** `jsonSerialize()` MUST include `bases` in its output
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationTest::testSetAndGetBasesRoundTrip; gap: no EntityRelationMapper::find round trip; jsonSerialize bases key only in testJsonSerialize
 
 #### Scenario: Empty bases array is accepted and distinct from null
 
 - **WHEN** the row is persisted with `bases = []`
 - **THEN** subsequent reads MUST return `bases = []` (an empty array, not null)
 - **AND** `jsonSerialize()['bases']` MUST be `[]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationTest::testBasesEmptyArrayDistinctFromNull; gap: jsonSerialize(
 
 ### Requirement: `EntityRelation` MUST gain a boolean `skip_anonymization` column
 
@@ -46,6 +51,7 @@ The `EntityRelation` PHP entity MUST expose `getSkipAnonymization(): bool` and `
 - **WHEN** the migration is applied
 - **THEN** the `skip_anonymization` column MUST be added with default `false`
 - **AND** every existing row MUST read with `skipAnonymization = false` via `EntityRelation::getSkipAnonymization()`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by Version1Date20260512120000Test::testChangeSchemaAddsBothColumnsWhenMissing; gap: existing rows reading skipAnonymization=false not asserted
 
 #### Scenario: Migration is idempotent across both new columns
 
@@ -53,6 +59,7 @@ The `EntityRelation` PHP entity MUST expose `getSkipAnonymization(): bool` and `
 - **WHEN** the migration runs again (e.g. on upgrade after a previous deploy)
 - **THEN** the migration MUST be a no-op
 - **AND** no error MUST be raised
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by Version1Date20260512120000Test::testChangeSchemaIsIdempotentWhenBothColumnsAlreadyExist
 
 ### Requirement: A `PATCH /api/entity-relations/{id}` endpoint MUST exist with a decision-only field whitelist
 
@@ -71,6 +78,7 @@ The HTTP endpoint MUST be a thin wrapper over `EntityRelationMapper::updateDecis
 - **THEN** the response MUST be HTTP 200
 - **AND** the response body MUST include `bases = ["uuid-a"]`
 - **AND** subsequent reads MUST return `bases = ["uuid-a"]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns200OnSuccessfulPatch; gap: mapper mocked; subsequent read not asserted
 
 #### Scenario: PATCH with `skipAnonymization: true` flips the flag
 
@@ -78,6 +86,7 @@ The HTTP endpoint MUST be a thin wrapper over `EntityRelationMapper::updateDecis
 - **WHEN** an authorized caller PATCHes `/api/entity-relations/42` with body `{ "skipAnonymization": true }`
 - **THEN** the response MUST be HTTP 200
 - **AND** subsequent reads MUST return `skipAnonymization = true`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsDecisionOwnershipTest::testOpenOwnershipKeepsTodaysBehaviour
 
 #### Scenario: PATCH with both whitelist fields updates both
 
@@ -85,6 +94,7 @@ The HTTP endpoint MUST be a thin wrapper over `EntityRelationMapper::updateDecis
 - **WHEN** an authorized caller PATCHes `/api/entity-relations/42` with body `{ "bases": ["uuid-a"], "skipAnonymization": true }`
 - **THEN** the response MUST be HTTP 200
 - **AND** the row MUST have `bases = ["uuid-a"]` AND `skipAnonymization = true`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsCapacityTest::testAnExplicitDecisionWinsOverThePolicy; gap: with skip false plus capacity, status not asserted; no bases+skip=true test
 
 #### Scenario: PATCH targeting `anonymized` is rejected
 
@@ -94,30 +104,35 @@ The HTTP endpoint MUST be a thin wrapper over `EntityRelationMapper::updateDecis
 - **AND** the error body MUST identify `anonymized` as the offending field
 - **AND** the row MUST NOT be modified
 - **AND** no audit entry MUST be written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns400WhenMapperRaisesValidationException; gap: no-modify/no-audit only at mapper level in UDM::testRejectsUnknownField
 
 #### Scenario: PATCH targeting `anonymizedValue` is rejected
 
 - **WHEN** the caller PATCHes with body `{ "anonymizedValue": "tampered" }`
 - **THEN** the response MUST be HTTP 400
 - **AND** the row MUST NOT be modified
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsUnknownField; gap: only anonymized is tested, not anonymizedValue
 
 #### Scenario: PATCH targeting a structural field is rejected
 
 - **WHEN** the caller PATCHes with body `{ "entityId": 99 }`
 - **THEN** the response MUST be HTTP 400
 - **AND** the error body MUST identify `entityId` as the offending field
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsUnknownField; gap: only anonymized is tested, not entityId
 
 #### Scenario: Whitelist rejection is atomic — no partial application
 
 - **WHEN** the caller PATCHes with body `{ "bases": ["uuid-a"], "entityId": 99 }`
 - **THEN** the response MUST be HTTP 400
 - **AND** the row's `bases` MUST NOT be modified
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsUnknownField; gap: no mixed {bases, entityId} body tested for no partial apply
 
 #### Scenario: PATCH on a non-existent relation returns 404
 
 - **GIVEN** there is no EntityRelation with id `999`
 - **WHEN** the caller PATCHes `/api/entity-relations/999` with `{ "bases": ["uuid-a"] }`
 - **THEN** the response MUST be HTTP 404
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns404WhenRelationNotFound
 
 ### Requirement: `EntityRelationMapper::updateDecisionMetadata` MUST be the single audited write path for the whitelist fields
 
@@ -141,6 +156,7 @@ The HTTP `PATCH /api/entity-relations/{id}` controller and in-process DI callers
 - **THEN** both calls MUST succeed
 - **AND** each call MUST produce one audit-trail entry
 - **AND** the final row state MUST be `bases = ["uuid-b"]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns200OnSuccessfulPatch; gap: only shows the controller delegates to updateDecisionMetadata; per-call audit and final DI state not asserted
 
 #### Scenario: A semantic-no-op PATCH produces no audit entry
 
@@ -149,6 +165,7 @@ The HTTP `PATCH /api/entity-relations/{id}` controller and in-process DI callers
 - **THEN** the response MUST be HTTP 200
 - **AND** the returned row MUST be unchanged
 - **AND** NO audit-trail entry MUST be written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testSemanticNoOpSkipsAuditEmission; gap: mapper level, no HTTP 200
 
 #### Scenario: An empty PATCH body produces no audit entry
 
@@ -156,6 +173,7 @@ The HTTP `PATCH /api/entity-relations/{id}` controller and in-process DI callers
 - **WHEN** the caller PATCHes with body `{}`
 - **THEN** the response MUST be HTTP 200
 - **AND** NO audit-trail entry MUST be written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testEmptyBodyIsNoOp; gap: mapper level, no HTTP 200
 
 ### Requirement: PATCH MUST validate the SHAPE of `bases` and `skipAnonymization` at the entry point but MUST NOT validate `bases` content
 
@@ -175,16 +193,19 @@ The mapper MUST NOT apply any further validation to the string content of the `b
 - **WHEN** the caller PATCHes with body `{ "bases": "uuid-a" }`
 - **THEN** the response MUST be HTTP 400
 - **AND** the row MUST NOT be modified
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsBasesAsNonArray
 
 #### Scenario: PATCH rejects array elements that are not strings
 
 - **WHEN** the caller PATCHes with body `{ "bases": ["uuid-a", 42] }`
 - **THEN** the response MUST be HTTP 400
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsBasesArrayWithNonStringElement
 
 #### Scenario: PATCH rejects `skipAnonymization` as a non-boolean
 
 - **WHEN** the caller PATCHes with body `{ "skipAnonymization": "yes" }`
 - **THEN** the response MUST be HTTP 400
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testRejectsSkipAnonymizationAsNonBool
 
 #### Scenario: Mapper accepts any string content in bases
 
@@ -192,6 +213,7 @@ The mapper MUST NOT apply any further validation to the string content of the `b
 - **WHEN** the mapper writes the row
 - **THEN** the row MUST be persisted with the values verbatim
 - **AND** no error MUST be raised
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testReplacingBasesAuditsThePreviousBases; gap: no "", "12345" or "not-a-uuid" content tested
 
 ### Requirement: PATCH MUST require write-access to the relation's parent file/object (ADR-005 / ADR-023)
 
@@ -213,6 +235,7 @@ The endpoint MUST NOT require the admin role. The endpoint MUST NOT introduce a 
 - **THEN** the response MUST be HTTP 403
 - **AND** the row MUST NOT be modified
 - **AND** no audit-trail entry MUST be written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns403WhenFileNotWritable; gap: row unmodified / no audit not asserted
 
 #### Scenario: Authorized user can PATCH
 
@@ -220,12 +243,14 @@ The endpoint MUST NOT require the admin role. The endpoint MUST NOT introduce a 
 - **WHEN** `alice` PATCHes the relation with `{ "skipAnonymization": true }`
 - **THEN** the response MUST be HTTP 200
 - **AND** the row's `skipAnonymization` MUST be `true`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsAccessGoldenTest::testFileBoundIsAllowedWhenTheFileIsUpdateable; gap: resulting skipAnonymization=true not asserted
 
 #### Scenario: Unauthenticated request is rejected with 401
 
 - **GIVEN** no authenticated session
 - **WHEN** a client PATCHes `/api/entity-relations/42`
 - **THEN** the response MUST be HTTP 401
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationsControllerTest::testReturns401WhenNotAuthenticated
 
 ### Requirement: Successful PATCH writes MUST be recorded in OpenRegister's audit trail (ADR-022 / Woo compliance)
 
@@ -245,17 +270,20 @@ Reads of `EntityRelation` rows — via `EntityRelationMapper::find`, `findEntiti
 - **WHEN** an authorized caller PATCHes `{ "bases": ["uuid-a"] }`
 - **THEN** an audit-trail entry MUST be written with the acting user UID, an ISO-8601 timestamp, the row identifier
 - **AND** `changedFields.bases` MUST be `{ "previous": null, "new": ["uuid-a"] }`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testSettingBasesForFirstTimeEmitsAuditEntry; gap: ISO-8601 timestamp not asserted
 
 #### Scenario: Flipping skip produces an audit entry
 
 - **GIVEN** an EntityRelation row with `skipAnonymization: false`
 - **WHEN** an authorized caller PATCHes `{ "skipAnonymization": true }`
 - **THEN** the audit-trail entry MUST record `changedFields.skipAnonymization = { "previous": false, "new": true }`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testFlippingSkipEmitsAuditEntry
 
 #### Scenario: Reads do not produce audit entries
 
 - **WHEN** an `EntityRelation` row is read via `EntityRelationMapper::find` or `findEntitiesForFile`
 - **THEN** no audit-trail entry MUST be produced for the read
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperFileReadsTest::testARelationByIdOrMissing; gap: audit mapper not asserted never-called; only that find issues a single SELECT
 
 ### Requirement: PATCH MUST follow standard partial-update semantics
 
@@ -282,6 +310,7 @@ A retry that omits a field does not touch the persisted value — supports retry
 - **WHEN** an authorized caller PATCHes `{ "skipAnonymization": true }` (omitting `bases`)
 - **THEN** the row's `bases` MUST remain `["uuid-a"]`
 - **AND** the audit-trail entry MUST record `skipAnonymization` only — `bases` MUST NOT appear in `changedFields`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testFlippingSkipEmitsAuditEntry; gap: starts from bases null, not ["uuid-a"]
 
 #### Scenario: Explicit `bases: null` clears the persisted value
 
@@ -295,6 +324,7 @@ A retry that omits a field does not touch the persisted value — supports retry
 - **GIVEN** an EntityRelation row with `bases: ["uuid-a"]`
 - **WHEN** an authorized caller PATCHes `{ "bases": [] }`
 - **THEN** the row's `bases` MUST be `[]` (empty array, not null)
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testNullVsEmptyArrayBasesAreNotEqual; gap: starts from null not ["uuid-a"]; resulting [] not asserted
 
 ### Requirement: The anonymise flow MUST honour `skipAnonymization`
 
@@ -312,6 +342,7 @@ The system MUST filter out relations where `skip_anonymization = true` from both
 - **AND** R1's and R3's rows MUST have `anonymized = true`
 - **AND** R2's row MUST have `anonymized = false`
 - **AND** R2's `skipAnonymization = true` MUST be unchanged
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationFileEntitiesGoldenTest::testFileEntityReadsMatchGolden; gap: only pins the skip_anonymization = false predicate on findEntitiesForAnonymization; HTTP output and anonymized flags not asserted
 
 #### Scenario: DI anonymise filters skipped rows even when the caller includes them
 
@@ -321,6 +352,7 @@ The system MUST filter out relations where `skip_anonymization = true` from both
 - **THEN** OR MUST filter R2 out server-side before text-replacement
 - **AND** the resulting file MUST NOT include R2's placeholder
 - **AND** R2's row MUST have `anonymized = false`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
 
 #### Scenario: `markAsAnonymizedWithPlaceholders` does not flip anonymized on skipped rows
 
@@ -328,6 +360,7 @@ The system MUST filter out relations where `skip_anonymization = true` from both
 - **WHEN** `EntityRelationMapper::markAsAnonymizedWithPlaceholders($F, ...)` runs
 - **THEN** R1 MUST have `anonymized = true`
 - **AND** R2 MUST have `anonymized = false`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperAnonymizedMarkTest::testEveryUpdateLeavesSkippedRowsAlone
 
 #### Scenario: Flipping skip to true after anonymise does not retroactively un-redact
 
@@ -348,39 +381,63 @@ The mapper accepts any string array; OpenRegister MUST NOT issue any cross-regis
 - **THEN** the row MUST be persisted with the value verbatim
 - **AND** no error MUST be raised
 - **AND** no cross-register query MUST be issued
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testSettingBasesForFirstTimeEmitsAuditEntry; gap: no all-zero UUID and no assertion that no cross-register query is issued
 
-### Requirement: The DI anonymise path MUST substitute each entity using the stable `[<TYPE>: <entity_id>]` placeholder format
+### Requirement: The DI anonymise path MUST substitute each entity using a scope-local `[<TYPE>: <number>]` placeholder format
 
-`DocumentProcessingHandler::anonymizeDocument` MUST substitute each detected entity occurrence with a placeholder of the form `[<TYPE>: <entity_id>]`, where:
+`DocumentProcessingHandler::anonymizeDocument` MUST substitute each detected entity occurrence with a placeholder of the form `[<TYPE>: <number>]`, where:
 
-- `<TYPE>` is the entity's `entityType` (e.g. `PERSON`, `ORGANIZATION`, `LOCATION`, `EMAIL`, `BSN`).
-- `<entity_id>` is the integer primary key of the matching row in `openregister_entities` (the canonical entity catalogue), looked up via `EntityRelationMapper::findEntityIdsByValueForFile($fileId)` for the file being anonymised.
-- Whitespace MUST be exactly one space between the colon and the id.
+- `<TYPE>` is a **localized label** for the entity's `entityType` in the acting user's language (see the localization requirement below), e.g. `PERSON`/`PERSOON`, `ORGANIZATION`/`ORGANISATIE`.
+- `<number>` is a **scope-local sequence number** — an integer assigned `1, 2, 3, …` by order of first appearance of the entity within the active anonymisation **scope**. It MUST NOT be the global `openregister_entities.id` (`e.id`).
+- Whitespace MUST be exactly one space between the colon and the number.
 
-The placeholder is stable across anonymise calls on the same source file: re-running the redaction with the same entity catalogue produces byte-identical output, which is required for the grondslagen-summary report's traceability invariant.
+The global entity id (`e.id`, looked up via `EntityRelationMapper::findEntityIdsByValueForFile($fileId)`) MUST be retained as the INTERNAL identity key — it is how the implementation knows that the same person detected in file A and file B is the same logical entity. The scope-local number is computed by TRANSLATING that internal `e.id` to a per-scope sequence number when the emitted placeholder is built; the catalogue, detection, and dedup behaviour are unchanged.
 
-Fallback: when an entity in the substitution map has no matching row in `openregister_entities` for the file (an edge case for DI callers that bypass the standard detection path), the implementation MAY fall back to a per-call 8-character UUID fragment as `<id>` — this is not stable across calls but preserves the placeholder shape. Implementations SHOULD log a warning when this fallback is invoked.
+The emitted number MUST never be a cross-scope linking key. The hard rule is: the counter is never global, never carried across dossiers, never carried across separate publications.
+
+Fallback: when an entity in the substitution map has no matching row in `openregister_entities` for the file (an edge case for DI callers that bypass the standard detection path), the implementation MAY use the caller-supplied `key`, or else a per-call 8-character UUID fragment, as `<number>`. This is not stable across calls but preserves the placeholder shape. Implementations SHOULD log a warning when this fallback is invoked.
+
+#### Scenario: Placeholder uses a scope-local number, not the global entity id
+
+- **GIVEN** an `openregister_entities` row with `id=7`, `value="Jan Jansen"`, `type="PERSON"`
+- **AND** an anonymise run in which "Jan Jansen" is the first distinct entity to appear
+- **WHEN** `DocumentProcessingHandler::anonymizeDocument` runs for that scope
+- **THEN** every occurrence of "Jan Jansen" MUST be replaced with `[PERSON: 1]` (the scope-local number), NOT `[PERSON: 7]`
+- **AND** the internal `e.id=7` MUST still be used to recognise that this is the same logical entity as any "Jan Jansen" detected elsewhere
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
+
+#### Scenario: Sequence numbers are assigned by order of first appearance within the scope
+
+- **GIVEN** a scope in which the first distinct entity to appear is "Jan Jansen" (`e.id=7`), the second is "Acme B.V." (`e.id=12`), the third is "Den Haag" (`e.id=3`)
+- **WHEN** the anonymise pass runs
+- **THEN** "Jan Jansen" MUST map to number `1`, "Acme B.V." to `2`, "Den Haag" to `3`
+- **AND** the emitted placeholders MUST be `[PERSON: 1]`, `[ORGANIZATION: 2]`, `[LOCATION: 3]` (in the acting user's language) regardless of the underlying `e.id` values
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testPerDocumentNumbersByFirstAppearance
 
 #### Scenario: Stable placeholder uses the entity catalogue id
 
 - **GIVEN** an `openregister_entities` row with `id=7`, `value="Jan Jansen"`, `type="PERSON"`
 - **AND** an `EntityRelation` referencing that entity on a file
 - **WHEN** `DocumentProcessingHandler::anonymizeDocument` runs for that file with `{ text: "Jan Jansen", entityType: "PERSON" }`
-- **THEN** every occurrence of "Jan Jansen" in the redacted file content MUST be replaced with the literal string `[PERSON: 7]`
+- **THEN** the catalogue id `7` MUST be the key under which the run records the emitted placeholder
+- **AND** the emitted number MUST be the scope-local number translated from that id, not the id itself
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
 
 #### Scenario: Re-anonymising the same file is byte-identical
 
 - **GIVEN** a file whose anonymised output was produced via this path at time T₁
-- **WHEN** the same file is re-anonymised at time T₂ with the same entity catalogue state
+- **WHEN** the same file is re-anonymised at time T₂ with the same entity catalogue state, the same scope and the same acting-user language
 - **THEN** the anonymised output at T₂ MUST be byte-identical to the output at T₁
-- **AND** every placeholder MUST carry the same `<entity_id>` it had at T₁
+- **AND** every placeholder MUST carry the same scope-local number it had at T₁
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
 
 #### Scenario: Missing entity row falls back to per-call UUID fragment
 
-- **GIVEN** a DI caller passes an entity `{ text: "Jane Doe", entityType: "PERSON" }` that does NOT correspond to any row in `openregister_entities` for this file
+- **GIVEN** a DI caller passes an entity `{ text: "Jane Doe", entityType: "PERSON" }` with no `key` that does NOT correspond to any row in `openregister_entities` for this file
 - **WHEN** the anonymise path runs
-- **THEN** the placeholder MUST follow the shape `[PERSON: <8-char-hex>]` where the hex is a UUID v4 fragment
-- **AND** a warning MUST be logged identifying the fallback (without including the entity text per ADR-005)
+- **THEN** the placeholder MUST follow the shape `[<TYPE>: <8-char-hex>]`, with the localized type label and a UUID v4 fragment as the number
+- **AND** the value MUST still be replaced, so no original text remains
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden; gap: only the caller-key fallback is pinned, e.g. [BSN: b1]; the keyless 8-hex UUID fragment path is not
 
 ### Requirement: Sole canonical caller of `markAsAnonymizedWithPlaceholders` for the redaction flow MUST be `DocumentProcessingHandler::anonymizeDocument`
 
@@ -394,12 +451,14 @@ The value written to `anonymizedValue` is the exact placeholder substituted into
 - **WHEN** the controller invokes `FileService::anonymizeDocument` which delegates to `DocumentProcessingHandler::anonymizeDocument`
 - **THEN** `EntityRelationMapper::markAsAnonymizedWithPlaceholders` MUST be called exactly once for this fileId
 - **AND** the controller MUST NOT issue its own `markAsAnonymizedWithPlaceholders` call
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerTest::testAnonymizeFileSuccess; gap: handler-side exactly-once is in the golden trace
 
 #### Scenario: DI/event anonymise call writes exactly one mark
 
 - **GIVEN** an event listener or DI orchestrator invokes `DocumentProcessingHandler::anonymizeDocument`
 - **WHEN** the anonymise path runs to completion
 - **THEN** `markAsAnonymizedWithPlaceholders` MUST be called exactly once for this fileId, by `anonymizeDocument` itself
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
 
 ### Requirement: The change MUST be additive in API shape; only anonymise behaviour gains a skip filter
 
@@ -420,6 +479,7 @@ Existing rows (pre-migration) MUST continue to read with `bases = null` and `ski
 - **THEN** the request signature MUST be accepted exactly as before
 - **AND** the response shape MUST be identical to before (modulo the skip-filtered set of entities)
 - **AND** if no relations under the file have `skip_anonymization = true`, the behaviour MUST be identical to the pre-change behaviour
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerTest::testAnonymizeFileSuccess; gap: pins the current response shape only, with no pre/post comparison
 
 ### Requirement: `POST /api/files/{fileId}/manual-entities` MUST atomically create or reuse a catalogue entry and create one relation per occurrence found
 
@@ -451,6 +511,7 @@ The endpoint accepts a JSON body with required fields `value` (string) and `type
 - **AND** `matchesSkipped` equals 0
 - **AND** `oc_openregister_entities` contains the new row
 - **AND** `oc_openregister_entity_relations` contains the 2 new rows with `detection_method = 'manual'`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerManualEntityTest::testSuccessReturns201WithBody; gap: service mocked, one relation not two, DB rows not checked
 
 #### Scenario: Successful create with zero matches (operator typo)
 
@@ -462,6 +523,7 @@ The endpoint accepts a JSON body with required fields `value` (string) and `type
 - **AND** `matchCount` equals 0
 - **AND** the response body has a `message` field stating the text was not found in this file
 - **AND** the catalogue row IS persisted (so it can be referenced from other files)
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerManualEntityTest::testZeroMatchReturns200WithMessage; gap: catalogue persistence only in ManualEntityServiceTest::testZeroMatchStillRecords
 
 #### Scenario: Idempotent re-call
 
@@ -472,6 +534,7 @@ The endpoint accepts a JSON body with required fields `value` (string) and `type
 - **AND** `matchesSkipped` equals 2
 - **AND** `oc_openregister_entity_relations` contains exactly 2 rows for this `(fileId, entityId)` pair — no duplicates
 - **AND** the catalogue entry's `reused` field in the response is `true`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testIdempotentRetrySkipsAll; gap: HTTP 200 and reused:true not asserted
 
 #### Scenario: Caller without file-write access is denied
 
@@ -481,6 +544,7 @@ The endpoint accepts a JSON body with required fields `value` (string) and `type
 - **AND** the response body is `{ "error": "forbidden" }`
 - **AND** no catalogue row is created
 - **AND** no relation rows are created
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testReadOnlyFileForbidden
 
 #### Scenario: File extraction has not been run
 
@@ -490,6 +554,7 @@ The endpoint accepts a JSON body with required fields `value` (string) and `type
 - **AND** the response body is `{ "error": "file_not_extracted" }`
 - **AND** no catalogue row is created
 - **AND** no relation rows are created
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testFileNotExtractedThrows
 
 ### Requirement: Chunk-aware exact-string matching MUST run per-chunk and deduplicate by absolute position
 
@@ -530,6 +595,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **AND** exactly ONE relation row is inserted with `chunkId` referencing chunk 0 and `positionStart = 925`
 - **AND** the `matchCount` in the response equals 1 (NOT 2)
 - **AND** a re-call of the same endpoint returns `matchCount + matchesSkipped = 1` with the existing relation found at the canonical (chunk 0) position
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testOverlapRegionDedup
 
 #### Scenario: Distinct matches in chunks WITHOUT overlap collision
 
@@ -538,6 +604,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **THEN** the matcher finds two distinct absolute positions
 - **AND** both are kept (different absolute positions → not duplicates)
 - **AND** two relation rows are created — one with `chunkId` = chunk 0 + `positionStart` = 100, one with `chunkId` = chunk 1 + `positionStart` = (chunk-relative offset)
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testDistinctMatchesAcrossChunks
 
 #### Scenario: Needle longer than chunk_overlap is rejected
 
@@ -548,6 +615,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **AND** the body does NOT echo the offending value (ADR-005)
 - **AND** no catalogue row is created
 - **AND** no relation rows are created
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testNeedleExceedingOverlapThrows; gap: matcher level; HTTP 400 and no rows not asserted
 
 #### Scenario: Whole-word default rejects substring matches
 
@@ -555,6 +623,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "Jan", "type": "PERSON" }` (default `wholeWord: true`)
 - **THEN** `matchCount` equals 0 — neither `Janitor` nor `January` matches
 - **AND** no relation rows are created
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testWholeWordRejectsSubstring
 
 #### Scenario: Whole-word disabled finds substring matches
 
@@ -562,12 +631,14 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "Jan", "type": "PERSON", "wholeWord": false }`
 - **THEN** `matchCount` equals 2 — substring matches inside `Janitor` and `January`
 - **AND** two relation rows are created at the substring positions
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testWholeWordFalseFindsSubstring
 
 #### Scenario: Case-sensitive default rejects mismatched case
 
 - **GIVEN** a file containing `"jan jansen"` in lowercase
 - **WHEN** the caller POSTs `{ "value": "Jan Jansen", "type": "PERSON" }` (default `caseSensitive: true`)
 - **THEN** `matchCount` equals 0
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testCaseSensitiveRejectsMismatchedCase
 
 #### Scenario: Case-insensitive option finds mismatched case
 
@@ -575,6 +646,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "Jan Jansen", "type": "PERSON", "caseSensitive": false }`
 - **THEN** `matchCount` equals 1
 - **AND** one relation row is created
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testCaseInsensitiveFindsMismatchedCase
 
 #### Scenario: Non-overlapping matches
 
@@ -582,6 +654,7 @@ The implementation MUST NOT concatenate chunk text into a single string for matc
 - **WHEN** the caller POSTs `{ "value": "Jan", "type": "PERSON" }` (whole-word default)
 - **THEN** `matchCount` equals 3 (one match per `Jan` token)
 - **AND** no match overlaps another in offset
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ChunkTextMatcherTest::testSingleChunkMultipleMatches; gap: tokens are not contiguous "Jan Jan Jansen"
 
 #### Scenario: Unicode word boundary handling
 
@@ -605,6 +678,7 @@ The catalogue's `category` column is NOT NULL with no default; the manual-entity
 - **AND** no new row is inserted into `oc_openregister_entities`
 - **AND** the new relation rows reference `entity_id = 17`
 - **AND** the placeholder in any subsequent anonymisation of this file uses `[PERSON: 17]` — matching the placeholder on the other file
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testReuseExistingEntity; gap: response entity.id, relation entity_id and placeholder not asserted
 
 #### Scenario: New catalogue row created when no match exists
 
@@ -612,6 +686,7 @@ The catalogue's `category` column is NOT NULL with no default; the manual-entity
 - **WHEN** the caller POSTs `{ "value": "Saskia Bakker", "type": "PERSON" }`
 - **THEN** a new row is inserted into `oc_openregister_entities` with these values
 - **AND** the response's `entity.reused` is `false`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testHappyPathNewEntity
 
 #### Scenario: New catalogue row carries the server-derived category
 
@@ -619,6 +694,7 @@ The catalogue's `category` column is NOT NULL with no default; the manual-entity
 - **WHEN** the caller POSTs `{ "value": "Acme Corp", "type": "ORGANIZATION" }`
 - **THEN** a new row is inserted with `category = "business_data"` (the value returned by `EntityRecognitionHandler::getCategoryForType("ORGANIZATION")`)
 - **AND** the response's `entity.reused` is `false`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRecognitionHandlerCoverageTest::testGetCategoryForAllEntityTypes; gap: only the mapping ORGANIZATION->business_data; category on the manual-entity insert not asserted
 
 ### Requirement: Audit-trail rows MUST be written for entity-create and batch-relation-create
 
@@ -636,6 +712,7 @@ If the audit-trail write itself fails, the entire transaction MUST be rolled bac
 - **THEN** the audit trail contains 1 row with `action = "entity_create"`
 - **AND** the audit trail contains 1 row with `action = "entity_relations_batch_create"`
 - **AND** the batch row's `changed.relationIds` lists the 2 new relation ids in their insertion order
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testAuditPayloadsArePinned
 
 #### Scenario: Reuse path writes only the batch row
 
@@ -643,6 +720,7 @@ If the audit-trail write itself fails, the entire transaction MUST be rolled bac
 - **WHEN** the transaction commits
 - **THEN** no `entity_create` audit row is written (the entity already existed)
 - **AND** one `entity_relations_batch_create` audit row IS written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testReuseExistingEntity; gap: the action name of the single row not asserted
 
 #### Scenario: Zero-match call still writes an audit row
 
@@ -652,6 +730,7 @@ If the audit-trail write itself fails, the entire transaction MUST be rolled bac
 - **AND** the row's `changed.matchCount` is 0
 - **AND** the row's `changed.relationIds` is an empty array
 - **AND** the row's `changed.value` records the operator's typed text (forensic — supports "what searches did operators attempt")
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testZeroMatchStillRecords; gap: changed.matchCount, relationIds and value not asserted
 
 #### Scenario: Audit write failure rolls back the data write
 
@@ -661,6 +740,7 @@ If the audit-trail write itself fails, the entire transaction MUST be rolled bac
 - **AND** no catalogue row remains
 - **AND** no relation rows remain
 - **AND** the response is HTTP 500 with body `{ "error": "internal_error" }`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by ManualEntityServiceTest::testAuditFailureRollsBack
 
 ### Requirement: HTTP logs and error responses MUST NOT contain the operator-supplied `value` (ADR-005)
 
@@ -680,6 +760,7 @@ The `value` MUST appear in audit-trail rows (ADR-022 forensic exception).
 - **WHEN** the response is generated
 - **THEN** the response body does NOT contain `"Some PII text"`
 - **AND** the body identifies the missing field by name (`type`) but not by value
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerManualEntityTest::testMissingTypeReturns400; gap: absence of the value in the body not asserted
 
 #### Scenario: Request log line does not contain the value
 
@@ -687,6 +768,7 @@ The `value` MUST appear in audit-trail rows (ADR-022 forensic exception).
 - **WHEN** the controller logs the request
 - **THEN** the log entry does NOT contain `"Saskia Bakker"`
 - **AND** the log entry MAY contain `valueLength: 13`, `fileId`, `type`, and the boolean flags
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by FileTextControllerManualEntityTest::testRequestLogRedactsValue
 
 ### Requirement: `detectionMethod = 'manual'` MUST round-trip through insert + find without rejection
 
@@ -698,6 +780,7 @@ The string `'manual'` MUST be accepted as a value for `EntityRelation.detectionM
 - **WHEN** `findEntitiesForAnonymization($fileId)` is called
 - **THEN** the result contains both relations
 - **AND** the existing anonymise pipeline produces a substitution for both
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationFileEntitiesGoldenTest::testFileEntityReadsMatchGolden; gap: no manual and Presidio rows; only shows the query has no detection_method filter
 
 #### Scenario: Manual relation honours skip flag identically to Presidio relation
 
@@ -705,6 +788,7 @@ The string `'manual'` MUST be accepted as a value for `EntityRelation.detectionM
 - **WHEN** the anonymise pipeline runs
 - **THEN** the relation's value is NOT substituted in the file
 - **AND** the relation retains `anonymized = false` after the pass
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden; gap: skip is value-keyed with no manual-method row in the fixture
 
 ### Requirement: The substitution pass remains value-keyed; positions on manual relations are forensic markers
 
@@ -719,10 +803,241 @@ This Requirement makes the existing substitution behaviour normative AND documen
 - **WHEN** the anonymise pipeline runs
 - **THEN** all 3 occurrences of `"Jan Jansen"` in the output file are replaced with `[PERSON: <id>]`
 - **AND** the placeholder is identical at all 3 positions
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
 
 #### Scenario: Operator UI surfaces this property (out of normative scope; documented for DocuDesk reference)
 
 - **GIVEN** the operator adds a manual entity and the response shows `matchCount = 2`
 - **THEN** the operator's expectation (per DocuDesk UI copy) is "this value will be redacted everywhere it appears in this file", NOT "redaction is limited to those 2 positions"
 - **AND** the spec leaves the UI copy responsibility to DocuDesk (this OR spec doesn't normatively constrain it)
+- @e2e exclude not normative: the scenario documents how DocuDesk's own UI presents positions, and OpenRegister has no screen for it
 
+### Requirement: A reviewer's decision is changed only by that reviewer or a supervisor (REQ-ROD-001)
+
+When ownership is `decider` for the relation's schema (from `x-openregister-review`, read from the relation's own schema or, for a relation on a file, from the schema of the object the file belongs to) or, for a schema that declares none or a relation on neither an object nor a file, from the instance default (`anonymisationReview` in the file settings); a relation on a file that belongs to no object, or whose owning object cannot be determined, SHALL be read as `decider` with `hideOthers` and no supervisors, never the instance default (Ruben, 8 Dec 2026, #4692), `PATCH /api/entity-relations/{id}` on a relation whose current decision object (REQ-DEC-001) was taken by someone else SHALL be refused with 403 `{error: "decision-owned", decision, decidedBy, decidedAt}` unless the caller is the decider, a member of a configured supervisor group, an administrator, or allowed by the app that owns the subject (REQ-DEC-002). The refusal SHALL NOT carry the verdict or the note, and under `hideOthers` (REQ-ROD-002) it SHALL carry neither `decidedBy` nor `decidedAt`: it says only that the decision belongs to another reviewer. A relation without a decision SHALL be decided by any caller who passes the existing subject write check. The decision note (`decisionNote` in the body, stored as the decision's `note`) SHALL follow the same rule. When ownership is `open` behaviour SHALL be as today. A declaration whose ownership is neither `open` nor `decider`, whose supervisors are not a list of group ids, or whose `hideOthers` is not a boolean SHALL be refused at schema save with 422; an ownership that is unreadable at run time SHALL be read as `decider`.
+
+#### Scenario: a second reviewer cannot overwrite the first
+<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testASecondReviewerIsRefused through EntityRelationsController::update; the Newman sequence of task 1.3 runs it through the route. -->
+- **GIVEN** a schema with ownership `decider` and supervisors `woo-coordinator`, and a name `j.devries` decided to redact under `5.1.2e`
+- **WHEN** reviewer `p.bakker`, who may write the document, changes it to release
+- **THEN** the change is refused, naming `j.devries` and the moment of the decision, and the relation is unchanged
+
+#### Scenario: the coordinator may change it
+<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testASupervisorMayChangeAnotherReviewersDecision through EntityRelationsController::update. -->
+
+- **GIVEN** the same decision
+- **WHEN** a member of `woo-coordinator` changes it
+- **THEN** a new decision is stored with the coordinator as `decidedBy`, superseding the first, and the audit row of the relation records the change
+
+#### Scenario: an undecided occurrence is open to any reviewer
+<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testAnUndecidedRelationIsOpen. -->
+
+- **GIVEN** a relation with no decision
+- **WHEN** `p.bakker` decides it
+- **THEN** a decision object is stored with `p.bakker` as `decidedBy` and linked from the relation
+
+### Requirement: A schema can hide one reviewer's decisions from another (REQ-ROD-002)
+
+When `hideOthers` is on, every endpoint that returns entity relations (`gdprEntities#index`, `gdprEntities#show`, the file entity listings and the review leaf's reads) SHALL return a relation decided by someone other than the caller with `decision: "hidden"`, without its decision record (`decidedBy`, `decidedAt`, `note`), without `bases` and `skipAnonymization`, and without `anonymized` and `anonymizedValue` (an anonymise pass writes both from the verdict, so they would show it), unless the caller is a supervisor or an administrator. The relation SHALL still be listed with its type and position.
+
+#### Scenario: a blind second review
+- **GIVEN** `hideOthers` on and ten occurrences, four decided by `j.devries`
+- **WHEN** `p.bakker` opens the document's detections
+- **THEN** all ten are listed, the four show as already decided without the decision or its ground, and the other six are open
+
+#### Scenario: hidden fields do not leak through another endpoint
+<!-- @e2e exclude Covered by PHPUnit HiddenDecisionTest::testEveryRelationEndpointMasks, which enumerates the controllers returning EntityRelation by reflection. -->
+
+- **GIVEN** `hideOthers` on
+- **WHEN** a reviewer reads relations through any endpoint that returns them
+- **THEN** no response carries another reviewer's `decidedBy`, `decisionNote` or `bases`
+
+#### Scenario: a refused change under hideOthers names no one
+<!-- @e2e exclude Covered by PHPUnit DecisionOwnershipTest::testUnderHideOthersTheRefusalNamesNoDecider. -->
+
+- **GIVEN** ownership `decider` with `hideOthers` on, and `j.devries` decided an occurrence
+- **WHEN** `p.bakker` tries to change that decision
+- **THEN** the answer is 403 `{error: "decision-owned", decision}` without `decidedBy` or `decidedAt`
+
+### Requirement: An assessment record can be limited to its author and a supervisor (REQ-ROD-003)
+
+An object schema whose authorization block holds `update: ["@creator", "<group>"]` SHALL refuse an update by a user who is neither the object's creator nor a member of the group, and `read: ["@creator", "<group>"]` SHALL keep the object out of that user's lists and reads, as `access-owner-and-condition-scopes` specifies.
+
+#### Scenario: one reviewer cannot edit another's assessment
+<!-- @e2e exclude Covered by PHPUnit AssessmentOwnershipTest::testASecondReviewerCannotEditTheFirstsAssessment on a wooAssessment-shaped fixture schema. -->
+
+- **GIVEN** a fixture schema shaped like `wooAssessment` with `update: ["@creator", "woo-coordinator"]` and an assessment created by `j.devries`
+- **WHEN** `p.bakker` updates it
+- **THEN** the update is refused
+
+### Requirement: The placeholder TYPE label MUST be localized to the acting user's language
+
+The `<TYPE>` segment of the placeholder MUST be a label translated to the **acting user's UI language** via `IL10N`, drawn from the enumerated entity-type set (`PERSON`, `ORGANIZATION`, `LOCATION`, `EMAIL_ADDRESS`, `PHONE_NUMBER`, `DATE_TIME`, `IBAN_CODE`, and the other recognised types). The labels MUST be registered as translatable strings (`l10n/`), with Dutch translations provided. An entity type NOT in the enumerated set MUST fall back to its raw label (no translation, no error). The same localized label MUST be used for every occurrence within a run so the document stays internally consistent.
+
+#### Scenario: Dutch instance emits Dutch type labels
+
+- **GIVEN** the acting user's language is Dutch (`nl`)
+- **AND** "Jan Jansen" (type `PERSON`) is the first distinct entity in scope
+- **WHEN** `DocumentProcessingHandler::anonymizeDocument` runs
+- **THEN** the placeholder MUST be `[PERSOON: 1]` (localized label + scope-local number), NOT `[PERSON: 1]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerLocalizationTest::testLocalizesKnownTypeWithDutchL10n
+
+#### Scenario: English (or default) instance emits English labels
+
+- **GIVEN** the acting user's language is English (or a language with no translation for the type)
+- **WHEN** the anonymise pass runs
+- **THEN** the placeholder MUST use the English/base label, e.g. `[PERSON: 1]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerLocalizationTest::testNullL10nReturnsRawLabel
+
+#### Scenario: Unknown entity type falls back to its raw label
+
+- **GIVEN** a detected entity whose `entityType` is not in the enumerated translatable set (e.g. a backend-specific custom type)
+- **WHEN** the placeholder is built
+- **THEN** the raw `entityType` string MUST be used as the label unchanged, and no error is raised
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerLocalizationTest::testUnknownTypeFallsBackToRawLabel
+
+### Requirement: Per-document scope is the default and assigns numbers within a single anonymise run
+
+When no dossier scope signal is supplied, the anonymise pass MUST use **per-document** scope: the scope-local counter restarts for each file / each anonymise run, numbering the distinct entity ids encountered within that single file's run. Per-document scope MUST NOT consult or write any cross-file numbering store — the numbering is computed entirely within the single run.
+
+#### Scenario: Per-document scope is the default
+
+- **GIVEN** an anonymise call with no dossier scope signal
+- **WHEN** the pass runs
+- **THEN** the scope-local numbering MUST be computed within that one file's run only
+- **AND** no persisted cross-file numbering store MUST be read or written
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
+
+#### Scenario: The same person gets independent numbers in two separate per-document runs
+
+- **GIVEN** "Jan Jansen" (`e.id=7`) appears as the first entity in file A and as the second entity in file B
+- **AND** each file is anonymised in its own per-document run
+- **WHEN** both runs complete
+- **THEN** file A's placeholder for Jan Jansen MAY be `[PERSON: 1]` and file B's MAY be `[PERSON: 2]`
+- **AND** the number MUST NOT be the same across the two files merely because the underlying `e.id` is the same
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testTwoSeparateRunsGetIndependentNumbers
+
+### Requirement: Within a single document the numbering MUST be consistent
+
+Within one document/run the same logical entity (same `e.id`) MUST always resolve to the same scope-local number on every occurrence, for readability. This MUST hold for all variants of one entity (full name, surname-only, etc.) — they share one number, as they already share one `e.id`.
+
+#### Scenario: Same entity, same number throughout one document
+
+- **GIVEN** "Jan Jansen" (`e.id=7`, variants `["Jansen", "Jan"]`) appears five times in one document
+- **WHEN** the document is anonymised
+- **THEN** every one of the five occurrences (regardless of which variant matched) MUST be replaced with the SAME placeholder `[PERSON: <n>]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testTranslationKeyedOnEntityIdVariantsShareNumber
+
+### Requirement: Per-dossier scope is opt-in and consistent across the folder's files
+
+When the caller supplies a dossier scope signal (`scope="dossier"` plus a stable `dossierKey`), the anonymise pass MUST use **per-dossier** scope. A folder IS the dossier. The scope-local number for a given logical entity (`e.id`) MUST be CONSISTENT across ALL files belonging to that `dossierKey`: every per-file anonymise call within one dossier MUST yield the same number for the same entity, regardless of which file is processed or in what order. The counter MUST restart between dossiers (different `dossierKey`) and MUST never be global.
+
+The per-dossier number MUST be derivable identically from any of the dossier's files (the design defines this as a deterministic recomputation over the dossier's stored entities under a fixed order — no cross-call stored counter). The numbering MUST NOT be carried across separate publications: a dossier is the disclosure unit.
+
+#### Scenario: Same person gets the same number across files in one dossier
+
+- **GIVEN** `scope="dossier"`, `dossierKey="D1"`, and "Jan Jansen" (`e.id=7`) appears in file A and file B, both under dossier D1
+- **WHEN** file A is anonymised, then file B is anonymised (in either order)
+- **THEN** file A's placeholder for Jan Jansen MUST be the dossier-local number (e.g. `[PERSON: 1]`)
+- **AND** file B's placeholder for Jan Jansen MUST be the SAME dossier-local number (`[PERSON: 1]`), however the implementation derives it
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testPerDossierConsistencyAndIdempotency
+
+#### Scenario: The counter restarts between dossiers
+
+- **GIVEN** "Jan Jansen" (`e.id=7`) is number `1` in dossier `D1`
+- **WHEN** a different dossier `D2` is anonymised in which Jan Jansen appears as its second distinct entity
+- **THEN** Jan Jansen's placeholder in `D2` MUST reflect `D2`'s own sequence (e.g. `[PERSON: 2]`), independent of his `D1` number
+- **AND** no number MUST be carried from `D1` into `D2`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testDifferentDossierRestartsAtOne; gap: different entities per dossier, not the same person in D1 and D2
+
+#### Scenario: The number is never global and never crosses publications
+
+- **GIVEN** any anonymise run, per-document or per-dossier
+- **WHEN** the placeholder is emitted
+- **THEN** the number MUST NOT be derived from a counter that spans more than the active scope (the single document, or the single dossier)
+- **AND** there MUST be no code path that reuses a number across separate dossiers or separate publications
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testTwoSeparateRunsGetIndependentNumbers; gap: "no code path" is architectural
+
+### Requirement: Scope-local numbering MUST be stable and reproducible within a fixed scope
+
+Within a fixed scope **and a fixed output language** the numbering and labels MUST be idempotent: re-running the redaction on the same input with the same scope and the same acting-user language MUST produce the same placeholders, and therefore byte-identical output (the grondslagen-summary report's traceability invariant, restated for scope-local numbers + localized labels). For per-document scope, number stability follows from the deterministic order-of-first-appearance assignment over the same file content. For per-dossier scope, it follows from the deterministic recomputation over a FIXED dossier file+content set; if the dossier's set of files or extracted entities changes, the dossier is re-ranked on the next run (numbers are final once all dossier files are extracted).
+
+Because the emitted number changes from the global `e.id` to a scope-local number AND the TYPE label changes with the acting user's language, output produced BEFORE this change — or under a different language — is NOT byte-identical to output produced AFTER it (or under another language) for the same file. This is the deliberate **BREAKING** change. Stability is guaranteed only within a fixed scope and fixed output language under the post-change format.
+
+#### Scenario: Re-anonymising the same document is byte-identical
+
+- **GIVEN** a file anonymised under per-document scope at time T₁
+- **WHEN** the same file is re-anonymised under per-document scope at time T₂ with the same content
+- **THEN** the output at T₂ MUST be byte-identical to the output at T₁
+- **AND** every placeholder MUST carry the same scope-local number it had at T₁
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
+
+#### Scenario: Re-anonymising a file within an unchanged dossier reproduces the numbers
+
+- **GIVEN** file A under dossier `D1` was anonymised, with Jan Jansen as dossier-local number `1`
+- **WHEN** file A is re-anonymised under `scope="dossier"`, `dossierKey="D1"`, with the dossier's files and extracted entities unchanged
+- **THEN** Jan Jansen MUST again receive `[PERSON: 1]` (recomputed identically over the unchanged dossier)
+- **AND** the output MUST be byte-identical to the prior run
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderIdTranslatorTest::testPerDossierConsistencyAndIdempotency; gap: number reproduction only; output bytes are pinned in the GOLD dossier-key case
+
+#### Scenario: Post-change numbers differ from pre-change global-id numbers (BREAKING)
+
+- **GIVEN** a file whose pre-change anonymised output used the global entity id (e.g. `[PERSON: 7]`)
+- **WHEN** the file is anonymised after this change under any scope
+- **THEN** the placeholder number MUST be the scope-local number (e.g. `[PERSON: 1]`), which MAY differ from the pre-change global id
+- **AND** this difference is expected and MUST NOT be treated as a regression
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by DocumentProcessingHandlerAnonymizeGoldenTest::testAnonymizeMatchesGolden
+
+### Requirement: A detection may be masked in part, with the form set per entity type (REQ-PIS-010)
+
+The substitution map SHALL allow, per entity type, either the placeholder (the default) or a mask form read from the file setting `anonymisation.maskForms`: `first` with `n` (keep the first n characters, mask the rest with `*`), `last` with `n` (keep the last n), `email-local` (mask the local part of an address, keep `@` and the domain), or `generalise` (a date to its year, a Dutch postcode to its four digits). A mask that would leave the whole value or more than half of its characters visible SHALL fall back to the placeholder. An unknown form or an `n` below 1 SHALL be refused with 400 when the setting is saved. `PdfTextReplacer` and the office replacers SHALL emit the masked value verbatim.
+
+#### Scenario: an IBAN keeps its last four characters
+<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testLastFourOfAnIban. -->
+
+- **GIVEN** `anonymisation.maskForms` sets IBAN to `last` with n 4
+- **WHEN** a PDF containing `NL91ABNA0417164300` is anonymised
+- **THEN** the output text reads `**************4300` at that place
+
+#### Scenario: an e-mail address keeps its domain
+<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testEmailLocalPartIsMasked. -->
+
+- **GIVEN** EMAIL set to `email-local`
+- **WHEN** `j.jansen@gemeente.nl` is anonymised
+- **THEN** the output reads `********@gemeente.nl`
+
+#### Scenario: a short value is never half shown
+<!-- @e2e exclude Substitution map unit; covered by PHPUnit MaskFormTest::testAMaskThatWouldRevealTooMuchFallsBack. -->
+
+- **GIVEN** PHONE set to `last` with n 4
+- **WHEN** a detected value of six characters is anonymised
+- **THEN** the placeholder is emitted instead of a mask
+
+#### Scenario: a mask form is set from the file configuration page
+- **GIVEN** an administrator on the file configuration page
+- **WHEN** they choose `last`, 4 for IBAN and save
+- **THEN** the next anonymised document masks IBANs that way
+
+### Requirement: The placeholder carries the exception ground where it applies (REQ-PIS-011)
+
+When an occurrence's `EntityRelation::$bases` holds one or more grounds, the emitted placeholder SHALL be `[<TYPE>: <n>; <ground>, ...]` in the stored order, and a masked value SHALL be followed by ` [<ground>, ...]`. When `bases` is empty or null the placeholder SHALL be unchanged. The ground SHALL be the identifier stored on the relation, printed without lookup. The residual check and `PdfTextReplacer::collapseAdjacentDuplicatePlaceholders()` SHALL parse the extended form. The ground SHALL be printed in every output mode: PDF, DOCX, ODT and plain text.
+
+#### Scenario: a withheld name shows its ground in the delivered file
+- **GIVEN** a detected PERSON whose relation holds bases `["5.1.2e"]` on a Dutch instance
+- **WHEN** the document is anonymised and the officer opens the output
+- **THEN** the text at that place reads `[PERSOON: 1; 5.1.2e]`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by PlaceholderGroundTest::testAGroundIsPrintedInThePlaceholder
+
+#### Scenario: no ground, no change
+<!-- @e2e exclude Substitution map unit; covered by PHPUnit PlaceholderGroundTest::testNoBasesKeepsThePlaceholder. -->
+
+- **GIVEN** a relation with `bases` null
+- **WHEN** it is anonymised
+- **THEN** the placeholder is `[PERSOON: 1]`
+
+#### Scenario: the residual check still sees a leak
+<!-- @e2e exclude Residual parser unit; covered by PHPUnit PlaceholderGroundTest::testTheResidualCheckParsesTheExtendedForm. -->
+
+- **GIVEN** an output holding `[PERSOON: 1; 5.1.2e]` and one unreplaced occurrence of the name
+- **WHEN** the residual check runs
+- **THEN** the unreplaced occurrence is reported and the placeholder is not

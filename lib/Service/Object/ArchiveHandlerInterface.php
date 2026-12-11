@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ interface ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: array|null} The stored marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function archiveWith(ObjectStateRequest $request): array;
 
@@ -64,7 +64,7 @@ interface ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: null} The cleared marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unarchiveWith(ObjectStateRequest $request): array;
 
@@ -82,7 +82,7 @@ interface ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: array|null} The stored marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array;
 
@@ -99,7 +99,7 @@ interface ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: null} The cleared marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unfreezeWith(ObjectStateRequest $request): array;
 }//end interface

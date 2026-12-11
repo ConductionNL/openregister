@@ -750,7 +750,7 @@
     "sqlite / 'oc_' / metadata": {
         "events": [
             {
-                "sql": "CREATE TABLE IF NOT EXISTS `oc_openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` JSON, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
+                "sql": "CREATE TABLE IF NOT EXISTS `oc_openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` TEXT, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
             },
             {
                 "log": "debug",
@@ -773,7 +773,7 @@
         "thrown": "Exception: Failed to create table openregister_table_1_2: statement refused",
         "events": [
             {
-                "sql": "CREATE TABLE IF NOT EXISTS `oc_openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` JSON, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
+                "sql": "CREATE TABLE IF NOT EXISTS `oc_openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` TEXT, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
             },
             {
                 "log": "error",
@@ -929,7 +929,7 @@
     "sqlite / '' / metadata": {
         "events": [
             {
-                "sql": "CREATE TABLE IF NOT EXISTS `openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` JSON, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
+                "sql": "CREATE TABLE IF NOT EXISTS `openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` TEXT, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
             },
             {
                 "log": "debug",
@@ -952,7 +952,7 @@
         "thrown": "Exception: Failed to create table openregister_table_1_2: statement refused",
         "events": [
             {
-                "sql": "CREATE TABLE IF NOT EXISTS `openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` JSON, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
+                "sql": "CREATE TABLE IF NOT EXISTS `openregister_table_1_2` (`_id` INTEGER PRIMARY KEY AUTOINCREMENT, `_uuid` VARCHAR(36) NOT NULL, `_name` VARCHAR(255), `_created` DATETIME, `_object` TEXT, CONSTRAINT `openregister_table_1_2_uuid_uq` UNIQUE (`_uuid`))"
             },
             {
                 "log": "error",

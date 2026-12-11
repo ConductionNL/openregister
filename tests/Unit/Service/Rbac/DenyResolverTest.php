@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\DenyRowTest;
 use OCA\OpenRegister\Service\Rbac\DenyQuestion;
@@ -247,6 +247,31 @@ class DenyResolverTest extends TestCase {
 
 		$this->assertSame(['waarnemers', 'stagiairs'], $merged['read']);
 	}//end testTheMergeKeepsBothListsForOneAction()
+
+	/**
+	 * An entry that cannot be encoded is kept as written, every time: it is never mistaken for a duplicate.
+	 *
+	 * @return void
+	 */
+	public function testTheMergeKeepsAnEntryItCannotFingerprint(): void {
+		$merged = $this->resolver->mergeDeny(
+			['read' => ["\xB1groep", 'waarnemers']],
+			['read' => ["\xB1groep", 'waarnemers']]
+		);
+
+		$this->assertSame(["\xB1groep", 'waarnemers', "\xB1groep"], $merged['read']);
+	}//end testTheMergeKeepsAnEntryItCannotFingerprint()
+
+	/**
+	 * A caller with no principals is denied no row; nor is one whose only principal cannot be encoded,
+	 * since a stored denial, being JSON, cannot name it.
+	 *
+	 * @return void
+	 */
+	public function testNoPrincipalOrOnlyAnUnencodableOneDeniesNoRow(): void {
+		$this->assertSame('1 = 1', $this->resolver->notDeniedRowSql(new DenyRowTest('t._authorization', 'read', false), []));
+		$this->assertSame('1 = 1', $this->resolver->notDeniedRowSql(new DenyRowTest('t._authorization', 'read', true), ["\xB1"]));
+	}//end testNoPrincipalOrOnlyAnUnencodableOneDeniesNoRow()
 
 	/**
 	 * The row predicate names the caller's principals and the action's path.

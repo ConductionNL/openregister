@@ -2,7 +2,7 @@
  * The cards of a gallery view: each record with its cover thumbnail, and the
  * schema CnObjectCard reads the card title and cover from.
  *
- * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -44,7 +44,7 @@ export function previewUrl(fileId, size, record = null) {
 	const self = record?.['@self'] ?? {}
 	if (self.register && self.schema && (self.id ?? record?.id)) {
 		return generateUrl(
-			'/apps/openregister/api/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}',
+			'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}',
 			{ register: self.register, schema: self.schema, id: self.id ?? record.id, fileId, edge },
 		)
 	}
@@ -159,7 +159,7 @@ export function galleryCardFields(gallery) {
  * dialog, a copy or a template would show the cover as a property and write it
  * into the record on a save.
  *
- * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
  * @param {object} card A card from galleryCards().
  * @return {object}
  */

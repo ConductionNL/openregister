@@ -40,7 +40,7 @@ class StoredEntityObjectTest extends TestCase
     {
         $object = new ObjectEntity();
 
-        $this->assertSame(expected: $object, actual: StoredEntity::object(object: $object));
+        $this->assertSame($object, StoredEntity::object(object: $object));
     }//end testAStoredRowComesBackAsItself()
 
     public function testNullStaysNull(): void
@@ -62,8 +62,8 @@ class StoredEntityObjectTest extends TestCase
         $link->setSubjectId('object-uuid:12');
 
         $this->assertInstanceOf(AccessLinkInterface::class, $link);
-        $this->assertSame(expected: AccessLink::SUBJECT_FILE, actual: $link->getSubjectType());
-        $this->assertSame(expected: 'object-uuid:12', actual: $link->getSubjectId());
+        $this->assertSame(AccessLink::SUBJECT_FILE, $link->getSubjectType());
+        $this->assertSame('object-uuid:12', $link->getSubjectId());
     }//end testTheLinkAnswersItsSubjectThroughTheContract()
 
     public function testANoteEditIsAuditedOnTheStoredRow(): void

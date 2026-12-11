@@ -44,7 +44,13 @@ use OCP\Files\Node;
  * It names FileReaderInterface and FileWriterInterface as well as ObjectFilesInterface,
  * whose read and write halves are the Core ports those two extend.
  */
-interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface, FileWriterInterface, FileFolderServiceInterface, FileTagCatalogueInterface {
+interface FileServiceInterface extends
+	ObjectFilesInterface,
+	FileReaderInterface,
+	FileWriterInterface,
+	FileFolderServiceInterface,
+	FileTagCatalogueInterface
+{
 
 	/**
 	 * Anonymize a document by replacing detected entities (DELEGATED to DocumentProcessingHandler).
@@ -85,6 +91,7 @@ interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface
 	 *
 	 * @param ObjectEntity|string $object The object entity or object UUID/ID
 	 * @param string|null $zipName Optional custom name for the ZIP file
+	 * @param bool $publishedOnly Only the object's published files (default); false for a signed-in reader of the object
 	 *
 	 * @throws \Exception If ZIP creation fails or object not found
 	 * @throws \OCP\Files\NotFoundException If the object folder is not found
@@ -97,7 +104,7 @@ interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface
 	 *
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null): array;
+	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array;
 
 	/**
 	 * Formats an array of Node files into an array of metadata arrays (DELEGATED to FileFormattingHandler).
@@ -160,7 +167,7 @@ interface FileServiceInterface extends ObjectFilesInterface, FileReaderInterface
 	 *
 	 * @return array<string, mixed>|null The verdict, or null when no copy was verified.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array;
 

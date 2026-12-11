@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -33,6 +33,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormDestination
  * @uses \OCA\OpenRegister\Service\Form\FormFinding
  * @uses \OCA\OpenRegister\Service\Form\MappedField
+ * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class FormDestinationValidatorFixedTest extends TestCase {
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\ICacheFactory;
  * user and a token the client chooses, so one user cannot read another's
  * progress, and they expire on their own when an import never finishes.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class ImportProgress {
 
@@ -56,7 +56,7 @@ class ImportProgress {
 	 *
 	 * @var string
 	 */
-	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/';
+	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/D';
 
 	/**
 	 * The cache, or null when no cache backend is available.
@@ -84,9 +84,9 @@ class ImportProgress {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public static function key(string $userId, string $token): ?string {
+	public function key(string $userId, string $token): ?string {
 		if ($userId === '' || preg_match(self::TOKEN_PATTERN, $token) !== 1) {
 			return null;
 		}
@@ -103,9 +103,9 @@ class ImportProgress {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public function report(string $key, int $rows, bool $done = false): void {
+	public function report(string $key, int $rows, bool $done): void {
 		$this->cache?->set($key, ['rows' => $rows, 'done' => $done], self::TTL);
 	}//end report()
 
@@ -116,7 +116,7 @@ class ImportProgress {
 	 *
 	 * @return array{rows: int, done: bool}|null
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function read(string $key): ?array {
 		$entry = $this->cache?->get($key);

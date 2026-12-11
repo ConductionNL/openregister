@@ -46,6 +46,9 @@ class IdentityTranslationProvider implements TranslationProviderInterface {
 	 * @return string|null Always the source text (passthrough).
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TranslationProviderInterface::translate()
+	 *     declares the pair; the identity provider returns the text unchanged.
 	 */
 	public function translate(string $text, LanguagePair $pair): ?string {
 		// Same-language translation is a degenerate but valid request.

@@ -71,13 +71,18 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'codedValueValidation' => ['codedValueValidation', [[ObjectCreatingEvent::class, CodedValueValidationListener::class], [ObjectUpdatingEvent::class, CodedValueValidationListener::class]]],
 			'conceptDeleteGuard' => ['conceptDeleteGuard', [[ObjectDeletingEvent::class, ConceptDeleteGuardListener::class]]],
 			'objectStateDeleteGuard' => ['objectStateDeleteGuard', [[ObjectDeletingEvent::class, ObjectStateDeleteGuardListener::class]]],
+			'stateDeleteGuard' => ['stateDeleteGuard', [[ObjectDeletingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
 			'conceptLeavingGuard' => ['conceptLeavingGuard', [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]]],
+			'stateLeavingGuard' => ['stateLeavingGuard', [[ObjectLeavingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
 			'uniqueConstraints' => ['uniqueConstraints', [[ObjectCreatingEvent::class, UniqueConstraintListener::class], [ObjectUpdatingEvent::class, UniqueConstraintListener::class]]],
 			'identityGuard' => ['identityGuard', [[ObjectUpdatingEvent::class, IdentityGuardListener::class]]],
 			'grantableRights' => ['grantableRights', [[SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class]]],
 			'facetCache' => ['facetCache', [[ObjectCreatedEvent::class, FacetCacheInvalidationListener::class], [ObjectUpdatedEvent::class, FacetCacheInvalidationListener::class], [ObjectDeletedEvent::class, FacetCacheInvalidationListener::class], [ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class]]],
 			'stateHistory' => ['stateHistory', [[ObjectTransitionedEvent::class, StateHistoryProjectionListener::class]]],
 			'objectCleanup' => ['objectCleanup', [[ObjectDeletedEvent::class, ObjectCleanupListener::class]]],
+			'personalTokenGrantRevoked' => ['personalTokenGrantRevoked', [[\OCP\Authentication\Events\TokenInvalidatedEvent::class, \OCA\OpenRegister\Listener\PersonalTokenGrantRevokedListener::class]]],
+			'slotOccupants' => ['slotOccupants', [[\OCA\OpenRegister\Event\PersonLinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonUnlinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class]]],
+			'searchIndex' => ['searchIndex', [[ObjectCreatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectUpdatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectDeletedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class]]],
 			'teamResources' => ['teamResources', [[SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class]]],
 		];
 	}//end slots()
@@ -126,6 +131,23 @@ final class CoreListenerRegistrarTest extends TestCase {
 
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end testTheTeamResourcesSlotRegistersTheProvider()
+
+	/**
+	 * The semantic-providers slot registers its cache listener on every event the listener names, and only those.
+	 *
+	 * @return void
+	 */
+	public function testTheSemanticProvidersSlotRegistersOnEveryNamedEvent(): void {
+		$context = new RecordingRegistrationContext();
+		CoreListenerRegistrar::semanticProviders(context: $context);
+
+		$events = \OCA\OpenRegister\Listener\SemanticProviderCacheListener::EVENTS;
+		$this->assertNotSame([], $events);
+		$this->assertSame(
+			array_map(static fn (string $event): array => [$event, \OCA\OpenRegister\Listener\SemanticProviderCacheListener::class], array_values($events)),
+			$this->pairs(context: $context)
+		);
+	}//end testTheSemanticProvidersSlotRegistersOnEveryNamedEvent()
 
 	/**
 	 * Every listener a slot names exists.

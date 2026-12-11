@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -82,7 +83,7 @@ class SchemaSearchPageTest extends TestCase {
 			new ObjectPreviewFormatter(
 				$urls,
 				$this->createMock(IL10N::class),
-				new ObjectPreviewSources(objectService: $objects, deepLinkRegistry: $deepLinks, schemaMapper: $schemas, registerMapper: $registers),
+				new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objects), deepLinkRegistry: $deepLinks, schemaMapper: $schemas, registerMapper: $registers),
 				$this->createMock(LoggerInterface::class)
 			)
 		);

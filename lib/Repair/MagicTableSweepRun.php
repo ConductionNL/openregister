@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\Migration\IOutput;
 use Psr\Log\LoggerInterface;
 
@@ -81,14 +81,14 @@ final class MagicTableSweepRun {
 	 * A database that cannot list its tables during an upgrade is not
 	 * something a repair step can fix, and it must not stop the upgrade.
 	 *
-	 * @param MagicMapperInterface $magicMapper Magic-table discovery.
-	 * @param LoggerInterface      $logger      Logger.
+	 * @param ObjectTablesInterface $magicMapper Magic-table discovery.
+	 * @param LoggerInterface       $logger      Logger.
 	 *
 	 * @return string[]|null The table names, or null when the step must skip.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-upgrade-step-and-reconcile-share-the-healer-req-mth-004
 	 */
-	public function listTables(MagicMapperInterface $magicMapper, LoggerInterface $logger): ?array {
+	public function listTables(ObjectTablesInterface $magicMapper, LoggerInterface $logger): ?array {
 		try {
 			$this->tables = $magicMapper->listMagicTableNames();
 		} catch (\Throwable $e) {

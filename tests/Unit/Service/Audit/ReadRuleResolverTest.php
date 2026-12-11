@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,6 +49,19 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
+ * @uses \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses \OCA\OpenRegister\Service\OperatorEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class ReadRuleResolverTest extends TestCase {
 
@@ -196,7 +210,7 @@ class ReadRuleResolverTest extends TestCase {
 	/**
 	 * An `admin` group member Nextcloud does not count as an administrator reads under the rule, which is named.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testAnAdminGroupMemberOutsideTheAllowedRangeReadsUnderTheRule(): void {
 		$this->groups = ['admin', 'behandelaars'];
@@ -213,10 +227,10 @@ class ReadRuleResolverTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unruledBlocks
 	 *
 	 * @param array<string, mixed> $authorization The block.
 	 */
+	#[DataProvider('unruledBlocks')]
 	public function testASchemaWithoutReadRulesNamesNoRule(array $authorization): void {
 		$this->schemaWith($authorization);
 

@@ -25,6 +25,9 @@ use JsonSerializable;
 
 /**
  * Counts of one PDF sanitisation.
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
+ *                                       audit result and are passed by name; a shorter name changes that contract.
  */
 final class PdfSanitizationReport implements JsonSerializable {
 
@@ -39,6 +42,8 @@ final class PdfSanitizationReport implements JsonSerializable {
 	 * @param int                                                  $openActionsRemoved       /OpenAction entries removed.
 	 * @param int                                                  $additionalActionsRemoved /AA entries removed.
 	 * @param list<array{name: string, relationship: string}>      $preservedAttachments     PDF/A-3 archival attachments kept.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int $metadataFieldsScrubbed = 0,

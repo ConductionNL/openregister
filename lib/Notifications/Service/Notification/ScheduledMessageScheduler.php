@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 
 declare(strict_types=1);
@@ -26,9 +26,9 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -44,7 +44,7 @@ use Throwable;
  * The cancel is a compare-and-set on state and attempts, so it cannot cross a
  * sweep that claims the same row.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 class ScheduledMessageScheduler {
 
@@ -63,14 +63,14 @@ class ScheduledMessageScheduler {
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityService      $visibility Answers whether the caller holds `update` on an object.
-	 * @param AuditTrailMapperInterface      $auditTrail Writes on the bound object's audit trail.
+	 * @param ObjectAuditRecorderInterface   $auditTrail Writes on the bound object's audit trail.
 	 * @param IUserSession                   $session    The caller.
 	 * @param LoggerInterface                $logger     Logs an audit failure, which never fails the call.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
 		private readonly TimelineVisibilityService $visibility,
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly IUserSession $session,
 		private readonly LoggerInterface $logger,
 	) {
@@ -87,7 +87,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @throws InvalidArgumentException When sendAt is not a date or not in the future.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
 		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
@@ -115,7 +115,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @return array<int, array<string, mixed>> The messages, newest first, without their bodies.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		$listed = [];
@@ -145,7 +145,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @throws ScheduledMessageRefusal When it is not on this object, the caller may not cancel it, or it can no longer be cancelled.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function cancel(ObjectEntity $object, string $id): array {
 		$row = $this->store->find(id: $id);
@@ -230,7 +230,7 @@ class ScheduledMessageScheduler {
 		}
 
 		try {
-			$this->auditTrail->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: $action, context: $context));
+			$this->auditTrail->writeObjectEvent(entry: new ObjectAuditEntry(object: $object, action: $action, context: $context));
 		} catch (Throwable $e) {
 			$this->logger->warning('[ScheduledMessageScheduler] audit entry failed', ['action' => $action, 'error' => $e->getMessage()]);
 		}

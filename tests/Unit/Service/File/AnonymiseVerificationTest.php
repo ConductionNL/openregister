@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -40,6 +40,7 @@ use OCP\Files\IRootFolder;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionProperty;
@@ -74,6 +75,16 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\File\DocxTextMatch
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
  */
 class AnonymiseVerificationTest extends TestCase {
 
@@ -162,7 +173,7 @@ class AnonymiseVerificationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
 			),
 			logger: $logger
@@ -282,9 +293,7 @@ class AnonymiseVerificationTest extends TestCase {
 		];
 	}//end formats()
 
-	/**
-	 * @dataProvider formats
-	 */
+	#[DataProvider('formats')]
 	public function testTheVerdictIsTakenOnTheWrittenBytes(string $name, string $mime, string $mode): void {
 		$content = $mode === 'pdf' ? self::pdf() : $this->docx();
 		$service = $this->fileService();

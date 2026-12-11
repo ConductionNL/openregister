@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -259,9 +260,7 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		];
 	}//end undecidedOutcomes()
 
-	/**
-	 * @dataProvider undecidedOutcomes
-	 */
+	#[DataProvider('undecidedOutcomes')]
 	public function testConsumeRefusesAnUndecidedCompletion(?string $outcome): void {
 		$task = $this->task(Task::STATE_COMPLETED, $outcome);
 		$this->tasks->method('findByUuid')->willReturn($task);

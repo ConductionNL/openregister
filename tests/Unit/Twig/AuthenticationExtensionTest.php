@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Twig;
+namespace OCA\OpenRegister\Tests\Unit\Twig;
 
 use OCA\OpenRegister\Twig\AuthenticationExtension;
 use OCA\OpenRegister\Twig\AuthenticationRuntime;

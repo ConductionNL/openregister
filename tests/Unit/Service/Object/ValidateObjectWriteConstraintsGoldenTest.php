@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
  * @uses \OCA\OpenRegister\Service\Object\UniqueFieldScope
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
  */
 class ValidateObjectWriteConstraintsGoldenTest extends TestCase {
 
@@ -95,7 +96,7 @@ class ValidateObjectWriteConstraintsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

@@ -249,11 +249,15 @@ class DeckLinksController extends Controller {
 						->withDetails(description: $descriptionStr, duedate: $duedateStr)
 				);
 
-				// AD-1: persist sticky schema-level default after each successful create.
-				$this->settingsService->setDeckDefault(
-					schemaSlug: (string)$ref->schema,
-					placement: new DeckPlacement(boardId: $boardId, stackId: $stackId),
-				);
+				// AD-1: persist sticky schema-level default after each successful create,
+				// under every name this schema is read by: the route's spelling (slug or
+				// id) and the object's schema id, which the app's own pages use. Keyed on
+				// the route alone, a card created over /objects/{reg}/{slug}/... never
+				// pre-selected anything on a page that reads /default/{id}.
+				$placement = new DeckPlacement(boardId: $boardId, stackId: $stackId);
+				foreach ($this->schemaKeysOf(ref: $ref, object: $object) as $schemaKey) {
+					$this->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
+				}
 
 				return new JSONResponse($link->jsonSerialize(), 201);
 			}
@@ -405,6 +409,25 @@ class DeckLinksController extends Controller {
 
 		return new JSONResponse(['boardId' => $boardId, 'stackId' => $stackId]);
 	}//end setDefault()
+
+	/**
+	 * The names a schema's sticky Deck default is stored under: the route's
+	 * spelling and the object's schema id, once each.
+	 *
+	 * @param ObjectRef    $ref    The object the route names.
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return list<string>
+	 */
+	private function schemaKeysOf(ObjectRef $ref, ObjectEntity $object): array {
+		$keys = [(string)$ref->schema];
+		$schemaId = (string)($object->getSchema() ?? '');
+		if ($schemaId !== '' && in_array($schemaId, $keys, true) === false) {
+			$keys[] = $schemaId;
+		}
+
+		return $keys;
+	}//end schemaKeysOf()
 
 	/**
 	 * Map a service-layer Exception to a JSONResponse.

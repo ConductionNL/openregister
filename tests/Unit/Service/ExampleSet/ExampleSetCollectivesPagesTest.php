@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A fragment writes a work-instruction page in a collective its team can read, and remove takes away what it wrote.
@@ -116,9 +117,8 @@ class ExampleSetCollectivesPagesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedPages
 	 */
+	#[DataProvider('refusedPages')]
 	public function testACheckRefusesAFaultyPage(array $data, string $reason): void {
 		$this->app(app: 'alpha', fragment: ['collectivesPages' => [['key' => 'bad', 'data' => $data]]]);
 

@@ -28,10 +28,10 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
@@ -57,6 +57,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
  * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationHandlerLabelsTest extends TestCase {
 	private RelationHandler $handler;
@@ -196,7 +197,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	/**
 	 * Task 2.1: an outgoing row reads the near label.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnOutgoingRowReadsTheNearLabel(): void {
 		$row = $this->call(
@@ -216,7 +217,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	/**
 	 * Task 2.2 and the spec's "the far side reads blocked by" scenario.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnIncomingRowReadsTheInverseLabel(): void {
 		$row = $this->call(
@@ -237,7 +238,7 @@ class RelationHandlerLabelsTest extends TestCase {
 	 * The spec's "an unannotated reference still reads" scenario, on the
 	 * reverse side where the fallback actually shows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnUnannotatedReferenceReadsAsItsTitleAndReferencedBy(): void {
 		$row = $this->call(

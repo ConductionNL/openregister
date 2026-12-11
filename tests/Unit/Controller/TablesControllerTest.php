@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TablesControllerFactory;
 use Exception;
@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for TablesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class TablesControllerTest extends TestCase {
 	private TablesController $controller;

@@ -68,7 +68,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no link has that id.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function find(int $id): ContactLink {
 		$qb = $this->db->getQueryBuilder();
@@ -135,7 +135,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink|null The link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function findByObjectContactAndRole(PersonLinkRef $ref): ContactLink|null {
 		$qb = $this->objectContactQuery(objectUuid: $ref->objectUuid, contactUid: $ref->contactUid);
@@ -202,7 +202,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink[] The links.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function findByUserId(string $userId): array {
 		$qb = $this->db->getQueryBuilder();

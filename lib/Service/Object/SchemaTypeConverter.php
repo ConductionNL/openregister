@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
+
 /**
  * Stateless converter that maps a database column value onto the runtime PHP
  * type declared by the JSON Schema for the corresponding property.
@@ -47,7 +49,7 @@ namespace OCA\OpenRegister\Service\Object;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Match expression unavoidable for typed dispatch
  */
-class SchemaTypeConverter implements SchemaTypeConverterInterface {
+class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedValuesRestorerInterface {
 	/**
 	 * The declared types whose stored form is not a string: `convertValue()`
 	 * gives each its own arm instead of the string path.
@@ -370,7 +372,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The object form, or the value as it is.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function convertImageUrl(mixed $value): mixed {
 		$value = $this->convertArrayOrObject(value: $value);

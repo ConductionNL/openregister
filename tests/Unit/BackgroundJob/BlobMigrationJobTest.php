@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\BackgroundJob\BlobMigrationJob;
@@ -299,8 +299,8 @@ class BlobMigrationJobTest extends TestCase {
 		);
 
 		// Register and schema resolving.
-		$register = $this->createMock(Register::class);
-		$schema = $this->createMock(Schema::class);
+		$register = new Register();
+		$schema = new Schema();
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
 

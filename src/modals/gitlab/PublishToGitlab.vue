@@ -1,7 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === modalName"
-		:name="t('openregister', 'Publish Configuration to GitLab')"
+		:name="t('openregister', 'Publish configuration to GitLab')"
 		size="normal"
 		:noClose="loading"
 		@update:open="closeModal">
@@ -54,14 +54,14 @@
 				{{ t('openregister', 'Publish') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -74,13 +74,13 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 /**
  * Publishes the selected local configuration as a file in a GitLab project.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  */
 export default {
 	name: 'PublishToGitlab',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,
@@ -116,7 +116,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		canPublish() {
 			return Boolean(this.configuration?.id) && gitlabProject(this.repository) !== null
@@ -130,7 +130,7 @@ export default {
 		 * Publish the configuration to the GitLab project, then refresh the list.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		async publish() {
 			if (!this.canPublish) {
@@ -141,7 +141,7 @@ export default {
 			this.successMessage = ''
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/${this.configuration.id}/publish/gitlab`,
+					`/index.php/apps/openregister/api/v1/configurations/${this.configuration.id}/publish/gitlab`,
 					withRequestToken({
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },
@@ -154,7 +154,7 @@ export default {
 					: data.message
 				await configurationStore.refreshConfigurationList()
 			} catch (e) {
-				this.error = e.message || 'Failed to publish configuration'
+				this.error = e.message || t('openregister', 'Failed to publish configuration')
 			} finally {
 				this.loading = false
 			}

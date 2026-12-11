@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -127,17 +128,24 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&UtilityHandler */
-	private MockObject $utility;
+	private UtilityHandler&MockObject $utility;
 
 	/** @var MockObject&MigrationHandler */
-	private MockObject $migrationHandler;
+	private MigrationHandler&MockObject $migrationHandler;
 
 	/**
 	 * The schema each delete right was asked of.
@@ -447,9 +455,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		];
 	}//end unscopedConsumerCalls()
 
-	/**
-	 * @dataProvider unscopedConsumerCalls
-	 */
+	#[DataProvider('unscopedConsumerCalls')]
 	public function testAConsumerMayNotDeleteWithoutAScope(string $table, int $id, ?int $register, ?int $schema): void {
 		$service = $this->service(['org-consumer'], self::shared($table, $id));
 		if ($register !== null && $schema !== null) {
@@ -552,9 +558,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		];
 	}//end singleFlags()
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskOnTheScopedRoute(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
@@ -563,9 +567,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$service->deleteObject(deletion: new ObjectDeletion(uuid: 'holder-row', target: new ObjectFindTarget(register: self::register(10), schema: self::schema(2))), _rbac: $rbac, _multitenancy: $multitenancy);
 	}
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskWithoutAScope(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
@@ -612,9 +614,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->assertSame('OBJECT_NOT_PERMITTED', $result['skipped_reasons']['holder-row']['error'] ?? null);
 	}
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskOnABulkDelete(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');

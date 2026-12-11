@@ -72,6 +72,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class AccessLinkReaderEdgeTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
@@ -91,18 +96,21 @@ class AccessLinkReaderEdgeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects    = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->schemas    = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->users      = $this->createMock(IUserManager::class);
 		$timeline         = $this->createMock(PublicTimeline::class);
 		$timeline->method('forObject')->willReturn([]);
-		$this->schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemas->method('find')->willReturn(new Schema());
 		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
 
 		$this->reader = new AccessLinkReader(
 			sources: new AccessLinkReaderSources(objects: $this->objects, subjects: new AccessLinkSubject(), users: $this->users),
 			filters: new AccessLinkReaderFilters(schemas: $this->schemas, properties: $this->properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end setUp()
 
@@ -227,4 +235,17 @@ class AccessLinkReaderEdgeTest extends TestCase {
 		$this->assertSame(['uuid' => 'file-uuid', 'name' => 'besluit.pdf'], $body['file']);
 		$this->assertSame([], $body['timeline']);
 	}//end testStrayEntriesInTheFileListAreSkippedAndTheFileIsMatchedByUuid()
+
+	public function testAnObjectThatIsNotAStoredRowIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only a stored object row is accepted here.');
+
+		$this->reader->publish(object: $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class));
+	}//end testAnObjectThatIsNotAStoredRowIsRefused()
+
+	public function testAFileOfAnObjectTheLookupDoesNotReturnIsNothing(): void {
+		$this->objects->expects($this->once())->method('find')->willReturn(null);
+
+		$this->assertNull($this->reader->file(link: self::link(AccessLink::SUBJECT_FILE, 'object-uuid/12')));
+	}//end testAFileOfAnObjectTheLookupDoesNotReturnIsNothing()
 }//end class

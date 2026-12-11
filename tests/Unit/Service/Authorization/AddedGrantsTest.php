@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -98,4 +98,69 @@ class AddedGrantsTest extends TestCase {
 	public function testAKeyThatIsNotAnActionListIsIgnored(): void {
 		$this->assertSame([], (new AddedGrants())->between(old: [], new: ['matrix' => ['field' => 'role', 'rows' => []], 0 => ['x']]));
 	}//end testAKeyThatIsNotAnActionListIsIgnored()
+
+	/**
+	 * A group added to a role in the role matrix grants every action of that role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testAGroupAddedToARoleGrantsTheRolesActions(): void {
+		$definitions = [['name' => 'viewer', 'actions' => ['read']], ['name' => 'editor', 'actions' => ['read', 'update', 'delete']]];
+
+		$this->assertSame(
+			['read', 'update', 'delete'],
+			(new AddedGrants())->between(
+				old: ['roles' => ['viewer' => ['public'], 'editor' => ['behandelaars']]],
+				new: ['roles' => ['viewer' => ['public'], 'editor' => ['behandelaars', 'stagiairs']]],
+				definitions: $definitions
+			)
+		);
+		$this->assertSame(
+			[],
+			(new AddedGrants())->between(
+				old: ['roles' => ['editor' => ['behandelaars', 'stagiairs']]],
+				new: ['roles' => ['editor' => ['stagiairs']]],
+				definitions: $definitions
+			),
+			'removing a group from a role grants nothing'
+		);
+	}//end testAGroupAddedToARoleGrantsTheRolesActions()
+
+	/**
+	 * A group moved to a role that already holds an action through a plain rule grants only what is new.
+	 *
+	 * @return void
+	 */
+	public function testARoleAndAPlainRuleCountTogether(): void {
+		$definitions = [['name' => 'editor', 'actions' => ['read', 'update']]];
+
+		$this->assertSame(
+			['update'],
+			(new AddedGrants())->between(
+				old: ['read' => ['stagiairs']],
+				new: ['roles' => ['editor' => ['stagiairs']]],
+				definitions: $definitions
+			)
+		);
+	}//end testARoleAndAPlainRuleCountTogether()
+
+	/**
+	 * A role definition that gains an action, or a new role, is reported per role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleDefinitionThatGainsAnActionIsReported(): void {
+		$this->assertSame(
+			['editor' => ['delete'], 'auditor' => ['read']],
+			(new AddedGrants())->roleActionsAdded(
+				old: [['name' => 'viewer', 'actions' => ['read']], ['name' => 'editor', 'actions' => ['read', 'update']]],
+				new: [['name' => 'viewer', 'actions' => ['read']], ['name' => 'editor', 'actions' => ['update', 'read', 'delete']], ['name' => 'auditor', 'actions' => ['read']]]
+			)
+		);
+		$this->assertSame([], (new AddedGrants())->roleActionsAdded(old: null, new: [['name' => '', 'actions' => ['read']], 'junk']));
+	}//end testARoleDefinitionThatGainsAnActionIsReported()
 }//end class

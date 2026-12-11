@@ -4,12 +4,12 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editEndpoint'"
 		:name="
 			endpointStore.endpointItem?.id
-				? t('openregister', 'Edit Endpoint')
-				: t('openregister', 'Add Endpoint')
+				? t('openregister', 'Edit endpoint')
+				: t('openregister', 'Add endpoint')
 		"
 		size="large"
 		@update:open="navigationStore.setModal(false)">
@@ -26,21 +26,21 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					rows="3" />
 				<NcTextField
 					v-model="endpointStore.endpointItem.endpoint"
-					:label="t('openregister', 'Endpoint Path*')"
+					:label="t('openregister', 'Endpoint path*')"
 					:placeholder="endpointPlaceholder"
 					required
 					maxlength="255" />
 				<NcSelect
 					v-model="endpointStore.endpointItem.method"
-					inputLabel="Endpoint Store Endpoint Item Method"
+					:inputLabel="t('openregister', 'Method*')"
 					:options="methodOptions"
 					:label="t('openregister', 'Method*')"
 					:placeholder="t('openregister', 'Select HTTP method')" />
 				<NcSelect
 					v-model="endpointStore.endpointItem.targetType"
-					inputLabel="Endpoint Store Endpoint Item Target Type"
+					:inputLabel="t('openregister', 'Target type*')"
 					:options="targetTypeOptions"
-					:label="t('openregister', 'Target Type*')"
+					:label="t('openregister', 'Target type*')"
 					:placeholder="t('openregister', 'Select target type')" />
 				<NcTextField
 					v-model="endpointStore.endpointItem.targetId"
@@ -52,13 +52,13 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					placeholder="0.0.0" />
 				<NcTextField
 					v-model="endpointStore.endpointItem.inputMapping"
-					:label="t('openregister', 'Input Mapping')"
+					:label="t('openregister', 'Input mapping')"
 					:placeholder="
 						t('openregister', 'ID of input mapping (optional)')
 					" />
 				<NcTextField
 					v-model="endpointStore.endpointItem.outputMapping"
-					:label="t('openregister', 'Output Mapping')"
+					:label="t('openregister', 'Output mapping')"
 					:placeholder="
 						t('openregister', 'ID of output mapping (optional)')
 					" />
@@ -81,13 +81,13 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcSelect,
 	NcTextArea,
 	NcTextField,
@@ -98,7 +98,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 export default {
 	name: 'EditEndpoint',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,

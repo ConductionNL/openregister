@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,13 +76,13 @@ class OutboundAddressGuardTest extends TestCase {
 	/**
 	 * Normalisation rewrites embedded IPv4 to IPv4 and leaves the rest canonical.
 	 *
-	 * @dataProvider embeddedIpv4
 	 *
 	 * @param string $input    The address as written.
 	 * @param string $expected The address that is classified.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('embeddedIpv4')]
 	public function testNormaliseRewritesEmbeddedIpv4(string $input, string $expected): void {
 		$this->assertSame($expected, $this->guard->normalise($input));
 
@@ -125,12 +126,12 @@ class OutboundAddressGuardTest extends TestCase {
 	/**
 	 * Internal addresses are classified as internal in every notation.
 	 *
-	 * @dataProvider internalAddresses
 	 *
 	 * @param string $address The address to classify.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('internalAddresses')]
 	public function testInternalAddressesAreInternal(string $address): void {
 		$this->assertTrue($this->guard->isInternal($address));
 

@@ -30,14 +30,15 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
  * @uses   \OCA\OpenRegister\Service\ComparableInstants
- * @uses   \OCA\OpenRegister\Service\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Service\UndeclaredPropertyConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 final class ConfidentialityReadGateTest extends TestCase {
 
@@ -160,7 +161,7 @@ final class ConfidentialityReadGateTest extends TestCase {
 	/**
 	 * Nextcloud's verdict wins over the group list: an `admin` member outside the allowed range is narrowed.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testNextcloudsAdministratorVerdictWinsOverTheGroupList(): void {
 		$besluit = ['confidentialityTier' => 'confidential'];

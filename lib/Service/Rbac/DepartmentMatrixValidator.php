@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * administrator typed and "a row is wrong" sends them back to read all of
  * them.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class DepartmentMatrixValidator {
 
@@ -113,7 +113,7 @@ class DepartmentMatrixValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The findings; empty when valid.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function validate(array $properties, ?array $authorization): array {
 		$matrix = ($authorization[DepartmentMatrixCompiler::KEY] ?? null);
@@ -327,7 +327,7 @@ class DepartmentMatrixValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The findings.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function rowFindings(mixed $row, string|int $index): array {
 		if (is_array($row) === false) {

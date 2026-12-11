@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Gdpr;
+namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\BackgroundJob\Support\DsarDpiaDetectionServices;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;

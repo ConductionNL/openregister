@@ -25,7 +25,7 @@ use Throwable;
 /**
  * Thrown while a dependency's breaker is open; the call was not made.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface DependencyRefusalInterface extends Throwable {
 
@@ -34,7 +34,7 @@ interface DependencyRefusalInterface extends Throwable {
 	 *
 	 * @return string The class.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function dependency(): string;
 
@@ -43,7 +43,7 @@ interface DependencyRefusalInterface extends Throwable {
 	 *
 	 * @return int The seconds.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function retryAfter(): int;
 }//end interface

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/search-value-or-empty-filter/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-list-filter-can-match-a-value-or-no-value-in-one-query
  */
 
 declare(strict_types=1);
@@ -155,8 +155,8 @@ class MagicSearchHandlerInOrEmptyTest extends TestCase {
 	 * @return Schema The schema double.
 	 */
 	private function makeSchema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		return $schema;
 	}//end makeSchema()
 

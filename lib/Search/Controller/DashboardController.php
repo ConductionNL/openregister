@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -78,6 +79,13 @@ class DashboardController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
+	 * The controller's collaborators, kept for the shell reads the page carries.
+	 *
+	 * @var DashboardControllerServices
+	 */
+	private readonly DashboardControllerServices $services;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The current request.
@@ -88,6 +96,7 @@ class DashboardController extends Controller {
 
 		$this->dashboardService = $services->dashboardService;
 		$this->session          = $services->session;
+		$this->services         = $services;
 	}//end __construct()
 
 	/**
@@ -117,7 +126,7 @@ class DashboardController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-5
 	 */
@@ -125,12 +134,13 @@ class DashboardController extends Controller {
 		try {
 			return $this->dashboardTemplate();
 		} catch (\Exception $e) {
-			// Return error template if rendering fails.
+			// Core's error page with a real 500: the app ships no 'error' template, and '500' was never a layout.
 			return new TemplateResponse(
-				appName: $this->appName,
+				appName: 'core',
 				templateName: 'error',
-				params: ['error' => $e->getMessage()],
-				renderAs: '500'
+				params: ['errors' => [['error' => $e->getMessage(), 'hint' => '']]],
+				renderAs: TemplateResponse::RENDER_AS_ERROR,
+				status: Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try
 	}//end page()
@@ -148,6 +158,8 @@ class DashboardController extends Controller {
 			params: []
 		);
 
+		// The shell's setup and walkthrough reads ride along with the page.
+		$this->services->bootReads?->provide();
 
 		// Return successful template response.
 		return $response;
@@ -296,6 +308,8 @@ class DashboardController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -314,9 +328,23 @@ class DashboardController extends Controller {
 
 			// Retrieve registers with schemas from dashboard service.
 			// Optional filtering by registerId and schemaId if provided in query parameters.
+			$registerId = $params['registerId'] ?? null;
+			$schemaId   = $params['schemaId'] ?? null;
+
+			// `_totals=1`: only the System Totals and Orphaned Items entries,
+			// for views that show the totals and not every register's entry.
+			if (self::isTotalsOnly(value: (string) ($params['_totals'] ?? '')) === true) {
+				return new JSONResponse(
+					data: ['registers' => $this->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId)]
+				);
+			}
+
+			// `_schemas=stats`: each schema as its id and statistics only; the
+			// caller joins them with the schema list it reads anyway.
 			$registers = $this->dashboardService->getRegistersWithSchemas(
-				registerId: $params['registerId'] ?? null,
-				schemaId: $params['schemaId'] ?? null
+				registerId: $registerId,
+				schemaId: $schemaId,
+				schemaStatsOnly: self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''))
 			);
 
 			// Return successful response with registers data.
@@ -326,6 +354,32 @@ class DashboardController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
 		}//end try
 	}//end index()
+
+	/**
+	 * Whether the `_totals` query parameter asks for the totals entries only.
+	 *
+	 * @param string $value The parameter as the request carries it.
+	 *
+	 * @return bool True for 1, true, yes or on (any case).
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public static function isTotalsOnly(string $value): bool {
+		return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
+	}//end isTotalsOnly()
+
+	/**
+	 * Whether the `_schemas` query parameter asks for schema ids and statistics only.
+	 *
+	 * @param string $value The parameter as the request carries it.
+	 *
+	 * @return bool True for `stats` (any case).
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public static function isSchemaStatsOnly(string $value): bool {
+		return strtolower(trim($value)) === 'stats';
+	}//end isSchemaStatsOnly()
 
 	/**
 	 * Calculate sizes for objects and logs
@@ -611,6 +665,148 @@ class DashboardController extends Controller {
 		$scope = new DashboardScope(registerId: $registerId, schemaId: $schemaId);
 		return $this->mostActive(window: $scope->mostActive(limit: $limit, hours: $hours));
 	}//end getMostActiveObjects()
+	/**
+	 * Every chart and statistics panel of the dashboard in one answer.
+	 *
+	 * The dashboard used to send seven reads at once (four charts, three
+	 * statistics). Each paid Nextcloud's whole per-request cost (~70 ms on the
+	 * reference stack) for a few milliseconds of work, and on a full page load
+	 * they queued behind each other in php-fpm. This answers them from one
+	 * request with the same parameters and the same per-panel results: each
+	 * panel carries the status and body its own endpoint answers, so one
+	 * failing panel does not fail the others.
+	 *
+	 * @param string|null $from       Start date of the audit action chart (Y-m-d).
+	 * @param string|null $till       End date of the audit action chart (Y-m-d).
+	 * @param int|null    $registerId Optional register ID.
+	 * @param int|null    $schemaId   Optional schema ID.
+	 * @param int|null    $hours      Look-back hours of the statistics (default: 24).
+	 * @param int|null    $limit      Number of most active objects (default: 10).
+	 * @param string|null $panels     Comma-separated panel keys to answer (default: every panel).
+	 *
+	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function getPanels(
+		?string $from = null,
+		?string $till = null,
+		?int $registerId = null,
+		?int $schemaId = null,
+		?int $hours = 24,
+		?int $limit = 10,
+		?string $panels = null,
+	): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(['error' => 'Admin privileges required'], 403);
+		}
+
+		$reads = self::onlyPanels(
+			reads: $this->panelReads(from: $from, till: $till, scope: [$registerId, $schemaId], window: [$hours, $limit]),
+			panels: $panels
+		);
+
+		// The two object charts count the same tables: count each once.
+		return new JSONResponse(
+			data: $this->dashboardService->countingPairsOnce(
+				work: fn (): array => self::answersOf(reads: $reads)
+			)
+		);
+	}//end getPanels()
+
+	/**
+	 * The panel reads a caller asked for.
+	 *
+	 * A page that shows only the charts (register and schema details) asks for
+	 * those four and is not made to wait for the statistics it does not show.
+	 * No list (or an empty one) asks for every panel; a key that names no panel
+	 * is left out.
+	 *
+	 * @param array<string, \Closure(): JSONResponse> $reads  The panel reads by key.
+	 * @param string|null                             $panels Comma-separated panel keys, or null.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	private static function onlyPanels(array $reads, ?string $panels): array {
+		$wanted = array_filter(array_map('trim', explode(',', (string) $panels)), static fn (string $key): bool => $key !== '');
+		if ($wanted === []) {
+			return $reads;
+		}
+
+		return array_intersect_key($reads, array_flip($wanted));
+	}//end onlyPanels()
+
+	/**
+	 * Each dashboard panel's read, by panel key, through its own endpoint.
+	 *
+	 * @param string|null              $from   Start date of the audit action chart (Y-m-d).
+	 * @param string|null              $till   End date of the audit action chart (Y-m-d).
+	 * @param array{0: ?int, 1: ?int}  $scope  The register id and the schema id.
+	 * @param array{0: ?int, 1: ?int}  $window The look-back hours and the most-active limit.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function panelReads(?string $from, ?string $till, array $scope, array $window): array {
+		[$registerId, $schemaId] = $scope;
+		[$hours, $limit] = $window;
+
+		return [
+			'auditTrailActions'  => fn (): JSONResponse => $this->getAuditTrailActionChart(
+				from: $from,
+				till: $till,
+				registerId: $registerId,
+				schemaId: $schemaId
+			),
+			'objectsByRegister'  => fn (): JSONResponse => $this->getObjectsByRegisterChart(registerId: $registerId, schemaId: $schemaId),
+			'objectsBySchema'    => fn (): JSONResponse => $this->getObjectsBySchemaChart(registerId: $registerId, schemaId: $schemaId),
+			'objectsBySize'      => fn (): JSONResponse => $this->getObjectsBySizeChart(registerId: $registerId, schemaId: $schemaId),
+			'auditTrailStats'    => fn (): JSONResponse => $this->getAuditTrailStatistics(
+				registerId: $registerId,
+				schemaId: $schemaId,
+				hours: $hours
+			),
+			'actionDistribution' => fn (): JSONResponse => $this->getAuditTrailActionDistribution(
+				registerId: $registerId,
+				schemaId: $schemaId,
+				hours: $hours
+			),
+			'mostActiveObjects'  => fn (): JSONResponse => $this->getMostActiveObjects(
+				registerId: $registerId,
+				schemaId: $schemaId,
+				limit: $limit,
+				hours: $hours
+			),
+		];
+	}//end panelReads()
+
+	/**
+	 * The status and body of each panel read, by panel key.
+	 *
+	 * A read that throws although its endpoint catches (a bad date) answers 500
+	 * with the message, like the endpoint's own failure answer.
+	 *
+	 * @param array<string, \Closure(): JSONResponse> $reads The panel reads by key.
+	 *
+	 * @return array<string, array{status: int, data: mixed}>
+	 */
+	private static function answersOf(array $reads): array {
+		$answers = [];
+		foreach ($reads as $key => $read) {
+			try {
+				$response = $read();
+				$answers[$key] = ['status' => $response->getStatus(), 'data' => $response->getData()];
+			} catch (\Exception $e) {
+				$answers[$key] = ['status' => 500, 'data' => ['error' => $e->getMessage()]];
+			}
+		}
+
+		return $answers;
+	}//end answersOf()
+
 	/**
 	 * The objects with the most audit activity in a window, for an administrator.
 	 *

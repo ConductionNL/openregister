@@ -56,8 +56,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacCollaborators
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFallbacks
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -71,8 +71,25 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class MagicRbacConfidentialityTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -229,13 +246,23 @@ class MagicRbacConfidentialityTest extends TestCase {
 	}//end testWithClearanceEveryRowIsListed()
 
 	/**
-	 * An anonymous caller sees what everyone may: released, public and untiered rows.
+	 * On a schema that admits the `public` group, an anonymous caller sees what everyone may: released, public and untiered rows.
 	 *
 	 * @return void
 	 */
 	public function testAnAnonymousCallerSeesOnlyTheOpenRows(): void {
-		$this->assertSame(['confidential-0', 'confidential-1', 'confidential-2', 'public', 'untiered'], self::admitted($this->predicate(null)));
+		$schema = self::schema(authorization: ['read' => ['public']]);
+		$this->assertSame(['confidential-0', 'confidential-1', 'confidential-2', 'public', 'untiered'], self::admitted($this->predicate(null, [], $schema)));
 	}//end testAnAnonymousCallerSeesOnlyTheOpenRows()
+
+	/**
+	 * On a schema that declares no authorization, an anonymous caller sees nothing (rbac-default-authenticated).
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema(): void {
+		$this->assertSame([], self::admitted($this->predicate(null)));
+	}//end testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema()
 
 	/**
 	 * An administrator is not filtered at all.

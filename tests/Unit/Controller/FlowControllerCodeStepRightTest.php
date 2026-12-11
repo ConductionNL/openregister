@@ -39,6 +39,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\FlowController
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
+ * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
+ * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 final class FlowControllerCodeStepRightTest extends TestCase {
 

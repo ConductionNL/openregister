@@ -92,7 +92,7 @@ class SchemaUniqueConstraintsConfigTest extends TestCase {
 	public function testTheEvaluatorSeesTheSavedConstraints(): void {
 		$schema = $this->schema(['configuration' => ['uniqueConstraints' => self::LISTED]]);
 
-		$constraints = (new UniqueConstraintEvaluator())->constraints(configuration: $schema->getConfiguration());
+		$constraints = (new UniqueConstraintEvaluator())->constraints(configuration: $schema->getConfiguration(), includeLegacy: false);
 
 		$this->assertSame(
 			[

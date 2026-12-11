@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -166,9 +167,8 @@ class SourcesControllerA24GoldenTest extends TestCase {
 	 * @param array<int, mixed> $args   Its arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyActions
 	 */
+	#[DataProvider('adminOnlyActions')]
 	public function testANonAdminIsRefusedBeforeAnySourceIsTouched(string $action, array $args): void {
 		$controller = $this->controller(isAdmin: false);
 		$this->sourceMapper->expects($this->never())->method('find');
@@ -333,9 +333,8 @@ class SourcesControllerA24GoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider databaseActions
 	 */
+	#[DataProvider('databaseActions')]
 	public function testDatabaseActionsAnswer404And422(string $action): void {
 		$controller = $this->controller(isAdmin: true);
 		$api = new Source();

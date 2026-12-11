@@ -166,4 +166,32 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 
 		$this->listener(null, $logger)->handle(new DeepLinkRegistrationEvent($registry));
 	}
+	/**
+	 * A manifest entry's file route reaches the registry; a blank or non-text one is none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot(): void {
+		$pets = '/apps/leafapp/#/pets/{uuid}';
+		$this->writeManifest(raw: (string)json_encode([
+			'deepLinks' => [
+				['registerSlug' => 'petstore', 'schemaSlug' => 'pet', 'urlTemplate' => $pets, 'fileUrlTemplate' => '/apps/leafapp/files?file={fileId}'],
+				['registerSlug' => 'petstore', 'schemaSlug' => 'owner', 'urlTemplate' => '/apps/leafapp/#/owners/{uuid}', 'fileUrlTemplate' => '  '],
+				['registerSlug' => 'petstore', 'schemaSlug' => 'toy', 'urlTemplate' => '/apps/leafapp/#/toys/{uuid}', 'fileUrlTemplate' => 9],
+			],
+		]));
+
+		$registry = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$files = [];
+		$registry->method('add')
+			->willReturnCallback(function (DeepLinkRegistration $link) use (&$files): void {
+				$files[$link->schemaSlug] = $link->fileUrlTemplate();
+			});
+
+		$this->listener()->handle(event: new DeepLinkRegistrationEvent(registry: $registry));
+
+		$this->assertSame(['pet' => '/apps/leafapp/files?file={fileId}', 'owner' => null, 'toy' => null], $files);
+	}//end testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot()
 }

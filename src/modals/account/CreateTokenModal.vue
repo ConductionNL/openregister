@@ -1,7 +1,6 @@
 <template>
-	<NcModal @close="$emit('close')">
+	<CnDialog :name="t('openregister', 'Create API token')" @closing="$emit('close')">
 		<div class="tokens-section__modal">
-			<h3>{{ t('openregister', 'Create API Token') }}</h3>
 			<div class="section__field">
 				<label for="token-name">{{ t('openregister', 'Token name') }}</label>
 				<NcTextField
@@ -20,23 +19,26 @@
 					:label="t('openregister', 'Expiration')"
 					@update:modelValue="$emit('update:tokenExpires', $event)" />
 			</div>
+		</div>
+		<template #actions>
 			<NcButton
 				variant="primary"
 				:disabled="!tokenName"
 				@click="$emit('create')">
 				{{ t('openregister', 'Create') }}
 			</NcButton>
-		</div>
-	</NcModal>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'CreateTokenModal',
-	components: { NcButton, NcModal, NcTextField },
+	components: { CnDialog, NcButton, NcTextField },
 	props: {
 		tokenName: { type: String, default: '' },
 		tokenExpires: { type: String, default: '' },

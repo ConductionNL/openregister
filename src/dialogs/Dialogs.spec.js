@@ -48,10 +48,6 @@ jest.mock('./i18n/BulkTranslateDialog.vue', () => ({
 	emits: ['translated', 'close'],
 	template: '<i class="BulkTranslateDialog" />',
 }))
-jest.mock('../modals/logs/DeleteAuditTrail.vue', () => ({
-	name: 'DeleteAuditTrail',
-	template: '<i class="DeleteAuditTrail" />',
-}))
 
 const { navigationStore } = jest.requireMock('../store/store.js')
 
@@ -60,7 +56,6 @@ describe('Dialogs', () => {
 		navigationStore.dialog = null
 		const wrapper = mount(Dialogs)
 		expect(wrapper.findAll('i').map((i) => i.classes()[0])).toEqual([
-			'DeleteAuditTrail',
 			'AuditTrailDetails',
 			'AuditTrailChanges',
 			'ClearAuditTrails',

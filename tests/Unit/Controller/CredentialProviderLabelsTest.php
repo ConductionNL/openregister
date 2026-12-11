@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
@@ -201,6 +201,7 @@ class CredentialProviderLabelsTest extends TestCase {
 		$this->assertSame('GitHub push naar één repository (fijnmazig token, alleen inhoud)', $titles['github-push']);
 		$this->assertSame('Bluesky (AT Protocol, proefversie)', $titles['bluesky']);
 		$this->assertSame('Algemene API-sleutel (de app voegt hem in)', $titles['generic-apikey']);
+		$this->assertSame(expected: 'Algemene privésleutel (de app gebruikt hem zelf)', actual: $titles['generic-private-key']);
 
 		foreach ($titles as $id => $title) {
 			$this->assertDoesNotMatchRegularExpression(self::DASH_PATTERN, $title, $id . ': "' . $title . '"');

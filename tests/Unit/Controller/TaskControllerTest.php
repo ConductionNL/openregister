@@ -151,23 +151,23 @@ class TaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
-		$this->inbox = $this->createMock(originalClassName: TaskInboxService::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->forms = $this->createMock(originalClassName: TaskFormResolver::class);
+		$this->tasks = $this->createMock(TaskService::class);
+		$this->inbox = $this->createMock(TaskInboxService::class);
+		$this->authorization = $this->createMock(TaskAuthorizationService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->forms = $this->createMock(TaskFormResolver::class);
 		$this->forms->method('describe')->willReturn(['form' => null, 'requireChecklist' => false]);
-		$this->completion = $this->createMock(originalClassName: TaskFormCompletion::class);
+		$this->completion = $this->createMock(TaskFormCompletion::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturnCallback(fn (): array => $this->params);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn(['reviewers']);
 		$groups->method('isAdmin')->willReturn(false);
 
@@ -253,7 +253,7 @@ class TaskControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	public function testIndexPassesOpenFirstIntoTheCriteria(): void {
 		$seen = [];
@@ -272,6 +272,31 @@ class TaskControllerTest extends TestCase {
 
 		$this->assertSame([true, false], $seen);
 	}//end testIndexPassesOpenFirstIntoTheCriteria()
+
+	/**
+	 * `_search` narrows the inbox to the tasks whose title or description holds it;
+	 * an empty or absent term filters nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function testIndexPassesTheSearchTermIntoTheCriteria(): void {
+		$seen = [];
+		$this->inbox->expects($this->exactly(3))->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria, TaskInboxPage $page) use (&$seen): array {
+				$seen[] = $criteria->term;
+
+				return ['results' => [], 'total' => 0, 'limit' => $page->limit, 'offset' => $page->offset];
+			}
+		);
+
+		$this->listInbox(params: ['_search' => '  bouwtekeningen ']);
+		$this->listInbox(params: ['_search' => '']);
+		$this->listInbox(params: []);
+
+		$this->assertSame(['bouwtekeningen', null, null], $seen);
+	}//end testIndexPassesTheSearchTermIntoTheCriteria()
 
 	/**
 	 * GET /api/flow-tasks/{uuid}: 404 for the invisible, 200 for the visible.
@@ -300,26 +325,26 @@ class TaskControllerTest extends TestCase {
 	public function testShowCarriesTheSubjectContext(): void {
 		$this->tasks->method('get')->willReturn($this->task());
 		$this->authorization->method('mayRead')->willReturn(true);
-		$inbox = $this->createMock(originalClassName: TaskInboxService::class);
+		$inbox = $this->createMock(TaskInboxService::class);
 		$inbox->expects($this->never())->method('row');
 		$inbox->expects($this->once())->method('enrich')->willReturn(
 			['uuid' => 't-1', 'subject' => ['uuid' => 'case-1', 'title' => 'Bezwaar parkeerboete Havenstraat', 'identifier' => '2026-0074']]
 		);
 		$controller = TaskControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tasks: $this->tasks,
 			inbox: $inbox,
 			authorization: $this->authorization,
 			temporal: new TaskTemporalProjection(),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			forms: $this->createMock(originalClassName: TaskFormResolver::class),
+			userSession: $this->createMock(IUserSession::class),
+			forms: $this->createMock(TaskFormResolver::class),
 			completion: $this->completion
 		);
 
 		$data = $controller->show(uuid: 't-1')->getData();
 
-		$this->assertSame(expected: '2026-0074', actual: $data['subject']['identifier']);
+		$this->assertSame('2026-0074', $data['subject']['identifier']);
 	}//end testShowCarriesTheSubjectContext()
 
 	/**
@@ -331,7 +356,7 @@ class TaskControllerTest extends TestCase {
 	public function testShowCarriesTheResolvedForm(): void {
 		$this->tasks->method('get')->willReturn($this->task());
 		$this->authorization->method('mayRead')->willReturn(true);
-		$forms = $this->createMock(originalClassName: TaskFormResolver::class);
+		$forms = $this->createMock(TaskFormResolver::class);
 		$forms->expects($this->once())->method('describe')->willReturn(
 			[
 				'form' => ['kind' => 'fields', 'state' => 'ready', 'fields' => [['field' => 'reason', 'required' => true, 'order' => 0, 'renderable' => true, 'reason' => null]]],
@@ -340,12 +365,12 @@ class TaskControllerTest extends TestCase {
 		);
 		$controller = TaskControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tasks: $this->tasks,
 			inbox: $this->inbox,
 			authorization: $this->authorization,
 			temporal: new TaskTemporalProjection(),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			forms: $forms,
 			completion: $this->completion
 		);
@@ -432,7 +457,7 @@ class TaskControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function testAMandateRefusalIs422NamingVerbAndDelegate(): void {
 		$this->tasks->method('delegate')->willThrowException(new TaskMandateRefusedException(verb: 'decide', uid: 'bram'));
@@ -443,6 +468,22 @@ class TaskControllerTest extends TestCase {
 		$this->assertStringContainsString("'decide'", $response->getData()['error']);
 		$this->assertStringContainsString("'bram'", $response->getData()['error']);
 	}//end testAMandateRefusalIs422NamingVerbAndDelegate()
+
+	/**
+	 * A task on an object the creator cannot read is a 404 in the object endpoint's words, never a 201.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-only-be-created-on-an-object-its-creator-may-read
+	 */
+	public function testACreateOnAnUnreadableSubjectIs404(): void {
+		$this->tasks->method('create')->willThrowException(new \OCA\OpenRegister\Exception\TaskSubjectNotFoundException('Object not found'));
+
+		$response = $this->controller->create();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}//end testACreateOnAnUnreadableSubjectIs404()
 
 	/**
 	 * GET /api/flow-tasks/{uuid}: an absent uuid reads exactly like an
@@ -659,7 +700,8 @@ class TaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexPassesEveryFilterIntoTheCriteria(): void {
-		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+		// Anchored on objectUuid: a record's task list, so its rows carry each task's form.
+		$this->inbox->expects($this->once())->method('inboxWithForms')->willReturnCallback(
 			function (TaskInboxCriteria $criteria): array {
 				$this->assertSame(TaskInboxCriteria::SCOPE_POOLED, $criteria->scope);
 				$this->assertSame(['active', 'enabled'], $criteria->states);
@@ -748,7 +790,7 @@ class TaskControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function testIndexPassesIncludeBlockedIntoTheCriteria(): void {
 		$seen = [];
@@ -842,11 +884,11 @@ class TaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingGroupBackendScopesRatherThanWidens(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willThrowException(new RuntimeException('ldap down'));
 		$groups->method('isAdmin')->willThrowException(new RuntimeException('ldap down'));
 		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
@@ -859,7 +901,7 @@ class TaskControllerTest extends TestCase {
 		);
 		$controller = TaskControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tasks: $this->tasks,
 			inbox: $this->inbox,
 			authorization: $this->authorization,
@@ -875,16 +917,67 @@ class TaskControllerTest extends TestCase {
 	}//end testAFailingGroupBackendScopesRatherThanWidens()
 
 	/**
+	 * A denied verb on a task that can no longer be read back is 404: fail closed.
+	 *
+	 * @return void
+	 */
+	public function testADeniedVerbIs404WhenTheTaskCannotBeReadBack(): void {
+		$this->completion->method('complete')->willThrowException(new TaskAccessDeniedException('denied'));
+		$this->tasks->method('get')->willThrowException(new RuntimeException('store down'));
+		$this->authorization->expects($this->never())->method('mayRead');
+
+		$response = $this->controller->complete(uuid: 't-1', outcome: 'approved');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'No such task'], $response->getData());
+	}//end testADeniedVerbIs404WhenTheTaskCannotBeReadBack()
+
+	/**
+	 * Without a group backend the inbox is scoped to the caller alone: no groups, not admin.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAGroupBackendTheInboxHasNoGroupsAndNoAdmin(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria): array {
+				$this->assertSame([], $criteria->groupIds);
+				$this->assertFalse($criteria->isAdmin);
+
+				return ['results' => [], 'total' => 0, 'limit' => 25, 'offset' => 0];
+			}
+		);
+		$controller = TaskControllerFactory::create(
+			appName: 'openregister',
+			request: $this->createMock(IRequest::class),
+			tasks: $this->tasks,
+			inbox: $this->inbox,
+			authorization: $this->authorization,
+			temporal: new TaskTemporalProjection(),
+			userSession: $session,
+			forms: $this->forms,
+			completion: $this->completion,
+			logger: $this->logger,
+			groupManager: null
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->index()->getStatus());
+	}//end testWithoutAGroupBackendTheInboxHasNoGroupsAndNoAdmin()
+
+	/**
 	 * Without a session the inbox is 401, not an empty 200.
 	 *
 	 * @return void
 	 */
 	public function testIndexWithoutASessionIs401(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$controller = TaskControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tasks: $this->tasks,
 			inbox: $this->inbox,
 			authorization: $this->authorization,

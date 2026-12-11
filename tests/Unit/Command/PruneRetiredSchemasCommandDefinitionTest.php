@@ -31,6 +31,7 @@ use Symfony\Component\Console\Input\InputOption;
  *
  * @covers \OCA\OpenRegister\Command\PruneRetiredSchemasCommand
  * @uses \OCA\OpenRegister\Service\SchemaTeardownOverride
+ * @uses \OCA\OpenRegister\Service\TableDeletionOptions
  */
 class PruneRetiredSchemasCommandDefinitionTest extends TestCase {
 

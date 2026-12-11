@@ -20,6 +20,7 @@ refer to.
 - **GIVEN** a schema declares `sendMail` under `x-openregister-action`
 - **WHEN** its authorization block grants `sendMail` to a group
 - **THEN** the schema imports successfully
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by AuthorizationBlockCheckDirectTest::testAVerbTheSchemaDeclaresAsAnActionPasses}
 
 #### Scenario: An undeclared action fails the import
 - **WHEN** a schema's authorization block names an action that is neither canonical nor declared
@@ -30,6 +31,20 @@ refer to.
 - **WHEN** an authorization block names `raed`
 - **THEN** the import fails
 - **AND** it does NOT import as a right that can never be granted and never errors
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by SchemaAuthorizationRolesTest::testAnUnknownActionIsStillRefused}
+
+#### Scenario: A declared verb is answered by its own group list, not by read (#4034)
+- **GIVEN** a schema declares `query` under `x-openregister-action`
+- **AND** its authorization block is `{"read": ["admin"], "query": ["brp-beheer"]}`
+- **WHEN** a member of `brp-beheer` who is not an admin asks for `query`, and then for `read`
+- **THEN** `query` is granted and `read` is refused, so "may query this connector" no longer has to widen "may read the row that holds its keys"
+- @e2e exclude {pinned by PermissionHandlerCustomScopeTest; needs no HTTP surface of its own}
+
+#### Scenario: A declared verb on one object's block is answered per object (#4034)
+- **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks
+- **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object, read by the calling service in system context)
+- **THEN** the first object admits the caller and the second refuses it, and the caller never receives the object's stored values to get that answer
+- @e2e exclude {pinned by PermissionHandlerCustomScopeTest}
 
 ### Requirement: Actions raise events
 
@@ -40,10 +55,12 @@ ones. No listener SHALL be registered by default.
 #### Scenario: A refusal is observable
 - **WHEN** an actor attempts an action they are not permitted
 - **THEN** an event is dispatched recording the attempt and its refusal
+- @e2e exclude {no screen: ActionEvaluatedEvent is dispatched by PermissionHandler to event listeners, none registered by default, and no page shows or drives it; asserted by PermissionHandlerActionEventTest::testARefusalIsDispatched}
 
 #### Scenario: A permitted action is observable
 - **WHEN** an actor performs a declared action successfully
 - **THEN** an event is dispatched carrying register, schema, action, object id and actor
+- @e2e exclude {no screen: ActionEvaluatedEvent is dispatched by PermissionHandler to event listeners, none registered by default, and no page shows or drives it; asserted by PermissionHandlerActionEventTest::testAPermittedActionIsDispatched and PermissionHandlerActionEventTest::testADeclaredActionIsDispatched and PermissionHandlerActionEventTest::testTheObjectAndRegisterTravelWithTheEvent}
 
 ### Requirement: The `mcp` scope describes what may be offered, never what is held
 
@@ -79,17 +96,20 @@ as "no rule" would make it default-open.
 - **AND** a schema authorises `read` to `mcp`
 - **WHEN** a member of that group reads
 - **THEN** the scope does not admit them
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeTest::testMembershipInARealGroupNamedMcpGrantsNothing and PermissionHandlerMcpScopeTest::testComplexEntryNamingMcpGrantsNothing}
 
 #### Scenario: An offers-only block does not become world-readable
 - **GIVEN** a schema whose only authorization content is `"read": ["mcp"]`
 - **WHEN** an anonymous caller reads
 - **THEN** the read is refused
 - **AND** an unrelated authenticated user is refused as well
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeSecurityTest::testAnonymousReadOfAnMcpOnlyBlock and PermissionHandlerMcpScopeSecurityTest::testUnrelatedUserReadOfAnMcpOnlyBlock}
 
 #### Scenario: A deny-all rule survives the scope being stripped
 - **GIVEN** a schema authorising `read` to nobody via an empty rule list
 - **WHEN** the `mcp` scope is stripped from the block
 - **THEN** the action is still denied
+- @e2e exclude {no screen: the `mcp` scope is resolved inside PermissionHandler when an API or MCP caller asks for a right, and no page drives it or shows its verdict; asserted by PermissionHandlerMcpScopeTest::testAnAlreadyEmptyRuleListIsPreservedNotDropped and PermissionHandlerMcpScopeTest::testAnOffersOnlyBlockStaysEnforceable}
 
 #### Scenario: Two agents under one owner differ
 - **GIVEN** two agents owned by the same user
@@ -106,11 +126,13 @@ created, updated or deleted, and SHALL NOT rely on time-based expiry.
 - **WHEN** a schema's authorization is changed to remove an action from `mcp`
 - **THEN** the index no longer lists it
 - **AND** it is not served as grantable
+- @e2e exclude {no screen: the grantable-rights index is read only by the MCP grantable-rights API endpoint and rebuilt on schema writes, and no page shows or drives it; asserted by GrantableRightsIndexTest::testARevokedRightStopsBeingOffered and GrantableRightsInvalidationListenerTest::testAWriteInvalidatesTheIndex}
 
 #### Scenario: An absent index rebuilds rather than serving stale data
 - **WHEN** the index is missing
 - **THEN** it is rebuilt on read
 - **AND** no stale entry is served in the meantime
+- @e2e exclude {no screen: the grantable-rights index is read only by the MCP grantable-rights API endpoint and rebuilt on schema writes, and no page shows or drives it; asserted by GrantableRightsIndexTest::testInvalidationClearsTheCacheItself and GrantableRightsIndexTest::testARevokedRightStopsBeingOffered}
 
 ### Requirement: A macro can name a flow its schema declares
 
@@ -166,21 +188,25 @@ CRUD and share bits, so a share holder, the owner and a member of the granted gr
 #### Scenario: A uid in the request is refused
 - **WHEN** the member runs `claim` with `{"inputs": {"assignee": "someone-else"}}`
 - **THEN** the run is refused with 422 and the object is unchanged
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testTheRequestCannotChooseTheUidOrAnotherField}
 
 #### Scenario: Two claims on one empty object
 - **GIVEN** two members of `team` who both read the object with an empty `assignee`
 - **WHEN** both run `claim`
 - **THEN** exactly one run succeeds and the other is refused with 409
+- @e2e exclude {no screen: two concurrent runs of a self-assign action are reached only through the object actions API, OpenRegister renders no page that runs a declared action, and no page shows the race; asserted by ObjectActionSelfAssignTest::testOfTwoClaimsOnOneEmptyCaseExactlyOneWins}
 
 #### Scenario: The owner is not granted it by owning the object
 - **GIVEN** a schema that grants `claim` to `team` only
 - **WHEN** the object's owner, who is not in `team`, runs `claim`
 - **THEN** the run is refused with 403
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testTheOwnerOutsideTheGrantIsRefused and ObjectActionSelfAssignTest::testOnAPrivateObjectOwnershipGrantsNothing}
 
 #### Scenario: Without a grant nobody may run it
 - **GIVEN** a schema that declares `claim` and names it in no rule and no matrix row
 - **WHEN** anybody runs `claim`
 - **THEN** the run is refused with 403
+- @e2e exclude {no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API, and no page shows its verdict; asserted by ObjectActionSelfAssignTest::testWithoutAGrantNobodyMayRunIt and ObjectActionSelfAssignTest::testWithoutAGrantNotEvenAnAdministratorMayRunIt}
 
 ### Requirement: A matrix row may grant an action the schema declares
 
@@ -192,6 +218,7 @@ save, and an app row naming one SHALL be dropped.
 - **GIVEN** a matrix row `{"group": "team", "value": "$self", "actions": ["read", "claim"]}`
 - **WHEN** a member of `team` whose value matches runs `claim`
 - **THEN** it is granted
+- @e2e exclude {no screen: the grant is decided when the action is run through the object actions API; SchemaRightsTab only edits the row and no page runs the action or shows the verdict; asserted by ObjectActionSelfAssignTest::testAMatrixRowGrantsTheAction and ObjectActionSelfAssignTest::testAnAppProvidedRowGrantsTheAction}
 
 ### Requirement: @self.can lists the declared actions the caller may run
 
@@ -203,3 +230,135 @@ request.
 - **GIVEN** an unassigned object whose schema grants `claim` to `team`
 - **WHEN** a member of `team` and a non-member read it with `_extend[]=@self.can`
 - **THEN** the member sees `claim: true` and the non-member sees `claim: false`
+- @e2e exclude {no screen: the declared-action booleans of `_extend[]=@self.can` are read only through the objects API, OpenRegister's pages use only its `update` entry, and no page shows them; asserted by RenderObjectUpdateRightTest::testTheDeclaredActionsAreListedPerCaller and ObjectActionSelfAssignTest::testCanRunAnswersForEachCaller}
+
+### Requirement: A declared action may carry inputs, a precondition, surfaces and one body
+
+A declared action under `x-openregister-action` MAY carry `label`, `icon`, `surfaces`, `inputs` (a JSON Schema
+object), `when` (JSONLogic over `object`, `user` and `inputs`) with `whenMessage`, `confirm`, `mode` (`sync` or
+`async`), `next`, `elevate` and `reversible`. It SHALL carry at most one body: `transition` (a key of the same
+schema's `x-openregister-lifecycle`), `flow` (a macro binding; `macro: true` remains accepted as part of it) or
+`steps` (an inline list of flow nodes). Schema save SHALL refuse the following, naming the action and the reason:
+
+- more than one body;
+- a `transition` the lifecycle does not declare;
+- `inputs` that are not a valid JSON Schema object;
+- a `when` that is not valid JSONLogic;
+- `surfaces` outside `header`, `row`, `bulk`, `detail-menu`;
+- `bulk` on an action whose inputs default from `@object`.
+
+An action without a body SHALL remain valid and SHALL keep its current meaning: a grantable verb that is never
+listed as runnable.
+
+#### Scenario: an action with two bodies is refused
+
+- **GIVEN** a schema declaring action `publish` with both `transition` and `steps`
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422 naming `publish` and saying an action has one body
+- @e2e exclude {schema validation, covered by validator unit tests}
+
+#### Scenario: an existing macro declaration keeps working
+
+- **GIVEN** a schema declaring `close-and-notify` with `macro: true` and `flow`
+- **WHEN** the schema is saved and the action is invoked
+- **THEN** the save succeeds and the action runs the flow exactly as before
+- @e2e exclude {backwards compatibility, covered by ObjectActionsControllerTest}
+
+#### Scenario: a bodiless action is grantable but not runnable
+
+- **GIVEN** a schema declaring `sendMail` with only `name` and `description`
+- **WHEN** a user granted `sendMail` lists the actions on an object
+- **THEN** `sendMail` is not in the list
+- **AND** its authorization grant still imports
+- @e2e exclude {listing rule, covered by unit tests}
+
+### Requirement: A register may declare actions its schemas inherit
+
+A register's `configuration['x-openregister-action']` SHALL be inherited by every schema in that register. A schema
+entry with the same key SHALL replace the inherited entry entirely. Inheritance SHALL be resolved when the schema's
+actions are read and SHALL NOT be copied into the schema. An inherited action SHALL be runnable on a schema only
+under that schema's own authorization rules.
+
+#### Scenario: a register-wide publish reaches every schema
+
+- **GIVEN** a register declaring `publish` and two schemas that declare no actions
+- **WHEN** the actions of an object in either schema are listed by a user that schema authorises for `publish`
+- **THEN** `publish` is listed on both
+- @e2e exclude {inheritance resolution, covered by unit tests}
+
+#### Scenario: a schema overrides an inherited action
+
+- **GIVEN** a register declaring `publish` with one step and a schema declaring `publish` with two
+- **WHEN** `publish` runs on that schema's object
+- **THEN** the schema's two steps run and the register's step does not
+- @e2e exclude {override rule, covered by unit tests}
+
+### Requirement: Elevation is declared, scoped and attributed
+
+An action MAY declare `elevate` as a list of `{register, schema, verbs}`. Schema save SHALL refuse:
+
+- an `elevate` containing `*` in any field;
+- an `elevate` on an action that no authorization rule grants;
+- an `elevate` saved by a caller who is not an administrator.
+
+At run time, a write inside the action's run that the person's own rights refuse and that matches an `elevate` entry
+SHALL be retried once as the system. Any other refused write SHALL stay refused. Every elevated write SHALL be audited
+with the action, the person as `triggeredBy` and `runAs: system`.
+
+#### Scenario: a handler publishes into a register they cannot write
+
+- **GIVEN** action `publish` elevating `create` on the publication schema, and a handler with no create right there
+- **WHEN** the handler runs `publish` on their case
+- **THEN** the publication is created
+- **AND** its audit entry names `publish`, the handler as `triggeredBy` and `runAs: system`
+- @e2e exclude {elevation path, covered by unit tests with a refusing permission handler}
+
+#### Scenario: an unlisted write is not elevated
+
+- **GIVEN** the same action, and a step that also updates an object in a schema not listed in `elevate`
+- **WHEN** the handler lacks the right for that update
+- **THEN** the step fails with the permission refusal and nothing is written there
+- @e2e exclude {elevation scope, covered by unit tests}
+
+#### Scenario: a wildcard elevation is refused at save
+
+- **WHEN** an administrator saves an action with `elevate: [{"register": "*", "schema": "*", "verbs": ["create"]}]`
+- **THEN** the save fails with HTTP 422 naming the action
+- @e2e exclude {schema validation, covered by validator unit tests}
+
+### Requirement: A declared action may run a manual flow as a macro
+
+A declared action MAY carry `flow` naming a published flow with a manual
+trigger and `macro: true`; schema save SHALL refuse a flow that is missing,
+unpublished or has no manual trigger. Invoking the action on one object
+SHALL queue the flow with the object as subject, attributed to the caller,
+`sync` unless the flow declares otherwise, and SHALL answer with the run id,
+outcome and `next`, and SHALL write one audit entry `action.macro` on the
+object naming the action, the flow and the run. Invoking it on a selection
+(`POST /api/object-actions/{register}/{schema}/{action}` with `ids`, at most
+100) SHALL run one flow per object through the same single-object path, so
+the action's right is checked per object and one refusal does not stop the
+others, and SHALL answer with a per-object summary and `next` (`list` unless
+the flow declares otherwise).
+The action's own authorisation SHALL govern; the flow SHALL NOT widen it.
+
+#### Scenario: a macro closes and notifies in one click
+
+- **GIVEN** an action `close-and-notify` bound to a manual flow that sets `status` and sends a notification
+- **WHEN** a handler with the action's right invokes it on a case
+- **THEN** the response carries the run outcome, the case reads `closed` and the audit trail names the action and the run
+- @e2e tests/e2e/ci/macro-action.spec.ts
+
+#### Scenario: a user without the action's right cannot run the flow through it
+
+- **GIVEN** the same action and a user without its right
+- **WHEN** the user invokes it
+- **THEN** the response is 403 and no run is queued
+- @e2e exclude {authorisation, covered by controller unit tests}
+
+#### Scenario: a bulk macro reports per object
+
+- **GIVEN** a selection of three cases, one of which the flow refuses
+- **WHEN** the action is invoked on the selection
+- **THEN** the summary reads two succeeded, one failed with its reason, and `next` is `list`
+- @e2e exclude {bulk path, covered by unit tests}

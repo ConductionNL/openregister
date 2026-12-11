@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use InvalidArgumentException;
@@ -312,7 +312,8 @@ class LogServiceTest extends TestCase {
 	}
 
 	public function testCountAllLogs(): void {
-		$this->auditTrailMapper->method('findTrail')->willReturn(['a', 'b']);
+		$this->auditTrailMapper->expects($this->never())->method('findTrail');
+		$this->auditTrailMapper->expects($this->once())->method('countTrail')->with([])->willReturn(2);
 
 		$result = $this->service->countAllLogs();
 
@@ -320,7 +321,8 @@ class LogServiceTest extends TestCase {
 	}
 
 	public function testCountAllLogsWithFilters(): void {
-		$this->auditTrailMapper->method('findTrail')->willReturn([]);
+		$this->auditTrailMapper->expects($this->never())->method('findTrail');
+		$this->auditTrailMapper->expects($this->once())->method('countTrail')->with(['action' => 'delete'])->willReturn(0);
 
 		$result = $this->service->countAllLogs(['action' => 'delete']);
 

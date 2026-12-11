@@ -38,7 +38,7 @@ class IntegrationRegistrarTest extends TestCase {
 		IntegrationRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Integration\IntegrationRegistry',
 				'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter',
 				'OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator',
@@ -98,22 +98,29 @@ class IntegrationRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Sync\SourceFetcherRegistry',
 				'OCA\OpenRegister\Controller\IntegrationsController',
 				'OCA\OpenRegister\Controller\ObjectIntegrationsController',
+				'OCP\Http\Client\IClientService',
 			],
-			actual: $context->services
+			$context->services
 		);
+		$this->assertSame(['OCA\OpenRegister\Calendar\RegisterCalendarProvider'], $context->calendarProviders);
 		$this->assertSame(
-			expected: [
+			[
 				['event' => 'OCA\OpenRegister\Event\ObjectWriteRequestEvent', 'listener' => 'OCA\OpenRegister\Listener\WebhookRequestInterceptionListener'],
+				['event' => 'OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent', 'listener' => 'OCA\OpenRegister\Listener\SourceFetcherRegistrationListener'],
 				['event' => 'OCP\User\Events\BeforeUserDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
 				['event' => 'OCP\User\Events\UserChangedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
+				['event' => 'OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent', 'listener' => 'OCA\OpenRegister\Listener\BrokerSessionNonceListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectCreatedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectUpdatedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectMovedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectRestoredEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectDeletedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectMovedToTrashEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectDeletedListener'],
+				['event' => 'OCA\Mail\Events\BeforeMessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
+				['event' => 'OCA\Mail\Events\MessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
+				['event' => 'OCA\Mail\Events\SynchronizationEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
 			],
-			actual: $context->listeners
+			$context->listeners
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -130,7 +137,7 @@ class IntegrationRegistrarTest extends TestCase {
 		IntegrationRegistrar::register(context: $context);
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles, &$container, $context) {
 				if (isset($doubles[$id]) === false) {
@@ -142,7 +149,13 @@ class IntegrationRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			// The outbound client wraps the SERVER container's IClientService,
+			// which a unit run does not have; IntegrationWiringTest pins it.
+			if ($name === \OCP\Http\Client\IClientService::class) {
+				continue;
+			}
+
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -152,12 +165,12 @@ class IntegrationRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootAddsTheProvidersAndSkipsOneThatFails(): void {
-		$registry = $this->createMock(originalClassName: IntegrationRegistry::class);
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
-		$provider = $this->createMock(originalClassName: IntegrationProvider::class);
+		$registry = $this->createMock(IntegrationRegistry::class);
+		$logger   = $this->createMock(LoggerInterface::class);
+		$provider = $this->createMock(IntegrationProvider::class);
 
 		$asked  = [];
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use (&$asked, $registry, $logger, $provider) {
 				if ($id === IntegrationRegistry::class) {
@@ -187,13 +200,13 @@ class IntegrationRegistrarTest extends TestCase {
 		);
 
 		IntegrationRegistrar::boot(server: $server);
-		$this->assertSame(expected: [], actual: $asked, message: 'boot() resolves no provider.');
-		$this->assertIsCallable(actual: $loader);
+		$this->assertSame([], $asked, 'boot() resolves no provider.');
+		$this->assertIsCallable($loader);
 		$loader();
 
-		$this->assertCount(expectedCount: 27, haystack: $asked);
-		$this->assertSame(expected: 'OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider', actual: $asked[0]);
-		$this->assertSame(expected: 'OCA\OpenRegister\Service\Integration\Providers\TimeProvider', actual: $asked[26]);
+		$this->assertCount(27, $asked);
+		$this->assertSame('OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider', $asked[0]);
+		$this->assertSame('OCA\OpenRegister\Service\Integration\Providers\TimeProvider', $asked[26]);
 	}//end testBootAddsTheProvidersAndSkipsOneThatFails()
 
 	/**
@@ -202,7 +215,7 @@ class IntegrationRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootStopsWithoutARegistry(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->expects($this->once())->method('get')
 			->with(IntegrationRegistry::class)
 			->willThrowException(new RuntimeException(message: 'no registry'));
@@ -216,18 +229,18 @@ class IntegrationRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootLeafRegistryInstallsALazyLoader(): void {
-		$leaves = $this->createMock(originalClassName: LeafRegistry::class);
+		$leaves = $this->createMock(LeafRegistry::class);
 		$leaves->expects($this->once())->method('getDescriptors')->willReturn([]);
 
 		$loader   = null;
-		$registry = $this->createMock(originalClassName: IntegrationRegistry::class);
+		$registry = $this->createMock(IntegrationRegistry::class);
 		$registry->method('setLeafLoader')->willReturnCallback(
 			function (callable $installed) use (&$loader): void {
 				$loader = $installed;
 			}
 		);
 
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
 				[IntegrationRegistry::class, $registry],
@@ -236,7 +249,7 @@ class IntegrationRegistrarTest extends TestCase {
 		);
 
 		IntegrationRegistrar::bootLeafRegistry(server: $server);
-		$this->assertIsCallable(actual: $loader);
+		$this->assertIsCallable($loader);
 
 		$loader();
 	}//end testBootLeafRegistryInstallsALazyLoader()
@@ -247,11 +260,11 @@ class IntegrationRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
-		$provider = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider::class);
-		$registry = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class);
+		$provider = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider::class);
+		$registry = $this->createMock(\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
 				[\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class, $registry],
@@ -283,7 +296,7 @@ class IntegrationRegistrarTest extends TestCase {
 	private function serviceFor(string $id, array $factories, IAppContainer $container): object {
 		$class = new ReflectionClass(objectOrClass: $id);
 		if ($class->isFinal() === false) {
-			return $this->createMock(originalClassName: $id);
+			return $this->createMock($id);
 		}
 
 		if (isset($factories[$id]) === true) {
@@ -292,4 +305,18 @@ class IntegrationRegistrarTest extends TestCase {
 
 		return $class->newInstanceWithoutConstructor();
 	}//end serviceFor()
+
+	/**
+	 * bootFederation() hands Nextcloud's federation manager the OCM provider.
+	 *
+	 * @return void
+	 */
+	public function testBootFederationAddsTheOcmProvider(): void {
+		$manager = $this->createMock(\OCP\Federation\ICloudFederationProviderManager::class);
+		$manager->expects($this->once())->method('addCloudFederationProvider')->with('openregister', 'OpenRegister', $this->isInstanceOf(\Closure::class));
+		$server = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$server->method('get')->with(\OCP\Federation\ICloudFederationProviderManager::class)->willReturn($manager);
+
+		IntegrationRegistrar::bootFederation(server: $server);
+	}//end testBootFederationAddsTheOcmProvider()
 }//end class

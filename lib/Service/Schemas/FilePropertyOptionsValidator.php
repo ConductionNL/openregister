@@ -41,7 +41,7 @@ class FilePropertyOptionsValidator {
 	 *
 	 * @var string
 	 */
-	private const MIME_TYPE_PATTERN = '/^[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_.]*$/';
+	private const MIME_TYPE_PATTERN = '/^[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_.]*$/D';
 
 	/**
 	 * The largest maxSize a file property may declare: 100MB.

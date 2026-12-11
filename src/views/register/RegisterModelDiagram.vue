@@ -117,7 +117,7 @@ import {
  * preferences endpoint. The canvas never moves a box itself; this component
  * applies every position change and saves when a drag ends.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  */
 export default {
 	name: 'RegisterModelDiagram',
@@ -184,7 +184,7 @@ export default {
 		/**
 		 * Fetch the model and the saved positions; a missing layout is no layout.
 		 *
-		 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -192,8 +192,8 @@ export default {
 			this.error = false
 			const id = encodeURIComponent(String(this.registerId))
 			const [model, layout] = await Promise.allSettled([
-				axios.get(generateUrl(`/apps/openregister/api/registers/${id}/model`)),
-				axios.get(generateUrl(`/apps/openregister/api/preferences/${modelLayoutKey(this.registerId)}`)),
+				axios.get(generateUrl(`/apps/openregister/api/v1/registers/${id}/model`)),
+				axios.get(generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`)),
 			])
 
 			if (model.status === 'fulfilled') {
@@ -209,7 +209,7 @@ export default {
 		/**
 		 * Move boxes as they are dragged, and save the layout when a drag ends.
 		 *
-		 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
 		 * @param {Array<object>} changes Vue Flow's node changes.
 		 * @return {Promise<void>}
 		 */
@@ -222,7 +222,7 @@ export default {
 
 			try {
 				await axios.put(
-					generateUrl(`/apps/openregister/api/preferences/${modelLayoutKey(this.registerId)}`),
+					generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`),
 					{ value: JSON.stringify(positions) },
 				)
 			} catch (error) {
@@ -273,7 +273,7 @@ export default {
 		/**
 		 * Open a schema's page, unless the box is not a schema the reader may open.
 		 *
-		 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
 		 * @param {string} id The node id.
 		 * @return {void}
 		 */
@@ -288,7 +288,7 @@ export default {
 		/**
 		 * Open the schema whose property a line is: links are edited in the property editor.
 		 *
-		 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
 		 * @param {string} id The edge id.
 		 * @return {void}
 		 */
@@ -302,7 +302,7 @@ export default {
 		/**
 		 * Save the drawn model as an SVG file.
 		 *
-		 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
 		 * @return {void}
 		 */
 		downloadSvg() {

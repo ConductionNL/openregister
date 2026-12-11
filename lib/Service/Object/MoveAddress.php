@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * One end of a move: the register and schema an object lives in.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 final class MoveAddress {
 
@@ -38,7 +38,7 @@ final class MoveAddress {
 	 * @param Register $register The register.
 	 * @param Schema   $schema   The schema.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly Register $register,
@@ -51,7 +51,7 @@ final class MoveAddress {
 	 *
 	 * @return array{register: int|null, schema: int|null}
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function ids(): array {
 		return ['register' => $this->register->getId(), 'schema' => $this->schema->getId()];

@@ -18,17 +18,17 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -47,12 +47,12 @@ class ActionDateFollower {
 	 * Constructor.
 	 *
 	 * @param ArchiveActionDateCalculator $calculator  Calculates the archiefactiedatum
-	 * @param AuditTrailMapperInterface            $auditMapper Records a removed date
+	 * @param ObjectAuditRecorderInterface $auditMapper Records a removed date
 	 * @param LoggerInterface             $logger      Logger
 	 */
 	public function __construct(
 		private readonly ArchiveActionDateCalculator $calculator,
-		private readonly AuditTrailMapperInterface $auditMapper,
+		private readonly ObjectAuditRecorderInterface $auditMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -68,7 +68,7 @@ class ActionDateFollower {
 	 *
 	 * @return bool True when the archiefactiedatum changed
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function follow(ObjectEntity $object, Schema $schema): bool {
 		$retentionPeriod = self::followablePeriod(retention: ($object->getRetention() ?? []));
@@ -155,8 +155,8 @@ class ActionDateFollower {
 		unset($retention['archiefactiedatum']);
 		$object->setRetention($retention);
 
-		$this->auditMapper->recordObjectEvent(
-			event: new ObjectAuditEvent(
+		$this->auditMapper->writeObjectEvent(
+			entry: new ObjectAuditEntry(
 				object: $object,
 				action: self::AUDIT_DATE_REMOVED,
 				context: [

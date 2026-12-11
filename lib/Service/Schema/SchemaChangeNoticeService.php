@@ -25,12 +25,10 @@ namespace OCA\OpenRegister\Service\Schema;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -78,7 +76,7 @@ class SchemaChangeNoticeService {
 	/**
 	 * The longest note an administrator may add, in characters.
 	 */
-	public const NOTE_MAX = 500;
+	public const NOTE_MAX = SchemaChangeNote::MAX;
 
 	/**
 	 * The object routes as the caller record stores them.
@@ -86,13 +84,17 @@ class SchemaChangeNoticeService {
 	private const OBJECT_ROUTE = '/apps/openregister/api/objects/';
 
 	/**
+	 * The same object routes reached through the versioned API path.
+	 */
+	private const VERSIONED_OBJECT_ROUTE = '/apps/openregister/api/v1/objects/';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RouteCallersInterface          $callers     The caller record, and whether it is on.
 	 * @param SchemaFollowerMapper           $followers   The followers.
 	 * @param SchemaChangelogMapperInterface $changelog   The changelog.
-	 * @param RegisterMapperInterface        $registers   The registers that hold a schema.
-	 * @param SchemaMapperInterface          $schemas     The schemas.
+	 * @param SchemaNoticeLookup             $lookup      The schemas, and the registers that hold one.
 	 * @param PermissionCheckInterface       $permissions Whether a user may read a schema.
 	 * @param IUserManager                   $users       Whether a user exists.
 	 * @param IManager                       $notifications The notification channel.
@@ -105,8 +107,7 @@ class SchemaChangeNoticeService {
 		private readonly RouteCallersInterface $callers,
 		private readonly SchemaFollowerMapper $followers,
 		private readonly SchemaChangelogMapperInterface $changelog,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly SchemaNoticeLookup $lookup,
 		private readonly PermissionCheckInterface $permissions,
 		private readonly IUserManager $users,
 		private readonly IManager $notifications,
@@ -167,24 +168,7 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public static function note(mixed $note): ?string {
-		if ($note === null) {
-			return null;
-		}
-
-		if (is_string($note) === false) {
-			throw new InvalidArgumentException('changeNotice must be a text.');
-		}
-
-		$text = trim(strip_tags($note));
-		if ($text === '') {
-			return null;
-		}
-
-		if (mb_strlen($text) > self::NOTE_MAX) {
-			throw new InvalidArgumentException(sprintf('changeNotice may be at most %d characters.', self::NOTE_MAX));
-		}
-
-		return $text;
+		return SchemaChangeNote::of(note: $note);
 	}//end note()
 
 	/**
@@ -213,7 +197,7 @@ class SchemaChangeNoticeService {
 	 */
 	public function send(int $changelogId, ?string $note): int {
 		$entry = $this->changelog->find($changelogId);
-		$schema = $this->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
 		$told = 0;
 		foreach ($this->recipients(schema: $schema) as $uid) {
@@ -268,13 +252,15 @@ class SchemaChangeNoticeService {
 	}//end recipients()
 
 	/**
-	 * The route prefixes a call to the schema's objects is recorded under.
+	 * The route prefixes a call to the schema's objects is recorded under, on the
+	 * unversioned and on the `/api/v1/` path (the recorder keeps the path the caller used).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {
 		$schemaSlug = trim((string)$schema->getSlug());
@@ -283,16 +269,23 @@ class SchemaChangeNoticeService {
 		}
 
 		// A register named by id is recorded as `{id}`.
-		$prefixes = [self::OBJECT_ROUTE . '{id}/' . $schemaSlug];
-		foreach ($this->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+		$suffixes = ['{id}/' . $schemaSlug];
+		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$registerSlug = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}
 
 			if ($registerSlug !== '') {
-				$prefixes[] = self::OBJECT_ROUTE . $registerSlug . '/' . $schemaSlug;
+				$suffixes[] = $registerSlug . '/' . $schemaSlug;
+			}
+		}
+
+		$prefixes = [];
+		foreach ([self::OBJECT_ROUTE, self::VERSIONED_OBJECT_ROUTE] as $route) {
+			foreach ($suffixes as $suffix) {
+				$prefixes[] = $route . $suffix;
 			}
 		}
 

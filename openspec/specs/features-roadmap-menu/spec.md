@@ -35,14 +35,15 @@ The `CnFeaturesAndRoadmapLink` component SHALL be positioned as the first child 
 ### Requirement: Two tabs with i18n labels
 
 The route view SHALL render two tabs labelled "Features" and "Roadmap" in English, or
-"Functies" and "Planning" in Dutch. The tab labels, empty-state messages, the
+"Functies" and "Roadmap" in Dutch (the shipped nextcloud-vue catalogue keeps
+"Roadmap" in Dutch; decided 7 Dec 2026). The tab labels, empty-state messages, the
 "Suggest feature" link, error messages, and toasts SHALL be translatable via Nextcloud's `t()` / `n()` helpers.
 English (en) and Dutch (nl) MUST be shipped at minimum.
 
 #### Scenario: Dutch locale shows Dutch tab labels
 
 - **WHEN** the Nextcloud UI locale is `nl`
-- **THEN** the tabs SHALL read "Functies" and "Planning"
+- **THEN** the tabs SHALL read "Functies" and "Roadmap"
 
 #### Scenario: English locale shows English tab labels
 
@@ -119,6 +120,8 @@ Vue widgets SHALL declare a capability reference via `defineOptions({ specRef: '
 
 #### Scenario: Composition API declaration is detected
 
+`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, slug declared on the component)`
+
 - **WHEN** a Vue widget uses `<script setup>` and calls `defineOptions({ specRef: 'catalog-management' })`
 - **AND** the composable `useSpecRef()` is invoked within that widget's scope
 - **THEN** `useSpecRef()` SHALL return `'catalog-management'`
@@ -128,6 +131,8 @@ Vue widgets SHALL declare a capability reference via `defineOptions({ specRef: '
 The `useSpecRef()` composable SHALL support declaring a page's capability reference via the Vue Router `meta.specRef` field on the active route; when invoked inside a page component that has no component-level `specRef`, it SHALL fall back to `route.meta.specRef`.
 
 #### Scenario: Route meta fallback
+
+`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, falls back to route meta)`
 
 - **WHEN** the active route is defined with `meta: { specRef: 'search-indexing' }`
 - **AND** the rendered component has no `specRef` option
@@ -149,12 +154,16 @@ one this file should invent.
 
 #### Scenario: Widget with specRef exposes the action
 
+`@e2e exclude no OpenRegister screen wires the Suggest feature action helper (see the warning above), so a browser has no menu to open; the descriptor is asserted by nextcloud-vue's jest suite (tests/composables/useSuggestFeatureAction.spec.js)`
+
 - **WHEN** a widget declares `specRef: 'catalog-management'` AND mounts an `NcActions` that
   wires in the shared helper
 - **THEN** the action menu SHALL include an item labelled "Suggest feature"
 - **AND** the descriptor SHALL carry `specRef="catalog-management"`
 
 #### Scenario: Widget without specRef does NOT expose the action
+
+`@e2e exclude no OpenRegister screen wires the Suggest feature action helper (see the warning above), so a browser has no menu to open; the null descriptor is asserted by nextcloud-vue's jest suite (tests/composables/useSuggestFeatureAction.spec.js)`
 
 - **WHEN** a widget has no `specRef` declaration
 - **THEN** the action menu SHALL NOT include a "Suggest feature" item
@@ -236,10 +245,14 @@ copy of a contract in a repo that does not own it is a copy that drifts.
 
 #### Scenario: A plain build does not touch the manifest
 
+`@e2e exclude a property of npm run build and git status in a checkout, with no page to open; the shared Features Check job (extract-features.py --check) fails on a drifted docs/features.json`
+
 - **WHEN** a contributor runs `npm run build` in a clean checkout
 - **THEN** `git status` SHALL report no modification to `docs/features.json`
 
 #### Scenario: Committing a spec change regenerates the manifest
+
+`@e2e exclude a git pre-commit hook in a checkout, with no page to open; the shared Features Check job (extract-features.py --check) fails when the hook was skipped`
 
 - **WHEN** a commit stages a change under `openspec/specs/` or
   `openspec/features.overlay.json`
@@ -264,7 +277,7 @@ style as closely as Docusaurus theming allows.
 
 ### Requirement: Empty states
 
-The Features tab and Roadmap tab SHALL render localized, muted empty-state messages for every degraded condition instead of exposing technical errors. When the feature list is empty — `docs/features.json` is an empty array, or the route received no `features_roadmap_features` initial state — both the in-app Features tab AND the Docusaurus public features page SHALL render "No features documented yet" (en) / "Nog geen functies gedocumenteerd" (nl). When the roadmap proxy returns `{items: [], hint: "github_pat_not_configured"}`, the Roadmap tab SHALL render "Roadmap currently unavailable" (en) / "Planning momenteel niet beschikbaar" (nl) with an admin-remediation hint. When the proxy returns an empty `items` array without a `hint`, the tab SHALL render "No roadmap items yet" (en) / "Nog geen planningsitems" (nl). When the proxy returns HTTP 429, the tab SHALL render "Roadmap rate-limited, try again later" (en) / "Planning tijdelijk afgeknepen, probeer het later opnieuw" (nl).
+The Features tab and Roadmap tab SHALL render localized, muted empty-state messages for every degraded condition instead of exposing technical errors. When the feature list is empty — `docs/features.json` is an empty array, or the route received no `features_roadmap_features` initial state — both the in-app Features tab AND the Docusaurus public features page SHALL render "No features documented yet" (en) / "Nog geen functies gedocumenteerd" (nl). When the roadmap proxy returns `{items: [], hint: "github_pat_not_configured"}`, the Roadmap tab SHALL render "Roadmap not yet configured" (en) / "Roadmap nog niet geconfigureerd" (nl) with an admin-remediation hint. When the proxy returns an empty `items` array without a `hint`, the tab SHALL render "No roadmap items yet" (en) / "Nog geen roadmap-items" (nl). When the proxy returns HTTP 429, the tab SHALL render "GitHub temporarily unavailable" (en) / "GitHub tijdelijk niet beschikbaar" (nl). These are the strings nextcloud-vue's `CnRoadmapTab` ships (decided 7 Dec 2026: keep the shipped wording, amend this spec).
 
 #### Scenario: Empty features manifest
 
@@ -275,7 +288,8 @@ The Features tab and Roadmap tab SHALL render localized, muted empty-state messa
 #### Scenario: PAT not configured roadmap
 
 - **WHEN** the proxy returns `items: []` with `hint: "github_pat_not_configured"`
-- **THEN** the Roadmap tab SHALL render the "Roadmap currently unavailable" message
+- **THEN** the Roadmap tab SHALL render the "Roadmap not yet configured" message
+- **AND** it SHALL tell the reader to ask an administrator for a GitHub Personal Access Token
 
 ### Requirement: i18n
 
@@ -314,6 +328,8 @@ error.
 > `loadState()` instead, and the `prebuild` hook was the defect this change removes.
 
 #### Scenario: The build does not bundle the manifest
+
+`@e2e exclude a property of the webpack bundle's imports, which a page cannot show; the route's runtime side (features from initial state, empty without it) is asserted by features-roadmap-missing-state.spec.ts`
 
 - **WHEN** the production bundle is built
 - **THEN** no entry chunk SHALL import `docs/features.json`
@@ -371,6 +387,8 @@ where the `.githooks/pre-commit` hook regenerates the file.
 
 #### Scenario: Stale manifest is caught
 
+`@e2e exclude CI job behaviour (Features Check in ConductionNL/.github's quality workflow) with no page to open`
+
 - **WHEN** a developer changes a spec's frontmatter, commits with the hook bypassed
   (`--no-verify`), and opens a PR
 - **THEN** `Features Check` SHALL exit non-zero
@@ -426,6 +444,8 @@ SHALL NOT poison the whole manifest.
 
 #### Scenario: javascript: URL override is rejected
 
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
+
 - **WHEN** a spec frontmatter contains `docsUrl: javascript:alert(1)`
 - **THEN** the CLI SHALL emit a stderr warning naming the spec
 - **AND** the manifest entry's `docsUrl` SHALL be the default computed value (or omitted
@@ -433,11 +453,15 @@ SHALL NOT poison the whole manifest.
 
 #### Scenario: http: URL override is rejected
 
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
+
 - **WHEN** a spec frontmatter contains `docsUrl: http://example.com/foo`
 - **THEN** the CLI SHALL emit a stderr warning naming the spec
 - **AND** the manifest entry's `docsUrl` SHALL be the default computed value
 
 #### Scenario: Valid https: URL override is accepted
+
+`@e2e exclude a command-line contract of the manifest extractor (ConductionNL/.github scripts/extract-features.py), with no page to open; the extractor does not validate the override yet (NOTE cov-pw-4, 8 Dec 2026)`
 
 - **WHEN** a spec frontmatter contains `docsUrl: https://docs.example.com/foo`
 - **THEN** the manifest entry's `docsUrl` SHALL be `https://docs.example.com/foo` verbatim

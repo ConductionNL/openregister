@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class DraftServiceTest extends TestCase {
 
@@ -140,9 +142,7 @@ final class DraftServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider refusedKeys
-	 */
+	#[DataProvider('refusedKeys')]
 	public function testAMalformedOrReservedKeyIsRefusedBeforeAnythingIsStored(string $key, string $message): void {
 		$this->drafts->expects($this->never())->method('insert');
 
@@ -164,6 +164,7 @@ final class DraftServiceTest extends TestCase {
 			'leading hyphen' => ['-update', $shape],
 			'empty' => ['', $shape],
 			'too long' => [str_repeat('a', 65), $shape],
+			'trailing newline' => ["update-1\n", $shape],
 		];
 	}
 

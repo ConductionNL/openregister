@@ -13,7 +13,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
  */
 
 declare(strict_types=1);
@@ -133,4 +133,19 @@ class AggregateReportEnvelopeTest extends TestCase {
 
 		AggregateReportEnvelope::parseHaving(raw: 'count>10', columns: ['count']);
 	}//end testAScalarHavingIsRefused()
-}//end class
+
+	public function testEveryHavingOperatorHoldsWhereItShould(): void {
+		$rows = [['status' => 'a', 'count' => 10], ['status' => 'b', 'count' => 30], ['status' => 'c', 'count' => 50], ['status' => 'd', 'count' => 'n/a']];
+		$kept = static fn (array $raw): array => array_column(
+			AggregateReportEnvelope::applyHaving(rows: $rows, having: AggregateReportEnvelope::parseHaving(raw: ['count' => $raw], columns: ['count'])),
+			'status'
+		);
+
+		$this->assertSame(['b'], $kept(['eq' => '30']));
+		$this->assertSame(['a', 'c'], $kept(['ne' => '30']));
+		$this->assertSame(['b', 'c'], $kept(['gte' => '30']));
+		$this->assertSame(['a'], $kept(['lt' => '30']));
+		$this->assertSame(['a', 'b'], $kept(['lte' => '30']));
+		$this->assertSame(['c'], $kept(['gt' => '30']));
+	}//end testEveryHavingOperatorHoldsWhereItShould()
+}

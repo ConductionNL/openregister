@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ final class SearchTermSqlCompiler implements SearchTermSqlCompilerInterface {
 	 *
 	 * @return string The SQL expression, already parenthesised.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function compile(SearchTermNode $node, callable $leafBuilder): string {
 		if ($node->type === SearchTermNode::TYPE_TERM) {

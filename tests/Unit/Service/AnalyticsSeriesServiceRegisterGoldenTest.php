@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -228,9 +229,8 @@ class AnalyticsSeriesServiceRegisterGoldenTest extends TestCase {
 	 * @param string      $message    The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(string $key, string $visibility, string $chartType, ?string $uid, string $message): void {
 		$service = $this->service(existing: null, uid: $uid);
 

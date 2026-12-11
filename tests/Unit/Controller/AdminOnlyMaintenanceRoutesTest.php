@@ -24,13 +24,14 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\TablesController;
 use OCA\OpenRegister\Search\Controller\GraphQLController;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -55,11 +56,11 @@ class AdminOnlyMaintenanceRoutesTest extends TestCase {
 	}//end adminOnlyMethods()
 
 	/**
-	 * @dataProvider adminOnlyMethods
 	 *
 	 * @param class-string $class  The controller.
 	 * @param string       $method The routed method.
 	 */
+	#[DataProvider('adminOnlyMethods')]
 	public function testTheMethodDoesNotLetANonAdministratorThrough(string $class, string $method): void {
 		$reflection = new ReflectionMethod($class, $method);
 		$docblock = (string)$reflection->getDocComment();

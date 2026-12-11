@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
 #[UsesClass(View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VectorResultFilterTest extends TestCase {
 
 	private ReadableFileHitsInterface&MockObject $files;

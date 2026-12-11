@@ -83,16 +83,38 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			}
 			return $found;
 		});
+		$this->schemas->method('findAllWithConfigurationKey')->willReturnCallback(function (string $key): array {
+			$this->schemaFinds++;
+			return $this->declaring(key: $key);
+		});
 	}
 
-	private function refresher(): ReferencedCalculationRefresher {
+	/**
+	 * The schemas of the pool whose stored configuration carries the key, as the mapper's narrowed read gives them.
+	 *
+	 * @return list<Schema>
+	 */
+	private function declaring(string $key): array {
+		$found = [];
+		foreach ($this->schemaById as $schema) {
+			if ($schema instanceof Schema && array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
+				$found[] = $schema;
+			}
+		}
+
+		return $found;
+	}
+
+	private function refresher(?\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface $queue=null): ReferencedCalculationRefresher {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($this->objects);
 
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->rows),
 			$container,
-			$this->logger
+			$this->logger,
+			$queue,
+			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);
 	}
 
@@ -144,6 +166,24 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->assertSame(0, $this->refresher()->refresh($this->caseType(['startableFlows' => [1]], ''), null));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	public function testASaveThatChangedNoFieldLoadsNoSchema(): void {
+		// A soft delete or lock writes metadata only; the data is what it was.
+		$this->schemas->expects($this->never())->method('find');
+		$this->schemas->expects($this->never())->method('findMultipleOptimized');
+		$this->schemas->expects($this->never())->method('findAllWithConfigurationKey');
+		$this->registers->expects($this->never())->method('find');
+		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
+
+		$data = ['startableFlows' => [1]];
+		$refreshed = $this->refresher()->refresh(updated: $this->caseType(data: $data), old: $this->caseType(data: $data));
+		$this->assertSame(0, $refreshed);
+	}
+
 	public function testAnUnresolvableSchemaOrRegisterRefreshesNothing(): void {
 		$this->schemaById['1'] = new RuntimeException('gone');
 		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
@@ -175,19 +215,49 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->assertSame($afterFirst + 1, $this->schemaFinds);
 	}
 
-	public function testTheRegisterSchemasAreReadInOneBatch(): void {
+	public function testOnlyTheSchemasThatDeclareReferencesAreReadInOneQuery(): void {
 		$this->rows->method('findAllInRegisterSchemaTable')->willReturn([]);
+		$asked = [];
+		$finds = [];
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(function (string|int $id) use (&$finds): Schema {
+			$finds[] = (string) $id;
+			return $this->schemaById[(string) $id];
+		});
+		$schemas->expects($this->never())->method('findMultipleOptimized');
+		$schemas->method('findAllWithConfigurationKey')->willReturnCallback(function (string $key, bool $multitenancy) use (&$asked): array {
+			$asked[] = [$key, $multitenancy];
+			return $this->declaring(key: $key);
+		});
+		$this->schemas = $schemas;
+
+		$this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null);
+
+		$this->assertSame([['x-openregister-references', false]], $asked);
+		// Only the updated object's own schema is found; schema 99 (gone) and 1 (no references) are never loaded.
+		$this->assertSame(['1'], $finds);
+	}
+
+	public function testAFailedNarrowedReadLoadsEverySchemaOfTheRegisterAsBefore(): void {
+		$this->rows->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer('case-1')]);
+		$this->objects->expects($this->once())->method('saveObject');
 		$batches = [];
 		$schemas = $this->createMock(SchemaMapperInterface::class);
-		$schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $this->schemaById[(string) $id]);
+		$schemas->method('find')->willReturnCallback(function (string|int $id): Schema {
+			$found = $this->schemaById[(string) $id];
+			if ($found instanceof \Throwable) {
+				throw $found;
+			}
+			return $found;
+		});
+		$schemas->method('findAllWithConfigurationKey')->willThrowException(new RuntimeException('cast unsupported'));
 		$schemas->method('findMultipleOptimized')->willReturnCallback(function (array $ids) use (&$batches): array {
 			$batches[] = $ids;
 			return ['1' => $this->schemaById['1'], '2' => $this->schemaById['2']];
 		});
 		$this->schemas = $schemas;
 
-		$this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null);
-
+		$this->assertSame(1, $this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null));
 		$this->assertSame([[1, 2, 99]], $batches);
 	}
 
@@ -197,6 +267,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$row->setId(3);
 		$row->setSlug('subcase');
 		$row->setAllOf(['2']);
+		// Its references are its own (composition merges properties, not configuration).
+		$row->setConfiguration(['x-openregister-references' => ['caseType' => ['schema' => 'caseType', 'mode' => 'relatedObject', 'field' => 'caseType']]]);
 		// find() returns it with the parent's materialised calculation merged in.
 		$resolved = $this->caseSchema();
 		$resolved->setId(3);
@@ -218,6 +290,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			return $this->schemaById[(string) $id];
 		});
 		$schemas->method('findMultipleOptimized')->willReturn([1 => $this->schemaById['1'], 3 => $row]);
+		$schemas->method('findAllWithConfigurationKey')->willReturn([$row]);
 		$this->schemas = $schemas;
 
 		$this->rows->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer('sub-1')]);
@@ -269,6 +342,63 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->assertSame(ReferencedCalculationRefresher::SYNC_LIMIT, $this->refresher()->refresh($this->caseType(['startableFlows' => [1]]), null));
 	}
 
+	/**
+	 * REQ-RRD-002: a set past the limit becomes one recorded recompute run over every referrer, nothing re-saved in the request.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function testReachingTheSyncLimitQueuesOneRecordedRun(): void {
+		$batch = [];
+		for ($i = 0; $i < ReferencedCalculationRefresher::SYNC_LIMIT; $i++) {
+			$batch[] = $this->referrer('case-'.$i);
+		}
+		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->logger->expects($this->never())->method('warning');
+		$queue = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue->expects($this->once())->method('queue')->with(
+			$this->callback(
+				static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1']
+					&& $argument['ids'] === null
+					&& $argument['actor'] === null
+					&& $argument['dryRun'] === false
+			)
+		);
+
+		$this->assertSame(0, $this->refresher($queue)->refresh($this->caseType(['startableFlows' => [1]]), null));
+	}
+
+	/**
+	 * REQ-RRD-002: ten quick edits of one parent make one run; a run still pending for it is not added again.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function testRunsAreDedupedPerParent(): void {
+		$batch = [];
+		for ($i = 0; $i < ReferencedCalculationRefresher::SYNC_LIMIT; $i++) {
+			$batch[] = $this->referrer('case-'.$i);
+		}
+		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
+		$queued = [];
+		$jobList = $this->createMock(\OCP\BackgroundJob\IJobList::class);
+		$jobList->method('has')->willReturnCallback(
+			static function (string $job, array $argument) use (&$queued): bool {
+				return in_array($argument, $queued, true);
+			}
+		);
+		$jobList->method('add')->willReturnCallback(
+			static function (string $job, array $argument) use (&$queued): void {
+				$queued[] = $argument;
+			}
+		);
+		$refresher = $this->refresher(new \OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue($jobList));
+		for ($edit = 0; $edit < 10; $edit++) {
+			$refresher->refresh($this->caseType(['startableFlows' => [$edit]]), null);
+		}
+
+		$this->assertCount(1, $queued);
+	}
+
 	public function testNestedRefreshesStopAtTheDepthLimit(): void {
 		$refresher = $this->refresher();
 		$depthsReached = [];
@@ -285,6 +415,69 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		// Level 2 saves once (its nested call returns 0 at the limit), level 3 is refused.
 		$this->assertSame([0, 1], $depthsReached);
 	}
+
+	/**
+	 * #5141: a cascade (a re-save whose own referrers read what changed) is queued, not re-saved in the user's request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	public function testACascadeIsQueuedInsteadOfResavedInline(): void {
+		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue->expects($this->once())->method('queue')->with(
+			$this->callback(
+				callback: static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1'] && $argument['dryRun'] === false
+			)
+		);
+		$refresher = $this->refresher(queue: $queue);
+		$nested    = [];
+		$this->rows->method('findAllInRegisterSchemaTable')->willReturn([$this->referrer(uuid: 'case-1')]);
+		$this->objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function () use ($refresher, &$nested): ObjectEntity {
+				$nested[] = $refresher->refresh(updated: $this->caseType(data: ['startableFlows' => [count($nested)]]), old: null);
+				return new ObjectEntity();
+			}
+		);
+
+		$this->assertSame(expected: 1, actual: $refresher->refresh(updated: $this->caseType(data: ['startableFlows' => [9]]), old: null));
+		// The first level re-saves one case inline; the cascade it starts re-saves nothing and queues one run.
+		$this->assertSame(expected: [0], actual: $nested);
+	}//end testACascadeIsQueuedInsteadOfResavedInline()
+
+	/**
+	 * #5141: a small set below the limit is still re-saved in the request, with nothing queued.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	public function testASetBelowTheLimitIsResavedInlineWithAQueue(): void {
+		$below = (ReferencedCalculationRefresher::SYNC_LIMIT - 1);
+		$batch = [];
+		for ($i = 0; $i < $below; $i++) {
+			$batch[] = $this->referrer(uuid: 'case-'.$i);
+		}
+
+		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
+		$this->objects->expects($this->exactly(count: $below))->method('saveObject')->willReturn(new ObjectEntity());
+		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue->expects($this->never())->method('queue');
+
+		$saved = $this->refresher(queue: $queue)->refresh(updated: $this->caseType(data: ['startableFlows' => [1]]), old: null);
+		$this->assertSame(expected: $below, actual: $saved);
+	}//end testASetBelowTheLimitIsResavedInlineWithAQueue()
+
+	/**
+	 * #5141: the inline limit stays small, because every re-save runs webhooks and flow triggers in the user's request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	public function testTheInlineLimitIsSmall(): void {
+		$this->assertLessThanOrEqual(expected: 25, actual: ReferencedCalculationRefresher::SYNC_LIMIT);
+	}//end testTheInlineLimitIsSmall()
 
 	public function testDependenciesIgnoreSchemasWithoutReferences(): void {
 		$schema = new Schema();

@@ -86,9 +86,9 @@ final class C02OrganisationHaltInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testEachInterfaceIsImplementedAndBound(string $class): void {
 		foreach (self::CLASSES[$class] as $contract) {
-			$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-			$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-			$this->assertSame(expected: $class, actual: (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, message: $contract . ' is bound');
+			$this->assertTrue(interface_exists($contract), $contract . ' exists');
+			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+			$this->assertSame($class, (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 
@@ -113,9 +113,9 @@ final class C02OrganisationHaltInterfaceBindingsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: self::KEPT_CALLERS[$class],
-			actual: $naming,
-			message: 'Type against ' . implode(' or ', self::CLASSES[$class]) . ' instead.'
+			self::KEPT_CALLERS[$class],
+			$naming,
+			'Type against ' . implode(' or ', self::CLASSES[$class]) . ' instead.'
 		);
 	}//end testOnlyTheKeptCallersOutsideTheComponentNameTheClass()
 

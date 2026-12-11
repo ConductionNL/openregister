@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
 /**
  * Removes the rows of runs past the period and marks each run pruned.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportRunRetention {
 
@@ -80,7 +80,7 @@ class ImportRunRetention {
 	 *
 	 * @return int The days.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
 	public function retentionDays(): int {
 		$days = $this->appConfig->getValueInt(app: 'openregister', key: self::CONFIG_KEY, default: self::DEFAULT_DAYS);
@@ -99,7 +99,7 @@ class ImportRunRetention {
 	 *
 	 * @return int The number of runs pruned.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
 	public function prune(DateTimeImmutable $now, int $batches = 20): int {
 		$before = DateTime::createFromImmutable($now->modify('-'.$this->retentionDays().' days'));

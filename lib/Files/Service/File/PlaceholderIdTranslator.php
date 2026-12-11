@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Files\Service\File;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/design.md
+ * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/design.md
  */
 class PlaceholderIdTranslator {
 
@@ -89,7 +89,7 @@ class PlaceholderIdTranslator {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/design.md (Decision 1)
+	 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/design.md (Decision 1)
 	 */
 	public static function perDocument(): self {
 		return new self();
@@ -105,7 +105,7 @@ class PlaceholderIdTranslator {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/design.md (Decision 3)
+	 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/design.md (Decision 3)
 	 */
 	public static function forDossier(array $rows): self {
 		return new self(self::rankByFirstAppearance(rows: $rows));
@@ -123,7 +123,7 @@ class PlaceholderIdTranslator {
 	 *
 	 * @return array<string, int> Map of `e.id` (stringified) to its scope-local number.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/design.md (Decision 3)
+	 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/design.md (Decision 3)
 	 */
 	public static function rankByFirstAppearance(array $rows): array {
 		$map = [];
@@ -165,7 +165,7 @@ class PlaceholderIdTranslator {
 	 *
 	 * @return int The scope-local sequence number.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/design.md (Decision 1)
+	 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/design.md (Decision 1)
 	 */
 	public function translate(int|string $entityId): int {
 		$key = (string)$entityId;

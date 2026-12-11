@@ -29,6 +29,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use Throwable;
+use DateTimeZone;
 
 /**
  * Checks the rules a document cannot show by reading the instance's own responses.
@@ -41,7 +42,7 @@ use Throwable;
  * Authorization header is passed on, so the probe reads what the caller may
  * read and nothing more. The result is kept per register in the app config.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 class NlGovResponseProbe {
 
@@ -101,7 +102,7 @@ class NlGovResponseProbe {
 	 * @param ITimeFactory   $time    The clock the probe is stamped with.
 	 * @param IRequest|null  $request The caller's request, whose Authorization header is passed on; null outside a request.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function __construct(
 		private readonly IClientService $clients,
@@ -119,7 +120,7 @@ class NlGovResponseProbe {
 	 *
 	 * @return array{probedAt: string, requests: int, rules: array<string, array{result: string, findings: list<array{path: string, message: string}>}>}
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function probe(string $registerId, array $oas): array {
 		$this->sent = 0;
@@ -140,7 +141,7 @@ class NlGovResponseProbe {
 		}
 
 		$result = [
-			'probedAt' => $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+			'probedAt' => $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
 			'requests' => $this->sent,
 			'rules' => $rules,
 		];
@@ -156,7 +157,7 @@ class NlGovResponseProbe {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function lastResult(string $registerId): ?array {
 		$stored = $this->config->getValueString(AppIdentity::APP_ID, self::CONFIG_PREFIX.$registerId, '');
@@ -179,7 +180,7 @@ class NlGovResponseProbe {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function isFullVersion(string $value): bool {
 		return preg_match('/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/', trim($value)) === 1;
@@ -192,7 +193,7 @@ class NlGovResponseProbe {
 	 *
 	 * @return array{collection: string|null, item: string|null}
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function targets(array $oas): array {
 		$targets = ['collection' => null, 'item' => null];

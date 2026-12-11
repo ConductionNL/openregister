@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Migration
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);

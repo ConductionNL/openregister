@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 
 declare(strict_types=1);
@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
+use DateInterval;
 
 /**
  * Follows a moved object from its old address, for one year.
@@ -39,7 +40,7 @@ use Throwable;
  * object goes through is not touched. A year after the move the entry no
  * longer counts and the old address is a plain miss again.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 final class MovedObjectLookup implements MovedObjectLookupInterface {
 
@@ -58,12 +59,12 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * Constructor.
 	 *
 	 * @param MagicMapperInterface      $objects The object tables, searched across every source.
-	 * @param AuditTrailMapperInterface $trail   The object's `moved` entries.
+	 * @param AuditHistoryInterface     $trail   The object's `moved` entries.
 	 * @param ITimeFactory              $time    Now, for the one-year window.
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objects,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly AuditHistoryInterface $trail,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
@@ -78,7 +79,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 *
 	 * @return array{register: string, schema: string, uuid: string, movedAt: string}|null The new address.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function movedFrom(string $identifier, int|string $register, int|string $schema, bool $scoped): ?array {
 		$object = $this->readable(identifier: $identifier, scoped: $scoped);
@@ -139,7 +140,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * @return string|null The move's time (ATOM), or null when it did not move from here this year.
 	 */
 	private function movedAwayAt(string $uuid, string $register, string $schema): ?string {
-		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new \DateInterval(self::WINDOW));
+		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new DateInterval(self::WINDOW));
 		$entries = $this->trail->findObjectActions(
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)

@@ -4,7 +4,7 @@ Stable, human-readable identifiers for objects: a slug is derived once from a co
 
 ## Specs
 
-- [object-lifecycle](../../openspec/specs/object-lifecycle/spec.md) — the slug requirements live in the object lifecycle spec (change `object-slugs-configurable-and-unique`, archived 2026-11-05)
+- [object-lifecycle](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/object-lifecycle/spec.md) — the slug requirements live in the object lifecycle spec (change `object-slugs-configurable-and-unique`, archived 2026-11-05)
 
 ## Standards
 

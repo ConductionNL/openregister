@@ -1,0 +1,395 @@
+{
+	"_comment": "Every created trigger.filter in the fleet's lib/Settings/**/*.json, read 2026-12-09 from the development branch of each ConductionNL app (zaakafhandelapp and softwarecatalog left out; decidesk, docudesk, openconnector and procest are the old names of decidiq, filinq, integriq and dossiq). 'properties' gives the declared JSON Schema type of each filtered field (null: not declared on that schema in these files). #12241 entry criterion; CreatedFilterCensusReplayTest replays it.",
+	"heads": {
+		"buildiq": "02ce4e4",
+		"decidiq": "fd965d8",
+		"dossiq": "31dceb5",
+		"filinq": "8e16dd7",
+		"hermiq": "f1d498b",
+		"humaniq": "7a8e230",
+		"integriq": "8752398",
+		"keepiq": "ebbb63a",
+		"larpinq": "28f0ed0",
+		"launchpad": "1bb7cc2",
+		"learniq": "d5d6a5a",
+		"opencatalogi": "0daa7c1",
+		"pipelinq": "f5ac9cf",
+		"planninq": "80fb5af",
+		"portaliq": "172b6fd",
+		"shillinq": "bdd6b2d",
+		"stackiq": "11fe868",
+		"thematiq": "6feb61d",
+		"versioniq": "4f84ed7"
+	},
+	"entries": [
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "ConsultationReaction",
+			"rule": "reactionPendingModeration",
+			"filter": {
+				"field": "moderationStatus",
+				"operator": "equals",
+				"value": "pending"
+			},
+			"properties": [
+				{
+					"field": "moderationStatus",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidesk_register.json",
+			"schema": "AccessibilityScanReport",
+			"rule": "accessibilityScanFailed",
+			"filter": {
+				"field": "status",
+				"operator": "equals",
+				"value": "fail"
+			},
+			"properties": [
+				{
+					"field": "status",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "decidiq",
+			"file": "lib/Settings/decidiq_mock_register.json",
+			"schema": "ConsultationReaction",
+			"rule": "reactionPendingModeration",
+			"filter": {
+				"field": "moderationStatus",
+				"operator": "equals",
+				"value": "pending"
+			},
+			"properties": [
+				{
+					"field": "moderationStatus",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/dossiq_mock_register.json",
+			"schema": "case",
+			"rule": "caseHandoffIntake",
+			"filter": {
+				"field": "handoffSource",
+				"operator": "notIn",
+				"values": [
+					""
+				]
+			},
+			"properties": [
+				{
+					"field": "handoffSource",
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/dossiq_register.json",
+			"schema": "case",
+			"rule": "caseHandoffIntake",
+			"filter": {
+				"field": "handoffSource",
+				"operator": "notIn",
+				"values": [
+					""
+				]
+			},
+			"properties": [
+				{
+					"field": "handoffSource",
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/77-supplier-notices.json",
+			"schema": "supplierMessage",
+			"rule": "newSupplierMessage",
+			"filter": {
+				"field": "direction",
+				"operator": "equals",
+				"value": "outbound"
+			},
+			"properties": [
+				{
+					"field": "direction",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "dossiq",
+			"file": "lib/Settings/register.d/99-term-resumed-after-pause.json",
+			"schema": "termijnGebeurtenis",
+			"rule": "termResumedAfterPause",
+			"filter": {
+				"field": "notify",
+				"operator": "notIn",
+				"values": [
+					""
+				]
+			},
+			"properties": [
+				{
+					"field": "notify",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "filinq",
+			"file": "lib/Settings/filinq_register.json",
+			"schema": "signerRecord",
+			"rule": "signingRequested",
+			"filter": {
+				"field": "envelopeRef",
+				"operator": "equals",
+				"value": ""
+			},
+			"properties": [
+				{
+					"field": "envelopeRef",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/integriq_mock_register.json",
+			"schema": "job_log",
+			"rule": "job-error",
+			"filter": {
+				"field": "level",
+				"operator": "equals",
+				"value": "ERROR"
+			},
+			"properties": [
+				{
+					"field": "level",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/integriq_register.json",
+			"schema": "job_log",
+			"rule": "job-error",
+			"filter": {
+				"field": "level",
+				"operator": "equals",
+				"value": "ERROR"
+			},
+			"properties": [
+				{
+					"field": "level",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/register.d/observability-connection-run-summary.json",
+			"schema": "connection_alert",
+			"rule": "threshold-passed",
+			"filter": {
+				"field": "rule",
+				"operator": "notIn",
+				"values": [
+					"certificateExpiry"
+				]
+			},
+			"properties": [
+				{
+					"field": "rule",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "integriq",
+			"file": "lib/Settings/register.d/observability-connection-run-summary.json",
+			"schema": "connection_alert",
+			"rule": "certificate-expiring",
+			"filter": {
+				"field": "rule",
+				"value": "certificateExpiry"
+			},
+			"properties": [
+				{
+					"field": "rule",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Enrolment",
+			"rule": "selfSignedUp",
+			"filter": {
+				"source": "self",
+				"lifecycle": "active"
+			},
+			"properties": [
+				{
+					"field": null,
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "learniq",
+			"file": "lib/Settings/learniq_register.json",
+			"schema": "Enrolment",
+			"rule": "signUpRequested",
+			"filter": {
+				"source": "self",
+				"lifecycle": "pending"
+			},
+			"properties": [
+				{
+					"field": null,
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "pipelinq",
+			"file": "lib/Settings/register.d/99-web-chat.json",
+			"schema": "ticket",
+			"rule": "chatWaiting",
+			"filter": {
+				"field": "channel",
+				"operator": "equals",
+				"value": "chat"
+			},
+			"properties": [
+				{
+					"field": "channel",
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "pipelinq",
+			"file": "lib/Settings/register.d/99-zzzzzzzzzzzz-open-client-on-contact-moment.json",
+			"schema": "ticket",
+			"rule": "incomingCall",
+			"filter": {
+				"field": "channel",
+				"operator": "equals",
+				"value": "telefoon"
+			},
+			"properties": [
+				{
+					"field": "channel",
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "pipelinq",
+			"file": "lib/Settings/register.d/99-zzzzzzzzzzzz-open-client-on-contact-moment.json",
+			"schema": "ticket",
+			"rule": "incomingEmail",
+			"filter": {
+				"field": "channel",
+				"operator": "equals",
+				"value": "email"
+			},
+			"properties": [
+				{
+					"field": "channel",
+					"type": null,
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/bookkeeping-credit-control-dunning.json",
+			"schema": "DunningRun",
+			"rule": "onManual",
+			"filter": {
+				"field": "deliveryStatus",
+				"operator": "equals",
+				"value": "MANUAL"
+			},
+			"properties": [
+				{
+					"field": "deliveryStatus",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/semantic-invoice-consume.json",
+			"schema": "Contract",
+			"rule": "handoffReceived",
+			"filter": {
+				"field": "sourceQuoteReference",
+				"operator": "notIn",
+				"values": [
+					""
+				]
+			},
+			"properties": [
+				{
+					"field": "sourceQuoteReference",
+					"type": "string",
+					"format": null
+				}
+			]
+		},
+		{
+			"repo": "shillinq",
+			"file": "lib/Settings/register.d/semantic-invoice-consume.json",
+			"schema": "ARInvoice",
+			"rule": "handoffReceived",
+			"filter": {
+				"field": "sourceContractReference",
+				"operator": "notIn",
+				"values": [
+					""
+				]
+			},
+			"properties": [
+				{
+					"field": "sourceContractReference",
+					"type": "string",
+					"format": null
+				}
+			]
+		}
+	]
+}

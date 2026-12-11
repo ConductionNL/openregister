@@ -97,6 +97,7 @@ abstract class FormattedStringType extends ScalarType {
 	 * @throws Error If the node is not a string
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by graphql-php ScalarType::parseLiteral().
 	 */
 	public function parseLiteral(\GraphQL\Language\AST\Node $valueNode, ?array $variables = null): string {
 		if ($valueNode instanceof StringValueNode === false) {

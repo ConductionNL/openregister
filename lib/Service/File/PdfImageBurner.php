@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use ddn\sapp\PDFDoc;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use GdImage;
@@ -37,16 +38,13 @@ use Throwable;
  * written Flate-compressed in the image's own colour space under the same
  * object id, its XMP metadata stream is emptied, and the document is rebuilt
  * in one revision, so the original image stream is absent from the output.
- * No annotation or overlay is added.
+ * No annotation or overlay is added. A page a full-page region covers is
+ * blanked whatever it holds ({@see PdfPageBlanker}), so a born-digital page
+ * (text and vectors, or several images) can be withheld whole.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
-class PdfImageBurner {
-
-	/**
-	 * The type this burner handles.
-	 */
-	public const MIME_TYPE = 'application/pdf';
+class PdfImageBurner implements PdfPageImagesInterface {
 
 	/**
 	 * The colour components of each device colour space a burned raster can be written in.
@@ -73,7 +71,7 @@ class PdfImageBurner {
 	 *
 	 * @return bool True for a PDF.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public static function handles(string $mimeType): bool {
 		return $mimeType === self::MIME_TYPE;
@@ -90,15 +88,20 @@ class PdfImageBurner {
 	 *
 	 * @return string The PDF with the affected images replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burn(string $bytes, array $regions, string $fileName): string {
 		$doc = $this->load(bytes: $bytes, fileName: $fileName);
-		foreach ($this->regionsByPage(regions: $regions, pageCount: (int)$doc->get_page_count(), fileName: $fileName) as $page => $pageRegions) {
+		$blanker = new PdfPageBlanker();
+		$byPage = $this->regionsByPage(regions: $regions, pageCount: (int)$doc->get_page_count(), fileName: $fileName);
+		[$blanked, $burned] = $blanker->split(regionsByPage: $byPage);
+		foreach ($burned as $page => $pageRegions) {
 			$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $pageRegions[0]);
 			$this->blankMetadata(doc: $doc, image: $image);
 			$doc->add_object($this->burnedImage(doc: $doc, image: $image, regions: $pageRegions, fileName: $fileName));
 		}
+
+		$blanker->blank(doc: $doc, pages: $blanked);
 
 		$serialised = false;
 		try {
@@ -115,6 +118,57 @@ class PdfImageBurner {
 	}//end burn()
 
 	/**
+	 * The image of every page that holds exactly one decodable image, as PNG, by 1-based page.
+	 *
+	 * The same image a region's box is relative to when it is burned, so a
+	 * detector that reads it answers boxes the burn can use as they are. A page
+	 * with no image, several images or an image this burner cannot decode is
+	 * listed under `skipped` with the reason, never guessed at.
+	 *
+	 * @param string $bytes    The PDF.
+	 * @param string $fileName The file, for the reasons.
+	 *
+	 * @throws ImageRegionNotBurnableException When the PDF does not load.
+	 *
+	 * @return array{images: array<int, string>, skipped: array<int, string>} The PNG per page, and why the other pages have none.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public function pageImages(string $bytes, string $fileName): array {
+		$doc = $this->load(bytes: $bytes, fileName: $fileName);
+		$images = [];
+		$skipped = [];
+		$pageCount = (int)$doc->get_page_count();
+		for ($page = 1; $page <= $pageCount; $page++) {
+			$probe = new ImageRegion(
+				page: $page,
+				box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
+				entityType: 'IMAGE',
+				confidence: 0.0,
+				source: 'page-images'
+			);
+			try {
+				$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $probe);
+				$size = [
+					(int)(string)$image['Width'],
+					(int)(string)$image['Height'],
+					$this->components(doc: $doc, image: $image, fileName: $fileName, region: $probe),
+				];
+				$raster = $this->raster(image: $image, size: $size, fileName: $fileName, region: $probe);
+			} catch (ImageRegionNotBurnableException $e) {
+				$skipped[$page] = $e->reason;
+				continue;
+			}
+
+			ob_start();
+			imagepng($raster);
+			$images[$page] = (string)ob_get_clean();
+		}
+
+		return ['images' => $images, 'skipped' => $skipped];
+	}//end pageImages()
+
+	/**
 	 * Load the PDF.
 	 *
 	 * @param string $bytes    The PDF.
@@ -123,6 +177,7 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When it does not load.
 	 *
 	 * @return PDFDoc The document.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function load(string $bytes, string $fileName): PDFDoc {
 		$doc = false;
@@ -318,7 +373,7 @@ class PdfImageBurner {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image is a stencil mask.', region: $region);
 		}
 
-		$space = (string)($image['ColorSpace'] ?? '');
+		$space = $this->colourSpace(doc: $doc, value: (string)($image['ColorSpace'] ?? ''));
 		$components = (self::COMPONENTS[$this->name(value: $space) ?? ''] ?? null);
 		if (preg_match('/^\[\s*\/ICCBased\b/', $space) === 1) {
 			$components = $this->iccComponents(doc: $doc, space: $space);
@@ -368,18 +423,23 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When the encoding is not JPEG, Flate or none, or the samples do not decode.
 	 *
 	 * @return GdImage The raster.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function raster(PDFObject $image, array $size, string $fileName, ImageRegion $region): GdImage {
 		[$width, $height, $components] = $size;
 		$filters = $this->filters(image: $image);
 		if ($filters === ['DCTDecode']) {
-			$raster = @imagecreatefromstring((string)$image->get_stream(true));
-			if (($raster instanceof GdImage) === false || imagesx($raster) !== $width || imagesy($raster) !== $height) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the JPEG image of the page does not decode.', region: $region);
+			return self::jpegRaster(bytes: (string)$image->get_stream(true), width: $width, height: $height, fileName: $fileName, region: $region);
+		}
+
+		// A JPEG wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
+		if ($filters === ['ASCII85Decode', 'DCTDecode'] || $filters === ['A85', 'DCT']) {
+			$jpeg = self::ascii85(data: (string)$image->get_stream(true));
+			if ($jpeg === null) {
+				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region);
 			}
 
-			imagepalettetotruecolor($raster);
-			return $raster;
+			return self::jpegRaster(bytes: $jpeg, width: $width, height: $height, fileName: $fileName, region: $region);
 		}
 
 		$samples = false;
@@ -395,6 +455,44 @@ class PdfImageBurner {
 			);
 		}
 
+		return self::pixelRaster(samples: $samples, width: $width, height: $height, components: $components);
+	}//end raster()
+
+	/**
+	 * Decode a JPEG image XObject into a truecolour raster of the declared size.
+	 *
+	 * @param string      $bytes    The JPEG bytes.
+	 * @param int         $width    The declared width.
+	 * @param int         $height   The declared height.
+	 * @param string      $fileName The file, for the refusal.
+	 * @param ImageRegion $region   The region, for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the JPEG does not decode or has another size.
+	 *
+	 * @return GdImage The raster.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
+	 */
+	private static function jpegRaster(string $bytes, int $width, int $height, string $fileName, ImageRegion $region): GdImage {
+		$raster = @imagecreatefromstring($bytes);
+		if (($raster instanceof GdImage) === false || imagesx($raster) !== $width || imagesy($raster) !== $height) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the JPEG image of the page does not decode.', region: $region);
+		}
+
+		imagepalettetotruecolor($raster);
+		return $raster;
+	}//end jpegRaster()
+
+	/**
+	 * A truecolour raster drawn from raw samples, one (grey) or three (RGB) components per pixel.
+	 *
+	 * @param string $samples    The samples, row by row.
+	 * @param int    $width      The width.
+	 * @param int    $height     The height.
+	 * @param int    $components 1 or 3.
+	 *
+	 * @return GdImage The raster.
+	 */
+	private static function pixelRaster(string $samples, int $width, int $height, int $components): GdImage {
 		$raster = imagecreatetruecolor($width, $height);
 		$offset = 0;
 		for ($y = 0; $y < $height; $y++) {
@@ -413,7 +511,7 @@ class PdfImageBurner {
 		}
 
 		return $raster;
-	}//end raster()
+	}//end pixelRaster()
 
 	/**
 	 * The samples of a raster, row by row, in the image's own component count.
@@ -442,6 +540,79 @@ class PdfImageBurner {
 
 		return $samples;
 	}//end samples()
+
+	/**
+	 * Decode ASCII85 (PDF's ASCII85Decode filter).
+	 *
+	 * Whitespace is ignored, `<~` and `~>` are optional, `z` stands for four
+	 * zero bytes, and a final partial group of n characters gives n - 1 bytes.
+	 *
+	 * @param string $data The encoded stream.
+	 *
+	 * @return string|null The bytes, or null when the data is not ASCII85.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public static function ascii85(string $data): ?string {
+		$data = (string)preg_replace('/\s+/', '', $data);
+		if (str_starts_with($data, '<~') === true) {
+			$data = substr($data, 2);
+		}
+
+		$end = strpos($data, '~>');
+		if ($end !== false) {
+			$data = substr($data, 0, $end);
+		}
+
+		$out   = '';
+		$group = [];
+		$length = strlen($data);
+		for ($i = 0; $i < $length; $i++) {
+			if ($data[$i] === 'z' && $group === []) {
+				$out .= "\0\0\0\0";
+				continue;
+			}
+
+			$digit = (ord($data[$i]) - 33);
+			if ($digit < 0 || $digit > 84) {
+				return null;
+			}
+
+			$group[] = $digit;
+			if (count($group) === 5) {
+				$out  .= self::ascii85Group(digits: $group, bytes: 4);
+				$group = [];
+			}
+		}
+
+		if (count($group) === 1) {
+			return null;
+		}
+
+		if ($group !== []) {
+			$bytes = (count($group) - 1);
+			$out  .= self::ascii85Group(digits: array_pad($group, 5, 84), bytes: $bytes);
+		}
+
+		return $out;
+	}//end ascii85()
+
+	/**
+	 * The first bytes of one five-digit ASCII85 group.
+	 *
+	 * @param list<int> $digits Five base-85 digits.
+	 * @param int       $bytes  How many of the four bytes to keep.
+	 *
+	 * @return string The bytes.
+	 */
+	private static function ascii85Group(array $digits, int $bytes): string {
+		$value = 0;
+		foreach ($digits as $digit) {
+			$value = ($value * 85 + $digit);
+		}
+
+		return substr(pack('N', ($value & 0xFFFFFFFF)), 0, $bytes);
+	}//end ascii85Group()
 
 	/**
 	 * The filter names of an image's stream, in order.
@@ -533,6 +704,32 @@ class PdfImageBurner {
 
 		return (int)$oid;
 	}//end reference()
+
+	/**
+	 * The colour space an image names, read through an indirect reference.
+	 *
+	 * Many producers write `/ColorSpace 10 0 R` with `[/ICCBased 9 0 R]` or a
+	 * name in object 10; the reference itself names no colour space.
+	 *
+	 * @param PDFDoc $doc   The document.
+	 * @param string $value The image's ColorSpace entry as written.
+	 *
+	 * @return string The colour space itself, or the value as written when it is no reference or its object is missing.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 */
+	private function colourSpace(PDFDoc $doc, string $value): string {
+		if (preg_match('/^\s*(\d+)\s+\d+\s+R\s*$/', $value, $match) !== 1) {
+			return $value;
+		}
+
+		$object = $doc->get_object((int)$match[1]);
+		if (($object instanceof PDFObject) === false) {
+			return $value;
+		}
+
+		return trim((string)$object->get_value());
+	}//end colourSpace()
 
 	/**
 	 * A name value without its slash.

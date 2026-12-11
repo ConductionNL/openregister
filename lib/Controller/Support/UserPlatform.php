@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCP\IL10N;
+use OCP\ISession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,14 +34,14 @@ final class UserPlatform {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param IL10N           $l10n   Localization service
+	 * @param LoggerInterface $logger  Logger for error tracking
+	 * @param ISession        $session The session a login regenerates the id of
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly LoggerInterface $logger,
-		public readonly IL10N $l10n,
+		public readonly ISession $session,
 	) {
 	}//end __construct()
 }//end class

@@ -27,7 +27,7 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
  */
 
 declare(strict_types=1);
@@ -114,8 +114,8 @@ class WorkingCalendarService {
 	 *
 	 * @throws FlowTimerValidationException When a named calendar does not exist.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function resolveScoped(WorkingCalendarScope $scope): ResolvedWorkingCalendar {
 		[$slug, $named] = $this->scopedSlug(scope: $scope);
@@ -146,7 +146,7 @@ class WorkingCalendarService {
 	 *
 	 * @throws FlowTimerValidationException When the named calendar does not exist.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public function resolveForTimer(FlowTimer $timer): ResolvedWorkingCalendar {
 		return $this->resolveScoped(scope: WorkingCalendarScope::ofTimer(timer: $timer));
@@ -159,7 +159,7 @@ class WorkingCalendarService {
 	 *
 	 * @return string|null The slug.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public function recordTypeCalendar(string $schema): ?string {
 		if ($this->recordTypes === null) {

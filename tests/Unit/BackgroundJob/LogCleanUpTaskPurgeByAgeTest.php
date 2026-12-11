@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  Unit\BackgroundJob
+ * @package  OCA\OpenRegister\Tests\Unit\BackgroundJob
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,20 +20,21 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateInterval;
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\LogCleanUpTask;
 use OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
 use OCA\OpenRegister\Service\AuditRetentionResolver;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
@@ -48,7 +49,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
  */
 #[CoversClass(LogCleanUpTask::class)]
 #[CoversClass(AuditTrailMapper::class)]
@@ -73,8 +74,10 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 		$this->assertSame(4, $mapper->purgeExpiredLogs());
 		$this->assertSame(
 			[
+				['isNull', 'purged_at', null],
 				['isNotNull', 'expires', null],
 				['lt', 'expires', 'NOW()'],
+				// The tombstone UPDATE by id keeps the not-yet-purged guard.
 				['isNull', 'purged_at', null],
 			],
 			$this->conditions
@@ -172,9 +175,15 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('update')->willReturnSelf();
-		$qb->method('where')->willReturnSelf();
-		$qb->method('andWhere')->willReturnSelf();
+		foreach (['update', 'select', 'from', 'where', 'andWhere', 'orderBy', 'setMaxResults'] as $fluent) {
+			$qb->method($fluent)->willReturnSelf();
+		}
+
+		$selected = $this->createMock(IResult::class);
+		$selected->method('fetchAll')->willReturn(
+			array_map(static fn (int $id): array => ['id' => $id, 'hash' => 'h' . $id], ($rows === 0 ? [] : range(1, $rows)))
+		);
+		$qb->method('executeQuery')->willReturn($selected);
 		$qb->method('set')->willReturnCallback(
 			function (string $column) use ($qb): IQueryBuilder {
 				$this->written[] = $column;
@@ -194,10 +203,13 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->createMock(AuditTombstoneLedgerInterface::class));
+
 		return new AuditTrailMapper(
 			$db,
 			new AuditTrailMapperServices(
-				$this->createMock(ContainerInterface::class),
+				$container,
 				$this->createMock(LoggerInterface::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IRequest::class)
@@ -213,7 +225,7 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 	 * @return list<array{message: string, context: array<string, mixed>}>
 	 */
 	private function runJobPurging(int $count): array {
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->expects($this->once())->method('purgeExpiredLogs')->willReturn($count);
 		$audit->expects($this->never())->method('clearLogs');
 		$retention = $this->createMock(RetentionSettingsInterface::class);

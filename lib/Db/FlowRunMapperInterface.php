@@ -31,6 +31,25 @@ use OCP\AppFramework\Db\Entity;
 interface FlowRunMapperInterface {
 
 	/**
+	 * The columns a list of runs reads: all but the working state.
+	 *
+	 * A list needs none of `marking`, `place_items`, `items`, `context` or
+	 * `log`, and a run's log holds every step's full input and output:
+	 * megabytes per run for a synchronization flow, so a page of 200 whole runs
+	 * exhausted the memory limit (measured: 106 runs, 134 MB of log, HTTP 500).
+	 *
+	 * @var array<int, string>
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public const LIGHT_COLUMNS = [
+		'id', 'uuid', 'flow_id', 'flow_version', 'status', 'firings',
+		'subject_uuid', 'subjects', 'subject_register', 'subject_schema',
+		'triggered_by', 'run_as', 'credential_identity', 'trigger', 'organisation', 'error',
+		'resume_at', 'parent_run_uuid', 'correlation_key', 'created', 'updated',
+	];
+
+	/**
 	 * Update, announcing terminality.
 	 *
 	 * This is the ONE choke point every terminal status write passes — the
@@ -94,7 +113,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such run.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lockByUuid(string $uuid): FlowRun;
 
@@ -133,6 +152,22 @@ interface FlowRunMapperInterface {
 	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function findAllRuns(FlowRunListing $listing, FlowRunViewer $viewer): array;
+
+	/**
+	 * How a run ended, for a run read without its log.
+	 *
+	 * {@see FlowRun::getOutcome()} reads the log to tell a clean End (`completed`)
+	 * from an oversight check closing the gate; a light row has no log. This
+	 * reads that one run's log, only for a `stopped` run, so a light list still
+	 * says how each run ended without loading every run's log at once.
+	 *
+	 * @param FlowRun $run The run, read with or without its log.
+	 *
+	 * @return string The outcome, from the status vocabulary.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function outcomeOf(FlowRun $run): string;
 
 	/**
 	 * Per flow: its most recent run and how many runs started since a moment.
@@ -200,7 +235,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return FlowRun[] The suspended runs for that subject, oldest first.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findSuspendedBySubject(string $subjectUuid, int $limit = 25): array;
 
@@ -217,7 +252,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return FlowRun|null The run, or null when it does not exist or is not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByUuidVisibleTo(string $uuid, FlowRunViewer $viewer): ?FlowRun;
 
@@ -673,7 +708,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array;
 
@@ -687,7 +722,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
 }//end interface

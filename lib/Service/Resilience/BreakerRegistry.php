@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * Without a distributed memcache it falls back to `createLocal()`, so each
  * worker learns on its own and the console says so (`shared() === false`).
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class BreakerRegistry {
 
@@ -118,7 +118,7 @@ class BreakerRegistry {
 	 *
 	 * @return string|null The connection key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function connectionOf(string $key): ?string {
 		$name = $key;
@@ -126,7 +126,7 @@ class BreakerRegistry {
 			$name = substr($key, strlen('outbound:'));
 		}
 
-		if ($name === $key && $key !== self::llmKey()) {
+		if ($name === $key && $key !== BreakerKeys::llmKey()) {
 			return null;
 		}
 
@@ -167,10 +167,10 @@ class BreakerRegistry {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function outboundKey(string $hostOrName): string {
-		return 'outbound:' . strtolower(trim($hostOrName));
+		return BreakerKeys::outboundKey(hostOrName: $hostOrName);
 	}//end outboundKey()
 
 	/**
@@ -180,10 +180,10 @@ class BreakerRegistry {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function webhookKey(string $host): string {
-		return 'webhook:' . strtolower(trim($host));
+		return BreakerKeys::webhookKey(host: $host);
 	}//end webhookKey()
 
 	/**
@@ -193,10 +193,10 @@ class BreakerRegistry {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function sourceKey(string|int $sourceId): string {
-		return 'source:' . (string) $sourceId;
+		return BreakerKeys::sourceKey(sourceId: $sourceId);
 	}//end sourceKey()
 
 	/**
@@ -204,10 +204,10 @@ class BreakerRegistry {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function llmKey(): string {
-		return 'llm';
+		return BreakerKeys::llmKey();
 	}//end llmKey()
 
 	/**
@@ -215,7 +215,7 @@ class BreakerRegistry {
 	 *
 	 * @return CircuitBreaker The breaker.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function breaker(): CircuitBreaker {
 		if ($this->breaker === null) {
@@ -243,7 +243,7 @@ class BreakerRegistry {
 	 *
 	 * @return BreakerThresholds The thresholds.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function thresholds(): BreakerThresholds {
 		$defaults = new BreakerThresholds();

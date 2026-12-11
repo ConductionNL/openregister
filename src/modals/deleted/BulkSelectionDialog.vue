@@ -1,5 +1,5 @@
 <template>
-	<NcDialog :name="name" size="normal" noClose>
+	<CnDialog :name="name" size="normal" noClose>
 		<!-- Object Selection Review -->
 		<div v-if="success === null" :class="stepClass">
 			<h3 class="step-title">
@@ -39,12 +39,13 @@
 				{{ submitLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SelectedObjectsList from '../../components/shared/SelectedObjectsList.vue'
 import { objectTitle } from './bulkSelection.js'
@@ -59,7 +60,7 @@ import { objectTitle } from './bulkSelection.js'
 export default {
 	name: 'BulkSelectionDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

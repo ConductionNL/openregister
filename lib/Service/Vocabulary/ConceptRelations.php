@@ -40,6 +40,13 @@ final class ConceptRelations {
 	private const URI_KEYS = ['uri', 'id', 'uuid', '@id'];
 
 	/**
+	 * The scheme's concept uris by object uuid, built on first use.
+	 *
+	 * @var array<string,string>|null
+	 */
+	private ?array $uriByUuid = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string,array<string,mixed>> $conceptsByUri Every concept of the scheme, keyed by uri.
@@ -164,8 +171,45 @@ final class ConceptRelations {
 
 		$uris = array_map(fn (mixed $entry): ?string => $this->uriFromRelationEntry(entry: $entry), $value);
 
-		return array_values(array_filter($uris, static fn (?string $uri): bool => $uri !== null));
+		return array_values(
+			array_map(
+				fn (string $uri): string => $this->uriOfReference(reference: $uri),
+				array_filter($uris, static fn (?string $uri): bool => $uri !== null)
+			)
+		);
 	}//end relationUris()
+
+	/**
+	 * The uri of the concept a relation entry names, when it names one by its
+	 * object uuid; the entry itself otherwise.
+	 *
+	 * A concept saved through the objects API links `broader` to the other
+	 * concept's object, so the stored entry is that object's uuid rather than its
+	 * uri. Read as written, such a link reached no concept and the branch below
+	 * it was empty.
+	 *
+	 * @param string $reference The uri or object uuid the entry holds.
+	 *
+	 * @return string The concept uri.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private function uriOfReference(string $reference): string {
+		if (isset($this->conceptsByUri[$reference]) === true) {
+			return $reference;
+		}
+
+		if ($this->uriByUuid === null) {
+			$this->uriByUuid = [];
+			foreach ($this->conceptsByUri as $uri => $concept) {
+				if (is_string($concept['@uuid'] ?? null) === true && $concept['@uuid'] !== '') {
+					$this->uriByUuid[$concept['@uuid']] = (string)$uri;
+				}
+			}
+		}
+
+		return ($this->uriByUuid[$reference] ?? $reference);
+	}//end uriOfReference()
 
 	/**
 	 * Read a single uri out of one relation-list entry.

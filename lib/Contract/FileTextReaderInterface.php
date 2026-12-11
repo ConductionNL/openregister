@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Contract;
 /**
  * Reads the text of a file without storing anything.
  *
- * @spec openspec/changes/a-file-text-read-for-consuming-apps/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 interface FileTextReaderInterface {
 
@@ -47,7 +47,7 @@ interface FileTextReaderInterface {
 	 *
 	 * @throws \Exception When a reader the type needs cannot read the file.
 	 *
-	 * @spec openspec/changes/a-file-text-read-for-consuming-apps/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function readFileText(\OCP\Files\File $file): ?string;
 }//end interface

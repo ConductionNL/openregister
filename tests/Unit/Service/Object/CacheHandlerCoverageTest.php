@@ -181,43 +181,21 @@ class CacheHandlerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create an ObjectEntity mock with basic properties.
+	 * A real ObjectEntity with basic properties.
 	 *
-	 * ObjectEntity extends Nextcloud Entity which uses __call for getters/setters.
-	 * Magic methods (getId, getUuid, etc.) use addMethods().
-	 * Real methods (getObject, getSource, etc.) use onlyMethods().
+	 * `register`, `schema` and `organisation` are string fields, so they are set as strings.
 	 */
 	private function createObjectEntity(int $id = 1, string $uuid = 'abc-123-def'): ObjectEntity {
-		$obj = $this->getMockBuilder(ObjectEntity::class)
-			->addMethods([
-				'getId',
-				'getName',
-				'getSlug',
-				'getUri',
-			])
-			->onlyMethods([
-				'getObject',
-				'getUuid',
-				'getRegister',
-				'getSchema',
-				'getOrganisation',
-			])
-			->getMock();
-
-		$obj->method('getId')->willReturn($id);
-		$obj->method('getUuid')->willReturn($uuid);
-		// STRINGS, not ints. `register`, `schema` and `organisation` are
-		// `addType(…, 'string')` fields backed by `?string` properties, so an
-		// int is a value the entity cannot hold. The ints went unnoticed while
-		// these getters were magic and therefore untyped; declaring them for
-		// ObjectEntityInterface (ADR-084) is what surfaced it.
-		$obj->method('getRegister')->willReturn('1');
-		$obj->method('getSchema')->willReturn('2');
-		$obj->method('getOrganisation')->willReturn('1');
-		$obj->method('getName')->willReturn('Test Object');
-		$obj->method('getObject')->willReturn(['name' => 'Test']);
-		$obj->method('getSlug')->willReturn('test-object');
-		$obj->method('getUri')->willReturn('http://example.com/test');
+		$obj = new ObjectEntity();
+		$obj->setId($id);
+		$obj->setUuid($uuid);
+		$obj->setRegister('1');
+		$obj->setSchema('2');
+		$obj->setOrganisation('1');
+		$obj->setName('Test Object');
+		$obj->setObject(['name' => 'Test']);
+		$obj->setSlug('test-object');
+		$obj->setUri('http://example.com/test');
 
 		return $obj;
 	}
@@ -828,4 +806,46 @@ class CacheHandlerCoverageTest extends TestCase {
 		$this->assertSame(1, $handler->getStats()['name_warmups']);
 	}
 
+	// =========================================================================
+	// Tenant scope of the object cache, eviction, and an unnamed organisation
+	// =========================================================================
+
+	public function testAnOrganisationLookupThatFailsScopesTheObjectCacheToNoOrganisation(): void {
+		$handler = $this->createHandler(false, false);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->organisationMapper->method('getActiveOrganisationWithFallback')->willThrowException(new \RuntimeException('db down'));
+		$entity = $this->createObjectEntity(1, 'uuid-1');
+		$this->setProperty($handler, 'objectCache', ['__no_org__|uuid-1' => $entity]);
+
+		$this->assertSame($entity, $handler->getObject('uuid-1'));
+	}
+
+	public function testATinyCacheEvictsAtLeastItsOldestEntry(): void {
+		$handler = $this->createHandler(false, true);
+		$this->setProperty($handler, 'maxCacheSize', 2);
+		$first = $this->createObjectEntity(1, 'uuid-1');
+		$second = $this->createObjectEntity(2, 'uuid-2');
+		$third = $this->createObjectEntity(3, 'uuid-3');
+		$this->objectMapper->method('find')->willReturnOnConsecutiveCalls($first, $second, $third);
+
+		$handler->getObject('uuid-1');
+		$handler->getObject('uuid-2');
+		$handler->getObject('uuid-3');
+
+		$ref = new ReflectionClass(CacheHandler::class);
+		$cache = $ref->getProperty('objectCache')->getValue($handler);
+		$this->assertArrayNotHasKey('__no_org__|uuid-1', $cache);
+		$this->assertArrayHasKey('__no_org__|uuid-3', $cache);
+	}
+
+	public function testAnOrganisationWithoutNameOrUuidAnswersNoName(): void {
+		$handler = $this->createHandler(false, false);
+		$organisation = new \OCA\OpenRegister\Db\Organisation();
+		$this->organisationMapper->expects($this->once())->method('findByUuid')->with('org-x')->willReturn($organisation);
+
+		$this->assertNull($handler->getSingleObjectName('org-x'));
+		$this->assertSame(0, $handler->getStats()['name_cache_size']);
+	}
 }

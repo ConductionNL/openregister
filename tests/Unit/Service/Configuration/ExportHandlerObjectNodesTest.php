@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register\RegisterJson
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class ExportHandlerObjectNodesTest extends TestCase {
 

@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 /**
  * Virtual ObjectEntity over a task row plus its derived read projection.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 class TaskObjectAdapter extends ObjectEntity {
 
@@ -59,7 +59,7 @@ class TaskObjectAdapter extends ObjectEntity {
 	 * Entity::fromRow() constructs bare; nothing hydrates an adapter from a
 	 * row, so a bare adapter carries an empty payload.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function __construct(?TaskInterface $task = null, array $row = [], array $extra = []) {
 		parent::__construct();
@@ -96,7 +96,7 @@ class TaskObjectAdapter extends ObjectEntity {
 	 *
 	 * @return array<string, mixed> The payload, keyed by TaskNotificationRules::payloadProperties().
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public static function payload(TaskInterface $task, ?TaskPayloadOptions $options = null): array {
 		$row = ($options->row ?? []);
@@ -127,9 +127,27 @@ class TaskObjectAdapter extends ObjectEntity {
 			'isTerminal' => (bool)$task->getIsTerminal(),
 			'lastAction' => $task->getLastAction(),
 			'outcome' => $task->getOutcome(),
+			'outcomes' => self::offeredOutcomes(task: $task),
 			'priority' => $task->getPriority(),
 		];
 	}//end stateFields()
+
+	/**
+	 * The outcomes the task offers, as its metadata declares them; empty when
+	 * it declares none (then any outcome is accepted).
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function offeredOutcomes(TaskInterface $task): array {
+		$declared = (($task->getMetadata() ?? [])['outcomes'] ?? []);
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		return array_values(array_filter(array_map('strval', $declared), static fn (string $outcome): bool => $outcome !== ''));
+	}//end offeredOutcomes()
 
 	/**
 	 * Who performs, may claim, asked for and watches the task.

@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -60,10 +60,10 @@ class ContactMatchingServiceTest extends TestCase {
 		// The service short-circuits matchByEmail/Name/Organization
 		// unless at least one schema declares `linkedTypes: ["contact"]`
 		// (a perf gate added after these tests were written). Stub
-		// findAll to return a Schema mock whose getLinkedTypes()
-		// returns ['contact'] so the searchAndFilter path runs.
-		$contactLinkedSchema = $this->createMock(Schema::class);
-		$contactLinkedSchema->method('getLinkedTypes')->willReturn(['contact']);
+		// findAll to return a real schema whose linkedTypes holds
+		// 'contacts' so the searchAndFilter path runs.
+		$contactLinkedSchema = new Schema();
+		$contactLinkedSchema->setConfiguration(['linkedTypes' => ['contacts']]);
 		$this->schemaMapper->method('findAll')
 			->willReturn([$contactLinkedSchema]);
 

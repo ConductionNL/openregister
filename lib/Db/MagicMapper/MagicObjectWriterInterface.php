@@ -46,6 +46,9 @@ interface MagicObjectWriterInterface {
 	 * @return ObjectEntity Inserted entity.
 	 *
 	 * @throws Exception If insertion fails.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay optional: the method
+	 *                                             overrides QBMapper::insert(Entity) and AbstractObjectMapper::insert().
 	 */
 	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity;
 
@@ -88,7 +91,7 @@ interface MagicObjectWriterInterface {
 	 * @return ObjectEntity The inserted object entity.
 	 */
 	public function insertObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, bool $dispatchEvents = true, bool $failIfExists = false
+		ObjectEntity $entity, Register $register, Schema $schema, bool $dispatchEvents, bool $failIfExists
 	): ObjectEntity;
 
 	/**
@@ -195,6 +198,9 @@ interface MagicObjectWriterInterface {
 	 * @return array Array of complete objects with object_status field
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter must stay optional: the method implements
+	 *                                             AbstractObjectMapper::ultraFastBulkSave(array, array).
 	 */
 	public function ultraFastBulkSave(
 		array $insertObjects = [], array $updateObjects = [], ?Register $register = null, ?Schema $schema = null,

@@ -56,7 +56,7 @@ use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
-use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -165,7 +165,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @param ObjectOperationsInterface $objectService The object service.
 	 * @param CacheHandlerInterface $cacheHandler The cache handler for name resolution.
 	 * @param PropertyRbacHandler $propertyRbacHandler The property RBAC handler.
-	 * @param NcOfficeConverterInterface|null $officeConverter Office server conversion; PDF output needs it.
+	 * @param OfficeDocumentConversionInterface|null $officeConverter Office server conversion; PDF output needs it.
 	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per export, that it revealed audited values.
 	 * @param DocumentStyleReader|null $documentStyle Reads the organisation's house style for PDF output, when thematiq offers one.
 	 *
@@ -177,7 +177,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		ObjectOperationsInterface $objectService,
 		CacheHandlerInterface $cacheHandler,
 		PropertyRbacHandler $propertyRbacHandler,
-		private readonly ?NcOfficeConverterInterface $officeConverter = null,
+		private readonly ?OfficeDocumentConversionInterface $officeConverter = null,
 		private readonly ?ProcessRevealAuditInterface $processAudit = null,
 		private readonly ?DocumentStyleReader $documentStyle = null,
 	) {
@@ -431,11 +431,12 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return array<int, array<string, mixed>> The documents.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function documentRows(ExportRequest $request): array {
-		$rows = array_map(
-			static fn (ObjectEntity $object): array => $object->jsonSerialize(),
+		$leftOut = array_fill_keys($request->personalPropertiesLeftOut(), true);
+		$rows    = array_map(
+			static fn (ObjectEntity $object): array => array_diff_key($object->jsonSerialize(), $leftOut),
 			$this->fetchObjectsForExport(request: $request)
 		);
 		if ($request->isForThePublic() === false) {
@@ -557,7 +558,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
@@ -569,7 +570,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
-			properties: $schema->getProperties() ?? [],
+			properties: $schema->getProperties(),
 			readable: fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
 				property: new SchemaProperty(schema: $schema, name: $name),
 				request: new PropertyAccessRequest(object: $data)
@@ -593,7 +594,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws ExportTooLargeException When there are more rows than {@see self::MAX_PDF_EXPORT_ROWS}.
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function renderRowsToPdf(string $title, array $columns, array $rows, bool $wholeCells=false): string {
 		return $this->renderTableToPdf(table: new RowsTable(title: $title, columns: $columns, rows: $rows, wholeCells: $wholeCells));
@@ -670,7 +673,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return string The HTML fragment, empty when there is nothing to summarise.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
 	 */
 	private function pdfSummary(ExportRequest $request, ExportTable $table): string {
 		$html = '';
@@ -741,7 +744,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function buildPdfSection(ExportRequest $request, array $objects): string {
 		$table = $this->exportTable(
-			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser),
+			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut()),
 			objects: $objects
 		);
 
@@ -875,7 +878,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function renderPdfDocument(array $sections, ?string $uid): string {
 		if ($this->officeConverter === null) {
@@ -1027,7 +1030,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser);
+		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut());
 		foreach ($headers as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
@@ -1121,7 +1124,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return int The number of matching objects.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function countExportTotal(ExportRequest $request): int {
 		$selection = $this->exportSelection(request: $request);
@@ -1399,6 +1402,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @param Schema|null $schema Optional schema to export
 	 * @param IUser|null $currentUser Current user for permission checks
+	 * @param array<int, string> $leftOut The property names left out as personal data.
 	 *
 	 * @return (int|string)[]
 	 *
@@ -1412,7 +1416,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null): array {
+	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null, array $leftOut = []): array {
 		// The export's explicit-reveal columns read masked, as on every other route.
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
@@ -1436,6 +1440,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 					continue;
 				}
 
+				// Skip the personal-data properties an export asked to leave out (dossiq#5323).
+				if (in_array($fieldName, $leftOut, true) === true) {
+					continue;
+				}
+
 				// Skip properties that are hidden on collection views.
 				if (($properties[$fieldName]['hideOnCollection'] ?? false) === true) {
 					continue;
@@ -1451,7 +1460,10 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 				// Skip properties restricted by authorization rules the current user doesn't satisfy.
 				// Uses PropertyRbacHandler (the single source of truth for property-level RBAC).
 				// Empty object array causes conditional match rules to fail-closed (safe default for headers).
-				if ($this->propertyRbacHandler->canReadProperty(property: new SchemaProperty(schema: $schema, name: $fieldName), request: new PropertyAccessRequest(object: [])) === false
+				if ($this->propertyRbacHandler->canReadProperty(
+					property: new SchemaProperty(schema: $schema, name: $fieldName),
+					request: new PropertyAccessRequest(object: [])
+				) === false
 				) {
 					continue;
 				}
@@ -1618,7 +1630,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$field = substr($header, 0, $underscore);
 		$long = substr($header, $underscore + 1);
 		if ($field === '' || $long === ''
-			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/', $long) !== 1
+			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $long) !== 1
 		) {
 			return null;
 		}

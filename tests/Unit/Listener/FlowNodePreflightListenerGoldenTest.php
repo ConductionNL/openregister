@@ -117,8 +117,16 @@ class FlowNodePreflightListenerGoldenTest extends TestCase {
 	}
 
 	public function testEmptyDataIsIgnored(): void {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn([]);
+		$entity = new class extends ObjectEntity {
+			/**
+			 * The pinned object data.
+			 *
+			 * @return array
+			 */
+			public function getObject(): array {
+				return [];
+			}
+		};
 		$event = new ObjectCreatingEvent($entity);
 		$this->listener(true, new UnexpectedValueException('x'))->handle($event);
 		$this->assertSame(['calls' => [], 'logs' => [], 'errors' => [], 'stopped' => false], $this->record($event));

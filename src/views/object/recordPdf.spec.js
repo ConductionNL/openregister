@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 
 import { downloadRecordPdf, recordPdfUrl } from './recordPdf.js'
@@ -15,7 +15,7 @@ describe('record PDF export', () => {
 	})
 
 	it('addresses the record PDF endpoint, escaping each part', () => {
-		expect(recordPdfUrl(ADDRESS)).toBe('/index.php/apps/openregister/api/objects/zaken/zaak/uuid%2F42/pdf')
+		expect(recordPdfUrl(ADDRESS)).toBe('/index.php/apps/openregister/api/v1/objects/zaken/zaak/uuid%2F42/pdf')
 	})
 
 	it('saves the PDF under the name the server gave', async () => {

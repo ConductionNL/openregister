@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\TranslationProjectionJob;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -12,8 +12,8 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\TranslationProjectionListener;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TranslationProjectionInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -27,14 +27,14 @@ use PHPUnit\Framework\TestCase;
 class TranslationProjectionListenerTest extends TestCase {
 	private TranslationProjectionInterface&MockObject $projection;
 	private SchemaMapper&MockObject $schemaMapper;
-	private TranslationHandler&MockObject $translationHandler;
+	private ObjectReaderInterface&MockObject $translationHandler;
 	private ListenerDeferralService&MockObject $deferral;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->projection = $this->createMock(TranslationProjectionInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->translationHandler = $this->createMock(TranslationHandler::class);
+		$this->translationHandler = $this->createMock(ObjectReaderInterface::class);
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
 	}
 
@@ -42,7 +42,7 @@ class TranslationProjectionListenerTest extends TestCase {
 		return new TranslationProjectionListener(
 			projection: $this->projection,
 			schemaMapper: $this->schemaMapper,
-			translationHandler: $this->translationHandler,
+			objects: $this->translationHandler,
 			deferral: $this->deferral,
 		);
 	}
@@ -58,7 +58,7 @@ class TranslationProjectionListenerTest extends TestCase {
 	public function testTranslatableSchemaDefersInsteadOfProjectingInline(): void {
 		$object = $this->fixtureObject();
 		$this->schemaMapper->method('find')->willReturn(new Schema());
-		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$this->translationHandler->method('translatableProperties')->willReturn(['title']);
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 
 		// The heavy reconciliation must NOT run on the request path.
@@ -81,7 +81,7 @@ class TranslationProjectionListenerTest extends TestCase {
 	public function testUpdatedEventUsesTheNewObject(): void {
 		$object = $this->fixtureObject();
 		$this->schemaMapper->method('find')->willReturn(new Schema());
-		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$this->translationHandler->method('translatableProperties')->willReturn(['title']);
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 
 		$this->deferral->expects($this->once())->method('defer');
@@ -104,7 +104,7 @@ class TranslationProjectionListenerTest extends TestCase {
 	public function testSchemaWithoutTranslatablePropertiesRunsTheInlinePrune(): void {
 		$object = $this->fixtureObject();
 		$this->schemaMapper->method('find')->willReturn(new Schema());
-		$this->translationHandler->method('getTranslatableProperties')->willReturn([]);
+		$this->translationHandler->method('translatableProperties')->willReturn([]);
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 
 		// Parity with pre-deferral behaviour: project() performs only the
@@ -135,5 +135,40 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->deferral->expects($this->never())->method('defer');
 
 		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	public function testASchemaLessObjectProjectsInlineWithoutASchemaLookup(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-2');
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->projection->expects($this->once())->method('project')->with($object);
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	public function testAnotherEventNeitherProjectsNorPurges(): void {
+		$this->projection->expects($this->never())->method('project');
+		$this->projection->expects($this->never())->method('purge');
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
+	}
+
+	/**
+	 * A soft-deleted object keeps its projection until the permanent delete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-events/spec.md
+	 */
+	public function testASoftDeleteKeepsTheProjection(): void {
+		$this->projection->expects($this->never())->method('purge');
+		$this->projection->expects($this->never())->method('project');
+		$this->deferral->expects($this->never())->method('defer');
+
+		$this->makeListener()->handle((new ObjectDeletedEvent(object: $this->fixtureObject()))->asSoft());
 	}
 }

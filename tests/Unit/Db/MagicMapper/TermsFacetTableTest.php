@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TermsFacetTableTest extends TestCase {
 
@@ -35,8 +37,8 @@ class TermsFacetTableTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPropertyFacetCarriesTheTable(): void {
-		$register = $this->createMock(Register::class);
-		$schema = $this->createMock(Schema::class);
+		$register = new Register();
+		$schema = new Schema();
 		$table = new TermsFacetTable('oc_openregister_table_1_2', ['status' => 'open'], $register, $schema);
 
 		$facet = $table->forPropertyField('colour');
@@ -55,7 +57,7 @@ class TermsFacetTableTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMetadataFacetIsFlagged(): void {
-		$table = new TermsFacetTable('t', [], $this->createMock(Register::class), $this->createMock(Schema::class));
+		$table = new TermsFacetTable('t', [], new Register(), new Schema());
 
 		$facet = $table->forMetadataField('owner');
 

@@ -72,6 +72,15 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	private ?array $seenByCallerMemo = null;
 
 	/**
+	 * Whether the caller has seen each object a list render primed, by uuid.
+	 *
+	 * Exact for every primed uuid, where the seen set above stops at its cap.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $primedSeen = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectReadStateMapperInterface $mapper The read-state rows.
@@ -216,9 +225,55 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 			return false;
 		}
 
+		if (array_key_exists($objectUuid, $this->primedSeen) === true) {
+			return $this->primedSeen[$objectUuid] === false;
+		}
+
 		return isset($this->seenSetForCaller()[$objectUuid]) === false;
 
 	}//end isUnreadForCaller()
+
+	/**
+	 * Ask whether the caller has seen a page of objects, in one indexed query per 1000 uuids.
+	 *
+	 * Then isUnreadForCaller() answers those uuids without loading the caller's
+	 * whole seen set (up to SEEN_SET_LIMIT uuids), and exactly, where that set
+	 * stops at its cap. Anonymous callers and a failed lookup prime nothing, so
+	 * the existing path answers.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function primeUnreadMarkers(array $objectUuids): void {
+		$uid = $this->callerUid();
+		$wanted = array_values(
+			array_filter(
+				array_unique($objectUuids),
+				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
+			)
+		);
+		if ($uid === null || $uid === '' || $wanted === []) {
+			return;
+		}
+
+		try {
+			$unread = [];
+			foreach (array_chunk($wanted, 1000) as $chunk) {
+				$unread += array_fill_keys($this->mapper->unreadAmong(userId: $uid, objectUuids: $chunk), true);
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(sprintf('[ReadStateService] read state for a page failed for "%s": %s', $uid, $e->getMessage()));
+			return;
+		}
+
+		foreach ($wanted as $uuid) {
+			$this->primedSeen[$uuid] = (isset($unread[$uuid]) === false);
+		}
+
+	}//end primeUnreadMarkers()
 
 	/**
 	 * How many entries of each sub-resource are unread for the calling user.
@@ -319,6 +374,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 */
 	public function forgetMemo(): void {
 		$this->seenByCallerMemo = null;
+		$this->primedSeen = [];
 
 	}//end forgetMemo()
 

@@ -1,558 +1,5 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`trail store requests golden auditTrail.deleteAuditTrail([2]) failure with error text 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trail:",
-      "Server says no",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails/2",
-      {
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Server says no",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteAuditTrail([2]) failure without error text 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trail:",
-      "Failed to delete audit trail",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails/2",
-      {
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Failed to delete audit trail",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteAuditTrail([2]) network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trail:",
-      "Network down",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails/2",
-      {
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Network down",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteAuditTrail([2]) ok 1`] = `
-{
-  "logged": [],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails/2",
-      {
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "returned": {
-    "2": "x",
-    "results": [
-      {
-        "id": 9,
-      },
-    ],
-    "total": 5,
-  },
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteMultipleAuditTrails([[1,3]]) failure with error text 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trails:",
-      "Server says no",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails",
-      {
-        "body": "{"ids":[1,3]}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Server says no",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteMultipleAuditTrails([[1,3]]) failure without error text 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trails:",
-      "Failed to delete audit trails",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails",
-      {
-        "body": "{"ids":[1,3]}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Failed to delete audit trails",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteMultipleAuditTrails([[1,3]]) network failure 1`] = `
-{
-  "logged": [
-    [
-      "Error deleting audit trails:",
-      "Network down",
-    ],
-  ],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails",
-      {
-        "body": "{"ids":[1,3]}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "thrown": "Network down",
-  "whileRunning": [],
-}
-`;
-
-exports[`trail store requests golden auditTrail.deleteMultipleAuditTrails([[1,3]]) ok 1`] = `
-{
-  "logged": [],
-  "requests": [
-    [
-      "/index.php/apps/openregister/api/audit-trails",
-      {
-        "body": "{"ids":[1,3]}",
-        "headers": {
-          "Content-Type": "application/json",
-          "requesttoken": "test-request-token",
-        },
-        "method": "DELETE",
-      },
-    ],
-  ],
-  "returned": {
-    "2": "x",
-    "results": [
-      {
-        "id": 9,
-      },
-    ],
-    "total": 5,
-  },
-  "state": {
-    "auditTrailFilters": {},
-    "auditTrailItem": null,
-    "auditTrailList": [
-      {
-        "id": 2,
-      },
-    ],
-    "auditTrailLoading": false,
-    "auditTrailPagination": {
-      "limit": 50,
-      "offset": 0,
-      "page": 1,
-      "pages": 1,
-      "total": 0,
-    },
-    "auditTrailSearch": "",
-    "auditTrailSort": {},
-    "deletedList": [
-      {
-        "id": 1,
-      },
-      {
-        "id": 2,
-      },
-      {
-        "id": 3,
-      },
-    ],
-    "statistics": {
-      "create": 0,
-      "delete": 0,
-      "read": 0,
-      "total": 0,
-      "update": 0,
-    },
-    "statisticsLoading": false,
-  },
-  "whileRunning": [],
-}
-`;
-
 exports[`trail store requests golden auditTrail.fetchStatistics([]) failure with error text 1`] = `
 {
   "logged": [
@@ -563,7 +10,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) failure with
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -574,6 +21,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) failure with
     ],
   ],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -634,7 +82,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) failure with
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -645,6 +93,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) failure with
     ],
   ],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -705,7 +154,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) network fail
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -716,6 +165,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) network fail
     ],
   ],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -771,7 +221,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -791,6 +241,7 @@ exports[`trail store requests golden auditTrail.fetchStatistics([]) ok 1`] = `
     "total": 5,
   },
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -852,6 +303,7 @@ exports[`trail store requests golden auditTrail.getActionDistribution([]) failur
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -905,6 +357,7 @@ exports[`trail store requests golden auditTrail.getActionDistribution([]) failur
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -958,6 +411,7 @@ exports[`trail store requests golden auditTrail.getActionDistribution([]) networ
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1011,6 +465,7 @@ exports[`trail store requests golden auditTrail.getActionDistribution([]) ok 1`]
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1072,7 +527,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) failure with e
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1090,6 +545,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) failure with e
     "update": 0,
   },
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1153,7 +609,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) failure withou
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1171,6 +627,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) failure withou
     "update": 0,
   },
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1234,7 +691,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) network failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1252,6 +709,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) network failur
     "update": 0,
   },
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1306,7 +764,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/audit-trails/statistics",
+      "/index.php/apps/openregister/api/v1/audit-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1330,6 +788,7 @@ exports[`trail store requests golden auditTrail.getStatistics([]) ok 1`] = `
     "update": 0,
   },
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1391,6 +850,7 @@ exports[`trail store requests golden auditTrail.getTopObjects([]) failure with e
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1444,6 +904,7 @@ exports[`trail store requests golden auditTrail.getTopObjects([]) failure withou
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1497,6 +958,7 @@ exports[`trail store requests golden auditTrail.getTopObjects([]) network failur
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1550,6 +1012,7 @@ exports[`trail store requests golden auditTrail.getTopObjects([]) ok 1`] = `
   "requests": [],
   "returned": [],
   "state": {
+    "auditTrailCategory": "domain",
     "auditTrailFilters": {},
     "auditTrailItem": null,
     "auditTrailList": [
@@ -1607,7 +1070,7 @@ exports[`trail store requests golden deleted.fetchStatistics([]) failure with er
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/statistics",
+      "/index.php/apps/openregister/api/v1/deleted/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1679,7 +1142,7 @@ exports[`trail store requests golden deleted.fetchStatistics([]) failure without
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/statistics",
+      "/index.php/apps/openregister/api/v1/deleted/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1751,7 +1214,7 @@ exports[`trail store requests golden deleted.fetchStatistics([]) network failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/statistics",
+      "/index.php/apps/openregister/api/v1/deleted/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1818,7 +1281,7 @@ exports[`trail store requests golden deleted.fetchStatistics([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/statistics",
+      "/index.php/apps/openregister/api/v1/deleted/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1905,7 +1368,7 @@ exports[`trail store requests golden deleted.fetchTopDeleters([]) failure with e
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/top-deleters",
+      "/index.php/apps/openregister/api/v1/deleted/top-deleters",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1977,7 +1440,7 @@ exports[`trail store requests golden deleted.fetchTopDeleters([]) failure withou
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/top-deleters",
+      "/index.php/apps/openregister/api/v1/deleted/top-deleters",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2049,7 +1512,7 @@ exports[`trail store requests golden deleted.fetchTopDeleters([]) network failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/top-deleters",
+      "/index.php/apps/openregister/api/v1/deleted/top-deleters",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2116,7 +1579,7 @@ exports[`trail store requests golden deleted.fetchTopDeleters([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/top-deleters",
+      "/index.php/apps/openregister/api/v1/deleted/top-deleters",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2204,7 +1667,7 @@ exports[`trail store requests golden deleted.permanentlyDelete([2]) failure with
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2",
+      "/index.php/apps/openregister/api/v1/deleted/2",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2274,7 +1737,7 @@ exports[`trail store requests golden deleted.permanentlyDelete([2]) failure with
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2",
+      "/index.php/apps/openregister/api/v1/deleted/2",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2344,7 +1807,7 @@ exports[`trail store requests golden deleted.permanentlyDelete([2]) network fail
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2",
+      "/index.php/apps/openregister/api/v1/deleted/2",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2409,7 +1872,7 @@ exports[`trail store requests golden deleted.permanentlyDelete([2]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2",
+      "/index.php/apps/openregister/api/v1/deleted/2",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2484,7 +1947,7 @@ exports[`trail store requests golden deleted.permanentlyDeleteMultiple([[1,3]]) 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted",
+      "/index.php/apps/openregister/api/v1/deleted",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -2555,7 +2018,7 @@ exports[`trail store requests golden deleted.permanentlyDeleteMultiple([[1,3]]) 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted",
+      "/index.php/apps/openregister/api/v1/deleted",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -2626,7 +2089,7 @@ exports[`trail store requests golden deleted.permanentlyDeleteMultiple([[1,3]]) 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted",
+      "/index.php/apps/openregister/api/v1/deleted",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -2692,7 +2155,7 @@ exports[`trail store requests golden deleted.permanentlyDeleteMultiple([[1,3]]) 
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted",
+      "/index.php/apps/openregister/api/v1/deleted",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -2765,7 +2228,7 @@ exports[`trail store requests golden deleted.restoreDeleted([2]) failure with er
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2/restore",
+      "/index.php/apps/openregister/api/v1/deleted/2/restore",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2835,7 +2298,7 @@ exports[`trail store requests golden deleted.restoreDeleted([2]) failure without
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2/restore",
+      "/index.php/apps/openregister/api/v1/deleted/2/restore",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2905,7 +2368,7 @@ exports[`trail store requests golden deleted.restoreDeleted([2]) network failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2/restore",
+      "/index.php/apps/openregister/api/v1/deleted/2/restore",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -2970,7 +2433,7 @@ exports[`trail store requests golden deleted.restoreDeleted([2]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/2/restore",
+      "/index.php/apps/openregister/api/v1/deleted/2/restore",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -3045,7 +2508,7 @@ exports[`trail store requests golden deleted.restoreMultiple([[1,3]]) failure wi
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/restore",
+      "/index.php/apps/openregister/api/v1/deleted/restore",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -3116,7 +2579,7 @@ exports[`trail store requests golden deleted.restoreMultiple([[1,3]]) failure wi
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/restore",
+      "/index.php/apps/openregister/api/v1/deleted/restore",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -3187,7 +2650,7 @@ exports[`trail store requests golden deleted.restoreMultiple([[1,3]]) network fa
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/restore",
+      "/index.php/apps/openregister/api/v1/deleted/restore",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -3253,7 +2716,7 @@ exports[`trail store requests golden deleted.restoreMultiple([[1,3]]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/deleted/restore",
+      "/index.php/apps/openregister/api/v1/deleted/restore",
       {
         "body": "{"ids":[1,3]}",
         "headers": {
@@ -3326,7 +2789,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([]) failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":30}",
         "headers": {
@@ -3415,7 +2878,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([]) failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":30}",
         "headers": {
@@ -3504,7 +2967,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([]) network
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":30}",
         "headers": {
@@ -3588,7 +3051,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([]) ok 1`] 
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":30}",
         "headers": {
@@ -3685,7 +3148,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([7]) failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":7}",
         "headers": {
@@ -3774,7 +3237,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([7]) failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":7}",
         "headers": {
@@ -3863,7 +3326,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([7]) networ
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":7}",
         "headers": {
@@ -3947,7 +3410,7 @@ exports[`trail store requests golden searchTrail.cleanupSearchTrails([7]) ok 1`]
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/cleanup",
+      "/index.php/apps/openregister/api/v1/search-trails/cleanup",
       {
         "body": "{"days":7}",
         "headers": {
@@ -4044,7 +3507,7 @@ exports[`trail store requests golden searchTrail.fetchActivity(["weekly"]) failu
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=weekly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=weekly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4134,7 +3597,7 @@ exports[`trail store requests golden searchTrail.fetchActivity(["weekly"]) failu
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=weekly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=weekly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4224,7 +3687,7 @@ exports[`trail store requests golden searchTrail.fetchActivity(["weekly"]) netwo
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=weekly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=weekly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4309,7 +3772,7 @@ exports[`trail store requests golden searchTrail.fetchActivity(["weekly"]) ok 1`
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=weekly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=weekly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4407,7 +3870,7 @@ exports[`trail store requests golden searchTrail.fetchActivity([]) failure with 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=daily",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4497,7 +3960,7 @@ exports[`trail store requests golden searchTrail.fetchActivity([]) failure witho
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=daily",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4587,7 +4050,7 @@ exports[`trail store requests golden searchTrail.fetchActivity([]) network failu
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=daily",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4672,7 +4135,7 @@ exports[`trail store requests golden searchTrail.fetchActivity([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=daily",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4770,7 +4233,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([]) failure w
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=10",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4860,7 +4323,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([]) failure w
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=10",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -4950,7 +4413,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([]) network f
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=10",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5035,7 +4498,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([]) ok 1`] = 
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=10",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5137,7 +4600,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([3]) failure 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=3",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=3",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5227,7 +4690,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([3]) failure 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=3",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=3",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5317,7 +4780,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([3]) network 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=3",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=3",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5402,7 +4865,7 @@ exports[`trail store requests golden searchTrail.fetchPopularTerms([3]) ok 1`] =
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=3",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=3",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5504,7 +4967,7 @@ exports[`trail store requests golden searchTrail.fetchRegisterSchemaStats([]) fa
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5592,7 +5055,7 @@ exports[`trail store requests golden searchTrail.fetchRegisterSchemaStats([]) fa
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5680,7 +5143,7 @@ exports[`trail store requests golden searchTrail.fetchRegisterSchemaStats([]) ne
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5763,7 +5226,7 @@ exports[`trail store requests golden searchTrail.fetchRegisterSchemaStats([]) ok
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5863,7 +5326,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([]) failure wit
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -5953,7 +5416,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([]) failure wit
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6043,7 +5506,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([]) network fai
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6128,7 +5591,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6228,7 +5691,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"from":"2026-
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?from=2026-01-01&to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?from=2026-01-01&to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6318,7 +5781,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"from":"2026-
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?from=2026-01-01&to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?from=2026-01-01&to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6408,7 +5871,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"from":"2026-
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?from=2026-01-01&to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?from=2026-01-01&to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6493,7 +5956,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"from":"2026-
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?from=2026-01-01&to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?from=2026-01-01&to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6593,7 +6056,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"to":"2026-02
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6683,7 +6146,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"to":"2026-02
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6773,7 +6236,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"to":"2026-02
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6858,7 +6321,7 @@ exports[`trail store requests golden searchTrail.fetchStatistics([{"to":"2026-02
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics?to=2026-02-01",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics?to=2026-02-01",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -6958,7 +6421,7 @@ exports[`trail store requests golden searchTrail.fetchUserAgentStats([]) failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7046,7 +6509,7 @@ exports[`trail store requests golden searchTrail.fetchUserAgentStats([]) failure
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7134,7 +6597,7 @@ exports[`trail store requests golden searchTrail.fetchUserAgentStats([]) network
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7217,7 +6680,7 @@ exports[`trail store requests golden searchTrail.fetchUserAgentStats([]) ok 1`] 
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7321,7 +6784,7 @@ exports[`trail store requests golden searchTrail.getActivity(["monthly"]) failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=monthly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=monthly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7415,7 +6878,7 @@ exports[`trail store requests golden searchTrail.getActivity(["monthly"]) failur
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=monthly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=monthly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7509,7 +6972,7 @@ exports[`trail store requests golden searchTrail.getActivity(["monthly"]) networ
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=monthly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=monthly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7594,7 +7057,7 @@ exports[`trail store requests golden searchTrail.getActivity(["monthly"]) ok 1`]
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/activity?interval=monthly",
+      "/index.php/apps/openregister/api/v1/search-trails/activity?interval=monthly",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7688,7 +7151,7 @@ exports[`trail store requests golden searchTrail.getPopularTerms([4]) failure wi
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=4",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=4",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7782,7 +7245,7 @@ exports[`trail store requests golden searchTrail.getPopularTerms([4]) failure wi
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=4",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=4",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7876,7 +7339,7 @@ exports[`trail store requests golden searchTrail.getPopularTerms([4]) network fa
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=4",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=4",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -7961,7 +7424,7 @@ exports[`trail store requests golden searchTrail.getPopularTerms([4]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/popular-terms?limit=4",
+      "/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=4",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8063,7 +7526,7 @@ exports[`trail store requests golden searchTrail.getRegisterSchemaStats([]) fail
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8155,7 +7618,7 @@ exports[`trail store requests golden searchTrail.getRegisterSchemaStats([]) fail
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8247,7 +7710,7 @@ exports[`trail store requests golden searchTrail.getRegisterSchemaStats([]) netw
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8330,7 +7793,7 @@ exports[`trail store requests golden searchTrail.getRegisterSchemaStats([]) ok 1
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/register-schema-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/register-schema-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8430,7 +7893,7 @@ exports[`trail store requests golden searchTrail.getStatistics([]) failure with 
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8538,7 +8001,7 @@ exports[`trail store requests golden searchTrail.getStatistics([]) failure witho
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8646,7 +8109,7 @@ exports[`trail store requests golden searchTrail.getStatistics([]) network failu
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8745,7 +8208,7 @@ exports[`trail store requests golden searchTrail.getStatistics([]) ok 1`] = `
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/statistics",
+      "/index.php/apps/openregister/api/v1/search-trails/statistics",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8857,7 +8320,7 @@ exports[`trail store requests golden searchTrail.getUserAgentStats([]) failure w
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -8949,7 +8412,7 @@ exports[`trail store requests golden searchTrail.getUserAgentStats([]) failure w
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -9041,7 +8504,7 @@ exports[`trail store requests golden searchTrail.getUserAgentStats([]) network f
   ],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -9124,7 +8587,7 @@ exports[`trail store requests golden searchTrail.getUserAgentStats([]) ok 1`] = 
   "logged": [],
   "requests": [
     [
-      "/index.php/apps/openregister/api/search-trails/user-agent-stats",
+      "/index.php/apps/openregister/api/v1/search-trails/user-agent-stats",
       {
         "headers": {
           "Content-Type": "application/json",

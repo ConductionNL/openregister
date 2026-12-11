@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The record, its schema (holding the archive block), and who asked and why.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class NominationRecompute {
 	/**

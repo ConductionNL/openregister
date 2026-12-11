@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * granted on. No rule mediated the read, and none is named, for an administrator, the
  * object's owner, or a schema without read rules (or one opting in with `public: true`).
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 final class ReadRuleResolver implements ReadRuleResolverInterface {
 
@@ -64,7 +64,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 * @param ConditionMatcher      $conditionMatcher The shared `match` evaluator.
 	 * @param LoggerInterface       $logger           Logs a schema that could not be read.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
@@ -84,7 +84,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return ReadRuleMatch|null The rule, or null.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function resolve(ObjectEntityInterface $object): ?ReadRuleMatch {
 		$schemaId = $object->getSchema();
@@ -131,7 +131,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return ReadRuleMatch|null The rule, or null when none mediated the read.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function matchFor(?array $authorization, ?string $version, ObjectEntityInterface $object, ReadRuleCaller $caller): ?ReadRuleMatch {
 		if ($this->bypassesRules(object: $object, caller: $caller) === true) {
@@ -145,7 +145,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		$matcher = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
 		foreach ($entries as $entry) {
-			if ((is_string($entry) === false && is_array($entry) === false) || McpScope::isScopeEntry(entry: $entry) === true) {
+			if (self::isRuleEntry(entry: $entry) === false) {
 				continue;
 			}
 
@@ -156,6 +156,21 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		return null;
 	}//end matchFor()
+
+	/**
+	 * Whether an entry is a rule a read can be admitted by: a string or an object, and not an MCP scope entry.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private static function isRuleEntry(mixed $entry): bool {
+		if (is_string($entry) === false && is_array($entry) === false) {
+			return false;
+		}
+
+		return McpScope::isScopeEntry(entry: $entry) === false;
+	}//end isRuleEntry()
 
 	/**
 	 * Whether the caller reads without a rule: an administrator, or the object's owner.
@@ -184,7 +199,13 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return bool True when the entry admits the caller.
 	 */
-	private function entryAdmits(GroupRuleEntries $matcher, array|string $entry, array $authorization, ObjectEntityInterface $object, ReadRuleCaller $caller): bool {
+	private function entryAdmits(
+		GroupRuleEntries $matcher,
+		array|string $entry,
+		array $authorization,
+		ObjectEntityInterface $object,
+		ReadRuleCaller $caller
+	): bool {
 		foreach ($caller->principals() as $principal) {
 			$request = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
 				->forGroup(groupId: $principal, userGroup: null)

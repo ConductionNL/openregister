@@ -44,10 +44,10 @@ class ZuiddrechtDataSubjectRequestTest extends TestCase {
 		$objects = array_column($set['objects'], null, 'key');
 		$request = ($objects['dsar-erasure-former-pupil'] ?? null);
 
-		$this->assertNotNull(actual: $request);
-		$this->assertSame(expected: ['data-subject-requests', 'dataSubjectRequest'], actual: [$request['register'], $request['schema']]);
-		$this->assertSame(expected: ['erasure', 'in-progress'], actual: [$request['data']['type'], $request['data']['status']]);
-		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $request['data']['handler']);
-		$this->assertStringStartsWith(prefix: '{{datetime:', string: $request['data']['dueAt']);
+		$this->assertNotNull($request);
+		$this->assertSame(['data-subject-requests', 'dataSubjectRequest'], [$request['register'], $request['schema']]);
+		$this->assertSame(['erasure', 'in-progress'], [$request['data']['type'], $request['data']['status']]);
+		$this->assertSame('{{cast:pieter.uid}}', $request['data']['handler']);
+		$this->assertStringStartsWith('{{datetime:', $request['data']['dueAt']);
 	}//end testTheErasureRequestIsInProgress()
 }//end class

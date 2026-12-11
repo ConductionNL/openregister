@@ -73,7 +73,7 @@ describe('RecordsTreeView', () => {
 		await ctx.start()
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/3/7', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/3/7', {
 			params: { _roots: true, _childCount: true, _limit: 50, _page: 1 },
 		})
 		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
@@ -85,7 +85,7 @@ describe('RecordsTreeView', () => {
 		await ctx.start()
 
 		await ctx.onExpandedIds(['d1'])
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/objects/3/7', {
+		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/v1/objects/3/7', {
 			params: { parentDepartment: 'd1', _childCount: true, _limit: 50, _page: 1 },
 		})
 		expect(ctx.nodes[0].children.map((node) => node.label)).toEqual(['Sociaal domein'])
@@ -131,5 +131,21 @@ describe('RecordsTreeView', () => {
 		await ctx.start()
 		expect(ctx.error).toBe('Part of the tree could not be loaded.')
 		expect(ctx.loadingRoots).toBe(false)
+	})
+
+	it('starts when the schema arrives after mounting, and only once', async () => {
+		answer(() => ROOTS)
+		const ctx = context({ schema: null })
+		const handler = RecordsTreeView.watch.ready.handler.bind(ctx)
+
+		handler(ctx.ready, undefined)
+		expect(axios.get).not.toHaveBeenCalled()
+
+		ctx.schema = SCHEMA
+		await handler(ctx.ready, false)
+		await handler(ctx.ready, true)
+
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
 	})
 })

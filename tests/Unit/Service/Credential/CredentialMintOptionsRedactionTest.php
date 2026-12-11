@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
@@ -65,8 +65,8 @@ class CredentialMintOptionsRedactionTest extends TestCase {
 			'object vars' => var_export(get_mangled_object_vars($options), true),
 		];
 		foreach ($outputs as $how => $output) {
-			self::assertStringNotContainsString(needle: self::SECRET, haystack: $output, message: $how . ' shows the secret');
-			self::assertStringContainsString(needle: 'org-1', haystack: $output, message: $how . ' lost the other fields');
+			self::assertStringNotContainsString(self::SECRET, $output, $how . ' shows the secret');
+			self::assertStringContainsString('org-1', $output, $how . ' lost the other fields');
 		}
 	}//end testNoExportCastOrEncodingCarriesTheSecret()
 
@@ -80,9 +80,9 @@ class CredentialMintOptionsRedactionTest extends TestCase {
 
 		try {
 			$serialised = serialize($options);
-			self::fail(message: 'serialize() returned ' . $serialised);
+			self::fail('serialize() returned ' . $serialised);
 		} catch (\LogicException $e) {
-			self::assertStringNotContainsString(needle: self::SECRET, haystack: $e->getMessage());
+			self::assertStringNotContainsString(self::SECRET, $e->getMessage());
 		}
 	}//end testSerialisationIsRefusedWithoutTheSecret()
 
@@ -95,9 +95,9 @@ class CredentialMintOptionsRedactionTest extends TestCase {
 		$first  = new CredentialMintOptions(secret: self::SECRET);
 		$second = new CredentialMintOptions(secret: 'other');
 
-		self::assertSame(expected: self::SECRET, actual: $first->secret());
-		self::assertSame(expected: 'other', actual: $second->secret());
-		self::assertNull(actual: (new CredentialMintOptions())->secret());
+		self::assertSame(self::SECRET, $first->secret());
+		self::assertSame('other', $second->secret());
+		self::assertNull((new CredentialMintOptions())->secret());
 	}//end testTheAccessorReturnsTheSecretOfEachInstance()
 
 	public function testAMissingSecretStaysNull(): void {

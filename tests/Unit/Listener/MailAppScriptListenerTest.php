@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
@@ -93,6 +93,7 @@ class MailAppScriptListenerTest extends TestCase {
 			->method('findAll')
 			->with(1, 0)
 			->willReturn([]);
+		$this->logger->expects($this->never())->method('debug');
 
 		$this->listener->handle($event);
 		$this->assertTrue(true);
@@ -106,6 +107,58 @@ class MailAppScriptListenerTest extends TestCase {
 	 *
 	 * @return BeforeTemplateRenderedEvent&MockObject
 	 */
+	/**
+	 * A register lookup that fails is a warning, and no sidebar is injected.
+	 *
+	 * @return void
+	 */
+	public function testARegisterLookupThatFailsIsAWarningAndInjectsNothing(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('testuser');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->registerMapper->method('findAll')->willThrowException(new \RuntimeException('registers table missing'));
+
+		$this->logger->expects($this->once())->method('warning')
+			->with('Could not check register access for mail sidebar: {error}', ['error' => 'registers table missing']);
+		$this->logger->expects($this->never())->method('debug');
+
+		$this->listener->handle($this->createMailEvent());
+	}
+
+	/**
+	 * A mail user who can reach a register gets the sidebar.
+	 *
+	 * @return void
+	 */
+	public function testAUserWithARegisterGetsTheSidebar(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('testuser');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->registerMapper->method('findAll')->willReturn([new \OCA\OpenRegister\Db\Register()]);
+
+		$this->logger->expects($this->once())->method('debug')
+			->with('Mail sidebar script injected for user {user}', ['user' => 'testuser']);
+
+		$this->listener->handle($this->createMailEvent());
+	}
+
+	/**
+	 * Another app's page is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnotherAppsPageIsLeftAlone(): void {
+		$response = $this->createMock(TemplateResponse::class);
+		$response->method('getApp')->willReturn('files');
+		$event = $this->createMock(BeforeTemplateRenderedEvent::class);
+		$event->method('getResponse')->willReturn($response);
+		$this->userSession->expects($this->never())->method('getUser');
+
+		$this->listener->handle($event);
+	}
+
 	private function createMailEvent(): BeforeTemplateRenderedEvent&MockObject {
 		$response = $this->createMock(TemplateResponse::class);
 		$response->method('getApp')->willReturn('mail');

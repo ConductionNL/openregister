@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 
 /**
  * Routes one configuration key to the rule that validates or converts its value.
@@ -64,9 +65,13 @@ final class ConfigurationEntryRules {
 	// by PlatformShareGate: true offers the schema's objects for platform sharing.
 // `federatable` is read by ShareGrantor: true lets the schema's objects be shared
 // with another instance (platform-cloud-federation-provider); absent means not.
+	// `collaborationResources` is read by ObjectResourceProvider: true lets the
+	// schema's objects join Nextcloud collections (platform-collaboration-resources).
+	// Off this list it was dropped on save, so no schema could opt in.
 	private const CONFIG_BOOL_FIELDS = [
 		'allowFiles',
 		'autoShare',
+		'collaborationResources',
 		'defaultAutoShare',
 		'exportable',
 		'federatable',
@@ -99,6 +104,10 @@ final class ConfigurationEntryRules {
 	// `autoPublish` is the retired name of `autoShare`. It is kept unvalidated
 	// and never acted on, so FilePropertyHandler can still log the
 	// deprecation warning that names `autoShare`.
+	// `tmloDefaults` is the TMLO archival metadata a register with
+	// `tmloEnabled` seeds onto new objects of this schema (TmloService,
+	// tmlo-register-toggle). Off this list every save dropped it and new
+	// objects got no classification, nomination or retention period.
 	private const CONFIG_PASS_THROUGH = [
 		'autoPublish',
 		'unique',
@@ -110,6 +119,7 @@ final class ConfigurationEntryRules {
 		'x-schema-org',
 		'handoffContract',
 		'importSource',
+		'tmloDefaults',
 	];
 
 	/**
@@ -136,11 +146,14 @@ final class ConfigurationEntryRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties.
+	 * @param array|null                                 $properties    The schema's declared properties.
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
+	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
 		$this->properties = $properties;
-		$this->values = new ConfigurationValueRules();
+		$this->values = new ConfigurationValueRules(calendarDates: $calendarDates);
 		$this->vocabulary = new VocabularyEntries();
 	}//end __construct()
 
@@ -301,7 +314,7 @@ final class ConfigurationEntryRules {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	private function previewUrlEntry(mixed $value): array {
 		$template = PreviewUrlTemplate::validated(value: $value);

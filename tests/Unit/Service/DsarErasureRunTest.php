@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\DsarErasureRun
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class DsarErasureRunTest extends TestCase {
 

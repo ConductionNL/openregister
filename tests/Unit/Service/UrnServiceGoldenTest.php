@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\UrnService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,6 +47,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  */
 class UrnServiceGoldenTest extends TestCase {
 
@@ -94,13 +96,13 @@ class UrnServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<string, mixed>     $options Scenario options.
 	 * @param array<int, array<mixed>> $calls   Calls to run.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testUrnServiceMatchesGolden(array $options, array $calls): void {
 		$this->log = [];
 		$options = array_merge(['config' => '', 'base' => 'https://Cloud.Example.com'], $options);

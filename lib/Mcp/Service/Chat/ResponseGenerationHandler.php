@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChatStreamChannelInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -87,7 +87,7 @@ class ResponseGenerationHandler {
 	/**
 	 * Constructor
 	 *
-	 * @param SettingsServiceInterface $settingsService Settings service for LLM config.
+	 * @param AppSettingsInterface $settingsService Settings service for LLM config.
 	 * @param ToolManagementHandler $toolHandler Tool management handler.
 	 * @param LoggerInterface $logger Logger.
 	 * @param DependencyBreakerInterface|null $breakers The dependency breakers; null leaves the provider unguarded.
@@ -97,7 +97,7 @@ class ResponseGenerationHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
-		private readonly SettingsServiceInterface $settingsService,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly ToolManagementHandler $toolHandler,
 		private readonly LoggerInterface $logger,
 		private readonly ?DependencyBreakerInterface $breakers = null,
@@ -591,9 +591,8 @@ class ResponseGenerationHandler {
 	 * @throws Exception When the API call fails.
 	 * @throws DependencyRefusalInterface While the `llm` breaker is open.
 	 *
-	 *
 	 * @spec openspec/specs/chat-ai/spec.md
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function runChat(array $request): array {
 		$chatWith = function () use ($request): array {

@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
  * A flow with no object trigger for the event — a flow still on the legacy
  * trigger column — is accepted, exactly as before this filter existed.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowTriggerFilter {
 
@@ -47,7 +47,7 @@ final class FlowTriggerFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function accepts(?array $graph, string $event, array $context): bool {
 		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $event);

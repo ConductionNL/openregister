@@ -36,10 +36,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Deletion;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\AuditRecording;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,20 +56,6 @@ use Throwable;
  */
 class DestructionScopeService {
 	/**
-	 * Versions and content-bearing audit rows.
-	 *
-	 * @var AuditTrailMapperInterface
-	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
-
-	/**
-	 * PSR logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Wire the sources a scope member can be counted and destroyed through.
 	 *
 	 * Each is optional so the service stays constructible in a unit test and
@@ -78,19 +63,19 @@ class DestructionScopeService {
 	 * source is missing is reported unavailable and refuses, never silently
 	 * counted as zero.
 	 *
-	 * @param AuditRecording        $audit      Versions and content-bearing audit rows, and the PSR logger.
-	 * @param DestructionScopeReader $reader     Reads the scope a schema declares.
-	 * @param DestructionCompanions $companions The notes, files, tasks and relations that go with a destroyed object.
+	 * @param AuditHistoryInterface  $auditTrailMapper Counts and tombstones the versions and content-bearing audit rows.
+	 * @param LoggerInterface        $logger           PSR logger.
+	 * @param DestructionScopeReader $reader           Reads the scope a schema declares.
+	 * @param DestructionCompanions  $companions       The notes, files, tasks and relations that go with a destroyed object.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		AuditRecording $audit,
+		private readonly AuditHistoryInterface $auditTrailMapper,
+		private readonly LoggerInterface $logger,
 		private readonly DestructionScopeReader $reader,
 		private readonly DestructionCompanions $companions,
 	) {
-		$this->auditTrailMapper = $audit->trail;
-		$this->logger           = $audit->logger;
 	}//end __construct()
 
 	/**

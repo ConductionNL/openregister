@@ -431,6 +431,9 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 * @return array Response
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) ToolInterface::executeFunction() passes the user
+	 *     id; this tool runs as the request user.
 	 */
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->invokeFunction(functionName: $functionName, parameters: $parameters);

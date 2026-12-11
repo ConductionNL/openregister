@@ -30,6 +30,7 @@ the conventions already established per locale.
 | `termdrift.js` | English words this bundle renders two ways. The §6.9 term count over *every* word rather than a guessed list. Reading aid, never a gate. |
 | `casing.js` | Mid-sentence capitalisation per term, conditioned on the English key, against the sibling-frontend and core baselines. The §8.10 measurement, which five passes did by hand. `--mine` restricts it to what this working tree changed. Reading aid, never a gate. |
 | `spell.js` | Words absent from a hunspell dictionary — wrong-language stems and typos. Needs `fetch-dicts.js`. Reading aid, never a gate. |
+| `browser-en.js` | Writes `l10n/en.mjs`, the catalogue an English reader's browser loads: `en.js` without identity entries (Nextcloud prefers `.mjs`). `--check` is the `test:l10n:browser-en` gate. |
 | `fetch-dicts.js` | Pulls hunspell dictionaries into `dicts/` (gitignored). One-time per machine; 30 of 36 locales have one. |
 | `detectors/<loc>.js` | Per-locale register detector: closed word lists + must-fire / must-not-fire controls. |
 | `locales/<loc>.json` | Per-locale record: measured register, justified cognates, audited corrections. |

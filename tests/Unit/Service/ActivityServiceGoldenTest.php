@@ -34,6 +34,7 @@ use OCP\Activity\IManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -173,9 +174,8 @@ class ActivityServiceGoldenTest extends TestCase {
 
 	/**
 	 * Every entity activity, to the author and to a different owner.
-	 *
-	 * @dataProvider entityActivities
 	 */
+	#[DataProvider('entityActivities')]
 	public function testAnEntityActivityReachesAuthorAndOwner(string $method, string $entity, string $subject, array $object, string $link, string $title): void {
 		$this->login('alice');
 
@@ -232,9 +232,8 @@ class ActivityServiceGoldenTest extends TestCase {
 
 	/**
 	 * The author alone receives it when the owner is the author, absent or empty.
-	 *
-	 * @dataProvider soleRecipients
 	 */
+	#[DataProvider('soleRecipients')]
 	public function testNoSecondEventWithoutAnotherOwner(?string $owner): void {
 		$this->login('alice');
 
@@ -264,9 +263,8 @@ class ActivityServiceGoldenTest extends TestCase {
 
 	/**
 	 * Without author and owner nothing is published.
-	 *
-	 * @dataProvider noOwners
 	 */
+	#[DataProvider('noOwners')]
 	public function testNoRecipientPublishesNothing(?string $owner): void {
 		$this->manager->expects($this->never())->method('generateEvent');
 
@@ -346,9 +344,8 @@ class ActivityServiceGoldenTest extends TestCase {
 
 	/**
 	 * An owning app's deep link wins; a relative one is made absolute, an absolute one kept.
-	 *
-	 * @dataProvider deepLinks
 	 */
+	#[DataProvider('deepLinks')]
 	public function testADeepLink(?string $owned, string $link): void {
 		$this->login('alice');
 		$links = $this->createMock(DeepLinkRegistryService::class);

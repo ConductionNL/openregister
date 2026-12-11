@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
+use OCA\OpenRegister\Tests\Support\InMemoryDeferredEntryStore;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -27,6 +29,12 @@ class ProbeActorForwardedJob extends ActorForwardedJob {
 
 	/** @var callable|null */
 	public $onExecute = null;
+
+	public ?DeferredEntryStore $store = null;
+
+	protected function deferredEntryStore(): ?DeferredEntryStore {
+		return $this->store;
+	}
 
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$this->executed[] = $context;
@@ -164,6 +172,26 @@ class ActorForwardedJobTest extends TestCase {
 		$this->assertCount(1, $this->job->executed);
 	}
 
+	/**
+	 * When the active organisation cannot be read, no drift is logged and the job still runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testAnUnreadableActiveOrganisationLogsNoDriftAndTheJobProceeds(): void {
+		$alice = $this->createMock(IUser::class);
+		$this->userManager->method('get')->willReturn($alice);
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->organisation->method('getActiveOrganisation')->willThrowException(new \RuntimeException('no organisation store'));
+
+		$this->logger->expects($this->never())->method('info');
+
+		$this->runJob($this->arguments('alice', 'org-OLD'));
+
+		$this->assertCount(1, $this->job->executed);
+	}
+
 	public function testTheDeferredWorkRunsUnderTheForwardedCause(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$seen = null;
@@ -192,5 +220,38 @@ class ActorForwardedJobTest extends TestCase {
 		$this->runJob($this->arguments(null));
 
 		$this->assertSame(['cause' => 'person', 'run' => null], $seen);
+	}
+
+	public function testAnEntryStoredAsideIsPutBackInItsPlace(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$aside = new InMemoryDeferredEntryStore(test: $this);
+		$this->job->store = $aside->store;
+		$full = ['uuid' => 'u2', 'register' => 'r', 'schema' => 's', 'oldData' => ['title' => str_repeat('x', 100)]];
+		$stub = $aside->store->put(entry: $full);
+
+		$this->runJob((new DeferredListenerContext(
+			userId: null,
+			orgUuid: null,
+			entries: [['uuid' => 'u1'], $stub, ['uuid' => 'u3']],
+		))->toJobArguments());
+
+		$this->assertSame([['uuid' => 'u1'], $full, ['uuid' => 'u3']], $this->job->executed[0]->getEntries());
+		$this->assertSame([], $aside->files);
+	}
+
+	public function testAnEntryStoredAsideThatIsGoneIsSkippedAndLogged(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$aside = new InMemoryDeferredEntryStore(test: $this);
+		$this->job->store = $aside->store;
+		$this->logger->expects($this->once())->method('error')
+			->with($this->stringContains('could not be read'), $this->callback(static fn (array $context): bool => $context['uuid'] === 'gone'));
+
+		$this->runJob((new DeferredListenerContext(
+			userId: null,
+			orgUuid: null,
+			entries: [['uuid' => 'u1'], ['uuid' => 'gone', DeferredEntryStore::ASIDE_KEY => str_repeat('a', 32)]],
+		))->toJobArguments());
+
+		$this->assertSame([['uuid' => 'u1']], $this->job->executed[0]->getEntries());
 	}
 }

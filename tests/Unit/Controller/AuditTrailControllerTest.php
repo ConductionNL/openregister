@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\AuditExportSource;
 use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
@@ -91,6 +91,72 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 	}
 
+	/**
+	 * The audit page's register, schema and period reach the list query.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	public function testIndexFiltersOnRegisterSchemaAndPeriod(): void {
+		$this->request->method('getParams')->willReturn([
+			'limit' => '50',
+			'action' => 'update',
+			'register' => '32',
+			'schema' => '46',
+			'dateFrom' => '2026-11-25T08:00:00.000+01:00',
+			'dateTo' => '2026-11-26',
+		]);
+		$expected = [
+			'action' => 'update',
+			'register' => 32,
+			'schema' => 46,
+			'created' => ['gte' => '2026-11-25 07:00:00', 'lte' => '2026-11-26 23:59:59'],
+			// REQ-HSA-011: record history unless another category is asked.
+			'category' => 'domain',
+		];
+		$this->logService->expects($this->once())->method('getAllLogs')
+			->with($this->callback(fn (array $params): bool => $params['filters'] === $expected))
+			->willReturn([]);
+		$this->logService->expects($this->once())->method('countAllLogs')->with($expected)->willReturn(0);
+
+		$this->assertSame(200, $this->controller->index()->getStatus());
+	}
+
+	/**
+	 * `from`/`to` name the period as well; a register or schema that is not an id is no filter.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	public function testIndexReadsFromAndToAndIgnoresAScopeThatIsNotAnId(): void {
+		$this->request->method('getParams')->willReturn([
+			'register' => 'my-register',
+			'schema' => '',
+			'from' => '2026-11-25',
+		]);
+		$this->logService->expects($this->once())->method('countAllLogs')
+			->with(['created' => ['gte' => '2026-11-25 00:00:00'], 'category' => 'domain'])
+			->willReturn(0);
+		$this->logService->method('getAllLogs')->willReturn([]);
+
+		$this->assertSame(200, $this->controller->index()->getStatus());
+	}
+
+	/**
+	 * A bound that is not a date is refused, not dropped: a dropped bound answers the whole trail.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	public function testIndexRefusesAPeriodThatIsNotADate(): void {
+		$this->request->method('getParams')->willReturn([
+			'dateFrom' => 'Wed Nov 25 2026 01:30:31 GMT+0000 (Coordinated Universal Time)',
+		]);
+		$this->logService->expects($this->never())->method('getAllLogs');
+
+		$result = $this->controller->index();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertStringContainsString('is not a date', $result->getData()['error']);
+	}
+
 	public function testShowSuccess(): void {
 		$log = ['id' => 1, 'action' => 'create'];
 		$this->logService->method('getLog')->willReturn($log);
@@ -123,6 +189,35 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertArrayHasKey('results', $data);
 		$this->assertArrayHasKey('total', $data);
 	}
+
+	/**
+	 * #3976: an administrator's read of a purpose-bound object's history needs the purpose the object GET needs.
+	 *
+	 * @return void
+	 */
+	public function testObjectsRefusesAnAdministratorWithoutAPurpose(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$history = $this->createMock(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class);
+		$history->expects($this->once())->method('enforcePurposeOnRoute')->with('reg1', 'schema1')
+			->willThrowException(new \OCA\OpenRegister\Service\Audit\PurposeRefusedException(rule: 'purpose-missing', reason: 'Name a purpose.'));
+		$this->logService->expects($this->never())->method('getLogs');
+		$controller = AuditTrailControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->logService,
+			$this->auditTrailMapper,
+			$this->auditHashService,
+			$this->userSession,
+			$this->groupManager,
+			$this->createMock(ReadableAuditTrailLister::class),
+			new \OCA\OpenRegister\Service\Audit\AuditTrailPageService(new AuditExportSource($this->pageQuery, $this->logService), $this->jobList),
+			$history
+		);
+
+		$result = $controller->objects('reg1', 'schema1', 'obj1');
+
+		$this->assertEquals(403, $result->getStatus());
+	}//end testObjectsRefusesAnAdministratorWithoutAPurpose()
 
 	public function testObjectsInvalidArgument(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -550,34 +645,12 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	public function testClearAllSuccess(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(true);
-
+	public function testClearAllIsRefusedWith405(): void {
+		// #1774: the audit trail is never cleared, like destroy() and destroyMultiple().
 		$result = $this->controller->clearAll();
 
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllNoExpired(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(false);
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllException(): void {
-		$this->auditTrailMapper->method('clearAllLogs')
-			->willThrowException(new \Exception('Clear failed'));
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(500, $result->getStatus());
-		$this->assertSame(['error' => 'Internal server error'], $result->getData());
+		$this->assertEquals(405, $result->getStatus());
+		$this->assertSame(['error' => 'Audit trail entries cannot be deleted'], $result->getData());
 	}
 
 	public function testDestroyMultipleWithArrayIds(): void {
@@ -628,6 +701,20 @@ class AuditTrailControllerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The caller's own readable trail needs a session: anonymous is 401 before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testReadableReturns401WhenAnonymous(): void {
+		$this->request->expects($this->never())->method('getParams');
+		$controller = $this->makeControllerWithUser(null, false);
+
+		$result = $controller->readable();
+
+		$this->assertSame([401, ['error' => 'Authentication required']], [$result->getStatus(), $result->getData()]);
+	}
+
 	public function testIndexReturns401WhenAnonymous(): void {
 		$controller = $this->makeControllerWithUser(null, false);
 
@@ -645,7 +732,7 @@ class AuditTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('for administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testStatisticsReturns401WhenAnonymous(): void {
@@ -760,6 +847,34 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(403, $result->getStatus());
 	}
 
+	/**
+	 * Nobody clears the audit trail: anonymous, a member and an admin all get 405 (#1774).
+	 *
+	 * @return void
+	 */
+	public function testClearAllIsRefusedToEveryCaller(): void {
+		$bob = $this->createMock(IUser::class);
+		$bob->method('getUID')->willReturn('bob');
+
+		$this->assertSame(405, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, true)->clearAll()->getStatus());
+	}
+
+	/**
+	 * The chain's integrity status is admin-only too: anonymous is 401, a member 403, and the chain is not read.
+	 *
+	 * @return void
+	 */
+	public function testIntegrityIsRefusedToAnonymousAndNonAdminWithoutReadingTheChain(): void {
+		$bob = $this->createMock(IUser::class);
+		$bob->method('getUID')->willReturn('bob');
+		$this->auditHashService->expects($this->never())->method('getIntegrityStatus');
+
+		$this->assertSame(401, $this->makeControllerWithUser(null, false)->integrity()->getStatus());
+		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->integrity()->getStatus());
+	}
+
 	public function testVerifyDoesNotInvokeServiceWhenForbidden(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
@@ -783,7 +898,8 @@ class AuditTrailControllerTest extends TestCase {
 		$entry = new AuditTrail();
 		$entry->setId(2);
 		$this->pageQuery->expects($this->once())->method('page')
-			->with(new AuditPageRequest(new AuditTrailCriteria(['actor' => 'anna', 'from' => '2026-10-07', 'to' => '2026-10-09', 'register' => '1'], null), 2, 0))
+			// REQ-HSA-011: the list reads record history unless asked for the administrative changes.
+			->with(new AuditPageRequest(new AuditTrailCriteria(['actor' => 'anna', 'from' => '2026-10-07', 'to' => '2026-10-09', 'register' => '1', 'category' => 'domain'], null), 2, 0))
 			->willReturn(['results' => [$entry], 'nextCursor' => 2]);
 		$this->logService->expects($this->never())->method('countAllLogs');
 
@@ -826,6 +942,59 @@ class AuditTrailControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(2, $response->getData()['data']['rows']);
+	}
+
+	/**
+	 * The audit page names its period dateFrom/dateTo; the export reads them as from/to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	public function testAnExportReadsThePagesDateRange(): void {
+		$this->request->method('getParams')->willReturn(['schema' => '46', 'action' => 'update', 'dateFrom' => '2026-11-25T00:00:00.000Z', 'dateTo' => '2026-11-26T23:00:00.000Z']);
+		$this->request->method('getParam')->willReturnCallback(static fn ($key, $default = null) => ($key === 'format' ? 'csv' : $default));
+		$this->pageQuery->expects($this->once())->method('collect')
+			->with($this->callback(static fn ($criteria): bool => $criteria->filters === ['from' => '2026-11-25T00:00:00.000Z', 'to' => '2026-11-26T23:00:00.000Z', 'action' => 'update', 'schema' => '46']))
+			->willReturn(['results' => [], 'truncated' => false]);
+		$this->logService->method('exportRows')->willReturn(['content' => '', 'filename' => 'audit.csv', 'contentType' => 'text/csv']);
+
+		$this->assertSame(200, $this->controller->export()->getStatus());
+	}
+
+	/**
+	 * The settings view exports its own rows: the administrative category and
+	 * the settings.* actions, read by the page query as a prefix.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
+	 */
+	public function testTheSettingsViewExportsOnlySettingsChanges(): void {
+		$this->request->method('getParams')->willReturn(['category' => 'administrative', 'action' => 'settings.*']);
+		$this->request->method('getParam')->willReturnCallback(static fn ($key, $default = null) => ($key === 'format' ? 'csv' : $default));
+		$this->pageQuery->expects($this->once())->method('collect')
+			->with($this->callback(static fn ($criteria): bool => $criteria->filters === ['actionPrefix' => 'settings.', 'category' => 'administrative']))
+			->willReturn(['results' => [], 'truncated' => false]);
+		$this->logService->method('exportRows')->willReturn(['content' => '', 'filename' => 'audit.csv', 'contentType' => 'text/csv']);
+
+		$this->assertSame(200, $this->controller->export()->getStatus());
+	}
+
+	/**
+	 * An unknown category does not narrow the export to anything.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCategoryIsNotAnExportFilter(): void {
+		$this->request->method('getParams')->willReturn(['category' => 'everything', 'actor' => 'anna']);
+		$this->request->method('getParam')->willReturnCallback(static fn ($key, $default = null) => ($key === 'format' ? 'csv' : $default));
+		$this->pageQuery->expects($this->once())->method('collect')
+			->with($this->callback(static fn ($criteria): bool => $criteria->filters === ['actor' => 'anna']))
+			->willReturn(['results' => [], 'truncated' => false]);
+		$this->logService->method('exportRows')->willReturn(['content' => '', 'filename' => 'audit.csv', 'contentType' => 'text/csv']);
+
+		$this->assertSame(200, $this->controller->export()->getStatus());
 	}
 
 	/**

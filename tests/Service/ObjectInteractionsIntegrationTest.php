@@ -236,6 +236,6 @@ class ObjectInteractionsIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject(['title' => 'Interactions test object']);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
 	}
 }

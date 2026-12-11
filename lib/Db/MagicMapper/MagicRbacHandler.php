@@ -75,8 +75,10 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCP\IUserSession;
+use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
+use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
+use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -154,13 +156,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	private readonly IGroupManager $groupManager;
 
 	/**
-	 * User manager for user operations.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
 	 * App configuration for RBAC settings.
 	 *
 	 * @var IAppConfig
@@ -218,7 +213,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	) {
 		$this->userSession = $identity->userSession;
 		$this->groupManager = $identity->groupManager;
-		$this->userManager = $identity->userManager;
 		$this->appConfig = $settings->appConfig;
 		$this->denyEnforcementMode = $settings->denyEnforcementMode;
 		$this->metadataColumns = $settings->metadataColumns;
@@ -379,7 +373,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True only when the schema declares `onUndecidable: open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	private function undecidableAdmits(Schema $schema, string $action, ?string $userId, string $error): bool {
 		if ((new UndecidablePosture())->admits(authorization: $schema->getAuthorization()) === false) {
@@ -543,7 +537,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function ownedByMyGroupSql(RbacAccessCall $call): ?string {
 		return $this->objectScope()->ownedByMyGroupSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			quotedUserGroups: $this->quotedCallerGroups()
 		);
 	}//end ownedByMyGroupSql()
@@ -594,7 +588,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	private function notPrivateSqlFor(RbacAccessCall $call): string {
 		return $this->objectScope()->notPrivateSql(
-			column: new AuthorizationColumn(name: $call->authorizationColumn(), isPostgres: $this->isPostgres()),
+			column: $this->authorizationColumn(call: $call),
 			defaultPrivate: $this->objectScope()->schemaDefaultIsPrivate(schemaAuthorization: $call->authorization)
 		);
 	}//end notPrivateSqlFor()
@@ -841,6 +835,12 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	public function applyRbacFilters(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
 
+		// The token ceiling binds every caller, the administrator included.
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($ceiling !== null) {
+			$call->qb->andWhere($call->qb->createFunction($ceiling));
+		}
+
 		// A scope requiring a second factor is final, administrators included;
 		// only the userless system reads it without one.
 		if ($this->isTrustedSystemCaller(user: $user) === false
@@ -850,11 +850,31 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return;
 		}
 
-		// Admin users bypass all RBAC checks, and so does the userless system.
+		// Admin users bypass all RBAC checks, and so does the userless system;
+		// a scale that binds administrators still narrows an administrator.
 		if ($call->callerIsAdmin() === true || $this->isTrustedSystemCaller(user: $user) === true) {
+			if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+				$this->applyClassification(call: $call);
+			}
+
 			return;
 		}
 
+		$this->applyCallerNarrowing(call: $call);
+	}//end applyRbacFilters()
+
+	/**
+	 * Narrow a non-admin caller's query: classification, confidentiality, the schema's authorization, deny rules, access conditions.
+	 *
+	 * The checks run in order, and each one that clamps the query ends it.
+	 *
+	 * @param RbacFilterCall $call The query, schema, action and table being filtered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function applyCallerNarrowing(RbacFilterCall $call): void {
 		// Classification is final: it narrows ahead of every grant and schema
 		// rule, and holds even where an undecidable posture leaves the rest open.
 		if ($this->applyClassification(call: $call) === false) {
@@ -873,7 +893,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		$this->applyAccessConditions(call: $call);
-	}//end applyRbacFilters()
+	}//end applyCallerNarrowing()
 
 	/**
 	 * Resolve the call's effective authorization onto the call.
@@ -922,7 +942,18 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$notPrivate = $qb->createFunction($this->reachableRowSqlFor(call: $call));
 		$ownerAdmits = $this->ownerAdmits(call: $call);
 
-		if (empty($call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			$this->recordDefaultRefusal(call: $call);
+			$this->applyAnyOf(call: $call, conditions: $ownerAdmits);
+			return;
+		}
+
+		if ($this->defaultClosesReads(call: $call) === true) {
+			$this->applyAnyOf(call: $call, conditions: $ownerAdmits);
+			return;
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			$this->logger->debug(
 				message: '[MagicRbacHandler] No authorization configured, schema is open to non-private rows',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -994,6 +1025,69 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	}//end applyAnyOf()
 
 	/**
+	 * Record, once per schema per request, that the absent-authorization default refused an anonymous list.
+	 *
+	 * The same line, marker and memory as the object plane's refusal in PermissionHandler, so a list and
+	 * a single read of one unmarked schema log once between them.
+	 *
+	 * @param RbacFilterCall $call The refused call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable
+	 */
+	private function recordDefaultRefusal(RbacFilterCall $call): void {
+		$schemaId  = (string) $call->schema->getId();
+		$evaluator = new AuthorizationRuleEvaluator();
+		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: '*', cause: 'absent-default') === false) {
+			return;
+		}
+
+		$this->logger->info(
+			message: '[MagicRbacHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'plane' => 'object',
+				'schemaId' => $schemaId,
+				'schema' => $call->schema->getSlug(),
+				'action' => $call->action,
+				'cause' => 'absent-default',
+			]
+		);
+	}//end recordDefaultRefusal()
+
+	/**
+	 * Whether the `enforce_default_closed_reads` opt-in closes this read of a schema without rules.
+	 *
+	 * Off by default: a schema with no authorization block stays readable to every
+	 * signed-in caller of its organisation. An operator holding citizen or student
+	 * data turns it on, and such a schema then reads to its owners and
+	 * administrators only, the same as the write flag `enforce_default_closed`
+	 * does for writes (#2432, Ruben's decision 8 Dec 2026). A schema that opts in
+	 * with `public: true` declares a rule and is not touched.
+	 *
+	 * @param RbacAccessCall $call The call, its authorization resolved.
+	 *
+	 * @return bool True when the default refuses the read.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-operator-can-close-reads-on-schemas-without-rules
+	 */
+	private function defaultClosesReads(RbacAccessCall $call): bool {
+		if (in_array(needle: $call->action, haystack: ['read', 'list'], strict: true) === false
+			|| NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === false
+		) {
+			return false;
+		}
+
+		try {
+			return $this->appConfig->getValueBool(app: 'openregister', key: 'enforce_default_closed_reads', default: false);
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end defaultClosesReads()
+
+	/**
 	 * Whether a read of this schema needs a second factor the caller lacks (REQ-IHC-003).
 	 *
 	 * The list half of {@see SecondFactorReadGate}: the find path refuses the
@@ -1056,7 +1150,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool False when no label is admitted and the query was clamped to no rows.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	private function applyClassification(RbacFilterCall $call): bool {
 		$term = $this->classificationTermSql(call: $call);
@@ -1079,7 +1173,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool False when nothing is admitted and the query was clamped to no rows.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function applyConfidentiality(RbacFilterCall $call): bool {
 		$term = $this->confidentialityTermSql(call: $call);
@@ -1109,7 +1203,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|false|null The term; false when nothing is admitted; null when the block does not apply.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function confidentialityTermSql(RbacAccessCall $call): string|false|null {
 		if ($call->action !== ConfidentialityReadGate::READ) {
@@ -1154,7 +1248,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|false|null The term; false when no label is admitted; null when classification narrows nothing.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	private function classificationTermSql(RbacAccessCall $call): string|false|null {
 		$block = (new ClassificationListTerm(clearances: new ClearanceResolver(logger: $this->logger)))->matchBlock(
@@ -1291,7 +1385,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when authenticated users inherit `public` rights.
 	 *
-	 * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function authenticatedInheritsPublic(Schema $schema): bool {
 		try {
@@ -1352,7 +1446,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The schema stays in the signature MagicMapper and ObjectService call.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
 		if (OrganisationContext::isActive() === true) {
@@ -1370,7 +1464,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when the filter stays and gets a cross-organisation branch.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
 		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
@@ -1390,7 +1484,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return mixed The expression, or null when no rule renders.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getCrossOrganisationBranch(IQueryBuilder $qb, Schema $schema): mixed {
 		$compiler = $this->queryMatch(qb: $qb);
@@ -1415,7 +1509,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The predicate, or null when no rule renders.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getCrossOrganisationBranchSql(Schema $schema): ?string {
 		$columns = new RuleColumns(schema: $schema);
@@ -1769,6 +1863,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @return bool True if user has permission
 	 */
 	private function verdictOf(RbacPermissionCheck $check, ?string $objectOwner): bool {
+		if ($this->tokenCeilingRefuses(check: $check) === true) {
+			return false;
+		}
+
 		// Admin users have all permissions.
 		if ($check->callerIsAdmin() === true) {
 			return true;
@@ -1901,7 +1999,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return false;
 		}
 
-		return $this->objectGrants()?->isGranted(lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid), action: $check->action) !== true;
+		return $this->objectGrants()?->isGranted(
+			lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid),
+			action: $check->action
+		) !== true;
 	}//end privateObjectRefuses()
 
 	/**
@@ -1984,17 +2085,27 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	/**
 	 * Whether a conditional rule the caller holds matches the object.
 	 *
-	 * Without match conditions, or without an object to test, the rule grants.
+	 * Without match conditions the rule grants. A rule WITH match conditions
+	 * and no object to test them on does not grant (#1954): a predicate that
+	 * cannot be evaluated must not widen to the whole schema. The verdict
+	 * falls through to the caller's other rules; the rows a list returns are
+	 * narrowed in SQL by the same rule.
 	 *
 	 * @param RbacPermissionCheck $check The check.
 	 * @param array               $rule  The rule.
 	 *
 	 * @return bool True when it grants.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
 	private function conditionalRuleMatches(RbacPermissionCheck $check, array $rule): bool {
 		$block = ($rule['match'] ?? null);
-		if ($block === null || empty($block) === true || $check->objectData === null) {
+		if ($block === null || empty($block) === true) {
 			return true;
+		}
+
+		if ($check->objectData === null) {
+			return false;
 		}
 
 		return $this->conditionMatcher->objectMatchesConditions(object: $check->objectData, match: $block) === true;
@@ -2318,12 +2429,106 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function accessConditions(RbacAccessCall $call): array {
+		$bypassed = $this->sqlFilterBypassed(call: $call);
+		$ceiling  = $this->tokenCeilingSqlFor(call: $call);
+		$result   = $this->uncappedAccessConditions(call: $call, bypassed: $bypassed);
+		if ($ceiling === null) {
+			return $result;
+		}
+
+		return TokenCeiling::under(result: $result, ceiling: $ceiling);
+	}//end accessConditions()
+
+	/**
+	 * The predicate a bound token grant puts on every row of the call.
+	 *
+	 * Null without a bound grant, so a call with no token is untouched. With
+	 * one, the call's authorization is resolved (and so narrowed) here, also
+	 * for the administrator, whose filter is otherwise skipped before it is
+	 * read; an authorization that cannot be resolved reaches no row.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 *
+	 * @return string|null The predicate, or null when no grant is bound.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
+	 */
+	private function tokenCeilingSqlFor(RbacAccessCall $call): ?string {
+		if ($this->boundTokenGrant() === false) {
+			return null;
+		}
+
+		if ($this->unresolvableAuthorization(call: $call) !== null) {
+			return TokenCeiling::NONE;
+		}
+
+		return $this->tokenCeiling()->predicate(call: $call);
+	}//end tokenCeilingSqlFor()
+
+	/**
+	 * The ceiling of the request's token grant.
+	 *
+	 * @return TokenCeiling The ceiling.
+	 */
+	private function tokenCeiling(): TokenCeiling {
+		return new TokenCeiling(narrower: new TokenGrantNarrower(), compiler: $this->matchSql(), matcher: $this->conditionMatcher);
+	}//end tokenCeiling()
+
+	/**
+	 * Whether a bound token grant refuses a one-object check.
+	 *
+	 * Asked ahead of the administrator bypass, for the reason
+	 * {@see tokenCeilingSqlFor()} is; an authorization that cannot be resolved
+	 * with a grant bound is refused.
+	 *
+	 * @param RbacPermissionCheck $check The check.
+	 *
+	 * @return bool True when refused.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 */
+	private function tokenCeilingRefuses(RbacPermissionCheck $check): bool {
+		if ($this->boundTokenGrant() === false) {
+			return false;
+		}
+
+		if ($this->cascadeUnresolvable(check: $check) !== null) {
+			return true;
+		}
+
+		return $this->tokenCeiling()->refuses(authorization: $check->cascaded, action: $check->action, objectData: $check->objectData);
+	}//end tokenCeilingRefuses()
+
+	/**
+	 * Whether the request carries a token grant.
+	 *
+	 * Read from the request's one grant source, handed in through the
+	 * resolvers; a handler built without one serves no token, as it does for
+	 * every caller without one.
+	 *
+	 * @return bool True when a grant is bound.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
+	 */
+	private function boundTokenGrant(): bool {
+		return $this->resolvers?->tokenGrantSource?->current() !== null;
+	}//end boundTokenGrant()
+
+	/**
+	 * The access conditions of a call before a token's ceiling is applied.
+	 *
+	 * @param RbacAccessCall $call     The call.
+	 * @param bool           $bypassed Whether the caller skips the SQL filter.
+	 *
+	 * @return array{bypass: bool, conditions: array<int, string>} The result.
+	 */
+	private function uncappedAccessConditions(RbacAccessCall $call, bool $bypassed): array {
 		if ($this->secondFactorClampsSql(call: $call) === true) {
 			return ['bypass' => false, 'conditions' => []];
 		}
 
-		if ($this->sqlFilterBypassed(call: $call) === true) {
-			return ['bypass' => true, 'conditions' => []];
+		if ($bypassed === true) {
+			return $this->bypassedConditions(call: $call);
 		}
 
 		$classification = $this->classificationTermSql(call: $call);
@@ -2354,7 +2559,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		return ['bypass' => false, 'conditions' => $conditions];
-	}//end accessConditions()
+	}//end uncappedAccessConditions()
 
 	/**
 	 * The bypass flag and the SQL conditions of one access call before classification and confidentiality; fails closed.
@@ -2380,6 +2585,115 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return ['bypass' => false, 'conditions' => $this->conditionsSql(call: $call)];
 	}//end unclassifiedAccessConditions()
+
+	/**
+	 * Narrow a read that skips the schema's rules (`_rbac: false`) by classification, for an administrator on a
+	 * scale that binds administrators.
+	 *
+	 * An administrator's HTTP read carries `_rbac: false`, so {@see applyRbacFilters()} never runs for it; this
+	 * is the classification term alone, nothing past it, plus the ceiling of a token grant bound to the request
+	 * (a scoped token narrows the administrator who issued it). Otherwise a scale that does not bind
+	 * administrators and the userless system context are left exactly as they were.
+	 *
+	 * @param RbacFilterCall $call The query, schema, action and table being read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function applyAdministratorClassification(RbacFilterCall $call): void {
+		$user = $this->identifyCaller(call: $call);
+
+		// A token's ceiling binds the administrator who issued it, on a read that skips the rules too.
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($ceiling !== null) {
+			$call->qb->andWhere($call->qb->createFunction($ceiling));
+		}
+
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+			$this->applyClassification(call: $call);
+		}
+	}//end applyAdministratorClassification()
+
+	/**
+	 * The raw-SQL form of {@see applyAdministratorClassification()}, for the union path.
+	 *
+	 * @param RbacAccessCall $call The call: schema, action and table being read.
+	 *
+	 * @return string|null The classification term and the token ceiling, `1=0` when no level is admitted, null when nothing narrows.
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function administratorClassificationSql(RbacAccessCall $call): ?string {
+		$user    = $this->identifyCaller(call: $call);
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === false) {
+			return $ceiling;
+		}
+
+		$term = $this->classificationTermSql(call: $call);
+		if ($term === false) {
+			return '1=0';
+		}
+
+		if ($ceiling === null) {
+			return $term;
+		}
+
+		return '('.$term.') AND ('.$ceiling.')';
+	}//end administratorClassificationSql()
+
+	/**
+	 * The raw-SQL conditions of a caller who skips the SQL filter.
+	 *
+	 * The bypass, except for an administrator on a scale that binds
+	 * administrators: then the classification term alone, nothing past it.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 *
+	 * @return array{bypass: bool, conditions: array<int, string>} The bypass flag and conditions.
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function bypassedConditions(RbacAccessCall $call): array {
+		if ($this->classificationBindsAdministrator(call: $call, user: $this->userSession->getUser()) === false) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		$classification = $this->classificationTermSql(call: $call);
+		if ($classification === null) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		if ($classification === false) {
+			return ['bypass' => false, 'conditions' => []];
+		}
+
+		return ['bypass' => false, 'conditions' => [$classification]];
+	}//end bypassedConditions()
+
+	/**
+	 * Whether an administrator's list is still narrowed by the schema's classification.
+	 *
+	 * Only a signed-in administrator on a scale declaring
+	 * `administratorClearance: groups`; the userless system and a system
+	 * operation are never narrowed, as the one-object check lets them through.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 * @param IUser|null     $user The session user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+			return false;
+		}
+
+		return (new ClassificationListTerm(clearances: new ClearanceResolver(logger: $this->logger)))->bindsAdministrators(schema: $call->schema);
+	}//end classificationBindsAdministrator()
 
 	/**
 	 * Identify the caller, and say whether the raw-SQL filter lets it through unfiltered.
@@ -2421,7 +2735,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		$notPrivate = $this->reachableRowSqlFor(call: $call);
 		$ownerAdmits = $this->ownerAdmitConditionsSql(call: $call);
-		if (empty($call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
+		}
+
+		if ($this->defaultClosesReads(call: $call) === true) {
+			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			return $this->withDenyTerm(conditions: array_merge($ownerAdmits, [$notPrivate]), denyTerm: $denyTerm);
 		}
 
@@ -2561,6 +2883,21 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	}//end processConditionalRuleSql()
 
 	/**
+	 * The call's `_authorization` column with the platform that reads it.
+	 *
+	 * @param RbacAccessCall $call The call.
+	 *
+	 * @return AuthorizationColumn
+	 */
+	private function authorizationColumn(RbacAccessCall $call): AuthorizationColumn {
+		return new AuthorizationColumn(
+			name: $call->authorizationColumn(),
+			isPostgres: $this->isPostgres(),
+			isSqlite: $this->matchSql()->dialect->isSqlite()
+		);
+	}//end authorizationColumn()
+
+	/**
 	 * Whether the connected database is PostgreSQL.
 	 *
 	 * @return bool True when the platform is PostgreSQL; MariaDB syntax is the fallback.
@@ -2675,7 +3012,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True if user is in admin group
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdmin(): bool {
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $this->userSession->getUser());
@@ -2730,7 +3067,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @return bool True for an open schema, or when a rule for the action admits the caller.
 	 */
 	private function authorizationAdmitsCaller(RbacAccessCall $call): bool {
-		if (empty($call->authorization) === true) {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			return false;
+		}
+
+		if (NarrowedAuthorization::declaresNoRules(authorization: $call->authorization) === true) {
 			return true;
 		}
 
@@ -2775,7 +3116,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when the organisation filter may be dropped.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
@@ -45,7 +46,6 @@ use Psr\Log\LoggerInterface;
  * @method EntityRelation update(Entity $entity)
  * @method EntityRelation insertOrUpdate(Entity $entity)
  * @method EntityRelation delete(Entity $entity)
- * @method EntityRelation find(int|string $id)
  * @method EntityRelation findEntity(IQueryBuilder $query)
  * @method EntityRelation[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<EntityRelation> findEntities(IQueryBuilder $query)
@@ -86,6 +86,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		'anonymized' => ['setAnonymized', 'bool', false],
 		'skipAnonymization' => ['setSkipAnonymization', 'bool', false],
 		'bases' => ['setBases', 'raw', false],
+		'capacity' => ['setCapacity', '?string', true],
+		'capacitySource' => ['setCapacitySource', '?string', true],
 	];
 
 	/**
@@ -266,7 +268,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
 	 *                                    `position_start` and `redaction_decision`.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function findDetectionsForReview(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
@@ -720,11 +722,11 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array<int, array<string, mixed>> Array of entity rows joined with their Entity record.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public function findEntitiesForAnonymization(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
-		$qb->addSelect('r.bases');
+		$qb->addSelect('r.bases', 'r.policy_match');
 		$qb->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->orderBy('r.position_start', 'ASC');
 
@@ -810,13 +812,15 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * actually changed.
 	 *
 	 * Takes main's DecisionMetadataEdit, or the release's relation, fields and acting user, by name or
-	 * by position (a relation in the first slot); an edit wins.
+	 * by position (a relation in the first slot); an edit wins. The relation, fields and acting user are
+	 * also the form the Files port EntityMentionDecisionsInterface declares; a relation that is not the
+	 * stored row is read by its id first.
 	 *
-	 * @param DecisionMetadataEdit|EntityRelation|null $edit       The pre-loaded relation row (callers handle find/404), the fields and the acting
-	 *                                                             user; a relation here is the release's positional `$relation`.
-	 * @param array|null                               $fields     The decision fields to change.
-	 * @param IUser|null                               $actingUser The user making the change.
-	 * @param EntityRelation|null                      $relation   The pre-loaded relation row.
+	 * @param DecisionMetadataEdit|EntityRelationInterface|null $edit       The pre-loaded relation row (callers handle find/404), the fields and
+	 *                                                                      the acting user; a relation here is the release's positional `$relation`.
+	 * @param array|null                                        $fields     The decision fields to change.
+	 * @param IUser|null                                        $actingUser The user making the change.
+	 * @param EntityRelationInterface|null                      $relation   The pre-loaded relation row.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
@@ -826,12 +830,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
 	 */
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelation|null $edit = null,
+		DecisionMetadataEdit|EntityRelationInterface|null $edit = null,
 		array|null $fields = null,
 		IUser|null $actingUser = null,
-		EntityRelation|null $relation = null,
+		EntityRelationInterface|null $relation = null,
 	): EntityRelation {
-		if ($edit instanceof EntityRelation) {
+		if ($edit instanceof EntityRelationInterface) {
 			$relation ??= $edit;
 			$edit       = null;
 		}
@@ -841,7 +845,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				throw new InvalidArgumentException('updateDecisionMetadata() needs a relation and fields, or a DecisionMetadataEdit.');
 			}
 
-			$edit = new DecisionMetadataEdit(relation: $relation, fields: $fields, actingUser: $actingUser);
+			$edit = new DecisionMetadataEdit(relation: $this->storedRow(relation: $relation), fields: $fields, actingUser: $actingUser);
 		}
 
 		self::assertDecisionFieldsValid(fields: $edit->fields);
@@ -989,7 +993,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws CustomValidationException When the decision is unknown or contradicts the skip flag.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function assertDecisionShape(array $fields): void {
 		if (array_key_exists('decision', $fields) === false) {
@@ -1050,7 +1054,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function stampDecider(EntityRelation $relation, ?IUser $actingUser): void {
 		if ($relation->getRedactionDecision() === EntityRelation::DECISION_UNDECIDED) {
@@ -1060,7 +1064,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 
 		$relation->setDecidedBy($actingUser?->getUID());
-		$relation->setDecidedAt(new \DateTime());
+		$relation->setDecidedAt(new DateTime());
 	}//end stampDecider()
 
 	/**
@@ -1101,7 +1105,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The audited change, empty when nothing changed.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
 	private static function applyCapacityConfirmation(EntityRelation $relation, array $fields, ?IUser $actingUser): array {
 		if (array_key_exists('capacity', $fields) === false || $relation->getCapacityApplied() === $fields['capacity']) {
@@ -1125,27 +1129,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 */
 	private static function applyDecisionChanges(EntityRelation $relation, array $fields): array {
-		$changedFields = [];
-
-		// Compare as multiset — same UUIDs in different order is a
-		// semantic no-op for redaction policy. Storage preserves
-		// operator-supplied order; only the diff check normalises.
-		if (array_key_exists('bases', $fields) === true
-			&& self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === false
-		) {
-			$changedFields['bases'] = ['previous' => $relation->getBases(), 'new' => $fields['bases']];
-			$relation->setBases($fields['bases']);
-		}
-
-		if (array_key_exists('skipAnonymization', $fields) === true
-			&& $relation->getSkipAnonymization() !== $fields['skipAnonymization']
-		) {
-			$changedFields['skipAnonymization'] = [
-				'previous' => $relation->getSkipAnonymization(),
-				'new' => $fields['skipAnonymization'],
-			];
-			$relation->setSkipAnonymization($fields['skipAnonymization']);
-		}
+		$changedFields = self::applyBasesAndSkipChanges(relation: $relation, fields: $fields);
 
 		// The decision and the skip flag say the same thing. A flipped flag is a
 		// decision, recorded on the row; the change it announces stays the flag.
@@ -1170,6 +1154,40 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $changedFields;
 	}//end applyDecisionChanges()
+
+	/**
+	 * Apply the supplied `bases` and `skipAnonymization` to the relation and list what changed.
+	 *
+	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param array          $fields   Validated decision-metadata fields.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
+	 */
+	private static function applyBasesAndSkipChanges(EntityRelation $relation, array $fields): array {
+		$changedFields = [];
+
+		// Compare as multiset — same UUIDs in different order is a
+		// semantic no-op for redaction policy. Storage preserves
+		// operator-supplied order; only the diff check normalises.
+		if (array_key_exists('bases', $fields) === true
+			&& self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === false
+		) {
+			$changedFields['bases'] = ['previous' => $relation->getBases(), 'new' => $fields['bases']];
+			$relation->setBases($fields['bases']);
+		}
+
+		if (array_key_exists('skipAnonymization', $fields) === true
+			&& $relation->getSkipAnonymization() !== $fields['skipAnonymization']
+		) {
+			$changedFields['skipAnonymization'] = [
+				'previous' => $relation->getSkipAnonymization(),
+				'new' => $fields['skipAnonymization'],
+			];
+			$relation->setSkipAnonymization($fields['skipAnonymization']);
+		}
+
+		return $changedFields;
+	}//end applyBasesAndSkipChanges()
 
 	/**
 	 * Multiset-equality on two `bases` values.
@@ -1253,7 +1271,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * the stored link is still `$expectedUuid` (null: none), so two reviewers
 	 * taking a first decision at once cannot both link theirs.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * A relation that is not the stored row (the Files port takes the Kernel EntityRelationInterface) is
+	 * read by its id first.
+	 *
+	 * @param EntityRelationInterface $relation The relation.
 	 * @param string $decisionUuid The decision's uuid.
 	 * @param string|null $expectedUuid The link the caller read before deciding; only read when guarded.
 	 * @param bool $guarded Whether to write only while the stored link is still `$expectedUuid`.
@@ -1262,17 +1283,18 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws DecisionConflictException When guarded and the stored link changed in the meantime.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
 	public function linkDecision(
-		EntityRelation $relation,
+		EntityRelationInterface $relation,
 		string $decisionUuid,
 		?string $expectedUuid = null,
 		bool $guarded = false,
 	): EntityRelation {
+		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
 			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
@@ -1281,6 +1303,23 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $this->update(entity: $relation);
 	}//end linkDecision()
+
+	/**
+	 * The stored row behind a relation: the relation itself when it is one, else the row with its id.
+	 *
+	 * @param EntityRelationInterface $relation The relation.
+	 *
+	 * @return EntityRelation The stored row.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When a relation that is not the row names no stored id.
+	 */
+	private function storedRow(EntityRelationInterface $relation): EntityRelation {
+		if ($relation instanceof EntityRelation) {
+			return $relation;
+		}
+
+		return $this->find(id: (int)$relation->getId());
+	}//end storedRow()
 
 	/**
 	 * The update that points one relation at a decision, before its guard.

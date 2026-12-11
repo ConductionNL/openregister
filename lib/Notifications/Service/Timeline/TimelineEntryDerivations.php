@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 /**
  * The references, mentions and text blocks a written entry's text produces.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final readonly class TimelineEntryDerivations {
 	/**

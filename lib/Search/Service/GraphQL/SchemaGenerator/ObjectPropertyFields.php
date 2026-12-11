@@ -57,7 +57,7 @@ class ObjectPropertyFields {
 		$fields = [];
 		$withheld = 0;
 
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			if (is_array(value: $property) === false) {
 				continue;
 			}
@@ -90,7 +90,7 @@ class ObjectPropertyFields {
 	 *
 	 * @return array<string, mixed> The field
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function withheldField(int $withheld): array {
 		return [

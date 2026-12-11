@@ -27,6 +27,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -244,9 +245,8 @@ class LinksControllersGoldenTest extends TestCase {
 	 * @param string $scenario   The scenario.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider caseProvider
 	 */
+	#[DataProvider('caseProvider')]
 	public function testTheActionAnswersAsRecorded(string $controller, string $action, string $scenario): void {
 		$key    = substr(strrchr($controller, '\\'), 1) . '::' . $action . ' ' . $scenario;
 		$actual = $this->outcome(controller: $controller, action: $action, scenario: $scenario);

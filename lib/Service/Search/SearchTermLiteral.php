@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * A literal search term and its wildcard flags.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final readonly class SearchTermLiteral {
 
@@ -41,6 +41,8 @@ final readonly class SearchTermLiteral {
 	 * @param string $value            Literal text, wildcards already stripped.
 	 * @param bool   $leadingWildcard  Whether the term began with `*`.
 	 * @param bool   $trailingWildcard Whether the term ended with `*`.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public string $value = '',

@@ -38,11 +38,11 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
-use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -205,24 +205,6 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	private string $appName = AppIdentity::APP_ID;
 
 	/**
-	 * Unique identifier for the OpenRegister application.
-	 *
-	 * Used to check its installation and status.
-	 *
-	 * @var string $openRegisterAppId The ID of the OpenRegister app.
-	 */
-	private const OPENREGISTER_APP_ID = 'openregister';
-
-	/**
-	 * Minimum required version of the OpenRegister application.
-	 *
-	 * Required for compatibility and functionality.
-	 *
-	 * @var string $minOpenRegisterVersion Minimum required version of OpenRegister.
-	 */
-	private const MIN_OPENREGISTER_VERSION = '0.1.7';
-
-	/**
 	 * Tables counted in the database statistics, by result column.
 	 *
 	 * @var array<string, string>
@@ -267,9 +249,9 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	/**
 	 * Container for lazy loading services to break circular dependencies
 	 *
-	 * @var IAppContainer|null
+	 * @var ContainerInterface|null
 	 */
-	private ?IAppContainer $container = null;
+	private ?ContainerInterface $container = null;
 
 	/**
 	 * Constructor for SettingsService
@@ -277,7 +259,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @param IConfig $config Configuration service
 	 * @param LoggerInterface $logger Logger
 	 * @param IDBConnection $db Database connection
-	 * @param IAppContainer|null $container Container for lazy loading (optional)
+	 * @param ContainerInterface|null $container Container for lazy loading (optional)
 	 * @param ValidationOperationsHandler|null $validOpsHandler Validation operations handler
 	 * @param SearchBackendHandler|null $searchBackendHandler Search backend handler
 	 * @param LlmSettingsHandler|null $llmSettingsHandler LLM settings handler
@@ -295,7 +277,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		IConfig $config,
 		LoggerInterface $logger,
 		IDBConnection $db,
-		?IAppContainer $container = null,
+		?ContainerInterface $container = null,
 		?ValidationOperationsHandler $validOpsHandler = null,
 		?SearchBackendHandler $searchBackendHandler = null,
 		?LlmSettingsHandler $llmSettingsHandler = null,
@@ -333,7 +315,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @return array|null The pending write, or null to write through.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function drafted(string $domain, array $data): ?array {
 		return $this->draftGate?->draftIfEnabled(domain: $domain, payload: $data);
@@ -377,7 +359,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated LLM settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateLLMSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_LLM, data: $data);
@@ -409,7 +391,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated file settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateFileSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_FILE, data: $data);
@@ -452,7 +434,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated object settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateObjectSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_OBJECT, data: $data);
@@ -482,7 +464,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated retention settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateRetentionSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_RETENTION, data: $data);
@@ -512,7 +494,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated archival settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateArchivalSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_ARCHIVAL, data: $data);
@@ -581,7 +563,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateSettings(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_SETTINGS, data: $data);
@@ -622,7 +604,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated RBAC settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateRbacSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_RBAC, data: $data);
@@ -656,7 +638,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *               drafting is on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateOrganisationSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_ORGANISATION, data: $data);
@@ -736,7 +718,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return array Updated multitenancy settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function updateMultitenancySettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_MULTITENANCY, data: $data);
@@ -979,7 +961,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * in the OpenRegister system. It uses optimized SQL queries to fetch all counts
 	 * in a single database roundtrip for better performance.
 	 *
-	 * @return array<string, mixed> Statistics array with warnings and totals
+	 * @return array<string, mixed> Statistics array with warnings and totals, or `error` and `message` when the counts failed
 	 *
 	 * @psalm-return array{
 	 *     timestamp: int,
@@ -1011,7 +993,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *         memory_limit: string,
 	 *         max_execution_time: string
 	 *     }
-	 * }
+	 * }|array{error: string, message: string}
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */

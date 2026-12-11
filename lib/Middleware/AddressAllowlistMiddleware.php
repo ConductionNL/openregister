@@ -112,6 +112,7 @@ class AddressAllowlistMiddleware extends Middleware {
 	 * @throws \Exception The exception itself, when it is not a refusal of this middleware.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller|string $controller, string $methodName, \Exception $exception): JSONResponse {
 		if (($exception instanceof AddressNotAllowedException) === false) {

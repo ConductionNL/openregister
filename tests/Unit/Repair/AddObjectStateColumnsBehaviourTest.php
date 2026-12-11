@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Repair\AddObjectStateColumns;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,11 +33,11 @@ use RuntimeException;
  */
 class AddObjectStateColumnsBehaviourTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $magicMapper;
+	private ObjectTablesInterface&MockObject $magicMapper;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
-		$this->magicMapper = $this->createMock(MagicMapperInterface::class);
+		$this->magicMapper = $this->createMock(ObjectTablesInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 

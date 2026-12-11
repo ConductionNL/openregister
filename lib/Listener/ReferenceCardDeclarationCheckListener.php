@@ -33,7 +33,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<SchemaDeclarationChecksEvent>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 final class ReferenceCardDeclarationCheckListener implements IEventListener {
 
@@ -71,14 +71,14 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 	 *
 	 * @throws \Exception When the card names something the schema does not have.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function checkReferenceCard(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ReferenceCardDeclaration::ANNOTATION);
 		$annotation->faults()->refuseWith(
 			messages: ReferenceCardDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkReferenceCard()

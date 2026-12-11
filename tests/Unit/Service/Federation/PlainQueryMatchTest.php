@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 
 use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,10 +91,10 @@ class PlainQueryMatchTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unreadableConditions
 	 *
 	 * @param mixed $wanted The condition.
 	 */
+	#[DataProvider('unreadableConditions')]
 	public function testAConditionThatIsNotPlainAdmitsNothing(mixed $wanted): void {
 		$this->assertFalse($this->match->admits(filters: ['status' => $wanted], data: ['status' => 'open']));
 	}

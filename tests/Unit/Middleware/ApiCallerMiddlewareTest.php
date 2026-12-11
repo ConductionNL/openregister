@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -96,7 +96,7 @@ final class ApiCallerMiddlewareTest extends TestCase {
 			}
 		);
 
-		$negotiator = $this->createMock(ApiVersionNegotiator::class);
+		$negotiator = $this->createMock(ApiVersionsInterface::class);
 		$served = new ApiVersion(id: '1', lifecycle: new ApiVersionLifecycle(status: ApiVersion::STATUS_SUPPORTED));
 		$negotiator->method('negotiate')->willReturn(new ApiVersionNegotiation(null, $served, ApiVersionNegotiation::SOURCE_DEFAULT));
 
@@ -106,5 +106,48 @@ final class ApiCallerMiddlewareTest extends TestCase {
 		$this->assertSame($response, $middleware->afterController(null, 'index', $response));
 
 		return $recorded[0];
+	}
+
+	public function testARequestWithoutAPathIsNotAnApiCall(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturn('');
+
+		$recorder = $this->createMock(ApiCallRecorder::class);
+		$recorder->expects($this->never())->method('principal');
+		$recorder->expects($this->never())->method('recordCall');
+		$negotiator = $this->createMock(ApiVersionsInterface::class);
+		$negotiator->expects($this->never())->method('negotiate');
+
+		$middleware = new ApiCallerMiddleware(
+			$request,
+			new ApiCallerServices($recorder, $negotiator),
+			$this->createMock(CallerRateLimiter::class),
+			$this->createMock(CallerPolicy::class)
+		);
+		$middleware->beforeController(null, 'index');
+		$response = new Response();
+		$this->assertSame($response, $middleware->afterController(null, 'index', $response));
+	}
+
+	public function testAServedCallWhosePathIsGoneByTheEndIsNotRecorded(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturnOnConsecutiveCalls('/api/objects/zaken/zaak', '');
+		$policy = $this->createMock(CallerPolicy::class);
+		$policy->method('allowsAddress')->willReturn(true);
+		$limiter = $this->createMock(CallerRateLimiter::class);
+		$limiter->method('consume')->willReturn(null);
+
+		$recorder = $this->createMock(ApiCallRecorder::class);
+		$recorder->method('principal')->willReturn('leverancier');
+		$recorder->expects($this->never())->method('recordCall');
+		$negotiator = $this->createMock(ApiVersionsInterface::class);
+		$served = new ApiVersion(id: '1', lifecycle: new ApiVersionLifecycle(status: ApiVersion::STATUS_SUPPORTED));
+		$negotiator->expects($this->once())->method('negotiate')
+			->willReturn(new ApiVersionNegotiation(null, $served, ApiVersionNegotiation::SOURCE_DEFAULT));
+
+		$middleware = new ApiCallerMiddleware($request, new ApiCallerServices($recorder, $negotiator), $limiter, $policy);
+		$middleware->beforeController(null, 'index');
+		$response = new Response();
+		$this->assertSame($response, $middleware->afterController(null, 'index', $response));
 	}
 }

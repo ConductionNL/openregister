@@ -47,6 +47,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class DateHistogramUnionIntervalTest extends TestCase {
 

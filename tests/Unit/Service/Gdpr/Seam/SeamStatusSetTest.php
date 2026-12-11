@@ -43,7 +43,7 @@ final class SeamStatusSetTest extends TestCase {
 
 		$set->assert(status: 'held');
 
-		$this->assertSame(expected: ['done', 'held'], actual: $set->allowed);
+		$this->assertSame(['done', 'held'], $set->allowed);
 	}//end testAnAllowedStatusPasses()
 
 	/**
@@ -54,8 +54,8 @@ final class SeamStatusSetTest extends TestCase {
 	public function testAnotherStatusIsRefused(): void {
 		$set = new SeamStatusSet(resultName: 'Erasure', allowed: ['done', 'held']);
 
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'Erasure status "Done" is invalid; expected one of: done, held');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Erasure status "Done" is invalid; expected one of: done, held');
 
 		$set->assert(status: 'Done');
 	}//end testAnotherStatusIsRefused()

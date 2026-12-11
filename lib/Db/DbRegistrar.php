@@ -63,6 +63,14 @@ final class DbRegistrar {
 	 */
 	public const BINDINGS = [
 		AccessLinkMapperInterface::class => AccessLinkMapper::class,
+		// Core's audit ports: the history is the audit trail mapper itself (its Core interface extends
+		// the port), the recorder a Core adapter over that interface. The mapper is bound by Compliance.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface::class => AuditTrailMapperInterface::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class,
+		// The one-object audit write, the same shared mapper (its Core interface extends the port).
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface::class => AuditTrailMapperInterface::class,
+		// The MCP tool-call write (a refused call included), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
@@ -84,6 +92,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface::class => MagicMapper::class,
 		MagicTableMaintenanceInterface::class => MagicMapper::class,
 		MagicTableRowReaderInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => MagicMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface::class => MagicMapper::class,
 		ObjectReadStateMapperInterface::class => ObjectReadStateMapper::class,
 		ObjectRelationMapperInterface::class => ObjectRelationMapper::class,
 		OrganisationMapperInterface::class => OrganisationMapper::class,
@@ -91,7 +101,10 @@ final class DbRegistrar {
 		RegistrySubscriptionMapperInterface::class => RegistrySubscriptionMapper::class,
 		RelatedRowRbacInterface::class => MagicRbacHandler::class,
 		\OCA\OpenRegister\Db\SchemaChangelogMapperInterface::class => \OCA\OpenRegister\Db\SchemaChangelogMapper::class,
-		SchemaCatalogInterface::class => SchemaCatalog::class,
+		// Lazy: a consumer that never reaches a mapper does not build it (the
+		// MagicMapper and its handlers above all). SchemaCatalog stays for code
+		// that holds the three mappers already.
+		SchemaCatalogInterface::class => LazySchemaCatalog::class,
 		SchemaMapperInterface::class => SchemaMapper::class,
 		\OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class => \OCA\OpenRegister\Db\SchemaRunEntryMapper::class,
 		StateHistoryMapperInterface::class => StateHistoryMapper::class,

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use PHPUnit\Framework\TestCase;
@@ -29,9 +29,9 @@ use ReflectionClass;
  * 🔑 THE TWO VERBS MUST RESOLVE TO ONE METHOD. Two implementations of "release
  * this lock" is how one of them grows a check the other does not have.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
  */
 class LockRoutesTest extends TestCase {
 
@@ -78,7 +78,7 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testDeleteOnTheLockIsDeclared(): void {
 		$onLock = $this->lockRoutes(suffix: 'lock');
@@ -99,7 +99,7 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testBothReleaseVerbsReachTheSameMethod(): void {
 		$deleteTarget = ($this->lockRoutes(suffix: 'lock')['DELETE'] ?? '');
@@ -121,12 +121,44 @@ class LockRoutesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testTheTargetMethodsExist(): void {
 		$reflection = new ReflectionClass(ObjectsController::class);
 
 		$this->assertTrue($reflection->hasMethod('lock'));
 		$this->assertTrue($reflection->hasMethod('unlock'));
+		$this->assertTrue($reflection->hasMethod('breakLock'));
+	}
+
+	/**
+	 * An administrator's break has its own route, apart from the plain release.
+	 *
+	 * The break writes `lock.broken` naming the displaced holder; folding it
+	 * into `/unlock` would either audit every release as a break or none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	public function testTheBreakHasItsOwnRoute(): void {
+		$onBreak = $this->lockRoutes(suffix: 'lock/break');
+
+		$this->assertSame(['POST' => 'objects#breakLock'], $onBreak);
+		$this->assertNotSame('objects#unlock', $onBreak['POST']);
+	}
+
+	/**
+	 * The break route is admin-only at the framework too: no NoAdminRequired.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 */
+	public function testTheBreakIsNotOpenedToNonAdministrators(): void {
+		$method = (new ReflectionClass(ObjectsController::class))->getMethod('breakLock');
+
+		$this->assertStringNotContainsString('@NoAdminRequired', (string) $method->getDocComment());
+		$this->assertSame([], $method->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class));
 	}
 }//end class

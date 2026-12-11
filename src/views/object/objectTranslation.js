@@ -54,6 +54,34 @@ export function canTranslate({ isAdmin, languages, translatable }) {
 }
 
 /**
+ * The object with each translatable field's `{lang: value}` map from a read
+ * with `_translations=all`. The page holds one negotiated string per
+ * translatable field (the reader's language, or its fallback); saving that
+ * would store the reader's text as the default language and drop the other
+ * languages (register-i18n, the same fault #14524 fixed in the record form).
+ *
+ * @param {object} object The object as the page holds it.
+ * @param {object|null} all The same object read with `_translations=all`.
+ * @param {string[]} translatable The schema's translatable property names.
+ * @return {object|null} The object with every language, or null without a read to build on.
+ * @spec openspec/specs/register-i18n/spec.md
+ */
+export function withAllLanguages(object, all, translatable) {
+	if (!object || !all || typeof all !== 'object') {
+		return null
+	}
+
+	const updated = { ...object }
+	for (const property of translatable || []) {
+		const value = all[property]
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			updated[property] = { ...value }
+		}
+	}
+	return updated
+}
+
+/**
  * The object with the translated values put in their target language. A
  * value that is still a plain string is the legacy Dutch value, so it becomes
  * `{ nl: value }` first, as BulkTranslationService reads it.
@@ -105,4 +133,24 @@ export function draftedAndSkipped(result) {
 		}
 	}
 	return { drafted, skipped }
+}
+
+/**
+ * The store's register or schema when it is the one a record names (by id,
+ * slug or uuid, as the record address may carry any of them), else null.
+ * The record page has already loaded both into the stores, so the Translate
+ * facts can be read from them instead of asking the server again.
+ *
+ * @param {object|null} item The store's active register or schema.
+ * @param {string|number} reference The record address's register or schema.
+ * @return {object|null} The item, or null when it is another one or missing.
+ * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ */
+export function sameRecord(item, reference) {
+	if (!item || reference === undefined || reference === null || reference === '') {
+		return null
+	}
+	const wanted = String(reference)
+	const names = [item.id, item.slug, item.uuid].filter((value) => value !== undefined && value !== null && value !== '')
+	return names.some((value) => String(value) === wanted) ? item : null
 }

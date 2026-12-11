@@ -289,13 +289,13 @@ describe('the run page', () => {
 	 */
 	function serve(run) {
 		axios.get.mockImplementation((url) => {
-			if (url === `/apps/openregister/api/flow-runs/${run.uuid}`) {
+			if (url === `/apps/openregister/api/v1/flow-runs/${run.uuid}`) {
 				return Promise.resolve({ data: run })
 			}
-			if (url === '/apps/openregister/api/flows/flow-1') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1') {
 				return Promise.resolve({ data: FLOW })
 			}
-			if (url === '/apps/openregister/api/flows/flow-1/versions') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1/versions') {
 				return Promise.resolve({
 					data: {
 						results: [
@@ -304,7 +304,7 @@ describe('the run page', () => {
 					},
 				})
 			}
-			if (url === '/apps/openregister/api/flow/node-catalog') {
+			if (url === '/apps/openregister/api/v1/flow/node-catalog') {
 				return Promise.resolve({ data: CATALOG })
 			}
 			if (url.endsWith('/objects')) {
@@ -354,6 +354,23 @@ describe('the run page', () => {
 		})
 	})
 
+	it('shows a run parked for consent as waiting, not as failed', async () => {
+		const parked = {
+			...FAILED_RUN,
+			status: 'awaiting_consent',
+			log: [],
+			error: 'Waiting for "m.jansen" to allow "admin" to act as them.',
+		}
+		serve(parked)
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.failure).toBeNull()
+		expect(vm.consentWait).toEqual({
+			title: 'Waiting for consent',
+			error: parked.error,
+		})
+	})
+
 	it('says there is no such run and stays put', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowRunDetail, { uuid: 'gone' })
@@ -373,7 +390,7 @@ describe('the run page', () => {
 		expect(vm.canResume).toBe(false)
 		await vm.retry()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flow-runs/run-1/retry',
+			'/apps/openregister/api/v1/flow-runs/run-1/retry',
 			{},
 		)
 		expect(vm.$router.push).toHaveBeenCalledWith({
@@ -416,13 +433,13 @@ describe('the flow overview', () => {
 
 	it('loads the flow, its versions, step names and runs', async () => {
 		axios.get.mockImplementation((url, options) => {
-			if (url === '/apps/openregister/api/flows/flow-1') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1') {
 				return Promise.resolve({ data: FLOW })
 			}
-			if (url === '/apps/openregister/api/flow/node-catalog') {
+			if (url === '/apps/openregister/api/v1/flow/node-catalog') {
 				return Promise.resolve({ data: CATALOG })
 			}
-			if (url === '/apps/openregister/api/flow-runs') {
+			if (url === '/apps/openregister/api/v1/flow-runs') {
 				expect(options.params.flowId).toBe('flow-1')
 				return Promise.resolve({
 					data: {
@@ -463,6 +480,18 @@ describe('the flow overview', () => {
 		expect(vm.filteredRuns.map((run) => run.uuid)).toEqual(['run-1'])
 	})
 
+	it('a queued or running run is not yet the last run (REQ-FS-012)', () => {
+		const vm = makeVm(FlowOverview, { id: 'flow-1' })
+		vm.runs = [
+			{ uuid: 'run-q', status: 'queued' },
+			{ uuid: 'run-r', status: 'running' },
+			{ uuid: 'run-done', status: 'completed' },
+		]
+		expect(vm.lastRun.uuid).toBe('run-done')
+		vm.runs = [{ uuid: 'run-q', status: 'queued' }]
+		expect(vm.lastRun).toBeNull()
+	})
+
 	it('says there is no such flow', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowOverview, { id: 'gone' })
@@ -477,7 +506,7 @@ describe('the flow overview', () => {
 		vm.flow = { ...FLOW }
 		await vm.toggleEnabled()
 		expect(axios.put).toHaveBeenCalledWith(
-			'/apps/openregister/api/flows/flow-1',
+			'/apps/openregister/api/v1/flows/flow-1',
 			{ enabled: false },
 		)
 		expect(vm.flow.enabled).toBe(false)
@@ -518,7 +547,7 @@ describe('the flow overview', () => {
 		vm.flow = { ...FLOW, owner: null }
 		await vm.adopt()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flows/flow-1/adopt',
+			'/apps/openregister/api/v1/flows/flow-1/adopt',
 			{},
 		)
 		expect(vm.flow.owner).toBe('admin')

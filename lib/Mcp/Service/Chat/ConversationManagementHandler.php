@@ -35,9 +35,8 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 
 /**
@@ -84,10 +83,9 @@ class ConversationManagementHandler {
 	/**
 	 * Constructor
 	 *
-	 * @param ConversationStores        $stores          Conversation and message rows.
-	 * @param SettingsServiceInterface  $settingsService Settings service.
-	 * @param ResponseGenerationHandler $responseHandler Response handler for API calls.
-	 * @param LoggerInterface           $logger          Logger.
+	 * @param ConversationStores       $stores          Conversation and message rows.
+	 * @param AppSettingsInterface $settingsService Settings service.
+	 * @param LoggerInterface          $logger          Logger.
 	 *
 	 * @return void
 	 *
@@ -95,8 +93,7 @@ class ConversationManagementHandler {
 	 */
 	public function __construct(
 		private readonly ConversationStores $stores,
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly ResponseGenerationHandler $responseHandler,
+		private readonly AppSettingsInterface $settingsService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -162,13 +159,6 @@ class ConversationManagementHandler {
 		$prompt .= "that starts with this message:\n\n";
 		$prompt .= "\"{$firstMessage}\"\n\n";
 		$prompt .= 'Title:';
-
-		if ($chatProvider === 'fireworks') {
-			// The OpenAI-compatible call has always run first for Fireworks;
-			// its result is replaced by the Fireworks call below.
-			$chat = new OpenAIChat($config);
-			$chat->generateText($prompt);
-		}
 
 		$title = trim($this->runPrompt(target: new PromptTarget(chatProvider: $chatProvider, config: $config), prompt: $prompt), '"\'');
 
@@ -307,31 +297,13 @@ class ConversationManagementHandler {
 	private function runPrompt(PromptTarget $target, string $prompt): string {
 		$chatProvider = $target->chatProvider;
 		$config = $target->config;
-		if ($chatProvider === 'fireworks') {
-			// Use ResponseGenerationHandler's Fireworks method via reflection.
-			$reflectionClass = new ReflectionClass($this->responseHandler);
-			$method = $reflectionClass->getMethod('callFireworksChatAPI');
-
-			/*
-			 * @psalm-suppress UndefinedPropertyFetch LLPhant\OpenAIConfig has dynamic properties
-			 */
-
-			return $method->invoke(
-				$this->responseHandler,
-				$config->apiKey,
-				$config->model,
-				$config->url,
-				$prompt
-			);
-		}
-
 		if ($chatProvider === 'ollama') {
 			// Use native Ollama chat.
 			$chat = new OllamaChat($config);
 			return $chat->generateText($prompt);
 		}
 
-		// OpenAI chat.
+		// OpenAI, and Fireworks through its OpenAI-compatible URL (as ResponseGenerationHandler does).
 		$chat = new OpenAIChat($config);
 		return $chat->generateText($prompt);
 	}//end runPrompt()

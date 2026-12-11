@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
+use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RecordMetadataConditions;
 use OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions;
 use OCP\IGroupManager;
@@ -179,9 +180,16 @@ class ConditionMatcher {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = $this->unwrapResolvedRelation(
-				value: $this->getObjectValue(object: $object, property: $property)
-			);
+			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
+			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
+			if (NestedMatchPath::isNested(key: (string)$property) === false) {
+				$objectValue = $this->unwrapResolvedRelation(value: $objectValue);
+			}
+
+			if (NestedMatchPath::isNested(key: (string)$property) === true) {
+				$objectValue = NestedMatchPath::containable(value: $objectValue, condition: $value);
+			}
+
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
 			}
@@ -328,7 +336,8 @@ class ConditionMatcher {
 	}//end unwrapResolvedRelation()
 
 	/**
-	 * Get a value from the object: `@self` for an underscore-prefixed property, else the body
+	 * Get a value from the object: `@self` for an underscore-prefixed property, a nested
+	 * path walked into an object property (openregister#1472), else the body
 	 *
 	 * See {@see RecordMetadataConditions::valueIn()}. A key that names no record
 	 * metadata never reaches this: {@see objectMatchesConditions()} refuses it first.
@@ -339,6 +348,11 @@ class ConditionMatcher {
 	 * @return mixed Property value or null
 	 */
 	private function getObjectValue(array $object, string $property): mixed {
+		$path = NestedMatchPath::parse(key: $property);
+		if ($path !== null) {
+			return $path->valueIn(data: $object);
+		}
+
 		return $this->metadataConditions->valueIn(object: $object, property: $property);
 	}//end getObjectValue()
 

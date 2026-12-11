@@ -21,6 +21,8 @@ use OCA\OpenRegister\Controller\Support\ResultWindow;
 class SearchTrailControllerDeepTest extends TestCase {
 	private SearchTrailController $controller;
 	private IRequest|MockObject $request;
+
+	private SearchTrailMapper|MockObject $searchTrailMapper;
 	private SearchTrailService|MockObject $searchTrailService;
 	private IUserSession|MockObject $userSession;
 	private IGroupManager|MockObject $groupManager;
@@ -42,7 +44,7 @@ class SearchTrailControllerDeepTest extends TestCase {
 			'openregister',
 			$this->request,
 			$this->searchTrailService,
-			$this->createMock(SearchTrailMapper::class),
+			$this->searchTrailMapper = $this->createMock(SearchTrailMapper::class),
 			$this->userSession,
 			$this->groupManager
 		);
@@ -67,7 +69,7 @@ class SearchTrailControllerDeepTest extends TestCase {
 	}
 
 	public function testDestroyNotFound(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new DoesNotExistException('not found'));
 
 		$response = $this->controller->destroy(999);
@@ -76,7 +78,7 @@ class SearchTrailControllerDeepTest extends TestCase {
 	}
 
 	public function testDestroyException(): void {
-		$this->searchTrailService->method('getSearchTrail')
+		$this->searchTrailMapper->method('find')
 			->willThrowException(new \Exception('delete error'));
 
 		$response = $this->controller->destroy(1);
@@ -85,6 +87,8 @@ class SearchTrailControllerDeepTest extends TestCase {
 	}
 
 	public function testDestroyMultiple(): void {
+		$this->request->method('getParam')->willReturn([1]);
+		$this->searchTrailMapper->method('find')->willReturn(new \OCA\OpenRegister\Db\SearchTrail());
 		$response = $this->controller->destroyMultiple();
 
 		$this->assertEquals(200, $response->getStatus());

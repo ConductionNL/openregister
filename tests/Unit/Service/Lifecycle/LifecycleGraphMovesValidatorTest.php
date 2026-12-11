@@ -15,12 +15,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator;
@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
  */
 class LifecycleGraphMovesValidatorTest extends TestCase {
 
@@ -114,6 +115,22 @@ class LifecycleGraphMovesValidatorTest extends TestCase {
 	public function testAnInvalidDeclarationIsRefused(array $graph, array $expected): void {
 		$this->assertSame($expected, self::codes($graph));
 	}//end testAnInvalidDeclarationIsRefused()
+
+	public function testASideMoveThatIsNotAnObjectIsNamed(): void {
+		$errors = (new LifecycleGraphMovesValidator())->validate(graph: ['sideMoves' => ['suspend' => 'yes']], schema: self::SCHEMA, field: 'status');
+
+		$this->assertSame(
+			[['code' => 'lifecycle-graph-sidemove-invalid', 'message' => 'x-openregister-lifecycle.graph.sideMoves "suspend" must be an object.']],
+			$errors
+		);
+	}//end testASideMoveThatIsNotAnObjectIsNamed()
+
+	public function testAFormPropertyThatIsNotAStringIsShownByItsType(): void {
+		$errors = (new LifecycleGraphMovesValidator())->validate(graph: ['form' => ['properties' => [42]]], schema: self::SCHEMA, field: 'status');
+
+		$this->assertSame('lifecycle-graph-form-invalid', $errors[0]['code']);
+		$this->assertStringContainsString('property "integer" is not declared', $errors[0]['message']);
+	}//end testAFormPropertyThatIsNotAStringIsShownByItsType()
 
 	public function testTheGraphValidatorReportsTheExtras(): void {
 		$annotation = [

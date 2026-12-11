@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * that is not a plain lower-case identifier is ignored in favour of the
  * default; a submitted one is refused unless `pg_ts_config` lists it.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class TextSearchConfiguration {
 
@@ -92,7 +92,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return bool True on PostgreSQL.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function isPostgres(): bool {
 		return stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -103,7 +103,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The configuration name, a plain identifier.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function configured(): string {
 		$stored = strtolower(trim($this->appConfig->getValueString(self::APP, self::KEY, self::DEFAULT)));
@@ -119,7 +119,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string|null The configuration name, or null when this database does not stem.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function active(): ?string {
 		if ($this->isPostgres() === false) {
@@ -134,7 +134,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string|false The configuration on PostgreSQL, false elsewhere.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function stemming(): string|false {
 		return ($this->active() ?? false);
@@ -145,7 +145,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return list<string> The names, sorted.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function available(): array {
 		if ($this->isPostgres() === false) {
@@ -172,7 +172,7 @@ class TextSearchConfiguration {
 	 *
 	 * @throws InvalidArgumentException When this database does not stem, or does not list the name.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function save(mixed $name): string {
 		$name = $this->validated(name: $name);
@@ -190,7 +190,7 @@ class TextSearchConfiguration {
 	 *
 	 * @throws InvalidArgumentException When it is not usable here.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function validated(mixed $name): string {
 		if ($this->isPostgres() === false) {
@@ -210,67 +210,4 @@ class TextSearchConfiguration {
 
 		return $name;
 	}//end validated()
-
-	/**
-	 * The tsvector expression over one text column, as the GIN index and the query write it.
-	 *
-	 * @param string $config The configuration name, an identifier from {@see self::active()}.
-	 * @param string $column The quoted column reference.
-	 *
-	 * @return string The SQL expression.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
-	 */
-	public static function vector(string $config, string $column): string {
-		return "to_tsvector('".$config."', COALESCE(CAST(".$column." AS TEXT), ''))";
-	}//end vector()
-
-	/**
-	 * The tsvector expression over name, description and summary, as the GIN index and the query write it.
-	 *
-	 * @param string $config The configuration name, an identifier from {@see self::active()}.
-	 * @param string $prefix The table alias with its dot (`t.`), or empty for the index definition.
-	 *
-	 * @return string The SQL expression.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
-	 */
-	public static function metadataVector(string $config, string $prefix=''): string {
-		$parts = [];
-		foreach (['_name', '_description', '_summary'] as $column) {
-			$parts[] = "COALESCE(CAST(".$prefix.$column." AS TEXT), '')";
-		}
-
-		return "to_tsvector('".$config."', ".implode(" || ' ' || ", $parts).")";
-	}//end metadataVector()
-
-	/**
-	 * The functional GIN index a magic table carries for the stemmed metadata match.
-	 *
-	 * @param string $config        The configuration name, an identifier from {@see self::active()}.
-	 * @param string $tableName     The table name without the prefix; the index is named after it.
-	 * @param string $fullTableName The table name with the prefix.
-	 *
-	 * @return string The `CREATE INDEX IF NOT EXISTS` statement.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
-	 */
-	public static function metadataIndexSql(string $config, string $tableName, string $fullTableName): string {
-		return 'CREATE INDEX IF NOT EXISTS '.$tableName.'_tsv_idx ON '.$fullTableName
-			.' USING GIN ('.self::metadataVector(config: $config).')';
-	}//end metadataIndexSql()
-
-	/**
-	 * The query side of the match, with the term already quoted by the caller.
-	 *
-	 * @param string $config     The configuration name.
-	 * @param string $quotedTerm The term as an SQL literal or a bound parameter placeholder.
-	 *
-	 * @return string The SQL expression.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
-	 */
-	public static function query(string $config, string $quotedTerm): string {
-		return "plainto_tsquery('".$config."', ".$quotedTerm.")";
-	}//end query()
 }//end class

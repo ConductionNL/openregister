@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
  * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class ObjectEntityRunLockTest extends TestCase {
 
@@ -72,9 +73,9 @@ final class ObjectEntityRunLockTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 	}//end session()

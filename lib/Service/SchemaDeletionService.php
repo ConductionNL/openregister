@@ -27,11 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -87,13 +87,6 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @var string
 	 */
 	public const ACTION_CASCADE_DELETE = 'schema.cascade_delete';
-
-	/**
-	 * Audit action recorded once for a teardown an operator forced.
-	 *
-	 * @var string
-	 */
-	public const ACTION_FORCED_TEARDOWN = 'schema.teardown_forced';
 
 	/**
 	 * Trigger context for objects removed because their schema is being deleted.
@@ -158,7 +151,11 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	public function deleteObjectsBySchema(RegisterSchemaRef $table, TableDeletionOptions $options = new TableDeletionOptions()): array {
 		$register = $this->stores->registerMapper->find(id: (int)$table->register);
-		$run      = new TableDeletionRun(register: $register, hardDelete: $options->hardDelete, triggeredBy: ($options->triggeredBy ?? self::TRIGGER_BULK_DELETE));
+		$run      = new TableDeletionRun(
+			register: $register,
+			hardDelete: $options->hardDelete,
+			triggeredBy: ($options->triggeredBy ?? self::TRIGGER_BULK_DELETE)
+		);
 
 		return $this->deleteSchemaObjects(run: $run, schemaId: (int)$table->schema);
 	}//end deleteObjectsBySchema()
@@ -328,7 +325,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function cascadeDeleteSchema(
 		Schema $schema,
@@ -428,7 +425,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @return int The number of frozen, archived, locked or unreadable rows.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function countKeptRows(Schema $schema): int {
 		return $this->teardownGuard()->countKept(
@@ -507,7 +504,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 
 		try {
 			$query = ['_rbac' => false, '_multitenancy' => false, '_includeDeleted' => true];
-			return $this->stores->magicMapper->countObjectsInRegisterSchemaTable(query: $query, register: $entry['register'], schema: $schema);
+			return $this->stores->reader->countIn(table: new RegisterSchema(register: $entry['register'], schema: $schema), query: $query);
 		} catch (Throwable $e) {
 			// An unreadable table cannot be counted. Treat it as non-empty so
 			// the guard errs towards keeping data.
@@ -633,7 +630,8 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @return SchemaTeardownGuard
 	 */
 	private function teardownGuard(): SchemaTeardownGuard {
-		return new SchemaTeardownGuard(mapper: $this->stores->magicMapper, db: $this->db, audit: $this->stores->auditTrailMapper);
+		$rows = new WholeTableRows(reader: $this->stores->reader, tables: $this->stores->tables, access: $this->stores->access, db: $this->db);
+		return new SchemaTeardownGuard(rows: $rows, db: $this->db, audit: $this->stores->auditTrailMapper);
 	}//end teardownGuard()
 
 	/**
@@ -700,14 +698,14 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	private function deleteObjectsOfPair(TableDeletionRun $run, Schema $schema): array {
 		$register = $run->register;
 
-		if ($this->stores->magicMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
+		if ($this->stores->tables->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
 			return ['deleted_count' => 0, 'deleted_uuids' => []];
 		}
 
 		// Snapshot BEFORE deleting: the mapper primitive returns only a count, so the
 		// pre-deletion state has to be captured here or it is unrecoverable.
 		$deletedUuids = $this->auditObjectsBeforeDeletion(run: $run, schema: $schema);
-		$deletedCount = $this->stores->magicMapper->deleteObjectsBySchema(register: $register, schema: $schema, hardDelete: $run->hardDelete);
+		$deletedCount = $this->stores->tables->deleteAllIn(table: new RegisterSchema(register: $register, schema: $schema), hardDelete: $run->hardDelete);
 
 		return ['deleted_count' => $deletedCount, 'deleted_uuids' => $deletedUuids];
 	}//end deleteObjectsOfPair()
@@ -733,8 +731,8 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		$uuids = [];
 		foreach ($this->teardownGuard()->rows->all(register: $run->register, schema: $schema) as $object) {
 			$context = (['snapshot' => $object->jsonSerialize()] + $baseContext);
-			$this->stores->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(object: $object, action: self::ACTION_CASCADE_DELETE, context: $context)
+			$this->stores->auditTrailMapper->writeObjectEvent(
+				entry: new ObjectAuditEntry(object: $object, action: self::ACTION_CASCADE_DELETE, context: $context)
 			);
 			if ($object->getUuid() !== null) {
 				$uuids[] = (string)$object->getUuid();
@@ -782,14 +780,14 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 		$schemaId = (int)$schema->getId();
 		$tables = [];
 
-		foreach ($this->stores->magicMapper->getAllRegisterSchemaPairs() as $pair) {
+		foreach ($this->stores->tables->getAllRegisterSchemaPairs() as $pair) {
 			if ((int)$pair['schemaId'] !== $schemaId) {
 				continue;
 			}
 
 			$registerId = (int)$pair['registerId'];
 			$register = $this->registerOfTable(registerId: $registerId, schemaId: $schemaId);
-			$tableName = MagicMapperInterface::TABLE_PREFIX . $registerId . '_' . $schemaId;
+			$tableName = ObjectTablesInterface::TABLE_PREFIX . $registerId . '_' . $schemaId;
 			$tables[] = ['registerId' => $registerId, 'register' => $register, 'tableName' => $tableName];
 		}
 
@@ -845,7 +843,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 */
 	private function dropTable(string $tableName, int $schemaId): bool {
 		try {
-			$this->stores->magicMapper->dropTable(tableName: $tableName);
+			$this->stores->tables->dropTable(tableName: $tableName);
 			return true;
 		} catch (Throwable $e) {
 			// The objects and the schema are already gone and committed. Failing the

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 
 declare(strict_types=1);
@@ -38,6 +38,9 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicMapperLowerIndexTest extends TestCase {
 
@@ -101,8 +104,8 @@ class MagicMapperLowerIndexTest extends TestCase {
 	 * @return void
 	 */
 	private function runCreateIndexes(MagicMapper $mapper, string $tableName, array $properties): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicMapper::class, 'createTableIndexes');
 		$method->setAccessible(true);

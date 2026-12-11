@@ -234,9 +234,19 @@ final class SchemaDeclarationOrder {
 	public const BREAK_GLASS = 355;
 
 	/**
+	 * The relationship-grants declaration (grants-that-follow-a-slot-a-relation-or-a-reason).
+	 */
+	public const RELATIONSHIP_GRANTS = 357;
+
+	/**
 	 * The confidentiality.
 	 */
 	public const CONFIDENTIALITY = 360;
+
+	/**
+	 * The organisation an object's rights follow (object-organisation-from-a-property).
+	 */
+	public const ORGANISATION = 365;
 
 	/**
 	 * The reversible bulk actions (Processes).

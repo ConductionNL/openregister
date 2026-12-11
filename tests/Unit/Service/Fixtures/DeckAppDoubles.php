@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Fixtures;
+namespace OCA\OpenRegister\Tests\Unit\Service\Fixtures;
 
 foreach (['OCA\\Deck\\Service\\CardService', 'OCA\\Deck\\Db\\CardMapper', 'OCA\\Deck\\Service\\BoardService', 'OCA\\Deck\\Service\\StackService'] as $deckStubClass) {
 	if (class_exists($deckStubClass) === false) {

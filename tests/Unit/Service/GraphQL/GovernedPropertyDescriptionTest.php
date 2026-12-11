@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -164,6 +164,33 @@ class GovernedPropertyDescriptionTest extends TestCase {
 		$this->assertStringNotContainsString('salary', (string)$field->description);
 		$this->assertStringNotContainsString('odd', (string)$field->description);
 	}//end testTheObjectTypeStatesHowManyPropertiesAreWithheld()
+
+	/**
+	 * One generator, two callers in turn: each generate() describes the governed
+	 * properties for the caller of that request, never for the one before.
+	 *
+	 * @return void
+	 */
+	public function testOneGeneratorNeverCarriesASchemaAcrossCallers(): void {
+		$current = 'alice';
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(
+			function () use (&$current): IUser {
+				$user = $this->createMock(IUser::class);
+				$user->method('getUID')->willReturn($current);
+				return $user;
+			}
+		);
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->method('findAll')->willReturn([self::schema()]);
+		$generator = new SchemaGenerator($mapper, $session, $this->rbac($session));
+
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'bob';
+		$this->assertNotContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+		$current = 'alice';
+		$this->assertContains('salary', $this->fieldsOfType($generator->generate(), 'PeopleFilter'));
+	}//end testOneGeneratorNeverCarriesASchemaAcrossCallers()
 
 	public function testAnUngovernedSchemaStatesNoWithheldCount(): void {
 		$plain = new Schema();

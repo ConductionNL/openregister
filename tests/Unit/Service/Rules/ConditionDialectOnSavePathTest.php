@@ -70,7 +70,7 @@ class ConditionDialectOnSavePathTest extends TestCase {
 		return new ConditionDialect(
 			ast: new CalculationEvaluator(
 				placeholders: new PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: IUserSession::class)
+					userSession: $this->createMock(IUserSession::class)
 				)
 			)
 		);
@@ -83,7 +83,7 @@ class ConditionDialectOnSavePathTest extends TestCase {
 	 * @return LifecycleConditionEvaluator The evaluator.
 	 */
 	private function evaluator(): LifecycleConditionEvaluator {
-		return new LifecycleConditionEvaluator(new LifecycleConditionReporting($this->createMock(originalClassName: IL10N::class), $this->createMock(originalClassName: LoggerInterface::class)), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck($this->dialect(), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller($this->createMock(originalClassName: IUserSession::class), $this->createMock(originalClassName: IGroupManager::class))));
+		return new LifecycleConditionEvaluator(new LifecycleConditionReporting($this->createMock(IL10N::class), $this->createMock(LoggerInterface::class)), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck($this->dialect(), new \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))));
 
 	}//end evaluator()
 

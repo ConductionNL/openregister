@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * user's rights, the schema's validation and the audit trail all apply. A move
  * the user may not make is left, reported, never forced (design D-1).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 interface ReferenceWriterInterface {
 
@@ -37,7 +37,7 @@ interface ReferenceWriterInterface {
 	 *
 	 * @return bool True when the move was written, false when it was refused by the actor's rights.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function write(ReferenceMove $move, string $actor): bool;
 }//end interface

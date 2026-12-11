@@ -46,7 +46,6 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\CaseTokenControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Service\CaseTokenServiceInterface;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -67,7 +66,7 @@ class CaseTokenController extends Controller {
 	 *
 	 * @var string
 	 */
-	public const THROTTLE_ACTION = ThrottledSurfacesInterface::CASE_LINK_SURFACE;
+	public const THROTTLE_ACTION = 'openregister_case_token';
 
 	/**
 	 * Case-token mint/resolve/revoke service.

@@ -229,12 +229,13 @@ class BulkController extends Controller {
 	}//end refusedSchemaGate()
 
 	/**
-	 * The refusal of a mixed-schema batch naming a schema the caller may not manage, or null.
+	 * The refusal of a mixed-schema batch naming a schema the caller may not manage, or a row naming none, or null.
 	 *
 	 * @param bool         $isMixedSchema Whether the batch names its schema per row.
 	 * @param array<mixed> $objects       The rows.
 	 *
-	 * @return JSONResponse|null 403, or null when every named schema passes or the batch is single-schema.
+	 * @return JSONResponse|null 400 for a row without @self.schema, 403, or null when every row
+	 *                           names a schema that passes or the batch is single-schema.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
 	 */
@@ -248,6 +249,13 @@ class BulkController extends Controller {
 			return null;
 		}
 
+		if ($unmanageable === SchemaManageGateInterface::NO_SCHEMA) {
+			return new JSONResponse(
+				data: ['error' => 'Every object of a mixed-schema bulk write must name its schema in @self.schema.'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
 		return new JSONResponse(
 			data: ['error' => 'User does not have permission to bulk-write objects on schema ' . $unmanageable],
 			statusCode: Http::STATUS_FORBIDDEN
@@ -259,7 +267,7 @@ class BulkController extends Controller {
 	 *
 	 * @return RowSchemaRefsInRegister The pass.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function rowSchemaRefs(): RowSchemaRefsInRegister {
 		return new RowSchemaRefsInRegister(
@@ -271,6 +279,8 @@ class BulkController extends Controller {
 	 * The schema manage gate, built from this controller's collaborators when none was injected.
 	 *
 	 * @return SchemaManageGateInterface The gate.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacCollaborators is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function manageGate(): SchemaManageGateInterface {
 		return ($this->schemaManageGate ?? RbacCollaborators::schemaManageGate(

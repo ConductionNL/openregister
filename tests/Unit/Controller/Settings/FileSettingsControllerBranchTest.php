@@ -207,16 +207,16 @@ class FileSettingsControllerBranchTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetFileExtractionStatsReadsTheChunkTable(): void {
-		$fileMapper = $this->createMock(originalClassName: FileMapper::class);
+		$fileMapper = $this->createMock(FileMapper::class);
 		$fileMapper->method('countAllFiles')->willReturn(120);
 		$fileMapper->method('getTotalFilesSize')->willReturn(3 * 1024 * 1024);
 
-		$chunkMapper = $this->createMock(originalClassName: ChunkMapper::class);
+		$chunkMapper = $this->createMock(ChunkMapper::class);
 		$chunkMapper->method('countFileSourceSummaries')->willReturn(40);
 		$chunkMapper->method('countIndexed')->willReturn(300);
 		$chunkMapper->method('countVectorized')->willReturn(250);
 
-		$textExtraction = $this->createMock(originalClassName: TextExtractionService::class);
+		$textExtraction = $this->createMock(TextExtractionService::class);
 		$textExtraction->method('getStats')->willReturn(
 			[
 				'totalFiles' => 75,
@@ -237,9 +237,9 @@ class FileSettingsControllerBranchTest extends TestCase {
 
 		$data = $this->controller->getFileExtractionStats()->getData();
 
-		$this->assertArrayNotHasKey(key: 'error', array: $data);
+		$this->assertArrayNotHasKey('error', $data);
 		$this->assertSame(
-			expected: [
+			[
 				'success' => true,
 				'totalFiles' => 120,
 				'processedFiles' => 40,
@@ -255,7 +255,7 @@ class FileSettingsControllerBranchTest extends TestCase {
 				'totalChunks' => 60,
 				'totalEntities' => 9,
 			],
-			actual: $data
+			$data
 		);
 	}
 }

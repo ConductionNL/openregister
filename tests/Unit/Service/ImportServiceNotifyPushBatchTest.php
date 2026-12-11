@@ -135,13 +135,13 @@ class ImportServiceNotifyPushBatchTest extends TestCase {
 			->willReturn($this->queue);
 
 		// Slug resolution for the listener (events-enabled variant + post-import checks).
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('test-register');
+		$register = new Register();
+		$register->setSlug('test-register');
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
-		$schemaEntity = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schemaEntity->method('getSlug')->willReturn('test-schema');
+		$schemaEntity = new Schema();
+		$schemaEntity->setSlug('test-schema');
 		$listenerSchemaMapper = $this->createMock(SchemaMapper::class);
 		$listenerSchemaMapper->method('find')->willReturn($schemaEntity);
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -105,7 +105,7 @@ final class ObjectWriteMatchFilters {
 	 */
 	public function __construct(ObjectWritePlan $plan, private readonly IL10N $l10n) {
 		$this->all = ['register' => $plan->register->getId(), 'schema' => $plan->schema->getId()];
-		$this->properties = ($plan->schema->getProperties() ?? []);
+		$this->properties = $plan->schema->getProperties();
 	}//end __construct()
 
 	/**
@@ -118,7 +118,7 @@ final class ObjectWriteMatchFilters {
 	 *
 	 * @throws RuntimeException When the property is neither a schema property nor metadata.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function add(string $property, mixed $value): void {
 		if (str_starts_with($property, self::SELF_PREFIX) === true) {

@@ -28,11 +28,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\MoveObject;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -88,14 +88,14 @@ class UrnService implements UrnServiceInterface {
 	 * @param IURLGenerator $urlGenerator The URL generator.
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param LoggerInterface $logger The logger.
-	 * @param AuditTrailMapperInterface $trail The objects' `moved` entries, which a URN follows after a move.
+	 * @param AuditHistoryInterface     $trail The objects' `moved` entries, which a URN follows after a move.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly AuditHistoryInterface $trail,
 	) {
 	}//end __construct()
 
@@ -271,7 +271,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @return array{register: string, schema: string}|null The ids of its current address.
 	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
+	 * @spec openspec/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
 	 */
 	private function movedTo(string $uuid, array $from): ?array {
 		try {
@@ -309,11 +309,12 @@ class UrnService implements UrnServiceInterface {
 	 * @param string $uuid The object uuid.
 	 *
 	 * @return string
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectApiUrl(array $slugs, string $uuid): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			sprintf(
-				'/apps/openregister/api/objects/%s/%s/%s',
+				'/apps/openregister/api/v1/objects/%s/%s/%s',
 				rawurlencode($slugs['register']),
 				rawurlencode($slugs['schema']),
 				rawurlencode($uuid)
@@ -371,6 +372,7 @@ class UrnService implements UrnServiceInterface {
 	 * Each captures 1=register ref, 2=schema ref, 3=uuid.
 	 *
 	 * @return array<int, string> The regex patterns, in match order.
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectUrlPatterns(): array {
 		$escapedBase = preg_quote(rtrim($this->urlGenerator->getAbsoluteURL('/'), '/'), '/');
@@ -381,7 +383,7 @@ class UrnService implements UrnServiceInterface {
 			$escapedBase,
 			$uuidPattern
 		);
-		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/objects\/%s', $escapedBase, $tail);
+		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/(?:v1\/)?objects\/%s', $escapedBase, $tail);
 		$dir = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/objects\/%s', $escapedBase, $tail);
 
 		return [$hash, $api, $dir];

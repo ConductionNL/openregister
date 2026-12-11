@@ -65,6 +65,7 @@ use Throwable;
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-1
  */
 class CalculationEvaluator implements CalculationEvaluatorInterface {
+	use ListPicking;
 	use PayloadPathWalking;
 	use PropNameReading;
 
@@ -78,7 +79,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md
 	 */
 	public const ARITHMETIC_ALIASES = [
 		'add' => '+',
@@ -363,12 +364,27 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'result' => 'number',
 			'description' => 'The rate of the band a unit falls in, counting units from 1. Null when no band covers it.',
 		],
+		'pick' => [
+			'category' => 'reference',
+			'arity' => 'dict',
+			'operands' => ['from', 'where', 'equals', 'take'],
+			'result' => 'any',
+			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. '
+				.'Reads a case\'s answered property by name.',
+		],
 		'sha256' => [
 			'category' => 'string',
 			'arity' => '1',
 			'operands' => ['any'],
 			'result' => 'string',
 			'description' => 'The lowercase hexadecimal SHA-256 digest of its operand.',
+		],
+		'length' => [
+			'category' => 'string',
+			'arity' => '1',
+			'operands' => ['any'],
+			'result' => 'integer',
+			'description' => 'The number of characters of a text, or of items of a list; 0 when the operand is empty or missing.',
 		],
 	];
 
@@ -528,6 +544,8 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'lit' => $this->placeholders->resolve($args),
 			'concat' => $this->concat(object: $object, args: $args),
 			'sha256' => $this->sha256Of(object: $object, args: $args),
+			'length' => $this->lengthOf(object: $object, args: $args),
+			'pick' => $this->pick(object: $object, args: $args),
 			default => throw new EvaluationException(sprintf('Unknown operator "%s".', $op)),
 		};//end match
 	}//end evaluateValueOperator()
@@ -910,11 +928,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * @param array<string, mixed> $object The object's stored data.
 	 * @param mixed $args Two-operand list.
 	 *
-	 * @return int|float The remainder.
+	 * @return float The remainder.
 	 *
 	 * @throws EvaluationException When fewer than two operands or the divisor is zero/non-numeric.
 	 */
-	private function modulo(array $object, mixed $args): int|float {
+	private function modulo(array $object, mixed $args): float {
 		$this->requireTwoOperands(args: $args, message: '% requires two operands.');
 		$a = $this->evaluateNode(object: $object, expression: $args[0]);
 		$b = $this->evaluateNode(object: $object, expression: $args[1]);
@@ -1918,6 +1936,36 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 
 		return hash('sha256', (string)$value);
 	}//end sha256Of()
+
+	/**
+	 * Length([value]): the characters of a text (multibyte-safe), the items of
+	 * a list, or the characters of a number's or boolean's text form; 0 for a
+	 * missing or null operand, so `{"gt": [{"length": [...]}, n]}` reads a
+	 * missing text as empty.
+	 *
+	 * @param array<string, mixed> $object The object's stored data.
+	 * @param mixed                $args   `[value]` or the bare value.
+	 *
+	 * @return integer The length.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-the-length-operator-counts-characters-or-items
+	 */
+	private function lengthOf(array $object, mixed $args): int {
+		$value = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));
+		if ($value === null) {
+			return 0;
+		}
+
+		if (is_array($value) === true) {
+			return count($value);
+		}
+
+		if (is_bool($value) === true) {
+			$value = json_encode($value);
+		}
+
+		return mb_strlen((string)$value);
+	}//end lengthOf()
 	/**
 	 * The properties an expression reads, derived from the expression itself.
 	 *

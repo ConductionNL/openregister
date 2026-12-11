@@ -24,7 +24,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Notifications\Controller;
 
 use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
@@ -68,7 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * resolvers they share. Splitting it would put the entry's read guard in one
  * class and its write guard in another, which is how the two drift apart.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntriesController extends Controller {
 
@@ -158,7 +159,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
@@ -244,7 +245,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id): JSONResponse {
@@ -282,6 +283,13 @@ class TimelineEntriesController extends Controller {
 		$data['register'] = $scope['register'];
 		$data['schema'] = $scope['schema'];
 
+		// Naming the groups an entry is for is managing who reads it, as setting its visibility is.
+		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []
+			&& $this->visibility->mayManage(object: $object) === false
+		) {
+			return new JSONResponse(['message' => 'Only someone who may manage this object can restrict an entry to groups'], Http::STATUS_FORBIDDEN);
+		}
+
 		$related = $this->resolveRelated(data: $data);
 		if ($related instanceof JSONResponse) {
 			return $related;
@@ -309,6 +317,8 @@ class TimelineEntriesController extends Controller {
 			$entries = $this->writer->writeToMany(objects: $objects, data: $data);
 		} catch (TimelineValidationException $e) {
 			return new JSONResponse(['message' => $e->getMessage(), 'errors' => $e->getErrors()], Http::STATUS_BAD_REQUEST);
+		} catch (EntriesClosedException $e) {
+			return new JSONResponse($e->toResponseBody(), $e->getHttpStatus());
 		} catch (Throwable $e) {
 			return $this->unexpected(exception: $e, context: 'create');
 		}
@@ -333,7 +343,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -391,7 +401,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function update(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -500,7 +510,7 @@ class TimelineEntriesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function source(string $register, string $schema, string $id, string $entryId): JSONResponse {
@@ -566,7 +576,7 @@ class TimelineEntriesController extends Controller {
 	 * Asserted in TimelineEntrySearchServiceTest::testAnEntryOnAnUnreadableObjectIsAbsent
 	 * and ::testAReadThatThrowsIsARefusalRatherThanAFailedSearch.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	#[NoAdminRequired]
 	public function searchEntries(): JSONResponse {

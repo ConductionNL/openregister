@@ -3,7 +3,7 @@
 exports[`vectorization modals DOM golden file: closed 1`] = `""`;
 
 exports[`vectorization modals DOM golden file: failing 1`] = `
-"<x-ncdialog name="Vectorize All Files" size="large" data-on="onClosing">
+"<x-ncdialog name="Vectorize all files" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -18,13 +18,13 @@ exports[`vectorization modals DOM golden file: failing 1`] = `
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for file vectorization. This process will generate vector embeddings for all extracted file chunks.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -32,20 +32,20 @@ exports[`vectorization modals DOM golden file: failing 1`] = `
         <p><strong>Parallel:</strong> Processes chunks in batches with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 File Chunk Prediction</h4>
+        <h4>📊 File chunk prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Files with Completed Extraction:</span><span class="value">12</span></div>
-          <div class="stat highlight"><span class="label">Total Chunks Available:</span><span class="value">345,678</span></div>
-          <div class="stat highlight primary"><span class="label">Chunks to Vectorize:</span><span class="value">345,633</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">13826</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~15 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$25.9225</span></div>
+          <div class="stat"><span class="label">Files with completed extraction:</span><span class="value">12</span></div>
+          <div class="stat highlight"><span class="label">Total chunks available:</span><span class="value">345,678</span></div>
+          <div class="stat highlight primary"><span class="label">Chunks to vectorize:</span><span class="value">345,633</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">13826</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~15 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$25.9225</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
+      <h3>Processing limits</h3>
       <div class="form-group"><label for="max-files">Max Files (0 = all)</label><input id="max-files" type="number" min="0" placeholder="Maximum number of files to process. Set to 0 to process all files."><small>Maximum number of files to process. Set to 0 to process all files.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
-      <h3>File Type Selection</h3>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+      <h3>File type selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which file types to include in the vectorization process. Only files with extracted text and chunks will be processed.</p>
@@ -67,7 +67,7 @@ exports[`vectorization modals DOM golden file: failing 1`] = `
 `;
 
 exports[`vectorization modals DOM golden file: narrowed 1`] = `
-"<x-ncdialog name="Vectorize All Files" size="large" data-on="onClosing">
+"<x-ncdialog name="Vectorize all files" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -76,19 +76,19 @@ exports[`vectorization modals DOM golden file: narrowed 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for file vectorization. This process will generate vector embeddings for all extracted file chunks.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -96,20 +96,20 @@ exports[`vectorization modals DOM golden file: narrowed 1`] = `
         <p><strong>Parallel:</strong> Processes chunks in batches with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 File Chunk Prediction</h4>
+        <h4>📊 File chunk prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Files with Completed Extraction:</span><span class="value">12</span></div>
-          <div class="stat highlight"><span class="label">Total Chunks Available:</span><span class="value">345,678</span></div>
-          <div class="stat highlight primary"><span class="label">Chunks to Vectorize:</span><span class="value">345,633</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">13826</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~15 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$25.9225</span></div>
+          <div class="stat"><span class="label">Files with completed extraction:</span><span class="value">12</span></div>
+          <div class="stat highlight"><span class="label">Total chunks available:</span><span class="value">345,678</span></div>
+          <div class="stat highlight primary"><span class="label">Chunks to vectorize:</span><span class="value">345,633</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">13826</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~15 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$25.9225</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
+      <h3>Processing limits</h3>
       <div class="form-group"><label for="max-files">Max Files (0 = all)</label><input id="max-files" type="number" min="0" placeholder="Maximum number of files to process. Set to 0 to process all files."><small>Maximum number of files to process. Set to 0 to process all files.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
-      <h3>File Type Selection</h3>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+      <h3>File type selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which file types to include in the vectorization process. Only files with extracted text and chunks will be processed.</p>
@@ -119,7 +119,7 @@ exports[`vectorization modals DOM golden file: narrowed 1`] = `
           <slot-default>Vectorize all file types</slot-default>
         </x-nccheckboxradioswitch>
       </div>
-      <div class="file-type-selection"><label>Select File Types to Vectorize:</label>
+      <div class="file-type-selection"><label>Select file types to vectorize:</label>
         <div class="type-list">
           <x-nccheckboxradioswitch modelvalue="text/plain" type="checkbox" data-on="onUpdate:modelValue" value="application/pdf">
             <slot-default>PDF (1 file, 4 chunks) </slot-default>
@@ -135,7 +135,7 @@ exports[`vectorization modals DOM golden file: narrowed 1`] = `
 `;
 
 exports[`vectorization modals DOM golden file: nothing to process 1`] = `
-"<x-ncdialog name="Vectorize All Files" size="large" data-on="onClosing">
+"<x-ncdialog name="Vectorize all files" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -144,19 +144,19 @@ exports[`vectorization modals DOM golden file: nothing to process 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for file vectorization. This process will generate vector embeddings for all extracted file chunks.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -164,20 +164,20 @@ exports[`vectorization modals DOM golden file: nothing to process 1`] = `
         <p><strong>Parallel:</strong> Processes chunks in batches with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 File Chunk Prediction</h4>
+        <h4>📊 File chunk prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Files with Completed Extraction:</span><span class="value">0</span></div>
-          <div class="stat highlight"><span class="label">Total Chunks Available:</span><span class="value">0</span></div>
-          <div class="stat highlight primary"><span class="label">Chunks to Vectorize:</span><span class="value">0</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">0</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~0 seconds</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0000</span></div>
+          <div class="stat"><span class="label">Files with completed extraction:</span><span class="value">0</span></div>
+          <div class="stat highlight"><span class="label">Total chunks available:</span><span class="value">0</span></div>
+          <div class="stat highlight primary"><span class="label">Chunks to vectorize:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~0 seconds</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0000</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
+      <h3>Processing limits</h3>
       <div class="form-group"><label for="max-files">Max Files (0 = all)</label><input id="max-files" type="number" min="0" placeholder="Maximum number of files to process. Set to 0 to process all files."><small>Maximum number of files to process. Set to 0 to process all files.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
-      <h3>File Type Selection</h3>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+      <h3>File type selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which file types to include in the vectorization process. Only files with extracted text and chunks will be processed.</p>
@@ -193,7 +193,7 @@ exports[`vectorization modals DOM golden file: nothing to process 1`] = `
 `;
 
 exports[`vectorization modals DOM golden file: open 1`] = `
-"<x-ncdialog name="Vectorize All Files" size="large" data-on="onClosing">
+"<x-ncdialog name="Vectorize all files" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -202,19 +202,19 @@ exports[`vectorization modals DOM golden file: open 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for file vectorization. This process will generate vector embeddings for all extracted file chunks.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -222,20 +222,20 @@ exports[`vectorization modals DOM golden file: open 1`] = `
         <p><strong>Parallel:</strong> Processes chunks in batches with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 File Chunk Prediction</h4>
+        <h4>📊 File chunk prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Files with Completed Extraction:</span><span class="value">12</span></div>
-          <div class="stat highlight"><span class="label">Total Chunks Available:</span><span class="value">345,678</span></div>
-          <div class="stat highlight primary"><span class="label">Chunks to Vectorize:</span><span class="value">345,633</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">13826</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~15 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$25.9225</span></div>
+          <div class="stat"><span class="label">Files with completed extraction:</span><span class="value">12</span></div>
+          <div class="stat highlight"><span class="label">Total chunks available:</span><span class="value">345,678</span></div>
+          <div class="stat highlight primary"><span class="label">Chunks to vectorize:</span><span class="value">345,633</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">13826</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~15 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$25.9225</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
+      <h3>Processing limits</h3>
       <div class="form-group"><label for="max-files">Max Files (0 = all)</label><input id="max-files" type="number" min="0" placeholder="Maximum number of files to process. Set to 0 to process all files."><small>Maximum number of files to process. Set to 0 to process all files.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
-      <h3>File Type Selection</h3>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+      <h3>File type selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which file types to include in the vectorization process. Only files with extracted text and chunks will be processed.</p>
@@ -251,7 +251,7 @@ exports[`vectorization modals DOM golden file: open 1`] = `
 `;
 
 exports[`vectorization modals DOM golden file: processing 1`] = `
-"<x-ncdialog name="Vectorize All Files" size="large" data-on="onClosing">
+"<x-ncdialog name="Vectorize all files" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -266,13 +266,13 @@ exports[`vectorization modals DOM golden file: processing 1`] = `
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for file vectorization. This process will generate vector embeddings for all extracted file chunks.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -280,20 +280,20 @@ exports[`vectorization modals DOM golden file: processing 1`] = `
         <p><strong>Parallel:</strong> Processes chunks in batches with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 File Chunk Prediction</h4>
+        <h4>📊 File chunk prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Files with Completed Extraction:</span><span class="value">12</span></div>
-          <div class="stat highlight"><span class="label">Total Chunks Available:</span><span class="value">345,678</span></div>
-          <div class="stat highlight primary"><span class="label">Chunks to Vectorize:</span><span class="value">345,633</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">13826</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~15 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$25.9225</span></div>
+          <div class="stat"><span class="label">Files with completed extraction:</span><span class="value">12</span></div>
+          <div class="stat highlight"><span class="label">Total chunks available:</span><span class="value">345,678</span></div>
+          <div class="stat highlight primary"><span class="label">Chunks to vectorize:</span><span class="value">345,633</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">13826</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~15 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$25.9225</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
+      <h3>Processing limits</h3>
       <div class="form-group"><label for="max-files">Max Files (0 = all)</label><input id="max-files" type="number" min="0" placeholder="Maximum number of files to process. Set to 0 to process all files."><small>Maximum number of files to process. Set to 0 to process all files.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
-      <h3>File Type Selection</h3>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="100" placeholder="Number of chunks to vectorize in one API call (1-100)."><small>Number of chunks to vectorize in one API call. Higher = faster but more memory. Recommended: 10-50.</small></div>
+      <h3>File type selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which file types to include in the vectorization process. Only files with extracted text and chunks will be processed.</p>
@@ -318,7 +318,7 @@ exports[`vectorization modals DOM golden file: processing 1`] = `
 exports[`vectorization modals DOM golden object: closed 1`] = `""`;
 
 exports[`vectorization modals DOM golden object: failing 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -333,13 +333,13 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for object vectorization. This process will generate vector embeddings for all objects matching your view filters.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -347,19 +347,19 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
         <p><strong>Parallel:</strong> Processes objects in chunks with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 Object Count Prediction</h4>
+        <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Objects to Process:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">87</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~3 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0173</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0173</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
-      <h3>View Selection</h3>
+      <h3>Processing limits</h3>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
+      <h3>View selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.</p>
@@ -369,7 +369,7 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
           <slot-default>Vectorize all views</slot-default>
         </x-nccheckboxradioswitch>
       </div>
-      <div class="view-selection"><label>Select Views to Vectorize:</label>
+      <div class="view-selection"><label>Select views to vectorize:</label>
         <div class="view-list">
           <x-nccheckboxradioswitch modelvalue="2" type="checkbox" data-on="onUpdate:modelValue" value="1">
             <slot-default>First view</slot-default>
@@ -391,7 +391,7 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
 `;
 
 exports[`vectorization modals DOM golden object: narrowed 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -400,19 +400,19 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for object vectorization. This process will generate vector embeddings for all objects matching your view filters.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -420,19 +420,19 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
         <p><strong>Parallel:</strong> Processes objects in chunks with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 Object Count Prediction</h4>
+        <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Objects to Process:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">2</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~3 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0173</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">2</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0173</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
-      <h3>View Selection</h3>
+      <h3>Processing limits</h3>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
+      <h3>View selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.</p>
@@ -442,7 +442,7 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
           <slot-default>Vectorize all views</slot-default>
         </x-nccheckboxradioswitch>
       </div>
-      <div class="view-selection"><label>Select Views to Vectorize:</label>
+      <div class="view-selection"><label>Select views to vectorize:</label>
         <div class="view-list">
           <x-nccheckboxradioswitch modelvalue="2" type="checkbox" data-on="onUpdate:modelValue" value="1">
             <slot-default>First view</slot-default>
@@ -458,7 +458,7 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
 `;
 
 exports[`vectorization modals DOM golden object: nothing to process 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -467,19 +467,19 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for object vectorization. This process will generate vector embeddings for all objects matching your view filters.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -487,19 +487,19 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
         <p><strong>Parallel:</strong> Processes objects in chunks with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 Object Count Prediction</h4>
+        <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">0</span></div>
-          <div class="stat"><span class="label">Objects to Process:</span><span class="value">0</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">0</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~0 seconds</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0000</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Objects to process:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~0 seconds</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0000</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
-      <h3>View Selection</h3>
+      <h3>Processing limits</h3>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
+      <h3>View selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.</p>
@@ -515,7 +515,7 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
 `;
 
 exports[`vectorization modals DOM golden object: open 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -524,19 +524,19 @@ exports[`vectorization modals DOM golden object: open 1`] = `
       <slot-icon>
         <x-playcircle size="20"></x-playcircle>
       </slot-icon>
-      <slot-default> Start Vectorization</slot-default>
+      <slot-default> Start vectorization</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for object vectorization. This process will generate vector embeddings for all objects matching your view filters.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -544,19 +544,19 @@ exports[`vectorization modals DOM golden object: open 1`] = `
         <p><strong>Parallel:</strong> Processes objects in chunks with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 Object Count Prediction</h4>
+        <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Objects to Process:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">87</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~3 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0173</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0173</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
-      <h3>View Selection</h3>
+      <h3>Processing limits</h3>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
+      <h3>View selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.</p>
@@ -566,7 +566,7 @@ exports[`vectorization modals DOM golden object: open 1`] = `
           <slot-default>Vectorize all views</slot-default>
         </x-nccheckboxradioswitch>
       </div>
-      <div class="view-selection"><label>Select Views to Vectorize:</label>
+      <div class="view-selection"><label>Select views to vectorize:</label>
         <div class="view-list">
           <x-nccheckboxradioswitch modelvalue="2" type="checkbox" data-on="onUpdate:modelValue" value="1">
             <slot-default>First view</slot-default>
@@ -582,7 +582,7 @@ exports[`vectorization modals DOM golden object: open 1`] = `
 `;
 
 exports[`vectorization modals DOM golden object: processing 1`] = `
-"<x-ncdialog name="Object Vectorization" size="large" data-on="onClosing">
+"<x-ncdialog name="Object vectorization" size="large" data-on="onClosing">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-default>Cancel</slot-default>
@@ -597,13 +597,13 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
   <slot-default>
     <div class="vectorization-config-content">
       <p class="description">Configure parameters for object vectorization. This process will generate vector embeddings for all objects matching your view filters.</p>
-      <h3>Execution Mode</h3>
+      <h3>Execution mode</h3>
       <div class="execution-modes">
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="serial">
-          <slot-default>Serial Mode (Safer, slower)</slot-default>
+          <slot-default>Serial mode (safer, slower)</slot-default>
         </x-nccheckboxradioswitch>
         <x-nccheckboxradioswitch modelvalue="serial" name="execution_mode" type="radio" data-on="onUpdate:modelValue" value="parallel">
-          <slot-default>Parallel Mode (Faster, more resource intensive)</slot-default>
+          <slot-default>Parallel mode (faster, more resource intensive)</slot-default>
         </x-nccheckboxradioswitch>
       </div>
       <div class="mode-descriptions">
@@ -611,19 +611,19 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
         <p><strong>Parallel:</strong> Processes objects in chunks with simulated parallelism.</p>
       </div>
       <div class="prediction-box">
-        <h4>📊 Object Count Prediction</h4>
+        <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Objects to Process:</span><span class="value">4,321</span></div>
-          <div class="stat"><span class="label">Estimated Batches:</span><span class="value">87</span></div>
-          <div class="stat"><span class="label">Estimated Duration:</span><span class="value">~3 hours</span></div>
-          <div class="stat"><span class="label">Estimated Cost:</span><span class="value">$0.0173</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
+          <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
+          <div class="stat"><span class="label">Estimated cost:</span><span class="value">$0.0173</span></div>
         </div>
       </div>
-      <h3>Processing Limits</h3>
-      <div class="form-group"><label for="max-objects">Max Objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
-      <div class="form-group"><label for="batch-size">Batch Size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
-      <h3>View Selection</h3>
+      <h3>Processing limits</h3>
+      <div class="form-group"><label for="max-objects">Max objects (0 = all)</label><input id="max-objects" type="number" min="0" placeholder="Maximum number of objects to process. Set to 0 to process all objects."><small>Maximum number of objects to process. Set to 0 to process all objects.</small></div>
+      <div class="form-group"><label for="batch-size">Batch size</label><input id="batch-size" type="number" min="1" max="5000" placeholder="Number of objects to process in each batch (1-5000)."><small>Number of objects to process in each batch (1-5000).</small></div>
+      <h3>View selection</h3>
       <div class="info-box">
         <x-informationoutline size="20"></x-informationoutline>
         <p>Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.</p>
@@ -633,7 +633,7 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
           <slot-default>Vectorize all views</slot-default>
         </x-nccheckboxradioswitch>
       </div>
-      <div class="view-selection"><label>Select Views to Vectorize:</label>
+      <div class="view-selection"><label>Select views to vectorize:</label>
         <div class="view-list">
           <x-nccheckboxradioswitch modelvalue="2" type="checkbox" data-on="onUpdate:modelValue" value="1">
             <slot-default>First view</slot-default>

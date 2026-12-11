@@ -108,6 +108,31 @@ export default [
 	},
 
 	{
+		// REQ-PPC-008: every word a user reads goes through `t()` / `n()`, so a
+		// bare string in a template is an untranslated string. Scoped to the
+		// app's own components; tests render fixtures and are not UI.
+		files: ['src/**/*.vue'],
+		rules: {
+			'vue/no-bare-strings-in-template': ['error', {
+				// The rule's own defaults plus the typographic symbols the UI
+				// draws as glyphs (arrows, chevrons, check marks, warning and
+				// status emoji): they are not words and have no translation.
+				allowlist: [
+					'(', ')', ',', '.', '&', '+', '-', '=', '*', '/', '#', '%', '!', '?', ':', '[', ']', '{', '}', '<', '>',
+					'·', '•', '‐', '–', '—', '−', '|',
+					'→', '←', '↔', '↳', '›', '‹', '▲', '▼', '▸', '▾', '✓', '✗', '✕', '×', '…',
+					'❌', '⚠', '✅', '📝', '🗑', '📊', '🔧', '🔄', '📈', '💾', '🗃', '⚡', '≥', '🔐', '🌐', '⚙', '📷', '\uFE0F',
+				],
+			}],
+		},
+	},
+
+	// The bare-strings baseline is gone: the 77 files (705 findings, 5 Dec 2026)
+	// that held bare strings when the rule landed were wrapped and translated
+	// one by one, the last (ImportRegister) in the thirtieth pass. No file is
+	// ever exempted again; every component is held to the rule above.
+
+	{
 		// `t` and `n` are imported for translation wiring that is not always called
 		// yet. For `.ts`/`.vue` v9 turns the CORE `no-unused-vars` off and drives
 		// `@typescript-eslint/no-unused-vars` instead, so the pattern belongs on
@@ -365,10 +390,13 @@ export default [
 		// empty key is one of the inputs it has to survive (an empty slug in the
 		// slug/id lookup, an empty CSV header in the row import). The rule
 		// guards hand-written JSON; here the "" key is the test, not a typo.
+		// The same holds for PHP_INT_MAX (an offset past every page): PHP reads
+		// it exactly, and only a JavaScript reader would round it.
 		name: 'conduction/golden-fixtures-empty-keys',
 		files: ['tests/**/fixtures/*.json'],
 		rules: {
 			'json/no-empty-keys': 'off',
+			'json/no-unsafe-values': 'off',
 		},
 	},
 ]

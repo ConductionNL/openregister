@@ -57,7 +57,7 @@ final class PermissionHandlerInterfaceBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClassImplementsTheInterface(): void {
-		$this->assertTrue(condition: is_subclass_of(object_or_class: PermissionHandler::class, class: PermissionHandlerInterface::class));
+		$this->assertTrue(is_subclass_of(object_or_class: PermissionHandler::class, class: PermissionHandlerInterface::class));
 	}//end testTheClassImplementsTheInterface()
 
 	/**
@@ -66,7 +66,7 @@ final class PermissionHandlerInterfaceBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInterfaceIsBound(): void {
-		$this->assertSame(expected: PermissionHandler::class, actual: CoreServiceBindings::BINDINGS[PermissionHandlerInterface::class] ?? null);
+		$this->assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[PermissionHandlerInterface::class] ?? null);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -90,6 +90,6 @@ final class PermissionHandlerInterfaceBindingTest extends TestCase {
 		}
 
 		sort($naming);
-		$this->assertSame(expected: self::STATIC_CALLERS, actual: $naming);
+		$this->assertSame(self::STATIC_CALLERS, $naming);
 	}//end testOnlyStaticCallersNameTheClass()
 }//end class

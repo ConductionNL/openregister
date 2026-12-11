@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use RuntimeException;
 /**
  * Names the file and, when one is to blame, the region.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class ImageRegionNotBurnableException extends RuntimeException {
 
@@ -38,9 +38,9 @@ class ImageRegionNotBurnableException extends RuntimeException {
 	 * @param string           $reason   Why it could not be burned.
 	 * @param ImageRegion|null $region   The region, when one is to blame.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function __construct(string $fileName, string $reason, ?ImageRegion $region = null) {
+	public function __construct(string $fileName, public readonly string $reason, ?ImageRegion $region = null) {
 		$where = '';
 		if ($region !== null) {
 			$where = sprintf(

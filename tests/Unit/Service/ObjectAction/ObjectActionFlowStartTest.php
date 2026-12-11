@@ -65,6 +65,32 @@ class ObjectActionFlowStartTest extends TestCase {
 		);
 	}//end testTheBodiesNameTheRunAndItsLink()
 
+	/**
+	 * A run that ended on a step refusing with details answers them; the last such step wins.
+	 *
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 *
+	 * @return void
+	 */
+	public function testTheEndedBodyCarriesTheRefusalsDetails(): void {
+		$details = ['blockers' => [['code' => 'rights-not-confirmed', 'id' => 'c-1', 'name' => 'Rekenen']]];
+		$run     = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setStatus(FlowRun::STATUS_FAILED);
+		$run->setError('This course cannot be shared yet.');
+		$run->setLog([
+			['transition' => 'check', 'status' => 'failed', 'error' => 'earlier', 'details' => ['blockers' => []]],
+			['transition' => 'start', 'status' => 'completed', 'details' => 'not a failure'],
+			['transition' => 'publish', 'status' => 'failed', 'error' => 'This course cannot be shared yet.', 'details' => $details],
+		]);
+
+		$body = (new ObjectActionFlowStart($run, 'flow-1', true))->endedBody('publish');
+
+		$this->assertSame('This course cannot be shared yet.', $body['error']);
+		$this->assertSame($details, $body['details']);
+		$this->assertSame('/api/flow-runs/run-1', $body['links']['run']);
+	}//end testTheEndedBodyCarriesTheRefusalsDetails()
+
 	public function testACleanStopAtTheEndNodeIsACompletedRun(): void {
 		$run = new FlowRun();
 		$run->setUuid('run-1');

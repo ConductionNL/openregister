@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\Migration\IOutput;
 /**
  * A nullable column: rows written before it name no zone and carry no local dates.
  *
- * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class Version1Date20261114180000 extends TargetedMigrationStep {
 
@@ -49,7 +49,7 @@ class Version1Date20261114180000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The schema, changed or not.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

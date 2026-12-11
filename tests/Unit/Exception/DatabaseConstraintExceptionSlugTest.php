@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use Exception;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,7 +40,6 @@ class DatabaseConstraintExceptionSlugTest extends TestCase {
 	/**
 	 * The index names in use since 2026-07-23 produce the specific message.
 	 *
-	 * @dataProvider currentIndexProvider
 	 *
 	 * @param string $index The index name in the DB error.
 	 * @param string $entity The entity type.
@@ -47,6 +47,7 @@ class DatabaseConstraintExceptionSlugTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('currentIndexProvider')]
 	public function testCurrentIndexNamesAreRecognised(string $index, string $entity, string $expected): void {
 		$message = DatabaseConstraintException::fromDatabaseException(
 			new Exception(sprintf("Duplicate entry 'agentflow' for key '%s'", $index)),
@@ -71,7 +72,6 @@ class DatabaseConstraintExceptionSlugTest extends TestCase {
 	/**
 	 * The pre-migration names still work — an unmigrated instance keeps its message.
 	 *
-	 * @dataProvider legacyIndexProvider
 	 *
 	 * @param string $index The legacy index name.
 	 * @param string $entity The entity type.
@@ -79,6 +79,7 @@ class DatabaseConstraintExceptionSlugTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('legacyIndexProvider')]
 	public function testLegacyIndexNamesStillRecognised(string $index, string $entity, string $expected): void {
 		$message = DatabaseConstraintException::fromDatabaseException(
 			new Exception(sprintf("Duplicate entry 'agentflow' for key '%s'", $index)),

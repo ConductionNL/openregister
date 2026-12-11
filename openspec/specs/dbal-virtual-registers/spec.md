@@ -62,11 +62,11 @@ The system SHALL run a background job on a configurable interval that re-introsp
 - @e2e exclude requires fault injection across multiple sources; covered by a unit test on the job
 
 ### Requirement: Map foreign keys to canonical relations
-The system SHALL map each single-column foreign key to a relation property on the owning schema using the canonical relation dialect: `type: string`, a `$ref` to the related virtual schema, and `objectConfiguration.handling: 'related-object'`. A `format` SHALL be emitted only when the underlying column's type mapping yields one (external primary keys are commonly plain integers/strings with no JSON-Schema format; relation resolution keys on `$ref` + `handling`, not `format`). The inverse side SHALL be added on the target schema with `inversedBy`. Multi-column foreign keys SHALL NOT be mapped to `$ref` in v1.
+The system SHALL map each single-column foreign key to a relation property on the owning schema using the canonical relation dialect: `type: string`, a `$ref` to the related virtual schema, and `objectConfiguration.handling: 'related-object'`. A `format` SHALL be emitted only when the underlying column's type mapping yields one (external primary keys are commonly plain integers/strings with no JSON-Schema format; relation resolution keys on `$ref` + `handling`, not `format`). The inverse side SHALL be added on the target schema with `inversedBy`, named `<table>_via_<column>` and flagged `x-openregister-inverse: true`, so a detail page's Data card and the form leave it out while the Related widget and list columns still see it (openregister#2181; not `visible: false`, which hides it everywhere). Multi-column foreign keys SHALL NOT be mapped to `$ref` in v1.
 
 #### Scenario: A foreign key becomes a resolvable relation
 - **WHEN** introspection encounters `permits.applicant_id` referencing `applicants.id`
-- **THEN** the `permits` schema gains an `applicant_id` property with a `$ref` to the `applicants` schema and `objectConfiguration.handling: related-object`, and `applicants` gains an inverse property with `inversedBy`
+- **THEN** the `permits` schema gains an `applicant_id` property with a `$ref` to the `applicants` schema and `objectConfiguration.handling: related-object`, and `applicants` gains an inverse property `permits_via_applicant_id` with `inversedBy` and `x-openregister-inverse: true`
 - @e2e exclude no external database exists in the Playwright e2e stack; covered by DatabaseIntrospectionServiceTest relation-dialect assertions
 
 #### Scenario: Related object expands via _extend
@@ -190,3 +190,41 @@ The system SHALL handle tables without a single-column primary key. For a compos
 - **WHEN** introspecting a table with no primary key
 - **THEN** the schema is created with `idColumn` null, `findAll` and `count` succeed, and `find(id)` returns null
 - @e2e exclude no external database exists in the Playwright e2e stack; covered by DbalObjectSourceProviderTest list-only-schema test and DatabaseIntrospectionServiceTest no-PK assertions
+
+### Requirement: A query-backed schema accepts only a read-only statement and reads read-only
+
+A `dbal-source` schema MAY name a `query` instead of a `table`. OpenRegister
+SHALL accept it only when it is one statement starting with `SELECT` or `WITH`,
+with no data-changing or session-changing keyword outside string literals and
+no unbound placeholder, and SHALL refuse it otherwise, naming the rule. Every
+read of such a schema SHALL run in a read-only transaction with a statement
+timeout and the provider's row cap.
+
+#### Scenario: a maker's join becomes a table
+
+- **GIVEN** an administrator with a DBAL source on the municipality's permit database
+- **WHEN** a `dbal-source` schema is saved with `query: "SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id"`
+- **THEN** the schema is saved, and its objects list through `GET /api/objects/{register}/{schema}` with paging
+- @e2e exclude {specified only; task 3.2 adds the Newman case}
+
+#### Scenario: a statement that writes is refused
+
+- **GIVEN** the same administrator
+- **WHEN** a schema is saved with `query: "WITH x AS (UPDATE permit SET status = 'x' RETURNING *) SELECT * FROM x"`
+- **THEN** the save is refused with a message naming `UPDATE`
+- @e2e exclude {API contract; covered by ReadOnlyQueryGuardTest in task 1.1}
+
+### Requirement: An administrator can preview a query before saving it
+
+`POST /api/sources/{id}/query-preview` with a `query` SHALL, for an
+administrator of the source's organisation, check the statement as a schema
+save does and return at most 50 rows and the columns with their mapped types,
+read under the same read-only transaction and timeout. It SHALL answer 403 to a
+non-administrator and 404 for a source of another organisation.
+
+#### Scenario: a maker sees the first rows
+
+- **GIVEN** the administrator from the first scenario
+- **WHEN** buildiq calls `POST /index.php/apps/openregister/api/sources/{id}/query-preview` with the join
+- **THEN** the answer lists the columns `id`, `status` and `naam` with their types and at most 50 rows
+- @e2e exclude {specified only; covered by SourcesControllerTest in task 2.1}

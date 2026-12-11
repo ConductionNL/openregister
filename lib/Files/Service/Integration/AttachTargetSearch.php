@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Collects the picker's candidates and searches the offerable ones.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetSearch {
 
@@ -64,7 +64,7 @@ class AttachTargetSearch {
 	 * @param LoggerInterface            $logger         The logger.
 	 * @param AttachTargetFilter|null    $filter         The offer rule.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
@@ -85,7 +85,7 @@ class AttachTargetSearch {
 	 *
 	 * @return array{targets: array<int,array<string,mixed>>, results: array<int,array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	public function find(string $search, ?array $declared = null): array {
 		$candidates = $this->candidates();
@@ -214,6 +214,28 @@ class AttachTargetSearch {
 	}//end titleHits()
 
 	/**
+	 * The uuid and title of a search row, or null when the row is neither an entity nor an array.
+	 *
+	 * @param mixed $row An object entity or its rendered array.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function identity(mixed $row): ?array {
+		if ($row instanceof ObjectEntity) {
+			return [(string)$row->getUuid(), (string)($row->getName() ?? '')];
+		}
+
+		if (is_array($row) === true) {
+			return [
+				(string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? ''),
+				(string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? ''),
+			];
+		}
+
+		return null;
+	}//end identity()
+
+	/**
 	 * A search row as a picker hit, or null when it carries no id.
 	 *
 	 * @param mixed                                                                       $row   An object entity or its rendered array.
@@ -222,16 +244,12 @@ class AttachTargetSearch {
 	 * @return array<string,string>|null
 	 */
 	private function hit(mixed $row, array $entry): ?array {
-		if ($row instanceof ObjectEntity) {
-			$uuid  = (string)$row->getUuid();
-			$title = (string)($row->getName() ?? '');
-		} else if (is_array($row) === true) {
-			$uuid  = (string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? '');
-			$title = (string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? '');
-		} else {
+		$identity = $this->identity(row: $row);
+		if ($identity === null) {
 			return null;
 		}
 
+		[$uuid, $title] = $identity;
 		if ($uuid === '') {
 			return null;
 		}

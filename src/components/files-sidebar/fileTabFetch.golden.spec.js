@@ -33,14 +33,14 @@ const TABS = [
 		'RegisterObjectsTab',
 		RegisterObjectsTab,
 		'fetchObjects',
-		'/apps/openregister/api/files/7/objects',
+		'/apps/openregister/api/v1/files/7/objects',
 		(vm) => vm.objects,
 	],
 	[
 		'ExtractionTab',
 		ExtractionTab,
 		'fetchExtractionStatus',
-		'/apps/openregister/api/files/7/extraction-status',
+		'/apps/openregister/api/v1/files/7/extraction-status',
 		(vm) => vm.status,
 	],
 ]

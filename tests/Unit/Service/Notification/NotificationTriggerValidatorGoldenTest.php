@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
@@ -59,7 +59,7 @@ class NotificationTriggerValidatorGoldenTest extends TestCase {
 			'created'              => ['type' => 'created'],
 			'updated'              => ['type' => 'updated', 'action' => 'x'],
 			'transition'           => ['type' => 'transition'],
-			'bad-type'             => ['type' => 'deleted'],
+			'bad-type'             => ['type' => 'removed'],
 			'int-type'             => ['type' => 7],
 			'event-string-ok'      => 'booking.confirmed',
 			'event-camel-ok'       => 'lifecycle.optIn',
@@ -70,6 +70,7 @@ class NotificationTriggerValidatorGoldenTest extends TestCase {
 			'event-upper-start'    => 'Booking.confirmed',
 			'event-trailing-dot'   => 'booking.',
 			'event-underscore'     => 'booking.con_firmed',
+			'event-trailing-newline' => "booking.confirmed\n",
 			'event-object-ok'      => ['event' => 'a.b'],
 			'event-object-empty'   => ['event' => ''],
 			'event-object-int'     => ['event' => 12],

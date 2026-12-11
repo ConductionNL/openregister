@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -79,6 +80,18 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
+ * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 
@@ -185,9 +198,8 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testImportFromJsonMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -214,7 +226,7 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testDiscardedAnnotationsReachTheImportResult(): void {
 		$this->discardedBySlug = [
@@ -239,6 +251,28 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 		);
 		self::assertContains('alpha', array_map(static fn (Schema $schema): string => (string)$schema->getSlug(), $result['schemas']));
 	}//end testDiscardedAnnotationsReachTheImportResult()
+
+	/**
+	 * A schema declaring `x-property-rbac`, which nothing enforces, is imported with a warning (#4064).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-warns-about-x-property-rbac-which-is-not-enforced
+	 */
+	public function testAnUnenforcedPropertyRbacReachesTheImportWarnings(): void {
+		$data = self::configuration();
+		$data['components']['schemas']['gamma']['x-property-rbac'] = ['read' => ['anyOf' => [['match' => ['field' => 'learnerId', 'operator' => 'eq', 'value' => '$userId']]]]];
+		$handler = $this->handler(stored: ['kind' => 'none', 'data' => $data]);
+
+		$result = $handler->importFromJson(data: $data, configuration: new Configuration(), owner: 'owner', appId: 'app', version: '1.0.0', force: false);
+
+		$rbac = array_values(array_filter($result['warnings'], static fn (array $warning): bool => $warning['family'] === 'property-rbac'));
+		self::assertCount(1, $rbac);
+		self::assertSame('gamma', $rbac[0]['schema']);
+		self::assertStringContainsString('x-property-rbac on the schema is not enforced', $rbac[0]['messages'][0]);
+		self::assertStringContainsString('every signed-in user', $rbac[0]['messages'][0]);
+		self::assertContains('gamma', array_map(static fn (Schema $schema): string => (string)$schema->getSlug(), $result['schemas']));
+	}//end testAnUnenforcedPropertyRbacReachesTheImportWarnings()
 
 	/**
 	 * Run one case and return what it recorded.

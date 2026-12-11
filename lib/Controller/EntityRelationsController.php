@@ -53,13 +53,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -78,9 +79,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Relation mapper.
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityMentionDecisionsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
 	 * Session user accessor.
@@ -99,9 +100,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * RBAC verdict for object-bound relations.
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectAccessInterface
 	 */
-	private readonly PermissionHandlerInterface $permissionHandler;
+	private readonly ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * ObjectEntity loader (for object-bound authz).
@@ -146,6 +147,13 @@ class EntityRelationsController extends Controller {
 	private readonly DecisionVisibilityInterface $decisionVisibility;
 
 	/**
+	 * The object that owns a file in OpenRegister's own tree.
+	 *
+	 * @var ReviewPolicyFileOwners|null
+	 */
+	private readonly ?ReviewPolicyFileOwners $fileOwners;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Current request.
@@ -166,6 +174,7 @@ class EntityRelationsController extends Controller {
 		$this->logger = $services->platform->session->logger;
 		$this->relationDecisions = $services->domain->relationDecisions;
 		$this->decisionVisibility = $services->domain->decisionVisibility;
+		$this->fileOwners = $services->domain->fileOwners;
 	}//end __construct()
 
 	/**
@@ -219,7 +228,11 @@ class EntityRelationsController extends Controller {
 	 */
 	private function findRelation(int $id): EntityRelation|JSONResponse {
 		try {
-			return $this->entityRelationMapper->find($id);
+			// The relation store's one implementation returns the stored row.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $relation */
+			$relation = $this->entityRelationMapper->find($id);
+			return $relation;
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(
 				data: ['error' => 'not_found', 'id' => $id],
@@ -322,7 +335,7 @@ class EntityRelationsController extends Controller {
 	 *      acting user's user-folder and `isUpdateable()` MUST return true.
 	 *   2. Else if the relation has `objectId` — the caller MUST hold
 	 *      `update` on the underlying ObjectEntity per the same
-	 *      PermissionHandlerInterface verdict the rest of OR uses for object writes.
+	 *      ObjectAccessInterface verdict the rest of OR uses for object writes.
 	 *   3. Else if the relation has `emailId` — the email's parent
 	 *      ObjectEntity is looked up via EmailLink, then the same
 	 *      object-update verdict applies. Email links without a parent
@@ -368,9 +381,13 @@ class EntityRelationsController extends Controller {
 	}//end isPositiveId()
 
 	/**
-	 * File-bound authz: the file MUST be reachable in the acting user's
-	 * user-folder and writable (isUpdateable). Mirrors how the rest of
-	 * OR's per-file authz reads.
+	 * File-bound authz: the file reachable in the acting user's user-folder
+	 * and writable (isUpdateable), or a file of an object the user may update.
+	 *
+	 * An object's files live in the openregister account's home, not in the
+	 * reader's, so the user-folder check alone refused every reviewer of an
+	 * object's file. Such a file follows its object's `update` rule, the same
+	 * verdict an object-bound relation gets.
 	 *
 	 * @param int $fileId Nextcloud file node id.
 	 * @param string $userId Acting user UID.
@@ -382,7 +399,7 @@ class EntityRelationsController extends Controller {
 			$userFolder = $this->rootFolder->getUserFolder($userId);
 			$nodes = $userFolder->getById($fileId);
 			if (empty($nodes) === true) {
-				return false;
+				return $this->canUpdateFileObject(fileId: $fileId, userId: $userId);
 			}
 
 			$node = $nodes[0];
@@ -407,7 +424,7 @@ class EntityRelationsController extends Controller {
 
 	/**
 	 * Object-bound authz: caller MUST hold `update` permission on the
-	 * specific ObjectEntity. Reuses `PermissionHandlerInterface::hasPermission`
+	 * specific ObjectEntity. Reuses `ObjectAccessInterface::hasPermission`
 	 * — the same verdict the rest of OR runs for object writes, so this
 	 * PATCH cannot grant access the saveObject path would have denied.
 	 *
@@ -423,12 +440,57 @@ class EntityRelationsController extends Controller {
 	 * @return bool
 	 */
 	private function canUpdateObject(EntityRelation $relation, string $userId): bool {
-		$schemaId = $relation->getSchemaId();
 		$object = $this->resolveRelationObject(relation: $relation);
 		if ($object === null) {
 			return false;
 		}
 
+		return $this->mayUpdate(object: $object, schemaId: $relation->getSchemaId(), userId: $userId, subjectId: $relation->getObjectId());
+	}//end canUpdateObject()
+
+	/**
+	 * Whether the user may update the object that owns a file in OpenRegister's own tree.
+	 *
+	 * @param int    $fileId The file.
+	 * @param string $userId Acting user UID.
+	 *
+	 * @return bool False when the file is not found, belongs to no object, or the object refuses.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	private function canUpdateFileObject(int $fileId, string $userId): bool {
+		if ($this->fileOwners === null) {
+			return false;
+		}
+
+		try {
+			$object = $this->fileOwners->objectOwningFile(fileId: $fileId);
+		} catch (\Throwable $error) {
+			$this->logger->warning(
+				message: '[EntityRelationsController] The file\'s object could not be found, denying',
+				context: ['file_id' => $fileId, 'error' => $error->getMessage()]
+			);
+			return false;
+		}
+
+		if ($object === null) {
+			return false;
+		}
+
+		return $this->mayUpdate(object: $object, schemaId: null, userId: $userId, subjectId: $fileId);
+	}//end canUpdateFileObject()
+
+	/**
+	 * Whether the user holds `update` on the object, under its schema's rules.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param string|null  $schemaId The schema the relation names, or null for the object's own.
+	 * @param string       $userId    Acting user UID.
+	 * @param int|null     $subjectId The relation's object or file id, for the denial log.
+	 *
+	 * @return bool
+	 */
+	private function mayUpdate(ObjectEntity $object, ?string $schemaId, string $userId, ?int $subjectId): bool {
 		$resolvedSchemaId = (string)$object->getSchema();
 		if ($schemaId !== null) {
 			$resolvedSchemaId = $schemaId;
@@ -438,7 +500,7 @@ class EntityRelationsController extends Controller {
 			schemaId: $resolvedSchemaId,
 			warning: new AuthDenialWarning(
 				message: '[EntityRelationsController] Object-bound auth check could not load schema, denying',
-				context: ['object_id' => $relation->getObjectId(), 'schema_id' => $resolvedSchemaId]
+				context: ['object_id' => $subjectId, 'schema_id' => $resolvedSchemaId]
 			)
 		);
 		if ($resolvedSchema === null) {
@@ -450,7 +512,7 @@ class EntityRelationsController extends Controller {
 				->askedBy(userId: $userId, objectOwner: $object->getOwner())
 				->about(object: $object, register: null)
 		);
-	}//end canUpdateObject()
+	}//end mayUpdate()
 
 	/**
 	 * Resolve the relation's object, disambiguated by register and schema when given.

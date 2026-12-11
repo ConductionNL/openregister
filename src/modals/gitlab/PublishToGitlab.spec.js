@@ -3,7 +3,7 @@
  * GitLab publish endpoint, says what the server answered, refreshes the list,
  * and keeps the Publish button off until the repository names a project.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -52,7 +52,7 @@ beforeEach(() => {
 describe('PublishToGitlab', () => {
 	it('names itself after GitLab and keeps Publish off until the repository names a project', async () => {
 		const wrapper = mountDialog()
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('t:Publish Configuration to GitLab')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('t:Publish configuration to GitLab')
 		expect(wrapper.vm.canPublish).toBe(false)
 
 		await wrapper.setData({ repository: 'conduction' })
@@ -74,7 +74,7 @@ describe('PublishToGitlab', () => {
 		await flush()
 
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/configurations/9/publish/gitlab',
+			'/index.php/apps/openregister/api/v1/configurations/9/publish/gitlab',
 			expect.objectContaining({ method: 'POST' }),
 		)
 		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ namespace: 'conduction', project: 'config', branch: 'main', path: 'zaken.json' })

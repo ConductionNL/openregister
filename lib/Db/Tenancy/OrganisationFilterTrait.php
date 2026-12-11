@@ -123,7 +123,7 @@ trait OrganisationFilterTrait {
 	 *
 	 * @return bool True if user is admin
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isUserAdmin(mixed $user): bool {
 		if ($user === null || isset($this->groupManager) === false) {

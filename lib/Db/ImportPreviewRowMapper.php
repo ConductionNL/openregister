@@ -79,7 +79,7 @@ class ImportPreviewRowMapper extends QBMapper implements ImportPreviewRowMapperI
 	 *
 	 * @return ImportPreviewRow[] The rows.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	public function findFailed(int $previewId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();

@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Archival\ArchivalParties
  *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
  */
 class ArchivalPartiesTest extends TestCase {
 

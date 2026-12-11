@@ -134,6 +134,7 @@ class EndpointsControllerAllLogsScopeTest extends TestCase {
 		$this->endpointLogMapper->expects($this->never())->method('findByEndpoints');
 		$logs = [new EndpointLog(), new EndpointLog()];
 		$this->endpointLogMapper->method('findAll')->willReturn($logs);
+		$this->endpointLogMapper->expects($this->once())->method('countAll')->willReturn(2);
 
 		$result = $this->controller(admin: true, params: [])->allLogs();
 

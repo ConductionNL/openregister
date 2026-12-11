@@ -59,6 +59,11 @@ class CalendarRangeValueTest extends TestCase {
 				'date',
 				"Property 'period' declared format 'date'; 'start' must match YYYY-MM-DD",
 			],
+			'a date with a line ending' => [
+				['start' => "2026-05-01\n", 'end' => '2026-05-03'],
+				'date',
+				"Property 'period' declared format 'date'; 'start' must match YYYY-MM-DD",
+			],
 			'an impossible date' => [
 				['start' => '2026-05-01', 'end' => '2026-02-30'],
 				'date',

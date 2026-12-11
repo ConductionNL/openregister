@@ -43,7 +43,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Rbac;
+namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\HierarchyLevel;
@@ -134,11 +134,8 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private function schema(?array $hierarchy): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getConfiguration'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			$hierarchy === null ? [] : [HierarchyGrantExpander::ANNOTATION => $hierarchy]
 		);
 

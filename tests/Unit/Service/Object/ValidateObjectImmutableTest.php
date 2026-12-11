@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -48,9 +48,9 @@ final class ValidateObjectImmutableTest extends TestCase {
 	 */
 	private function validator(): ValidateObject {
 		return new ValidateObject(
-			schemas: new ValidationSchemaSource(config: $this->createMock(originalClassName: IAppConfig::class), schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)),
-			lookups: new ValidationLookups(objectMapper: $this->createMock(originalClassName: MagicMapper::class), userManager: $this->createMock(originalClassName: IUserManager::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			schemas: new ValidationSchemaSource(config: $this->createMock(IAppConfig::class), schemaMapper: $this->createMock(SchemaMapper::class), urlGenerator: $this->createMock(IURLGenerator::class)),
+			lookups: new ValidationLookups(objectMapper: $this->createMock(MagicMapper::class), userManager: $this->createMock(IUserManager::class)),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end validator()
 

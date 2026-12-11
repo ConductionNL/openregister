@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Deletion;
  * the property and the value it would write back; every other class carries
  * only the reason it is in that class.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 final class CascadeRestoreItem {
 	/**
@@ -46,6 +46,8 @@ final class CascadeRestoreItem {
 	 * @param mixed       $relinkTo   The value a relink writes into the property.
 	 * @param mixed       $register   The object's register, for the relinking write.
 	 * @param mixed       $schemaRef  The object's schema id, for the relinking write.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $uuid,
@@ -68,7 +70,7 @@ final class CascadeRestoreItem {
 	 *
 	 * @return array<string, mixed> The public shape.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function toArray(): array {
 		$item = [

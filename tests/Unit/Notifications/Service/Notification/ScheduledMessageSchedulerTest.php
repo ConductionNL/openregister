@@ -25,9 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
@@ -35,12 +34,15 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInt
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ScheduledMessageSchedulerTest extends TestCase {
 
@@ -49,7 +51,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 	/** @var array<string, array<string, mixed>> The stored rows. */
 	private array $rows = [];
 
-	/** @var array<int, ObjectAuditEvent> The audited events. */
+	/** @var array<int, ObjectAuditEntry> The audited events. */
 	private array $audited = [];
 
 	/** @var bool Whether the next compare-and-set loses to a sweep. */
@@ -87,11 +89,10 @@ class ScheduledMessageSchedulerTest extends TestCase {
 
 		$visibility = $this->createMock(TimelineVisibilityService::class);
 		$visibility->method('mayManage')->willReturn($mayUpdate);
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(
-			function (ObjectAuditEvent $event): AuditTrail {
-				$this->audited[] = $event;
-				return new AuditTrail();
+		$audit = $this->createMock(ObjectAuditRecorderInterface::class);
+		$audit->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $entry): void {
+				$this->audited[] = $entry;
 			}
 		);
 		$user = $this->createMock(IUser::class);
@@ -174,9 +175,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedMoments
-	 */
+	#[DataProvider('refusedMoments')]
 	public function testASendAtThatIsNotInTheFutureIsRefusedAndNothingIsStored(string $sendAt, string $message): void {
 		try {
 			$this->scheduler()->schedule(['channel' => 'sms', 'sendAt' => $sendAt], self::object(), new DateTimeImmutable(self::NOW));

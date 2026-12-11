@@ -21,6 +21,7 @@ use OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Sabre\DAV\Exception\Forbidden;
@@ -80,7 +81,7 @@ class TaskVtodoWriteBackPluginPassThroughTest extends TestCase {
 			$server->tree = $tree;
 		}
 
-		$plugin = new TaskVtodoWriteBackPlugin($this->gate, $this->createMock(LoggerInterface::class));
+		$plugin = new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), $this->createMock(LoggerInterface::class));
 		$plugin->initialize($server);
 		return $plugin;
 	}//end plugin()
@@ -142,7 +143,7 @@ class TaskVtodoWriteBackPluginPassThroughTest extends TestCase {
 	 * @return void
 	 */
 	public function testPluginName(): void {
-		$this->assertSame('openregister-task-write-back', (new TaskVtodoWriteBackPlugin($this->gate, $this->createMock(LoggerInterface::class)))->getPluginName());
+		$this->assertSame('openregister-task-write-back', (new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), $this->createMock(LoggerInterface::class)))->getPluginName());
 	}//end testPluginName()
 
 	/**
@@ -184,7 +185,7 @@ class TaskVtodoWriteBackPluginPassThroughTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUninitialisedPluginHasNoActor(): void {
-		$this->assertNull($this->actorSeenBy(new TaskVtodoWriteBackPlugin($this->gate, $this->createMock(LoggerInterface::class))));
+		$this->assertNull($this->actorSeenBy(new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), $this->createMock(LoggerInterface::class))));
 	}//end testAnUninitialisedPluginHasNoActor()
 
 	/**
@@ -281,7 +282,7 @@ class TaskVtodoWriteBackPluginPassThroughTest extends TestCase {
 		$plugin = $this->plugin(null, $tree);
 
 		$plugin->beforeUnbind('files/jan/plain.ics');
-		(new TaskVtodoWriteBackPlugin($this->gate, $this->createMock(LoggerInterface::class)))->beforeUnbind('calendars/jan/personal/plain.ics');
+		(new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), $this->createMock(LoggerInterface::class)))->beforeUnbind('calendars/jan/personal/plain.ics');
 		$plugin->beforeUnbind('calendars/jan/personal/missing.ics');
 		$plugin->beforeUnbind('calendars/jan/personal/bare.ics');
 		$plugin->beforeUnbind('calendars/jan/personal/plain.ics');
@@ -318,4 +319,41 @@ class TaskVtodoWriteBackPluginPassThroughTest extends TestCase {
 		$this->expectExceptionMessage('Complete or cancel the task');
 		$this->plugin(null, $tree)->beforeUnbind('/calendars/jan/personal/t.ics');
 	}//end testDeletingATaskIsRefused()
+	/**
+	 * A plugin that only sees file writes, deletes and creates never builds the
+	 * gate: apps/dav builds the plugin on every DAV request (Files included),
+	 * and the gate's services are resolved only for a calendar object.
+	 *
+	 * @return void
+	 */
+	public function testFileTrafficNeverBuildsTheGate(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$server = $this->createMock(Server::class);
+		$server->method('getPlugin')->willReturn(null);
+		$plugin = new TaskVtodoWriteBackPlugin($container, $this->createMock(LoggerInterface::class));
+		$plugin->initialize($server);
+
+		$data     = self::PROJECTED;
+		$modified = false;
+		$plugin->beforeWriteContent('files/jan/notes.ics', $this->createMock(INode::class), $data, $modified);
+		$plugin->beforeCreateFile('files/jan/new.ics', $data);
+		$plugin->beforeUnbind('files/jan/old.ics');
+
+		$this->assertFalse($modified);
+		$this->assertSame(self::PROJECTED, $data);
+	}//end testFileTrafficNeverBuildsTheGate()
+
+	/**
+	 * A container that answers the gate, as the DI container does on first use.
+	 *
+	 * @param TaskVtodoWriteBackGateInterface $gate The gate.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(TaskVtodoWriteBackGateInterface $gate): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(TaskVtodoWriteBackGateInterface::class)->willReturn($gate);
+		return $container;
+	}//end containerWith()
 }//end class

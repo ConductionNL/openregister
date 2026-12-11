@@ -68,7 +68,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	private function raw(): string {
 		$raw = file_get_contents($this->root() . '/lib/Settings/connections.json');
-		$this->assertIsString(actual: $raw, message: 'lib/Settings/connections.json must exist');
+		$this->assertIsString($raw, 'lib/Settings/connections.json must exist');
 
 		return $raw;
 	}//end raw()
@@ -80,7 +80,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	private function declaration(): array {
 		$decoded = json_decode($this->raw(), true, 512, JSON_THROW_ON_ERROR);
-		$this->assertIsArray(actual: $decoded);
+		$this->assertIsArray($decoded);
 
 		return $decoded;
 	}//end declaration()
@@ -106,7 +106,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testTheFileValidatesAgainstIntegriqsSchema(): void {
 		$schema = file_get_contents($this->root() . self::SCHEMA);
-		$this->assertIsString(actual: $schema);
+		$this->assertIsString($schema);
 
 		$validator = new Validator();
 		$result = $validator->validate(json_decode($this->raw()), $schema);
@@ -116,7 +116,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			$errors = (new ErrorFormatter())->format($result->error());
 		}
 
-		$this->assertTrue(condition: $result->isValid(), message: json_encode($errors, JSON_PRETTY_PRINT));
+		$this->assertTrue($result->isValid(), json_encode($errors, JSON_PRETTY_PRINT));
 	}//end testTheFileValidatesAgainstIntegriqsSchema()
 
 	/**
@@ -129,12 +129,12 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testTheSchemaRefusesAnUnknownField(): void {
 		$schema = file_get_contents($this->root() . self::SCHEMA);
-		$this->assertIsString(actual: $schema);
+		$this->assertIsString($schema);
 
 		$declaration = json_decode($this->raw());
 		$declaration->connections[0]->setingsUrl = '/settings/admin/openregister#section-llm';
 
-		$this->assertFalse(condition: (new Validator())->validate($declaration, $schema)->isValid());
+		$this->assertFalse((new Validator())->validate($declaration, $schema)->isValid());
 	}//end testTheSchemaRefusesAnUnknownField()
 
 	/**
@@ -151,16 +151,16 @@ class ConnectionsDeclarationTest extends TestCase {
 		// bootstrap is loaded, which is every cell of this suite.
 		// `ReconcileDeclaredBackgroundJobs` reads the same file the same way.
 		$raw = file_get_contents($this->root() . '/appinfo/info.xml');
-		$this->assertNotFalse(condition: $raw, message: 'appinfo/info.xml could not be read');
+		$this->assertNotFalse($raw, 'appinfo/info.xml could not be read');
 
 		$previous = libxml_use_internal_errors(true);
 		$infoXml = simplexml_load_string((string)$raw);
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);
 
-		$this->assertNotFalse(condition: $infoXml);
-		$this->assertSame(expected: (string)$infoXml->id, actual: $this->declaration()['app']);
-		$this->assertSame(expected: ConnectionReporter::APP_ID, actual: $this->declaration()['app']);
+		$this->assertNotFalse($infoXml);
+		$this->assertSame((string)$infoXml->id, $this->declaration()['app']);
+		$this->assertSame(ConnectionReporter::APP_ID, $this->declaration()['app']);
 	}//end testTheFileNamesThisApp()
 
 	/**
@@ -172,14 +172,14 @@ class ConnectionsDeclarationTest extends TestCase {
 		$connections = $this->declaration()['connections'];
 		$keys = array_column($connections, 'key');
 
-		$this->assertSame(expected: array_values(array_unique($keys)), actual: $keys, message: 'a key is declared twice');
-		$this->assertSame(expected: ConnectionReporter::KEYS, actual: $keys);
+		$this->assertSame(array_values(array_unique($keys)), $keys, 'a key is declared twice');
+		$this->assertSame(ConnectionReporter::KEYS, $keys);
 
 		$orders = array_column($connections, 'order');
 		$sorted = $orders;
 		sort($sorted);
-		$this->assertSame(expected: $sorted, actual: $orders);
-		$this->assertCount(expectedCount: count($keys), haystack: array_unique($orders));
+		$this->assertSame($sorted, $orders);
+		$this->assertCount(count($keys), array_unique($orders));
 	}//end testTheKeysAreUniqueOrderedAndKnownToTheReporter()
 
 	/**
@@ -188,8 +188,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTextCarriesAnEmDash(): void {
-		$this->assertStringNotContainsString(needle: "\u{2014}", haystack: $this->raw());
-		$this->assertStringNotContainsString(needle: ' -- ', haystack: $this->raw());
+		$this->assertStringNotContainsString("\u{2014}", $this->raw());
+		$this->assertStringNotContainsString(' -- ', $this->raw());
 	}//end testNoTextCarriesAnEmDash()
 
 	/**
@@ -211,17 +211,17 @@ class ConnectionsDeclarationTest extends TestCase {
 			}
 
 			$url = (string)$connection['settingsUrl'];
-			$this->assertStringStartsWith(prefix: '/settings/admin/openregister#', string: $url, message: $connection['key']);
+			$this->assertStringStartsWith('/settings/admin/openregister#', $url, $connection['key']);
 			$anchor = substr($url, (int)strpos($url, '#') + 1);
 			$this->assertMatchesRegularExpression(
-				pattern: '/\bid="' . preg_quote($anchor, '/') . '"/',
-				string: $sources,
-				message: $connection['key'] . ' links to a missing element #' . $anchor
+				'/\bid="' . preg_quote($anchor, '/') . '"/',
+				$sources,
+				$connection['key'] . ' links to a missing element #' . $anchor
 			);
 			$linked++;
 		}
 
-		$this->assertSame(expected: 4, actual: $linked);
+		$this->assertSame(4, $linked);
 	}//end testEverySettingsLinkPointsAtAnExistingElement()
 
 	/**
@@ -247,7 +247,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: ConnectionReporter::REFRESH_KEYS, actual: $declared);
+		$this->assertSame(ConnectionReporter::REFRESH_KEYS, $declared);
 	}//end testTheRefreshMapMatchesTheDeclaredConfigKeys()
 
 	/**
@@ -261,8 +261,8 @@ class ConnectionsDeclarationTest extends TestCase {
 	public function testAnUnsetLlmCannotReadSimulated(): void {
 		$llm = $this->connectionsByKey()['llm'];
 
-		$this->assertArrayNotHasKey(key: 'adapter', array: $llm);
-		$this->assertStringContainsString(needle: '503', haystack: (string)$llm['unconfiguredMessage']);
+		$this->assertArrayNotHasKey('adapter', $llm);
+		$this->assertStringContainsString('503', (string)$llm['unconfiguredMessage']);
 	}//end testAnUnsetLlmCannotReadSimulated()
 
 	/**
@@ -274,11 +274,11 @@ class ConnectionsDeclarationTest extends TestCase {
 		$byKey = $this->connectionsByKey();
 
 		$reportedOnly = array_keys(array_filter($byKey, static fn (array $c): bool => ($c['reportedOnly'] ?? false) === true));
-		$this->assertSame(expected: ['translation', 'dsar-identity', 'dsar-regulator'], actual: $reportedOnly);
+		$this->assertSame(['translation', 'dsar-identity', 'dsar-regulator'], $reportedOnly);
 
 		$unavailable = array_keys(array_filter($byKey, static fn (array $c): bool => ($c['available'] ?? true) === false));
-		$this->assertSame(expected: ['office-converter'], actual: $unavailable);
-		$this->assertMatchesRegularExpression(pattern: '/nothing calls/i', string: (string)$byKey['office-converter']['unavailableMessage']);
+		$this->assertSame(['office-converter'], $unavailable);
+		$this->assertMatchesRegularExpression('/nothing calls/i', (string)$byKey['office-converter']['unavailableMessage']);
 	}//end testSeamsAreReportedOnlyAndTheConverterIsUnavailable()
 
 	/**
@@ -293,24 +293,24 @@ class ConnectionsDeclarationTest extends TestCase {
 		$byKey = $this->connectionsByKey();
 
 		$this->assertSame(
-			expected: \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::SOURCE_ID,
-			actual: $byKey['brp']['sourceTemplate']
+			\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::SOURCE_ID,
+			$byKey['brp']['sourceTemplate']
 		);
-		$this->assertSame(expected: \OCA\OpenRegister\Service\Integration\Providers\KvkProvider::SOURCE_ID, actual: $byKey['kvk']['sourceTemplate']);
+		$this->assertSame(\OCA\OpenRegister\Service\Integration\Providers\KvkProvider::SOURCE_ID, $byKey['kvk']['sourceTemplate']);
 		$this->assertSame(
-			expected: \OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider::SOURCE_ID,
-			actual: $byKey['opencorporates']['sourceTemplate']
+			\OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider::SOURCE_ID,
+			$byKey['opencorporates']['sourceTemplate']
 		);
 		$this->assertSame(
-			expected: \OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::SOURCE_ID,
-			actual: $byKey['message-dispatch']['sourceTemplate']
+			\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::SOURCE_ID,
+			$byKey['message-dispatch']['sourceTemplate']
 		);
 		$this->assertContains(
-			needle: $byKey['message-dispatch']['sourceTemplate'],
-			haystack: \OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::ALLOWED_SOURCES
+			$byKey['message-dispatch']['sourceTemplate'],
+			\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::ALLOWED_SOURCES
 		);
-		$this->assertSame(expected: 'xwiki', actual: $byKey['xwiki']['sourceTemplate']);
-		$this->assertArrayNotHasKey(key: 'sourceTemplate', array: $byKey['openproject'], message: 'integriq ships no openproject source template');
+		$this->assertSame('xwiki', $byKey['xwiki']['sourceTemplate']);
+		$this->assertArrayNotHasKey('sourceTemplate', $byKey['openproject'], 'integriq ships no openproject source template');
 	}//end testSourceTemplatesNameTheSourceTheProviderCalls()
 
 	/**
@@ -320,7 +320,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	 */
 	public function testPerRecordConnectionsAreNotDeclared(): void {
 		foreach (array_keys($this->connectionsByKey()) as $key) {
-			$this->assertDoesNotMatchRegularExpression(pattern: '/webhook|oauth|federat/i', string: $key);
+			$this->assertDoesNotMatchRegularExpression('/webhook|oauth|federat/i', $key);
 		}
 	}//end testPerRecordConnectionsAreNotDeclared()
 

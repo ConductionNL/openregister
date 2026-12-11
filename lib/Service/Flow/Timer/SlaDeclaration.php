@@ -93,7 +93,7 @@ class SlaDeclaration {
 	 */
 	private function validValue(mixed $value): int {
 		$number = $value;
-		if (is_string($number) === true && preg_match('/^\d+$/', $number) === 1) {
+		if (is_string($number) === true && preg_match('/^\d+$/D', $number) === 1) {
 			$number = (int)$number;
 		}
 

@@ -8,7 +8,9 @@
  * performed, so the items a later condition reads are shaped as in a run.
  * Every other step is described and NOT performed: a node that implements
  * {@see IFlowNodePreview} says what it would do, any other node is named as a
- * step that would run, and its input items pass on unchanged.
+ * step that would run, and its input items pass on unchanged. A step that
+ * carries a pinned output ({@see PinnedStepOutput}) is neither performed nor
+ * described: its configuration is checked and its pinned records pass on.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -59,9 +61,9 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @param array $items The input items.
 	 * @param array $context Run-level metadata.
 	 *
-	 * @return array The output items: the node's for a performed step, the input otherwise.
+	 * @return array The output items: the pinned ones for a pinned step, the node's for a performed step, the input otherwise.
 	 *
-	 * @throws \UnexpectedValueException When the step refuses its configuration.
+	 * @throws \UnexpectedValueException When the step refuses its configuration or its pin is malformed.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
@@ -72,10 +74,24 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$node = $this->registry->get(type: $type);
+		$nodeId = (string)($step['id'] ?? $type);
+
+		$pinned = (new PinnedStepOutput())->itemsOf(step: $step);
+		if ($pinned !== null) {
+			// Pinned output stands in for the step, but a configuration the
+			// real run refuses still fails here.
+			$node->validateConfig((array)($step['config'] ?? []));
+			$this->previews[$nodeId] = [
+				'performed' => false,
+				'pinned' => true,
+				'summary' => sprintf('%s uses its pinned output (%d item(s))', $node->getDisplayName(), count($pinned)),
+			];
+			return $pinned;
+		}
 
 		return $this->previewStep(
 			node: $node,
-			step: new DryRunStep(nodeId: (string)($step['id'] ?? $type), config: (array)($step['config'] ?? []), items: $items, context: $context)
+			step: new DryRunStep(nodeId: $nodeId, config: (array)($step['config'] ?? []), items: $items, context: $context)
 		);
 	}//end dispatch()
 

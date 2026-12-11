@@ -17,11 +17,34 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use OCP\AppFramework\IAppContainer;
 
 class ConfigurationServiceRegistrarTest extends TestCase {
+	use FactoryWiringAssertions;
+
+	/**
+	 * Optional dependencies these factories leave out on purpose.
+	 *
+	 * @var array<string,string>
+	 */
+	private const LEFT_OUT = [
+		'OCA\OpenRegister\Service\Settings\ValidationOperationsHandler::$validateHandler' => 'Resolved on first use through the container the factory passes'
+			. ' (getValidateHandler()): building ValidateObject here would be a construction cycle.',
+	];
+
+	/**
+	 * Optional dependencies stored under another property name.
+	 *
+	 * @var array<string,string>
+	 */
+	private const HELD_BY = [
+		'OCA\OpenRegister\Service\SettingsService::$validOpsHandler'     => 'validationOperationsHandler',
+		'OCA\OpenRegister\Service\SettingsService::$objRetentionHandler' => 'objectRetentionHandler',
+		'OCA\OpenRegister\Service\SettingsService::$cfgSettingsHandler'  => 'configurationSettingsHandler',
+	];
 
 	/**
 	 * register() registers the configuration, settings and deployment services, in this order.
@@ -36,7 +59,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Configuration\UploadHandler',
 				'OCA\OpenRegister\Service\Configuration\GitHubHandler',
 				'OCA\OpenRegister\Service\Configuration\ImportHandler',
@@ -59,7 +82,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate',
 				'OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -67,6 +90,8 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 	 * Every factory builds an instance of the name it is registered under.
 	 *
 	 * The container hands each factory a test double for every service it asks for.
+	 * Each built service, and each parameter object it holds, must also hold
+	 * every nullable object dependency its constructor declares.
 	 *
 	 * @return void
 	 */
@@ -75,16 +100,18 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
-				$doubles[$id] ??= $this->createMock(originalClassName: $id);
+				$doubles[$id] ??= $this->createMock($id);
 				return $doubles[$id];
 			}
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$service = $factory($container);
+			$this->assertInstanceOf($name, $service, $name);
+			$this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT, properties: self::HELD_BY);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -99,10 +126,10 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationServiceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [['alias' => SearchBackendSettingsInterface::class, 'target' => SearchBackendHandler::class]],
-			actual: $context->aliases
+			[['alias' => SearchBackendSettingsInterface::class, 'target' => SearchBackendHandler::class]],
+			$context->aliases
 		);
-		$this->assertInstanceOf(expected: SearchBackendSettingsInterface::class, actual: new SearchBackendHandler());
+		$this->assertInstanceOf(SearchBackendSettingsInterface::class, new SearchBackendHandler());
 	}//end testTheSearchBackendSettingsAreAnsweredByTheHandler()
 
 	/**
@@ -120,15 +147,15 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		ConfigurationListenerRegistrar::register(context: $own);
 
 		$this->assertSame(
-			expected: [
+			[
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => ReferenceCardDeclarationCheckListener::class],
 				[
 					'event' => 'OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent',
 					'listener' => 'OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener',
 				],
 			],
-			actual: $context->listeners
+			$context->listeners
 		);
-		$this->assertSame(expected: $own->listeners, actual: array_slice($context->listeners, 1));
+		$this->assertSame($own->listeners, array_slice($context->listeners, 1));
 	}//end testRegistersOnlyTheConfigurationListeners()
 }//end class

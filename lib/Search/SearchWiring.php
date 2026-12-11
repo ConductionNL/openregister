@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
+use OCA\OpenRegister\Search\Service\PrivateViewCreator;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
@@ -56,6 +58,8 @@ use OCA\OpenRegister\Service\Quality\UniqueHintAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use OCA\OpenRegister\Search\Service\MetricsService;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Search\Service\ObjectVectorizer;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactoryInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
@@ -68,6 +72,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
+use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -90,6 +103,7 @@ final class SearchWiring {
 	 */
 	public const BINDINGS = [
 		VectorEmbeddingsInterface::class => VectorEmbeddings::class,
+		ScheduledTemplateReportInterface::class => ScheduledTemplateReport::class,
 		EmbeddingGeneratorInterface::class => VectorEmbeddings::class,
 		GeoFeatureCollectionBuilderInterface::class => GeoFeatureCollectionBuilder::class,
 		GeoFilterApplierInterface::class => GeoFilterApplier::class,
@@ -104,13 +118,20 @@ final class SearchWiring {
 		CreateGuardInterface::class => DedupCreatePolicy::class,
 		TimeseriesRequestValidatorInterface::class => TimeseriesRequestValidator::class,
 		VectorizationServiceInterface::class => VectorizationService::class,
+		ObjectVectorizerInterface::class => ObjectVectorizer::class,
 		VectorStorageHandlerInterface::class => VectorStorageHandler::class,
 		AggregationCacheInterface::class => AggregationCache::class,
 		ViewMapperInterface::class => ViewMapper::class,
 		ViewFinderInterface::class => ViewMapper::class,
+		PrivateViewCreatorInterface::class => PrivateViewCreator::class,
 		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
+		SavedViewsInterface::class => SavedViews::class,
+		VectorSearchInterface::class => VectorEmbeddings::class,
+		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
+		VectorIndexInterface::class => ChunkVectorIndex::class,
+		SearchScopesInterface::class => SearchScopeCatalog::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
 	];
 

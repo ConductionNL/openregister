@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+ * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\AccessLinkMapperInterface;
  * not gets the same answer a mint gives, nothing. A link somebody else minted
  * is listed without its anchor: the caller may see and end it, not hand it on.
  *
- * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+ * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
  */
 class AccessLinkSubjectLinks {
 	/**
@@ -65,7 +65,7 @@ class AccessLinkSubjectLinks {
 	 *
 	 * @return array<int, array<string, mixed>>|null The serialised links, newest first, or null.
 	 *
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	public function listOn(string $subjectType, string $subjectId, string $userId): ?array {
 		if ($this->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
@@ -92,7 +92,7 @@ class AccessLinkSubjectLinks {
 	 *
 	 * @return bool True when the link is revoked, false when there was none on that subject to revoke.
 	 *
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	public function revokeOn(int $id, string $subjectType, string $subjectId): bool {
 		if ($subjectType === ''

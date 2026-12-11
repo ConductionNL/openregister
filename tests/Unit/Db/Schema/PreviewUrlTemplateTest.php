@@ -15,13 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+ * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
@@ -33,6 +34,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
  * @covers \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 final class PreviewUrlTemplateTest extends TestCase {
 
@@ -82,6 +86,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testASchemaSaveKeepsAValidTemplateAndReadsItBack(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => self::TEMPLATE, 'exportable' => true]);
+		CheckedSchema::settled($schema);
 
 		self::assertSame(self::TEMPLATE, $schema->getPreviewUrl());
 		self::assertSame(self::TEMPLATE, $schema->getConfiguration()['previewUrl']);
@@ -91,6 +96,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testASchemaSaveDropsABadTemplateAndKeepsTheRest(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => 'https://site.nl/{slug}', 'exportable' => true]);
+		CheckedSchema::settled($schema);
 
 		self::assertNull($schema->getPreviewUrl());
 		self::assertArrayNotHasKey('previewUrl', $schema->getConfiguration());
@@ -105,6 +111,7 @@ final class PreviewUrlTemplateTest extends TestCase {
 	public function testTheTemplateIsReadableThroughTheKernelInterface(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['previewUrl' => self::TEMPLATE]);
+		CheckedSchema::settled($schema);
 
 		$read = static fn (SchemaInterface $s): ?string => $s->getPreviewUrl();
 

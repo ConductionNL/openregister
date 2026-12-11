@@ -60,7 +60,7 @@ final class F08DeferralInterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryClassImplementsItsInterface(): void {
 		foreach (self::CLASSES as $class => $entry) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($entry[0]), message: $class . ' implements ' . $entry[0]);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($entry[0]), $class . ' implements ' . $entry[0]);
 		}
 	}//end testEveryClassImplementsItsInterface()
 
@@ -71,7 +71,7 @@ final class F08DeferralInterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsBound(): void {
 		foreach (self::CLASSES as $class => $entry) {
-			$this->assertSame(expected: $class, actual: CoreServiceBindings::BINDINGS[$entry[0]] ?? null, message: $entry[0] . ' is bound');
+			$this->assertSame($class, CoreServiceBindings::BINDINGS[$entry[0]] ?? null, $entry[0] . ' is bound');
 		}
 	}//end testEveryInterfaceIsBound()
 
@@ -89,7 +89,7 @@ final class F08DeferralInterfaceBindingsTest extends TestCase {
 					&& $this->names(code: $code, class: $class) === true,
 				ARRAY_FILTER_USE_BOTH
 			);
-			$this->assertSame(expected: [], actual: array_keys($named), message: $class . ' is named outside ' . $entry[1]);
+			$this->assertSame([], array_keys($named), $class . ' is named outside ' . $entry[1]);
 		}
 	}//end testNoFileOutsideTheComponentNamesTheClass()
 

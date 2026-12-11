@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
@@ -73,6 +73,19 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
  * @uses   \OCA\OpenRegister\Files\Db\Chunk
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Files\Service\ChunkSizing
+ * @uses \OCA\OpenRegister\Files\Service\ChunkingPlan
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
+ * @uses \OCA\OpenRegister\Files\Service\SourceStamp
+ * @uses \OCA\OpenRegister\Files\Service\SplitLevel
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Files\Service\TextSplitPass
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class TextSignatureExtractionTest extends TestCase {
 

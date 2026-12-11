@@ -22,10 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
@@ -41,6 +52,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
+use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogue;
@@ -55,12 +67,14 @@ use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepService;
 use OCA\OpenRegister\Service\Calculation\TemporalCalculationSweepServiceInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeServiceInterface;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService;
 use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationService;
 use OCA\OpenRegister\Service\Case\CasePlanAuthorizationServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanItemTimers;
 use OCA\OpenRegister\Service\Case\CasePlanItemTimersInterface;
+use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Case\CasePlanServiceInterface;
 use OCA\OpenRegister\Service\Case\CasePlanTimerRearm;
@@ -77,6 +91,7 @@ use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange;
@@ -87,6 +102,7 @@ use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
+use OCA\OpenRegister\Service\Flow\FlowDefinitions;
 use OCA\OpenRegister\Service\Flow\FlowDryRunService;
 use OCA\OpenRegister\Service\Flow\FlowDryRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
@@ -108,6 +124,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationServiceInterface;
+use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
@@ -270,6 +287,7 @@ use OCA\OpenRegister\Service\Party\PartyIndicatorGuard;
 use OCA\OpenRegister\Service\Party\PartyIndicatorGuardInterface;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
 use OCA\OpenRegister\Service\Party\PartyRoleServiceInterface;
+use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\Party\PartySchemaCatalogueInterface;
 use OCA\OpenRegister\Service\Party\PartySendRefusalInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
@@ -315,6 +333,7 @@ use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\TaskProjectionServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCA\OpenRegister\Service\Task\TaskSequenceServiceInterface;
+use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocatorInterface;
@@ -349,6 +368,7 @@ final class ProcessesServiceBindings {
 		FlowDryRunServiceInterface::class                => FlowDryRunService::class,
 		FlowPublishedGraphInterface::class               => FlowPublishedGraph::class,
 		WorkingCalendarInterface::class                  => WorkingCalendar::class,
+		CalendarDateDeclarationCheckInterface::class     => CalendarDateDeclarationCheck::class,
 		AwaitSignalNodeInterface::class                  => AwaitSignalNode::class,
 		TaskMetricsProviderInterface::class              => TaskMetricsProvider::class,
 		FlowBpmnInterchangeInterface::class              => FlowBpmnInterchange::class,
@@ -378,6 +398,7 @@ final class ProcessesServiceBindings {
 		BulkActionRegistryInterface::class               => BulkActionRegistry::class,
 		BulkJobReversalInterface::class                  => BulkJobReversal::class,
 		BulkJobServiceInterface::class                   => BulkJobService::class,
+		\OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface::class => \OCA\OpenRegister\Service\BulkJob\BulkJobRunRecords::class,
 		CalculationPayloadBuilderInterface::class        => CalculationPayloadBuilder::class,
 		CalculationTrialServiceInterface::class          => CalculationTrialService::class,
 		CaseAdvanceNodeInterface::class                  => CaseAdvanceNode::class,
@@ -440,10 +461,12 @@ final class ProcessesServiceBindings {
 		PortalTaskNodeInterface::class                   => PortalTaskNode::class,
 		LifecycleActionContextInterface::class           => LifecycleActionContext::class,
 		ReferencedCalculationRefresherInterface::class   => ReferencedCalculationRefresher::class,
+		CalculationRecomputeInterface::class             => CalculationRematerialiser::class,
 		ReferenceResolverInterface::class                => ReferenceResolver::class,
 		RuleEnablementServiceInterface::class            => RuleEnablementService::class,
 		RuleInventoryServiceInterface::class             => RuleInventoryService::class,
 		RuleReplayServiceInterface::class                => RuleReplayService::class,
+		RunningNumbersInterface::class                   => RunningNumbers::class,
 		RuleRunRecorderInterface::class                  => RuleRunRecorder::class,
 		RuleTrialServiceInterface::class                 => RuleTrialService::class,
 		FlowTenantMembershipInterface::class             => FlowTenantMembership::class,
@@ -471,6 +494,8 @@ final class ProcessesServiceBindings {
 		ZaaktypeCaseSkeletonMapperInterface::class       => ZaaktypeCaseSkeletonMapper::class,
 		CalculationEvaluatorInterface::class             => CalculationEvaluator::class,
 		TaskServiceInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
+		\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => \OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class,
+		\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => \OCA\OpenRegister\Service\Task\TaskCalendarProjector::class,
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,
@@ -496,5 +521,13 @@ final class ProcessesServiceBindings {
 		AutoTransitionPassInterface::class               => AutoTransitionPass::class,
 		FlowRunContextInterface::class                   => FlowRunContext::class,
 		\OCA\OpenRegister\Kernel\Contracts\FileExtractionQueueInterface::class => \OCA\OpenRegister\BackgroundJob\FileExtractionQueue::class,
+		TaskSeedInterface::class                         => TaskSeeds::class,
+		CasePlanSeedInterface::class                     => CasePlanSeeds::class,
+		FlowDefinitionsInterface::class                  => FlowDefinitions::class,
+		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
+		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
+		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
+		OperationsRunsInterface::class                   => OperationsRuns::class,
+		ReviewPolicySettingsInterface::class             => ReviewPolicyResolver::class,
 	];
 }//end class

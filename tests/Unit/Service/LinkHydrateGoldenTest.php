@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\TimeTrackerLinkService;
 use OCA\OpenRegister\Service\XwikiLinkService;
 use OCP\AppFramework\Db\Entity;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -82,9 +83,8 @@ class LinkHydrateGoldenTest extends TestCase {
 	 * @param array<string, mixed>    $info The remote metadata.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testBuildsTheLinkRow(string $kind, array $id, array $info): void {
 		$classes = [
 			'analytics' => AnalyticsLinkService::class,

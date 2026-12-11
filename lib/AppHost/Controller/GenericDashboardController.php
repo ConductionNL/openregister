@@ -121,7 +121,7 @@ class GenericDashboardController extends Controller {
 	 *
 	 * @return Response The public shell, the ordinary shell, or the login page.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

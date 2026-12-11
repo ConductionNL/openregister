@@ -28,8 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BulkAction;
 
-use OCA\OpenRegister\Db\BulkJobMember;
-
 /**
  * An immutable per-object outcome.
  */
@@ -37,7 +35,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $outcome One of the BulkJobMember::OUTCOME_* constants.
+	 * @param string $outcome One of the OUTCOME_* constants.
 	 * @param string|null $reason Why the outcome is what it is.
 	 */
 	private function __construct(
@@ -54,7 +52,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 * @return self The result.
 	 */
 	public static function applied(?string $reason = null): self {
-		return new self(outcome: BulkJobMember::OUTCOME_APPLIED, reason: $reason);
+		return new self(outcome: self::OUTCOME_APPLIED, reason: $reason);
 	}//end applied()
 
 	/**
@@ -65,7 +63,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 * @return self The result.
 	 */
 	public static function skipped(string $reason): self {
-		return new self(outcome: BulkJobMember::OUTCOME_SKIPPED, reason: $reason);
+		return new self(outcome: self::OUTCOME_SKIPPED, reason: $reason);
 	}//end skipped()
 
 	/**
@@ -76,7 +74,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 * @return self The result.
 	 */
 	public static function refused(string $rule): self {
-		return new self(outcome: BulkJobMember::OUTCOME_REFUSED, reason: $rule);
+		return new self(outcome: self::OUTCOME_REFUSED, reason: $rule);
 	}//end refused()
 
 	/**
@@ -87,13 +85,13 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 * @return self The result.
 	 */
 	public static function failed(string $message): self {
-		return new self(outcome: BulkJobMember::OUTCOME_FAILED, reason: $message);
+		return new self(outcome: self::OUTCOME_FAILED, reason: $message);
 	}//end failed()
 
 	/**
 	 * The outcome name.
 	 *
-	 * @return string One of the BulkJobMember::OUTCOME_* constants.
+	 * @return string One of the OUTCOME_* constants.
 	 */
 	public function getOutcome(): string {
 		return $this->outcome;
@@ -114,6 +112,6 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 * @return bool True when the action applied.
 	 */
 	public function isApplied(): bool {
-		return $this->outcome === BulkJobMember::OUTCOME_APPLIED;
+		return $this->outcome === self::OUTCOME_APPLIED;
 	}//end isApplied()
 }//end class

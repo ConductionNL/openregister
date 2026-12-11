@@ -52,8 +52,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setVersion(?string $version)
  * @method string|null getDescription()
  * @method void setDescription(?string $description)
- * @method array|null getSchemas()
- * @method static setSchemas(array|string $schemas)
  * @method string|null getSource()
  * @method void setSource(?string $source)
  * @method string|null getTablePrefix()
@@ -82,8 +80,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setType(?string $type)
  * @method array|null getLanguages()
  * @method void setLanguages(?array $languages)
- * @method array|null getConfiguration()
- * @method void setConfiguration(array|string|null $configuration)
  * @method array|null getMail()
  * @method void setMail(?array $mail)
  * @method array|null getContacts()
@@ -328,10 +324,8 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * @return static Returns self for method chaining
 	 */
 	public function setSchemas($schemas): static {
-		// phpcs:disable CustomSniffs.Functions.NamedParameters
-		// Reason: the "setSchemas" function in parent is a call to the magic method which does not take named parameter.
-		parent::setSchemas((new RegisterSchemaIds())->fromInput(schemas: $schemas));
-		// phpcs:enable CustomSniffs.Functions.NamedParameters
+		// The entity's own setter: what the magic parent::setSchemas() dispatched to.
+		$this->setter(name: 'schemas', args: [(new RegisterSchemaIds())->fromInput(schemas: $schemas)]);
 
 		return $this;
 	}//end setSchemas()
@@ -360,16 +354,31 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function addSchemaId(int $schemaId): bool {
-		$existing = $this->getSchemas();
-		if ((new RegisterSchemaIds())->contains(schemas: $existing, schemaId: $schemaId) === true) {
+		if ($this->listsSchema(schemaId: $schemaId) === true) {
 			return false;
 		}
 
+		$existing   = $this->getSchemas();
 		$existing[] = $schemaId;
 		$this->setSchemas(schemas: array_values($existing));
 
 		return true;
 	}//end addSchemaId()
+
+	/**
+	 * Whether the register's `schemas` list holds the schema id.
+	 *
+	 * Only the list's values are ids; its positions are not matched.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return bool True when the list holds the id.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function listsSchema(int $schemaId): bool {
+		return (new RegisterSchemaIds())->contains(schemas: $this->getSchemas(), schemaId: $schemaId);
+	}//end listsSchema()
 
 	/**
 	 * Hydrate the entity with data from an array
@@ -415,7 +424,12 @@ class Register extends Entity implements JsonSerializable, RegisterInterface {
 			return $this->slug;
 		}
 
-		return 'Register #' . ($this->id ?? 'unknown');
+		// An entity that was never saved has no id yet.
+		if (empty($this->id) === true) {
+			return 'Register #unknown';
+		}
+
+		return 'Register #' . $this->id;
 	}//end __toString()
 
 	/**

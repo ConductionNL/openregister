@@ -16,15 +16,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -49,19 +49,21 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, and never throws: a table that cannot be altered is logged and
  * the sweep continues, because one table must not abort an app upgrade.
+ *
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 class AddObjectStateColumns implements IRepairStep {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface $magicMapper Magic-table discovery and the shared metadata-column healer.
+	 * @param ObjectTablesInterface $magicMapper Magic-table discovery and the shared metadata-column healer.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTablesInterface $magicMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -71,7 +73,7 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function getName(): string {
 		return 'Add the archive, freeze and lifecycle status columns to existing object tables';

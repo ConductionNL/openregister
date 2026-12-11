@@ -11,11 +11,12 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+  @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 -->
 <template>
-	<div class="action-rights">
-		<h3>{{ t('openregister', 'Action rights') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Action rights')"
+		class="action-rights">
 		<p class="action-rights__intro">
 			{{
 				t(
@@ -71,7 +72,7 @@
 			@click="save">
 			{{ saving ? t('openregister', 'Saving…') : t('openregister', 'Save') }}
 		</NcButton>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
@@ -79,6 +80,7 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
 
 /**
@@ -95,14 +97,14 @@ export const EVERYONE = '@authenticated'
  * @return {string} The URL.
  */
 function rightsUrl() {
-	return generateUrl('/apps/openregister/api/settings/action-rights')
+	return generateUrl('/apps/openregister/api/v1/settings/action-rights')
 }
 
 /**
  * The area a right is listed under: flow steps, flows, objects, or the first
  * segment of its name.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  * @param {string} action The right, e.g. `flow.node.send-email`.
  * @return {{id: string, label: string}} The area.
  */
@@ -124,7 +126,7 @@ export function areaOf(action) {
  * The rights grouped by area, in the order flows, flow steps, objects, other;
  * rights keep the order the server lists them in.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  * @param {Array<object>} actions The rights as `GET /api/settings/action-rights` lists them.
  * @return {Array<{id: string, label: string, rights: Array<object>}>} The areas that hold a right.
  */
@@ -143,7 +145,7 @@ export function groupByArea(actions) {
  * The picker options for the groups of a right. A group the instance no
  * longer has is kept under its id, so saving does not drop it unseen.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  * @param {Array<string>} ids The group ids the right holds.
  * @param {Array<object>} options The known options.
  * @return {Array<object>} The chosen options.
@@ -158,6 +160,7 @@ export default {
 	name: 'ActionRights',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcNoteCard,
 		NcSelect,
@@ -180,7 +183,7 @@ export default {
 		/**
 		 * Every group, with "every signed-in user" first.
 		 *
-		 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+		 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 		 * @return {Array<{id: string, label: string}>} The options.
 		 */
 		options() {
@@ -211,7 +214,7 @@ export default {
 		/**
 		 * Read the rights and the groups that hold each.
 		 *
-		 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+		 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -233,7 +236,7 @@ export default {
 		/**
 		 * Take over the rights an answer lists.
 		 *
-		 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+		 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 		 * @param {object} data The answer of `GET` or `PUT /api/settings/action-rights`.
 		 * @return {void}
 		 */
@@ -250,7 +253,7 @@ export default {
 		 * Store the groups of every right. The node map is not sent, so the
 		 * administrator's overrides stay as they are.
 		 *
-		 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+		 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 		 * @return {Promise<void>}
 		 */
 		async save() {

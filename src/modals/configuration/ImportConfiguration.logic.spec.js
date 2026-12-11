@@ -79,9 +79,38 @@ describe('checkTokenAvailability', () => {
 
 		await ctx.checkTokenAvailability()
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/settings/api-tokens')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/api-tokens')
 		expect(ctx.hasGithubToken).toBe(true)
 		expect(ctx.hasGitlabToken).toBe(false)
+	})
+
+	it('tests each saved token and disables search on a refused one', async () => {
+		axios.get.mockResolvedValue({ data: { github_token: '****abcd', gitlab_token: '****efgh' } })
+		axios.post.mockImplementation((url) => url.endsWith('/github')
+			? Promise.reject({ response: { status: 400, data: { success: false, message: 'GitHub token test failed: 401 Bad credentials' } } })
+			: Promise.resolve({ data: { success: true } }))
+		const ctx = modal()
+
+		await ctx.checkTokenAvailability()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/api-tokens/test/github', {})
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/api-tokens/test/gitlab', {})
+		expect(ctx.hasGithubToken).toBe(false)
+		expect(ctx.githubTokenRefusal).toBe('401 Bad credentials')
+		expect(ctx.hasGitlabToken).toBe(true)
+		expect(ctx.gitlabTokenRefusal).toBe('')
+	})
+
+	it('keeps a token configured when its test cannot be run', async () => {
+		axios.get.mockResolvedValue({ data: { github_token: '****abcd', gitlab_token: '' } })
+		axios.post.mockRejectedValue({ response: { status: 403, data: {} } })
+		const ctx = modal()
+
+		await ctx.checkTokenAvailability()
+
+		expect(axios.post).toHaveBeenCalledTimes(1)
+		expect(ctx.hasGithubToken).toBe(true)
+		expect(ctx.githubTokenRefusal).toBe('')
 	})
 
 	it('assumes no tokens when the settings cannot be read', async () => {

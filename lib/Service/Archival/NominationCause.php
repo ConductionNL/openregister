@@ -27,17 +27,17 @@ namespace OCA\OpenRegister\Service\Archival;
  * Built inside {@see ArchivalNominationService} by `nominate()` and
  * `recompute()`; callers outside the component never name it.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class NominationCause {
 	/**
 	 * Hold the cause.
 	 *
-	 * @param string      $trigger What caused this: `closure` or `recompute`.
+	 * @param string      $trigger What caused this: `closure`, `recompute` or `reclassify`.
 	 * @param string|null $actor   Who asked, for a recomputation.
 	 * @param string|null $reason  Why they asked, for a recomputation.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public readonly string $trigger,

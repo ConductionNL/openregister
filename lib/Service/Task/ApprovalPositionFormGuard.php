@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations;
 use OCP\IL10N;
 use Throwable;
@@ -41,7 +42,7 @@ use UnexpectedValueException;
  * be asked for. Refusing here, not when the first approval is requested,
  * keeps the failure in front of the schema author instead of the requester.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 
@@ -55,12 +56,14 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskFormReader $forms Parses a form record and names unrenderable fields.
-	 * @param IL10N          $l10n  Translations, for refusals an author reads.
+	 * @param TaskFormReader                    $forms              Parses a form record and names unrenderable fields.
+	 * @param IL10N                             $l10n               Translations, for refusals an author reads.
+	 * @param SchemaConfigurationCheckInterface $configurationCheck What a schema write stores the body's configuration as.
 	 */
 	public function __construct(
 		private readonly TaskFormReader $forms,
 		private readonly IL10N $l10n,
+		private readonly SchemaConfigurationCheckInterface $configurationCheck,
 	) {
 	}//end __construct()
 
@@ -71,7 +74,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @return bool True when at least one `approvers` entry carries `form`.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function declaresForms(array $data): bool {
 		return ApprovalChainDeclarations::declaresForms(data: $data);
@@ -84,7 +87,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @return array<int, string> The refusals, empty when every form can be filled in.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public function violations(array $data): array {
 		$schema     = $this->bodySchema(data: $data);
@@ -165,7 +168,12 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		$schema->setSlug(trim((string)($data['slug'] ?? '')));
 		$schema->setProperties((array)($data['properties'] ?? []));
 		try {
-			$schema->setConfiguration((array)($data['configuration'] ?? []));
+			$schema->setConfiguration(
+				$this->configurationCheck->checked(
+					configuration: (array)($data['configuration'] ?? []),
+					properties: (array)($data['properties'] ?? [])
+				) ?? []
+			);
 		} catch (Throwable) {
 			// A configuration the vocabulary refuses is answered by the save
 			// itself; only a lifecycle action form needs it here, and that

@@ -160,15 +160,20 @@ class RevertController extends Controller {
 	/**
 	 * The revert point the request names: a point in time, an audit trail entry or a version, in that order.
 	 *
+	 * A blank datetime names no point in time: PHP would read it as "now".
+	 *
 	 * @param array<string, mixed> $data The request parameters
 	 *
 	 * @return DateTime|mixed|null The revert point, or null when none is named
 	 *
 	 * @throws \Exception When the datetime cannot be read
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
 	private static function revertPoint(array $data): mixed {
-		if (($data['datetime'] ?? null) !== null) {
-			return new DateTime($data['datetime']);
+		$datetime = ($data['datetime'] ?? null);
+		if ($datetime !== null && (is_string($datetime) === false || trim($datetime) !== '')) {
+			return new DateTime($datetime);
 		}
 
 		if (($data['auditTrailId'] ?? null) !== null) {
@@ -209,7 +214,7 @@ class RevertController extends Controller {
 	 *
 	 * @return JSONResponse The mapped response
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function refusal(\Exception $exception): JSONResponse {
 		if ($exception instanceof ValidationException) {
@@ -244,7 +249,7 @@ class RevertController extends Controller {
 	 *
 	 * @return JSONResponse The 422
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function validationRefusal(ValidationException $exception): JSONResponse {
 		if ($this->services->objectService !== null) {

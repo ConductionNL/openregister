@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -41,6 +42,8 @@ use OCA\OpenRegister\Event\AbstractObjectEntityEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
@@ -65,6 +68,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AbstractObjectEntityEvent::class)]
 #[UsesClass(ConfigurationValidator::class)]
 #[UsesClass(ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
 class ChangeGateListenerTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */
@@ -109,8 +114,11 @@ class ChangeGateListenerTest extends TestCase {
 
 		return new ChangeGateListener(
 			$this->schemas,
-			new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-			$this->draftVersions,
+			new DraftFinder(
+				objects: $this->createMock(ObjectOperationsInterface::class),
+				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+				versionRows: $this->draftVersions
+			),
 			$session,
 			$this->groups,
 			$this->logger
@@ -177,6 +185,35 @@ class ChangeGateListenerTest extends TestCase {
 		$this->assertSame('bank-details', $draft->getName());
 		$this->assertSame('clerk', $draft->getCreatedBy());
 		$this->assertSame(['iban' => 'NL02NEW'], $draft->getDelta());
+	}
+
+	/**
+	 * Inside the save's transaction the pending change is written after the rollback, so it stays.
+	 *
+	 * The held write throws out of the save and its transaction rolls back; a
+	 * pending change written inside it was rolled back with it (live on
+	 * PostgreSQL: 202 answered, nothing stored, no approval task).
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 *
+	 * @return void
+	 */
+	public function testThePendingChangeIsWrittenAfterTheWritesRollback(): void {
+		$this->schemaWith(self::ibanGate());
+		AfterCommitQueue::reset();
+		AfterCommitQueue::open();
+		try {
+			$event = $this->update(['name' => 'Acme', 'iban' => 'NL01OLD'], ['name' => 'Acme', 'iban' => 'NL02NEW']);
+			$this->assertSame('pending-1', $event->getErrors()['pendingChange']);
+			$this->assertCount(0, $this->inserted, 'nothing is written inside the transaction that rolls back');
+
+			AfterCommitQueue::rollBack();
+
+			$this->assertCount(1, $this->inserted);
+			$this->assertSame('pending-1', $this->inserted[0]->getDraftKey());
+		} finally {
+			AfterCommitQueue::reset();
+		}
 	}
 
 	public function testTheWholeWriteIsHeldNotOnlyTheGatedField(): void {

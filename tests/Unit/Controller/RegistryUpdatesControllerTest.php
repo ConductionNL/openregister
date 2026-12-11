@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Controller\RegistryUpdatesController;
 use OCA\OpenRegister\Controller\Support\RegistryUpdatesControllerServices;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -167,9 +168,8 @@ class RegistryUpdatesControllerTest extends TestCase {
 
 	/**
 	 * The connector's subscriptionState and error reach the service; an unknown state is dropped.
-	 *
-	 * @dataProvider subscriptionStateProvider
 	 */
+	#[DataProvider('subscriptionStateProvider')]
 	public function testTheConnectorsSubscriptionStateIsPassedOn(mixed $given, ?string $expected): void {
 		$params = ['identity' => '999990019', 'properties' => [], 'error' => 'why'];
 		if ($given !== null) {

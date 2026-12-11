@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * reported to the person asking, and recorded by the download path and the
  * nightly job, which own the alert.
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 class PublishedDigestReader {
 
@@ -48,7 +48,7 @@ class PublishedDigestReader {
 	 * @param FileDigestMapper       $digests The digest records.
 	 * @param PublishedDigestService $service Compares a file with its record, and reads the row that sealed it.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly FileDigestMapper $digests,
@@ -61,12 +61,13 @@ class PublishedDigestReader {
 	 *
 	 * @param File $file The file, which the caller may read.
 	 *
-	 * @return array{recorded: string, current: string, verdict: string, auditRow: array{uuid: string|null, hash: string|null, previousHash: string|null}}|null
+	 * @return array{recorded: string, current: string, verdict: string, auditRow: array{uuid: string|null, hash: string|null,
+	 *                         previousHash: string|null}}|null
 	 *         The answer, or null when the file is not published.
 	 *
 	 * @throws Exception When the file cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function verify(File $file): ?array {
 		$record = $this->digests->findOpenForFile(fileId: (int)$file->getId());
@@ -92,7 +93,7 @@ class PublishedDigestReader {
 	 * @return array{sha256: string|null, size: int|null, publishedAt: string|null, sealedBy: array{uuid: string|null, hash: string|null}}|null
 	 *         The block, or null when the file is not published.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function publishedOf(int $fileId): ?array {
 		try {

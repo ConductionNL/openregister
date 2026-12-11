@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
 use OCA\OpenRegister\Notifications\Service\OutboundMailLinkWriter;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
 use OCP\IUserManager;
@@ -45,13 +46,19 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
  * @uses \OCA\OpenRegister\Db\EmailLink
  * @uses \OCA\OpenRegister\Db\EmailLink\EmailLinkFieldTypes
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 class EmailSenderOutboundLinkTest extends TestCase {
 
 	/** @var EmailLink[] The links stored. */
 	private array $stored = [];
 
-	private function sender(RecordingMessage $message, bool $sendFails = false, bool $insertFails = false): EmailSender {
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	private function sender(RecordingMessage $message, bool $sendFails = false, bool $insertFails = false, ?LoggerInterface $logger = null): EmailSender {
 		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createMessage')->willReturn($message);
 		if ($sendFails === true) {
@@ -73,7 +80,7 @@ class EmailSenderOutboundLinkTest extends TestCase {
 		return new EmailSender(
 			userManager: $this->createMock(IUserManager::class),
 			mailer: $mailer,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			outboundLinks: new OutboundMailLinkWriter(links: $links)
 		);
 	}
@@ -104,6 +111,25 @@ class EmailSenderOutboundLinkTest extends TestCase {
 		$this->assertSame('Piet', $link->details()['recipientName']);
 	}
 
+	public function testTheMintedMessageIdCarriesTheHostNameInLowerCase(): void {
+		FunctionShadow::override('gethostname', static fn (array $args, callable $real): string => 'NC-01.Gemeente.NL');
+		$message = new RecordingSymfonyMessage();
+
+		$this->sender($message)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@nc-01\.gemeente\.nl>$/', $message->headers['Message-ID']);
+	}
+
+	public function testAHostNameThatIsNoDomainMintsTheMessageIdOnTheLocalFallback(): void {
+		FunctionShadow::override('gethostname', static fn (array $args, callable $real): string => 'nc host_01');
+		$message = new RecordingSymfonyMessage();
+
+		$this->sender($message)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@openregister\.localhost>$/', $message->headers['Message-ID']);
+		$this->assertSame($message->headers['Message-ID'], $this->stored[0]->getRfcMessageId());
+	}
+
 	public function testAMailWithoutAnObjectGetsNoMessageIdAndNoLink(): void {
 		$message = new RecordingSymfonyMessage();
 
@@ -117,6 +143,31 @@ class EmailSenderOutboundLinkTest extends TestCase {
 		$outcome = $this->sender(new RecordingSymfonyMessage(), sendFails: true)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
 
 		$this->assertSame(EmailSender::OUTCOME_FAILED, $outcome);
+		$this->assertSame([], $this->stored);
+	}
+
+	public function testAMessageIdTheMailerAlreadySetIsReplacedByTheMintedOne(): void {
+		$message = new RecordingSymfonyMessage();
+		$message->headers['Message-ID'] = '<mailer-default@localhost>';
+
+		$this->sender($message)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertMatchesRegularExpression('/^<[0-9a-f]{32}@[a-z0-9.-]+>$/', $message->headers['Message-ID']);
+		$this->assertSame($message->headers['Message-ID'], $this->stored[0]->getRfcMessageId());
+	}
+
+	public function testAHeaderBagThatRefusesTheMessageIdIsLoggedAndTheMailSentUnlinked(): void {
+		$message = new class extends RecordingMessage {
+			public function getSymfonyEmail(): object {
+				throw new RuntimeException('headers sealed');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with('[EmailSender] could not set the Message-ID (headers sealed)');
+
+		$outcome = $this->sender($message, logger: $logger)->sendMailTo(new MailAddressee(address: 'piet@example.nl'), $this->bound());
+
+		$this->assertSame(EmailSender::OUTCOME_DISPATCHED, $outcome);
 		$this->assertSame([], $this->stored);
 	}
 

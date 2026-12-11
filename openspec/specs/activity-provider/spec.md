@@ -12,6 +12,8 @@ Integrate OpenRegister with Nextcloud's Activity app so that all CRUD operations
 
 **Source**: OpenRegister is a multi-user data registration platform where multiple people collaborate on structured data. Without Activity integration, users have no Nextcloud-native visibility into changes made by others. The existing internal event system (`ObjectCreatedEvent`, etc.) already dispatches events but they are not surfaced to end users.
 
+Scope: this capability is the NC Activity `IProvider` surface (`lib/Activity/Provider.php` and its filter, settings and listener). The OpenRegister integration-registry provider of the same name (`lib/Service/Integration/Providers/ActivityProvider.php`) is a different surface with a different consumer, and its requirements live in `integration-activity` (#1778).
+
 ## Requirements
 
 ### Requirement: OpenRegister MUST publish activity events for Object CRUD operations
@@ -261,52 +263,6 @@ The `RegisterSetting` ActivitySettings subclass MUST report the following concre
   - `isDefaultEnabledStream()` = `true`
   - `canChangeMail()` = `true`
   - `isDefaultEnabledMail()` = `false`
-
-### Requirement: An ActivityProvider MUST be exposed as an OpenRegister integration provider for the NC Activity app
-
-In addition to the NC Activity `IProvider` (which parses raw activity events into rich subjects), OpenRegister MUST expose a second-surface `ActivityProvider` that participates in the OR integration-provider registry. This surface lets OR objects show their related NC Activity rows in the registry tab UI. The class MUST extend `AbstractIntegrationProvider` and use the `MarkerLookupTrait`.
-
-#### Scenario: ActivityProvider declares its integration contract
-- **GIVEN** an instance of `OCA\OpenRegister\Service\Integration\Providers\ActivityProvider`
-- **WHEN** the integration-provider registry queries its contract methods
-- **THEN** the methods SHALL return:
-  - `getId()` = `'activity'`
-  - `getLabel()` = `$l10n->t('Activity')`
-  - `getIcon()` = `'Timeline'` (Material Design icon name)
-  - `getGroup()` = `'workflow'`
-  - `getRequiredApp()` = `'activity'`
-  - `getStorageStrategy()` = `'query-time'`
-  - `isEnabled()` = `$appManager->isInstalled('activity')`
-
-### Requirement: ActivityProvider MUST list NC Activity rows linked to an OR object via a `[or:{uuid}]` marker
-
-`ActivityProvider::list($register, $schema, $objectId, $filters = [])` MUST return the NC Activity rows whose `oc_activity.subject` column contains the marker `[or:{objectId}]`. The marker convention is the "link-table-on-upstream" variant of the registry storage strategy — the marker lives in the NC Activity table, not in an OR-owned link table. When the NC Activity app is disabled, the method MUST return `[]` instead of querying the DB.
-
-#### Scenario: Disabled NC Activity app returns empty list
-- **GIVEN** the NC Activity app is not installed
-- **WHEN** `ActivityProvider::list('reg', 'sch', '<uuid>')` is called
-- **THEN** the method SHALL return `[]` without querying the database
-
-#### Scenario: Marker query returns mapped leaf rows
-- **GIVEN** the NC Activity app is enabled
-- **AND** `oc_activity` contains rows whose `subject` column includes the substring `[or:abc-123]`
-- **WHEN** `ActivityProvider::list('reg', 'sch', 'abc-123')` is called
-- **THEN** the method SHALL invoke `MarkerLookupTrait::findByMarker(db: ..., table: 'activity', markerColumn: 'subject', marker: '[or:abc-123]', extraColumns: ['type', 'affecteduser', 'timestamp', 'object_id'], idColumn: 'activity_id')`
-- **AND** SHALL return one entry per matched row shaped as `{id: <activity_id>, title: <subject>, url: '/index.php/apps/activity/<activity_id>', data: <full row>}`
-
-### Requirement: ActivityProvider::health() MUST report NC Activity app availability
-
-`ActivityProvider::health()` MUST return a registry-health response that reflects whether the upstream NC Activity app is installed. Because no per-user authentication is required to query `oc_activity`, the `authStatus` SHALL always be `'configured'`.
-
-#### Scenario: Health response when NC Activity is installed
-- **GIVEN** the NC Activity app is installed
-- **WHEN** `ActivityProvider::health()` is called
-- **THEN** it SHALL return `['status' => 'ok', 'authStatus' => 'configured', 'message' => null]`
-
-#### Scenario: Health response when NC Activity is missing
-- **GIVEN** the NC Activity app is not installed
-- **WHEN** `ActivityProvider::health()` is called
-- **THEN** it SHALL return `['status' => 'unavailable', 'authStatus' => 'configured', 'message' => 'NC Activity app is not installed']`
 
 ### Requirement: The account page MUST expose a paginated per-user activity feed with a type filter
 

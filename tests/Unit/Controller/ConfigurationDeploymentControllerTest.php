@@ -22,12 +22,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -46,6 +46,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope;
@@ -125,9 +126,8 @@ final class ConfigurationDeploymentControllerTest extends TestCase {
 	 * @param string $method The controller method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider routedMethods
 	 */
+	#[DataProvider('routedMethods')]
 	public function testNoRouteHereIsReachableWithoutAdministratorRights(string $method): void {
 		$reflection = new ReflectionMethod(ConfigurationDeploymentController::class, $method);
 

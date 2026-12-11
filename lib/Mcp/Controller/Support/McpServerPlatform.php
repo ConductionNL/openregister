@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Controller\Support;
 
+use OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -36,12 +37,14 @@ final class McpServerPlatform {
 	 *
 	 * @param LoggerInterface $logger      Logger
 	 * @param IUserSession    $userSession Read per request, never at construction (#4284)
+	 * @param McpProtectedResource|null $protectedResource Where an OAuth client gets a token (#4374)
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	public function __construct(
 		public readonly LoggerInterface $logger,
 		public readonly IUserSession $userSession,
+		public readonly ?McpProtectedResource $protectedResource=null,
 	) {
 	}//end __construct()
 }//end class

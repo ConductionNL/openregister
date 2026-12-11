@@ -22,11 +22,10 @@ use OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Service\EmailLinkService;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +48,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkRequest
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EmailsControllerGoldenTest extends TestCase
 {
@@ -150,7 +150,7 @@ class EmailsControllerGoldenTest extends TestCase
         );
         $objectService->method('getCurrentSchemaEntity')->willReturn($scenario['schema'] === true ? new Schema() : null);
 
-        $permissions = $this->createMock(PermissionHandlerInterface::class);
+        $permissions = $this->createMock(ObjectAccessInterface::class);
         $permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(
             function (Schema $schema, string $action) use ($scenario): bool {
                 $this->log[] = 'hasPermission:' . $action;
@@ -163,7 +163,7 @@ class EmailsControllerGoldenTest extends TestCase
             new EmailsControllerServices(
                 new EmailsDomain($emailService, $links),
                 new EmailsObjectAccess($objectService, $permissions),
-                new EmailsPlatform($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class))
+                new EmailsPlatform($this->createMock(LoggerInterface::class))
             )
         );
     }

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\Nodes\TransitionNode;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCP\IAppConfig;
 use OCP\IUserManager;
@@ -87,7 +87,7 @@ final class ObjectNodesGoldenTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$nodes = [
 			new TransitionNode(engine: $this->createMock(TransitionEngine::class), presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)),
-			new LinkObjectNode(objects: $objects, handoffs: $this->createMock(HandoffService::class), l10n: $l10n, urls: $urls),
+			new LinkObjectNode(objects: $objects, handoffs: $this->createMock(ObjectHandoffInterface::class), l10n: $l10n, urls: $urls),
 			new ObjectReadNode(
 				sources: new ObjectNodeSources(objects: $objects, registers: $registers, schemas: $schemas),
 				userManager: $users,

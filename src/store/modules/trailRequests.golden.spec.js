@@ -40,8 +40,6 @@ const ACTIONS = [
 	[useDeletedStore, 'permanentlyDelete', [2]],
 	[useDeletedStore, 'permanentlyDeleteMultiple', [[1, 3]]],
 	[useAuditTrailStore, 'fetchStatistics', []],
-	[useAuditTrailStore, 'deleteAuditTrail', [2]],
-	[useAuditTrailStore, 'deleteMultipleAuditTrails', [[1, 3]]],
 	[useAuditTrailStore, 'getStatistics', []],
 	[useAuditTrailStore, 'getActionDistribution', []],
 	[useAuditTrailStore, 'getTopObjects', []],

@@ -27,17 +27,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Exception;
 use OCA\OpenRegister\Controller\Support\AgentsControllerServices;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Mcp\Db\Agent;
+use OCA\OpenRegister\Kernel\Contracts\AgentInterface;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -66,6 +68,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class AgentsController extends Controller implements ChatFamilyControllerInterface {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Agent flags that default to true on create, keyed camelCase => snake_case
@@ -93,9 +97,9 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *
 	 * Used to get active organisation for multi-tenancy filtering.
 	 *
-	 * @var OrganisationServiceInterface Organisation service instance
+	 * @var TenancyInterface Organisation service instance
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Tool registry
@@ -164,7 +168,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return JSONResponse List of agents
 	 *
 	 * @psalm-return JSONResponse<200|500, array{error?: 'Failed to retrieve agents',
-	 *     results?: array<Agent>}, array<never, never>>
+	 *     results?: array<AgentInterface>}, array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -208,7 +212,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @param int $limit  The page size
 	 * @param int $offset The offset
 	 *
-	 * @return array<Agent> The agents
+	 * @return array<AgentInterface> The agents
 	 */
 	private function findAgents(int $limit, int $offset): array {
 		$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
@@ -236,7 +240,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200, Agent,
+	 * @psalm-return JSONResponse<200, AgentInterface,
 	 *     array<never, never>>|JSONResponse<403|404,
 	 *     array{error: 'Access denied to this agent'|'Agent not found'},
 	 *     array<never, never>>
@@ -269,7 +273,13 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function create(): JSONResponse {
 		try {
-			$agent = $this->agentMapper->createFromArray($this->newAgentData());
+			$data    = $this->newAgentData();
+			$missing = $this->missingField(data: $data, fields: ['name']);
+			if ($missing !== null) {
+				return $missing;
+			}
+
+			$agent = $this->agentMapper->createFromArray($data);
 			$this->logger->info(
 				message: '[AgentsController] Agent created successfully',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $agent->getId(),
@@ -280,7 +290,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()];
 			$this->logFailure(message: 'Failed to create agent', context: $context);
-			return $this->error(error: 'Failed to create agent: '.$e->getMessage(), statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailed(error: $e, noun: 'Agent', verb: 'create');
 		}
 	}//end create()
 
@@ -330,7 +340,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to update agent', context: $context);
-			return $this->error(error: 'Failed to update agent: '.$e->getMessage(), statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailed(error: $e, noun: 'Agent', verb: 'update');
 		}
 	}//end update()
 
@@ -338,12 +348,12 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * Hydrate an agent from request data, never letting the data change its
 	 * id, creation time, organisation or owner (no privilege escalation).
 	 *
-	 * @param Agent                $agent The agent to change
-	 * @param array<string, mixed> $data  The request parameters
+	 * @param Entity&AgentInterface $agent The agent to change
+	 * @param array<string, mixed>  $data  The request parameters
 	 *
-	 * @return Agent The changed agent
+	 * @return Entity&AgentInterface The changed agent
 	 */
-	private function applyChanges(Agent $agent, array $data): Agent {
+	private function applyChanges(Entity&AgentInterface $agent, array $data): Entity&AgentInterface {
 		$currentOrganisation = $agent->getOrganisation();
 		$currentOwner        = $agent->getOwner();
 		unset($data['_route'], $data['id'], $data['created'], $data['organisation'], $data['owner']);
@@ -405,18 +415,18 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to delete agent', context: $context);
-			return $this->error(error: 'Failed to delete agent', statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailedWithoutDetail(error: $e, noun: 'Agent', verb: 'delete');
 		}
 	}//end destroy()
 
 	/**
 	 * Refuse a delete by an anonymous caller or a user who may not modify the agent.
 	 *
-	 * @param Agent $agent The agent to delete
+	 * @param Entity&AgentInterface $agent The agent to delete
 	 *
 	 * @return JSONResponse|null The 403 response, or null when the delete is allowed
 	 */
-	private function deleteDenied(Agent $agent): ?JSONResponse {
+	private function deleteDenied(Entity&AgentInterface $agent): ?JSONResponse {
 		if ($this->userId === null) {
 			return $this->error(error: 'User not authenticated', statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -431,12 +441,12 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	/**
 	 * Delete an agent the caller may delete (the mapper fires the events).
 	 *
-	 * @param Agent $agent The agent
-	 * @param int   $id    The agent id, for the log
+	 * @param Entity&AgentInterface $agent The agent
+	 * @param int                   $id    The agent id, for the log
 	 *
 	 * @return JSONResponse The success response
 	 */
-	private function deleteAgent(Agent $agent, int $id): JSONResponse {
+	private function deleteAgent(Entity&AgentInterface $agent, int $id): JSONResponse {
 		$this->agentMapper->delete($agent);
 		$this->logged(message: 'Agent deleted successfully', id: $id);
 

@@ -39,6 +39,7 @@ use Psr\Log\AbstractLogger;
  * Pins SpreadsheetExtractor::extract().
  *
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SpreadsheetExtractorGoldenTest extends TestCase {
 

@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntryStore
  */
 class ContextChatSubmissionJobTest extends TestCase {
 	private IUserSession&MockObject $userSession;

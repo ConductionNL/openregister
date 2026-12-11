@@ -4,7 +4,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 <template>
 	<div class="calendarProviderTab">
-		<h3>{{ t('openregister', 'Calendar Provider Configuration') }}</h3>
+		<h3>{{ t('openregister', 'Calendar provider configuration') }}</h3>
 		<p class="description">
 			{{
 				t(
@@ -28,7 +28,7 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- Display name -->
 			<div class="fieldRow">
 				<label for="cal-displayName">{{
-					t('openregister', 'Display Name')
+					t('openregister', 'Display name')
 				}}</label>
 				<NcTextField
 					id="cal-displayName"
@@ -57,12 +57,12 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- DTSTART field -->
 			<div class="fieldRow">
 				<label for="cal-dtstart"
-					>{{ t('openregister', 'Start Date Field') }} *</label
+					>{{ t('openregister', 'Start date field') }} *</label
 				>
 				<NcSelect
 					id="cal-dtstart"
 					v-model="localConfig.dtstart"
-					inputLabel="Local Config Dtstart"
+					:inputLabel="t('openregister', 'Start date field')"
 					:options="datePropertyOptions"
 					:placeholder="t('openregister', 'Select a date property')" />
 			</div>
@@ -70,12 +70,12 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- DTEND field -->
 			<div class="fieldRow">
 				<label for="cal-dtend">{{
-					t('openregister', 'End Date Field')
+					t('openregister', 'End date field')
 				}}</label>
 				<NcSelect
 					id="cal-dtend"
 					v-model="localConfig.dtend"
-					inputLabel="Local Config Dtend"
+					:inputLabel="t('openregister', 'End date field')"
 					:options="datePropertyOptions"
 					:placeholder="t('openregister', 'Optional end date property')" />
 			</div>
@@ -83,7 +83,7 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- Title template -->
 			<div class="fieldRow">
 				<label for="cal-title"
-					>{{ t('openregister', 'Title Template') }} *</label
+					>{{ t('openregister', 'Title template') }} *</label
 				>
 				<NcTextField
 					id="cal-title"
@@ -103,7 +103,7 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- Description template -->
 			<div class="fieldRow">
 				<label for="cal-desc">{{
-					t('openregister', 'Description Template')
+					t('openregister', 'Description template')
 				}}</label>
 				<textarea
 					id="cal-desc"
@@ -118,12 +118,12 @@ import { translate as t } from '@nextcloud/l10n'
 			<!-- Location field -->
 			<div class="fieldRow">
 				<label for="cal-location">{{
-					t('openregister', 'Location Field')
+					t('openregister', 'Location field')
 				}}</label>
 				<NcSelect
 					id="cal-location"
 					v-model="localConfig.locationField"
-					inputLabel="Local Config Location Field"
+					:inputLabel="t('openregister', 'Location field')"
 					:options="stringPropertyOptions"
 					:placeholder="t('openregister', 'Optional location property')" />
 			</div>

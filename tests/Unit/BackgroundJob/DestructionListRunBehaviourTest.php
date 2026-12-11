@@ -23,20 +23,31 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use Exception;
 use OCA\OpenRegister\BackgroundJob\DestructionListRun;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
+use OCA\OpenRegister\Service\Deletion\DestroyRightService;
+use OCA\OpenRegister\Service\Deletion\DestructionRecorder;
+use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
+use OCA\OpenRegister\Service\Deletion\DestructionServices;
+use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CopySealerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface;
-use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -80,6 +91,9 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * @var string[]
 	 */
 	private array $deleted = [];
+
+	/** @var list<bool> Whether each delete asked to destroy the row. */
+	private array $permanent = [];
 
 	/**
 	 * Uuids whose delete throws.
@@ -207,7 +221,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 			}
 		);
 
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderInterface::class);
 		$mapper->method('find')->willReturnCallback(
 			function (string|int $id): ObjectEntity {
 				if (in_array($id, $this->unreadable, true) === true) {
@@ -217,7 +231,8 @@ class DestructionListRunBehaviourTest extends TestCase {
 				return $this->objects[$id];
 			}
 		);
-		$mapper->method('update')->willReturnCallback(
+		$stored = $this->createMock(MagicObjectWriterInterface::class);
+		$stored->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
 				$this->updates[] = $entity->getObject();
 				return $entity;
@@ -235,13 +250,13 @@ class DestructionListRunBehaviourTest extends TestCase {
 		$settingsReader = $this->createMock(ArchivalSettingsInterface::class);
 		$settingsReader->method('getArchivalSettingsOnly')->willReturn($settings);
 
-		$audit = $this->createMock(AuditTrailMapperInterface::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-			function (ObjectEntity $object, string $action, array $context): AuditTrail {
-				$this->audits[] = [$object->getUuid(), $action, $context, ($object->getRetention()['archiefstatus'] ?? null)];
-				return new AuditTrail();
+		$audit = $this->createMock(ObjectAuditRecorderInterface::class);
+		$audit->method('writeObjectEvent')->willReturnCallback(
+			function (ObjectAuditEntry $entry): void {
+				$object         = $entry->object;
+				$this->audits[] = [$object->getUuid(), $entry->action, $entry->context, ($object->getRetention()['archiefstatus'] ?? null)];
 			}
-		));
+		);
 
 		$delete = $this->createMock(DeleteObject::class);
 		$delete->method('deleteObject')->willReturnCallback(
@@ -252,6 +267,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 				}
 
 				$this->deleted[] = [$register, $schema, $uuid, $original, $rbac, $multitenancy];
+				$this->permanent[] = $request->options->permanent;
 				return true;
 			}
 		);
@@ -304,17 +320,34 @@ class DestructionListRunBehaviourTest extends TestCase {
 			$groups->method('get')->with('archivaris')->willReturn($group);
 		}
 
+		// The real Core facades over the mocked collaborators, so the run is
+		// pinned down to the mapper, saver, deleter and frame calls it made before.
+		$writer = new ObjectWrites(
+			mapper: $stored,
+			saver: $saver,
+			validator: $this->createMock(ObjectValidatorInterface::class),
+			runLocks: $this->createMock(RunLockReleaseInterface::class),
+			masters: $this->createMock(MasterRecomputeInterface::class)
+		);
+		$destruction = new DestructionServices(
+			scope: $this->createMock(DestructionScopeService::class),
+			recorder: $this->createMock(DestructionRecorder::class),
+			destroyRight: $this->createMock(DestroyRightService::class),
+			clocks: $this->createMock(RetentionClockService::class),
+			deleter: $delete,
+			retentionDestruction: $frame
+		);
+
 		$services = [
-			RetentionServiceInterface::class       => $retention,
-			ArchivalSettingsInterface::class => $settingsReader,
-			MagicMapperInterface::class            => $mapper,
-			AuditTrailMapperInterface::class       => $audit,
-			DeleteObject::class                    => $delete,
-			RetentionDestructionInterface::class   => $frame,
-			SaveObjectWriterInterface::class       => $saver,
-			INotificationManager::class            => $notifications,
-			IGroupManager::class                   => $groups,
-			ExportKeySealersInterface::class       => $this->sealers(),
+			RetentionServiceInterface::class    => $retention,
+			ArchivalSettingsInterface::class    => $settingsReader,
+			ObjectReaderInterface::class        => $mapper,
+			ObjectWriterInterface::class        => $writer,
+			ObjectAuditRecorderInterface::class => $audit,
+			ObjectDestructionInterface::class   => $destruction,
+			INotificationManager::class         => $notifications,
+			IGroupManager::class                => $groups,
+			ExportKeySealersInterface::class    => $this->sealers(),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $services[$id]);
@@ -418,6 +451,8 @@ class DestructionListRunBehaviourTest extends TestCase {
 		);
 		$this->assertSame(['archiefnominatie' => 'vernietigen', 'archiefstatus' => RecordStateInterface::DESTROYED], $this->objects['a']->getRetention());
 		$this->assertSame([['7', '8', 'a', null, false, false]], $this->deleted);
+		// Destroyed, not tombstoned: a soft delete keeps the row and its files until the purge date.
+		$this->assertSame([true], $this->permanent);
 		$this->assertSame(1, $this->frames);
 		$this->assertSame(1, $this->updates[1]['destroyedCount']);
 	}
@@ -634,7 +669,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With `required` and no usable export key nothing is destroyed, and the
 	 * list's report names the organisation whose key is missing (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testRequiredEncryptionWithoutAKeyDestroysNothingAndTheReportNamesTheKey(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));
@@ -664,7 +699,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With a usable export key the copy is encrypted and the recorded
 	 * destruction names the copy and the key's fingerprint (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testAnEncryptedCopyIsNamedWithItsKeyFingerprint(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));

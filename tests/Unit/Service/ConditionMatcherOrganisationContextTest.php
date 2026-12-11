@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  */
 class ConditionMatcherOrganisationContextTest extends TestCase {
 

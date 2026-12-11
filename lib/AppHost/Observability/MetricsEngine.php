@@ -67,10 +67,21 @@ class MetricsEngine {
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
 	 */
 	public function render(ObservabilityManifest $manifest): string {
-		$samples = $this->implicitMetrics(appId: $manifest->appId, up: $this->upValue(manifest: $manifest));
+		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
+
+		$rendered = [];
+		foreach ($samples as $sample) {
+			$rendered[$sample->name] = true;
+		}
 
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
+				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
+				if (isset($rendered[$sample->name]) === true) {
+					continue;
+				}
+
+				$rendered[$sample->name] = true;
 				$samples[] = $sample;
 			}
 		}
@@ -194,14 +205,14 @@ class MetricsEngine {
 	 * Build the implicit `{app}_info` and `{app}_up` metrics.
 	 *
 	 * @param string $appId Calling app id.
-	 * @param int    $up    The `up` gauge value.
+	 * @param int    $upValue The `up` gauge value.
 	 *
 	 * @return MetricSample[]
 	 */
-	private function implicitMetrics(string $appId, int $up): array {
+	private function implicitMetrics(string $appId, int $upValue): array {
 		return [
 			$this->infoMetric(appId: $appId),
-			new MetricSample(name: 'up', type: 'gauge', help: 'Whether the application is up', samples: [['labels' => [], 'value' => $up]]),
+			new MetricSample(name: 'up', type: 'gauge', help: 'Whether the application is up', samples: [['labels' => [], 'value' => $upValue]]),
 		];
 	}//end implicitMetrics()
 

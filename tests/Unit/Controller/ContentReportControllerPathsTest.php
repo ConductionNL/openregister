@@ -48,6 +48,8 @@ use RuntimeException;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(LockTerms::class)]
 #[UsesClass(SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class ContentReportControllerPathsTest extends TestCase {
 	/** @var ContentReportMapperInterface&MockObject */
 	private ContentReportMapperInterface $reports;
@@ -116,8 +118,11 @@ final class ContentReportControllerPathsTest extends TestCase {
 	 * @return ContentReport
 	 */
 	private function report(array $data): ContentReport {
-		$report = $this->createMock(ContentReport::class);
-		$report->method('jsonSerialize')->willReturn($data);
+		$report = new ContentReport();
+		foreach ($data as $field => $value) {
+			$report->{'set' . ucfirst($field)}($value);
+		}
+
 		return $report;
 	}
 
@@ -156,7 +161,7 @@ final class ContentReportControllerPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIs422WithTheMessage(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->objects->method('find')->willReturn($object);
 		$this->service->expects($this->once())
 			->method('file')
@@ -194,7 +199,7 @@ final class ContentReportControllerPathsTest extends TestCase {
 		$response = $this->controller('reviewer', ['status' => 'open', 'organisation' => ' '], true)->index();
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['count' => 2, 'results' => [['uuid' => 'r1'], ['uuid' => 'r2']]], $response->getData());
+		$this->assertSame([2, 'r1', 'r2'], [$response->getData()['count'], $response->getData()['results'][0]['uuid'], $response->getData()['results'][1]['uuid']]);
 		$this->assertInstanceOf(ListQuery::class, $captured);
 		$this->assertTrue($captured->isUnbounded());
 		$this->assertSame(['status' => 'open', 'organisation_id' => null], $captured->filters);
@@ -236,7 +241,7 @@ final class ContentReportControllerPathsTest extends TestCase {
 		$missing = $this->controller('reviewer', [], true)->show('8');
 
 		$this->assertSame(Http::STATUS_OK, $found->getStatus());
-		$this->assertSame(['id' => 7], $found->getData());
+		$this->assertSame(7, $found->getData()['id']);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
 		$this->assertSame(['error' => 'Not Found', 'identifier' => '8'], $missing->getData());
 	}

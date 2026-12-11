@@ -33,7 +33,7 @@ final readonly class EmailsControllerServices {
 	 *
 	 * @param EmailsDomain $domain The email services bundle.
 	 * @param EmailsObjectAccess $objectAccess The object access bundle.
-	 * @param EmailsPlatform $platform The session and logging bundle.
+	 * @param EmailsPlatform $platform The logging bundle.
 	 * @param ReplyThreadService|null $replyThreads Resolves reply headers onto objects, when available.
 	 */
 	public function __construct(

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Files\Controller\Settings;
 use OCA\OpenRegister\Service\File\MalwareScanGate;
 use OCA\OpenRegister\Service\File\MalwareScanState;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
+use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
@@ -145,7 +146,7 @@ class FileSettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileSettings(): JSONResponse {
 		try {
@@ -173,7 +174,7 @@ class FileSettingsController extends Controller {
 	 *
 	 * @return array<string, mixed>|null The description, or null.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function describeDocumentStore(): ?array {
 		try {
@@ -216,13 +217,10 @@ class FileSettingsController extends Controller {
 					'data' => $result,
 				]
 			);
-		} catch (ConfidenceThresholdOutOfRangeException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownPatternSetException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownMaskFormException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (PersonRegisterPurposeMissingException $e) {
+		} catch (ConfidenceThresholdOutOfRangeException | UnknownPatternSetException | UnknownMaskFormException
+			| UploadPartSizeOutOfRangeException | PersonRegisterPurposeMissingException $e
+		) {
+			// A rejected setting value: the client's mistake.
 			return $this->error(message: $e->getMessage(), status: 400);
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
@@ -314,10 +312,13 @@ class FileSettingsController extends Controller {
 	 *
 	 * @deprecated OpenAnonymiser is now detected via AppAPI, not an HTTP endpoint.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The route keeps its old
+	 *     parameter so existing callers still match; the probe no longer needs it.
+	 *
 	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
 	 *     message?: string}, array<never, never>>
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/tasks.md#task-4.4
+	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {

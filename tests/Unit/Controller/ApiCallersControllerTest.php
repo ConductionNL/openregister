@@ -68,7 +68,7 @@ class ApiCallersControllerTest extends TestCase {
 	 *
 	 * @return array{0: ApiCallersController, 1: ApiCallRecordMapper&MockObject} The controller and its mapper.
 	 */
-	private function build(bool $isAdmin = true, array $params = [], array $rows = []): array {
+	private function build(bool $isAdmin = true, array $params = [], array $rows = [], bool $adminCheckFails = false): array {
 		$mapper = $this->createMock(ApiCallRecordMapper::class);
 		$mapper->method('findInPeriod')->willReturn($rows);
 
@@ -88,7 +88,11 @@ class ApiCallersControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn($isAdmin);
+		if ($adminCheckFails === true) {
+			$groups->method('isAdmin')->willThrowException(new \RuntimeException('group backend down'));
+		} else {
+			$groups->method('isAdmin')->willReturn($isAdmin);
+		}
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -125,6 +129,33 @@ class ApiCallersControllerTest extends TestCase {
 
 		return $record;
 	}//end record()
+
+	public function testAnUnreadableStoredDeclarationReadsAsNotAdministered(): void {
+		$catalogueConfig = $this->createMock(IAppConfig::class);
+		$catalogueConfig->method('getValueString')->willReturn('');
+		$unreadable = $this->createMock(IAppConfig::class);
+		$unreadable->method('getValueString')->willThrowException(new \RuntimeException('config table locked'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('beheerder');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		$controller = ApiCallersControllerFactory::create(
+			'openregister',
+			$this->createMock(IRequest::class),
+			$this->createMock(ApiCallRecordMapper::class),
+			new ApiVersionCatalogue($catalogueConfig, $this->createMock(LoggerInterface::class)),
+			$unreadable,
+			new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
+		);
+
+		$response = $controller->readDeclaration();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertFalse($response->getData()['administered']);
+	}
 
 	public function testADeprecationBecomesAConversation(): void {
 		[$controller] = $this->build(
@@ -248,4 +279,13 @@ class ApiCallersControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->writeDeclaration()->getStatus());
 	}//end testAMissingVersionsListIsABadRequest()
+
+	public function testAnAdministratorCheckThatFailsRefusesRatherThanAdmits(): void {
+		[$controller, $mapper] = $this->build(adminCheckFails: true);
+		$mapper->expects($this->never())->method('findInPeriod');
+
+		$this->assertSame(403, $controller->readDeclaration()->getStatus());
+		$this->assertSame(403, $controller->index()->getStatus());
+		$this->assertNull($this->stored);
+	}//end testAnAdministratorCheckThatFailsRefusesRatherThanAdmits()
 }//end class

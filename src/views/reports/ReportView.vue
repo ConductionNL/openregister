@@ -244,7 +244,7 @@ const ICON_MAP = {
 function requestRender(id, format) {
 	return axios.post(
 		generateUrl(
-			`/apps/openregister/api/reports/${encodeURIComponent(id)}/render`,
+			`/apps/openregister/api/v1/reports/${encodeURIComponent(id)}/render`,
 		),
 		null,
 		{ params: { format }, responseType: 'blob' },
@@ -478,7 +478,7 @@ export default {
 			const id = this.$route.params.id
 			if (!id) return
 			const url = generateUrl(
-				`/apps/openregister/api/reports/${encodeURIComponent(id)}/preview`,
+				`/apps/openregister/api/v1/reports/${encodeURIComponent(id)}/preview`,
 			)
 			window.open(url, '_blank')
 		},
@@ -528,7 +528,7 @@ export default {
 			if (ds.mode === 'graphql')
 				return `gql:${(ds.graphqlQuery || '').slice(0, 200)}`
 			if (ds.mode === 'statistics')
-				return `stats:${ds.register || ''}:${ds.schema || ''}`
+				return `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`
 			return `unknown:${ds.mode}`
 		},
 

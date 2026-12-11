@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\DestructionScope;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeReader;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
-use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -158,8 +157,7 @@ final class DeletionScopeAndWindowGoldenTest extends TestCase {
 	}
 
 	public function testAScopeNobodyCanHonourIsRefusedWithItsRuleAndMembers(): void {
-		$audit = new AuditRecording($this->createMock(AuditTrailMapper::class), $this->logger());
-		$service = new DestructionScopeService($audit, new DestructionScopeReader(), new DestructionCompanions());
+		$service = new DestructionScopeService($this->createMock(AuditTrailMapper::class), $this->logger(), new DestructionScopeReader(), new DestructionCompanions());
 		$declared = ['everything', DestructionScope::NOTES, DestructionScope::VERSIONS];
 
 		try {
@@ -193,8 +191,7 @@ final class DeletionScopeAndWindowGoldenTest extends TestCase {
 		$notes->method('countNotesForObject')->willReturn(2);
 		$notes->method('deleteNotesForObject')->willThrowException(new RuntimeException('notes locked'));
 
-		$audit = new AuditRecording($mapper, $this->logger());
-		$service = new DestructionScopeService($audit, new DestructionScopeReader(), new DestructionCompanions($notes));
+		$service = new DestructionScopeService($mapper, $this->logger(), new DestructionScopeReader(), new DestructionCompanions($notes));
 
 		$report = $service->destroy(
 			$this->object(),

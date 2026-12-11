@@ -117,6 +117,11 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 			$row->setOrganisationId($entry->organisationId);
 		}
 
+		// A flow hop is filed under its run, node and step; the row is inserted as built.
+		$row->setFlowRun($entry->flowRun ?? $row->getFlowRun());
+		$row->setFlowNode($entry->flowNode ?? $row->getFlowNode());
+		$row->setFlowStep($entry->flowStep ?? $row->getFlowStep());
+
 		return $row;
 	}//end rowFor()
 

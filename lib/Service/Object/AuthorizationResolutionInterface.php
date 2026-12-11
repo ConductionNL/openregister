@@ -120,7 +120,7 @@ interface AuthorizationResolutionInterface {
 	 *
 	 * @return bool True when authenticated users inherit `public` rights.
 	 *
-	 * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function resolveInheritFromPublic(Schema $schema): bool;
 

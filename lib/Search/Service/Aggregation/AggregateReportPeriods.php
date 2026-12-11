@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use InvalidArgumentException;
 /**
  * Buckets, labels, ranges and changes of time in a report.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
  */
 final class AggregateReportPeriods {
 
@@ -57,7 +57,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return array{from: string, to: string} ISO-8601 UTC bounds.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function defaultRange(string $gap, DateTimeImmutable $now): array {
 		$current = self::bucketStart(moment: $now, gap: $gap);
@@ -85,7 +85,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return array<int, array<string, mixed>> The buckets in time order.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function fillGaps(array $groups, string $gap, array $range, string $metric): array {
 		$starts = self::bucketStarts(gap: $gap, range: $range);
@@ -128,7 +128,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return string The ISO 8601 label, or the key unchanged when it does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function label(string $key, string $gap): string {
 		$moment = self::parse(value: $key);
@@ -161,7 +161,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @throws InvalidArgumentException When a bound does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function createdRange(string $from, string $to): array {
 		$range = [];
@@ -198,7 +198,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function periodLabel(string $from, string $to): string {
 		$start = self::parse(value: $from);
@@ -232,7 +232,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return array{absolute: int|float|null, percentage: float|null}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function change(mixed $current, mixed $previous): array {
 		if (is_numeric($current) === false || is_numeric($previous) === false) {
@@ -258,7 +258,7 @@ final class AggregateReportPeriods {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function withTrend(array $rows, string $column): array {
 		$previousKey = 'previous' . ucfirst($column);

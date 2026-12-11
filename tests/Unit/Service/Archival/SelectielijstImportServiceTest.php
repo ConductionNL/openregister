@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
-use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 class SelectielijstImportServiceTest extends TestCase {
 
 	private MagicMapper&MockObject $objectMapper;
-	private SaveObject&MockObject $saveObject;
+	private ObjectWriterInterface&MockObject $saveObject;
 	private ObjectRetentionHandler&MockObject $settingsHandler;
 	private SelectielijstImportService $service;
 
@@ -68,11 +68,8 @@ class SelectielijstImportServiceTest extends TestCase {
 			->getMock();
 		$this->objectMapper->method('findAllListed')->willReturn([]);
 
-		$this->saveObject = $this->getMockBuilder(SaveObject::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['saveObject'])
-			->getMock();
-		$this->saveObject->method('saveObject')->willReturnCallback(
+		$this->saveObject = $this->createMock(ObjectWriterInterface::class);
+		$this->saveObject->method('save')->willReturnCallback(
 			SaveObjectArgs::callback(callback: function ($register, $schema, array $data) {
 				$this->saved[] = $data;
 				return new ObjectEntity();
@@ -89,7 +86,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$registerMapper->method('find')->willReturn(
-			$this->getMockBuilder(Register::class)->disableOriginalConstructor()->getMock()
+			new Register()
 		);
 
 		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
@@ -97,7 +94,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->service = new SelectielijstImportService(storage: new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->objectMapper), writer: $this->saveObject), logger: $this->createMock(LoggerInterface::class));
@@ -129,7 +126,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$registerMapper->method('find')->willReturn(
-			$this->getMockBuilder(Register::class)->disableOriginalConstructor()->getMock()
+			new Register()
 		);
 
 		$schemaMapper = $this->getMockBuilder(SchemaMapper::class)
@@ -137,7 +134,7 @@ class SelectielijstImportServiceTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->service = new SelectielijstImportService(storage: new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $mapper), writer: $this->saveObject), logger: $this->createMock(LoggerInterface::class));

@@ -152,7 +152,7 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			$entity->setOwner($owner);
 		}
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false);
+		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
 	}
 
 	// =========================================================================

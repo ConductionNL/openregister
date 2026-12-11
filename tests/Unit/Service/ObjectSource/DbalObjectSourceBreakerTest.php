@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -54,6 +54,20 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\RegisterSchema
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Source
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class DbalObjectSourceBreakerTest extends TestCase {
 

@@ -32,7 +32,8 @@ use ReflectionClassConstant;
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class DependencyBreakerTest extends TestCase {
 

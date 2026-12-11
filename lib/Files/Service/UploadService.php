@@ -31,7 +31,6 @@
 
 namespace OCA\OpenRegister\Files\Service;
 
-use Exception;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -126,8 +125,7 @@ class UploadService implements UploadServiceInterface {
 
 		// Process based on upload source type.
 		if (empty($data['file']) === false) {
-			// File upload handling - throws Exception (not yet implemented).
-			$this->processFileUpload(_file: $data['file']);
+			return $this->processFileUpload(file: $data['file']);
 		}
 
 		if (empty($data['url']) === false) {
@@ -185,19 +183,72 @@ class UploadService implements UploadServiceInterface {
 	/**
 	 * Process file upload source
 	 *
-	 * @param mixed $_file File upload data
+	 * The file is the `$_FILES` entry of the upload (name, type, tmp_name, error,
+	 * size), as IRequest::getUploadedFile() answers it. Its content is read as
+	 * JSON or YAML, by the declared type first and by content otherwise.
 	 *
-	 * @return never Processed data or error response.
+	 * @param mixed $file The uploaded file entry.
 	 *
-	 * @throws \Exception If file processing fails.
-	 *
-	 * @SuppressWarnings (PHPMD.UnusedFormalParameter)
+	 * @return array<string, mixed>|JSONResponse The parsed document, or a 400 naming what is wrong.
 	 */
-	private function processFileUpload(mixed $_file): never {
-		// @todo use .json file content from POST as $json.
-		// Method always throws, so this is unreachable but kept for API compatibility.
-		$this->getJSONfromFile();
+	private function processFileUpload(mixed $file): array|JSONResponse {
+		$path = $this->uploadedPath(file: $file);
+		if ($path === null) {
+			return new JSONResponse(data: ['error' => 'The file must be sent as an uploaded file (multipart/form-data).'], statusCode: 400);
+		}
+
+		$content = file_get_contents($path);
+		if ($content === false || trim($content) === '') {
+			return new JSONResponse(data: ['error' => 'The uploaded file is empty or cannot be read.'], statusCode: 400);
+		}
+
+		$phpArray = self::parsedFile(content: $content, type: (string)($file['type'] ?? ''));
+		if (is_array($phpArray) === false) {
+			return new JSONResponse(data: ['error' => 'The uploaded file is not valid JSON or YAML.'], statusCode: 400);
+		}
+
+		return $phpArray;
 	}//end processFileUpload()
+
+	/**
+	 * The readable temporary path of a successful upload, null for anything else.
+	 *
+	 * @param mixed $file The uploaded file entry.
+	 *
+	 * @return string|null The path.
+	 */
+	private function uploadedPath(mixed $file): ?string {
+		if (is_array($file) === false || (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+			return null;
+		}
+
+		$path = (string)($file['tmp_name'] ?? '');
+		if ($path === '' || is_file($path) === false || is_readable($path) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end uploadedPath()
+
+	/**
+	 * Parse an uploaded file's content: JSON or YAML by its type, by content when the type says neither.
+	 *
+	 * @param string $content The file content.
+	 * @param string $type    The declared media type.
+	 *
+	 * @return mixed The parsed content; not an array when it does not parse to a document.
+	 */
+	private static function parsedFile(string $content, string $type): mixed {
+		try {
+			return match (true) {
+				str_contains($type, 'json') === true => json_decode(json: $content, associative: true),
+				str_contains($type, 'yaml') === true || str_contains($type, 'yml') === true => (new Parser())->parse(value: $content),
+				default => (json_decode(json: $content, associative: true) ?? (new Parser())->parse(value: $content)),
+			};
+		} catch (\Symfony\Component\Yaml\Exception\ParseException $e) {
+			return null;
+		}
+	}//end parsedFile()
 
 	/**
 	 * Process URL upload source
@@ -332,17 +383,4 @@ class UploadService implements UploadServiceInterface {
 			default => (json_decode(json: $responseBody, associative: true) ?? (new Parser())->parse(value: $responseBody)),
 		};
 	}//end parsedBody()
-
-	/**
-	 * Gets JSON content from an uploaded file.
-	 *
-	 * @return never The parsed JSON content from the file or an error response.
-	 *
-	 * @throws \Exception If the file cannot be read or its content cannot be parsed as JSON.
-	 */
-	private function getJSONfromFile(): never {
-		// @todo: Implement file reading logic here.
-		// For now, return a simple array to ensure code consistency.
-		throw new Exception('File upload handling is not yet implemented');
-	}//end getJSONfromFile()
 }//end class

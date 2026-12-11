@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use RuntimeException;
  * mapping step lists as unmatched, to be ignored. A failure without a line
  * (none is known for it) cannot be placed on a row and is counted instead.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class FailedRowExport {
 
@@ -66,7 +66,7 @@ class FailedRowExport {
 	 *
 	 * @return array{csv: string, rows: int, unplaced: int} The CSV, its row count, and the failures that name no line.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function export(string $path, string $format, array $failures): array {
 		$reasons = [];
@@ -78,7 +78,12 @@ class FailedRowExport {
 			}
 
 			$line = (int)$failure['line'];
-			$reasons[$line] = (isset($reasons[$line]) === true) ? $reasons[$line] . '; ' . $failure['reason'] : $failure['reason'];
+			if (isset($reasons[$line]) === true) {
+				$reasons[$line] .= '; ' . $failure['reason'];
+				continue;
+			}
+
+			$reasons[$line] = $failure['reason'];
 		}
 
 		$columns = $this->reader->columns(path: $path, format: $format);
@@ -136,8 +141,13 @@ class FailedRowExport {
 				continue;
 			}
 
-			if (is_bool($value) === true) {
-				$cells[] = ($value === true) ? 'true' : 'false';
+			if ($value === true) {
+				$cells[] = 'true';
+				continue;
+			}
+
+			if ($value === false) {
+				$cells[] = 'false';
 				continue;
 			}
 

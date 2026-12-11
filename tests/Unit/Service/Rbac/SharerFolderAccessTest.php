@@ -43,6 +43,7 @@ use OCP\IUserManager;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -150,9 +151,7 @@ class SharerFolderAccessTest extends TestCase {
 		];
 	}//end heldRights()
 
-	/**
-	 * @dataProvider heldRights
-	 */
+	#[DataProvider('heldRights')]
 	public function testANewViewCarriesTheHeldRightsMarkedAndTheShareBit(bool $add, bool $delete, int $expected): void {
 		$this->holds(read: true, add: $add, delete: $delete);
 
@@ -260,4 +259,81 @@ class SharerFolderAccessTest extends TestCase {
 		$this->assertSame(1, $this->access()->endAllViewsOf(uid: 'alice'));
 		$this->assertSame([$grant, $view], $deleted, 'a share that is not a sharer view stays');
 	}//end testARemovedUsersViewsEndWithTheirGrants()
+	/**
+	 * A sharer view whose shared node carries the given name.
+	 *
+	 * @param string      $holder The view's holder.
+	 * @param string|null $node   The node's name; null when the node cannot be read.
+	 *
+	 * @return IShare
+	 */
+	private function viewOnNode(string $holder, ?string $node): IShare {
+		$view = $this->view(holder: $holder);
+		if ($node === null) {
+			$view->method('getNode')->willThrowException(new \OCP\Files\NotFoundException('gone'));
+			return $view;
+		}
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getName')->willReturn($node);
+		$view->method('getNode')->willReturn($folder);
+		return $view;
+	}//end viewOnNode()
+
+	/**
+	 * A former sharer loses only their view on this object; their views elsewhere and a plain share of the same folder stay.
+	 *
+	 * @return void
+	 */
+	public function testEndViewOfEndsOnlyTheViewOnThisObject(): void {
+		$this->grantManage->method('admittedAs')->willReturn(null);
+		$deleted = [];
+		$this->grantsMadeBy(holder: 'alice', grants: [], deleted: $deleted);
+		$here = $this->viewOnNode(holder: 'alice', node: 'obj-1');
+		$elsewhere = $this->viewOnNode(holder: 'alice', node: 'obj-2');
+		$plainShare = $this->createMock(IShare::class);
+		$plainShare->method('getAttributes')->willReturn(null);
+		$sameFolder = $this->createMock(Folder::class);
+		$sameFolder->method('getName')->willReturn('obj-1');
+		$plainShare->method('getNode')->willReturn($sameFolder);
+		$this->shareManager->expects($this->once())->method('getSharedWith')
+			->with('alice', IShare::TYPE_USER, null, -1)
+			->willReturn([$elsewhere, $plainShare, $here]);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+
+		$this->assertSame(1, $this->access()->endViewOf(object: $object, uid: 'alice'));
+		$this->assertSame([$here], $deleted);
+	}//end testEndViewOfEndsOnlyTheViewOnThisObject()
+
+	/**
+	 * A view whose node cannot be read is not taken for a view on this object.
+	 *
+	 * @return void
+	 */
+	public function testEndViewOfSkipsAViewWithAnUnreadableNode(): void {
+		$this->grantManage->method('admittedAs')->willReturn(null);
+		$deleted = [];
+		$this->grantsMadeBy(holder: 'alice', grants: [], deleted: $deleted);
+		$this->shareManager->method('getSharedWith')->willReturn([$this->viewOnNode(holder: 'alice', node: null)]);
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+
+		$this->assertSame(0, $this->access()->endViewOf(object: $object, uid: 'alice'));
+		$this->assertSame([], $deleted);
+	}//end testEndViewOfSkipsAViewWithAnUnreadableNode()
+
+	/**
+	 * When the former sharer's shares cannot be read, nothing is ended and nothing throws.
+	 *
+	 * @return void
+	 */
+	public function testEndViewOfWithUnreadableSharesEndsNothing(): void {
+		$this->shareManager->method('getSharedWith')->willThrowException(new \RuntimeException('share backend down'));
+		$this->shareManager->expects($this->never())->method('deleteShare');
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+
+		$this->assertSame(0, $this->access()->endViewOf(object: $object, uid: 'alice'));
+	}//end testEndViewOfWithUnreadableSharesEndsNothing()
 }//end class

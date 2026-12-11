@@ -12,11 +12,8 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcModal size="normal" @close="$emit('close')">
+	<CnDialog :name="t('openregister', 'Limits of {name}', { name: agent.name })" size="normal" @closing="$emit('close')">
 		<div class="agent-limits">
-			<h2>
-				{{ t('openregister', 'Limits of {name}', { name: agent.name }) }}
-			</h2>
 			<NcSelect
 				v-model="selectedTools"
 				:inputLabel="t('openregister', 'Tools')"
@@ -38,23 +35,24 @@
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-			<div class="agent-limits__actions">
-				<NcButton :disabled="saving" @click="$emit('close')">
-					{{ t('openregister', 'Cancel') }}
-				</NcButton>
-				<NcButton variant="primary" :disabled="saving" @click="save">
-					{{ t('openregister', 'Save') }}
-				</NcButton>
-			</div>
 		</div>
-	</NcModal>
+		<template #actions>
+			<NcButton :disabled="saving" @click="$emit('close')">
+				{{ t('openregister', 'Cancel') }}
+			</NcButton>
+			<NcButton variant="primary" :disabled="saving" @click="save">
+				{{ t('openregister', 'Save') }}
+			</NcButton>
+		</template>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcModal, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 
 /**
  * Turn stored ids into select options, keeping an id the catalogue no longer lists.
@@ -102,7 +100,7 @@ function limitsOf(tools, views) {
  */
 function patchAgent(id, limits) {
 	return axios.patch(
-		generateUrl('/apps/openregister/api/agents/{id}', {
+		generateUrl('/apps/openregister/api/v1/agents/{id}', {
 			id,
 		}),
 		limits,
@@ -123,7 +121,7 @@ function saveFailedText(e) {
 
 export default {
 	name: 'EditAgentLimits',
-	components: { NcButton, NcModal, NcNoteCard, NcSelect },
+	components: { CnDialog, NcButton, NcNoteCard, NcSelect },
 	props: {
 		agent: { type: Object, required: true },
 		toolOptions: { type: Array, default: () => [] },

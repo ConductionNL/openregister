@@ -62,6 +62,13 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';
@@ -196,9 +203,7 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private function container(array $setup): ContainerInterface {
 		$rows = [];
 		for ($i = 0; $i < ($setup['rows'] ?? 3); $i++) {
-			$row = $this->createMock(ObjectEntity::class);
-			$row->method('jsonSerialize')->willReturn(['n' => $i, 'gone' => null]);
-			$rows[] = $row;
+			$rows[] = $this->serialized(data: ['n' => $i, 'gone' => null]);
 		}
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
@@ -240,4 +245,31 @@ class ObjectsControllerGlobalListGoldenTest extends TestCase {
 		$this->assertArrayHasKey($key, self::$golden);
 		$this->assertSame(self::$golden[$key], $actual);
 	}
+
+	/**
+	 * A real ObjectEntity that serializes to the given array.
+	 *
+	 * @param array<string, mixed> $data The serialized form.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function serialized(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
+	}//end serialized()
 }

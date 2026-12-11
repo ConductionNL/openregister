@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class FlowRunCommit {
 	 *
 	 * @throws Throwable Rolls back and rethrows on any failure.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function commitFiring(FlowRun $run, FlowPassFiring $firing): FlowFiringResult {
 		return $this->commit(run: $run, commit: new FlowFiringCommitRun(firing: $firing->firing, release: $firing->release()));
@@ -161,7 +161,7 @@ class FlowRunCommit {
 
 		// THE DELTA, against the value read inside the lock; the per-place
 		// items move with the tokens, in the same write.
-		$marking = self::markingAfter(marking: self::normaliseMarking(places: ($locked->getMarking() ?? [])), firing: $commit->firing);
+		$marking = self::markingAfter(marking: FlowRunValues::normaliseMarking(places: ($locked->getMarking() ?? [])), firing: $commit->firing);
 		$placeItems = self::placeItemsAfter(placeItems: (array)($locked->getPlaceItems() ?? []), firing: $commit->firing);
 
 		$commit->step = $this->writeStreams(commit: $commit, write: $write);
@@ -231,7 +231,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<string, int> The marking after.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -256,7 +256,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<string, array> The items after.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private static function placeItemsAfter(array $placeItems, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -285,8 +285,8 @@ class FlowRunCommit {
 	 *
 	 * @throws Throwable Rolls back and rethrows on any failure.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function closeStream(FlowRun $run, FlowStreamClosure $closure): array {
 		$uuid = (string)$run->getUuid();
@@ -404,7 +404,7 @@ class FlowRunCommit {
 	 *
 	 * @return array<int, FlowStream> The run's live streams the status was derived from.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	private function applyDerivedStatus(FlowRun $run, FlowStreamRelease $release): array {
 		$streams = $this->rows->streams->findByRun(runUuid: (string)$run->getUuid());
@@ -504,21 +504,6 @@ class FlowRunCommit {
 	}//end applyDerivedStatus()
 
 	/**
-	 * A deterministic stream id for a path within a run.
-	 *
-	 * @param string $runUuid The run.
-	 * @param string $path The ordinal path.
-	 *
-	 * @return string The stream id.
-	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
-	 */
-	public static function streamIdFor(string $runUuid, string $path): string {
-		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
-		return substr(sha1($runUuid . '|' . $path), 0, 32);
-	}//end streamIdFor()
-
-	/**
 	 * The per-place items as stored: a writeOnly action input held under the
 	 * run's inputsRef is redacted at `json.inputs.<name>` and wherever a string
 	 * equals it whole (a copy; four or more characters), so a resume reads the
@@ -579,31 +564,4 @@ class FlowRunCommit {
 
 		return $byId;
 	}//end indexByStreamId()
-
-	/**
-	 * A stored marking as `place => tokens`.
-	 *
-	 * @param mixed $places The raw value.
-	 *
-	 * @return array<string, int> The normalised marking.
-	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 */
-	public static function normaliseMarking(mixed $places): array {
-		if (is_array($places) === false) {
-			return [];
-		}
-
-		$normalised = [];
-		foreach ($places as $key => $value) {
-			if (is_int($key) === true) {
-				$normalised[(string)$value] = 1;
-				continue;
-			}
-
-			$normalised[(string)$key] = max(1, (int)$value);
-		}
-
-		return $normalised;
-	}//end normaliseMarking()
 }//end class

@@ -243,6 +243,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -353,6 +357,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -422,6 +430,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -468,6 +480,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -530,41 +546,16 @@
                 "root"
             ],
             [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": []
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
-            ],
-            [
-                "logRegisterAuthorizationChange",
-                7,
-                "Saved",
-                {
-                    "manage": [
-                        "editors"
-                    ]
-                },
-                {
-                    "manage": [
-                        "editors",
-                        "owners"
-                    ]
-                }
+                "isAdmin",
+                "root"
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update both": {
@@ -587,6 +578,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -669,6 +664,10 @@
                 "root"
             ],
             [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -749,6 +748,14 @@
                 "member"
             ],
             [
+                "isAdmin",
+                "member"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -815,6 +822,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -845,6 +860,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -873,6 +896,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -899,6 +930,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -940,6 +979,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 {
@@ -978,6 +1025,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1032,25 +1087,16 @@
                 "root"
             ],
             [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": null
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
+                "isAdmin",
+                "root"
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update other configuration": {
@@ -1069,6 +1115,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1112,6 +1166,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1136,6 +1198,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1164,6 +1234,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1222,6 +1300,10 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1334,6 +1416,14 @@
                 "root"
             ],
             [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
                 "updateFromArray",
                 7,
                 []
@@ -1369,6 +1459,14 @@
             [
                 "isAdmin",
                 "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",

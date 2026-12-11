@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -109,6 +110,7 @@ class MessageDispatchController extends Controller {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function smsSend(): JSONResponse {
 		return $this->relaySend(allowedKinds: ['cmcom-sms', 'messagebird-sms', 'twilio-sms'], channel: 'sms');
 	}//end smsSend()
@@ -133,6 +135,7 @@ class MessageDispatchController extends Controller {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function whatsappSend(): JSONResponse {
 		return $this->relaySend(allowedKinds: ['whatsapp-cloud-api', 'whatsapp-bsp'], channel: 'whatsapp');
 	}//end whatsappSend()
@@ -160,9 +163,10 @@ class MessageDispatchController extends Controller {
 	 * @no-admin-idor-exempt No per-object resource on the send itself: it goes through the admin-owned source;
 	 *   a bound `object` is resolved with the caller's own read access, as on the other channels.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function emailSend(): JSONResponse {
 		$composed = $this->composedEmail();
 		if ($composed instanceof JSONResponse) {
@@ -196,7 +200,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array<string,mixed>|JSONResponse `{to: [...], subject, text, html?, replyTo?}`, or the refusal.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	private function composedEmail(): array|JSONResponse {
 		$to = $this->addresses(value: $this->request->getParam('to', null));
@@ -219,17 +223,30 @@ class MessageDispatchController extends Controller {
 			$body['html'] = $html;
 		}
 
-		$replyTo = $this->request->getParam('replyTo', null);
-		if ($replyTo !== null && $replyTo !== '') {
-			if (is_string($replyTo) === false || filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) === false) {
-				return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
-			}
+		return $this->withReplyTo(body: $body, replyTo: $this->request->getParam('replyTo', null));
+	}//end composedEmail()
 
-			$body['replyTo'] = trim($replyTo);
+	/**
+	 * The body with its reply-to address when one is given, or the 400 when it is not an address.
+	 *
+	 * @param array<string,mixed> $body    The body so far.
+	 * @param mixed               $replyTo The `replyTo` parameter.
+	 *
+	 * @return array<string,mixed>|JSONResponse
+	 */
+	private function withReplyTo(array $body, mixed $replyTo): array|JSONResponse {
+		if ($replyTo === null || $replyTo === '') {
+			return $body;
 		}
 
+		if (is_string($replyTo) === false || filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) === false) {
+			return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
+		}
+
+		$body['replyTo'] = trim($replyTo);
+
 		return $body;
-	}//end composedEmail()
+	}//end withReplyTo()
 
 	/**
 	 * One address or a list of them, each a valid address; null when any is not.
@@ -309,7 +326,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return JSONResponse The scheduled message, or the refusal.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	private function scheduleSend(string $channel, string $source, string $path, ?OutboundMessage $message = null): JSONResponse {
 		if ($this->scheduler === null) {
@@ -347,7 +364,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return ObjectEntity|JSONResponse|null
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	private function boundObject(): ObjectEntity|JSONResponse|null {
 		$named = $this->request->getParam('object', null);

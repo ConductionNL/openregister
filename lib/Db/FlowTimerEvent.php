@@ -200,7 +200,7 @@ class FlowTimerEvent extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	protected function jsonOverrides(): array {
 		$zone = $this->localZone();

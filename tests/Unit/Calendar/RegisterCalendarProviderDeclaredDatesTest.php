@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\NamedUserScope;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
@@ -36,8 +38,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -73,9 +75,9 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	private ObjectOperationsInterface $objects;
 
 	/**
-	 * @var ViewMapperInterface&MockObject
+	 * @var SavedViewsInterface&MockObject
 	 */
-	private ViewMapperInterface $views;
+	private SavedViewsInterface $views;
 
 	/**
 	 * @var ObjectCalendarFeedService&MockObject
@@ -94,7 +96,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 		$this->magicMapper    = $this->createMock(MagicMapper::class);
 		$this->transformer    = $this->createMock(CalendarEventTransformer::class);
 		$this->objects        = $this->createMock(ObjectOperationsInterface::class);
-		$this->views          = $this->createMock(ViewMapperInterface::class);
+		$this->views          = $this->createMock(SavedViewsInterface::class);
 		$this->feed           = $this->createPartialMock(ObjectCalendarFeedService::class, ['eventsFor']);
 
 		$user = $this->createMock(IUser::class);
@@ -114,7 +116,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 			$this->sources,
 			new DeclaredDateCalendars(
 				$this->feed,
-				$this->objects,
+				$this->userScope(),
 				$this->views,
 				$users,
 				new VeventSearchShape(),
@@ -135,8 +137,8 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	public function testASchemaDeclaringNoDateKindsKeepsTodaysVirtualCalendar(): void {
 		$config = ['enabled' => true, 'dtstart' => 'datum', 'titleTemplate' => '{{naam}}'];
 		$schema = $this->schema(42, $config);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
-		$this->views->method('findAll')->willReturn([]);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([$schema]);
+		$this->views->method('ownedBy')->willReturn([]);
 
 		$register = new Register();
 		$register->setId(1);
@@ -153,7 +155,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 
 		// The feed's generator and the object search path are never asked.
 		$this->feed->expects($this->never())->method('eventsFor');
-		$this->objects->expects($this->never())->method('searchObjects');
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 
 		$calendars = $this->provider->getCalendars('principals/users/alice');
 
@@ -166,14 +168,14 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 			'principals/users/alice',
 			$this->sources
 		);
-		$this->assertSame($expected->search(), $calendars[0]->search());
-		$this->assertSame([$event], $calendars[0]->search());
+		$this->assertSame($expected->search('', [], ['types' => []]), $calendars[0]->search('', [], ['types' => []]));
+		$this->assertSame([$event], $calendars[0]->search('', [], ['types' => []]));
 		$this->assertSame($expected->getDisplayName(), $calendars[0]->getDisplayName());
 		$this->assertSame($expected->getDisplayColor(), $calendars[0]->getDisplayColor());
 	}
 
 	public function testASchemaDeclaringDateKindsBecomesAGeneratedCalendarUnderTheSameUri(): void {
-		$this->schemaMapper->method('findAll')->willReturn([
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([
 			$this->schema(
 				9,
 				[
@@ -185,7 +187,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 				]
 			),
 		]);
-		$this->views->method('findAll')->willReturn([]);
+		$this->views->method('ownedBy')->willReturn([]);
 		$this->transformer->expects($this->never())->method('transform');
 
 		$calendars = $this->provider->getCalendars('principals/users/alice');
@@ -198,15 +200,12 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	}
 
 	public function testSavedCalendarViewsAreListedAndFilteredByUri(): void {
-		$this->schemaMapper->method('findAll')->willReturn([
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([
 			$this->schema(42, ['enabled' => true, 'dtstart' => 'datum', 'titleTemplate' => '{{naam}}']),
 		]);
 
-		$view = new View();
-		$view->setId(5);
-		$view->setName('Mijn termijnen');
-		$view->setPresentation(['viewType' => 'calendar']);
-		$this->views->method('findAll')->with('alice')->willReturn([$view]);
+		$view = new SavedView(id: 5, uuid: null, name: 'Mijn termijnen', presentation: ['viewType' => 'calendar']);
+		$this->views->method('ownedBy')->with('alice')->willReturn([$view]);
 
 		$all = $this->provider->getCalendars('principals/users/alice');
 		$this->assertSame(
@@ -221,9 +220,18 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	}
 
 	public function testANonUserPrincipalGetsNoCalendarsAndNoViewsAreListed(): void {
-		$this->views->expects($this->never())->method('findAll');
-		$this->schemaMapper->expects($this->never())->method('findAll');
+		$this->views->expects($this->never())->method('ownedBy');
+		$this->schemaMapper->expects($this->never())->method('findAllWithConfigurationKey');
 
 		$this->assertSame([], $this->provider->getCalendars('principals/groups/admin'));
 	}
+	/**
+	 * The named-user scope over a session double.
+	 *
+	 * @return NamedUserScope The scope.
+	 */
+	private function userScope(): NamedUserScope {
+		$session = $this->createMock(IUserSession::class);
+		return new NamedUserScope($session);
+	}//end userScope()
 }

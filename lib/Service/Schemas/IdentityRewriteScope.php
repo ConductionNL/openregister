@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Schemas;
 /**
  * A scope, entered only from PHP code, in which identity values may be rewritten.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 final class IdentityRewriteScope {
 
@@ -47,7 +47,7 @@ final class IdentityRewriteScope {
 	 *
 	 * @return mixed Whatever the callable returns.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public static function run(callable $operation): mixed {
 		self::$depth++;
@@ -64,7 +64,7 @@ final class IdentityRewriteScope {
 	 *
 	 * @return bool True inside run().
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public static function isActive(): bool {
 		return self::$depth > 0;

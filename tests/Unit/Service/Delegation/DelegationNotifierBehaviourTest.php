@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Service\Delegation\DelegationNotifier;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,9 +75,7 @@ class DelegationNotifierBehaviourTest extends TestCase {
 		return ['pending' => [DelegationGrant::STATUS_PENDING], 'requested' => [DelegationGrant::STATUS_REQUESTED]];
 	}//end promptingStatuses()
 
-	/**
-	 * @dataProvider promptingStatuses
-	 */
+	#[DataProvider('promptingStatuses')]
 	public function testAnOpenGrantPromptsTheActingUser(string $status): void {
 		$this->manager->method('createNotification')->willReturn($this->notification);
 		$this->notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
@@ -101,9 +100,7 @@ class DelegationNotifierBehaviourTest extends TestCase {
 		];
 	}//end closedStatuses()
 
-	/**
-	 * @dataProvider closedStatuses
-	 */
+	#[DataProvider('closedStatuses')]
 	public function testAClosedGrantPromptsNobody(string $status): void {
 		$this->manager->expects($this->never())->method('createNotification');
 
@@ -121,9 +118,7 @@ class DelegationNotifierBehaviourTest extends TestCase {
 		];
 	}//end incompleteGrants()
 
-	/**
-	 * @dataProvider incompleteGrants
-	 */
+	#[DataProvider('incompleteGrants')]
 	public function testAnIncompleteGrantPromptsNobody(string $actingAs, string $principal, string $uuid): void {
 		$this->manager->expects($this->never())->method('createNotification');
 

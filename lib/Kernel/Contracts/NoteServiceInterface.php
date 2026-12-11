@@ -124,6 +124,25 @@ interface NoteServiceInterface {
 	public function createNote(NoteDraft $draft): array;
 
 	/**
+	 * Write the note that carries a timeline entry: as the session user, or as the system when nobody is signed in.
+	 *
+	 * A listener, a cron job, an import or an occ command has no session user,
+	 * and the record side of an entry already treats that as a system write.
+	 * Filing the note under a made-up user would be a lie in the audit trail,
+	 * so it carries the system actor type, as an access-link note carries
+	 * `openregister_links`. Only server-side code reaches this: the notes and
+	 * timeline endpoints require a signed-in user, and createNote() still
+	 * refuses without one.
+	 *
+	 * @param NoteDraft $draft The object, the text and the visibility.
+	 *
+	 * @return array<string, mixed> The created note.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function createEntryNote(NoteDraft $draft): array;
+
+	/**
 	 * Write a note on an object under the given author.
 	 *
 	 * An access link is not an account, and the whole value of the audit trail
@@ -139,7 +158,7 @@ interface NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The created note.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array;
 
@@ -183,7 +202,7 @@ interface NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockNote(int $noteId, bool $mayManage): array;
 
@@ -195,7 +214,7 @@ interface NoteServiceInterface {
 	 *
 	 * @return bool True when an audit entry was written
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntityInterface $object, array $note): bool;
 

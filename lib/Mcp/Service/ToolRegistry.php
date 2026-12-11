@@ -169,7 +169,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 * @throws InvalidArgumentException If the id is invalid or already registered, or metadata is incomplete.
 	 */
 	private function assertRegistrable(string $id, array $metadata): void {
-		if (preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/D', $id) === 0) {
 			throw new InvalidArgumentException(
 				"Invalid tool ID format: {$id}. Must be 'app_name.tool_name' (dot-separated segments)"
 			);

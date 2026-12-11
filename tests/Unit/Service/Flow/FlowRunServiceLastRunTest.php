@@ -15,12 +15,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-flow-connectivity-and-last-run/specs/flow-connectivity/spec.md
+ * @spec openspec/changes/archive/2026-11-30-or-flow-connectivity-and-last-run/specs/flow-connectivity/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -78,8 +78,8 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->flowMapper = $this->createMock(originalClassName: FlowMapper::class);
-		$container        = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->flowMapper = $this->createMock(FlowMapper::class);
+		$container        = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\OpenRegister\Db\FlowMapper') {
@@ -92,14 +92,14 @@ final class FlowRunServiceLastRunTest extends TestCase {
 
 		$this->service = new FlowRunService(
 			stores: new FlowRunStores(
-				mapper: $this->createMock(originalClassName: FlowRunMapper::class),
-				stateMapper: $this->createMock(originalClassName: FlowStateMapper::class)
+				mapper: $this->createMock(FlowRunMapper::class),
+				stateMapper: $this->createMock(FlowStateMapper::class)
 			),
 			walk: new FlowRunWalkServices(
-				engine: $this->createMock(originalClassName: FlowEngine::class),
-				registry: $this->createMock(originalClassName: FlowNodeRegistryInterface::class)
+				engine: $this->createMock(FlowEngine::class),
+				registry: $this->createMock(FlowNodeRegistryInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
 	}//end setUp()
@@ -150,22 +150,22 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		];
 		foreach ($statuses as [$status, $error]) {
 			$flow = new Flow();
-			$this->flowMapper = $this->createMock(originalClassName: FlowMapper::class);
+			$this->flowMapper = $this->createMock(FlowMapper::class);
 			$this->setUpWith(flow: $flow);
 			$this->flowMapper->expects($this->once())->method('findByUuid')->with('flow-9')->willReturn($flow);
 			$this->flowMapper->expects($this->once())->method('update')->with($flow)->willReturnArgument(0);
 
 			$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: $status, error: $error), $status]);
 
-			$this->assertSame(expected: 'run-77', actual: $flow->getLastRunUuid(), message: $status);
-			$this->assertSame(expected: $status, actual: $flow->getLastRunStatus(), message: $status);
+			$this->assertSame('run-77', $flow->getLastRunUuid(), $status);
+			$this->assertSame($status, $flow->getLastRunStatus(), $status);
 			$expectedMessage = null;
 			if ($error !== '') {
 				$expectedMessage = $error;
 			}
 
-			$this->assertSame(expected: $expectedMessage, actual: $flow->getLastRunMessage(), message: $status);
-			$this->assertNotNull(actual: $flow->getLastRunAt(), message: $status);
+			$this->assertSame($expectedMessage, $flow->getLastRunMessage(), $status);
+			$this->assertNotNull($flow->getLastRunAt(), $status);
 		}
 	}//end testATerminalRunIsWrittenBackToItsFlow()
 
@@ -205,7 +205,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		$this->flowMapper->method('findByUuid')->willThrowException(new \RuntimeException('gone'));
 
 		$this->invoke(method: 'recordLastRun', args: [self::flowRun(status: FlowRun::STATUS_COMPLETED), FlowRun::STATUS_COMPLETED]);
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testAFailedWriteBackIsSwallowed()
 
 	/**
@@ -221,9 +221,9 @@ final class FlowRunServiceLastRunTest extends TestCase {
 
 		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
 
-		$this->assertSame(expected: Flow::STATUS_ERROR, actual: $flow->getStatus());
-		$this->assertStringContainsString(needle: 'named no acting identity', haystack: (string)$flow->getStatusMessage());
-		$this->assertFalse(condition: (bool)$flow->getEnabled());
+		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
+		$this->assertStringContainsString('named no acting identity', (string)$flow->getStatusMessage());
+		$this->assertFalse((bool)$flow->getEnabled());
 	}//end testAScheduleRefusalDisablesTheFlow()
 
 	/**
@@ -239,8 +239,8 @@ final class FlowRunServiceLastRunTest extends TestCase {
 
 		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'manual')]);
 
-		$this->assertSame(expected: Flow::STATUS_ERROR, actual: $flow->getStatus());
-		$this->assertTrue(condition: (bool)$flow->getEnabled(), message: 'only a schedule stops itself; a manual run has somebody watching');
+		$this->assertSame(Flow::STATUS_ERROR, $flow->getStatus());
+		$this->assertTrue((bool)$flow->getEnabled(), 'only a schedule stops itself; a manual run has somebody watching');
 	}//end testAManualRefusalLeavesTheFlowEnabled()
 
 	/**
@@ -251,7 +251,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	 * @return void
 	 */
 	private function setUpWith(Flow $flow): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === 'OCA\OpenRegister\Db\FlowMapper') {
@@ -263,14 +263,14 @@ final class FlowRunServiceLastRunTest extends TestCase {
 		);
 		$this->service = new FlowRunService(
 			stores: new FlowRunStores(
-				mapper: $this->createMock(originalClassName: FlowRunMapper::class),
-				stateMapper: $this->createMock(originalClassName: FlowStateMapper::class)
+				mapper: $this->createMock(FlowRunMapper::class),
+				stateMapper: $this->createMock(FlowStateMapper::class)
 			),
 			walk: new FlowRunWalkServices(
-				engine: $this->createMock(originalClassName: FlowEngine::class),
-				registry: $this->createMock(originalClassName: FlowNodeRegistryInterface::class)
+				engine: $this->createMock(FlowEngine::class),
+				registry: $this->createMock(FlowNodeRegistryInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
 	}//end setUpWith()

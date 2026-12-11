@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\FilesMapperBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Db\MapperWiring
+ * @uses \OCA\OpenRegister\Db\EntityRelationMapper
  */
 final class FilesMapperRegistrarTest extends TestCase {
 

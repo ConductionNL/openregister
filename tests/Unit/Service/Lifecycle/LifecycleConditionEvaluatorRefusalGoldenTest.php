@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -98,11 +99,11 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 	}//end admitted()
 
 	/**
-	 * @dataProvider admitted
 	 *
 	 * @param array<string, mixed> $spec
 	 * @param array<string, mixed> $object
 	 */
+	#[DataProvider('admitted')]
 	public function testAdmitted(array $spec, array $object): void {
 		$this->logger->expects($this->never())->method('debug');
 		$this->logger->expects($this->never())->method('warning');
@@ -137,9 +138,7 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 		];
 	}//end malformed()
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedConditionRefusesWithAWarningOnly(mixed $condition): void {
 		$this->logger->expects($this->once())->method('warning');
 		$this->logger->expects($this->never())->method('debug');
@@ -173,9 +172,7 @@ class LifecycleConditionEvaluatorRefusalGoldenTest extends TestCase {
 		];
 	}//end messages()
 
-	/**
-	 * @dataProvider messages
-	 */
+	#[DataProvider('messages')]
 	public function testTheRefusalMessage(mixed $declared, string $language, string $expected): void {
 		$this->language = $language;
 		if ($expected === 'FALLBACK') {

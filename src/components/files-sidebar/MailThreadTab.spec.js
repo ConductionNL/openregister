@@ -4,7 +4,7 @@
  *
  * The Files sidebar conversation tab: the thread a collected mail belongs to.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -88,7 +88,7 @@ describe('MailThreadTab', () => {
 	it('asks the thread endpoint for the shown file', async () => {
 		axios.get.mockResolvedValue({ data: { thread: [], position: null } })
 		await mountTab(4)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/files/4/thread')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/files/4/thread')
 	})
 
 	it('lists every message in date order with the shown one marked', async () => {
@@ -158,7 +158,7 @@ describe('MailThreadTab', () => {
 		const wrapper = await mountTab(4)
 		await wrapper.setProps({ fileId: 5 })
 		await flushPromises()
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/files/5/thread')
+		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/v1/files/5/thread')
 	})
 })
 

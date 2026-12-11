@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>flow-code-runner</id>
+	<name>Flow code runner</name>
+	<summary>Runs the JavaScript of OpenRegister flow code steps outside Nextcloud</summary>
+	<description><![CDATA[Runs the authored JavaScript of an OpenRegister flow code step (`openregister.code`) in a fresh isolate per call, with the step's time and memory limits, no file system, and network access only to the hosts the step declares. OpenRegister offers the code step only while this ExApp answers its health check.]]></description>
+	<version>1.0.0</version>
+	<licence>EUPL-1.2</licence>
+	<author mail="info@conduction.nl" homepage="https://conduction.nl">Conduction B.V.</author>
+	<namespace>FlowCodeRunner</namespace>
+	<category>tools</category>
+	<bugs>https://github.com/ConductionNL/openregister/issues</bugs>
+	<repository type="git">https://github.com/ConductionNL/openregister</repository>
+	<dependencies>
+		<nextcloud min-version="30" max-version="35"/>
+	</dependencies>
+	<external-app>
+		<docker-install>
+			<registry>ghcr.io</registry>
+			<image>conductionnl/flow-code-runner</image>
+			<image-tag>1.0.0</image-tag>
+		</docker-install>
+	</external-app>
+</info>

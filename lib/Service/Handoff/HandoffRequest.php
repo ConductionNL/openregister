@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Handoff;
  * correlation id is already resolved (reused on a queue drain, minted
  * otherwise).
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffRequest {
 
@@ -44,14 +44,16 @@ final class HandoffRequest {
 	 * @param string           $handoffId     The declared handoff entry id.
 	 * @param bool             $deferred      True when draining a parked queue entry.
 	 * @param string           $correlationId The correlation id of this execution.
+	 * @param string|null      $appId         The declaring app of an unattended run, null when a user acts.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly HandoffSourceRef $source,
 		public readonly string $handoffId,
 		public readonly bool $deferred,
 		public readonly string $correlationId,
+		public readonly ?string $appId=null,
 	) {
 	}//end __construct()
 }//end class

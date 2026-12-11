@@ -6,7 +6,7 @@
  * The helpers that decide what a screen shows are pure, so they are tested
  * without a server.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -133,13 +133,29 @@ function offeredCapabilities(capabilities) {
 }
 
 /**
- * Every link the caller minted.
+ * The query naming a subject, for the calls a publisher makes over every link
+ * on it; empty without one.
  *
+ * @param {{subjectType: string, subjectId: string}|undefined} subject The subject.
+ * @return {object} The params.
+ */
+function subjectParams(subject) {
+	return subject?.subjectType && subject?.subjectId
+		? { subjectType: subject.subjectType, subjectId: String(subject.subjectId) }
+		: {}
+}
+
+/**
+ * The links on a subject, whoever minted them, when the caller may publish
+ * it; without a subject, every link the caller minted.
+ *
+ * @param {{subjectType: string, subjectId: string}} [subject] The subject.
  * @return {Promise<Array<object>>} The links.
  */
-export async function listAccessLinks() {
+export async function listAccessLinks(subject) {
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/access-links'),
+		generateUrl('/apps/openregister/api/v1/access-links'),
+		{ params: subjectParams(subject) },
 	)
 	return response.data?.results || []
 }
@@ -152,7 +168,7 @@ export async function listAccessLinks() {
  */
 export async function mintAccessLink(body) {
 	const response = await axios.post(
-		generateUrl('/apps/openregister/api/access-links'),
+		generateUrl('/apps/openregister/api/v1/access-links'),
 		body,
 	)
 	return response.data
@@ -167,21 +183,24 @@ export async function mintAccessLink(body) {
  */
 export async function setAccessLinkDisabled(id, disabled) {
 	const response = await axios.put(
-		generateUrl('/apps/openregister/api/access-links/{id}', { id }),
+		generateUrl('/apps/openregister/api/v1/access-links/{id}', { id }),
 		{ disabled },
 	)
 	return response.data
 }
 
 /**
- * Revoke a link for good.
+ * Revoke a link for good. Naming its subject lets a publisher revoke a link
+ * somebody else minted on it; without one only the caller's own link goes.
  *
  * @param {number} id The link id.
+ * @param {{subjectType: string, subjectId: string}} [subject] The subject the link is on.
  * @return {Promise<void>}
  */
-export async function revokeAccessLink(id) {
+export async function revokeAccessLink(id, subject) {
 	await axios.delete(
-		generateUrl('/apps/openregister/api/access-links/{id}', { id }),
+		generateUrl('/apps/openregister/api/v1/access-links/{id}', { id }),
+		{ params: subjectParams(subject) },
 	)
 }
 
@@ -194,7 +213,7 @@ export async function revokeAccessLink(id) {
  */
 export function publicLinkUrl(anchor, suffix = '') {
 	return (
-		generateUrl('/apps/openregister/api/public/links/{anchor}', { anchor })
+		generateUrl('/apps/openregister/api/v1/public/links/{anchor}', { anchor })
 		+ suffix
 	)
 }

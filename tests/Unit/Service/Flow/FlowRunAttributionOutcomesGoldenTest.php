@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowRunAttribution;
@@ -78,7 +78,7 @@ class FlowRunAttributionOutcomesGoldenTest extends TestCase {
 					};
 				}
 
-				if ($id === 'OCA\OpenRegister\Service\OrganisationServiceInterface' && $activeOrg !== null) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class && $activeOrg !== null) {
 					return new class($activeOrg) {
 						public function __construct(private readonly string $uuid) {
 						}

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
@@ -41,6 +42,15 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class FileSettingsContractTest extends TestCase {
 
@@ -72,7 +82,7 @@ class FileSettingsContractTest extends TestCase {
 				return true;
 			}
 		);
-		$handler = new FileSettingsHandler($appConfig);
+		$handler = new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 
 		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getFileSettingsOnly')->willReturnCallback(fn (): array => $handler->getFileSettingsOnly());

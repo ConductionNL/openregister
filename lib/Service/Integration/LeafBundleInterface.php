@@ -33,7 +33,7 @@ interface LeafBundleInterface {
 	 *
 	 * @return bool Whether `js/<app>-leaves.js` exists.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	public function existsFor(string $appId): bool;
 }//end interface

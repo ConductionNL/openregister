@@ -22,12 +22,12 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/github-provider-shop-rules/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -45,6 +45,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -59,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class GithubShopRulesTest extends TestCase {
 	private const PLACEHOLDER_TOKEN = 'YOUR_API_KEY_HERE';
@@ -136,9 +138,7 @@ class GithubShopRulesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider allowedCalls
-	 */
+	#[DataProvider('allowedCalls')]
 	public function testAShopCallIsAllowedAndHostLocked(string $method, string $path): void {
 		$captured = [];
 
@@ -192,9 +192,7 @@ class GithubShopRulesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedCalls
-	 */
+	#[DataProvider('refusedCalls')]
 	public function testACallOutsideTheRulesIsRefusedBeforeAnyOutboundCall(string $method, string $path): void {
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('request');

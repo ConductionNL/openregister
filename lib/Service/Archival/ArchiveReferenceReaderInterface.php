@@ -34,7 +34,7 @@ interface ArchiveReferenceReaderInterface {
 	 *
 	 * @return string|null The reference
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function referenceOf(mixed $value): ?string;
 }//end interface

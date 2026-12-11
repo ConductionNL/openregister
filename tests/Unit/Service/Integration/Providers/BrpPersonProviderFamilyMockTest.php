@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/brp-family-members-lookup/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$this->router->expects($this->never())->method('callWithMeta');
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertSame(2, $answer['total']);
 		$this->assertSame(['Nina Overvaart', 'Roos Janssen'], array_column($answer['results'], 'name'));
@@ -98,7 +98,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testAMockReferenceResolvesBackToTheChild(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$provider = $this->provider();
-		$reference = $provider->lookupFamily(bsn: self::RESIDENT)['results'][1]['reference'];
+		$reference = $provider->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['results'][1]['reference'];
 
 		$this->assertSame('999995145', $provider->resolveFamilyReference(bsn: self::RESIDENT, reference: $reference));
 		$this->assertNull($provider->resolveFamilyReference(bsn: '999993653', reference: $reference));
@@ -112,7 +112,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testOnlyTheAskedRelationsAreAnswered(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner']);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner'], sameAddressOnly: false);
 
 		$this->assertSame(0, $answer['total']);
 		$this->assertNull($answer['relativesMeta']);
@@ -128,7 +128,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => false]);
 		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => []]);
 
-		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT)['total']);
+		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['total']);
 		$this->assertSame([], $this->asked);
 	}//end testARealSourceIsCalledUpstream()
 
@@ -141,11 +141,78 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 		$this->router->method('callWithMeta')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertTrue($answer['unavailable']);
 		$this->assertSame([], $this->asked);
 	}//end testAnUnreadableSourceDegradesAsBefore()
+
+	/**
+	 * On the mock source a seeded person answers for their own BSN, address included, without an upstream call.
+	 *
+	 * @return void
+	 */
+	public function testASeededPersonIsLookedUpByTheirOwnBsn(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
+		$this->router->expects($this->never())->method('callWithMeta');
+
+		$answer = $this->provider()->lookupByBsn(bsn: self::RESIDENT);
+
+		$this->assertSame(1, $answer['total']);
+		$person = $answer['results'][0];
+		$this->assertSame(self::RESIDENT, $person['burgerservicenummer']);
+		$this->assertSame('Janssen', $person['naam']['geslachtsnaam']);
+		$this->assertSame(
+			[
+				'officieleStraatnaam' => 'Keizersgracht',
+				'korteStraatnaam' => 'Keizersgracht',
+				'huisnummer' => 100,
+				'postcode' => '1015AA',
+				'woonplaats' => 'Amsterdam',
+			],
+			$person['verblijfplaats']['verblijfadres']
+		);
+		$this->assertSame('0363010000100100', $person['verblijfplaats']['adresseerbaarObjectIdentificatie']);
+		$this->assertSame(200, $answer['meta']['status']);
+		$this->assertSame([self::RESIDENT], $this->asked);
+	}//end testASeededPersonIsLookedUpByTheirOwnBsn()
+
+	/**
+	 * A BSN the mock register does not hold falls through to the source's canned body, as before.
+	 *
+	 * @return void
+	 */
+	public function testAnUnseededBsnFallsThroughToTheCannedBody(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
+		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => ['status' => 200]]);
+
+		$this->assertSame(0, $this->provider()->lookupByBsn(bsn: '999990007')['total']);
+		$this->assertSame(['999990007'], $this->asked);
+	}//end testAnUnseededBsnFallsThroughToTheCannedBody()
+
+	/**
+	 * A real source is called upstream for a single lookup and never reads the register.
+	 *
+	 * @return void
+	 */
+	public function testARealSourceLooksUpUpstream(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => false]);
+		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => []]);
+
+		$this->assertSame(0, $this->provider()->lookupByBsn(bsn: self::RESIDENT)['total']);
+		$this->assertSame([], $this->asked);
+	}//end testARealSourceLooksUpUpstream()
+
+	/**
+	 * A mock person that already carries a HaalCentraal `verblijfadres` keeps it as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressAlreadyInTheHaalCentraalShapeIsKept(): void {
+		$place = ['verblijfadres' => ['officieleStraatnaam' => 'Laan', 'huisnummer' => 1]];
+
+		$this->assertSame($place, BrpMockRegister::haalCentraalShape(person: ['verblijfplaats' => $place])['verblijfplaats']);
+	}//end testAnAddressAlreadyInTheHaalCentraalShapeIsKept()
 
 	/**
 	 * The shape maps the flat mock fields and leaves out what the person lacks.

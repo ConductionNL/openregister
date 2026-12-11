@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<QualityAudit>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface {
 
@@ -57,7 +57,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such audit exists.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function find(int $id): QualityAudit {
 		$qb = $this->db->getQueryBuilder();
@@ -75,7 +75,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit[] The audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function findPage(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -94,7 +94,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit[] The scheduled audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function findScheduled(): array {
 		$qb = $this->db->getQueryBuilder();
@@ -113,7 +113,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit The persisted audit.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function persist(QualityAudit $audit): QualityAudit {
 		$now = new DateTime();
@@ -139,7 +139,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @return QualityAudit The removed audit.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function remove(QualityAudit $audit): QualityAudit {
 		return $this->delete(entity: $audit);

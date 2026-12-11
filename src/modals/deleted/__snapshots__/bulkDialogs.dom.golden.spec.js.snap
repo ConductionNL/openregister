@@ -19,12 +19,12 @@ exports[`bulk dialogs DOM golden purge: busy 1`] = `
   </slot-actions>
   <slot-default>
     <div class="delete-step">
-      <h3 class="step-title">Confirm Permanent Object Deletion</h3>
+      <h3 class="step-title">Confirm permanent object deletion</h3>
       <x-ncnotecard type="warning">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to permanently delete by clicking the remove button. This action cannot be undone.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":4}</h4>
+        <h4>Selected objects ({count}) {"count":4}</h4>
         <div class="selected-objects-list">
           <div class="selected-object-item">
             <div class="object-info"><strong>First</strong>
@@ -142,12 +142,12 @@ exports[`bulk dialogs DOM golden purge: nothingSelected 1`] = `
   </slot-actions>
   <slot-default>
     <div class="delete-step">
-      <h3 class="step-title">Confirm Permanent Object Deletion</h3>
+      <h3 class="step-title">Confirm permanent object deletion</h3>
       <x-ncnotecard type="warning">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to permanently delete by clicking the remove button. This action cannot be undone.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":0}</h4>
+        <h4>Selected objects ({count}) {"count":0}</h4>
         <x-ncemptycontent name="No objects selected">
           <slot-description>No objects are currently selected for permanent deletion.</slot-description>
         </x-ncemptycontent>
@@ -178,12 +178,12 @@ exports[`bulk dialogs DOM golden purge: review 1`] = `
   </slot-actions>
   <slot-default>
     <div class="delete-step">
-      <h3 class="step-title">Confirm Permanent Object Deletion</h3>
+      <h3 class="step-title">Confirm permanent object deletion</h3>
       <x-ncnotecard type="warning">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to permanently delete by clicking the remove button. This action cannot be undone.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":4}</h4>
+        <h4>Selected objects ({count}) {"count":4}</h4>
         <div class="selected-objects-list">
           <div class="selected-object-item">
             <div class="object-info"><strong>First</strong>
@@ -253,12 +253,12 @@ exports[`bulk dialogs DOM golden restore: busy 1`] = `
   </slot-actions>
   <slot-default>
     <div class="restore-step">
-      <h3 class="step-title">Confirm Object Restoration</h3>
+      <h3 class="step-title">Confirm object restoration</h3>
       <x-ncnotecard type="info">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to restore by clicking the remove button. Objects will be restored to their original location.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":4}</h4>
+        <h4>Selected objects ({count}) {"count":4}</h4>
         <div class="selected-objects-list">
           <div class="selected-object-item">
             <div class="object-info"><strong>First</strong>
@@ -376,12 +376,12 @@ exports[`bulk dialogs DOM golden restore: nothingSelected 1`] = `
   </slot-actions>
   <slot-default>
     <div class="restore-step">
-      <h3 class="step-title">Confirm Object Restoration</h3>
+      <h3 class="step-title">Confirm object restoration</h3>
       <x-ncnotecard type="info">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to restore by clicking the remove button. Objects will be restored to their original location.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":0}</h4>
+        <h4>Selected objects ({count}) {"count":0}</h4>
         <x-ncemptycontent name="No objects selected">
           <slot-description>No objects are currently selected for restoration.</slot-description>
         </x-ncemptycontent>
@@ -412,12 +412,12 @@ exports[`bulk dialogs DOM golden restore: review 1`] = `
   </slot-actions>
   <slot-default>
     <div class="restore-step">
-      <h3 class="step-title">Confirm Object Restoration</h3>
+      <h3 class="step-title">Confirm object restoration</h3>
       <x-ncnotecard type="info">
         <slot-default>Review the selected objects below. You can remove any objects you don't want to restore by clicking the remove button. Objects will be restored to their original location.</slot-default>
       </x-ncnotecard>
       <div class="selected-objects-container">
-        <h4>Selected Objects ({count}) {"count":4}</h4>
+        <h4>Selected objects ({count}) {"count":4}</h4>
         <div class="selected-objects-list">
           <div class="selected-object-item">
             <div class="object-info"><strong>First</strong>

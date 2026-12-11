@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 final class SchemaCatalogueTest extends TestCase {
 

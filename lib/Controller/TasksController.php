@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Exception\TaskListAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
@@ -165,7 +166,7 @@ class TasksController extends Controller {
 	 * @no-admin-idor-exempt Session-scoped list: TaskInboxService::inbox() narrows visibility to the
 	 *   IUserSession UID inside the query; no request parameter names another user.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	public function allUserTasks(): JSONResponse {
 		$uid = $this->sessionUid();
@@ -289,7 +290,7 @@ class TasksController extends Controller {
 	 *
 	 * @throws TaskValidationException When a value is in no known vocabulary
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	private function requestedStates(): array {
 		$raw = ($this->request->getParam('state') ?? $this->request->getParam('status'));
@@ -522,10 +523,14 @@ class TasksController extends Controller {
 			return new JSONResponse(data: ['error' => 'Task summary is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$task = $this->taskService->createObjectTask(
-			ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
-			draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
-		);
+		try {
+			$task = $this->taskService->createObjectTask(
+				ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
+				draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
+			);
+		} catch (TaskListAccessDeniedException $refused) {
+			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
 
 		return new JSONResponse(data: $task, statusCode: Http::STATUS_CREATED);
 	}//end createFor()
@@ -623,7 +628,7 @@ class TasksController extends Controller {
 	}//end listing()
 
 	/**
-	 * The listing's failure mapping: no VTODO calendar is an empty list, else 500.
+	 * The listing's failure mapping: no VTODO calendar is an empty list that says so (#977), else 500.
 	 *
 	 * @param Exception $e The failure.
 	 *
@@ -631,8 +636,8 @@ class TasksController extends Controller {
 	 */
 	private function listFailure(Exception $e): JSONResponse {
 		if ($e instanceof NoVtodoCalendarException) {
-			// No VTODO calendar = no tasks; return empty for listing.
-			return $this->listing(tasks: []);
+			// No VTODO calendar = no tasks; the flag lets the Tasks tab offer to create a list.
+			return new JSONResponse(data: ['results' => [], 'total' => 0, 'calendarMissing' => true]);
 		}
 
 		return $this->failure(e: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);

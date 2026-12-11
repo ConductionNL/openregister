@@ -69,7 +69,7 @@ describe('SchemaRelationFields as it renders', () => {
 		const wrapper = mountFields()
 
 		const labels = wrapper.findAll('[data-label]').map((el) => el.attributes('data-label'))
-		expect(labels).toEqual(expect.arrayContaining(['Register', 'Schema reference ($ref)', 'Extra Query Parameters', 'Property name of inversed relation']))
+		expect(labels).toEqual(expect.arrayContaining(['Register', 'Schema reference ($ref)', 'Extra query parameters', 'Property name of inversed relation']))
 		expect(wrapper.find('.NcCheckboxRadioSwitch').exists()).toBe(false)
 	})
 

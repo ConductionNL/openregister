@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;

@@ -29,6 +29,7 @@ function pageWith(state) {
 		page[name] = method.bind(page)
 	}
 	page.t = (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text)
+	page.n = (app, one, many, count, vars) => page.t(app, count === 1 ? one : many, vars)
 	page.formatDate = (value) => `date:${value}`
 	return page
 }
@@ -91,7 +92,7 @@ describe('FlowTaskDetail.load', () => {
 		const page = pageWith({ $route: { params: {} }, loading: false, notFound: false, task: null })
 		axios.get.mockResolvedValue({ data: null })
 		await page.load()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/flow-tasks/')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/flow-tasks/')
 	})
 })
 

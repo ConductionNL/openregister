@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -32,11 +32,12 @@ use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionRepository;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceClient;
 use OCA\OpenRegister\Service\Credential\OAuth2RegistrationFailedException;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -65,15 +66,15 @@ class OAuth2ConnectionLookupGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider manageableCases
 	 *
 	 * @param array<string, mixed>|null|\Throwable $stored What the object store holds or throws.
 	 * @param string $uid The caller.
 	 * @param bool $isAdmin Whether the caller administers org-1.
 	 * @param bool $manageable Whether the caller may manage it.
 	 */
+	#[DataProvider('manageableCases')]
 	public function testFindManageable(array|null|\Throwable $stored, string $uid, bool $isAdmin, bool $manageable): void {
-		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations = $this->createMock(TenancyInterface::class);
 		$organisations->method('isOrganisationAdmin')->willReturnCallback(
 			static fn (string $org, string $user): bool => $org === 'org-1' && $user === 'admin' && $isAdmin
 		);
@@ -122,7 +123,7 @@ class OAuth2ConnectionLookupGoldenTest extends TestCase {
 		$repository = new OAuth2ConnectionRepository(
 			objectService: $objects,
 			credentialStore: $store,
-			organisationService: $this->createMock(OrganisationServiceInterface::class)
+			organisationService: $this->createMock(TenancyInterface::class)
 		);
 		$repository->disable(connection: new \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord(credentialId: 'cred-1', data: ['scope' => 'organisation', 'status' => 'active', 'name' => 'n']), lastError: 'revoke_failed');
 		$repository->disable(connection: new \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord(credentialId: 'cred-2', data: []), lastError: '');
@@ -161,10 +162,10 @@ class OAuth2ConnectionLookupGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider nothingPinned
 	 *
 	 * @param array<string, mixed>|null|\Throwable $stored What the object store holds or throws.
 	 */
+	#[DataProvider('nothingPinned')]
 	public function testAReconnectWithNothingPinnedRegistersAnew(array|null|\Throwable $stored): void {
 		$claims = $this->instanceClient(stored: $stored, registers: true)
 			->ensure(registration: new \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration(provider: $this->mastodon(), claims: ['cid' => 'cred-1', 'h' => 'https://m.example', 'u' => 'alice'], redirectUri: 'R'));

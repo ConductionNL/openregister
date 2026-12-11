@@ -30,7 +30,10 @@ interface PartySchemaCatalogueInterface {
 	/**
 	 * Every schema on the instance that declares itself a party schema.
 	 *
-	 * @return array<int, array{schema: \OCA\OpenRegister\Db\Schema, definition: PartyDefinition}> The party schemas.
+	 * Each carries `tables`: the filters that read its tables, one per register
+	 * holding it, the schema alone when none does.
+	 *
+	 * @return array<int, array{schema: \OCA\OpenRegister\Db\Schema, definition: PartyDefinition, tables: array<int, array<string, int>>}>
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */

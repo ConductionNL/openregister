@@ -11,6 +11,7 @@ exports[`EditSource golden closes and resets the form 1`] = `
     "host": "",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -25,6 +26,8 @@ exports[`EditSource golden closes and resets the form 1`] = `
     "databaseUrl": "",
     "description": "",
     "id": "",
+    "runAs": "",
+    "schedule": "",
     "title": "",
   },
   "success": null,
@@ -44,7 +47,15 @@ exports[`EditSource golden introspect: badJson 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -63,6 +74,7 @@ exports[`EditSource golden introspect: badJson 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -106,7 +118,15 @@ exports[`EditSource golden introspect: failed 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -125,6 +145,7 @@ exports[`EditSource golden introspect: failed 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -168,7 +189,15 @@ exports[`EditSource golden introspect: failedBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -187,6 +216,7 @@ exports[`EditSource golden introspect: failedBare 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -230,7 +260,15 @@ exports[`EditSource golden introspect: ok 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "",
@@ -249,6 +287,7 @@ exports[`EditSource golden introspect: ok 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -292,7 +331,15 @@ exports[`EditSource golden introspect: okCounts 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -311,6 +358,7 @@ exports[`EditSource golden introspect: okCounts 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -354,7 +402,15 @@ exports[`EditSource golden introspect: thrown 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -373,6 +429,7 @@ exports[`EditSource golden introspect: thrown 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -416,7 +473,15 @@ exports[`EditSource golden introspect: thrownBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -435,6 +500,7 @@ exports[`EditSource golden introspect: thrownBare 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -471,7 +537,7 @@ exports[`EditSource golden introspect: thrownBare 1`] = `
 `;
 
 exports[`EditSource golden opens on a internal source: dom 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -491,6 +557,8 @@ exports[`EditSource golden opens on a internal source: dom 1`] = `
       <x-nctextfield modelvalue="Main" disabled="false" label="Title *" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextarea modelvalue="d" disabled="false" label="Description" data-on="onUpdate:modelValue"></x-nctextarea>
       <x-ncselect clearable="false" options="[object Object],[object Object],[object Object]" modelvalue="[object Object]" inputlabel="Type" disabled="false" data-on="onUpdate:modelValue" value="[object Object]"></x-ncselect>
+      <x-nctextfield disabled="false" label="Schedule" placeholder="0 * * * *" data-on="onUpdate:modelValue"></x-nctextfield>
+      <x-nctextfield disabled="false" label="Account" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextfield disabled="false" label="Database URL" data-on="onUpdate:modelValue"></x-nctextfield>
     </div>
   </slot-default>
@@ -508,6 +576,7 @@ exports[`EditSource golden opens on a internal source: form 1`] = `
     "host": "",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -534,7 +603,7 @@ exports[`EditSource golden opens on a internal source: form 1`] = `
 `;
 
 exports[`EditSource golden opens on a mysql source: dom 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -593,6 +662,7 @@ exports[`EditSource golden opens on a mysql source: form 1`] = `
     "host": "db",
     "path": "",
     "port": 5432,
+    "tables": [],
     "user": "u",
     "writable": true,
   },
@@ -628,7 +698,7 @@ exports[`EditSource golden opens on a mysql source: form 1`] = `
 `;
 
 exports[`EditSource golden opens on a noDriver source: dom 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -686,6 +756,7 @@ exports[`EditSource golden opens on a noDriver source: form 1`] = `
     "host": "h",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -715,7 +786,7 @@ exports[`EditSource golden opens on a noDriver source: form 1`] = `
 `;
 
 exports[`EditSource golden opens on a none source: dom 1`] = `
-"<x-ncdialog name="Add Source" size="normal" noclose="">
+"<x-ncdialog name="Add source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -735,6 +806,8 @@ exports[`EditSource golden opens on a none source: dom 1`] = `
       <x-nctextfield modelvalue="" disabled="false" label="Title *" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextarea modelvalue="" disabled="false" label="Description" data-on="onUpdate:modelValue"></x-nctextarea>
       <x-ncselect clearable="false" options="[object Object],[object Object],[object Object]" modelvalue="[object Object]" inputlabel="Type" disabled="false" data-on="onUpdate:modelValue" value="[object Object]"></x-ncselect>
+      <x-nctextfield modelvalue="" disabled="false" label="Schedule" placeholder="0 * * * *" data-on="onUpdate:modelValue"></x-nctextfield>
+      <x-nctextfield modelvalue="" disabled="false" label="Account" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextfield modelvalue="" disabled="false" label="Database URL" data-on="onUpdate:modelValue"></x-nctextfield>
     </div>
   </slot-default>
@@ -752,6 +825,7 @@ exports[`EditSource golden opens on a none source: form 1`] = `
     "host": "",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -765,6 +839,8 @@ exports[`EditSource golden opens on a none source: form 1`] = `
   "sourceItem": {
     "databaseUrl": "",
     "description": "",
+    "runAs": "",
+    "schedule": "",
     "title": "",
   },
   "success": false,
@@ -777,7 +853,7 @@ exports[`EditSource golden opens on a none source: form 1`] = `
 `;
 
 exports[`EditSource golden opens on a sqlite source: dom 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -831,6 +907,7 @@ exports[`EditSource golden opens on a sqlite source: form 1`] = `
     "host": "",
     "path": "/x.db",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -861,7 +938,7 @@ exports[`EditSource golden opens on a sqlite source: form 1`] = `
 `;
 
 exports[`EditSource golden opens on a unknownType source: dom 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -881,6 +958,8 @@ exports[`EditSource golden opens on a unknownType source: dom 1`] = `
       <x-nctextfield modelvalue="Odd" disabled="false" label="Title *" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextarea disabled="false" label="Description" data-on="onUpdate:modelValue"></x-nctextarea>
       <x-ncselect clearable="false" options="[object Object],[object Object],[object Object]" modelvalue="[object Object]" inputlabel="Type" disabled="false" data-on="onUpdate:modelValue" value="[object Object]"></x-ncselect>
+      <x-nctextfield disabled="false" label="Schedule" placeholder="0 * * * *" data-on="onUpdate:modelValue"></x-nctextfield>
+      <x-nctextfield disabled="false" label="Account" data-on="onUpdate:modelValue"></x-nctextfield>
       <x-nctextfield disabled="false" label="Database URL" data-on="onUpdate:modelValue"></x-nctextfield>
     </div>
   </slot-default>
@@ -898,6 +977,7 @@ exports[`EditSource golden opens on a unknownType source: form 1`] = `
     "host": "",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },
@@ -923,7 +1003,7 @@ exports[`EditSource golden opens on a unknownType source: form 1`] = `
 `;
 
 exports[`EditSource golden renders the result notes 1`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -977,7 +1057,7 @@ exports[`EditSource golden renders the result notes 1`] = `
 `;
 
 exports[`EditSource golden renders the result notes 2`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1036,7 +1116,7 @@ exports[`EditSource golden renders the result notes 2`] = `
 `;
 
 exports[`EditSource golden renders the result notes 3`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1095,7 +1175,7 @@ exports[`EditSource golden renders the result notes 3`] = `
 `;
 
 exports[`EditSource golden renders the result notes 4`] = `
-"<x-ncdialog name="Edit Source" size="normal" noclose="">
+"<x-ncdialog name="Edit source" size="normal" noclose="">
   <slot-actions>
     <x-ncbutton data-on="onClick">
       <slot-icon>
@@ -1132,6 +1212,7 @@ exports[`EditSource golden saves a internal source: refused 1`] = `
       "host": "",
       "path": "",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1181,6 +1262,7 @@ exports[`EditSource golden saves a internal source: saved 1`] = `
       "host": "",
       "path": "",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1230,6 +1312,7 @@ exports[`EditSource golden saves a internal source: thrown 1`] = `
       "host": "",
       "path": "",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1279,6 +1362,7 @@ exports[`EditSource golden saves a internal source: thrownBare 1`] = `
       "host": "",
       "path": "",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1328,6 +1412,7 @@ exports[`EditSource golden saves a mysql source: refused 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1370,6 +1455,7 @@ exports[`EditSource golden saves a mysql source: refused 1`] = `
           "host": "db",
           "path": "",
           "port": 5432,
+          "tables": [],
           "user": "u",
           "writable": true,
         },
@@ -1395,6 +1481,7 @@ exports[`EditSource golden saves a mysql source: saved 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1437,6 +1524,7 @@ exports[`EditSource golden saves a mysql source: saved 1`] = `
           "host": "db",
           "path": "",
           "port": 5432,
+          "tables": [],
           "user": "u",
           "writable": true,
         },
@@ -1462,6 +1550,7 @@ exports[`EditSource golden saves a mysql source: thrown 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1504,6 +1593,7 @@ exports[`EditSource golden saves a mysql source: thrown 1`] = `
           "host": "db",
           "path": "",
           "port": 5432,
+          "tables": [],
           "user": "u",
           "writable": true,
         },
@@ -1529,6 +1619,7 @@ exports[`EditSource golden saves a mysql source: thrownBare 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1571,6 +1662,7 @@ exports[`EditSource golden saves a mysql source: thrownBare 1`] = `
           "host": "db",
           "path": "",
           "port": 5432,
+          "tables": [],
           "user": "u",
           "writable": true,
         },
@@ -1596,6 +1688,7 @@ exports[`EditSource golden saves a sqlite source: refused 1`] = `
       "host": "",
       "path": "/x.db",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1633,6 +1726,7 @@ exports[`EditSource golden saves a sqlite source: refused 1`] = `
           "host": "",
           "path": "/x.db",
           "port": "",
+          "tables": [],
           "user": "",
           "writable": false,
         },
@@ -1658,6 +1752,7 @@ exports[`EditSource golden saves a sqlite source: saved 1`] = `
       "host": "",
       "path": "/x.db",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1695,6 +1790,7 @@ exports[`EditSource golden saves a sqlite source: saved 1`] = `
           "host": "",
           "path": "/x.db",
           "port": "",
+          "tables": [],
           "user": "",
           "writable": false,
         },
@@ -1720,6 +1816,7 @@ exports[`EditSource golden saves a sqlite source: thrown 1`] = `
       "host": "",
       "path": "/x.db",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1757,6 +1854,7 @@ exports[`EditSource golden saves a sqlite source: thrown 1`] = `
           "host": "",
           "path": "/x.db",
           "port": "",
+          "tables": [],
           "user": "",
           "writable": false,
         },
@@ -1782,6 +1880,7 @@ exports[`EditSource golden saves a sqlite source: thrownBare 1`] = `
       "host": "",
       "path": "/x.db",
       "port": "",
+      "tables": [],
       "user": "",
       "writable": false,
     },
@@ -1819,6 +1918,7 @@ exports[`EditSource golden saves a sqlite source: thrownBare 1`] = `
           "host": "",
           "path": "/x.db",
           "port": "",
+          "tables": [],
           "user": "",
           "writable": false,
         },
@@ -1839,7 +1939,15 @@ exports[`EditSource golden testConnection: badJson 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1858,6 +1966,7 @@ exports[`EditSource golden testConnection: badJson 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1901,7 +2010,15 @@ exports[`EditSource golden testConnection: failed 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1920,6 +2037,7 @@ exports[`EditSource golden testConnection: failed 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -1963,7 +2081,15 @@ exports[`EditSource golden testConnection: failedBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1982,6 +2108,7 @@ exports[`EditSource golden testConnection: failedBare 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -2025,7 +2152,15 @@ exports[`EditSource golden testConnection: ok 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "",
@@ -2044,6 +2179,7 @@ exports[`EditSource golden testConnection: ok 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -2087,7 +2223,15 @@ exports[`EditSource golden testConnection: okCounts 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2106,6 +2250,7 @@ exports[`EditSource golden testConnection: okCounts 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -2149,7 +2294,15 @@ exports[`EditSource golden testConnection: thrown 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2168,6 +2321,7 @@ exports[`EditSource golden testConnection: thrown 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },
@@ -2211,7 +2365,15 @@ exports[`EditSource golden testConnection: thrownBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/types",
+      {
+        "headers": {
+          "requesttoken": "tok",
+        },
+      },
+    ],
+    [
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2230,6 +2392,7 @@ exports[`EditSource golden testConnection: thrownBare 1`] = `
       "host": "db",
       "path": "",
       "port": 5432,
+      "tables": [],
       "user": "u",
       "writable": true,
     },

@@ -419,7 +419,7 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/graphql-api/spec.md
 	 */
 	private function markRequired(array $fields, RegisterSchema $schema): array {
-		$required = $schema->getRequired() ?? [];
+		$required = $schema->getRequired();
 
 		// Mark required fields (sanitize names to match field keys).
 		foreach ($required as $reqField) {
@@ -510,7 +510,7 @@ class TypeMapperHandler {
 	 */
 	private function describedProperties(RegisterSchema $schema): array {
 		$described  = [];
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		foreach ($properties as $name => $property) {
 			if (is_array(value: $property) === false) {
 				continue;
@@ -834,6 +834,7 @@ class TypeMapperHandler {
 	 * @return array<string, string> Map of property name to auth description
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
@@ -843,9 +844,8 @@ class TypeMapperHandler {
 		}
 
 		$result = [];
-		// Schema declares getPropertiesWithAuthorization(), so the early return
-		// that used to guard this call was unreachable.
-		$authProps = $schema->getPropertiesWithAuthorization();
+		// Core reads the blocks; the schema entity's own reader is deprecated.
+		$authProps = $this->propertyRbac->propertyAuthorizations(schema: $schema);
 		foreach ($authProps as $propName => $authConfig) {
 			$groups = [];
 			foreach (['read', 'update'] as $action) {
@@ -880,7 +880,7 @@ class TypeMapperHandler {
 	 *
 	 * @return bool Whether the field stays.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayCarryField(RegisterSchema $schema, string $property): bool {
 		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->mayReadOnSomeRow(
@@ -901,7 +901,7 @@ class TypeMapperHandler {
 	 *
 	 * @return bool Whether it may be described.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function mayDescribe(RegisterSchema $schema, string $property): bool {
 		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->maySummarise(

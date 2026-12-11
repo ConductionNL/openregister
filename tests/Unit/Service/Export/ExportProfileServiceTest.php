@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Export;
+namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Export\ExportProfileWriter;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\ExportService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Export\ExportProfileStores;
@@ -224,7 +225,7 @@ final class ExportProfileServiceTest extends TestCase {
 	 * A profile declares its file retention in days; a run copies it as
 	 * seconds. Absent keeps the files, and the value is bounded like the run's.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	public function testAProfileDeclaresHowLongItsFilesAreKept(): void {
 		$this->mapper->method('insert')->willReturnCallback(static fn (...$args) => $args[0]);
@@ -244,9 +245,7 @@ final class ExportProfileServiceTest extends TestCase {
 		self::assertNull($monthly->getRetentionDays(), 'an explicit null goes back to keeping the files');
 	}//end testAProfileDeclaresHowLongItsFilesAreKept()
 
-	/**
-	 * @dataProvider badRetentions
-	 */
+	#[DataProvider('badRetentions')]
 	public function testARetentionOutsideOneToNinetyDaysIsRefused(mixed $days): void {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('1 to 90 days');

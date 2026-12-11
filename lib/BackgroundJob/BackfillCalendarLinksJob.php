@@ -15,7 +15,7 @@
  * `backfill_calendar_links` to `no` is the kill switch: the job then scans
  * nothing.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
  *
  * @category BackgroundJob
  * @package  OCA\OpenRegister\BackgroundJob
@@ -43,6 +43,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IAppConfig;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -51,7 +52,7 @@ use Throwable;
 /**
  * Backfills the calendar link table from legacy X-OR-* CalDAV properties.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Backfill job requires CalendarLinkMapper,
  *   CalendarEventService, IUserManager, IUserSession, IAppConfig, and LoggerInterface;
@@ -156,8 +157,10 @@ class BackfillCalendarLinksJob extends QueuedJob {
 		$run = new CalendarLinkBackfillRun();
 
 		$this->userManager->callForSeenUsers(
-			function ($user) use ($run): void {
+			function (IUser $user) use ($run): bool {
 				$this->backfillUser(user: $user, run: $run);
+				// True keeps callForSeenUsers going; false would stop it.
+				return true;
 			}
 		);
 

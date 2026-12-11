@@ -14,7 +14,7 @@ import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -177,7 +177,70 @@ beforeEach(() => {
 	}
 })
 
+describe('SearchTrailSideBar panels in one read', () => {
+	/**
+	 * Give the store mock the one-read action, answering from its state.
+	 *
+	 * @param {Array<string>} failed The panels the read reports as not answered
+	 * @return {void}
+	 */
+	function withPanels(failed) {
+		Object.assign(stores.searchTrailStore, {
+			fetchSidebarPanels: jest.fn().mockResolvedValue(failed),
+			statistics: { total: 12, totalResults: 300, averageResultsPerSearch: 24.6, averageExecutionTime: 41.2, successRate: 0.875, uniqueSearchTerms: 5, avgSearchesPerSession: 2, avgObjectViewsPerSession: 3, queryComplexity: { simple: 6, medium: 3, complex: 3 } },
+			popularTerms: [{ term: 'dogs', count: 2 }],
+			registerSchemaStats: [{ register: 1, schema: 2, count: 3 }],
+			userAgentStats: [{ user_agent: 'curl/8', count: 1 }],
+			activity: { daily: ACTIVITY },
+		})
+	}
+
+	it('shows every panel from the one read, without the five per-panel reads', async () => {
+		withPanels([])
+		const wrapper = await mounted()
+
+		expect(stores.searchTrailStore.fetchSidebarPanels).toHaveBeenCalledTimes(1)
+		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+			expect(stores.searchTrailStore[read]).not.toHaveBeenCalled()
+		}
+		expect(wrapper.findAll('x-SidebarStatCard').map((card) => card.attributes('value'))[0]).toBe('12')
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([['dogs', '2 searches']])
+		expect(wrapper.vm.currentActivityData).toEqual(ACTIVITY)
+	})
+
+	it('loads a panel that did not answer through its own read', async () => {
+		withPanels(['popularTerms'])
+		const wrapper = await mounted()
+
+		expect(stores.searchTrailStore.getPopularTerms).toHaveBeenCalledTimes(1)
+		expect(stores.searchTrailStore.getStatistics).not.toHaveBeenCalled()
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
+	})
+
+	it('falls back to the five per-panel reads when the one read fails', async () => {
+		withPanels([])
+		stores.searchTrailStore.fetchSidebarPanels.mockRejectedValue(new Error('down'))
+		await mounted()
+
+		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+			expect(stores.searchTrailStore[read]).toHaveBeenCalledTimes(1)
+		}
+	})
+})
+
 describe('SearchTrailSideBar mounted', () => {
+	it('hands the activity period picker its options as a list', async () => {
+		const wrapper = await mounted()
+
+		const picker = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((node) => node.attributes('id') === 'activityPeriodSelect')
+		const options = picker.vm.$attrs.options ?? picker.props('options')
+		expect(Array.isArray(options)).toBe(true)
+		expect(options.map((option) => option.value)).toContain('daily')
+		wrapper.unmount()
+	})
+
 	it('renders the statistics and the complexity bars', async () => {
 		const wrapper = await mounted()
 
@@ -200,13 +263,13 @@ describe('SearchTrailSideBar mounted', () => {
 		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
 		expect(counts(wrapper, 'registerSchemaSection')).toEqual([
 			['Pets / Cat', '3 searches'],
-			['Register 8 / Schema 9', '1 searches'],
+			['Register 8 / Schema 9', '1 search'],
 		])
 		expect(counts(wrapper, 'userAgentSection')).toEqual([
 			['Firefox 140', '2 searches'],
-			['Safari', '1 searches'],
-			['curl/8', '1 searches'],
-			['Unknown Browser', '1 searches'],
+			['Safari', '1 search'],
+			['curl/8', '1 search'],
+			['Unknown Browser', '1 search'],
 		])
 		expect(wrapper.find('.popularTermsSection x-MagnifyPlus').exists()).toBe(true)
 		expect(wrapper.find('.registerSchemaSection x-DatabaseOutline').exists()).toBe(true)

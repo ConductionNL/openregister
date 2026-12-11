@@ -653,6 +653,11 @@ class ReservedWordSource {
 	 * the snapshot cannot repair that, so it throws. Any other status (a 403, say)
 	 * falls back like an outage; the origin report names it.
 	 *
+	 * A 404 to a request that carried GITHUB_TOKEN is asked again without it before
+	 * it counts: raw.githubusercontent.com answers 404, not 401, when the token has
+	 * no access to the repository (a CI or sandbox token scoped to other repos), so
+	 * only an anonymous 404 says the file is gone.
+	 *
 	 * @param string $url The URL.
 	 *
 	 * @return string|null
@@ -669,7 +674,11 @@ class ReservedWordSource {
 			return null;
 		}
 
-		['status' => $status, 'body' => $body, 'error' => $error] = self::request(url: $url);
+		$response = self::request(url: $url);
+		['status' => $status, 'body' => $body, 'error' => $error] = $response;
+		if ($status === 404 && $response['authenticated'] === true) {
+			['status' => $status, 'body' => $body, 'error' => $error] = self::request(url: $url, authenticate: false);
+		}
 
 		if ($status === 404 || ($status >= 300 && $status < 400)) {
 			throw new RuntimeException(
@@ -692,15 +701,17 @@ class ReservedWordSource {
 	 * A GITHUB_TOKEN in the environment is sent to GitHub's own hosts only, to
 	 * lift the unauthenticated rate limit; a mirror in RESERVED_WORDS_BASE_URL never sees it.
 	 *
-	 * @param string $url The URL.
+	 * @param string $url          The URL.
+	 * @param bool   $authenticate Whether to send GITHUB_TOKEN when there is one.
 	 *
-	 * @return array{status: int, body: string, error: string} Status 0 when nothing answered.
+	 * @return array{status: int, body: string, error: string, authenticated: bool} Status 0 when nothing answered.
 	 */
-	private static function request(string $url): array {
+	private static function request(string $url, bool $authenticate=true): array {
 		$headers = [];
 		$token   = getenv('GITHUB_TOKEN');
 		$host    = parse_url($url, PHP_URL_HOST);
-		if (is_string($token) === true && $token !== '' && in_array($host, ['api.github.com', 'raw.githubusercontent.com'], true) === true) {
+		$github  = in_array($host, ['api.github.com', 'raw.githubusercontent.com'], true);
+		if ($authenticate === true && is_string($token) === true && $token !== '' && $github === true) {
 			$headers[] = 'Authorization: Bearer '.$token;
 		}
 
@@ -719,9 +730,10 @@ class ReservedWordSource {
 		$body = curl_exec($handle);
 
 		return [
-			'status' => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
-			'body'   => is_string($body) ? $body : '',
-			'error'  => curl_error($handle),
+			'status'        => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
+			'body'          => is_string($body) ? $body : '',
+			'error'         => curl_error($handle),
+			'authenticated' => ($headers !== []),
 		];
 	}//end request()
 

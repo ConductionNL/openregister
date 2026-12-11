@@ -218,6 +218,6 @@ class GetObjectFindAllGoldenTest extends TestCase {
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
 		$actual   = json_decode((string) json_encode($actual), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 	}//end testEveryRouteMatchesTheGolden()
 }//end class

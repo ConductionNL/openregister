@@ -94,4 +94,9 @@ final class RevealValuesStayOutOfRelationsTest extends TestCase {
 		$this->assertSame([self::CASE_UUID], $asList);
 		$this->assertNull($clean);
 	}//end testTheRepairDropsRevealPathsAndValuesAndLeavesACleanIndexAlone()
+
+	public function testTheRepairLeavesAMissingOrEmptyIndexAlone(): void {
+		$this->assertNull(RevealRelations::withoutRevealValues(relations: null, properties: ['moderator'], values: [self::MODERATOR_UUID]));
+		$this->assertNull(RevealRelations::withoutRevealValues(relations: [], properties: ['moderator'], values: [self::MODERATOR_UUID]));
+	}//end testTheRepairLeavesAMissingOrEmptyIndexAlone()
 }//end class

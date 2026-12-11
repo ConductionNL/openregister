@@ -78,3 +78,77 @@ An existing `LONGTEXT` JSON column SHALL be narrowed by the upgrade, before its 
 - **WHEN** its table is narrowed
 - **THEN** the statement SHALL be refused, the table SHALL be left as it was and reported, and the other tables SHALL still be narrowed
 - @e2e exclude {DDL failure path has no screen of its own; covered by MagicJsonColumnNarrowerTest}
+
+### Requirement: An integer column holds every value its property accepts (REQ-MTC-003)
+
+The magic-table column of a schema property of `type: integer` SHALL be a `bigint` when the property's `maximum` is above 2147483647. An existing `smallint` or `integer` column whose property now maps to `bigint` SHALL be widened in place on the same explicit paths as a number column (a table-structure update and `openregister:tables:reconcile --apply`), and a `bigint` column SHALL never be narrowed.
+
+#### Scenario: a microsecond timestamp column is widened
+- **GIVEN** a magic table whose `started_at_us` column is `integer`, and its property now declares `maximum: 9007199254740991`
+- **WHEN** `openregister:tables:reconcile --apply` runs
+- **THEN** the column SHALL become `bigint` and a value of 1794903368121960 SHALL be stored
+- @e2e exclude {DDL migration has no screen of its own; covered by MagicDecimalWidenerMySqlTest and a live reconcile run}
+
+#### Scenario: a bigint column is not narrowed
+- **GIVEN** a magic table whose column is `bigint` and whose property maps to `integer`
+- **WHEN** the table structure is updated
+- **THEN** the column SHALL stay `bigint`
+- @e2e exclude {DDL migration has no screen of its own; covered by MagicDecimalWidenerMySqlTest}
+
+### Requirement: A property column's default follows its schema (REQ-MTC-004)
+
+The DEFAULT of a magic-table property column SHALL follow the `default` its schema property declares now, not only the one it declared when the table or column was created. A table-structure update SHALL set a new or changed scalar default and SHALL drop the column default when the property no longer declares one, so a row inserted afterwards gets the schema's current default or none. Metadata columns (`_` prefix), autoincrement columns, non-scalar defaults and MySQL/MariaDB TEXT/JSON/BLOB columns SHALL be left alone. A default that already matches in the platform's own spelling (`'open'::character varying`, `false`, `0`, MariaDB's `'open'` and `NULL`) SHALL run no statement; a refused statement SHALL be logged and not reported as changed.
+
+#### Scenario: a property that drops `default: false` lets the role decide
+- **GIVEN** a magic table whose `may_post_journal_entries` column has `DEFAULT 0`, and its property no longer declares a `default`
+- **WHEN** the table structure is updated
+- **THEN** the column SHALL have no default, and a new row that omits the property SHALL store null
+- @e2e exclude {DDL migration has no screen of its own; covered by MagicColumnDefaultsTest and MagicTableAltererTest}
+
+#### Scenario: a changed default is applied
+- **GIVEN** a magic table whose `status` column has `DEFAULT 'open'`, and its property now declares `default: closed`
+- **WHEN** the table structure is updated
+- **THEN** the column default SHALL be `'closed'`
+- @e2e exclude {DDL migration has no screen of its own; covered by MagicColumnDefaultsTest}
+
+### Requirement: A translatable string column holds its language map (REQ-MTC-004)
+
+The magic-table column of a schema property of `type: string` with `translatable: true` SHALL be TEXT, whatever its
+`maxLength` or `format`, because it stores a language map. The property's `maxLength` SHALL keep bounding each text.
+
+#### Scenario: a short name near its limit is stored
+- **GIVEN** a schema property `shortName` of `type: string`, `maxLength: 30` and `translatable: true`
+- **WHEN** its column is mapped and an object with shortName "Stichting of vereniging" is saved
+- **THEN** the column SHALL be TEXT and the save SHALL succeed on PostgreSQL
+- @e2e exclude {column mapping has no screen of its own; covered by MagicSchemaColumnsTranslatableStringTest}
+
+#### Scenario: a plain string keeps its length
+- **GIVEN** a schema property of `type: string` and `maxLength: 30` without `translatable`
+- **WHEN** its column is mapped
+- **THEN** the column SHALL be VARCHAR(30)
+- @e2e exclude {column mapping has no screen of its own; covered by MagicSchemaColumnsTranslatableStringTest}
+
+### Requirement: The catalogue of a magic table is read on SQLite too (REQ-MTC-005)
+
+SQLite has no `information_schema`. Every read of the magic tables' catalogue
+that an object write, a list or the trash makes SHALL answer on SQLite from
+SQLite's own catalogue (`sqlite_master` for the tables and their indexes,
+`pragma_table_info()` for a table's columns), in the shape the
+`information_schema` read answers on MySQL, MariaDB and PostgreSQL: which
+tables exist, which columns a table has with their type, size, nullability
+and default, and the precision and scale of a decimal column. MySQL, MariaDB
+and PostgreSQL SHALL keep their `information_schema` read.
+
+#### Scenario: an object is saved on SQLite
+
+- **GIVEN** a Nextcloud on SQLite with a register and a schema with a string, an integer and a date property
+- **WHEN** an object is created, updated, listed and deleted, and the trash statistics are asked
+- **THEN** the create answers 201, the update 200, the list returns the object, the delete 204 and the statistics count it, with no "no such table: information_schema" in the log
+- @e2e exclude {needs a Nextcloud on SQLite; checked live on NC 34.0.6 + SQLite and covered by SqliteCatalogueTest against a real SQLite database}
+
+#### Scenario: a decimal column's size on SQLite
+
+- **GIVEN** a magic table on SQLite with a column declared `NUMERIC(20, 6)` and one declared `VARCHAR(255)`
+- **WHEN** its columns are read
+- **THEN** the decimal column answers precision 20 and scale 6, and the string column a maximum length of 255
+- @e2e exclude {catalogue read has no screen of its own; covered by SqliteCatalogueTest}

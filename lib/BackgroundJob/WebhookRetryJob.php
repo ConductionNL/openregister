@@ -215,6 +215,12 @@ class WebhookRetryJob extends TimedJob {
 				return;
 			}
 
+			// The retry writes its own log row, with its own next_retry_at when it fails again.
+			// Without clearing this row's, findFailedForRetry() returns it on every later run
+			// and the same attempt is sent again every five minutes.
+			$log->setNextRetryAt(null);
+			$this->webhookLogMapper->update($log);
+
 			$this->deliverRetry(webhook: $webhook, log: $log);
 		} catch (\Exception $e) {
 			$this->logRetryError(log: $log, error: $e);
@@ -297,8 +303,16 @@ class WebhookRetryJob extends TimedJob {
 	 * @param WebhookLog $log     The failed delivery log
 	 *
 	 * @return bool True when the delivery succeeded
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function sendRetry(Webhook $webhook, WebhookLog $log): bool {
+		// A per-target webhook retries to the URL the failed attempt went to.
+		$target = (string) $log->getUrl();
+		if ($webhook->deliversPerTarget() === true && $target !== '') {
+			$webhook = $webhook->forTarget(url: $target);
+		}
+
 		return $this->webhookService->deliverWebhook(
 			new WebhookDelivery(
 				webhook: $webhook,

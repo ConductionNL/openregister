@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 
 declare(strict_types=1);
@@ -43,6 +43,7 @@ use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -54,7 +55,7 @@ use Throwable;
  * anyone else (`isAdmin: false`): their `all` would be the whole instance's
  * work, and the search bar lists what is theirs to do.
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 class FlowTasksProvider implements IFilteringProvider {
 
@@ -64,19 +65,31 @@ class FlowTasksProvider implements IFilteringProvider {
 	public const PAGE_LIMIT = 10;
 
 	/**
+	 * The inbox query, resolved on the first search.
+	 *
+	 * @var TaskInboxServiceInterface|null
+	 */
+	private ?TaskInboxServiceInterface $inbox = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskInboxServiceInterface $inbox         The inbox query.
+	 * The inbox comes from the container on the first search, not here:
+	 * Nextcloud's SearchComposer constructs every search provider registered
+	 * before the one a request asks for, so every unified-search request for a
+	 * later provider built the inbox and its object service (~10 ms).
+	 *
+	 * @param ContainerInterface        $container     Resolves the inbox query.
 	 * @param IGroupManager             $groupManager  The searcher's groups.
 	 * @param IL10N                     $l10n          Translations.
 	 * @param IURLGenerator             $urlGenerator  The task page link and icon.
 	 * @param IDateTimeFormatter        $dateFormatter The due date in the user's format.
 	 * @param DeepLinkRegistryServiceInterface|null $deepLinks  The subject app's own task route, when it registered one (design D-3).
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
-		private readonly TaskInboxServiceInterface $inbox,
+		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
@@ -86,13 +99,24 @@ class FlowTasksProvider implements IFilteringProvider {
 	}//end __construct()
 
 	/**
+	 * The inbox query.
+	 *
+	 * @return TaskInboxServiceInterface The inbox.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 */
+	private function inbox(): TaskInboxServiceInterface {
+		return $this->inbox ??= $this->container->get(TaskInboxServiceInterface::class);
+	}//end inbox()
+
+	/**
 	 * The provider id.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getId(): string {
 		return 'openregister_flow_tasks';
@@ -103,9 +127,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getName(): string {
 		return $this->l10n->t('Tasks');
@@ -121,9 +145,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
@@ -135,9 +159,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getSupportedFilters(): array {
 		return ['term'];
@@ -148,9 +172,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getAlternateIds(): array {
 		return [];
@@ -161,9 +185,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function getCustomFilters(): array {
 		return [];
@@ -179,9 +203,9 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::complete/paginated is the Nextcloud search pattern
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
@@ -196,7 +220,7 @@ class FlowTasksProvider implements IFilteringProvider {
 		}
 
 		$limit = max(1, min($query->getLimit(), self::PAGE_LIMIT));
-		$page  = $this->inbox->inbox(criteria: $this->criteria(user: $user, term: $term), page: new TaskInboxPage(limit: $limit, offset: $offset));
+		$page  = $this->inbox()->inbox(criteria: $this->criteria(user: $user, term: $term), page: new TaskInboxPage(limit: $limit, offset: $offset));
 
 		$entries = array_map(fn (array $row): SearchResultEntry => $this->entry(row: $row), $page['results']);
 		if (($offset + count($entries)) < $page['total']) {
@@ -214,7 +238,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return TaskInboxCriteria
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-flow-task-search-never-shows-more-than-the-inbox
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-flow-task-search-never-shows-more-than-the-inbox
 	 */
 	private function criteria(IUser $user, string $term): TaskInboxCriteria {
 		return new TaskInboxCriteria(
@@ -238,7 +262,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return SearchResultEntry
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function entry(array $row): SearchResultEntry {
 		$uuid  = (string) ($row['uuid'] ?? '');
@@ -267,7 +291,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	private function link(array $row, string $uuid): string {
 		$registerId = $row['registerId'] ?? null;
@@ -294,7 +318,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function subline(array $row): string {
 		$parts = [$this->stateWord(row: $row)];
@@ -319,7 +343,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function stateWord(array $row): string {
 		if (($row['overdue'] ?? false) === true) {

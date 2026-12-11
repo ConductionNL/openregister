@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 
 /**
  * Whether one rule entry grants the request: a user-level override, or a group entry.
@@ -94,7 +95,7 @@ final class GroupRuleEntries {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public function slotGrants(mixed $entry, GroupRuleRequest $request, array $heldRoles): bool {
-		$role = PartyRoleSlotResolver::slotOf(entry: $entry);
+		$role = PartyRoleSlots::slotOf(entry: $entry);
 		if ($role === null || is_array($entry) === false || $request->userId === null || $request->userId === '') {
 			return false;
 		}

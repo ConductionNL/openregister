@@ -200,7 +200,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-only-be-created-on-an-object-its-creator-may-read
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
 	public function create(array $data, ?string $actor): Task {
@@ -297,10 +297,14 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskValidationException On any refused value.
 	 * @throws TaskAccessDeniedException Without an acting identity.
 	 *
+	 * A closed task imported here keeps the moment and identity it was
+	 * completed with (`completedAt`, `completedBy`); create() never reads them,
+	 * so an HTTP caller cannot claim a task finished last Tuesday (#3575).
+	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, completion: $data));
 	}//end import()
 
 	/**
@@ -316,12 +320,16 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskAccessDeniedException Without an acting identity.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
 	 */
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
 		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
+		if ($import->completion !== null) {
+			$this->services->intake->builder->applyCompletion(task: $task, data: $import->completion);
+		}
+
 		$task->setCreated($import->createdAt);
 		$this->refuseUnrenderableForm(task: $task);
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->assertDeclarable(task: $task, mayRead: $import->mayReadBlocker);
@@ -723,7 +731,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                                     task's mandate; nothing is changed.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function delegate(TaskActorRef $ref, TaskDelegation $delegation): Task {
 		$act = new TaskAct(verb: 'delegate', actor: $ref->actor, reason: $delegation->mandate, state: Task::STATE_ACTIVE);
@@ -1447,7 +1455,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskConflictException When the task is already terminal.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function openFor(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
@@ -1464,7 +1472,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function record(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
@@ -1490,7 +1498,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskConflictException When the task is terminal, or was closed concurrently.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function recordAction(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
@@ -1567,7 +1575,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task The persisted task.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function assignedAndSubstituted(Task $task, string $assignee, TaskAct $act): Task {
 		$substitution = $this->substituted(task: $this->assignedTo(task: $task, assignee: $assignee));
@@ -1582,7 +1590,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return TaskAct|null The substitution to audit, or null.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function substituted(Task $task): ?TaskAct {
 		if ($this->substitution === null || trim((string)$task->getAssignee()) === '') {
@@ -1616,7 +1624,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The task when a substitution was decided (or refused), null when nothing happened.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function substituteForAbsence(string $uuid): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
@@ -1652,7 +1660,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The returned task, or null when it stays.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
@@ -1749,6 +1757,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		$task = $this->openTaskFor(act: new TaskAct(verb: $completion->verb, actor: $completion->actor), uuid: $completion->uuid);
 		$this->refuseUncommentedRejection(completion: $completion);
+		$this->refuseUnofferedOutcome(task: $task, completion: $completion);
 
 		// Declared reject behaviour (task-expiry-and-outcomes D-5): only
 		// `dead_letter` reroutes the record, through the SAME mapping the
@@ -1780,6 +1789,41 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		);
 
 	}//end finish()
+
+	/**
+	 * A completion's outcome is one the task offers, BEFORE any mutation.
+	 *
+	 * A task that declares `outcomes` (a flow's user task, from its node's
+	 * config) routes its run on them: an outcome it does not offer takes no
+	 * exit it was built for, so a caller who sends `approved` to a task that
+	 * offers `endorsed, rejected, returned` would move the run along a path
+	 * the task's author never offered. A task that declares none keeps every
+	 * outcome, `done` included. Only the `complete` verb is checked: `resolve`
+	 * records a resolution, not a choice among the offered answers.
+	 *
+	 * @param Task           $task       The open task.
+	 * @param TaskCompletion $completion The completion.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskValidationException When the task offers outcomes and this is not one of them.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-completion-outcome-is-one-the-task-offers
+	 */
+	private function refuseUnofferedOutcome(Task $task, TaskCompletion $completion): void {
+		if ($completion->verb !== 'complete') {
+			return;
+		}
+
+		$offered = array_values(array_filter(array_map('strval', (array)(($task->getMetadata() ?? [])['outcomes'] ?? []))));
+		if ($offered === [] || in_array($completion->outcome, $offered, true) === true) {
+			return;
+		}
+
+		throw new TaskValidationException(
+			message: sprintf("Outcome '%s' is not one this task offers (%s).", $completion->outcome, implode(', ', $offered))
+		);
+	}//end refuseUnofferedOutcome()
 
 	/**
 	 * Comment-mandatory-on-reject, BEFORE any mutation: refused means the
@@ -2193,7 +2237,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	private function announce(Task $task): void {
 		$pending = $this->pending;

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -111,6 +111,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class ObjectGrantsReportTest extends TestCase {
 
@@ -279,6 +281,47 @@ class ObjectGrantsReportTest extends TestCase {
 	}//end testAFittingConditionalSchemaRuleIsARow()
 
 	/**
+	 * A group a schema rule and the object's own block both name is one row, at the wider level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
+		$report = $this->rowsFor(
+			schemaBlock: ['read' => [self::TEAM_RULE]],
+			objectBlock: ['read' => ['woo-team'], 'update' => ['woo-team']]
+		);
+
+		$rows = $this->rowsNaming(report: $report, principalId: 'woo-team');
+		$this->assertCount(1, $rows);
+		$this->assertSame('rule:schema:group:woo-team', $rows[0]['id']);
+		$this->assertSame('schema', $rows[0]['level']);
+		$this->assertSame(['read', 'update'], $rows[0]['verbs']);
+	}//end testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel()
+
+	/**
+	 * An app a rule names is an `app` row with its app id as its name, and a `principalTypes` filter can leave it out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testAnAppARuleNamesIsAnAppRow(): void {
+		$report = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team'], 'create' => ['app:portaliq']]);
+
+		$rows = $this->rowsNaming(report: $report, principalId: 'portaliq');
+		$this->assertCount(1, $rows);
+		$this->assertSame(['type' => 'app', 'id' => 'portaliq', 'displayName' => 'portaliq'], $rows[0]['principal']);
+		$this->assertSame('rule:schema:app:portaliq', $rows[0]['id']);
+		$this->assertSame([], $this->rowsNaming(report: $report, principalId: 'app:portaliq'));
+
+		$people = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team']], types: ['user', 'group']);
+		$this->assertSame([], $this->rowsNaming(report: $people, principalId: 'portaliq'));
+		$this->assertCount(1, $this->rowsNaming(report: $people, principalId: 'woo-team'));
+	}//end testAnAppARuleNamesIsAnAppRow()
+
+	/**
 	 * The record's own organisation, not an `@self` block in its data, decides whether a rule on `_organisation` fits.
 	 *
 	 * @return void
@@ -291,14 +334,14 @@ class ObjectGrantsReportTest extends TestCase {
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-a']],
 			organisation: 'org-b'
 		);
-		$this->assertSame(expected: [], actual: $this->rowsNaming(report: $forged, principalId: 'woo-team'));
+		$this->assertSame([], $this->rowsNaming(report: $forged, principalId: 'woo-team'));
 
 		$own = $this->rowsFor(
 			schemaBlock: ['read' => [$orgRule]],
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-b']],
 			organisation: 'org-a'
 		);
-		$this->assertCount(expectedCount: 1, haystack: $this->rowsNaming(report: $own, principalId: 'woo-team'));
+		$this->assertCount(1, $this->rowsNaming(report: $own, principalId: 'woo-team'));
 	}//end testTheRecordsOwnOrganisationDecidesTheFit()
 
 	/**

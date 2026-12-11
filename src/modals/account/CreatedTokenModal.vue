@@ -1,7 +1,6 @@
 <template>
-	<NcModal @close="$emit('close')">
+	<CnDialog :name="t('openregister', 'Token created')" @closing="$emit('close')">
 		<div class="tokens-section__modal">
-			<h3>{{ t('openregister', 'Token Created') }}</h3>
 			<p class="tokens-section__warning">
 				{{
 					t(
@@ -17,16 +16,17 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'CreatedTokenModal',
-	components: { NcButton, NcModal },
+	components: { CnDialog, NcButton },
 	props: {
 		token: { type: String, required: true },
 	},

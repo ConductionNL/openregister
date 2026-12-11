@@ -174,7 +174,9 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pageRef): JSONResponse {
-		$action = LinkedSourceActions::unlink(unlink: fn (string $uuid) => $this->xwikiLinkService->unlinkPage($uuid, rawurldecode($pageRef)));
+		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+			unlink: fn (string $uuid) => $this->xwikiLinkService->unlinkPage($uuid, rawurldecode($pageRef))
+		);
 
 		return $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end destroy()
@@ -194,7 +196,7 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function available(): JSONResponse {
-		$result = $this->xwikiLinkService->getAvailablePages(LinkedSourceActions::search(request: $this->request));
+		$result = $this->xwikiLinkService->getAvailablePages((new LinkedSourceActions(request: $this->request))->search());
 
 		// Unconfigured-source / upstream-down → 503 with details.cause so
 		// the picker renders its Configure-XWiki CTA (4-state UX).
@@ -277,9 +279,9 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
 	private function searchQuery(): ?string {
-		$query = LinkedSourceActions::optionalString(request: $this->request, param: 'q');
+		$query = (new LinkedSourceActions(request: $this->request))->optionalString(param: 'q');
 		if ($query === null) {
-			$query = LinkedSourceActions::optionalString(request: $this->request, param: 'search');
+			$query = (new LinkedSourceActions(request: $this->request))->optionalString(param: 'search');
 		}
 
 		return $query;

@@ -31,10 +31,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface;
 use OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration;
 use OCP\IURLGenerator;
+use OCP\L10N\IFactory;
 use OCP\Search\SearchResultEntry;
 
 /**
@@ -59,6 +61,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @param RegisterSchemaLabelsInterface $formatter Register and schema names and the schema icon
 	 * @param SearchResultDeclarations|null $declarations What each schema declares a result shows;
 	 *     absent keeps the derived title and subline for every schema
+	 * @param IFactory|null $l10nFactory The reader's language, for a translated title; absent reads English
 	 *
 	 * @return void
 	 *
@@ -69,6 +72,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 		private readonly AppDeepLinksInterface $deepLinkRegistry,
 		private readonly RegisterSchemaLabelsInterface $formatter,
 		private readonly ?SearchResultDeclarations $declarations = null,
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -97,13 +101,49 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		return new SearchResultEntry(
 			$thumbnailUrl,
-			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? self::titleOf(hit: $hit)),
+			($declared?->title(object: $hit->object()) ?? $card?->title(objectData: $hit->object()) ?? $this->titleOf(hit: $hit)),
 			$this->buildSubline(hit: $hit, term: $term, declared: $declared, card: $card),
 			$objectUrl,
 			$icon,
 			$rounded
 		);
 	}//end format()
+
+	/**
+	 * Where a file attached to this object opens: its owning app's file route, or null for the object's own link.
+	 *
+	 * A route with a placeholder left unfilled, or a registry that fails,
+	 * answers null, so a file hit never opens a broken page.
+	 *
+	 * @param array|ObjectEntity $owner  The object the file is attached to.
+	 * @param int                $fileId The file id.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
+		$ids = self::hitOf(result: $owner)->ids();
+		if ($fileId <= 0 || $ids['register'] <= 0 || $ids['schema'] <= 0) {
+			return null;
+		}
+
+		try {
+			$url = $this->deepLinkRegistry->resolveFileUrl(
+				registerId: $ids['register'],
+				schemaId: $ids['schema'],
+				fileData: ['fileId' => $fileId, 'objectUuid' => $ids['uuid'], 'register' => $ids['register'], 'schema' => $ids['schema']]
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if ($url === null || $url === '' || preg_match('/\{[A-Za-z0-9_]+\}/', $url) === 1) {
+			return null;
+		}
+
+		return $url;
+	}//end fileUrl()
 
 	/**
 	 * The search hit for one result, normalising an entity to its rendered data.
@@ -143,13 +183,14 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string The title, "Unknown Object" when the hit carries none of them.
 	 */
-	private static function titleOf(ObjectSearchHit $hit): string {
+	private function titleOf(ObjectSearchHit $hit): string {
 		$result = $hit->object();
 		$name = $hit->selfData()['name'] ?? '';
 		$uuid = $hit->uuid();
 
-		if (isset($result['title']) === true && is_string($result['title']) === true) {
-			return $result['title'];
+		$title = $this->localised(value: ($result['title'] ?? null));
+		if ($title !== null) {
+			return $title;
 		}
 
 		if (is_string($name) === true && $name !== '') {
@@ -162,6 +203,51 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 
 		return 'Unknown Object';
 	}//end titleOf()
+
+	/**
+	 * A title as the reader sees it: a plain string as is, a language map (or its
+	 * JSON text, as register-i18n stores it) in the request language (#2060).
+	 *
+	 * The language falls back to its base (`nl` for `nl_NL`), then `en`, then the
+	 * first non-empty entry.
+	 *
+	 * @param mixed $value The stored title.
+	 *
+	 * @return string|null The title, or null when there is none to show.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
+	 */
+	private function localised(mixed $value): ?string {
+		if (is_string($value) === true && str_starts_with(ltrim($value), '{') === true) {
+			$decoded = json_decode($value, true);
+			if (is_array($decoded) === true) {
+				$value = $decoded;
+			}
+		}
+
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		$language = (string)($this->l10nFactory?->findLanguage(AppIdentity::APP_ID) ?? 'en');
+		foreach (array_unique([$language, explode('_', $language)[0], 'en']) as $code) {
+			if (is_string($value[$code] ?? null) === true && $value[$code] !== '') {
+				return $value[$code];
+			}
+		}
+
+		foreach ($value as $entry) {
+			if (is_string($entry) === true && $entry !== '') {
+				return $entry;
+			}
+		}
+
+		return null;
+	}//end localised()
 
 	/**
 	 * The hit's link: the owning app's deep link when one is registered and
@@ -195,8 +281,10 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return $objectUrl;
 		}
 
+		// The object's page (ui#objectDetail), not objects#show: that one is
+		// the JSON API and would open raw JSON from the search bar.
 		return $this->urlGenerator->linkToRoute(
-			'openregister.objects.show',
+			'openregister.ui.objectDetail',
 			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
 		);
 	}//end resolveObjectUrl()
@@ -285,7 +373,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function buildSubline(
 		ObjectSearchHit $hit,
@@ -322,7 +410,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The summary.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private static function cardSummary(?ReferenceCardDeclaration $card, array $object): ?string {
 		$rows = ($card?->summaryRows(objectData: $object) ?? []);
@@ -344,7 +432,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The passage, or null when the row carries none.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	private static function snippetText(ObjectSearchHit $hit): ?string {
 		$text = ($hit->selfData()['snippet']['text'] ?? null);
@@ -364,7 +452,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known,
 	 *     then `archive › member` for a hit inside a zip attachment.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function sublineParts(ObjectSearchHit $hit): array {
 		$parts = [self::ownerOf(appLabel: $hit->appLabel())];
@@ -394,7 +482,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The archive and member, or null for any other hit.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function matchedMemberOf(array $object): ?string {
 		$self = ($object['@self'] ?? []);

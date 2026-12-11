@@ -42,6 +42,15 @@ use RuntimeException;
  * @version   GIT: <git_id>
  * @link      https://OpenRegister.app
  *
+ * @method string|null getName()
+ * @method void setName(?string $name)
+ * @method string|null getMethod()
+ * @method void setMethod(?string $method)
+ * @method string|null getTargetType()
+ * @method void setTargetType(?string $targetType)
+ * @method string|null getTargetId()
+ * @method void setTargetId(?string $targetId)
+ *
  * @SuppressWarnings(PHPMD.TooManyFields) Domain entity requires many fields for complete endpoint configuration
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
@@ -310,8 +319,24 @@ class Endpoint extends Entity implements JsonSerializable {
 			'conditions' => $this->getConditions(),
 			'rules' => $this->getRules(),
 			'configurations' => $this->getConfigurations(),
-			'slug' => $this->getSlug(),
+			'slug' => $this->serialisedSlug(),
 			'groups' => $this->getGroups(),
 		];
 	}//end jsonOverrides()
+
+	/**
+	 * The slug as serialised: the set or generated one, null when neither exists.
+	 *
+	 * A new endpoint or one whose name is blank has no slug to give, and
+	 * serialising it must not throw (it would fail a whole listing).
+	 *
+	 * @return string|null The slug, or null when none can be given.
+	 */
+	private function serialisedSlug(): ?string {
+		try {
+			return $this->getSlug();
+		} catch (RuntimeException) {
+			return null;
+		}
+	}//end serialisedSlug()
 }//end class

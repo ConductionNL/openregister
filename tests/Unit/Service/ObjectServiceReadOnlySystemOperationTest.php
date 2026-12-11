@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SystemOperationContext;
@@ -102,8 +103,8 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientUpdateToAReadOnlyPropertyIsRefused(): void {
-		$this->expectException(exception: ValidationException::class);
-		$this->expectExceptionMessage(message: 'paymentState');
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('paymentState');
 
 		$this->enforce(service: $this->service(readOnly: [self::READ_ONLY_VIOLATION]));
 	}//end testAClientUpdateToAReadOnlyPropertyIsRefused()
@@ -148,7 +149,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 
 		SystemOperationContext::run(operation: fn () => $this->enforce(service: $service));
 
-		$this->assertFalse(condition: SystemOperationContext::isActive());
+		$this->assertFalse(SystemOperationContext::isActive());
 	}//end testASystemOperationMayStampAReadOnlyProperty()
 
 	/**
@@ -162,9 +163,34 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 			immutable: [['property' => 'caseNumber', 'attempted' => 'B', 'stored' => 'A', 'message' => 'caseNumber is immutable']]
 		);
 
-		$this->expectException(exception: ValidationException::class);
-		$this->expectExceptionMessage(message: 'caseNumber');
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('caseNumber');
 
 		SystemOperationContext::run(operation: fn () => $this->enforce(service: $service));
 	}//end testImmutableStillHoldsInsideASystemOperation()
+	/**
+	 * The refusal names which property broke which rule, so an app need not parse the message.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesEachPropertyAndItsRule(): void {
+		$service = $this->service(
+			readOnly: [self::READ_ONLY_VIOLATION],
+			immutable: [['property' => 'caseNumber', 'attempted' => 'B', 'stored' => 'A', 'message' => 'caseNumber is immutable']]
+		);
+
+		try {
+			$this->enforce(service: $service);
+			$this->fail('The write was not refused');
+		} catch (WriteRuleRefusedException $e) {
+			$this->assertInstanceOf(ValidationException::class, $e);
+			$this->assertSame(
+				[
+					['property' => 'paymentState', 'rule' => WriteRuleRefusedException::RULE_READ_ONLY, 'message' => (string) self::READ_ONLY_VIOLATION['message']],
+					['property' => 'caseNumber', 'rule' => WriteRuleRefusedException::RULE_IMMUTABLE, 'message' => 'caseNumber is immutable'],
+				],
+				$e->getViolations()
+			);
+		}
+	}//end testTheRefusalNamesEachPropertyAndItsRule()
 }//end class

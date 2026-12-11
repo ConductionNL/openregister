@@ -9,6 +9,7 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -118,12 +119,12 @@ describe('SearchSideBar store events', () => {
 	it('splits the typed search into terms and refetches', () => {
 		const vm = sidebar()
 		vm.onSearchInput('  foo   bar ')
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ search: '  foo   bar ' })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: '  foo   bar ' })
 		expect(vm.searchTerms).toEqual(['foo', 'bar'])
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalled()
 
 		vm.onSearchInput(null)
-		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({ search: '' })
+		expect(objectStore.updateSearchParams).toHaveBeenLastCalledWith({ _search: '' })
 		expect(vm.searchTerms).toEqual([])
 	})
 
@@ -191,7 +192,7 @@ describe('SearchSideBar register and schema selection', () => {
 		expect(objectStore.setSearchParams).toHaveBeenCalledWith({
 			register: 1,
 			schema: 5,
-			search: 'a b',
+			_search: 'a b',
 			filters: { x: ['y'] },
 			_extend: ['@self.can'],
 		})
@@ -202,7 +203,7 @@ describe('SearchSideBar register and schema selection', () => {
 		sidebar().syncSearchParamsAndRefetch()
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith(null)
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith(null)
-		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ register: null, schema: null, search: '' }))
+		expect(objectStore.setSearchParams).toHaveBeenCalledWith(expect.objectContaining({ register: null, schema: null, _search: '' }))
 	})
 })
 

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -146,13 +147,13 @@ class AnalyticsLinkServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<string, mixed>     $options Scenario options.
 	 * @param array<int, array<mixed>> $calls   Calls to run.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testServiceMatchesGolden(array $options, array $calls): void {
 		$this->log = [];
 		$options = array_merge(

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -101,9 +102,7 @@ class ExecutableContentDetectorGoldenTest extends TestCase {
 		];
 	}//end contents()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testExecutableContentDetectorMatchesGolden(string $name): void {
 		$recorded = $this->record(content: self::contents()[$name]);
 

@@ -20,12 +20,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
@@ -49,6 +50,7 @@ use RuntimeException;
 #[CoversClass(FederatedConfigService::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(GitHubApiBase::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**
@@ -114,6 +116,24 @@ final class GitHubRepoReaderTest extends TestCase {
 		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
 	}
 
+	public function testAFileByFileReadSkipsUnreadableFilesStopsAtTheByteBoundAndNeverAsksForAnUnsafePath(): void {
+		$tree   = (string)json_encode(['tree' => [['type' => 'blob', 'path' => 'b-gone.md'], ['type' => 'blob', 'path' => 'bad.md'], ['type' => 'blob', 'path' => 'a.md'], ['type' => 'blob', 'path' => 'big.md'], ['type' => 'blob', 'path' => 'evil\\x.md']]]);
+		$reader = $this->reader(anonymous: [
+			'https://api.github.com/repos/acme/skill/tarball/HEAD' => [404, ''],
+			'https://api.github.com/repos/acme/skill/git/trees/HEAD?recursive=1' => [200, $tree],
+			'https://api.github.com/repos/acme/skill/contents/b-gone.md' => [404, ''],
+			'https://api.github.com/repos/acme/skill/contents/bad.md' => [200, (string)json_encode(['content' => '!!not base64!!'])],
+			'https://api.github.com/repos/acme/skill/contents/a.md' => [200, (string)json_encode(['content' => base64_encode('A')])],
+			'https://api.github.com/repos/acme/skill/contents/big.md' => [200, (string)json_encode(['content' => base64_encode(str_repeat('b', 2000))])],
+		]);
+
+		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill'), paths: [], maxBytes: 1024, maxFiles: 10);
+
+		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
+		self::assertSame([], array_filter($this->anonymous, static fn (string $url): bool => str_contains($url, 'evil')));
+		self::assertNull($reader->file(read: GitHubRepoRead::of(repo: 'acme/skill'), path: ''));
+	}
+
 	public function testAnUnreadableRepositoryAnswersNoFiles(): void {
 		$reader = $this->reader(anonymous: []);
 
@@ -170,6 +190,28 @@ final class GitHubRepoReaderTest extends TestCase {
 		self::assertSame(['files' => ['hermiq-skill.md' => '# S'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['hermiq-skill.md']));
 		$this->expectException(RuntimeException::class);
 		$service->fetchPackage(repo: 'not-a-repo');
+	}
+
+	/**
+	 * The service's reader reads a package anonymously from the configured API base.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 */
+	public function testTheServiceReadsAPackageFromTheConfiguredApiBase(): void {
+		$tarball   = self::tarball(['root/larpinq-skill.json' => '{}']);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === GitHubApiBase::CONFIG_KEY ? 'http://store-fixtures.test:8089' : $default)
+		);
+		$service = new FederatedConfigService(
+			$this->transport(broker: null, anonymous: ['http://store-fixtures.test:8089/repos/acme/skill/tarball/HEAD' => [200, $tarball]]),
+			$this->createMock(ShareableConfigTypeRegistry::class),
+			$appConfig,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		self::assertSame(['files' => ['larpinq-skill.json' => '{}'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['larpinq-skill.json']));
+		self::assertSame(['http://store-fixtures.test:8089/repos/acme/skill/tarball/HEAD'], $this->anonymous);
 	}
 
 	/**

@@ -44,6 +44,10 @@ class SaveActor {
 	 * @param bool        $unowned     Stamp the SYSTEM identity as owner even when a user session exists, for
 	 *                                 a genuinely anonymous write (a citizen submitting a public form). No
 	 *                                 controller forwards it, so no REST request can ask to be anonymised.
+	 * @param string|null $organisation The organisation of a NEW object, set by trusted server code only (a
+	 *                                 federation share pins its own organisation). Never read from request
+	 *                                 data. Wins over `@self.organisation`, a schema's organisation property
+	 *                                 and the active organisation. An update keeps the stored organisation.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Attributed writes are the default.
 	 *
@@ -53,6 +57,7 @@ class SaveActor {
 		public readonly ?IUser $currentUser=null,
 		public readonly ?string $owner=null,
 		public readonly bool $unowned=false,
+		public readonly ?string $organisation=null,
 	) {
 	}//end __construct()
 }//end class

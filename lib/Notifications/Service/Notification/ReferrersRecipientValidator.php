@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Closure;
  * refused, so the kind is one level deep by construction. Each refusal
  * names the field it is about.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 final class ReferrersRecipientValidator {
 
@@ -59,7 +59,7 @@ final class ReferrersRecipientValidator {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-nested-referrers-block-is-refused
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-nested-referrers-block-is-refused
 	 */
 	public function errors(RecipientEntry $entry, Closure $nested): array {
 		$errors = [];
@@ -88,12 +88,17 @@ final class ReferrersRecipientValidator {
 			return [];
 		}
 
-		$of = $entry->value(key: 'of');
-		if (is_string($of) === true && in_array($of, $entry->rule->schema->propKeys, true) === true) {
+		$property = $entry->value(key: 'of');
+		if (is_string($property) === true && in_array($property, $entry->rule->schema->propKeys, true) === true) {
 			return [];
 		}
 
-		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', is_scalar($of) === true ? (string)$of : '');
+		$named = '';
+		if (is_scalar($property) === true) {
+			$named = (string)$property;
+		}
+
+		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $named);
 		return [$entry->error(code: 'notification-recipient-referrers-bad-of', detail: $detail)];
 	}//end ofErrors()
 

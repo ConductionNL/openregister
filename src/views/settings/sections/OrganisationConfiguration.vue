@@ -1,6 +1,6 @@
 <template>
 	<NcSettingsSection
-		:name="t('openregister', 'Organisation Configuration')"
+		:name="t('openregister', 'Organisation configuration')"
 		:description="
 			t(
 				'openregister',
@@ -19,7 +19,7 @@
 		<div class="setting-row">
 			<div class="setting-label">
 				<label for="default-organisation">{{
-					t('openregister', 'Default Organisation')
+					t('openregister', 'Default organisation')
 				}}</label>
 				<p class="setting-description">
 					{{
@@ -39,7 +39,7 @@
 					:placeholder="t('openregister', 'Select default organisation')"
 					:clearable="false"
 					labelOutside
-					:inputLabel="t('openregister', 'Default Organisation')"
+					:inputLabel="t('openregister', 'Default organisation')"
 					@update:modelValue="handleDefaultOrganisationChange">
 					<template #option="{ name, users, owner }">
 						<div class="organisation-option">
@@ -63,7 +63,7 @@
 		<div class="setting-row">
 			<div class="setting-label">
 				<label for="auto-create-default">{{
-					t('openregister', 'Auto-create Default Organisation')
+					t('openregister', 'Auto-create default organisation')
 				}}</label>
 				<p class="setting-description">
 					{{
@@ -87,14 +87,14 @@
 
 		<!-- Organisation Statistics -->
 		<div class="statistics-section">
-			<h3>{{ t('openregister', 'Organisation Statistics') }}</h3>
+			<h3>{{ t('openregister', 'Organisation statistics') }}</h3>
 			<div class="stats-grid">
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ stats.totalOrganisations }}
 					</div>
 					<div class="stat-label">
-						{{ t('openregister', 'Total Organisations') }}
+						{{ t('openregister', 'Total organisations') }}
 					</div>
 				</div>
 				<div class="stat-card">
@@ -102,7 +102,7 @@
 						{{ stats.activeOrganisations }}
 					</div>
 					<div class="stat-label">
-						{{ t('openregister', 'Active Organisations') }}
+						{{ t('openregister', 'Active organisations') }}
 					</div>
 				</div>
 				<div class="stat-card">
@@ -110,7 +110,7 @@
 						{{ stats.totalMembers }}
 					</div>
 					<div class="stat-label">
-						{{ t('openregister', 'Total Members') }}
+						{{ t('openregister', 'Total members') }}
 					</div>
 				</div>
 				<div class="stat-card">
@@ -118,7 +118,7 @@
 						{{ stats.averageMembersPerOrg }}
 					</div>
 					<div class="stat-label">
-						{{ t('openregister', 'Avg Members/Org') }}
+						{{ t('openregister', 'Avg members/org') }}
 					</div>
 				</div>
 			</div>
@@ -134,7 +134,7 @@
 					<NcLoadingIcon v-if="saving" :size="20" />
 					<ContentSaveOutline v-else :size="20" />
 				</template>
-				{{ t('openregister', 'Save Settings') }}
+				{{ t('openregister', 'Save settings') }}
 			</NcButton>
 
 			<NcButton
@@ -145,14 +145,14 @@
 				<template #icon>
 					<UndoVariant :size="20" />
 				</template>
-				{{ t('openregister', 'Reset Changes') }}
+				{{ t('openregister', 'Reset changes') }}
 			</NcButton>
 
 			<NcButton variant="secondary" :disabled="saving" @click="refreshData">
 				<template #icon>
 					<Refresh :size="20" />
 				</template>
-				{{ t('openregister', 'Refresh Data') }}
+				{{ t('openregister', 'Refresh data') }}
 			</NcButton>
 		</div>
 	</NcSettingsSection>
@@ -328,7 +328,7 @@ export default {
 			this.loadingOrganisations = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/organisations'),
+					generateUrl('/apps/openregister/api/v1/organisations'),
 				)
 
 				if (response.data?.results) {
@@ -365,7 +365,7 @@ export default {
 		async loadSettings() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/organisation'),
+					generateUrl('/apps/openregister/api/v1/settings/organisation'),
 				)
 
 				const settings = response.data?.organisation || {}
@@ -414,7 +414,7 @@ export default {
 		async loadStatistics() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/organisations/statistics'),
+					generateUrl('/apps/openregister/api/v1/organisations/statistics'),
 				)
 
 				if (response.data) {
@@ -509,7 +509,7 @@ export default {
 		 */
 		sendSettings() {
 			return axios.put(
-				generateUrl('/apps/openregister/api/settings/organisation'),
+				generateUrl('/apps/openregister/api/v1/settings/organisation'),
 				this.settingsPayload(),
 			)
 		},

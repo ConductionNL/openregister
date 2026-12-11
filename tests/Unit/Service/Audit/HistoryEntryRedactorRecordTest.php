@@ -63,7 +63,7 @@ class HistoryEntryRedactorRecordTest extends TestCase {
 		$object->setObject(['title' => 't', 'secret' => 's', '@self' => ['organisation' => 'org-a', 'schema' => '1']]);
 
 		$method = new ReflectionMethod(HistoryEntryRedactor::class, 'hiddenProperties');
-		$hidden = $method->invoke(new HistoryEntryRedactor($properties), new ReadableObject($object, new Schema()), []);
+		$hidden = $method->invoke(new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()), new ReadableObject($object, new Schema()), []);
 
 		$this->assertSame(['secret'], $hidden);
 		$this->assertSame('org-b', $seen['@self']['organisation']);

@@ -147,7 +147,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	 */
 	#[DataProvider('casesWithExpectations')]
 	public function testErrorGetsTheRecordedMessage(string $kind, array $case, string $expected): void {
-		$this->assertSame(expected: $expected, actual: $this->runCase(kind: $kind, case: $case));
+		$this->assertSame($expected, $this->runCase(kind: $kind, case: $case));
 	}//end testErrorGetsTheRecordedMessage()
 
 	/**
@@ -158,7 +158,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	public function testEveryCaseIsRecorded(): void {
 		$expected = require __DIR__.'/fixtures/validation-error-messages.php';
 		$names    = array_merge(array_keys(self::errorCases()), array_keys(self::opisCases()));
-		$this->assertSame(expected: $names, actual: array_keys($expected));
+		$this->assertSame($names, array_keys($expected));
 	}//end testEveryCaseIsRecorded()
 
 	/**
@@ -200,7 +200,7 @@ class ValidateObjectErrorMessageTest extends TestCase {
 	 * @return ValidationError
 	 */
 	private function error(array $case): ValidationError {
-		$schema = $this->createMock(originalClassName: Schema::class);
+		$schema = $this->createMock(Schema::class);
 		$schema->method('info')->willReturn(new SchemaInfo(($case['schema'] ?? (object)[]), null));
 
 		$path = ($case['path'] ?? []);

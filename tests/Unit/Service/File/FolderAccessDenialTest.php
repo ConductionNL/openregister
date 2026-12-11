@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Service\File\FolderAccessDenial;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCP\IUser;
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\FolderAccessDeniedEvent
+ * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
 class FolderAccessDenialTest extends TestCase {
 
@@ -49,7 +52,7 @@ class FolderAccessDenialTest extends TestCase {
 		$object->setSchema('7');
 
 		$denial = new FolderAccessDenial(new FolderBindRun('42', $user, $object), 'not shared');
-		$entry  = $denial->auditEntry();
+		$entry  = FolderAccessDeniedAuditListener::auditEntry($denial->event());
 
 		$this->assertInstanceOf(AuditTrail::class, $entry);
 		$this->assertSame('alice', $denial->actorUid());
@@ -62,7 +65,7 @@ class FolderAccessDenialTest extends TestCase {
 	}
 
 	public function testWithoutAUserOrObjectTheSystemIsRecordedWithoutScope(): void {
-		$entry = (new FolderAccessDenial(new FolderBindRun('9', null, 'obj-uuid-only'), 'no object'))->auditEntry();
+		$entry = FolderAccessDeniedAuditListener::auditEntry((new FolderAccessDenial(new FolderBindRun('9', null, 'obj-uuid-only'), 'no object'))->event());
 
 		$this->assertSame('system', $entry->getUser());
 		$this->assertSame(['folder' => '9', 'reason' => 'no object'], $entry->getChanged());
@@ -72,7 +75,7 @@ class FolderAccessDenialTest extends TestCase {
 	}
 
 	public function testAnObjectWithoutIdsLeavesTheScopeEmpty(): void {
-		$entry = (new FolderAccessDenial(new FolderBindRun('9', null, new ObjectEntity()), 'r'))->auditEntry();
+		$entry = FolderAccessDeniedAuditListener::auditEntry((new FolderAccessDenial(new FolderBindRun('9', null, new ObjectEntity()), 'r'))->event());
 
 		$this->assertNull($entry->getRegister());
 		$this->assertNull($entry->getSchema());

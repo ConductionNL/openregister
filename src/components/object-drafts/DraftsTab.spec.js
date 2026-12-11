@@ -4,7 +4,7 @@
  *
  * The Drafts tab: the list, compare, promote (with a conflict), discard and preview.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+ * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
  */
 import { getCurrentUser } from '@nextcloud/auth'
 import { flushPromises, mount } from '@vue/test-utils'

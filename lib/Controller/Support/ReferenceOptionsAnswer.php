@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Answers which objects a reference field may offer, given the record and its draft.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class ReferenceOptionsAnswer {
 	/**
@@ -59,7 +59,7 @@ final class ReferenceOptionsAnswer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -80,7 +80,7 @@ final class ReferenceOptionsAnswer {
 	 *
 	 * @throws MultipleObjectsReturnedException When the identifier matches several records.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function answer(ReferenceOptionsAsk $ask, Schema $schema): JSONResponse {
 		$record = $this->withDraft(record: $this->storedRecord(ask: $ask));

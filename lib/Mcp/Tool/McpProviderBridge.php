@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
+use OCA\OpenRegister\Mcp\IAgentAwareMcpToolProvider;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use Psr\Log\LoggerInterface;
@@ -308,6 +309,9 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> MCP-shaped response or error envelope.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) ToolInterface::executeFunction() passes the user
+	 *     id; this tool runs as the request user.
 	 */
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		// Resolve the safe function name back to the original MCP id.
@@ -327,11 +331,7 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> The error envelope.
 	 */
 	private function unknownFunction(string $functionName): array {
-		return [
-			'isError' => true,
-			'error' => 'unknown_function',
-			'message' => "No MCP tool registered for function: {$functionName}",
-		];
+		return McpToolErrorEnvelope::of(code: 'unknown_function', message: "No MCP tool registered for function: {$functionName}");
 	}//end unknownFunction()
 
 	/**
@@ -346,17 +346,17 @@ class McpProviderBridge implements ToolInterface {
 		$this->logForward(call: $call, mcpId: $mcpId);
 
 		try {
+			if ($this->provider instanceof IAgentAwareMcpToolProvider) {
+				$this->provider->setAgent($this->agent);
+			}
+
 			return $this->provider->invokeTool($mcpId, $call->parameters);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'[McpProviderBridge] Provider invocation failed',
 				['function' => $call->functionName, 'mcpId' => $mcpId, 'error' => $e->getMessage()]
 			);
-			return [
-				'isError' => true,
-				'error' => 'internal_error',
-				'message' => $e->getMessage(),
-			];
+			return McpToolErrorEnvelope::of(code: 'internal_error', message: $e->getMessage());
 		}
 	}//end forward()
 
@@ -371,12 +371,21 @@ class McpProviderBridge implements ToolInterface {
 	private function logForward(ToolCall $call, string $mcpId): void {
 		$this->logger->debug(
 			'[McpProviderBridge] Forwarding LLM call to MCP provider',
-			['function' => $call->functionName, 'mcpId' => $mcpId, 'appId' => $this->provider->getAppId()]
+			[
+				'function' => $call->functionName,
+				'mcpId' => $mcpId,
+				'appId' => $this->provider->getAppId(),
+				'agent' => $this->agent?->getId(),
+			]
 		);
 	}//end logForward()
 
 	/**
 	 * Attach the active agent context.
+	 *
+	 * Handed to the provider before each call when it implements
+	 * IAgentAwareMcpToolProvider, so provider tools get the agent context
+	 * AbstractTool tools get.
 	 *
 	 * @param \OCA\OpenRegister\Mcp\Db\Agent|null $agent Acting agent or null.
 	 *
@@ -425,7 +434,7 @@ class McpProviderBridge implements ToolInterface {
 		// executeFunction() still returns the array for direct callers (the MCP server).
 		$encoded = json_encode($result);
 		if ($encoded === false) {
-			return '{"isError":true,"error":"encode_failed","message":"Tool result could not be encoded."}';
+			return (string)json_encode(McpToolErrorEnvelope::of(code: 'encode_failed', message: 'Tool result could not be encoded.'));
 		}
 
 		return $encoded;

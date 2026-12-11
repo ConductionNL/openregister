@@ -2,7 +2,7 @@
 	<div class="selected-objects-container">
 		<h4>
 			{{
-				t('openregister', 'Selected Objects ({count})', {
+				t('openregister', 'Selected objects ({count})', {
 					count: objects.length,
 				})
 			}}
@@ -71,7 +71,7 @@ export default {
 
 		/**
 		 * How an object is named, on the list and on its remove button. By
-		 * default its name or title, else "Unnamed Object" on the list and
+		 * default its name or title, else "Unnamed object" on the list and
 		 * its id on the button.
 		 */
 		nameOf: {
@@ -113,7 +113,7 @@ export default {
 			if (this.nameOf) {
 				return this.nameOf(obj)
 			}
-			return this.titleOf(obj) || t('openregister', 'Unnamed Object')
+			return this.titleOf(obj) || t('openregister', 'Unnamed object')
 		},
 
 		/**

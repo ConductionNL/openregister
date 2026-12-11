@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Authorization\GroupReconcilerInterface;
 use OCA\OpenRegister\Service\AvgRetentionPassInterface;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialSweepInterface;
@@ -88,9 +89,26 @@ final class C07InterfaceBindingsTest extends TestCase {
 		DpiaPatternDetectionService::class => [DpiaPatternDetectorInterface::class, ComplianceServiceBindings::class],
 		ExternalGrantLapseNotifier::class => [ExternalGrantLapseNotifierInterface::class, CoreServiceBindings::class],
 		GroupReconciler::class => [GroupReconcilerInterface::class, CoreServiceBindings::class],
-		OAuth2RefreshService::class => [OAuth2CredentialSweepInterface::class, ContractBindings::class],
+		OAuth2RefreshService::class => [OAuth2CredentialSweepInterface::class, IntegrationWiring::class],
 		RetentionSweepService::class => [RetentionSweepInterface::class, ComplianceServiceBindings::class],
 		SearchTrailMapper::class => [SearchTrailCleanupInterface::class, ComplianceMapperRegistrar::class],
+	];
+
+	/**
+	 * Class => the background-job files of its own area that name it on purpose.
+	 *
+	 * AuditTrailMapper is Compliance's class; AuditTrailMapperInterface counts to Core.
+	 * The design (functional-areas-depend-in-one-direction, contracts/core.md section 3.2)
+	 * has Compliance's own callers use the mapper directly, so the Compliance job bags
+	 * below name it instead of reaching Core through the interface. Every other
+	 * background job still types against the interface.
+	 *
+	 * @var array<class-string, list<string>>
+	 */
+	private const OWN_AREA_JOB_FILES = [
+		AuditTrailMapper::class => [
+			'BackgroundJob/Support/LogCleanUpTrails.php',
+		],
 	];
 
 	/**
@@ -146,10 +164,10 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$bindings = constant(self::CLASSES[$class][1] . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound');
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -162,12 +180,27 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testNoBackgroundJobNamesTheClass(string $class, string $contract): void {
+		$allowed = (self::OWN_AREA_JOB_FILES[$class] ?? []);
 		$this->assertSame(
-			expected: [],
-			actual: $this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
-			message: 'Type against ' . $contract . ' instead.'
+			[],
+			array_values(array_diff($this->filesNaming(class: $class, prefix: 'BackgroundJob/'), $allowed)),
+			'Type against ' . $contract . ' instead.'
 		);
 	}//end testNoBackgroundJobNamesTheClass()
+
+	/**
+	 * Each own-area exception still names its class, so a stale entry is noticed.
+	 *
+	 * @return void
+	 */
+	public function testEveryOwnAreaJobFileStillNamesItsClass(): void {
+		foreach (self::OWN_AREA_JOB_FILES as $class => $files) {
+			$naming = $this->filesNaming(class: $class, prefix: 'BackgroundJob/');
+			foreach ($files as $file) {
+				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
+			}
+		}
+	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**
 	 * No lib file outside lib/Service names a hidden class in code.
@@ -177,9 +210,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 	public function testNoFileOutsideServiceNamesAHiddenClass(): void {
 		foreach (self::HIDDEN as $class) {
 			$this->assertSame(
-				expected: [],
-				actual: $this->filesNaming(class: $class, prefix: null),
-				message: 'Type against ' . self::CLASSES[$class][0] . ' instead.'
+				[],
+				$this->filesNaming(class: $class, prefix: null),
+				'Type against ' . self::CLASSES[$class][0] . ' instead.'
 			);
 		}
 	}//end testNoFileOutsideServiceNamesAHiddenClass()
@@ -229,13 +262,13 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('nullProviders')]
 	public function testTheNullProviderIdLivesOnTheInterface(string $class, string $contract): void {
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: constant($contract . '::NULL_PROVIDER_ID'), actual: constant($class . '::PROVIDER_ID'));
-		$this->assertSame(expected: constant($contract . '::NULL_PROVIDER_ID'), actual: (new $class())->getProviderId());
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(constant($contract . '::NULL_PROVIDER_ID'), constant($class . '::PROVIDER_ID'));
+		$this->assertSame(constant($contract . '::NULL_PROVIDER_ID'), (new $class())->getProviderId());
 		$this->assertSame(
-			expected: [],
-			actual: $this->filesNaming(class: $class, prefix: null),
-			message: 'Use ' . $contract . '::NULL_PROVIDER_ID instead.'
+			[],
+			$this->filesNaming(class: $class, prefix: null),
+			'Use ' . $contract . '::NULL_PROVIDER_ID instead.'
 		);
 	}//end testTheNullProviderIdLivesOnTheInterface()
 

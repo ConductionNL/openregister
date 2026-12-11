@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider;
@@ -108,12 +109,10 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data Serialized payload.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
 	private function mockObject(array $data): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		return $object;
+		return RealObjectEntity::fromSerialised($data);
 	}//end mockObject()
 
 	/**
@@ -279,7 +278,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	public function testDeclaredReachIsCarriedOnTheDescriptor(): void {
 		$schema = $this->mockSchema(
@@ -376,6 +375,25 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchDefaultsToBoundedPageSize()
 
+	/**
+	 * A derived read carries the schema's virtual calculations, as `_extend=calculations` does on REST.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-004-search-verb-filters-pagination-projection-truncation
+	 */
+	public function testSearchAsksForTheVirtualCalculations(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		$this->objectService->expects($this->once())
+			->method('findAll')
+			->with($this->callback(fn ($config) => ($config['extend'] ?? null) === ['calculations']))
+			->willReturn([]);
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+	}//end testSearchAsksForTheVirtualCalculations()
+
 	public function testSearchClampsPageSizeToMax(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -438,7 +456,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 				$capturedDigest = $invocation->paramsDigest;
 				$this->assertSame('pipelinq.lead.search', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.lead.search', ['filters' => ['status' => 'open']]);
@@ -455,11 +473,11 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 		$this->objectService->expects($this->once())
 			->method('find')
-			->with(...FindCallShape::findArgs('uuid-1', [], false, null, $entry['schema'], true, true))
+			->with(...FindCallShape::findArgs('uuid-1', ['calculations'], false, null, $entry['schema'], true, true))
 			->willReturn($this->mockObject(['id' => 'uuid-1']));
 
 		$result = $provider->invokeTool('pipelinq.lead.get', ['id' => 'uuid-1']);
-		$this->assertSame(['id' => 'uuid-1'], $result);
+		$this->assertSame(RealObjectEntity::fromSerialised(['id' => 'uuid-1'])->jsonSerialize(), $result);
 
 	}//end testGetReturnsSerializedObject()
 
@@ -489,7 +507,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 		$result = $provider->invokeTool('pipelinq.lead.create', ['name' => 'X']);
 
 		$this->assertSame(['name' => 'X'], $captured);
-		$this->assertSame(['id' => 'new-uuid', 'name' => 'X'], $result);
+		$this->assertSame(RealObjectEntity::fromSerialised(['id' => 'new-uuid', 'name' => 'X'])->jsonSerialize(), $result);
 
 	}//end testCreateRoutesThroughObjectService()
 
@@ -512,6 +530,33 @@ class SchemaDerivedToolProviderTest extends TestCase {
 		$this->assertContains('uuid-2', $capturedArgs);
 
 	}//end testUpdateStripsIdFromPayloadAndPassesUuid()
+
+	public function testUpdateMergesTheGivenPropertiesOverTheStoredObject(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		// The inputSchema requires only `id`: a call that names one property
+		// must keep the rest, or the save fails on every required property.
+		$this->objectService->expects($this->once())
+			->method('findSilent')
+			->with('uuid-4')
+			->willReturn($this->mockObject(['name' => 'Kept', 'status' => 'open']));
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured) {
+				$captured = [$object, $options->uuid];
+				return $this->mockObject(['id' => 'uuid-4', 'name' => 'Kept', 'status' => 'won']);
+			});
+
+		$provider->invokeTool('pipelinq.lead.update', ['id' => 'uuid-4', 'status' => 'won']);
+
+		$this->assertSame('Kept', $captured[0]['name']);
+		$this->assertSame('won', $captured[0]['status']);
+		$this->assertSame('uuid-4', $captured[1]);
+
+	}//end testUpdateMergesTheGivenPropertiesOverTheStoredObject()
 
 	// ── invokeTool: delete + RBAC ────────────────────────────────────
 
@@ -547,7 +592,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, 1, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		$this->expectException(RuntimeException::class);
 		$provider->invokeTool('pipelinq.lead.delete', ['id' => 'uuid-3']);
@@ -573,7 +618,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testSearchOutputSchemaCarriesTheEnvelopeOnly(): void {
 		$props = [];
@@ -622,7 +667,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testGetOutputSchemaIsABareObject(): void {
 		$schema = $this->mockSchema(
@@ -652,7 +697,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testDerivedToolPayloadStaysWithinBudget(): void {
 		$props = [];
@@ -694,5 +739,98 @@ class SchemaDerivedToolProviderTest extends TestCase {
 			)
 		);
 	}//end testDerivedToolPayloadStaysWithinBudget()
+
+	// ── search: the ambient register/schema context ─────────────────
+
+	/**
+	 * A schema that came with its register anchors BOTH on ObjectService,
+	 * and before the read: the read runs against the context set here.
+	 */
+	public function testSearchAnchorsTheSchemasRegisterBeforeReading(): void {
+		$entry = $this->enabledLeadEntry();
+		$register = new Register();
+		$register->setId(7);
+		$entry['register'] = $register;
+		$provider = $this->provider([$entry]);
+
+		$calls = [];
+		$this->objectService->expects($this->once())->method('setRegister')
+			->with($this->identicalTo($register))
+			->willReturnCallback(function () use (&$calls) {
+				$calls[] = 'setRegister';
+				return $this->objectService;
+			});
+		$this->objectService->expects($this->once())->method('setSchema')
+			->with($this->identicalTo($entry['schema']))
+			->willReturnCallback(function () use (&$calls) {
+				$calls[] = 'setSchema';
+				return $this->objectService;
+			});
+		$this->objectService->method('findAll')->willReturnCallback(function () use (&$calls) {
+			$calls[] = 'findAll';
+			return [];
+		});
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+		$this->assertSame(['setRegister', 'setSchema', 'findAll'], $calls);
+
+	}//end testSearchAnchorsTheSchemasRegisterBeforeReading()
+
+	/**
+	 * Without a register only the schema is anchored; the register context
+	 * is left as ObjectService resolves it.
+	 */
+	public function testSearchWithoutARegisterAnchorsTheSchemaOnly(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		$this->objectService->expects($this->never())->method('setRegister');
+		$this->objectService->expects($this->once())->method('setSchema')->with($this->identicalTo($entry['schema']));
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+	}//end testSearchWithoutARegisterAnchorsTheSchemaOnly()
+
+	/**
+	 * A `filters` declaration that is not a list (a bare property name)
+	 * declares no filter: the input schema offers none, rather than
+	 * guessing that the string meant one property.
+	 */
+	public function testAFiltersDeclarationThatIsNotAListOffersNoFilter(): void {
+		$schema = $this->mockSchema(
+			id: 1,
+			slug: 'lead',
+			mcpBlock: [
+				'enabled' => true,
+				'tools' => ['search' => ['filters' => 'status']],
+			]
+		);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$filters = $provider->getTools()[0]['inputSchema']['properties']['filters'];
+
+		// #4479: an empty map serialises as {}, which clients accept; [] they reject.
+		$this->assertEquals(new \stdClass(), $filters['properties']);
+		$this->assertSame('{}', json_encode($filters['properties']));
+		$this->assertFalse($filters['additionalProperties']);
+
+	}//end testAFiltersDeclarationThatIsNotAListOffersNoFilter()
+
+	/**
+	 * An `x-openregister-mcp` annotation that is not an object (a bare
+	 * `true`) enables nothing: only the object form opts a schema in.
+	 */
+	public function testAnAnnotationThatIsNotAnObjectEmitsNothing(): void {
+		$schema = $this->mockSchema(id: 1, slug: 'lead', mcpBlock: null);
+		$schema->setConfiguration(['x-openregister-mcp' => true]);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$this->assertSame([], $provider->getTools());
+
+	}//end testAnAnnotationThatIsNotAnObjectEmitsNothing()
 
 }//end class

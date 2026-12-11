@@ -26,6 +26,9 @@ set -euo pipefail
 
 PASSWORD='E2e-Share-Pass-123'
 
+# A malware scanner first: without one every upload is refused (upload-malware-scan).
+bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../integration/ci/files-antivirus.sh"
+
 # Two accounts, and both non-admin. Sharing an object to yourself proves nothing,
 # and task 4.0 of object-level-sharing-and-private-scope is specifically that an
 # OWNER who is not an administrator can set their own object's scope.
@@ -83,6 +86,108 @@ if php occ app:disable firstrunwizard; then
 else
 	echo 'firstrunwizard already disabled (or not installed)'
 fi
+
+# Measured figures for the regex backend over the shipped corpus, so the file
+# configuration page has an evaluation of the current detector version to show
+# (anonymisation-discloses-itself, anonymisation-disclosure.spec.ts). Tolerant:
+# the spec checks backend-state itself and names this command when it is missing.
+if php occ openregister:anonymisation:evaluate --method regex; then
+	echo 'measured the regex backend'
+else
+	echo 'the regex backend could not be measured; anonymisation-disclosure.spec.ts will say so'
+fi
+
+# integriq, which holds the rows of the Connections page (connections-page.spec.ts,
+# app-connections) and the sources the external-register leaf reads. Its
+# repository still carries the old name; the same install as the Newman seed
+# (tests/integration/ci/seed.sh). Skipped when a re-run finds it in place.
+if [ ! -d apps/integriq ]; then
+	git clone --quiet --depth 1 --branch development https://github.com/ConductionNL/openconnector.git apps/integriq
+	composer install --working-dir=apps/integriq --no-dev --no-progress --prefer-dist --no-scripts \
+		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
+fi
+php occ app:enable integriq
+# The external-register spec answers from a plain-http stub on 127.0.0.1;
+# integriq calls only https unless the host is on this list.
+php occ config:app:set integriq egress_allowed_hosts --value='127.0.0.1,localhost'
+echo 'enabled integriq'
+
+# The Calendar app, which the Meetings integration needs (integration-calendar,
+# integration-calendar-meetings.spec.ts) and platform-caldav.spec.ts opens. It
+# is not in the server tarball; the app store's release for Nextcloud 34,
+# pinned. Skipped when a re-run finds it in place.
+if [ ! -d apps/calendar ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/calendar/releases/download/v6.7.1/calendar-v6.7.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable calendar
+echo 'enabled calendar'
+
+# The Contacts app, the contacts integration's required app (integration-contacts,
+# integration-contacts-roles.spec.ts): without it the provider is not enabled
+# and a record has no Contacts tab. Pinned the same way as Calendar.
+if [ ! -d apps/contacts ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/contacts/releases/download/v8.10.1/contacts-v8.10.1.tar.gz | tar xz -C apps
+fi
+php occ app:enable contacts
+echo 'enabled contacts'
+
+# The Deck app, the deck integration's required app (integration-deck,
+# integration-deck-link-card.spec.ts): without it a record has no Deck tab and
+# the picker has no boards to walk. Pinned the same way as Calendar.
+if [ ! -d apps/deck ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/deck/releases/download/v1.18.7/deck-v1.18.7.tar.gz | tar xz -C apps
+fi
+php occ app:enable deck
+echo 'enabled deck'
+
+# Talk (spreed), the talk integration's required app (integration-talk,
+# integration-talk-tab.spec.ts): without it a record has no Chat tab and there
+# are no rooms to link. The app store's release for Nextcloud 34, pinned the
+# same way as Calendar.
+if [ ! -d apps/spreed ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/spreed/releases/download/v24.0.9/spreed-v24.0.9.tar.gz | tar xz -C apps
+fi
+php occ app:enable spreed
+echo 'enabled spreed'
+
+# Collectives, the collectives integration's required app (integration-collectives,
+# integration-collectives-tab.spec.ts): without it a record has no Knowledge tab
+# and the picker has no pages. Needs Teams (circles), which Nextcloud ships
+# enabled. The app store's release for Nextcloud 34, pinned the same way.
+if [ ! -d apps/collectives ]; then
+	curl -sSfL --max-time 300 https://github.com/nextcloud/collectives/releases/download/v4.8.0/collectives-4.8.0.tar.gz | tar xz -C apps
+fi
+php occ app:enable circles
+php occ app:enable collectives
+echo 'enabled collectives'
+
+# An app that ships a credential-provider declaration (fixtures/e2ecredentials:
+# an info.xml and lib/Settings/credential-providers.json, no code). Copied in
+# and left DISABLED: only declared-credential-providers.spec.ts enables it, for
+# its own tests, so no other spec sees its declarations.
+if [ ! -d apps/e2ecredentials ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ecredentials" apps/e2ecredentials
+fi
+echo 'placed the e2ecredentials stand-in (disabled)'
+
+# An app that declares one of its own events for the webhooks
+# (fixtures/e2ewebhookevents: boot() calls AppWebhookEvents::declare() and one
+# admin route dispatches the event). Copied in and left DISABLED: only
+# app-declared-webhook-events.spec.ts enables it, for its own tests.
+if [ ! -d apps/e2ewebhookevents ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/e2ewebhookevents" apps/e2ewebhookevents
+fi
+echo 'placed the e2ewebhookevents stand-in (disabled)'
+
+# A stand-in for the OpenAnonymiser light ExApp (fixtures/openanonymiser_light:
+# an info.xml, no code). OpenRegister detects the ExApp by asking the app
+# manager whether that app id is enabled. Copied in and left DISABLED: only
+# anonymiser-backend-detection.spec.ts enables it, for its own test, and
+# disables it again, so every other spec sees an instance without the ExApp.
+if [ ! -d apps/openanonymiser_light ]; then
+	cp -r "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/fixtures/openanonymiser_light" apps/openanonymiser_light
+fi
+echo 'placed the openanonymiser_light stand-in (disabled)'
 
 echo 'e2e seed complete'
 

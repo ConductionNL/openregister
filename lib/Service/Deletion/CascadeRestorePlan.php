@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Deletion;
 /**
  * The classified plan of one cascade restore, written by nothing.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 final class CascadeRestorePlan {
 	/**
@@ -51,7 +51,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return list<CascadeRestoreItem> The items in that class, in plan order.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function ofClass(string $class): array {
 		return array_values(
@@ -64,7 +64,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return bool True when the caller lacks `update` on at least one object the restore would write.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function isForbidden(): bool {
 		return $this->ofClass(class: CascadeRestoreService::CLASS_FORBIDDEN) !== [];
@@ -75,7 +75,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return array{count: int, schemas: array<string, int>} How many, and in which schemas.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function forbiddenSummary(): array {
 		$schemas = [];
@@ -93,7 +93,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return array<string, list<array<string, mixed>>> changed, gone and already.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function skipped(): array {
 		$skipped = [];
@@ -111,7 +111,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return list<array<string, mixed>> The items as the responses show them.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function publicItems(string $class): array {
 		return array_map(static fn (CascadeRestoreItem $item): array => $item->toArray(), $this->ofClass(class: $class));
@@ -122,7 +122,7 @@ final class CascadeRestorePlan {
 	 *
 	 * @return array<string, mixed> The root, whether the cascade is known, every class, and the forbidden summary.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function toArray(): array {
 		$plan = [

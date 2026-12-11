@@ -34,11 +34,9 @@ use OCP\IDBConnection;
 /**
  * WebhookLogMapper
  *
- * @method WebhookLog insert(Entity $entity)
  * @method WebhookLog update(Entity $entity)
  * @method WebhookLog insertOrUpdate(Entity $entity)
  * @method WebhookLog delete(Entity $entity)
- * @method WebhookLog find(int $id)
  * @method WebhookLog findEntity(IQueryBuilder $query)
  * @method WebhookLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<WebhookLog> findEntities(IQueryBuilder $query)
@@ -101,6 +99,28 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 
 		return $this->findEntities(query: $qb);
 	}//end findByWebhook()
+
+	/**
+	 * The number of logs findByWebhook() lists unbounded, counted in the database.
+	 *
+	 * @param int $webhookId Webhook ID
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByWebhook(int $webhookId): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('webhook', $qb->createNamedParameter($webhookId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByWebhook()
 
 	/**
 	 * Find failed logs that need retry
@@ -234,7 +254,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	/**
 	 * Insert a new webhook log
 	 *
-	 * @param Entity $entity WebhookLog entity to insert
+	 * @param WebhookLog $entity WebhookLog entity to insert
 	 *
 	 * @return WebhookLog The inserted log
 	 *

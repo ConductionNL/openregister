@@ -42,9 +42,9 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowConsentSweepInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
-use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -208,9 +208,9 @@ class FlowRunWorker extends TimedJob {
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
-	 * @var RunLockReleaseInterface|null
+	 * @var ObjectWriterInterface|null
 	 */
-	private readonly ?RunLockReleaseInterface $locks;
+	private readonly ?ObjectWriterInterface $locks;
 
 	/**
 	 * Constructor.
@@ -399,7 +399,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	private function reapAbandonedClaims(FlowReapRun $reap): void {
 		if ($this->claims === null || $this->streams === null) {
@@ -934,7 +934,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function sweepOrphanedLocks(DateTime $now): void {
 		if ($this->locks === null) {
@@ -942,7 +942,7 @@ class FlowRunWorker extends TimedJob {
 		}
 
 		try {
-			$released = $this->locks->sweepOrphaned(now: $now, limit: self::BATCH);
+			$released = $this->locks->sweepOrphanedRunLocks(now: $now, limit: self::BATCH);
 			if ($released > 0) {
 				$this->logger->info(
 					sprintf('[FlowRunWorker] Swept %d orphaned object lock(s).', $released)

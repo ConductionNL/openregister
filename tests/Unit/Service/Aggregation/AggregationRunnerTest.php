@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -160,7 +160,7 @@ class AggregationRunnerTest extends TestCase {
 	 * @spec openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
 	 */
 	public function testLoadSchemaPassesMultitenancyFalseToTheMapper(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 
 		$this->schemaMapper->expects($this->once())
 			->method('find')

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IUser;
  * is any member of a collection they may not access: what a member is decides
  * the platform's provider for its type, never this class.
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 class ObjectCollections {
 
@@ -50,7 +50,7 @@ class ObjectCollections {
 	 * @param IManager               $manager  Nextcloud's collaboration resources.
 	 * @param ObjectResourceProvider $provider Says whether the object's schema joins collections.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function __construct(
 		private readonly IManager $manager,
@@ -66,7 +66,7 @@ class ObjectCollections {
 	 *
 	 * @return list<array{id: int, name: string, members: list<array<string, mixed>>}> The collections.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function forObject(ObjectEntity $object, IUser $reader): array {
 		$resourceId = self::resourceId(object: $object);
@@ -99,19 +99,17 @@ class ObjectCollections {
 	/**
 	 * The object's resource id, `<registerId>/<schemaId>/<uuid>`, or null when it lacks one.
 	 *
+	 * Delegates to {@see ObjectResourceId::fromObject()}.
+	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return string|null The id.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function resourceId(ObjectEntity $object): ?string {
-		$id = (string)$object->getRegister() . '/' . (string)$object->getSchema() . '/' . (string)$object->getUuid();
-		if (ObjectResourceProvider::parse(resourceId: $id) === null) {
-			return null;
-		}
-
-		return $id;
+		return ObjectResourceId::fromObject(object: $object);
 	}//end resourceId()
 
 	/**

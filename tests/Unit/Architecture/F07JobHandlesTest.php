@@ -32,9 +32,11 @@ use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
 use OCA\OpenRegister\BackgroundJob\FileTextExtractionJob;
 use OCA\OpenRegister\BackgroundJob\ImportPreviewRunner;
+use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
 use OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\BackgroundJob\ObjectCleanupJob;
+use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionChunkJob;
 use OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\ReindexSelectionJob;
@@ -78,7 +80,9 @@ final class F07JobHandlesTest extends TestCase {
 		JobHandles::DEFERRED_OBJECT_EVENT => DeferredObjectEventJob::class,
 		ProcessesJobHandlesInterface::FILE_TEXT_EXTRACTION => FileTextExtractionJob::class,
 		ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER => ImportPreviewRunner::class,
+		ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER => InstanceSetRunner::class,
 		JobHandles::OBJECT_CLEANUP => ObjectCleanupJob::class,
+		JobHandles::OBJECT_TEXT_EXTRACTION_CHUNK => ObjectTextExtractionChunkJob::class,
 		ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION => ObjectTextExtractionJob::class,
 		JobHandles::REINDEX_SELECTION => ReindexSelectionJob::class,
 		ComplianceJobHandlesInterface::RELATED_RETENTION_RECALCULATION => RelatedRetentionRecalculationJob::class,
@@ -126,8 +130,8 @@ final class F07JobHandlesTest extends TestCase {
 	 */
 	#[DataProvider('jobs')]
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
-		$this->assertSame(expected: $class, actual: $handle);
-		$this->assertContains(needle: IJob::class, haystack: class_implements($class), message: $class . ' is a job');
+		$this->assertSame($class, $handle);
+		$this->assertContains(IJob::class, class_implements($class), $class . ' is a job');
 	}//end testTheHandleIsTheJobClass()
 
 	/**
@@ -136,10 +140,10 @@ final class F07JobHandlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheArgumentConstantsKeepTheJobsValues(): void {
-		$this->assertSame(expected: AuditTrailExportJob::INLINE_LIMIT, actual: ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT);
-		$this->assertSame(expected: AuditTrailExportJob::FOLDER, actual: ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER);
-		$this->assertSame(expected: ImportPreviewRunner::PHASE_PREVIEW, actual: ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_PREVIEW);
-		$this->assertSame(expected: ImportPreviewRunner::PHASE_COMMIT, actual: ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_COMMIT);
+		$this->assertSame(AuditTrailExportJob::INLINE_LIMIT, ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT);
+		$this->assertSame(AuditTrailExportJob::FOLDER, ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER);
+		$this->assertSame(ImportPreviewRunner::PHASE_PREVIEW, ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_PREVIEW);
+		$this->assertSame(ImportPreviewRunner::PHASE_COMMIT, ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_COMMIT);
 	}//end testTheArgumentConstantsKeepTheJobsValues()
 
 	/**
@@ -152,8 +156,8 @@ final class F07JobHandlesTest extends TestCase {
 		foreach (self::HOLDERS as $holder) {
 			$reflection = new ReflectionClass($holder);
 			if ($holder !== JobHandles::class) {
-				$this->assertTrue(condition: $reflection->isInterface(), message: $holder . ' is an interface');
-				$this->assertSame(expected: [], actual: $reflection->getMethods(), message: $holder . ' only holds constants');
+				$this->assertTrue($reflection->isInterface(), $holder . ' is an interface');
+				$this->assertSame([], $reflection->getMethods(), $holder . ' only holds constants');
 			}
 
 			foreach ($reflection->getConstants() as $value) {
@@ -161,7 +165,7 @@ final class F07JobHandlesTest extends TestCase {
 					continue;
 				}
 
-				$this->assertArrayNotHasKey(key: $value, array: $seen, message: $value . ' is named on ' . ($seen[$value] ?? '') . ' and ' . $holder);
+				$this->assertArrayNotHasKey($value, $seen, $value . ' is named on ' . ($seen[$value] ?? '') . ' and ' . $holder);
 				$seen[$value] = $holder;
 			}
 		}
@@ -194,6 +198,6 @@ final class F07JobHandlesTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $found, message: 'Use ' . $handle . ' through its area\'s job handles instead.');
+		$this->assertSame([], $found, 'Use ' . $handle . ' through its area\'s job handles instead.');
 	}//end testNoFileOutsideBackgroundJobNamesTheJob()
 }//end class

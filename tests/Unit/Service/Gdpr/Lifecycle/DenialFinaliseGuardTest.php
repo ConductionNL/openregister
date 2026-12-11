@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\Gdpr\Lifecycle\DenialFinaliseGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -88,10 +89,10 @@ class DenialFinaliseGuardTest extends TestCase {
 	 *
 	 * @param string $userId The caller uid variant.
 	 *
-	 * @dataProvider unidentifiedCallerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('unidentifiedCallerProvider')]
 	public function testFinaliseBlockedForUnidentifiedCaller(string $userId): void {
 		$result = $this->guard->check(
 			['regulatorReference' => 'REG-REF-PLACEHOLDER-0001'],
@@ -148,10 +149,10 @@ class DenialFinaliseGuardTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $payload The case payload variant.
 	 *
-	 * @dataProvider failClosedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('failClosedProvider')]
 	public function testFailsClosedOnUnsatisfiablePrecondition(array $payload): void {
 		$result = $this->guard->check($payload, 'finaliseDenial', 'handler1');
 		$this->assertFalse($result->isAllowed());

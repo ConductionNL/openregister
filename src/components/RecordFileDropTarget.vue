@@ -5,7 +5,7 @@
   holds no parsing, mapping or write logic of its own. Any other file is left
   alone for the surface underneath (file upload) to handle.
 
-  @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+  @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
 
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -72,7 +72,7 @@ export default {
 		 * Show the notice while files are dragged over a target.
 		 *
 		 * @param {DragEvent} event The drag event.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
 		 */
 		onDragEnter(event) {
 			if (this.enabled && carriesFiles(event)) {
@@ -84,7 +84,7 @@ export default {
 		 * Accept the drag, so the browser delivers the drop here instead of opening the file.
 		 *
 		 * @param {DragEvent} event The drag event.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
 		 */
 		onDragOver(event) {
 			if (this.enabled && carriesFiles(event)) {
@@ -97,7 +97,7 @@ export default {
 		 * Hide the notice when the drag leaves the target itself, not one of its children.
 		 *
 		 * @param {DragEvent} event The drag event.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
 		 */
 		onDragLeave(event) {
 			if (!this.$el?.contains?.(event?.relatedTarget)) {
@@ -110,7 +110,7 @@ export default {
 		 *
 		 * @param {DragEvent} event The drop event.
 		 * @return {boolean} True when a record file was handed over.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
 		 */
 		onDrop(event) {
 			this.dragging = false

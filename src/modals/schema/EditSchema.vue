@@ -13,8 +13,8 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				schemaStore.draftMode
 					? t('openregister', 'Edit draft')
 					: schemaStore.schemaItem?.id
-						? t('openregister', 'Edit Schema')
-						: t('openregister', 'Add Schema')
+						? t('openregister', 'Edit schema')
+						: t('openregister', 'Add schema')
 			"
 			:availableSchemas="computedAvailableSchemas"
 			:availableRegisters="computedAvailableRegisters"
@@ -22,7 +22,8 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:userGroups="userGroups"
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
-			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || 0"
+			:catalogueVocabulary="catalogueVocabulary"
+			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || objectCount"
 			showExtendSchema
 			showAnalyzeProperties
 			showValidateObjects
@@ -47,10 +48,10 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						? t('openregister', 'Schema successfully updated')
 						: t('openregister', 'Schema successfully created')
 			"
-			:extendSchemaLabel="t('openregister', 'Extend Schema')"
-			:analyzePropertiesLabel="t('openregister', 'Analyze Properties')"
-			:validateObjectsLabel="t('openregister', 'Validate Objects')"
-			:deleteObjectsLabel="t('openregister', 'Delete Objects')"
+			:extendSchemaLabel="t('openregister', 'Extend schema')"
+			:analyzePropertiesLabel="t('openregister', 'Analyze properties')"
+			:validateObjectsLabel="t('openregister', 'Validate objects')"
+			:deleteObjectsLabel="t('openregister', 'Delete objects')"
 			:deleteLabel="t('openregister', 'Delete')"
 			:deleteObjectsTooltip="
 				t('openregister', 'Delete all objects in this schema')
@@ -74,7 +75,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			describeSchemaChange, so this app and OpenBuild cannot say different things
 			about the same refusal.
 		-->
-		<NcDialog
+		<CnDialog
 			v-if="pendingBreaking"
 			:name="t('openregister', 'Breaking change')"
 			size="normal"
@@ -112,17 +113,22 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					{{ t('openregister', 'Save anyway') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import {
+	CnDialog,
 	CnSchemaFormDialog,
 	describeSchemaChange,
 	SchemaBreakingChangeError,
 } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
+// Imported under another name: the template compiler binds an import before a computed of the same name.
+import { catalogueVocabulary as vocabularyOfTheCatalogue } from '../../services/schemaCatalogue.js'
+import { schemaObjectCount } from './schemaObjectCount.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -138,42 +144,13 @@ function findParentSchema(ref) {
 }
 
 /**
- * The ids of the Nextcloud groups, read through the OCS API.
- *
- * @return {Promise<Array<string>|null>} The ids, or null when the answer has none
- */
-async function fetchGroupIds() {
-	const response = await fetch('/ocs/v1.php/cloud/groups?format=json', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
-	if (!response.ok) {
-		return null
-	}
-	const data = await response.json()
-	return data.ocs?.data?.groups || null
-}
-
-/**
- * The group picker's options: each group id as its own display name.
- *
- * @param {Array<string>} ids The group ids
- * @return {Array<object>} The options
- */
-function groupOptions(ids) {
-	return ids.map((groupId) => ({
-		id: groupId,
-		displayname: groupId,
-	}))
-}
-
-/**
  * The groups offered when the Nextcloud groups cannot be read.
  *
  * @return {Array<object>} The options
  */
 function fallbackGroups() {
 	return [
-		{ id: 'users', displayname: 'All Users' },
+		{ id: 'users', displayname: 'All users' },
 		{ id: 'editors', displayname: 'Editors' },
 		{ id: 'managers', displayname: 'Managers' },
 		{ id: 'viewers', displayname: 'Viewers' },
@@ -191,7 +168,7 @@ function draftSaveError(error) {
 	return (
 		error?.response?.data?.error
 		|| error.message
-		|| 'An error occurred while saving the draft'
+		|| t('openregister', 'An error occurred while saving the draft')
 	)
 }
 
@@ -199,9 +176,13 @@ export default {
 	name: 'EditSchema',
 	components: {
 		CnSchemaFormDialog,
-		NcDialog,
+		CnDialog,
 		NcButton,
 	},
+
+	// The schema page opens this editor on a schema read without its stats, so
+	// the count the Delete objects and Delete buttons depend on is read here.
+	mixins: [schemaObjectCount],
 
 	data() {
 		return {
@@ -216,6 +197,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The closed vocabularies of the dialog's Catalogue tab (classification and update frequency).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
+		 * @return {object}
+		 */
+		catalogueVocabulary() {
+			return vocabularyOfTheCatalogue()
+		},
+
 		/**
 		 * @spec exclude computed display helper listing other schemas for extension
 		 */
@@ -274,12 +265,23 @@ export default {
 	 * @spec exclude Vue lifecycle hook loading initial modal data
 	 */
 	mounted() {
+		if (schemaStore.schemaItem?.id) {
+			this.loadObjectCount()
+		}
 		this.loadRegistersAndSchemas()
 		this.loadUserGroups()
 		this.fetchAvailableTags()
 	},
 
 	methods: {
+		/**
+		 * A failed object count needs nothing more here: the mixin marks it in
+		 * countFailed, and the server still refuses to delete a populated schema.
+		 *
+		 * @spec exclude Modal data-load plumbing — the mixin's failure hook.
+		 */
+		logCountFailure() {},
+
 		/**
 		 * @spec exclude form-state loader for registers and schemas
 		 */
@@ -324,7 +326,7 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch('/index.php/apps/openregister/api/tags')
+				const response = await fetch('/index.php/apps/openregister/api/v1/tags')
 				if (response.ok) {
 					const tags = await response.json()
 					this.availableTags = Array.isArray(tags) ? tags : []
@@ -406,7 +408,7 @@ export default {
 			this.pendingBreaking = null
 			this.$refs.schemaFormDialog.setResult({
 				error:
-					error.message || 'An error occurred while saving the schema',
+					error.message || t('openregister', 'An error occurred while saving the schema'),
 			})
 		},
 

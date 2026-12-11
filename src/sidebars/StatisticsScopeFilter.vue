@@ -1,6 +1,6 @@
 <template>
 	<div class="filterSection">
-		<h3>{{ t('openregister', 'Filter Statistics') }}</h3>
+		<h3>{{ t('openregister', 'Filter statistics') }}</h3>
 		<div class="filterGroup">
 			<label for="registerSelect">{{ t('openregister', 'Register') }}</label>
 			<NcSelect

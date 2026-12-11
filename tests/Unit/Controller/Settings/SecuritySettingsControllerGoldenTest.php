@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Settings;
 use Exception;
 use OCA\OpenRegister\Controller\Support\SecuritySettingsControllerServices;
 use OCA\OpenRegister\Controller\Settings\SecuritySettingsController;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  */
 class SecuritySettingsControllerGoldenTest extends TestCase {
 	private IRequest&MockObject $request;
-	private SecurityService&MockObject $security;
+	private RequestSecurityInterface&MockObject $security;
 	private LoggerInterface&MockObject $logger;
 	private SecuritySettingsController $controller;
 
@@ -44,7 +44,7 @@ class SecuritySettingsControllerGoldenTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request = $this->createMock(IRequest::class);
-		$this->security = $this->createMock(SecurityService::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->security->method('clearIpRateLimits')->willReturnCallback(function (string $ip): void {
 			$this->cleared[] = 'ip:'.$ip;
@@ -89,7 +89,7 @@ class SecuritySettingsControllerGoldenTest extends TestCase {
 
 	public function testClearIpReportsFailure(): void {
 		$this->params(['ip' => '10.0.0.1']);
-		$this->security = $this->createMock(SecurityService::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->security->method('clearIpRateLimits')->willThrowException(new Exception('boom'));
 		$controller = new SecuritySettingsController($this->request, new SecuritySettingsControllerServices($this->security, $this->logger));
 		$response = $controller->clearIpRateLimits();
@@ -117,7 +117,7 @@ class SecuritySettingsControllerGoldenTest extends TestCase {
 
 	public function testClearUserReportsFailure(): void {
 		$this->params(['username' => 'alice']);
-		$this->security = $this->createMock(SecurityService::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->security->method('clearUserRateLimits')->willThrowException(new Exception('nope'));
 		$controller = new SecuritySettingsController($this->request, new SecuritySettingsControllerServices($this->security, $this->logger));
 		$response = $controller->clearUserRateLimits();
@@ -163,7 +163,7 @@ class SecuritySettingsControllerGoldenTest extends TestCase {
 
 	public function testClearAllReportsFailure(): void {
 		$this->params(['ip' => '10.0.0.4', 'username' => 'carol']);
-		$this->security = $this->createMock(SecurityService::class);
+		$this->security = $this->createMock(RequestSecurityInterface::class);
 		$this->security->method('clearUserRateLimits')->willThrowException(new Exception('down'));
 		$controller = new SecuritySettingsController($this->request, new SecuritySettingsControllerServices($this->security, $this->logger));
 		$response = $controller->clearAllRateLimits();

@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * The collaborators of ContactSearchController, wired by DI autowiring.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 final class ContactSearchControllerServices {
 	/**
@@ -37,7 +37,7 @@ final class ContactSearchControllerServices {
 	 * @param ContactSearch $search      The search over the user's readable address books.
 	 * @param IUserSession  $userSession The signed-in user.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
 	 */
 	public function __construct(
 		public readonly ContactSearch $search,

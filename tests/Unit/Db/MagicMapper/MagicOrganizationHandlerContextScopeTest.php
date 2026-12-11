@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  * @uses \OCA\OpenRegister\Service\DeclaredPair
  * @uses \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class MagicOrganizationHandlerContextScopeTest extends TestCase {
 	use AdminFollowsGroups;

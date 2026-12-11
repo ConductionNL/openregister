@@ -58,6 +58,9 @@ use ReflectionFunction;
  * and return values are the same.
  *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
+ *
+ * @SuppressWarnings(PHPMD.NumberOfChildren) Every OpenRegister migration step extends this class by design:
+ *                                            that is how a step gets the targeted schema on an upgrade.
  */
 abstract class TargetedMigrationStep extends SimpleMigrationStep {
 

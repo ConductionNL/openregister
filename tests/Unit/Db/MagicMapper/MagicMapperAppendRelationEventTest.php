@@ -89,6 +89,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -118,11 +122,12 @@ class MagicMapperAppendRelationEventTest extends TestCase {
 	 * The mapper with the column write and the read stubbed.
 	 *
 	 * @param int                     $rows The rows the column write reports.
-	 * @param ObjectEntity|\Throwable $read What find() answers.
+	 * @param ObjectEntity|\Throwable $read        What find() answers.
+	 * @param bool                    $tableExists Whether the register and schema have a table.
 	 *
 	 * @return MagicMapper&MockObject
 	 */
-	private function mapper(int $rows, ObjectEntity|\Throwable $read): MagicMapper&MockObject {
+	private function mapper(int $rows, ObjectEntity|\Throwable $read, bool $tableExists = true): MagicMapper&MockObject {
 		$this->dispatched = [];
 		$this->finds      = [];
 		$events = $this->createMock(IEventDispatcher::class);
@@ -158,10 +163,11 @@ class MagicMapperAppendRelationEventTest extends TestCase {
 					),
 				]
 			)
-			->onlyMethods(['getTableNameForRegisterSchema', 'appendToRelationsColumn', 'find'])
+			->onlyMethods(['existsTableForRegisterSchema', 'getTableNameForRegisterSchema', 'appendToRelationsColumn', 'find'])
 			->getMock();
+		$mapper->method('existsTableForRegisterSchema')->willReturn($tableExists);
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_3_7');
-		$mapper->expects($this->once())->method('appendToRelationsColumn')
+		$mapper->expects($tableExists === true ? $this->once() : $this->never())->method('appendToRelationsColumn')
 			->with('openregister_table_3_7', self::UUID, self::SAVED)
 			->willReturn($rows);
 		$mapper->method('find')->willReturnCallback(
@@ -268,4 +274,19 @@ class MagicMapperAppendRelationEventTest extends TestCase {
 
 		$this->assertSame([], $this->dispatched);
 	}//end testAFailedReadBackKeepsTheWrite()
+
+	/**
+	 * A register and schema without a table: no statement is sent, so a PostgreSQL
+	 * transaction the save runs in is not aborted by a missing relation.
+	 *
+	 * @return void
+	 */
+	public function testATargetWithoutATableSendsNothing(): void {
+		$mapper = $this->mapper(rows: 1, read: $this->stored(), tableExists: false);
+
+		$this->assertSame(0, $mapper->appendRelation(table: $this->table(), uuid: self::UUID, relatedUuid: self::SAVED));
+
+		$this->assertSame([], $this->dispatched);
+		$this->assertSame([], $this->finds);
+	}//end testATargetWithoutATableSendsNothing()
 }//end class

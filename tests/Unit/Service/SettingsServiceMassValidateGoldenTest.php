@@ -14,6 +14,7 @@ use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -34,6 +35,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\ValidationChunkResult
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class SettingsServiceMassValidateGoldenTest extends TestCase {
 
@@ -94,7 +99,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(function (string $id) use ($mapper, $objectService) {
 			$this->calls[] = ['container.get', $id];
-			if ($id === ObjectService::class) {
+			if ($id === \OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class) {
 				return $objectService;
 			}
 			return $mapper;
@@ -167,9 +172,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testMassValidateGolden(array $s): void {
 		$service = $this->service($s);
 		try {

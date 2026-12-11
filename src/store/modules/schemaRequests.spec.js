@@ -26,7 +26,7 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => `/index.php${path}`),
 }))
 
-const BASE = '/index.php/apps/openregister/api/schemas'
+const BASE = '/index.php/apps/openregister/api/v1/schemas'
 
 /**
  * Build a fetch Response stand-in.
@@ -182,7 +182,7 @@ describe('schema store requests', () => {
 	it('uploadSchema posts a new schema and puts onto the current one', async () => {
 		const fetchMock = mockFetch({
 			[`POST ${BASE}/upload`]: reply({ id: 11, title: 'Up' }),
-			[`PUT ${BASE}/upload/11`]: reply({ id: 11, title: 'Up2' }),
+			[`PUT ${BASE}/11/upload`]: reply({ id: 11, title: 'Up2' }),
 		})
 		const store = useSchemaStore()
 		const first = await store.uploadSchema({ url: 'x' })
@@ -191,6 +191,9 @@ describe('schema store requests', () => {
 		}])
 		expect(first.data.title).toBe('Up')
 		const second = await store.uploadSchema({ url: 'y' })
+		// The server route is PUT /api/schemas/{id}/upload (appinfo/routes.php schemas#uploadUpdate).
+		const puts = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([url]) => url)
+		expect(puts).toEqual([`${BASE}/11/upload`])
 		expect(second.data.title).toBe('Up2')
 		expect(store.schemaItem.title).toBe('Up2')
 	})

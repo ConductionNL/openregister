@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class DraftRemovalRecordBehaviourTest extends TestCase {
 
@@ -173,4 +174,18 @@ class DraftRemovalRecordBehaviourTest extends TestCase {
 
 		$this->assertFalse((new DraftRemovalRecord($audit, $logger))->write(new RemovedDraft(draft: $draft, register: null, schema: null)));
 	}//end testAFailedEntryIsLoggedAndReported()
+
+	/**
+	 * actingJob() names the job only while its operation runs.
+	 *
+	 * @return void
+	 */
+	public function testActingJobNamesTheJobOnlyInsideItsScope(): void {
+		$this->assertNull(DraftRemovalRecord::actingJob());
+
+		$inside = DraftRemovalRecord::asJob('expiry-sweep', static fn (): ?string => DraftRemovalRecord::actingJob());
+
+		$this->assertSame('expiry-sweep', $inside);
+		$this->assertNull(DraftRemovalRecord::actingJob());
+	}//end testActingJobNamesTheJobOnlyInsideItsScope()
 }//end class

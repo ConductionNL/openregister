@@ -11,7 +11,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { Schema } from '../../entities/index.js'
-import { getJson, objectAnswer, okJson, sendJson } from '../../services/listPage.js'
+import { getJson, objectAnswer, okJson, readInFlight, sendJson, shareInFlight } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
 
@@ -38,29 +38,6 @@ function knownObjectCount(schemas, schemaId) {
 }
 
 /**
- * A schema's object count from the objects count API, or null when that API
- * fails or refuses.
- *
- * @param {string|number} schemaId The schema.
- * @return {Promise<number|null>} The count, or null.
- * @spec exclude Thin API passthrough — GET /api/objects/count.
- */
-async function countFromObjectsApi(schemaId) {
-	try {
-		const countResponse = await fetch(
-			`/index.php/apps/openregister/api/objects/count?schema=${schemaId}`,
-		)
-		if (!countResponse.ok) {
-			return null
-		}
-		const countData = await countResponse.json()
-		return countData.count || countData.total || 0
-	} catch {
-		return null
-	}
-}
-
-/**
  * A schema's object count from its stats endpoint; 0 when it refuses.
  *
  * @param {string|number} schemaId The schema.
@@ -69,7 +46,7 @@ async function countFromObjectsApi(schemaId) {
  */
 async function countFromSchemaStats(schemaId) {
 	const statsResponse = await fetch(
-		`/index.php/apps/openregister/api/schemas/${schemaId}/stats`,
+		`/index.php/apps/openregister/api/v1/schemas/${schemaId}/stats`,
 	)
 	if (!statsResponse.ok) {
 		return 0
@@ -150,7 +127,7 @@ function assertDownloadable(schema) {
  */
 async function fetchSchemaDownload(schema) {
 	const response = await fetch(
-		`/index.php/apps/openregister/api/schemas/${schema.id}/download`,
+		`/index.php/apps/openregister/api/v1/schemas/${schema.id}/download`,
 		{
 			method: 'GET',
 			headers: {
@@ -267,7 +244,7 @@ export const useSchemaStore = defineStore('schema', {
 			const body = this.cleanSchemaForSave(schemaItem)
 			const { data } = await axios.put(
 				generateUrl(
-					`/apps/openregister/api/schemas/${schemaItem.id}?draft=true`,
+					`/apps/openregister/api/v1/schemas/${schemaItem.id}?draft=true`,
 				),
 				body,
 			)
@@ -285,7 +262,7 @@ export const useSchemaStore = defineStore('schema', {
 		 */
 		async publishSchemaDraft(id, options = {}) {
 			const { data } = await axios.post(
-				generateUrl(`/apps/openregister/api/schemas/${id}/draft/publish`),
+				generateUrl(`/apps/openregister/api/v1/schemas/${id}/draft/publish`),
 				{ acknowledgeBreaking: options.acknowledgeBreaking === true },
 			)
 			this.setSchemaItem(data)
@@ -301,7 +278,7 @@ export const useSchemaStore = defineStore('schema', {
 		 */
 		async discardSchemaDraft(id) {
 			const { data } = await axios.delete(
-				generateUrl(`/apps/openregister/api/schemas/${id}/draft`),
+				generateUrl(`/apps/openregister/api/v1/schemas/${id}/draft`),
 			)
 			this.setSchemaItem(data)
 			return this.schemaItem
@@ -345,7 +322,7 @@ export const useSchemaStore = defineStore('schema', {
 			if (search === null && inFlightSchemaRefresh) {
 				return inFlightSchemaRefresh
 			}
-			let endpoint = '/index.php/apps/openregister/api/schemas'
+			let endpoint = '/index.php/apps/openregister/api/v1/schemas'
 			if (search !== null && search !== '') {
 				endpoint = endpoint + '?_search=' + encodeURIComponent(search)
 			}
@@ -371,20 +348,34 @@ export const useSchemaStore = defineStore('schema', {
 		 * @return {Promise} Promise with schema data
 		 * @spec exclude API passthrough to GET /api/schemas/{id}
 		 */
-		async getSchema(id, options = { setItem: false }) {
-			const endpoint = `/index.php/apps/openregister/api/schemas/${id}`
-			try {
-				const data = await getJson(endpoint)
-				// Convert properties array to object if needed (backend sometimes returns array when empty)
-				if (data && Array.isArray(data.properties)) {
-					data.properties = {}
+		getSchema(id, options = { setItem: false }) {
+			// Shared while in flight (per setItem, so a read that sets the
+			// active item is never answered by one that does not).
+			return shareInFlight(`schema:${id}:${Boolean(options.setItem)}`, async () => {
+				const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
+				try {
+					const data = await getJson(endpoint)
+					// Convert properties array to object if needed (backend sometimes returns array when empty)
+					if (data && Array.isArray(data.properties)) {
+						data.properties = {}
+					}
+					options.setItem && this.setSchemaItem(data)
+					return data
+				} catch (err) {
+					console.error(err)
+					throw err
 				}
-				options.setItem && this.setSchemaItem(data)
-				return data
-			} catch (err) {
-				console.error(err)
-				throw err
-			}
+			})
+		},
+		/**
+		 * The getSchema() read of this schema that is in flight, or null.
+		 *
+		 * @param {number|string} id The schema id, as getSchema() was called.
+		 * @return {Promise<object>|null} The read.
+		 * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+		 */
+		schemaRead(id) {
+			return readInFlight(`schema:${id}:true`, `schema:${id}:false`)
 		},
 		/**
 		 * Get schema statistics.
@@ -394,7 +385,7 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to GET /api/schemas/{id}/stats
 		 */
 		async getSchemaStats(id) {
-			const endpoint = `/index.php/apps/openregister/api/schemas/${id}/stats`
+			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}/stats`
 			try {
 				const data = await getJson(endpoint)
 				return data
@@ -511,7 +502,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {object} schema - The schema to upload
 		 * @return {Promise} Promise with response and data
-		 * @spec exclude API passthrough to POST/PUT /api/schemas/upload
+		 * @spec exclude API passthrough to POST /api/schemas/upload and PUT /api/schemas/{id}/upload
 		 */
 		async uploadSchema(schema) {
 			if (!schema) {
@@ -520,8 +511,8 @@ export const useSchemaStore = defineStore('schema', {
 
 			const isNewSchema = !this.schemaItem
 			const endpoint = isNewSchema
-				? '/index.php/apps/openregister/api/schemas/upload'
-				: `/index.php/apps/openregister/api/schemas/upload/${this.schemaItem.id}`
+				? '/index.php/apps/openregister/api/v1/schemas/upload'
+				: `/index.php/apps/openregister/api/v1/schemas/${this.schemaItem.id}/upload`
 			const method = isNewSchema ? 'POST' : 'PUT'
 
 			const response = await sendJson(endpoint, { method, body: schema })
@@ -559,7 +550,7 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to GET /api/schemas/{id}/explore
 		 */
 		async exploreSchemaProperties(schemaId) {
-			const endpoint = `/index.php/apps/openregister/api/schemas/${schemaId}/explore`
+			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaId}/explore`
 
 			const response = await fetch(endpoint, {
 				method: 'GET',
@@ -586,7 +577,7 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to POST /api/schemas/{id}/update-from-exploration
 		 */
 		async updateSchemaFromExploration(schemaId, propertyUpdates) {
-			const endpoint = `/index.php/apps/openregister/api/schemas/${schemaId}/update-from-exploration`
+			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaId}/update-from-exploration`
 
 			const response = await fetch(endpoint, withRequestToken({
 				method: 'POST',
@@ -615,7 +606,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {number} schemaId The schema ID to get object count for
 		 * @return {Promise<number>} The number of objects in the schema
-		 * @spec exclude API passthrough to GET /api/objects/count with stats-endpoint fallback
+		 * @spec exclude API passthrough to GET /api/schemas/{id}/stats
 		 */
 		async getObjectCount(schemaId) {
 			try {
@@ -623,10 +614,7 @@ export const useSchemaStore = defineStore('schema', {
 				if (known !== undefined) {
 					return known
 				}
-				return (
-					(await countFromObjectsApi(schemaId))
-					?? (await countFromSchemaStats(schemaId))
-				)
+				return await countFromSchemaStats(schemaId)
 			} catch {
 				return 0
 			}

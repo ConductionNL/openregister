@@ -100,7 +100,7 @@ class LockedException extends Exception {
 	 *
 	 * @return self The refusal carrying the holder.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public static function forObject(ObjectEntity $object, string $action = 'update'): self {
 		$holder = (string)$object->describeLockHolder();

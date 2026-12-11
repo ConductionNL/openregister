@@ -31,7 +31,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<Refresh :size="20" />
 							</template>
-							Refresh
+							{{ t('openregister', 'Refresh') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -44,13 +44,13 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Upload
+							{{ t('openregister', 'Upload') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="addObject">
 							<template #icon>
 								<Plus :size="20" />
 							</template>
-							Add Object
+							{{ t('openregister', 'Add object') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -60,12 +60,10 @@ import { navigationStore, objectStore } from '../../store/store.js'
 						&& objectStore.getPagination(objectStore.currentType).total
 							> limit
 					">
-					<span
-						>Page {{ currentPage }} of
-						{{
-							objectStore.getPagination(objectStore.currentType).pages
-						}}</span
-					>
+					<span>{{ t('openregister', 'Page {current} of {total}', {
+						current: currentPage,
+						total: objectStore.getPagination(objectStore.currentType).pages,
+					}) }}</span>
 					<CnPagination
 						class="listPagination"
 						:currentPage="currentPage"
@@ -120,7 +118,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<Pencil />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="!object.locked"
@@ -134,7 +132,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<LockOutline />
 							</template>
-							Lock
+							{{ t('openregister', 'Lock') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="object.locked"
@@ -143,7 +141,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<LockOpenOutline />
 							</template>
-							Unlock
+							{{ t('openregister', 'Unlock') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -156,7 +154,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 							<template #icon>
 								<TrashCanOutline />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</template>
 				</NcListItem>
@@ -167,10 +165,10 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				class="loadingIcon"
 				:size="64"
 				appearance="dark"
-				name="Loading Objects" />
+				:name="t('openregister', 'Loading objects…')" />
 
 			<div v-if="objectStore.getCollection(objectStore.currentType)?.length === 0">
-				No objects have been defined yet.
+				{{ t('openregister', 'No objects have been defined yet.') }}
 			</div>
 		</RecordFileDropTarget>
 	</NcAppContentList>

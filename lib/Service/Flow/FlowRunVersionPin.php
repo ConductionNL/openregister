@@ -177,6 +177,12 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			// document through untouched — so a test run is pinned in the sense
 			// that matters: it walks the exact graph it was started with, and
 			// nothing can substitute another one for it mid-run.
+			//
+			// That graph is the draft, so the draft is what the dead-end check
+			// judges here. Skipping it let the editor's Run walk a dead-ended
+			// draft into its sink and record the run as completed — the one
+			// outcome REQ-FS-010 forbids.
+			$this->refuseDeadEndInDraft(flowId: $flowId);
 			return null;
 		}
 
@@ -214,6 +220,35 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			state: null
 		);
 	}//end refuseUnpublished()
+
+	/**
+	 * Refuse a test run whose draft has a node its token cannot leave.
+	 *
+	 * An unpinned test run walks the flow's editable head, so the head is the
+	 * graph that must be sound. A flow that cannot be loaded is left to the
+	 * downstream not-found handling, as in refuseDeadEnd().
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowDeadEnd When a non-terminal node of the draft has no outgoing edge.
+	 *
+	 * @spec openspec/specs/flow-storage/spec.md
+	 */
+	private function refuseDeadEndInDraft(string $flowId): void {
+		try {
+			$flow = $this->container->get(FlowMapperInterface::class)->findByUuid($flowId);
+		} catch (Throwable $e) {
+			return;
+		}
+
+		$this->refuseDeadEnd(
+			flowId: $flowId,
+			graph: ['nodes' => (array)($flow->getNodes() ?? []), 'edges' => (array)($flow->getEdges() ?? [])]
+		);
+
+	}//end refuseDeadEndInDraft()
 
 	/**
 	 * Refuse a graph that has a node its token cannot leave.

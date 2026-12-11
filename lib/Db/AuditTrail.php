@@ -57,7 +57,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSchemaUuid(?string $schemaUuid)
  * @method string|null getAction()
  * @method void setAction(?string $action)
- * @method array|null getChanged()
  * @method void setChanged(?array $changed)
  * @method string|null getUser()
  * @method void setUser(?string $user)
@@ -109,8 +108,12 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRuleDigest(?string $ruleDigest)
  * @method string|null getRuleVersion()
  * @method void setRuleVersion(?string $ruleVersion)
+ * @method string|null getCategory()
+ * @method void setCategory(?string $category)
  * @method string|null getProcessingActivityId()
  * @method void setProcessingActivityId(?string $processingActivityId)
+ * @method string|null getImportJobId()
+ * @method void setImportJobId(?string $importJobId)
  * @method string|null getVersion()
  * @method void setVersion(?string $version)
  *
@@ -511,7 +514,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	protected ?string $triggerObject = null;
 
@@ -525,7 +528,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	protected ?string $ruleDigest = null;
 
@@ -534,9 +537,23 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	protected ?string $ruleVersion = null;
+
+	/**
+	 * Which history the row belongs to: `domain` or `administrative`
+	 * ({@see \OCA\OpenRegister\Kernel\Contracts\AuditCategory}).
+	 *
+	 * ⚠️ DELIBERATELY OUTSIDE the canonical JSON, like `purpose` and
+	 * `consumer`: it is derived from the sealed `action`, and adding it to
+	 * jsonSerialize() would change the canonical form of every row ever
+	 * written. The migration backfills it by action without touching the
+	 * chain (history-schema-and-settings-edits-audited, REQ-HSA-011).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $category = null;
 
 	/**
 	 * Constructor for the AuditTrail class
@@ -640,6 +657,38 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 
 		return 'Audit Trail';
 	}//end __toString()
+
+	/**
+	 * Stamp the register and schema of the object the row is about.
+	 *
+	 * An object keeps its register and schema ids as strings; the row stores them as integers.
+	 *
+	 * @param string|null $register The object's register id.
+	 * @param string|null $schema   The object's schema id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public function stampObjectScope(?string $register, ?string $schema): void {
+		$this->setRegister(self::columnId(id: $register));
+		$this->setSchema(self::columnId(id: $schema));
+	}//end stampObjectScope()
+
+	/**
+	 * An object's string id as the integer the row's column holds, null stays null.
+	 *
+	 * @param string|null $id The id.
+	 *
+	 * @return int|null
+	 */
+	private static function columnId(?string $id): ?int {
+		if ($id === null) {
+			return null;
+		}
+
+		return (int) $id;
+	}//end columnId()
 
 	/**
 	 * Whether a string field holds a non-empty value.

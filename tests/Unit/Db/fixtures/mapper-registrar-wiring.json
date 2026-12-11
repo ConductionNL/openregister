@@ -8,7 +8,8 @@
         "OCP\\IGroupManager",
         "OCP\\IAppConfig",
         "Psr\\Log\\LoggerInterface",
-        "OCP\\ICacheFactory"
+        "OCP\\ICacheFactory",
+        "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CalendarDateDeclarationCheckInterface"
     ],
     "OCA\\OpenRegister\\Db\\RegisterMapper": [
         "OCP\\IDBConnection",
@@ -33,12 +34,14 @@
         "Psr\\Log\\LoggerInterface",
         "OCP\\ICacheFactory",
         "OCA\\OpenRegister\\Service\\ConditionMatcher",
+        "OCA\\OpenRegister\\Service\\Rbac\\TokenGrantSource",
         "OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
         "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RequestLanguagesInterface",
         "OCA\\OpenRegister\\Service\\Rbac\\ExplicitRevealInterface",
         "OCA\\OpenRegister\\Kernel\\Contracts\\PropertySearchProfileInterface",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
+        "OCA\\OpenRegister\\Db\\ObjectIndexMapper",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
         "OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface"
     ]

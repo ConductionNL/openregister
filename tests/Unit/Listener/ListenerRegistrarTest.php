@@ -15,11 +15,13 @@ use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCP\EventDispatcher\IEventListener;
@@ -40,7 +42,7 @@ class ListenerRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
 
-		$this->assertGreaterThan(expected: 200, actual: count($context->listeners));
+		$this->assertGreaterThan(200, count($context->listeners));
 
 		$missing = [];
 		foreach ($context->listeners as $registration) {
@@ -49,7 +51,7 @@ class ListenerRegistrarTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryListenerExists()
 
 	/**
@@ -73,16 +75,17 @@ class ListenerRegistrarTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [
+			[
+				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
 				ObjectWriteValidatorInterface::class => DetectionPatternValidationListener::class,
 				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
 				ObjectWritePushInterface::class => NotifyPushListener::class,
 			],
-			actual: $contracts
+			$contracts
 		);
 		foreach ($contracts as $contract => $listener) {
-			$this->assertContains(needle: $contract, haystack: class_implements($listener), message: $listener.' implements '.$contract);
-			$this->assertContains(needle: IEventListener::class, haystack: class_implements($listener), message: $listener.' is a listener');
+			$this->assertContains($contract, class_implements($listener), $listener.' implements '.$contract);
+			$this->assertContains(IEventListener::class, class_implements($listener), $listener.' is a listener');
 		}
 	}//end testEveryListenerContractIsBoundToAListenerThatImplementsIt()
 
@@ -103,7 +106,7 @@ class ListenerRegistrarTest extends TestCase {
 			'event'
 		);
 
-		$this->assertSame(expected: [\OCA\OpenRegister\Event\ObjectDeletingEvent::class], actual: $events);
+		$this->assertSame([\OCA\OpenRegister\Event\ObjectDeletingEvent::class], $events);
 	}//end testTheObjectStateGuardListensToTheDeletingEvent()
 
 	/**
@@ -127,7 +130,7 @@ class ListenerRegistrarTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: array_values(array_unique($missing)));
+		$this->assertSame([], array_values(array_unique($missing)));
 	}//end testEveryOpenRegisterEventExists()
 
 	/**
@@ -148,11 +151,12 @@ class ListenerRegistrarTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				\OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener::class,
 				\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class,
+				\OCA\OpenRegister\Listener\StateDeleteGuardListener::class,
 			],
-			actual: $listeners
+			$listeners
 		);
 	}//end testAMoveAsksTheGuardsOfHeldValues()
 
@@ -166,8 +170,8 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: ['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
-			actual: end($context->listeners)
+			['event' => DraftDeletedEvent::class, 'listener' => DraftTrailRedactionListener::class],
+			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()
 }//end class

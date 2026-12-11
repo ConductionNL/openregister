@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Merge;
+namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -60,6 +60,38 @@ use RuntimeException;
 #[CoversClass(MergeService::class)]
 #[CoversClass(SavePathReferenceWriter::class)]
 #[UsesClass(ReferenceRelinker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeReportingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ReadOnlyStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\MasterRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceRecordResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectsMergedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MergeInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class MergeServiceReferenceRelinkTest extends TestCase {
 
 	/** @var array<string, array{register: string, schema: string, data: array<string, mixed>}> */

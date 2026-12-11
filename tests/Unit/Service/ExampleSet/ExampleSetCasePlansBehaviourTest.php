@@ -31,11 +31,14 @@ use OCA\OpenRegister\Db\CaseItemMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
+use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\CaseItem
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Service\Case\CasePlanSeeds
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
@@ -71,10 +75,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 
 	private function subject(): ExampleSetCasePlans {
 		$services  = [
-			PartyService::class            => $this->parties,
-			CasePlanService::class         => $this->plans,
-			CaseItemMapperInterface::class => $this->items,
-			TaskMapper::class              => $this->tasks,
+			CasePlanSeedInterface::class => new CasePlanSeeds(plans: $this->plans, items: $this->items, objects: $this->parties, tasks: $this->tasks),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
@@ -102,9 +103,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 		$this->assertSame('case plan', $this->subject()->noun());
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAPlanIsRefusedForItsFirstFault(array $data, string $refusal): void {
 		$this->assertSame($refusal, $this->subject()->refusal($data, []));
 	}

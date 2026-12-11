@@ -46,6 +46,8 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Service\PlatformServiceBindings
  * @covers \OCA\OpenRegister\Service\CoreServiceBindings
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 final class RequestLanguagesPortTest extends TestCase {
 

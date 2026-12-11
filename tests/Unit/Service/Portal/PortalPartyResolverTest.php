@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Exception\PortalPartyNotFoundException
  * @uses \OCA\OpenRegister\Service\Portal\PortalCase
  * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class PortalPartyResolverTest extends TestCase {
 
@@ -105,8 +106,8 @@ class PortalPartyResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolutionByUuidReadsTheCaseFromTheStore(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObject')->willReturn(['initiator' => ['subjectRef' => 'sub-9']]);
+		$object = new ObjectEntity();
+		$object->setObject(['initiator' => ['subjectRef' => 'sub-9']]);
 		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->expects($this->once())
 			->method('find')

@@ -191,3 +191,44 @@ describe('upload files golden', () => {
 		expect(String(ctx.error)).toBe('Error: plain')
 	})
 })
+
+describe('a refused upload', () => {
+	it('is marked failed with the reason the store kept, not reported as success', async () => {
+		mockLog.length = 0
+		objectStore.objectTypes = ['1-2']
+		objectStore.filesError = { status: 422, message: 'Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)' }
+		objectStore.uploadFiles.mockImplementation(() => Promise.resolve(null))
+		const ctx = modal({ known: true, filesComputed: [file('eicar.txt')] })
+		await ctx.addAttachments()
+		expect(ctx.success).toBeFalsy()
+		expect(ctx.error).toBe('Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)')
+		expect(ctx.filesComputed[0].status).toBe('failed')
+	})
+})
+
+describe('UploadFiles label choices', () => {
+	const { navigationStore } = jest.requireMock('../../store/store.js')
+
+	it('is open only while the upload modal is the open modal', () => {
+		navigationStore.modal = 'uploadFiles'
+		expect(UploadFiles.computed.isOpen()).toBe(true)
+		navigationStore.modal = 'viewSource'
+		expect(UploadFiles.computed.isOpen()).toBe(false)
+		navigationStore.modal = false
+		expect(UploadFiles.computed.isOpen()).toBe(false)
+	})
+
+	it('loads the tags when the modal opens, not while it is closed', () => {
+		const ctx = { getAllTags: jest.fn() }
+		const { handler, immediate } = UploadFiles.watch.isOpen
+		expect(immediate).toBe(true)
+		handler.call(ctx, false)
+		expect(ctx.getAllTags).not.toHaveBeenCalled()
+		handler.call(ctx, true)
+		expect(ctx.getAllTags).toHaveBeenCalledTimes(1)
+	})
+
+	it('sends no read when the closed modal mounts', () => {
+		expect(UploadFiles.mounted).toBeUndefined()
+	})
+})

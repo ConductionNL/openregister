@@ -53,7 +53,23 @@ use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionWindow
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
+ * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

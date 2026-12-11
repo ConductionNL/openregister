@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * named component, `CalendarRange` or `ImageUrl`, which the document defines
  * once however many properties use it.
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class OasExtendedTypes {
 
@@ -77,7 +77,7 @@ final class OasExtendedTypes {
 	 *
 	 * @return array<string, string>|null The `$ref`, with the property's own description when it has one.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public static function referenceFor(mixed $definition): ?array {
 		if (is_array($definition) === false || is_string($definition['type'] ?? null) === false) {
@@ -107,7 +107,7 @@ final class OasExtendedTypes {
 	 *
 	 * @return array<string, mixed> The document.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public static function withUsedComponents(array $oas): array {
 		$used = self::referencedNames(node: $oas);

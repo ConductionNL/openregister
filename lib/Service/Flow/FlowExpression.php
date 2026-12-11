@@ -103,6 +103,8 @@ class FlowExpression {
 	 * @return mixed The result, or null when it could not be evaluated.
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) json-logic-php only offers a static API.
 	 */
 	public static function evaluate(mixed $logic, array $data) {
 		self::registerOperators();
@@ -154,6 +156,8 @@ class FlowExpression {
 	 * @return boolean True when it evaluates against an empty document.
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) json-logic-php only offers a static API.
 	 */
 	public static function isValid(mixed $logic): bool {
 		self::registerOperators();
@@ -181,6 +185,9 @@ class FlowExpression {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpressionOperators is a stateless helper over its arguments; there is nothing to inject.
+	 * json-logic-php only offers a static API.
 	 */
 	private static function registerOperators(): void {
 		if (self::$operatorsRegistered === true) {

@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -48,13 +49,12 @@ class LanguageKeyedMapPredicateTest extends TestCase {
 			'list'             => [['a', 'b'], false],
 			'mixed keys'       => [['nl' => 'a', 0 => 'b'], false],
 			'one bad key'      => [['nl' => 'a', 'title' => 'b'], false],
-			'trailing newline' => [["nl\n" => 'a'], true],
+			// Was true while the tag pattern lacked `D`; a key with a newline is no language tag.
+			'trailing newline' => [["nl\n" => 'a'], false],
 		];
 	}//end maps()
 
-	/**
-	 * @dataProvider maps
-	 */
+	#[DataProvider('maps')]
 	public function testBothPathsAgree(array $value, bool $expected): void {
 		$this->assertSame([$expected, $expected], [
 			$this->call(TranslationHandler::class, $value),

@@ -56,7 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Files\Db\Chunk
  * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
@@ -79,6 +79,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class MailHeaderStoreTest extends TestCase {
 	/**

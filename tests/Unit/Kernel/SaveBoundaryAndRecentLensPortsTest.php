@@ -27,6 +27,7 @@ use ReflectionNamedType;
 /**
  * @covers \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
  * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 

@@ -51,10 +51,10 @@ An API endpoint MUST allow querying all audit trail entries related to a specifi
 - **THEN** the system MUST return HTTP 400 with `{"error": "identifier parameter is required"}`
 
 ### Requirement: The instance-wide audit reads are admin-only
-The audit reads that answer about the whole trail, whichever register, schema or organisation an entry belongs to, SHALL be answered to members of the Nextcloud `admin` group only: the subject lookup (`GET /api/audit-trails/subject-lookup`), the processing activity overview (`GET /api/audit-trails/processing-activities`) and the purpose report (`GET /api/avg/purposes/report`). A signed-in non-admin SHALL receive HTTP 403 and an anonymous caller HTTP 401, before the trail is read. The `logs` statistics of a schema or register (`@self.stats` on the schema and register reads, and `GET /api/schemas/{id}/stats`) count the trail the same way, so a non-admin or anonymous caller SHALL be given `{"total": 0, "size": 0}` there and the trail SHALL NOT be counted. A non-admin reads the entries of the objects they may read through the scoped audit list.
+The audit reads that answer about the whole trail, whichever register, schema or organisation an entry belongs to, SHALL be answered to members of the Nextcloud `admin` group only: the subject lookup (`GET /api/audit-trails/subject-lookup`), the processing activity overview (`GET /api/audit-trails/processing-activities`) and the purpose report (`GET /api/avg/purposes/report`). The subject lookup and the processing activity overview are also answered to members of the one auditor group an administrator may name (audit-trail-immutable, #2001); with none named, administrators only. A signed-in non-admin SHALL receive HTTP 403 and an anonymous caller HTTP 401, before the trail is read. The `logs` statistics of a schema or register (`@self.stats` on the schema and register reads, and `GET /api/schemas/{id}/stats`) count the trail the same way, so a non-admin or anonymous caller SHALL be given `{"total": 0, "size": 0}` there and the trail SHALL NOT be counted. A non-admin reads the entries of the objects they may read through the scoped audit list.
 
 #### Scenario: a non-admin cannot search the whole trail for a subject
-- **GIVEN** a signed-in user who is not in the `admin` group
+- **GIVEN** a signed-in user who is not in the `admin` group or the auditor group
 - **WHEN** they request `/api/audit-trails/subject-lookup?identifier=123456789`
 - **THEN** the response is HTTP 403 and the trail is not searched
 - @e2e exclude {access gate, asserted in tests/Unit/Controller/InstanceWideAuditReadsTest.php}
@@ -217,6 +217,15 @@ audit entry for that query.
 - **THEN** the search answers 200 with the referring rows of the other tables, and none of that schema
 - **AND** with a usable declared purpose the referring rows of that schema are in the answer
 - @e2e exclude {needs an administered purpose and processing activity; unit tests pin the leave-out}
+
+#### Scenario: every route that answers one schema's object data carries the purpose check
+
+- **GIVEN** a schema that asks for doelbinding and a request without a usable purpose
+- **WHEN** the caller reads it through `show`, `index`, `objects`, `contracts`, `uses`, `used`, `referenced-by`, `geo-features`, `export`, `files/download`, `logs` or `audit-trails`
+- **THEN** each route refuses with the same 403 purpose refusal, before any object data is read
+- **AND** `geojson`, `wfs` and `geo-search` read through `index` and so return no rows
+- **AND** an administrator's read of one object's `logs` or `audit-trails` is refused too, as the object GET refuses an administrator
+- **AND** write routes and `POST /api/objects/counts` (numbers only, no object data) are not purpose-bound (#3976)
 
 #### Scenario: queries are countable per purpose
 

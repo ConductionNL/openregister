@@ -62,7 +62,6 @@ const ACTIONS = [
 	[useRegisterStore, 'deleteRegister', () => [{ ...ITEM }]],
 	[useRegisterStore, 'saveRegister', () => [{ ...ITEM }]],
 	[useRegisterStore, 'saveRegister', () => [{ title: 'New' }]],
-	[useRegisterStore, 'uploadRegister', () => [{ title: 'Up' }]],
 	[
 		useRegisterStore,
 		'importRegister',
@@ -73,7 +72,6 @@ const ACTIONS = [
 	[useConfigurationStore, 'deleteConfiguration', () => [{ ...ITEM }]],
 	[useConfigurationStore, 'saveConfiguration', () => [{ ...ITEM }]],
 	[useConfigurationStore, 'saveConfiguration', () => [{ title: 'New' }]],
-	[useConfigurationStore, 'uploadConfiguration', () => [{ title: 'Up' }]],
 	[useConfigurationStore, 'importConfiguration', () => [file(), true]],
 	[useSchemaStore, 'getSchema', () => ['x1', { setItem: true }]],
 	[useSchemaStore, 'getSchemaStats', () => ['x1']],

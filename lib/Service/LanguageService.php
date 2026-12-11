@@ -75,7 +75,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
-	private string $requestedLanguageSource = 'default';
+	private string $requestedSource = 'default';
 
 	/**
 	 * Optional BCP-47 target language for write requests, read from the
@@ -187,7 +187,7 @@ class LanguageService implements LanguageServiceInterface {
 			return;
 		}
 
-		$this->requestedLanguageSource = $source;
+		$this->requestedSource = $source;
 	}//end setRequestedLanguageSource()
 
 	/**
@@ -198,7 +198,7 @@ class LanguageService implements LanguageServiceInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
 	public function getRequestedLanguageSource(): string {
-		return $this->requestedLanguageSource;
+		return $this->requestedSource;
 	}//end getRequestedLanguageSource()
 
 	/**
@@ -237,9 +237,9 @@ class LanguageService implements LanguageServiceInterface {
 	/**
 	 * Resolve the best matching language for a register.
 	 *
-	 * Matches the request's accepted languages against a register's
-	 * available languages, returning the best match or the register's
-	 * default language as fallback.
+	 * Matches the language a query parameter asked for, then the request's
+	 * accepted languages, against a register's available languages,
+	 * returning the best match or the register's default language as fallback.
 	 *
 	 * @param array $registerLanguages Array of language codes from the register
 	 *
@@ -254,7 +254,7 @@ class LanguageService implements LanguageServiceInterface {
 			return $this->preferredLanguage;
 		}
 
-		$match = $this->matchAcceptedLanguage(registerLanguages: $registerLanguages);
+		$match = ($this->matchQueryLanguage(registerLanguages: $registerLanguages) ?? $this->matchAcceptedLanguage(registerLanguages: $registerLanguages));
 		if ($match !== null) {
 			return $match;
 		}
@@ -263,6 +263,32 @@ class LanguageService implements LanguageServiceInterface {
 		$this->fallbackUsed = true;
 		return $registerLanguages[0];
 	}//end resolveLanguageForRegister()
+
+	/**
+	 * The language `?_lang=` / `?language=` asked for, when the register offers it.
+	 *
+	 * The query parameter wins over Accept-Language, so it is tried first, as-is
+	 * and then as its lower-cased base language.
+	 *
+	 * @param array $registerLanguages Array of language codes from the register
+	 *
+	 * @return string|null The match, or null without a query language the register offers
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function matchQueryLanguage(array $registerLanguages): ?string {
+		if ($this->requestedSource !== 'query') {
+			return null;
+		}
+
+		foreach ([$this->preferredLanguage, strtolower(explode('-', $this->preferredLanguage)[0])] as $candidate) {
+			if (in_array($candidate, $registerLanguages, true) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end matchQueryLanguage()
 
 	/**
 	 * The first accepted language a register offers, in priority order.
@@ -301,6 +327,8 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#the-api-must-support-language-negotiation-via-accept-language-header (parses the Accept-Language
 	 *       header per RFC 9110, ordering language tags by descending q-value then appearance)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcceptLanguageHeader is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function parseAcceptLanguageHeader(string $headerValue): array {
 		return AcceptLanguageHeader::ranked(headerValue: $headerValue);

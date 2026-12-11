@@ -26,7 +26,9 @@
  * likewise with a time.
  *
  * A value that is exactly one placeholder takes the type of what it stands
- * for, so a house number stays a number. A placeholder inside a longer string
+ * for, so a house number stays a number. A cast value quoted whole has its own
+ * placeholders filled (a `{{date:n}}` inside a cast list), but never one that
+ * quotes the cast again. A placeholder inside a longer string
  * is interpolated as text. A placeholder that cannot be filled is reported to
  * the caller and never becomes an empty string.
  *
@@ -63,6 +65,11 @@ class ExampleSetValues {
 	 * number) resolves to a stand-in text instead of a gap.
 	 */
 	public const PLANNED = '@planned';
+
+	/**
+	 * The fill-context key that lets `{{runtime:...}}` placeholders through; only a flow's rows set it.
+	 */
+	public const RUNTIME = '@runtime';
 
 	/**
 	 * One placeholder anywhere in a string.
@@ -186,8 +193,41 @@ class ExampleSetValues {
 			return $placeholder['written'];
 		}
 
+		if (str_starts_with($placeholder['inner'], 'cast:') === true) {
+			return $this->filledCastValue(value: $found, run: $run);
+		}
+
 		return $found;
 	}//end wholeValue()
+
+	/**
+	 * A cast value with its own placeholders filled, so a cast entry can carry a day relative to the install day
+	 * (an officer `since` `{{date:-21}}`). A cast value never quotes the cast: such a placeholder stays as written
+	 * and is a gap, which keeps the fill from looping.
+	 *
+	 * @param mixed             $value The cast value as the cast file declares it.
+	 * @param ExampleSetFillRun $run   The fill's context, collecting its gaps.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-value-may-hold-a-day-relative-to-the-install-day
+	 */
+	private function filledCastValue(mixed $value, ExampleSetFillRun $run): mixed {
+		if (is_array($value) === true) {
+			return array_map(fn (mixed $item): mixed => $this->filledCastValue(value: $item, run: $run), $value);
+		}
+
+		if ($this->holdsPlaceholder(value: $value) === false) {
+			return $value;
+		}
+
+		if (str_contains($value, '{{cast:') === true) {
+			$run->gaps[] = $value;
+			return $value;
+		}
+
+		return $this->filled(value: $value, run: $run);
+	}//end filledCastValue()
 
 	/**
 	 * The owner a declared object names, filled: an account the set's cast declares, or none when it names none.
@@ -363,7 +403,8 @@ class ExampleSetValues {
 	}//end partsOf()
 
 	/**
-	 * What a placeholder of a kind that is neither a path nor a name stands for: an object field, a file id or a day.
+	 * What a placeholder of a kind that is neither a path nor a name stands for: an object field, a file id, a day,
+	 * or, in a flow, a template the flow fills when it runs.
 	 *
 	 * @param array{kind: string, rest: string} $parts   The placeholder's kind and reference.
 	 * @param array<string, mixed>              $context See fill().
@@ -375,9 +416,29 @@ class ExampleSetValues {
 			'object' => $this->objectField(objects: $this->entries(context: $context, key: 'objects'), reference: $parts['rest']),
 			'file'   => $this->fileId(files: $this->entries(context: $context, key: 'files'), reference: $parts['rest']),
 			'date', 'datetime' => $this->moment->dayOrMoment(parts: $parts, today: ($context['today'] ?? null)),
+			'runtime' => $this->runtimeTemplate(expression: $parts['rest'], context: $context),
 			default  => null,
 		};
 	}//end otherValue()
+
+	/**
+	 * `{{runtime:assignee}}` in a flow becomes the flow's own template `{{ assignee }}`, which the flow fills per item
+	 * when it runs. Only a flow's rows may write one (its fill context sets RUNTIME); anywhere else it stays a gap.
+	 *
+	 * @param string               $expression What the flow template reads, such as `assignee`.
+	 * @param array<string, mixed> $context    See fill().
+	 *
+	 * @return string|null The flow template, or null outside a flow or for an empty expression.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-the-templates-it-fills-when-it-runs
+	 */
+	private function runtimeTemplate(string $expression, array $context): ?string {
+		if (($context[self::RUNTIME] ?? false) !== true || $expression === '') {
+			return null;
+		}
+
+		return '{{ '.$expression.' }}';
+	}//end runtimeTemplate()
 
 	/**
 	 * One map of entries of the context, empty when it has none.

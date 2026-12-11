@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\CredentialOrganisationController;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -43,18 +43,18 @@ use PHPUnit\Framework\TestCase;
  *
  * @uses \OCA\OpenRegister\Db\Organisation
  *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
  */
 class CredentialOrganisationControllerTest extends TestCase {
 
-	/** @var OrganisationServiceInterface&MockObject */
-	private OrganisationServiceInterface $organisationService;
+	/** @var TenancyInterface&MockObject */
+	private TenancyInterface $organisationService;
 
 	/** @var IUserSession&MockObject */
 	private IUserSession $userSession;
 
 	protected function setUp(): void {
-		$this->organisationService = $this->createMock(OrganisationServiceInterface::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 

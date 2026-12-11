@@ -47,6 +47,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\LockRunStep
  */
 final class RunLockRegistryTest extends TestCase {
 
@@ -69,9 +73,9 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->rows = $this->createMock(originalClassName: RunObjectLockMapper::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->rows = $this->createMock(RunObjectLockMapper::class);
 	}//end setUp()
 
 	/**
@@ -114,8 +118,8 @@ final class RunLockRegistryTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
@@ -259,8 +263,8 @@ final class RunLockRegistryTest extends TestCase {
 				$seen = $args;
 				return [
 					'object' => $this->lockedObject(self::RUN_A),
-					'register' => $this->createMock(Register::class),
-					'schema' => $this->createMock(Schema::class),
+					'register' => new Register(),
+					'schema' => new Schema(),
 				];
 			}
 		);

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
@@ -84,7 +86,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectService::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->createMock(RegisterMapper::class)
@@ -119,6 +121,6 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 		$schemaOnly = $formatter->format(['@self' => ['id' => 'u2', 'schema' => 9]], null)->jsonSerialize()['subline'];
 		$neither = $formatter->format(['@self' => ['id' => 'u3']], null)->jsonSerialize()['subline'];
 
-		$this->assertSame(['Open Register · Unknown Register · Unknown Schema', 'Open Register · Unknown Schema', 'Open Register'], [$both, $schemaOnly, $neither]);
+		$this->assertSame(['Open Register · Unknown register · Unknown schema', 'Open Register · Unknown schema', 'Open Register'], [$both, $schemaOnly, $neither]);
 	}//end testSublineNamesRegisterAndSchemaOnlyWhenKnown()
 }//end class

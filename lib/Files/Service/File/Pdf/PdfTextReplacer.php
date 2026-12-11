@@ -248,6 +248,8 @@ class PdfTextReplacer {
 	 * @return PDFDoc The loaded document.
 	 *
 	 * @throws PdfAnonymisationException When SAPP cannot load the bytes.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers document loading as a static factory.
 	 */
 	private function loadDocument(string $pdfBytes): PDFDoc {
 		try {
@@ -572,7 +574,7 @@ class PdfTextReplacer {
 	 * @return string Text with adjacent identical placeholders collapsed.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function collapseAdjacentDuplicatePlaceholders(string $text): string {
 		// Match `[TYPE: id]` followed by ([ \t\n\r_-]+ + same `[TYPE: id]`) one or more times.
@@ -602,6 +604,8 @@ class PdfTextReplacer {
 	 * @param bool|null $preserveStructure Caller-supplied tri-state option.
 	 *
 	 * @return StructurePreservation The result block for this no-op run.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers document loading as a static factory.
 	 */
 	private function measureNoOnStructurePreservation(string $pdfBytes, ?bool $preserveStructure): StructurePreservation {
 		$tagCountBefore = 0;
@@ -643,6 +647,8 @@ class PdfTextReplacer {
 	 * @throws PdfAnonymisationException When the bytes cannot be reparsed or the serialised result is empty.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers document loading as a static factory.
 	 */
 	public function sanitizeMetadata(string $pdfBytes, ?MetadataMask $mask = null): string {
 		$doc = PDFDoc::from_string(buffer: $pdfBytes);

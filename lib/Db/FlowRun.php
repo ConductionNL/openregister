@@ -75,6 +75,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setTriggeredBy(?string $triggeredBy)
  * @method string|null getRunAs()
  * @method void setRunAs(?string $runAs)
+ * @method string|null getCredentialIdentity()
+ * @method void setCredentialIdentity(?string $credentialIdentity)
  * @method string|null getTrigger()
  * @method void setTrigger(?string $trigger)
  * @method string|null getOrganisation()
@@ -333,6 +335,18 @@ class FlowRun extends Entity implements JsonSerializable {
 	protected ?string $runAs = null;
 
 	/**
+	 * The user whose credentials this run's steps resolve as.
+	 *
+	 * Separate from `triggeredBy` and `runAs` on purpose: a flow in `owner`
+	 * mode LENDS its owner's credential, and only a third field keeps that
+	 * attributable after the fact (shared-credentials-and-flows, design D4).
+	 * Resolved once, at queue time; null on runs queued before this column.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $credentialIdentity = null;
+
+	/**
 	 * What started the run (an event id, `manual`, `nc-flow`, `sub-flow`).
 	 *
 	 * @var string|null
@@ -473,6 +487,30 @@ class FlowRun extends Entity implements JsonSerializable {
 
 		return self::STATUS_COMPLETED;
 	}//end getOutcome()
+
+	/**
+	 * Serialise for a run LIST: everything but the working state, with how it ended.
+	 *
+	 * `marking`, `placeItems`, `items`, `context` and `log` are left out: a list
+	 * row shows none of them, and the log alone holds megabytes per run. The run
+	 * itself (`GET /api/flow-runs/{uuid}`) still serves them whole.
+	 *
+	 * @param string|null $outcome How the run ended, read without its log
+	 *                             ({@see FlowRunMapperInterface::outcomeOf()}); null means {@see getOutcome()}.
+	 *
+	 * @return array<string, mixed> The run as plain data.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function jsonSerializeSummary(?string $outcome=null): array {
+		$data = array_diff_key(
+			$this->jsonSerialize(),
+			array_flip(['marking', 'placeItems', 'items', 'context', 'log'])
+		);
+		$data['outcome'] = ($outcome ?? $this->getOutcome());
+
+		return $data;
+	}//end jsonSerializeSummary()
 
 	/**
 	 * Serialise for the API.

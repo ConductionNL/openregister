@@ -128,10 +128,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "widen nothing / mysql": {
@@ -315,10 +316,11 @@
             "columnsDeRequired": [],
             "columnsReRequired": [],
             "columnsDropped": [],
-            "columnsRetyped": []
+            "columnsRetyped": [],
+            "columnsDefaulted": []
         },
         "trace": [
-            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[]}"
+            "info [MagicMapper] Successfully updated table structure {\"tableName\":\"openregister_table_1_2\",\"columnsAdded\":[],\"columnsDeRequired\":[],\"columnsReRequired\":[],\"columnsDropped\":[],\"columnsRetyped\":[],\"columnsDefaulted\":[]}"
         ]
     },
     "widen nothing / postgres": {

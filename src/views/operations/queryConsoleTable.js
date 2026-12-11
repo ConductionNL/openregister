@@ -6,7 +6,7 @@
  * `groups` buckets is the table; each record is
  * flattened to dotted paths, and a list value is written as its JSON.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -115,7 +116,7 @@ class ShareGrantorTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider manageScopes */
+	#[DataProvider('manageScopes')]
 	public function testAShareOfAWholeSchemaOrAWriteShareNeedsTheManageRight(string $scope, string $permissions): void {
 		$this->targets->method('callerReadsObject')->willReturn(true);
 		$this->gate->method('mayManage')->willReturnCallback(fn (Schema $s): bool => false);
@@ -126,7 +127,7 @@ class ShareGrantorTest extends TestCase {
 		);
 	}
 
-	/** @dataProvider manageScopes */
+	#[DataProvider('manageScopes')]
 	public function testASchemaManagerMayGrantIt(string $scope, string $permissions): void {
 		$this->gate->expects($this->once())->method('mayManage')->with($this->identicalTo($this->schema))->willReturn(true);
 

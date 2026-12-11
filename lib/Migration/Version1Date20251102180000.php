@@ -97,7 +97,8 @@ class Version1Date20251102180000 extends SimpleMigrationStep {
 					Types::JSON,
 					[
 						'notnull' => false,
-						'default' => '[]',
+						// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+						'default' => null,
 						'comment' => 'Array of Nextcloud group IDs that have access to this organisation',
 					]
 				);

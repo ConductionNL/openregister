@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Import;
+namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -294,8 +294,8 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 	}
 
 	private function pack(array $definition): void {
-		$pack = $this->createMock(MigrationPack::class);
-		$pack->method('getDefinitionArray')->willReturn($definition);
+		$pack = new MigrationPack();
+		$pack->setDefinition(json_encode($definition));
 		$this->packService->method('findByPackSlug')->willReturn($pack);
 	}
 

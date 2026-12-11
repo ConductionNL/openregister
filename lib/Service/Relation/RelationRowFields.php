@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ObjectRelation;
 /**
  * Shapes the fields of the relation rows ObjectRelationService writes and reads; holds no state.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationRowFields {
 	/**
@@ -40,7 +40,7 @@ final class RelationRowFields {
 	 *
 	 * @return array<string, mixed> The row's first fields.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function splitLink(ObjectEntity $from, ObjectEntity $to): array {
 		return $this->objectLink(from: $from, to: $to) + ['origin' => ObjectRelation::ORIGIN_SPLIT];
@@ -54,7 +54,7 @@ final class RelationRowFields {
 	 *
 	 * @return array<string, mixed> The row's first fields.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function derivedLink(ObjectEntity $from, ObjectEntity $to): array {
 		return $this->objectLink(from: $from, to: $to) + ['origin' => ObjectRelation::ORIGIN_DERIVE];
@@ -87,7 +87,7 @@ final class RelationRowFields {
 	 *
 	 * @return int|null The id.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function asInt(mixed $value): ?int {
 		if (is_numeric($value) === false) {
@@ -105,7 +105,7 @@ final class RelationRowFields {
 	 *
 	 * @return bool True when it carries a value.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function hasValue(array $data, int|string $property): bool {
 		return array_key_exists($property, $data) === true && $data[$property] !== null && $data[$property] !== '';
@@ -118,7 +118,7 @@ final class RelationRowFields {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordOf(array $inherited): array|null {
 		if ($inherited === []) {
@@ -140,7 +140,7 @@ final class RelationRowFields {
 	 *
 	 * @throws InvalidArgumentException When the address is not a resolvable web address.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function externalTarget(string $url, string|null $title): array {
 		$url = trim($url);
@@ -163,7 +163,7 @@ final class RelationRowFields {
 	 *
 	 * @return array<string, mixed> The far side's scope.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function reversedScope(array $scope): array {
 		return [
@@ -182,7 +182,7 @@ final class RelationRowFields {
 	 *
 	 * @return array<string, mixed>|null The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function descriptorOfType(array $descriptors, string $type): array|null {
 		foreach ($descriptors as $descriptor) {

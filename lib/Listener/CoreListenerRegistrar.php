@@ -42,6 +42,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use OCP\Authentication\Events\TokenInvalidatedEvent;
 
 /**
  * Subscribes the Core area's listeners, one public slot per position.
@@ -75,6 +76,19 @@ final class CoreListenerRegistrar {
 	public static function identityClaims(IRegistrationContext $context): void {
 		$context->registerEventListener(UserLoggedInEvent::class, IdentityClaimsLoginListener::class);
 	}//end identityClaims()
+
+	/**
+	 * A revoked personal token takes its grant with it (scoped-api-tokens 1.1c).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function personalTokenGrantRevoked(IRegistrationContext $context): void {
+		$context->registerEventListener(TokenInvalidatedEvent::class, PersonalTokenGrantRevokedListener::class);
+	}//end personalTokenGrantRevoked()
 
 	/**
 	 * A service account signs in with its tokens only: any other sign-in is
@@ -195,6 +209,32 @@ final class CoreListenerRegistrar {
 	}//end objectStateDeleteGuard()
 
 	/**
+	 * An object in a lifecycle state that declares `refusesDelete: true` refuses its delete.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateDeleteGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletingEvent::class, StateDeleteGuardListener::class);
+	}//end stateDeleteGuard()
+
+	/**
+	 * A move takes the row away without a delete: a state that refuses delete refuses it there as well.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateLeavingGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectLeavingEvent::class, StateDeleteGuardListener::class);
+	}//end stateLeavingGuard()
+
+	/**
 	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -235,6 +275,19 @@ final class CoreListenerRegistrar {
 		$context->registerTeamResourceProvider(ObjectTeamResourceProvider::class);
 		$context->registerEventListener(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
 	}//end teamResources()
+
+	/**
+	 * A register's share into Files follows its filesShare switch at once, not only at the daily reconcile.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function registerFilesShare(IRegistrationContext $context): void {
+		$context->registerEventListener(RegisterUpdatedEvent::class, RegisterFilesShareListener::class);
+	}//end registerFilesShare()
 
 	/**
 	 * A schema's identity values do not change once an object exists.
@@ -287,6 +340,21 @@ final class CoreListenerRegistrar {
 	}//end facetCache()
 
 	/**
+	 * Keep the unified search index current on every object write (unified-search-index-table 1.2).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function searchIndex(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectCreatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, SearchIndexListener::class);
+	}//end searchIndex()
+
+	/**
 	 * A transition becomes an interval a history filter can join.
 	 *
 	 * The listener never fails the move: the projection is derived and
@@ -312,8 +380,8 @@ final class CoreListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function semanticProviders(IRegistrationContext $context): void {
-		foreach (SemanticProviderCacheListener::EVENTS as $semanticProviderEvent) {
-			$context->registerEventListener($semanticProviderEvent, SemanticProviderCacheListener::class);
+		foreach (SemanticProviderCacheListener::EVENTS as $providerEvent) {
+			$context->registerEventListener($providerEvent, SemanticProviderCacheListener::class);
 		}
 	}//end semanticProviders()
 

@@ -9,7 +9,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+  @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
 -->
 <template>
 	<NcAppContent>
@@ -97,9 +97,11 @@
 					</div>
 
 					<div class="register-api__samples">
+						<!-- eslint-disable vue/no-bare-strings-in-template -- sample language names, not prose -->
 						<h4>curl</h4>
 						<pre>{{ samples(operation).curl }}</pre>
 						<h4>JavaScript</h4>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 						<pre>{{ samples(operation).fetch }}</pre>
 					</div>
 				</details>
@@ -135,7 +137,7 @@ const API_BASE = '/apps/openregister/api'
 /**
  * The text a response shows: its JSON, indented, or its text as it came.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {*} data The response data.
  * @return {string} The text.
  */
@@ -149,7 +151,7 @@ export function responseText(data) {
 /**
  * An empty value per path parameter of every operation, keyed by operation.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {Array<object>} groups The operation groups.
  * @return {object} The values.
  */
@@ -165,6 +167,11 @@ export function emptyPathValues(groups) {
 	return values
 }
 
+/**
+ * The API page of a register: try its operations as the signed-in user.
+ *
+ * @visual exclude {Covered by tests/e2e/ci/api-explorer.spec.ts, which drives the page against a live instance.}
+ */
 export default {
 	name: 'RegisterApi',
 
@@ -213,7 +220,7 @@ export default {
 		/**
 		 * The base URL the samples address.
 		 *
-		 * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
 		 * @return {string} The URL.
 		 */
 		instanceUrl() {
@@ -238,7 +245,7 @@ export default {
 		/**
 		 * Read the register's OpenAPI description and list its operations.
 		 *
-		 * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -274,7 +281,7 @@ export default {
 		/**
 		 * The curl and fetch samples of an operation with the values typed so far.
 		 *
-		 * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
 		 * @param {object} operation The operation.
 		 * @return {{url: string, curl: string, fetch: string}} The samples.
 		 */
@@ -297,7 +304,7 @@ export default {
 		 * Run an operation as the signed-in user and keep its status and body.
 		 * An error answer is a result too: its status and body are shown.
 		 *
-		 * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
 		 * @param {object} operation The operation.
 		 * @return {Promise<void>}
 		 */

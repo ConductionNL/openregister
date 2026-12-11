@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -56,9 +56,24 @@ final class ExpiryDeclaration {
 	public const ACTION_ANONYMISE = 'anonymise';
 
 	/**
+	 * Put the object in the archive: read-only, out of the working views, still readable and searchable.
+	 */
+	public const ACTION_ARCHIVE = 'archive';
+
+	/**
+	 * Keep the object for good: the sweep clears its expiry and never takes it again.
+	 */
+	public const ACTION_KEEP = 'keep_indefinite';
+
+	/**
 	 * The actions an expiry block may name.
 	 */
-	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE];
+	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE, self::ACTION_ARCHIVE, self::ACTION_KEEP];
+
+	/**
+	 * Other names an object's action field may carry, as a retention rule register writes them (openregister#2743).
+	 */
+	public const ACTION_ALIASES = ['destroy' => self::ACTION_DELETE];
 
 	/**
 	 * Keys that identify an object rather than answer anything; an anonymisation never empties them.
@@ -86,7 +101,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return mixed The block as written, or null when absent.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function rawBlock(?array $configuration): mixed {
 		$annotation = ($configuration[self::ANNOTATION] ?? null);
@@ -105,7 +120,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return array<int, string> The faults.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -130,7 +145,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function of(Schema $schema): ?self {
 		$configuration = $schema->getConfiguration();
@@ -139,7 +154,7 @@ final class ExpiryDeclaration {
 		}
 
 		$block = self::rawBlock(configuration: $configuration);
-		if ($block === null || self::faults(block: $block, properties: ($schema->getProperties() ?? [])) !== []) {
+		if ($block === null || self::faults(block: $block, properties: $schema->getProperties()) !== []) {
 			return null;
 		}
 
@@ -156,13 +171,13 @@ final class ExpiryDeclaration {
 	}//end of()
 
 	/**
-	 * The action for one object: its action field's value when that is a known action, else the default.
+	 * The action for one object: its action field's value when that is a known action (or alias), else the default.
 	 *
 	 * @param array<string, mixed> $data The object's data.
 	 *
-	 * @return string delete or anonymise.
+	 * @return string One of {@see self::ACTIONS}.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function actionFor(array $data): string {
 		if ($this->actionField === null) {
@@ -170,6 +185,10 @@ final class ExpiryDeclaration {
 		}
 
 		$value = ($data[$this->actionField] ?? null);
+		if (is_string($value) === true && isset(self::ACTION_ALIASES[$value]) === true) {
+			return self::ACTION_ALIASES[$value];
+		}
+
 		if (is_string($value) === true && in_array($value, self::ACTIONS, true) === true) {
 			return $value;
 		}
@@ -187,7 +206,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return array<string, mixed> The anonymised data.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function anonymised(array $data): array {
 		$out = [];
@@ -217,7 +236,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @throws ValidationException When the expiry is not a date.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function stampRequestedExpiry(Schema $schema, ObjectEntity $object, array $selfData): void {
 		if (array_key_exists('expires', $selfData) === false || self::of(schema: $schema) === null) {

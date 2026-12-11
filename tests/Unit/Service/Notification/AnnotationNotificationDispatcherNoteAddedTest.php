@@ -8,7 +8,7 @@
  * note's author and excerpt, never delivered to the author or to a user who
  * cannot read the object, and delivered to nobody without a read check.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);
@@ -92,6 +92,22 @@ use Psr\Log\NullLogger;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectReadRights::class)]
 #[UsesClass(PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\InAppNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 
 	/**

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GrantActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\GrantQuery;
 use OCA\OpenRegister\Db\Schema\SchemaGrantEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -76,9 +77,7 @@ class SchemaGrantEvaluatorMatchGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider outcomes
-	 */
+	#[DataProvider('outcomes')]
 	public function testMatchOutcome(array $match, ?array $data, ?string $objectOrganisation, ?string $activeOrganisation, bool $expected): void {
 		$this->assertSame($expected, $this->allows($match, $data, $objectOrganisation, $activeOrganisation));
 	}

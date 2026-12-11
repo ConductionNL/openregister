@@ -73,8 +73,8 @@ final class F04MasterRecomputeInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testTheClassImplementsItsInterface(string $class, string $interface): void {
-		$this->assertTrue(condition: interface_exists($interface), message: $interface . ' exists');
-		$this->assertTrue(condition: is_subclass_of($class, $interface), message: $class . ' implements ' . $interface);
+		$this->assertTrue(interface_exists($interface), $interface . ' exists');
+		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -89,12 +89,12 @@ final class F04MasterRecomputeInterfaceBindingsTest extends TestCase {
 	#[DataProvider('hiddenClasses')]
 	public function testTheRegistrarBindsTheInterface(string $class, string $interface, ?string $registrar): void {
 		if ($registrar === null) {
-			$this->assertFalse(condition: class_exists($interface), message: $interface . ' is an interface; its component builds the class');
+			$this->assertFalse(class_exists($interface), $interface . ' is an interface; its component builds the class');
 			return;
 		}
 
 		$bound = (constant($registrar . '::BINDINGS')[$interface] ?? null);
-		$this->assertSame(expected: $class, actual: $bound, message: $interface . ' is bound in ' . $registrar);
+		$this->assertSame($class, $bound, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 
 	/**
@@ -118,9 +118,9 @@ final class F04MasterRecomputeInterfaceBindingsTest extends TestCase {
 		sort($naming);
 
 		$this->assertSame(
-			expected: self::LEFT[$class] ?? [],
-			actual: $naming,
-			message: $class . ' is named outside lib/' . $component . '; type the caller against ' . $interface
+			self::LEFT[$class] ?? [],
+			$naming,
+			$class . ' is named outside lib/' . $component . '; type the caller against ' . $interface
 		);
 	}//end testNoOtherComponentNamesTheClass()
 

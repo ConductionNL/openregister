@@ -41,7 +41,7 @@ use OCA\OpenRegister\Exception\ConditionGroupException;
  * is held here rather than imported because the handler's copy is private; it
  * is covered by a test that fails if the two drift.
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ConditionGroupParser {
 
@@ -88,7 +88,7 @@ final class ConditionGroupParser {
 	 *
 	 * @throws ConditionGroupException When the parameter is not a valid group tree.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function parse(mixed $where): ConditionGroup {
 		$decoded = $this->decoded(where: $where);

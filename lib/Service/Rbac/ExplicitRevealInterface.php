@@ -51,7 +51,7 @@ interface ExplicitRevealInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function grantFor(string $objectId, string $reveal): void;
 
@@ -69,7 +69,21 @@ interface ExplicitRevealInterface {
 	 *
 	 * @throws ExplicitRevealQueryException When the query names such a property.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function refuseOracleQuery(array $query, ?Schema $schema): void;
+
+	/**
+	 * Run server code that needs explicit-reveal values unmasked and may filter on them.
+	 *
+	 * For code that matches on such a value and never hands it out, such as the
+	 * identifier match seam.
+	 *
+	 * @param callable $operation The code.
+	 *
+	 * @return mixed What the code returns.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function trustedDuring(callable $operation): mixed;
 }//end interface

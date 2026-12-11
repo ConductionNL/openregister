@@ -4,7 +4,7 @@
  * Reading an object at a draft version through show(): a draft the caller may not see
  * answers like a missing object.
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -58,8 +58,34 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @uses   \OCA\OpenRegister\Controller\Support\DraftVersionRead
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\GeoServices
+ * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectReadOptions
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectRequestParams
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectStore
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
+ * @uses \OCA\OpenRegister\Controller\Support\ShowServices
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @uses \OCA\OpenRegister\Controller\Support\EmptyValueStripper
+ * @uses \OCA\OpenRegister\Controller\Support\ShownEntity
+ * @uses \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Service\Object\VerbListing
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 
@@ -142,5 +168,27 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Not Found'], $response->getData());
+	}
+
+	public function testAVisibleDraftIsRenderedMergedAndStampedWithItsVersion(): void {
+		$draft = new \OCA\OpenRegister\Db\DraftVersion();
+		$draft->setName('Spelling fix');
+		$draft->setBaseVersion('1.0.0');
+		$this->drafts->expects($this->once())->method('find')->willReturn($draft);
+		$this->drafts->expects($this->once())->method('merged')->willReturn(['title' => 'New title']);
+		$this->objectService->method('renderEntity')->willReturnCallback(
+			static function (ObjectEntity $entity): array {
+				return ['title' => $entity->getObject()['title'], '@self' => ['id' => 'obj-1']];
+			}
+		);
+
+		$response = $this->controller->show('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('New title', $response->getData()['title']);
+		$this->assertSame(
+			['key' => 'update-1', 'name' => 'Spelling fix', 'base' => '1.0.0'],
+			$response->getData()['@self']['_version']
+		);
 	}
 }//end class

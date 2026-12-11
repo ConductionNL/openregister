@@ -544,12 +544,12 @@ test.describe('running a flow', () => {
 				{
 					id: 'start',
 					type: 'openregister.set-fields',
-					config: { fields: { touched: RUN_ID } },
+					config: { set: { touched: RUN_ID } },
 				},
 				{
 					id: 'middle',
 					type: 'openregister.set-fields',
-					config: { fields: { second: RUN_ID } },
+					config: { set: { second: RUN_ID } },
 					exit: true,
 				},
 			],
@@ -586,21 +586,44 @@ test.describe('running a flow', () => {
 	 * its step visibly. The engine being replaced logged "skipped" at info and
 	 * reported the run a success.
 	 */
-	test('an unresolvable node fails its step instead of being skipped', async ({
+	test('an unresolvable node is refused before it can run, naming the node', async ({
 		request,
 	}) => {
 		// A BARE node type — exactly what the old builder produced — on the NODE,
 		// where the engine actually looks. Carried on the edge (as this fixture
 		// used to) the flow is refused as pre-inversion before any node runs, so
 		// the test proved nothing about unresolvable NODES.
-		const flow = await createFlow(request, {
-			nodes: [
-				{ id: 'start', type: 'set-fields', config: {} },
-				{ id: 'middle', type: 'openregister.end', config: {} },
-			],
-			edges: [{ id: 'first', from: 'start', to: 'middle' }],
-		})
+		//
+		// The engine now refuses such a version at PUBLISH: a step that cannot
+		// run only fails once earlier steps have made changes that do not roll
+		// back, so it never gets a published version. Assert the refusal names
+		// the node.
+		const flow = await createFlow(
+			request,
+			{
+				nodes: [
+					{ id: 'start', type: 'set-fields', config: {} },
+					{ id: 'middle', type: 'openregister.end', config: {} },
+				],
+				edges: [{ id: 'first', from: 'start', to: 'middle' }],
+			},
+			{ publish: false },
+		)
 
+		const published = await request.post(
+			`/apps/openregister/api/flows/${flow.id}/publish`,
+		)
+		expect(
+			published.status(),
+			'an unresolvable node must not reach a published version',
+		).toBe(409)
+		const refusal = String((await published.json()).detail ?? '')
+		expect(refusal).toContain('"set-fields" (step start)')
+		expect(refusal).toContain('not namespaced')
+
+		// A test run walks the draft, and there the node must FAIL its step
+		// visibly. The engine being replaced logged "skipped" at info and
+		// reported the run a success.
 		const run = await request.post('/apps/openregister/api/flow-runs/test', {
 			data: { flowId: flow.id },
 		})
@@ -638,6 +661,16 @@ test.describe('running a flow', () => {
  *
  * Run them with OR_UI_E2E=1 against an instance provisioned from this checkout.
  */
+/**
+ * Open the flow's verbs: Publish, Create draft version and Deprecate live in the
+ * sidebar header's action menu (CnFlowSidebar #secondary-actions), not as buttons.
+ *
+ * @param {import('@playwright/test').Page} page The page on a flow's editor.
+ */
+async function openFlowActions(page) {
+	await page.locator('.app-sidebar-header').getByRole('button', { name: 'Actions' }).click({ timeout: 15000 })
+}
+
 test.describe('the Flows page', () => {
 	test.skip(
 		process.env.OR_UI_E2E !== '1',
@@ -666,12 +699,12 @@ test.describe('the Flows page', () => {
 				{
 					id: 'start',
 					type: 'openregister.set-fields',
-					config: { fields: { touched: RUN_ID } },
+					config: { set: { touched: RUN_ID } },
 				},
 				{
 					id: 'middle',
 					type: 'openregister.set-fields',
-					config: { fields: { second: RUN_ID } },
+					config: { set: { second: RUN_ID } },
 					exit: true,
 				},
 			],
@@ -725,14 +758,20 @@ test.describe('the Flows page', () => {
 	})
 
 	test('a failed run names the step it stopped at', async ({ page, request }) => {
-		const flow = await createFlow(request, {
-			name: `${RUN_ID} failing`,
-			nodes: [
-				{ id: 'start', type: 'set-fields', config: {} },
-				{ id: 'middle', type: 'openregister.end', config: {} },
-			],
-			edges: [{ id: 'first', from: 'start', to: 'middle' }],
-		})
+		// A bare node type cannot be published (see 'an unresolvable node is
+		// refused before it can run'); a test run walks the draft.
+		const flow = await createFlow(
+			request,
+			{
+				name: `${RUN_ID} failing`,
+				nodes: [
+					{ id: 'start', type: 'set-fields', config: {} },
+					{ id: 'middle', type: 'openregister.end', config: {} },
+				],
+				edges: [{ id: 'first', from: 'start', to: 'middle' }],
+			},
+			{ publish: false },
+		)
 
 		const ran = await request.post('/apps/openregister/api/flow-runs/test', {
 			data: { flowId: flow.id },
@@ -816,8 +855,9 @@ test.describe('the Flows page', () => {
 		// it teaches everyone to re-run rather than to look.
 		const settle = { timeout: 15000 }
 
+		// A published version shows its semantic version.
 		await expect(page.locator('[data-testid="flow-version"]')).toHaveText(
-			'v1',
+			'v1.0.0',
 			settle,
 		)
 		await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText(
@@ -826,6 +866,7 @@ test.describe('the Flows page', () => {
 		)
 
 		// A published version offers a draft, and does NOT offer Publish again.
+		await openFlowActions(page)
 		await expect(page.locator('[data-testid="flow-create-draft"]')).toBeVisible(
 			settle,
 		)
@@ -861,10 +902,13 @@ test.describe('the Flows page', () => {
 			{ timeout: 15000 },
 		)
 
+		await openFlowActions(page)
 		await expect(page.locator('[data-testid="flow-publish"]')).toBeVisible({
 			timeout: 15000,
 		})
 		await page.locator('[data-testid="flow-publish"]').click()
+		// Publishing confirms the version number in a dialog first.
+		await page.locator('[data-testid="flow-publish-confirm"]').click({ timeout: 15000 })
 
 		// 🔑 ASSERT THE BADGE, NOT THE CLICK. A button that posts and silently
 		// fails looks exactly like one that worked; the badge only says
@@ -891,7 +935,9 @@ test.describe('the Flows page', () => {
 
 		// The header-actions slot renders. It was documented from the start and
 		// wired to nothing — this button shipped into the void on hermiq.
-		await expect(page.getByRole('button', { name: 'New flow' })).toBeVisible({
+		// The primary action links to the new-flow route, so it renders as a link styled as a button.
+		// Scoped to the header CTA: rows of flows other specs named "New flow" carry the same accessible name.
+		await expect(page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })).toBeVisible({
 			timeout: 15000,
 		})
 	})

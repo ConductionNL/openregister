@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -69,6 +69,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class RecordTemplateServiceTest extends TestCase {
 
@@ -91,7 +92,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 	 */
 	public function testAGroupMemberWhoMayCreateSeesTheSharedTemplate(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true];
@@ -111,7 +112,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
 	 */
 	public function testAMemberWithoutCreateRightsIsNotOfferedTheTemplate(): void {
 		$this->creators = ['anna|meldingen' => true, 'carla|meldingen' => false];
@@ -128,7 +129,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testAPrivateTemplateIsTheOwnersOnly(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true];
@@ -145,7 +146,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testOnlyTheOwnerOrAnAdministratorChangesIt(): void {
 		$this->creators = ['anna|meldingen' => true, 'bert|meldingen' => true, 'admin|meldingen' => true];
@@ -170,7 +171,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testNoTemplateForASchemaTheCallerMayNotCreateIn(): void {
 		$this->creators = ['carla|meldingen' => false];
@@ -185,7 +186,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testUnusableInputIsRefusedWithItsFindings(): void {
 		$this->creators = ['anna|meldingen' => true];
@@ -214,7 +215,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function testAMissingTemplateIs404(): void {
 		$service = $this->service();
@@ -227,7 +228,7 @@ class RecordTemplateServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
+	 * @spec openspec/specs/record-templates/spec.md#scenario-a-user-without-create-rights-is-not-offered-the-template
 	 */
 	public function testAnUnreadableSchemaOffersNothing(): void {
 		$this->creators = ['anna|meldingen' => true];

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DeckCardService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\DeckPlatform;
 use OCA\OpenRegister\Service\DeckLinkService;
@@ -68,9 +69,7 @@ class DeckRowMappingTest extends TestCase {
 		];
 	}//end labels()
 
-	/**
-	 * @dataProvider labels
-	 */
+	#[DataProvider('labels')]
 	public function testLabel(array $values, array $expected): void {
 		foreach ([DeckCardService::class, DeckLinkService::class] as $class) {
 			$this->assertSame($expected, $this->call($class, 'mapLabel', self::entity($values)), $class);
@@ -92,9 +91,7 @@ class DeckRowMappingTest extends TestCase {
 		];
 	}//end assignees()
 
-	/**
-	 * @dataProvider assignees
-	 */
+	#[DataProvider('assignees')]
 	public function testAssignee(array $values, array $expected): void {
 		foreach ([DeckCardService::class, DeckLinkService::class] as $class) {
 			$this->assertSame($expected, $this->call($class, 'mapAssignee', self::entity($values)), $class);

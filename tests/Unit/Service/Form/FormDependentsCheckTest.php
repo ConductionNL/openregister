@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 
 declare(strict_types=1);
@@ -47,6 +47,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Form\FormUnpublishRun
  * @uses \OCA\OpenRegister\Service\Form\MappedField
  * @uses \OCA\OpenRegister\Service\Form\PublishedForm
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class FormDependentsCheckTest extends TestCase {
 

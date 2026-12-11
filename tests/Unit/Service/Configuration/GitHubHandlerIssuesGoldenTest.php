@@ -30,6 +30,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
@@ -123,10 +124,10 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 	 * @param string $token The token.
 	 * @param array $args The arguments.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testListIssuesMatchesTheRecording(string $token, array $args): void {
 		$actual = $this->listWith(token: $token, args: $args);
 		$golden = json_decode((string)file_get_contents(__DIR__ . '/fixtures/github-issues-golden.json'), true);

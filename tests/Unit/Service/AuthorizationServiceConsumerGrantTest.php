@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -83,6 +83,7 @@ class AuthorizationServiceConsumerGrantTest extends TestCase {
 	 */
 	private function service(TokenGrantSource $grants): AuthorizationService {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturn(true);
 		$user->method('getUID')->willReturn('leverancier');
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($user);

@@ -54,6 +54,6 @@ final class ObjectTranslationRequest {
 		public readonly string $fromLong,
 		public readonly string $toLong,
 	) {
-		$this->data = (array)($object->getObject() ?? []);
+		$this->data = (array)($object->getObject());
 	}//end __construct()
 }//end class

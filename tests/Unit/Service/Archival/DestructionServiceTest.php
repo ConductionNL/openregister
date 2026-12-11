@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJob;
@@ -138,17 +138,10 @@ class DestructionServiceTest extends TestCase {
 		$this->setupMockUser('archivaris-1');
 
 		// Mock finding the excluded object for date extension.
-		$mockObject = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getRetention', 'setRetention'])
-			->getMock();
-		$mockObject->method('getRetention')->willReturn([
-			'archiefactiedatum' => '2025-01-01',
-		]);
-		$mockObject->expects($this->once())->method('setRetention');
-		$this->objectMapper->method('find')->willReturn($mockObject);
-		$this->objectMapper->method('update')->willReturn($mockObject);
+		$object = new ObjectEntity();
+		$object->setRetention(['archiefactiedatum' => '2025-01-01']);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->objectMapper->expects($this->once())->method('update')->with($object)->willReturn($object);
 
 		$list = [
 			'status' => DestructionService::STATUS_IN_REVIEW,
@@ -166,6 +159,9 @@ class DestructionServiceTest extends TestCase {
 		$this->assertEquals(DestructionService::STATUS_APPROVED, $result['status']);
 		$this->assertEquals(1, $result['objectCount']);
 		$this->assertCount(1, $result['excludedObjects']);
+		// The excluded object's date moved by the default period, the move recorded.
+		$this->assertSame(expected: '2026-01-01', actual: $object->getRetention()['archiefactiedatum']);
+		$this->assertCount(expectedCount: 1, haystack: $object->getRetention()['exclusionHistory']);
 	}
 
 	/**
@@ -174,15 +170,10 @@ class DestructionServiceTest extends TestCase {
 	public function testRejectList(): void {
 		$this->setupMockUser('archivaris-1');
 
-		$mockObject = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getRetention', 'setRetention'])
-			->getMock();
-		$mockObject->method('getRetention')->willReturn(['archiefactiedatum' => '2025-01-01']);
-		$mockObject->expects($this->once())->method('setRetention');
-		$this->objectMapper->method('find')->willReturn($mockObject);
-		$this->objectMapper->method('update')->willReturn($mockObject);
+		$object = new ObjectEntity();
+		$object->setRetention(['archiefactiedatum' => '2025-01-01']);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->objectMapper->expects($this->once())->method('update')->with($object)->willReturn($object);
 
 		$list = [
 			'status' => DestructionService::STATUS_IN_REVIEW,
@@ -196,6 +187,11 @@ class DestructionServiceTest extends TestCase {
 		$this->assertEquals(DestructionService::STATUS_REJECTED, $result['status']);
 		$this->assertCount(1, $result['rejections']);
 		$this->assertEquals('Selectielijst niet actueel', $result['rejections'][0]['reason']);
+		$this->assertSame(expected: '2026-01-01', actual: $object->getRetention()['archiefactiedatum']);
+		$this->assertSame(
+			expected: 'Destruction list rejected: Selectielijst niet actueel',
+			actual: $object->getRetention()['exclusionHistory'][0]['reason']
+		);
 	}
 
 	/**

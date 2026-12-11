@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\RecordTemplate;
 /**
  * A change to one record template: which template, the fields sent and whether only those are set.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 final class TemplateChange {
 	/**

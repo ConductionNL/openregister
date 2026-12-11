@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 
 /**
  * Every public method of MagicMapper, as the union of its role interfaces.
@@ -57,13 +58,7 @@ interface MagicMapperInterface extends
 	MagicObjectLockInterface,
 	MagicAccessPredicateInterface,
 	MagicObjectSearchInterface,
-	MagicStatisticsInterface {
-	/**
-	 * Table name prefix for register+schema-specific tables.
-	 *
-	 * NOTE: Does NOT include 'oc_' prefix as Nextcloud's QueryBuilder adds that automatically.
-	 *
-	 * @internal Used by MagicTableHandler
-	 */
-	public const TABLE_PREFIX = 'openregister_table_';
+	MagicStatisticsInterface,
+	ObjectTablesInterface {
+	// TABLE_PREFIX (without the 'oc_' prefix the QueryBuilder adds) is declared on ObjectTablesInterface.
 }//end interface

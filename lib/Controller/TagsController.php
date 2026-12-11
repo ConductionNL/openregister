@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -99,6 +100,7 @@ class TagsController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
 	#[AnonRateLimit(limit: 120, period: 60)]
+	#[UserRateLimit(limit: 600, period: 60)]
 	public function getAllTags(): JSONResponse {
 		// @PublicPage opens this route past the group-locked app gate so a
 		// consuming app (e.g. OpenCatalogi) can populate its label picker even
@@ -343,7 +345,7 @@ class TagsController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 response, or null when the caller may update the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function refuseWithoutUpdateRight(ObjectEntity $object): ?JSONResponse {
 		if ($this->mayUpdate(object: $object) === true) {

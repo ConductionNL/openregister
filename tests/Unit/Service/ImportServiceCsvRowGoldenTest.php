@@ -36,6 +36,7 @@ use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Import\ImportTarget
  * @uses \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
+ * @uses \OCA\OpenRegister\Listener\CollectionHint
+ * @uses \OCA\OpenRegister\Listener\NotifyPushBatch
  */
 class ImportServiceCsvRowGoldenTest extends TestCase {
 	use PassThroughL10nTrait;
@@ -91,9 +94,7 @@ class ImportServiceCsvRowGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCsvRowGolden(string $who): void {
 		$groups = $this->createMock(IGroupManager::class);
 		$adminGroup = $this->createMock(IGroup::class);

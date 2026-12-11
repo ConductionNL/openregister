@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode;
 use OCA\OpenRegister\Service\WriteCause;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,19 +65,44 @@ class FlowLocator implements FlowLocatorInterface {
 	private array $flowMemo = [];
 
 	/**
+	 * The object service, resolved on the first object lookup.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowLocatorStores         $stores        The flow, trigger index and version mappers.
-	 * @param ObjectOperationsInterface $objectService Loads the object a run is about.
-	 * @param LoggerInterface           $logger        Records refusals and failures.
+	 * The object service comes from the container on first use, not here:
+	 * the native flow trigger listener asks this locator which flows listen on
+	 * EVERY file write, delete, share and tag event, and building the object
+	 * service is ~10 ms of construction. Only resolving a run's object needs it.
+	 *
+	 * @param FlowLocatorStores  $stores    The flow, trigger index and version mappers.
+	 * @param ContainerInterface $container Resolves the object service that loads the object a run is about.
+	 * @param LoggerInterface    $logger    Records refusals and failures.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly FlowLocatorStores $stores,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 
 	}//end __construct()
+
+	/**
+	 * The object service that loads the object a run is about.
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * Load a flow document by its id.
@@ -145,7 +171,7 @@ class FlowLocator implements FlowLocatorInterface {
 		}
 
 		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
+			$object = WriteCause::asLookup(fn () => $this->objects()->find(
 				id: $ref->id,
 				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
 				_rbac: false,

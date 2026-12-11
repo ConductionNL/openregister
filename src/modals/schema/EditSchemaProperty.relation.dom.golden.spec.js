@@ -196,3 +196,20 @@ describe('EditSchemaProperty relation fields (writes)', () => {
 		wrapper.unmount()
 	})
 })
+
+describe('EditSchemaProperty option lists', () => {
+	it('hands the meaning picker its option list, not the helper that builds it', async () => {
+		schemaStore.schemaPropertyKey = 'p'
+		schemaStore.schemaItem = { title: 'S', properties: { p: { type: 'string' } } }
+		const wrapper = mount(EditSchemaProperty, {
+			global: { stubs: Object.fromEntries(NC.map((name) => [name, mockStub(name)])) },
+		})
+		await flushPromises()
+
+		const pickers = wrapper.findAllComponents({ name: 'NcSelect' })
+		const lists = pickers.map((picker) => picker.vm.$attrs.options ?? picker.props('options'))
+		expect(lists.length).toBeGreaterThan(0)
+		expect(lists.filter((list) => typeof list === 'function')).toEqual([])
+		wrapper.unmount()
+	})
+})

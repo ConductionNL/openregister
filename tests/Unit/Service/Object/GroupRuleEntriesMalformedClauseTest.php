@@ -9,11 +9,12 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\GroupRuleEntries;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,7 @@ class GroupRuleEntriesMalformedClauseTest extends TestCase {
 			->grants(entry: ['user' => 'alice', 'match' => $clause], request: $request);
 	}//end grants()
 
-	/**
-	 * @dataProvider malformedClauses
-	 */
+	#[DataProvider('malformedClauses')]
 	public function testAMalformedClauseRefuses(mixed $clause): void {
 		$this->assertFalse($this->grants($clause));
 	}//end testAMalformedClauseRefuses()

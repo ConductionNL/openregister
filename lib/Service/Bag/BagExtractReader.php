@@ -36,7 +36,7 @@ use InvalidArgumentException;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 final class BagExtractReader {
 
@@ -79,7 +79,7 @@ final class BagExtractReader {
 	 *
 	 * @throws InvalidArgumentException When the file cannot be read or is no extract.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function rows(string $path): Generator {
 		$handle = false;
@@ -112,7 +112,7 @@ final class BagExtractReader {
 	 *
 	 * @return array<string, mixed>|null The data.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function mapRecord(array $record): ?array {
 		$data = [];
@@ -204,12 +204,7 @@ final class BagExtractReader {
 		rewind($handle);
 		$line = json_decode(trim((string) $first), true);
 		if ($next !== false && is_array($line) === true && array_is_list($line) === false && self::isFeatureCollection(document: $line) === false) {
-			while (($text = fgets($handle)) !== false) {
-				$record = json_decode(trim($text), true);
-				if (is_array($record) === true) {
-					yield from self::recordRows(records: [$record]);
-				}
-			}
+			yield from self::lineRows(handle: $handle);
 
 			return;
 		}
@@ -229,6 +224,22 @@ final class BagExtractReader {
 
 		yield from self::recordRows(records: $document);
 	}//end jsonRows()
+
+	/**
+	 * The rows of a JSON extract with one object per line; a line that is not an object is skipped.
+	 *
+	 * @param resource $handle The open file, at its start.
+	 *
+	 * @return Generator<int, array<string, mixed>> The rows.
+	 */
+	private static function lineRows($handle): Generator {
+		while (($text = fgets($handle)) !== false) {
+			$record = json_decode(trim($text), true);
+			if (is_array($record) === true) {
+				yield from self::recordRows(records: [$record]);
+			}
+		}
+	}//end lineRows()
 
 	/**
 	 * Whether a decoded document is a GeoJSON FeatureCollection.

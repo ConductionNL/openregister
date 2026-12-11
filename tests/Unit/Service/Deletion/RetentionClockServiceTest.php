@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -146,6 +146,14 @@ final class RetentionClockServiceTest extends TestCase {
 		self::assertSame(RetentionClockService::RULE_NO_ARCHIVE, $clocks['archive']['rule']);
 		self::assertNull($clocks['conflict']);
 	}//end testAnObjectWithNoActivityAndNoActionDateNamesWhyEachIsAbsent()
+
+	public function testAnUnreadableActionDateCountsAsNoArchiveClock(): void {
+		$clocks = $this->service(null)->clocksFor($this->object(['archiefactiedatum' => 'not a date at all']));
+
+		self::assertNull($clocks['archive']['date']);
+		self::assertSame(RetentionClockService::RULE_NO_ARCHIVE, $clocks['archive']['rule']);
+		self::assertNull($clocks['conflict']);
+	}//end testAnUnreadableActionDateCountsAsNoArchiveClock()
 
 	public function testOneClockAloneIsNeverAConflict(): void {
 		// Only the AVG clock is set, and it has passed. There is no second

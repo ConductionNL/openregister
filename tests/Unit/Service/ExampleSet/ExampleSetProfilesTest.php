@@ -45,12 +45,12 @@ class ExampleSetProfilesTest extends ExampleSetTestCase {
 			today: new DateTimeImmutable('2026-10-07')
 		);
 
-		$this->assertSame(expected: 'Vergunningverlener', actual: $profile['headline']);
-		$this->assertSame(expected: 'Vergunningverlener, teamleider', actual: $profile['role']);
-		$this->assertSame(expected: 'Vergunningen', actual: $profile['organisation']);
-		$this->assertSame(expected: ['2026-10-05', '2026-10-14'], actual: [$profile['absence']['firstDay'], $profile['absence']['lastDay']]);
-		$this->assertSame(expected: ['away', 'Buiten'], actual: [$profile['status']['status'], $profile['status']['message']]);
-		$this->assertNull(actual: $profiles->fromPerson(person: ['function' => 'Intaker'], today: new DateTimeImmutable())['absence']);
+		$this->assertSame('Vergunningverlener', $profile['headline']);
+		$this->assertSame('Vergunningverlener, teamleider', $profile['role']);
+		$this->assertSame('Vergunningen', $profile['organisation']);
+		$this->assertSame(['2026-10-05', '2026-10-14'], [$profile['absence']['firstDay'], $profile['absence']['lastDay']]);
+		$this->assertSame(['away', 'Buiten'], [$profile['status']['status'], $profile['status']['message']]);
+		$this->assertNull($profiles->fromPerson(person: ['function' => 'Intaker'], today: new DateTimeImmutable())['absence']);
 	}//end testAProfileIsReadFromTheCastPerson()
 
 	/**
@@ -114,10 +114,10 @@ class ExampleSetProfilesTest extends ExampleSetTestCase {
 
 		$people->install(install: new ExampleSetAccountsInstall(plan: $plan, terms: new ExampleSetAccountTerms(set: (string) $plan['set'], adopt: ['adopted.one'], password: 'pw')), record: $record);
 
-		$this->assertSame(expected: ['sanne.bakker'], actual: array_keys($written));
-		$this->assertSame(expected: 'Vergunningverlener', actual: $written['sanne.bakker']['headline']);
-		$this->assertSame(expected: ['adopted.one'], actual: array_keys($filled));
-		$this->assertSame(expected: 'Iets', actual: $filled['adopted.one']['headline']);
+		$this->assertSame(['sanne.bakker'], array_keys($written));
+		$this->assertSame('Vergunningverlener', $written['sanne.bakker']['headline']);
+		$this->assertSame(['adopted.one'], array_keys($filled));
+		$this->assertSame('Iets', $filled['adopted.one']['headline']);
 	}//end testACreatedAccountGetsItsProfileAndAnAdoptedOneWhatItLacks()
 
 	/**
@@ -145,7 +145,7 @@ class ExampleSetProfilesTest extends ExampleSetTestCase {
 
 		$reasons = $profiles->fillMissing(uid: 'pieter', profile: ['headline' => 'Woo-coördinator', 'role' => 'Iets anders', 'organisation' => 'Woo en informatie', 'absence' => null, 'status' => null]);
 
-		$this->assertSame(expected: [], actual: $reasons);
-		$this->assertSame(expected: ['headline' => 'Woo-coördinator', 'role' => 'Woo-coördinator', 'organisation' => 'Woo en informatie'], actual: $values);
+		$this->assertSame([], $reasons);
+		$this->assertSame(['headline' => 'Woo-coördinator', 'role' => 'Woo-coördinator', 'organisation' => 'Woo en informatie'], $values);
 	}//end testFillingInWritesOnlyEmptyProperties()
 }//end class

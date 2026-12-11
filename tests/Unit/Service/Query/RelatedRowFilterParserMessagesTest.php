@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -81,10 +82,10 @@ class RelatedRowFilterParserMessagesTest extends TestCase {
 	 * @param array<string, mixed> $query   The request query.
 	 * @param string               $message The message, or its start.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusalMessage(array $query, string $message): void {
 		$key = array_key_first($query);
 

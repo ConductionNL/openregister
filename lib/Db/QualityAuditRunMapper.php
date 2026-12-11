@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<QualityAuditRun>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInterface {
 
@@ -67,7 +67,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such run exists.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function find(int $id): QualityAuditRun {
 		$qb = $this->db->getQueryBuilder();
@@ -86,7 +86,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @return QualityAuditRun[] The runs.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function findByAudit(int $auditId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -108,7 +108,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @return QualityAuditRun The stored run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function persist(QualityAuditRun $run): QualityAuditRun {
 		if ($run->getId() === null) {
@@ -130,7 +130,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function addFailures(int $runId, array $failures): void {
 		foreach ($failures as $failure) {
@@ -155,7 +155,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @return QualityAuditFailure[] The failures.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function findFailures(int $runId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -184,7 +184,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function deleteByAudit(int $auditId): void {
 		$runIds = [];

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\FileRenamedEvent;
 use OCA\OpenRegister\Event\FileUnlockedEvent;
 use OCA\OpenRegister\Event\FileVersionRestoredEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,12 +67,12 @@ class ObjectFileEventsTest extends TestCase {
 	/**
 	 * The event keeps what it was constructed with, by name and by position, and data defaults to empty.
 	 *
-	 * @dataProvider events
 	 *
 	 * @param class-string $class The event class.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('events')]
 	public function testTheEventHandsBackWhatItWasGiven(string $class): void {
 		$named = new $class(objectUuid: 'obj-1', fileId: 7, data: ['from' => 'a']);
 		$this->assertInstanceOf(Event::class, $named);

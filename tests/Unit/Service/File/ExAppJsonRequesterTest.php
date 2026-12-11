@@ -29,6 +29,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ExAppJsonRequester
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ExAppJsonRequesterTest extends TestCase {
 

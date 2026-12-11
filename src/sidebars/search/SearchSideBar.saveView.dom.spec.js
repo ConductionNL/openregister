@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * The rendered save-view section of the search sidebar and the sidebar's own
  * events: saving the current search as a new view, renaming, saving and
@@ -10,7 +11,12 @@
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnViewPresentationPicker: mockStub('CnViewPresentationPicker'),
 	CnIndexSidebar: {
@@ -137,7 +143,7 @@ const ACTIVE = { id: 7, name: 'My pets', description: 'Mine', isPublic: true, is
 async function sidebar({ store = {}, state = {} } = {}) {
 	stores.navigationStore = lenient({ sidebarState: { search: true }, setSidebarState: jest.fn() })
 	stores.objectStore = lenient({
-		searchParams: { search: 'cats', filters: { colour: ['black'] } },
+		searchParams: { _search: 'cats', filters: { colour: ['black'] } },
 		updateSearchParams: jest.fn(),
 		refetchSearchCollection: jest.fn(),
 		setSearchVisibleColumns: jest.fn(),
@@ -198,7 +204,6 @@ beforeEach(() => {
 	globalThis.OC = {
 		getCurrentUser: () => ({ uid: 'me' }),
 		requestToken: 'tok',
-		Notification: { showTemporary: jest.fn() },
 	}
 })
 
@@ -254,7 +259,7 @@ describe('search sidebar save-view section', () => {
 			presentation: { viewType: 'table' },
 		})
 		expect(wrapper.vm.viewsStore.fetchViews).toHaveBeenCalled()
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('View saved successfully!')
+		expect(showSuccess).toHaveBeenCalledWith('View saved successfully!')
 		expect(wrapper.find('.saveViewForm').exists()).toBe(false)
 		expect(wrapper.find('.activeViewActions').exists()).toBe(true)
 		expect(nameField(wrapper).attributes('modelvalue')).toBe('Black cats')
@@ -313,7 +318,7 @@ describe('search sidebar save-view section', () => {
 			description: 'Mine',
 			isPublic: true,
 		}))
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('View updated successfully!')
+		expect(showSuccess).toHaveBeenCalledWith('View updated successfully!')
 	})
 
 	it('locks saving an active view whose name is blank', async () => {
@@ -372,7 +377,7 @@ describe('search sidebar events', () => {
 		await flushPromises()
 
 		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith('search', false)
-		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, { search: '  black   cat ' })
+		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, { _search: '  black   cat ' })
 		expect(wrapper.vm.searchTerms).toEqual(['black', 'cat'])
 		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(2, {
 			filters: { colour: ['black'], size: ['small'] },

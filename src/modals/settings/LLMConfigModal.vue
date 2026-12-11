@@ -1,7 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
-		:name="t('openregister', 'LLM Configuration')"
+		:name="t('openregister', 'LLM configuration')"
 		size="large"
 		@closing="$emit('closing')">
 		<div class="llm-config-content">
@@ -24,22 +24,22 @@
 				<LlmProviderSelect
 					v-model="selectedEmbeddingProvider"
 					:options="embeddingProviderOptions"
-					:title="t('openregister', 'Embedding Provider')"
+					:title="t('openregister', 'Embedding provider')"
 					:description="
 						t('openregister', 'For vector embeddings and semantic search')
 					"
-					:inputLabel="t('openregister', 'Embedding Provider')"
+					:inputLabel="t('openregister', 'Embedding provider')"
 					@update:modelValue="handleEmbeddingProviderChange" />
 
 				<!-- Chat Provider -->
 				<LlmProviderSelect
 					v-model="selectedChatProvider"
 					:options="chatProviderOptions"
-					:title="t('openregister', 'Chat Provider (RAG)')"
+					:title="t('openregister', 'Chat provider (RAG)')"
 					:description="
 						t('openregister', 'For chat and retrieval-augmented generation')
 					"
-					:inputLabel="t('openregister', 'Chat Provider')" />
+					:inputLabel="t('openregister', 'Chat provider')" />
 			</div>
 
 			<!-- Embedding Provider Configuration -->
@@ -49,7 +49,7 @@
 					&& selectedEmbeddingProvider.id === 'openai'
 				"
 				class="config-section">
-				<h3>{{ t('openregister', 'OpenAI Embedding Configuration') }}</h3>
+				<h3>{{ t('openregister', 'OpenAI embedding configuration') }}</h3>
 
 				<LlmApiKeyField
 					id="openai-api-key"
@@ -59,17 +59,18 @@
 				<LlmModelSelect
 					v-model="openaiConfig.model"
 					labelFor="openai-model"
-					:label="t('openregister', 'Embedding Model')"
-					inputLabel="Openai Config Model"
+					:label="t('openregister', 'Embedding model')"
+					:inputLabel="t('openregister', 'Embedding model')"
 					:options="openaiModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ dimensions }} dimensions • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 
 				<div class="form-group">
 					<label for="openai-org">{{
-						t('openregister', 'Organization ID (Optional)')
+						t('openregister', 'Organization ID (optional)')
 					}}</label>
+					<!-- eslint-disable vue/no-bare-strings-in-template -- an example value, not prose -->
 					<input
 						id="openai-org"
 						v-model="openaiConfig.organizationId"
@@ -77,6 +78,7 @@
 						autocomplete="off"
 						placeholder="org-..."
 						class="input-field" />
+					<!-- eslint-enable vue/no-bare-strings-in-template -->
 				</div>
 			</div>
 
@@ -87,7 +89,7 @@
 					&& selectedEmbeddingProvider.id === 'ollama'
 				"
 				class="config-section">
-				<h3>{{ t('openregister', 'Ollama Embedding Configuration') }}</h3>
+				<h3>{{ t('openregister', 'Ollama embedding configuration') }}</h3>
 
 				<LlmOllamaUrlField
 					id="ollama-url"
@@ -96,8 +98,8 @@
 				<LlmOllamaModelSelect
 					id="ollama-model"
 					v-model="ollamaConfig.model"
-					:label="t('openregister', 'Model Name')"
-					inputLabel="Ollama Config Model"
+					:label="t('openregister', 'Model name')"
+					:inputLabel="t('openregister', 'Model name')"
 					:options="ollamaModelOptions" />
 			</div>
 
@@ -109,7 +111,7 @@
 				"
 				class="config-section">
 				<h3>
-					{{ t('openregister', 'Fireworks AI Embedding Configuration') }}
+					{{ t('openregister', 'Fireworks AI embedding configuration') }}
 				</h3>
 
 				<LlmApiKeyField
@@ -120,23 +122,25 @@
 				<LlmModelSelect
 					v-model="fireworksConfig.embeddingModel"
 					labelFor="fireworks-embedding-model"
-					:label="t('openregister', 'Embedding Model')"
-					inputLabel="Fireworks Config Embedding Model"
+					:label="t('openregister', 'Embedding model')"
+					:inputLabel="t('openregister', 'Embedding model')"
 					:options="fireworksEmbeddingModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ dimensions }} dimensions • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 
 				<div class="form-group">
 					<label for="fireworks-base-url">{{
-						t('openregister', 'Base URL (Optional)')
+						t('openregister', 'Base URL (optional)')
 					}}</label>
+					<!-- eslint-disable vue/no-bare-strings-in-template -- an example value, not prose -->
 					<input
 						id="fireworks-base-url"
 						v-model="fireworksConfig.baseUrl"
 						type="text"
 						placeholder="https://api.fireworks.ai/inference/v1"
 						class="input-field" />
+					<!-- eslint-enable vue/no-bare-strings-in-template -->
 					<small>{{
 						t(
 							'openregister',
@@ -151,7 +155,7 @@
 			<div
 				v-if="selectedChatProvider && selectedChatProvider.id === 'openai'"
 				class="config-section">
-				<h3>{{ t('openregister', 'OpenAI Chat Settings') }}</h3>
+				<h3>{{ t('openregister', 'OpenAI chat settings') }}</h3>
 
 				<LlmApiKeyField
 					v-if="selectedEmbeddingProvider?.id !== 'openai'"
@@ -162,11 +166,11 @@
 				<LlmModelSelect
 					v-model="openaiConfig.chatModel"
 					labelFor="openai-chat-model"
-					:label="t('openregister', 'Chat Model')"
-					inputLabel="Openai Config Chat Model"
+					:label="t('openregister', 'Chat model')"
+					:inputLabel="t('openregister', 'Chat model')"
 					:options="openaiChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ contextWindow }} tokens • {{ cost }}/1M tokens</template>
+					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ t('openregister', '{cost} per million tokens', { cost }) }}</template>
 				</LlmModelSelect>
 			</div>
 
@@ -176,7 +180,7 @@
 					selectedChatProvider && selectedChatProvider.id === 'fireworks'
 				"
 				class="config-section">
-				<h3>{{ t('openregister', 'Fireworks AI Chat Settings') }}</h3>
+				<h3>{{ t('openregister', 'Fireworks AI chat settings') }}</h3>
 
 				<LlmApiKeyField
 					v-if="selectedEmbeddingProvider?.id !== 'fireworks'"
@@ -187,11 +191,11 @@
 				<LlmModelSelect
 					v-model="fireworksConfig.chatModel"
 					labelFor="fireworks-chat-model"
-					:label="t('openregister', 'Chat Model')"
-					inputLabel="Fireworks Config Chat Model"
+					:label="t('openregister', 'Chat model')"
+					:inputLabel="t('openregister', 'Chat model')"
 					:options="fireworksChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ contextWindow }} tokens • {{ cost }}</template>
+					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 			</div>
 
@@ -199,7 +203,7 @@
 			<div
 				v-if="selectedChatProvider && selectedChatProvider.id === 'ollama'"
 				class="config-section">
-				<h3>{{ t('openregister', 'Ollama Chat Settings') }}</h3>
+				<h3>{{ t('openregister', 'Ollama chat settings') }}</h3>
 
 				<LlmOllamaUrlField
 					v-if="selectedEmbeddingProvider?.id !== 'ollama'"
@@ -209,14 +213,14 @@
 				<LlmOllamaModelSelect
 					id="ollama-chat-model"
 					v-model="ollamaConfig.chatModel"
-					:label="t('openregister', 'Chat Model')"
-					inputLabel="Ollama Config Chat Model"
+					:label="t('openregister', 'Chat model')"
+					:inputLabel="t('openregister', 'Chat model')"
 					:options="ollamaModelOptions" />
 			</div>
 
 			<!-- Vector Search Backend -->
 			<div class="config-section">
-				<h3>{{ t('openregister', 'Vector Search Backend') }}</h3>
+				<h3>{{ t('openregister', 'Vector search backend') }}</h3>
 				<p class="section-description">
 					{{
 						t(
@@ -228,11 +232,11 @@
 
 				<div class="form-group">
 					<label for="vector-backend">{{
-						t('openregister', 'Search Method')
+						t('openregister', 'Search method')
 					}}</label>
 					<NcSelect
 						v-model="selectedVectorBackend"
-						inputLabel="Selected Vector Backend"
+						:inputLabel="t('openregister', 'Search method')"
 						:options="vectorBackendOptions"
 						label="name"
 						:placeholder="t('openregister', 'Select backend')"
@@ -258,7 +262,7 @@
 								</div>
 								<small>{{ description }}</small>
 								<small v-if="!available" class="warning-text"
-									>⚠️ Not available</small
+									>⚠️ {{ t('openregister', 'Not available') }}</small
 								>
 							</div>
 						</template>
@@ -276,7 +280,7 @@
 
 			<!-- AI Features -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '✨ AI Features') }}</h3>
+				<h3>{{ t('openregister', '✨ AI features') }}</h3>
 				<div class="features-grid">
 					<NcCheckboxRadioSwitch
 						v-for="feature in aiFeatures"
@@ -310,7 +314,7 @@
 					{{
 						testingEmbedding
 							? t('openregister', 'Testing…')
-							: t('openregister', 'Test Embedding')
+							: t('openregister', 'Test embedding')
 					}}
 				</NcButton>
 
@@ -327,7 +331,7 @@
 					{{
 						testingChat
 							? t('openregister', 'Testing…')
-							: t('openregister', 'Test Chat')
+							: t('openregister', 'Test chat')
 					}}
 				</NcButton>
 
@@ -343,7 +347,7 @@
 					{{
 						clearingEmbeddings
 							? t('openregister', 'Clearing…')
-							: t('openregister', 'Clear All Embeddings')
+							: t('openregister', 'Clear all embeddings')
 					}}
 				</NcButton>
 
@@ -352,14 +356,14 @@
 					v-if="embeddingTestResult"
 					class="test-result-inline"
 					:class="embeddingTestResult.success ? 'success' : 'error'">
-					{{ embeddingTestResult.success ? '✅' : '❌' }} Embedding:
+					{{ embeddingTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Embedding test') }}:
 					{{ embeddingTestResult.message }}
 				</div>
 				<div
 					v-if="chatTestResult"
 					class="test-result-inline"
 					:class="chatTestResult.success ? 'success' : 'error'">
-					{{ chatTestResult.success ? '✅' : '❌' }} Chat:
+					{{ chatTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Chat test') }}:
 					{{ chatTestResult.message }}
 				</div>
 			</div>
@@ -371,17 +375,18 @@
 					@save="saveConfiguration" />
 			</div>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -475,7 +480,7 @@ export default {
 	name: 'LLMConfigModal',
 
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcSelect,
@@ -616,7 +621,7 @@ export default {
 		 */
 		async readSettings() {
 			const response = await axios.get(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 			)
 			applyLlmSettings(this, response.data)
 			if (usesOllama(this)) {
@@ -732,7 +737,7 @@ export default {
 		 */
 		async writeSettings() {
 			await axios.patch(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 				llmSettingsToSave(this),
 			)
 			showSuccess(
@@ -781,7 +786,7 @@ export default {
 		 */
 		async readOllamaModels() {
 			const response = await axios.get(
-				generateUrl('/apps/openregister/api/llm/ollama-models'),
+				generateUrl('/apps/openregister/api/v1/llm/ollama-models'),
 			)
 			if (response.data.success && response.data.models?.length > 0) {
 				this.ollamaModelOptions = response.data.models
@@ -810,7 +815,7 @@ export default {
 			this.clearingEmbeddings = true
 			try {
 				const response = await axios.delete(
-					generateUrl('/apps/openregister/api/vectors/clear-all'),
+					generateUrl('/apps/openregister/api/v1/vectors/clear-all'),
 				)
 				this.clearAnswered(response.data)
 			} catch (error) {
@@ -829,7 +834,7 @@ export default {
 		 */
 		clearAnswered(data) {
 			if (!data.success) {
-				this.clearFailed(data.error || 'Unknown error')
+				this.clearFailed(data.error || t('openregister', 'Unknown error'))
 				return
 			}
 			showSuccess(
@@ -884,12 +889,12 @@ export default {
 		 */
 		async fetchBackends() {
 			const dbResponse = await axios.get(
-				generateUrl('/apps/openregister/api/settings/database'),
+				generateUrl('/apps/openregister/api/v1/settings/database'),
 			)
 			const backends = vectorBackends(dbResponse.data)
 			this.vectorBackendOptions = backends
 			const llmResponse = await axios.get(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 			)
 			const vectorBackend = llmResponse.data.vectorConfig?.backend || 'php'
 			this.selectedVectorBackend =

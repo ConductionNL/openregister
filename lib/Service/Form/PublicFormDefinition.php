@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Reads a stored form for the public form page.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 class PublicFormDefinition {
 
@@ -81,7 +81,7 @@ class PublicFormDefinition {
 	 *
 	 * @return array{id: string, title: string, description: string, fields: array<int, array<string, mixed>>, steps: array<int, mixed>}|null The form.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function forVisitor(string $formId): ?array {
 		$body = $this->bodyOf(formId: $formId);
@@ -94,13 +94,20 @@ class PublicFormDefinition {
 			return null;
 		}
 
-		return [
+		$form = [
 			'id'          => $formId,
 			'title'       => (string)($body['title'] ?? $body['name'] ?? ''),
 			'description' => (string)($body['description'] ?? ''),
 			'fields'      => $this->fieldsOf(body: $body, writes: $writes),
 			'steps'       => self::listOf(value: ($body['steps'] ?? [])),
 		];
+
+		// Only a declared answer is passed on, so a form that declares nothing reads as before.
+		if (is_bool($body['indexable'] ?? null) === true) {
+			$form['indexable'] = $body['indexable'];
+		}
+
+		return $form;
 	}//end forVisitor()
 
 	/**
@@ -110,7 +117,7 @@ class PublicFormDefinition {
 	 *
 	 * @return bool True for `access: anonymous`, or no `access` and a public audience.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public static function opensToVisitors(array $body): bool {
 		if (array_key_exists('access', $body) === true) {
@@ -206,7 +213,7 @@ class PublicFormDefinition {
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public static function fieldsFromSchema(array $schema): array {
 		$fields = [];

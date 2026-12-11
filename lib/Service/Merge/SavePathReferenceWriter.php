@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * validation and the audit trail all apply. A refusal of any kind leaves the
  * object as it was and answers false; nothing is forced (design D-1).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final class SavePathReferenceWriter implements ReferenceWriterInterface {
 
@@ -60,7 +60,8 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	 *
 	 * @return bool True when the move was written.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {
@@ -69,7 +70,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 				return false;
 			}
 
-			$data = MergeService::normaliseRoundTripDates(data: ($entity->getObject() ?? []));
+			$data = RoundTripDates::normalise(data: ($entity->getObject() ?? []));
 			$data[$move->path] = $move->after;
 			$entity->setObject($data);
 			$this->objects->saveObject(

@@ -12,7 +12,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Settings\LlmSettingsController;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -122,7 +122,7 @@ class LlmSettingsControllerOllamaModelsGoldenTest extends TestCase {
 			$this->createMock(IDBConnection::class),
 			$this->createMock(ContainerInterface::class),
 			$settings,
-			$this->createMock(VectorizationService::class),
+			$this->createMock(EmbeddingAdministrationInterface::class),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(ConnectionReporter::class)
 		);

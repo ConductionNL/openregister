@@ -134,6 +134,62 @@ final class RequestMetricsStoreTest extends TestCase {
 	}//end testCacheTotalsArePerCacheAndOutcome()
 
 	/**
+	 * Database query rows are summed per operation, count and duration both, whatever their other labels.
+	 *
+	 * @return void
+	 */
+	public function testDbQueryTotalsAreSummedPerOperation(): void {
+		$rows = [
+			['entity_type' => 'select', 'entity_id' => '', 'status' => 'a', 'total' => '4', 'sum_ms' => '40'],
+			['entity_type' => 'select', 'entity_id' => '', 'status' => 'b', 'total' => '1', 'sum_ms' => '15'],
+			['entity_type' => 'insert', 'entity_id' => '', 'status' => '', 'total' => '2', 'sum_ms' => null],
+		];
+
+		$this->assertSame(
+			['select' => ['count' => 5, 'sumMs' => 55], 'insert' => ['count' => 2, 'sumMs' => 0]],
+			$this->store(rows: $rows)->dbQueryTotals()
+		);
+		$this->assertSame(['db_query'], $this->bound);
+	}//end testDbQueryTotalsAreSummedPerOperation()
+
+	/**
+	 * Bucket rows are listed one per operation and bucket, in the order read.
+	 *
+	 * @return void
+	 */
+	public function testDbBucketTotalsAreListedPerOperationAndBucket(): void {
+		$rows = [
+			['entity_type' => 'select', 'entity_id' => '', 'status' => '0.01', 'total' => '7', 'sum_ms' => null],
+			['entity_type' => 'select', 'entity_id' => '', 'status' => '+Inf', 'total' => '1', 'sum_ms' => null],
+		];
+
+		$this->assertSame(
+			[
+				['operation' => 'select', 'bucket' => '0.01', 'count' => 7],
+				['operation' => 'select', 'bucket' => '+Inf', 'count' => 1],
+			],
+			$this->store(rows: $rows)->dbBucketTotals()
+		);
+		$this->assertSame(['db_query_bucket'], $this->bound);
+	}//end testDbBucketTotalsAreListedPerOperationAndBucket()
+
+	/**
+	 * Slow query rows are counted per operation.
+	 *
+	 * @return void
+	 */
+	public function testDbSlowTotalsAreCountedPerOperation(): void {
+		$rows = [
+			['entity_type' => 'update', 'entity_id' => '', 'status' => 'a', 'total' => '2', 'sum_ms' => null],
+			['entity_type' => 'update', 'entity_id' => '', 'status' => 'b', 'total' => '3', 'sum_ms' => null],
+			['entity_type' => 'delete', 'entity_id' => '', 'status' => '', 'total' => null, 'sum_ms' => null],
+		];
+
+		$this->assertSame(['update' => 5, 'delete' => 0], $this->store(rows: $rows)->dbSlowTotals());
+		$this->assertSame(['db_slow_query'], $this->bound);
+	}//end testDbSlowTotalsAreCountedPerOperation()
+
+	/**
 	 * A store over a recording query builder.
 	 *
 	 * @param int                              $updated The rows the UPDATE reports.

@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SetupController;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;

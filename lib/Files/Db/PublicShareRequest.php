@@ -26,7 +26,7 @@ use DateTime;
  * The file, who shares it, who owns it, and when the link stops working
  * ({@see FileMapper::publishFile()}).
  *
- * @spec openspec/changes/file-publication-window/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+ * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
  */
 final class PublicShareRequest {
 	/**

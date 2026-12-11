@@ -59,8 +59,9 @@ class EmailLinksLinkGoldenTest extends TestCase {
 		$service->method('linkEmail')->willReturnCallback(
 			function (LinkTarget $target, EmailMessageRef $message): EmailLink {
 				$this->linked[] = [$target->objectUuid, $target->registerId, $target->schemaId(), $message->mailAccountId, $message->messageId, $message->uidForMatch()];
-				$link = $this->createMock(EmailLink::class);
-				$link->method('jsonSerialize')->willReturn(['link' => 'email']);
+				$link = new EmailLink();
+				$link->setObjectUuid($target->objectUuid);
+				$link->setMailAccountId($message->mailAccountId);
 				return $link;
 			}
 		);
@@ -91,7 +92,8 @@ class EmailLinksLinkGoldenTest extends TestCase {
 		$response = $this->controller(['mailAccountId' => '2', 'messageId' => '<m@x>', 'messageUid' => '77'])->link('reg', 'sch', 'uuid-1');
 		$this->controller(['mailAccountId' => '2', 'messageId' => '<m@x>'])->link('reg', 'sch', 'uuid-1');
 
-		$this->assertSame([201, ['link' => 'email']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['uuid-1', 2], [$response->getData()['objectUuid'], $response->getData()['mailAccountId']]);
 		$this->assertSame(
 			[
 				['uuid-1', 3, 4, 2, '<m@x>', (new EmailMessageRef(mailAccountId: 2, messageId: '<m@x>'))->withUid(uid: '77')->uidForMatch()],

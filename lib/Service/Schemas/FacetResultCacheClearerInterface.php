@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FacetResultCacheClearerInterface: what callers outside the Service component ask of FacetResultCacheClearer.
+ * FacetResultCacheClearerInterface: the old name of Core's facet-result cache clearer port.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,16 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-/**
- * Clearing cached facet results, as the schemas controller uses it. Only the
- * method that caller calls.
- */
-interface FacetResultCacheClearerInterface {
+use OCA\OpenRegister\Kernel\Contracts\Core\FacetResultCacheClearerInterface as CoreFacetResultCacheClearerInterface;
 
-	/**
-	 * Clear every cached facet result and facet label.
-	 *
-	 * @return void
-	 */
-	public function clearAll(): void;
+/**
+ * Kept for the callers inside Core that still use this name; every method is declared on the port.
+ */
+interface FacetResultCacheClearerInterface extends CoreFacetResultCacheClearerInterface {
 }//end interface

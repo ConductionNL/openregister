@@ -28,7 +28,6 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
-use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,11 +44,6 @@ class OpenRegisterAdminTest extends TestCase {
 	 * @var IConfig&MockObject
 	 */
 	private IConfig $config;
-
-	/**
-	 * @var IL10N&MockObject
-	 */
-	private IL10N $l10n;
 
 	/**
 	 * @var IAppManager&MockObject
@@ -75,14 +69,12 @@ class OpenRegisterAdminTest extends TestCase {
 		parent::setUp();
 
 		$this->config = $this->createMock(IConfig::class);
-		$this->l10n = $this->createMock(IL10N::class);
 		$this->appManager = $this->createMock(IAppManager::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->initialState = $this->createMock(IInitialState::class);
 
 		$this->admin = new OpenRegisterAdmin(
 			$this->config,
-			$this->l10n,
 			new PushStatusSources(appManager: $this->appManager, appConfig: $this->appConfig),
 			$this->initialState
 		);
@@ -146,4 +138,34 @@ class OpenRegisterAdminTest extends TestCase {
 		$this->assertSame('settings/admin', $result->getTemplateName());
 		$this->assertFalse($result->getParams()['mySetting']);
 	}//end testGetFormWithFalseSetting()
+
+	/**
+	 * With notify_push installed the status is active once a push got through, else unreachable.
+	 *
+	 * @return void
+	 */
+	public function testThePushStatusOfAnInstalledNotifyPush(): void {
+		$this->appManager->method('isInstalled')->with('notify_push')->willReturn(true);
+		$this->appConfig->method('getValueString')->with('openregister', 'push_available', '')->willReturnOnConsecutiveCalls('1', '', '0');
+		$provided = [];
+		$this->initialState->method('provideInitialState')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$provided): void {
+				$provided[] = [$key, $value];
+			}
+		);
+
+		$this->assertSame('active', $this->admin->getForm()->getParams()['pushStatus']);
+		$this->assertSame('unreachable', $this->admin->getForm()->getParams()['pushStatus']);
+		$this->assertSame('unreachable', $this->admin->getForm()->getParams()['pushStatus']);
+		$this->assertSame([['push_status', 'active'], ['push_status', 'unreachable'], ['push_status', 'unreachable']], $provided);
+	}//end testThePushStatusOfAnInstalledNotifyPush()
+
+	/**
+	 * The page binds no delegation name: only full administrators reach it.
+	 *
+	 * @return void
+	 */
+	public function testThePageHasNoDelegationName(): void {
+		$this->assertNull($this->admin->getName());
+	}//end testThePageHasNoDelegationName()
 }//end class

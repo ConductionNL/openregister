@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;

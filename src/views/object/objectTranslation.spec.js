@@ -6,7 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { canTranslate, draftedAndSkipped, registerLanguages, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, draftedAndSkipped, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
 
 describe('objectTranslation', () => {
 	it('reads the translatable properties in schema order', () => {
@@ -37,6 +37,28 @@ describe('objectTranslation', () => {
 		expect(object.title).toEqual({ nl: 'Vergunning', de: 'Genehmigung' })
 	})
 
+	it('builds on every language of the record, not the reader\'s negotiated strings', () => {
+		// An English reader's page holds the negotiated English text; the record holds nl and de too.
+		const page = { id: 'u', title: 'Permit', body: 'Text', code: 'A1' }
+		const all = { id: 'u', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', de: 'Text DE' }, code: 'A1' }
+		const base = withAllLanguages(page, all, ['title', 'body'])
+
+		expect(base).toEqual({ id: 'u', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', de: 'Text DE' }, code: 'A1' })
+		expect(withTranslations(base, { to: 'fr', translated: { title: 'Permis' } })).toEqual({
+			id: 'u',
+			title: { nl: 'Vergunning', en: 'Permit', fr: 'Permis' },
+			body: { nl: 'Tekst', de: 'Text DE' },
+			code: 'A1',
+		})
+		expect(page.title).toBe('Permit')
+	})
+
+	it('keeps a field the full read does not hold as a map, and has nothing to build on without the read', () => {
+		expect(withAllLanguages({ title: 'Oud' }, { title: 'Oud' }, ['title'])).toEqual({ title: 'Oud' })
+		expect(withAllLanguages({ title: 'Oud' }, null, ['title'])).toBeNull()
+		expect(withAllLanguages(null, { title: { nl: 'x' } }, ['title'])).toBeNull()
+	})
+
 	it('gives an empty field only its new slot', () => {
 		expect(withTranslations({ title: null }, { to: 'en', translated: { title: 'Permit' } })).toEqual({ title: { en: 'Permit' } })
 	})
@@ -53,5 +75,24 @@ describe('objectTranslation', () => {
 			skipped: [{ property: 'body', reason: 'encrypted-at-rest' }],
 		})
 		expect(draftedAndSkipped(null)).toEqual({ drafted: [], skipped: [] })
+	})
+})
+
+describe('sameRecord', () => {
+	const item = { id: 24, slug: 'zaken', uuid: 'u-1' }
+
+	it('matches by id, slug or uuid, as text', () => {
+		expect(sameRecord(item, '24')).toBe(item)
+		expect(sameRecord(item, 24)).toBe(item)
+		expect(sameRecord(item, 'zaken')).toBe(item)
+		expect(sameRecord(item, 'u-1')).toBe(item)
+	})
+
+	it('is null for another one, a missing item or an empty reference', () => {
+		expect(sameRecord(item, '25')).toBeNull()
+		expect(sameRecord(null, '24')).toBeNull()
+		expect(sameRecord(item, '')).toBeNull()
+		expect(sameRecord(item, undefined)).toBeNull()
+		expect(sameRecord({ id: null, slug: '' }, '')).toBeNull()
 	})
 })

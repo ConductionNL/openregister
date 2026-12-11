@@ -46,6 +46,6 @@ class FileExtractRouteTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: ['fileExtraction#extract'], actual: $names);
+		$this->assertSame(['fileExtraction#extract'], $names);
 	}//end testOneRouteAnswersFileExtract()
 }//end class

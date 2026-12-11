@@ -24,7 +24,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\GraphQL;
+namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner
  * @uses \OCA\OpenRegister\Exception\ReadOnlyQueryException
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class AdminQueryRunnerTest extends TestCase {
 

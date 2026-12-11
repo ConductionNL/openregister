@@ -41,7 +41,7 @@ class ExampleSetTaskChecksGoldenTest extends TestCase {
 	public function testTaskChecksMatchGolden(): void {
 		$actual = ['dates' => [], 'moment' => [], 'checklist' => []];
 		foreach ($this->dates() as $name => $data) {
-			$actual['dates'][$name] = ExampleSetTaskDates::refusal(data: $data);
+			$actual['dates'][$name] = ExampleSetTaskDates::refusal(data: $data, now: time());
 		}
 
 		$values = ['date' => '2024-01-02', 'moment' => '2024-01-02T10:00:00+02:00', 'blank' => ' ', 'garbage' => 'nope', 'int' => 5, 'null' => null];

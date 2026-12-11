@@ -25,9 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 
 /**
  * The schema being swept, its retention rules and the per-schema counters.
@@ -102,7 +102,7 @@ final class ArchivalSweep {
 		public readonly DateTimeInterface $now,
 	) {
 		$this->schemaSlug = $schema->getSlug() ?? (string)$schema->getId();
-		$this->tableName  = MagicMapperInterface::TABLE_PREFIX.((string)$register->getId()).'_'.((string)$schema->getId());
+		$this->tableName  = ObjectTablesInterface::TABLE_PREFIX.((string)$register->getId()).'_'.((string)$schema->getId());
 	}//end __construct()
 
 	/**

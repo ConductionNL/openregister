@@ -50,6 +50,8 @@ final class GivenDecision {
 	 * The fields written, plus the note under the note key when one was given.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function given(): array {
 		$given = $this->fields;

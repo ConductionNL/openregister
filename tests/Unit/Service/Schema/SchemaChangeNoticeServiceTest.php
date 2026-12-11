@@ -54,6 +54,9 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
@@ -132,8 +135,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 			new RouteCallers(recorder: $this->recorder, records: $this->callers),
 			$this->followers,
 			$this->changelog,
-			$this->registers,
-			$this->schemas,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
 			$this->permissions,
 			$this->users,
 			$this->notifications,
@@ -152,7 +154,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testTheGateShowsTwoSuppliersAndTheFollowers(): void {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
-		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding'];
+		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
 			->with($prefixes, $this->callback(static fn (DateTime $from): bool => abs($from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);
@@ -185,6 +187,30 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service()->routePrefixes($schema));
 	}//end testASchemaWithoutASlugHasNoAttributableRoutes()
+
+	public function testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([3, 4, 5]);
+		$blank = new Register();
+		$blank->setSlug('  ');
+		$zaken = new Register();
+		$zaken->setSlug('zaken');
+		$registers->method('find')->willReturnCallback(
+			static function (int $id) use ($blank, $zaken): Register {
+				if ($id === 3) {
+					throw new \RuntimeException('gone');
+				}
+
+				return ($id === 4) ? $blank : $zaken;
+			}
+		);
+		$this->registers = $registers;
+
+		$this->assertSame(
+			['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'],
+			$this->service()->routePrefixes(self::melding())
+		);
+	}//end testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing()
 
 	public function testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead(): void {
 		$this->callers->method('findCallersOfRoutes')->willReturn(

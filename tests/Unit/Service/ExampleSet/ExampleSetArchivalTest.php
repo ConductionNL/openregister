@@ -106,6 +106,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetArchivalTest extends ExampleSetTestCase {
 	/**
@@ -146,29 +148,29 @@ class ExampleSetArchivalTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$this->assertSame(
-			expected: ['notificationLeadDays' => 14, 'destructionListRegister' => 7],
-			actual: json_decode($this->appValues['openregister']['archival'], true),
-			message: 'the check writes nothing'
+			['notificationLeadDays' => 14, 'destructionListRegister' => 7],
+			json_decode($this->appValues['openregister']['archival'], true),
+			'the check writes nothing'
 		);
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['openregister/destruction-lists' => 'created'], actual: $report['archival']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['openregister/destruction-lists' => 'created'], $report['archival']);
 		$this->assertSame(
-			expected: ['notificationLeadDays' => 14, 'destructionListRegister' => 41, 'destructionListSchema' => 42],
-			actual: json_decode($this->appValues['openregister']['archival'], true)
+			['notificationLeadDays' => 14, 'destructionListRegister' => 41, 'destructionListSchema' => 42],
+			json_decode($this->appValues['openregister']['archival'], true)
 		);
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: ['openregister/destruction-lists' => 'kept'], actual: $again['archival']);
+		$this->assertSame(['openregister/destruction-lists' => 'kept'], $again['archival']);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
+		$this->assertSame([], $removed['failed']);
 		$this->assertSame(
-			expected: ['notificationLeadDays' => 14, 'destructionListRegister' => 7],
-			actual: json_decode($this->appValues['openregister']['archival'], true)
+			['notificationLeadDays' => 14, 'destructionListRegister' => 7],
+			json_decode($this->appValues['openregister']['archival'], true)
 		);
 	}//end testTheRegisterAndSchemaAreMergedAndPutBackOnRemove()
 
@@ -186,19 +188,19 @@ class ExampleSetArchivalTest extends ExampleSetTestCase {
 			'destructionListSchema'   => '{{schema:destruction-lists/destructionList}}',
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 
 		$setting = json_decode($this->appValues['openregister']['archival'], true);
 		$setting['destructionListSchema'] = 99;
 		$this->appValues['openregister']['archival'] = (string) json_encode($setting);
 
-		$this->assertSame(expected: [], actual: $this->remover->remove(set: 'demo')['failed']);
-		$this->assertSame(expected: ['destructionListSchema' => 99], actual: json_decode($this->appValues['openregister']['archival'], true));
+		$this->assertSame([], $this->remover->remove(set: 'demo')['failed']);
+		$this->assertSame(['destructionListSchema' => 99], json_decode($this->appValues['openregister']['archival'], true));
 
 		$this->appValues = [];
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 		$this->remover->remove(set: 'demo');
-		$this->assertArrayNotHasKey(key: 'archival', array: ($this->appValues['openregister'] ?? []), message: 'nothing was there, nothing stays');
+		$this->assertArrayNotHasKey('archival', ($this->appValues['openregister'] ?? []), 'nothing was there, nothing stays');
 	}//end testRemoveLeavesWhatAnAdministratorChanged()
 
 	/**
@@ -211,14 +213,14 @@ class ExampleSetArchivalTest extends ExampleSetTestCase {
 	public function testAnUnknownKeyOrAMissingRegisterIsRefused(): void {
 		$this->castWithArchival(setting: ['destructionListRegister' => '{{register:destruction-lists}}', 'destructionBatchSize' => 5]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'destructionBatchSize', haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('destructionBatchSize', $refusals[0]);
 
 		$this->castWithArchival(setting: ['destructionListRegister' => '{{register:nowhere}}']);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'cannot resolve', haystack: $refusals[0]);
-		$this->assertArrayNotHasKey(key: 'archival', array: ($this->appValues['openregister'] ?? []));
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('cannot resolve', $refusals[0]);
+		$this->assertArrayNotHasKey('archival', ($this->appValues['openregister'] ?? []));
 	}//end testAnUnknownKeyOrAMissingRegisterIsRefused()
 
 	/**

@@ -104,7 +104,7 @@ describe('EditableCell', () => {
 		const c = ctx({ editing: true, draft: 'Z-2' })
 		await method('save', c)
 		expect(axios.patch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/3/7/u-1',
+			'/index.php/apps/openregister/api/v1/objects/3/7/u-1',
 			{ reference: 'Z-2' },
 		)
 		expect(c.shown).toBe('Z-2')

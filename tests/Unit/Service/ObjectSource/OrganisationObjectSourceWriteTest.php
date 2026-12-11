@@ -297,7 +297,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->organisationMapper->expects($this->never())->method('save');
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(\OCA\OpenRegister\Exception\SourcedObjectNotFoundException::class);
 		// The same wording an absent organisation gets. Asserting on it is what
 		// keeps a later "helpful" error message from leaking existence.
 		$this->expectExceptionMessage('does not exist');
@@ -413,4 +413,28 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 	}//end testDeleteIsRefusedAndPointsAtMerging()
 
-}//end class
+
+	/**
+	 * A read of one organisation carries the reader's write authority as `@self.can`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function testAReadSaysWhetherTheReaderMayWrite(): void {
+		$this->actingUser();
+		$organisation = $this->organisation(uuid: 'org-uuid', name: 'Gemeente Utrecht');
+		$organisation->addUser('alice');
+		$this->organisationMapper->method('findByUuidFollowingMerge')->willReturn($organisation);
+		$this->organisationService->method('isOrganisationAdmin')->willReturnOnConsecutiveCalls(false, true);
+		$source = new SourcedTable(new RegisterSchema(new Register(), new Schema()));
+
+		$member = $this->provider()->find(source: $source, id: 'org-uuid');
+		$this->assertNotNull($member);
+		$this->assertSame(['update' => false, 'manage' => false], $member->getCan());
+
+		$administrator = $this->provider()->find(source: $source, id: 'org-uuid');
+		$this->assertNotNull($administrator);
+		$this->assertSame(['update' => true, 'manage' => true], $administrator->getCan());
+	}//end testAReadSaysWhetherTheReaderMayWrite()
+}

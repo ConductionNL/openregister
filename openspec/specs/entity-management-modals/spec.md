@@ -52,6 +52,13 @@ Every `Delete{Entity}.vue` modal (e.g. `DeleteApplication.vue`, `DeleteConfigura
 - **THEN** the modal MUST call `sourceStore.deleteSource(sourceStore.sourceItem)`
 - **AND** on success it MUST call `closeDialog()` which sets `navigationStore.setDialog(null)`
 
+#### Scenario: Deleting the object whose page is open leaves that page
+- **GIVEN** the user is on `/objects/:register/:schema/:id` and deletes that object through `DeleteObject.vue`
+- **WHEN** the store reports the delete succeeded
+- **THEN** the modal MUST clear `objectStore.objectItem` and replace the route with `/objects`, so the browser no longer holds a url that names a deleted object (openregister#774)
+- **AND** a delete started from another page or for another object MUST leave the route as it is
+- @e2e exclude client-side routing; covered by Jest (DeleteObject.golden.spec.js)
+
 #### Scenario: Copy single object names the duplicate
 - **GIVEN** the user opens `CopyObject.vue` for object `abc-123` and enters a new name
 - **WHEN** `copyObject()` runs
@@ -80,11 +87,55 @@ Bulk-operation modals (`MassDeleteObject.vue`, `MassCopyObjects.vue`, `MassValid
 - **AND** if the staged selection is empty the modal MUST close immediately
 
 #### Scenario: Bulk delete reports partial success
-@e2e exclude bulk partial-failure (mixed deleted/failed result) needs an orchestrated backend failure — covered by PHPUnit; not deterministically reproducible via the UI
 - **GIVEN** the user submits a mass-delete over 50 objects and the backend returns `{deleted: 47, failed: 3}`
 - **WHEN** the bulk modal resolves
 - **THEN** the success banner MUST report both the success count (47) and the failure count (3)
 - **AND** the modal MUST NOT auto-close while failures are visible
+
+### Requirement: The modal host SHALL mount a modal only while it is open
+
+The modal host MUST mount each modal only while the navigation key that opens
+it (`navigationStore.modal` or `navigationStore.dialog`) holds that modal's
+value, and MUST load the modal's code when it first opens, not with the page.
+A modal that initialises its form or its checks when it opens MUST do so when
+it mounts open.
+
+#### Scenario: No modal is built on a page load
+
+- **GIVEN** an OpenRegister page with no modal or dialog open
+- **WHEN** the page loads
+- **THEN** the modal host SHALL mount no modal
+- **AND** no modal's code or styles SHALL be part of the chunks every page loads
+
+#### Scenario: A modal mounts when opened and unmounts when closed
+
+- **GIVEN** an OpenRegister page
+- **WHEN** `navigationStore.modal` becomes `uploadFiles`
+- **THEN** the upload modal SHALL be loaded and mounted
+- **AND** when `navigationStore.modal` is cleared it SHALL be unmounted
+
+#### Scenario: A delete dialog checks what still uses the item when it opens
+
+- **GIVEN** the delete-schema dialog is closed
+- **WHEN** `navigationStore.dialog` becomes `deleteSchema`
+- **THEN** the dialog SHALL mount and load the objects that still use the schema
+
+### Requirement: A schema's fields are built in a form (REQ-MSR-004)
+
+A functional administrator SHALL be able to add, edit and remove a schema's properties from the schema page without writing JSON. The add property action SHALL open a property form offering the name, title, description, type, format, required flag, default value, relation target and concept scheme, and saving the form SHALL save the schema through the schema store. A property saved in the form SHALL be usable on the next object create, with no restart.
+
+#### Scenario: A field is added in the form
+- **GIVEN** a functional administrator on the schema page of `melding`
+- **WHEN** they choose add property, enter the name `prioriteit`, pick type string with values `laag`, `normaal`, `hoog`, and save
+- **THEN** the schema lists `prioriteit`
+- **AND** a new `melding` can be created with `prioriteit: hoog`
+- @e2e exclude {task 3.1 adds tests/e2e/ci/schema-property-form.spec.ts}
+
+#### Scenario: An invalid property is not saved
+- **GIVEN** the property form open
+- **WHEN** the administrator saves without a name
+- **THEN** the form shows that the name is required and the schema is not saved
+- @e2e exclude {task 3.1}
 
 ## Cross-References
 - **object-lifecycle** — modal save actions ultimately call the object save pipeline described there

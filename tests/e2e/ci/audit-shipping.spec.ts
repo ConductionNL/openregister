@@ -91,6 +91,7 @@ test.describe('doelbinding and the shipped trail over HTTP', () => {
 	let admin: APIRequestContext
 	let registerId = ''
 	let boundSchemaId = ''
+	let boundObjectId = ''
 	let openSchemaId = ''
 	const boundPurpose = `e2e-brp-${RUN}`
 	const unboundPurpose = `e2e-unbound-${RUN}`
@@ -199,9 +200,28 @@ test.describe('doelbinding and the shipped trail over HTTP', () => {
 			`control schema create failed: ${await openSchema.text()}`,
 		).toBeTruthy()
 		openSchemaId = String((await openSchema.json()).id)
+
+		// One record under the bound schema, so a read under the purpose reads
+		// something and leaves an audit entry the report can attribute.
+		const seeded = await admin.post(
+			`${API}/objects/${registerId}/${boundSchemaId}`,
+			{
+				data: { title: `e2e doelbinding record ${RUN}` },
+				headers: { 'X-Processing-Purpose': boundPurpose },
+			},
+		)
+		expect(seeded.ok(), `seeding the bound record failed: ${await seeded.text()}`).toBeTruthy()
+		const seededBody = await seeded.json()
+		boundObjectId = String(seededBody['@self']?.id ?? seededBody.id)
 	})
 
 	test.afterAll(async () => {
+		if (boundObjectId !== '') {
+			await admin.delete(`${API}/objects/${registerId}/${boundSchemaId}/${boundObjectId}`, {
+				headers: { 'X-Processing-Purpose': boundPurpose },
+			})
+		}
+
 		if (registerId !== '') {
 			await admin.delete(`${API}/registers/${registerId}`)
 		}
@@ -266,6 +286,18 @@ test.describe('doelbinding and the shipped trail over HTTP', () => {
 		expect(
 			res.status(),
 			`a read under a bound purpose was refused: ${await res.text()}`,
+		).toBeLessThan(400)
+
+		// And the record itself, which is the read the trail attributes.
+		const record = await admin.get(
+			`${API}/objects/${registerId}/${boundSchemaId}/${boundObjectId}`,
+			{
+				headers: { 'X-Processing-Purpose': boundPurpose },
+			},
+		)
+		expect(
+			record.status(),
+			`a record read under a bound purpose was refused: ${await record.text()}`,
 		).toBeLessThan(400)
 	})
 

@@ -5,7 +5,7 @@
 		:description="
 			t(
 				'openregister',
-				'Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app\'s version stops changing that import never runs again, and a failed one is only written to the log — so a register can be missing on a instance that otherwise looks healthy. This is where you can see which ones landed.',
+				'Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app\'s version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.',
 			)
 		">
 		<div class="descriptors">
@@ -316,7 +316,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/register-descriptors'),
+					generateUrl('/apps/openregister/api/v1/register-descriptors'),
 				)
 				this.showInventory(response.data)
 			} catch (e) {
@@ -339,7 +339,14 @@ export default {
 			return this.t(
 				'openregister',
 				'Could not read the descriptor inventory: {reason}',
-				{ reason: e?.response?.data?.error ?? e.message },
+				{
+					// A refusal answers as problem details (detail/message),
+					// the controller's own failures as { error }.
+					reason: e?.response?.data?.error
+						?? e?.response?.data?.detail
+						?? e?.response?.data?.message
+						?? e.message,
+				},
 			)
 		},
 
@@ -456,7 +463,7 @@ export default {
 		 */
 		importUrl(row) {
 			return generateUrl(
-				`/apps/openregister/api/register-descriptors/${row.appId}/${row.slug}/import`,
+				`/apps/openregister/api/v1/register-descriptors/${row.appId}/${row.slug}/import`,
 			)
 		},
 
@@ -508,6 +515,8 @@ export default {
 					reason:
 						e?.response?.data?.reason
 						?? e?.response?.data?.error
+						?? e?.response?.data?.detail
+						?? e?.response?.data?.message
 						?? e.message,
 				}),
 

@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -421,6 +421,7 @@ class ExportRunRecorderTest extends TestCase {
 		$after = $this->recorder->listFor(actor: 'alice');
 		$this->assertTrue($after[0]['expired'], 'A run past its retention was listed as available.');
 		$this->assertFalse($after[0]['downloadable'], 'An expired run was offered as a link to nothing.');
+		$this->assertSame('expired', $after[0]['status'], 'The area renders status: an expired run the sweep has not reached read as available.');
 	}//end testTheAreaNamesAnExpiredRunAsExpired()
 
 	/**
@@ -474,7 +475,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function testAnAppendedFileIsOneRunWhoseCountGrows(): void {
 		$first = $this->recorder->recordAppended(
@@ -501,7 +502,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function testAnotherFileOrAnExpiredRunStartsANewRun(): void {
 		$this->recorder->recordAppended(
@@ -536,7 +537,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testTheMakerGetsTheFileOfTheirRun(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -552,7 +553,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnotherPrincipalsRunReadsAsMissing(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -572,7 +573,7 @@ class ExportRunRecorderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnExpiredRunIsGone(): void {
 		$run = $this->recordOne(retention: 3600);
@@ -586,11 +587,28 @@ class ExportRunRecorderTest extends TestCase {
 	}//end testAnExpiredRunIsGone()
 
 	/**
+	 * A run past its expiry answers gone before the sweep has reached it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 */
+	public function testARunPastItsExpiryIsGoneBeforeTheSweep(): void {
+		$run = $this->recordOne(retention: 3600);
+		$this->clock += 3601;
+
+		$found = $this->recorder->openForDownload(uuid: (string)$run->getUuid(), callerUid: 'alice', seesEveryRun: false);
+
+		$this->assertSame(410, $found['status'], 'A file past its retention was handed out because the daily sweep had not run.');
+		$this->assertArrayNotHasKey('file', $found);
+	}//end testARunPastItsExpiryIsGoneBeforeTheSweep()
+
+	/**
 	 * A run whose file somebody deleted in Files answers gone, not a crash.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testARunWhoseFileWasDeletedIsGone(): void {
 		$run = $this->recordOne(retention: 3600);

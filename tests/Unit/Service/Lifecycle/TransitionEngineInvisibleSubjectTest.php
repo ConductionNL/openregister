@@ -31,7 +31,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Controller\TransitionController;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -52,6 +52,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -130,9 +131,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * The engine reports an object the caller cannot read as not found.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testTransitionOnInvisibleObjectIsSubjectNotFound(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 
@@ -144,9 +144,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * End to end through the controller: 404, the same as GET, never 500 or 403.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testTransitionEndpointAnswers404ForInvisibleObject(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 
@@ -155,9 +154,8 @@ class TransitionEngineInvisibleSubjectTest extends TestCase {
 
 	/**
 	 * The sibling read endpoint takes the same find() and must not 500 either.
-	 *
-	 * @dataProvider invisibleFindFailures
 	 */
+	#[DataProvider('invisibleFindFailures')]
 	public function testAvailableActionsEndpointAnswers404ForInvisibleObject(Throwable $failure): void {
 		$this->objectService->method('find')->willThrowException($failure);
 

@@ -55,6 +55,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
+use OCA\OpenRegister\Search\Controller\Support\AggregationBatch;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\AggregationRun;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -146,7 +147,7 @@ class AggregationController extends Controller {
 
 		$normalised = FilterParams::forAggregation(
 			request: new AggregationFilterRequest(bracket: $bracket, params: $params, controlParams: $controlParams),
-			properties: ($resolvedSchema->getProperties() ?? [])
+			properties: $resolvedSchema->getProperties()
 		);
 
 		FilterParams::warnUnknownKeys(
@@ -307,7 +308,7 @@ class AggregationController extends Controller {
 	 *
 	 * @return array<int, array{metric: string, field: mixed}>|null The list, or null for one metric.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	private function parseMetricCommaList(): ?array {
 		$raw = $this->request->getParam('metric');
@@ -429,6 +430,8 @@ class AggregationController extends Controller {
 	 * @param array<string, mixed>|null $groupBy The groupBy spec, or null.
 	 *
 	 * @return JSONResponse The runner's envelope, or the refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function runAdhocQuery(AggregationRun $run, ?array $groupBy): JSONResponse {
 		$metrics = $this->parseMetricsParam();
@@ -640,6 +643,31 @@ class AggregationController extends Controller {
 	}//end timeseries()
 
 	/**
+	 * Several aggregation reads in one request: `POST /api/objects/aggregations/batch`.
+	 *
+	 * Body `{reads: [{kind: value|grouped|timeseries, register, schema, query}]}`,
+	 * where `query` is the query string the read's GET would send. Each read
+	 * runs through the action its GET reaches, as the same caller, so its
+	 * answer, refusal and cache verdict are its GET's; the reply is
+	 * `{results: [{status, data, cache}]}` in the order asked. Sheddable like
+	 * the reads it carries.
+	 *
+	 * @return JSONResponse The results, or a 400 for a malformed batch.
+	 *
+	 * A POST, so it keeps Nextcloud's request-token check: a page sends its
+	 * `requesttoken` header, an API client authenticates with an app password.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	#[Sheddable]
+	public function batch(): JSONResponse {
+		return (new AggregationBatch(request: $this->request, services: $this->services))
+			->respond(reads: $this->request->getParam('reads'));
+	}//end batch()
+
+	/**
 	 * The time-bucket request as the validator reads it, from the active request.
 	 *
 	 * @param AggregationRun $run The register and schema references, with the resolved schema.
@@ -691,7 +719,10 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function report(string $register, string $schema): JSONResponse {
 		$groupFields = $this->parseGroupByParam();
@@ -719,11 +750,10 @@ class AggregationController extends Controller {
 
 		$interval = $this->request->getParam('interval');
 		$isSeries = (is_string($interval) === true && $interval !== '');
-		if ($isSeries === true) {
-			$result = $this->reportSeries(run: $run, groupFields: $groupFields, entries: $entries, interval: $interval);
-		} else {
-			$result = $this->reportGroups(run: $run, groupFields: $groupFields, metrics: $metrics);
-		}
+		$result = match ($isSeries) {
+			true => $this->reportSeries(run: $run, groupFields: $groupFields, entries: $entries, interval: $interval),
+			false => $this->reportGroups(run: $run, groupFields: $groupFields, metrics: $metrics),
+		};
 
 		if ($result instanceof JSONResponse) {
 			return $result;
@@ -793,6 +823,9 @@ class AggregationController extends Controller {
 	 * @param array<int, array{metric: string, field: mixed}>|null $metrics     The parsed metrics list, or null.
 	 *
 	 * @return array<string, mixed>|JSONResponse The runner's envelope, or the refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reportGroups(AggregationRun $run, array $groupFields, ?array $metrics): array|JSONResponse {
 		$columns = array_map(static fn (string $field): string => AggregateReportEnvelope::column(field: $field), $groupFields);
@@ -830,6 +863,9 @@ class AggregationController extends Controller {
 	 * @param string                                          $interval    The bucket width as sent.
 	 *
 	 * @return array<string, mixed>|JSONResponse The runner's envelope with filled, labelled buckets, or the refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reportSeries(AggregationRun $run, array $groupFields, array $entries, string $interval): array|JSONResponse {
 		if (count($groupFields) > 1 || count($entries) > 1) {
@@ -919,7 +955,9 @@ class AggregationController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When a bound does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function withCreatedRange(array $filter, string $from, string $to): array {
 		$range = AggregateReportPeriods::createdRange(from: $from, to: $to);
@@ -971,7 +1009,10 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateChartData is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function chart(string $register, string $schema): JSONResponse {
 		try {
@@ -1018,7 +1059,11 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregateReportPeriods is a stateless helper over its arguments; there is nothing to inject. AggregationQuery is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	public function compare(): JSONResponse {
 		$register = trim((string)$this->request->getParam('register', ''));

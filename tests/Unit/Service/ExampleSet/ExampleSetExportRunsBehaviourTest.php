@@ -37,6 +37,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -133,9 +134,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		];
 	}//end badNames()
 
-	/**
-	 * @dataProvider badNames
-	 */
+	#[DataProvider('badNames')]
 	public function testRefusesAFileNameThatIsNotPlain(string $name): void {
 		$this->assertSame('fileName is a plain file name in the Exports folder', $this->rows()->refusal(self::valid(['fileName' => $name]), ['alice']));
 	}
@@ -153,9 +152,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		];
 	}//end badContent()
 
-	/**
-	 * @dataProvider badContent
-	 */
+	#[DataProvider('badContent')]
 	public function testRefusesMissingOrOversizedContent(array $override): void {
 		$this->assertSame(
 			'an export needs its content (text, or contentBase64 for a binary file), at most 65536 bytes',
@@ -174,9 +171,7 @@ class ExampleSetExportRunsBehaviourTest extends TestCase {
 		return ['blank' => ['  '], 'garbage' => ['not a date at all'], 'number' => [5]];
 	}//end badMoments()
 
-	/**
-	 * @dataProvider badMoments
-	 */
+	#[DataProvider('badMoments')]
 	public function testRefusesAProducedAtThatIsNotADate(mixed $value): void {
 		$this->assertSame('producedAt is a date and time', $this->rows()->refusal(self::valid(['producedAt' => $value]), ['alice']));
 	}

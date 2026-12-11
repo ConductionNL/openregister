@@ -44,6 +44,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Kernel\Contracts\ContactDetails
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ContactMatchingServiceBehaviourTest extends TestCase
 {
@@ -91,8 +93,8 @@ class ContactMatchingServiceBehaviourTest extends TestCase
 
     private function linked(bool $linked = true): void
     {
-        $schema = $this->createMock(Schema::class);
-        $schema->method('getLinkedTypes')->willReturn($linked ? ['contact'] : ['document']);
+        $schema = new Schema();
+        $schema->setConfiguration(['linkedTypes' => $linked ? ['contacts'] : ['files']]);
         $this->schemas->method('findAll')->willReturn([$schema]);
     }//end linked()
 

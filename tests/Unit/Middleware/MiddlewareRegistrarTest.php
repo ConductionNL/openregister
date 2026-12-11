@@ -25,7 +25,7 @@ class MiddlewareRegistrarTest extends TestCase {
 	public function testRegistersTheMiddlewaresInOrder(): void {
 		$registered = [];
 		$globals    = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerMiddleware')->willReturnCallback(
 			function (string $class, bool $global = false) use (&$registered, &$globals): void {
 				$registered[] = $class;
@@ -39,12 +39,14 @@ class MiddlewareRegistrarTest extends TestCase {
 		MiddlewareRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Middleware\ProblemDetailsMiddleware',
+				'OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware',
 				'OCA\OpenRegister\Middleware\AddressAllowlistMiddleware',
+				'OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware',
+				'OCA\OpenRegister\Middleware\PrincipalBarMiddleware',
 				'OCA\OpenRegister\Middleware\LanguageMiddleware',
 				'OCA\OpenRegister\Middleware\TenantQuotaMiddleware',
-				'OCA\OpenRegister\Middleware\OasValidationMiddleware',
 				'OCA\OpenRegister\Middleware\RevealAuditMiddleware',
 				'OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware',
 				'OCA\OpenRegister\Middleware\RateLimitMiddleware',
@@ -53,6 +55,7 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\LoadSheddingMiddleware',
 				'OCA\OpenRegister\Middleware\ObjectSourceErrorMiddleware',
 				'OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware',
+				'OCA\OpenRegister\Middleware\PortalPropertyMiddleware',
 				'OCA\OpenRegister\Middleware\ConditionGroupMiddleware',
 				'OCA\OpenRegister\Middleware\UnknownMetadataFieldMiddleware',
 				'OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware',
@@ -61,15 +64,20 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware',
 				'OCA\OpenRegister\Middleware\ApiCallerMiddleware',
 				'OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware',
+				'OCA\OpenRegister\Middleware\PersonalTokenGrantMiddleware',
 				'OCA\OpenRegister\Middleware\SaveWarningsMiddleware',
 				'OCA\OpenRegister\Middleware\RequestMetricsMiddleware',
 				'OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware',
 			],
-			actual: $registered
+			$registered
 		);
 		$this->assertSame(
-			expected: ['OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware', 'OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware'],
-			actual: $globals
+			[
+				'OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware',
+				'OCA\OpenRegister\Middleware\PersonalTokenGrantMiddleware',
+				'OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware',
+			],
+			$globals
 		);
 	}//end testRegistersTheMiddlewaresInOrder()
 }//end class

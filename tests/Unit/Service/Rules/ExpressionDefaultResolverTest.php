@@ -59,7 +59,7 @@ class ExpressionDefaultResolverTest extends TestCase {
 		return new ExpressionDefaultResolver(
 			evaluator: new CalculationEvaluator(
 				placeholders: new PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: IUserSession::class)
+					userSession: $this->createMock(IUserSession::class)
 				)
 			)
 		);

@@ -2,7 +2,7 @@
  * The Dutch API design rules dialog: reads a register's report, shows the rules
  * grouped by result with their findings, and lets an administrator probe.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -27,6 +27,11 @@ jest.mock('@nextcloud/vue', () => ({
 	NcButton: { name: 'NcButton', props: ['disabled', 'variant'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
 	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+}))
+// The dialog mounts CnDialog, the fleet dialog shell; serve it the NcDialog stand-in above under its own name.
+jest.mock('@conduction/nextcloud-vue', () => ({
+	...jest.requireActual('@conduction/nextcloud-vue'),
+	CnDialog: { ...jest.requireMock('@nextcloud/vue').NcDialog, name: 'CnDialog' },
 }))
 
 const report = {
@@ -92,7 +97,7 @@ describe('NlGovConformanceDialog', () => {
 	it('reads the register report and renders it grouped by result', async () => {
 		const wrapper = await mountDialog()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/registers/7/oas/conformance')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/registers/7/oas/conformance')
 		expect(wrapper.find('h2').text()).toBe('Dutch API design rules for Zaken')
 		const headings = wrapper.findAll('.or-nlgov__heading').map((heading) => heading.text())
 		expect(headings).toEqual(['Failed (1)', 'Deviations (1)', 'Check by hand (1)', 'Not probed yet (1)', 'Passed (2)'])
@@ -113,7 +118,7 @@ describe('NlGovConformanceDialog', () => {
 		await wrapper.find('[data-testid="nlgov-probe"]').trigger('click')
 		await settle()
 
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/registers/7/oas/conformance/probe')
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/registers/7/oas/conformance/probe')
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain('/core/version-header')
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain('"1" is not a full version')
 		expect(wrapper.find('[data-testid="nlgov-meta"]').text()).toContain('Responses probed')

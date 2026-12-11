@@ -32,7 +32,7 @@ use InvalidArgumentException;
  * Any other `{name}` and any unbalanced brace is refused, so a typo is
  * caught when the schema is saved rather than when a preview is opened.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+ * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
  */
 final class PreviewUrlTemplate {
 
@@ -66,7 +66,7 @@ final class PreviewUrlTemplate {
 	 *
 	 * @throws InvalidArgumentException When the value is not a usable template.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public static function validated(mixed $value): ?string {
 		if ($value === null) {
@@ -86,6 +86,26 @@ final class PreviewUrlTemplate {
 			throw new InvalidArgumentException('previewUrl is longer than ' . self::MAX_LENGTH . ' characters.');
 		}
 
+		$sample = self::checkedSample(template: $template);
+		$scheme = strtolower((string)parse_url($sample, PHP_URL_SCHEME));
+		$host   = (string)parse_url($sample, PHP_URL_HOST);
+		if (in_array($scheme, ['http', 'https'], true) === false || $host === '' || preg_match('/\s/', $sample) === 1) {
+			throw new InvalidArgumentException('previewUrl must be an absolute http or https URL.');
+		}
+
+		return $template;
+	}//end validated()
+
+	/**
+	 * The template filled with sample values, after refusing an unknown placeholder or an unbalanced brace.
+	 *
+	 * @param string $template The trimmed template.
+	 *
+	 * @return string The sample URL.
+	 *
+	 * @throws InvalidArgumentException When a placeholder is unknown or a brace is unbalanced.
+	 */
+	private static function checkedSample(string $template): string {
 		preg_match_all('/\{([^{}]*)\}/', $template, $matches);
 		$unknown = array_values(array_diff($matches[1], self::PLACEHOLDERS));
 		if ($unknown !== []) {
@@ -99,14 +119,8 @@ final class PreviewUrlTemplate {
 			throw new InvalidArgumentException('previewUrl has an unbalanced brace; use ' . self::placeholderList() . '.');
 		}
 
-		$scheme = strtolower((string)parse_url($sample, PHP_URL_SCHEME));
-		$host   = (string)parse_url($sample, PHP_URL_HOST);
-		if (in_array($scheme, ['http', 'https'], true) === false || $host === '' || preg_match('/\s/', $sample) === 1) {
-			throw new InvalidArgumentException('previewUrl must be an absolute http or https URL.');
-		}
-
-		return $template;
-	}//end validated()
+		return $sample;
+	}//end checkedSample()
 
 	/**
 	 * The template with its placeholders filled, each value URL-encoded.
@@ -118,7 +132,7 @@ final class PreviewUrlTemplate {
 	 *
 	 * @return string The URL.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public static function fill(string $template, string $uuid, string $version, string $token): string {
 		return strtr(

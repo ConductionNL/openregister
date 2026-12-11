@@ -7,12 +7,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -47,6 +47,24 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\DeletedController
+ * @uses \OCA\OpenRegister\Controller\Support\BatchOutcome
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
+ * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
  */
 final class DeletedControllerCascadeRestoreTest extends TestCase {
 	private const ROOT = 'lead-0000-0000-0000-000000000001';
@@ -72,6 +90,9 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 	 */
 	private array $recorded = [];
 
+	/** Whether the audit trail refuses every event. */
+	private bool $auditFails = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request     = $this->createMock(IRequest::class);
@@ -90,6 +111,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		);
 		$this->auditTrails->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event): AuditTrail {
+				if ($this->auditFails === true) {
+					throw new \RuntimeException('audit trail down');
+				}
+
 				$this->recorded[] = $event;
 
 				return new AuditTrail();
@@ -100,10 +125,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 
 	private function controller(bool $withCascade=true): DeletedController {
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 			$withCascade === true ? $this->cascade : null,
 		);
 
@@ -290,4 +315,18 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertSame(2, $data['restored']);
 		self::assertSame([['lead-a', true], ['lead-b', true]], $roots);
 	}//end testABulkRestoreRestoresEachRootWithItsCascade()
+
+	public function testARestoreTheAuditTrailCannotRecordStillStands(): void {
+		$this->mayUpdate(may: true);
+		$this->auditFails = true;
+		$this->cascade->expects($this->once())->method('restore')
+			->willReturn(new CascadeRestoreResult(dependants: [self::deleted(uuid: 'act-1')], relinked: 0, plan: self::plan()));
+
+		$response = $this->controller()->restore(self::ROOT);
+
+		self::assertSame(200, $response->getStatus());
+		self::assertTrue($response->getData()['success']);
+		self::assertSame(2, $response->getData()['restored']);
+		self::assertSame([], $this->recorded);
+	}//end testARestoreTheAuditTrailCannotRecordStillStands()
 }//end class

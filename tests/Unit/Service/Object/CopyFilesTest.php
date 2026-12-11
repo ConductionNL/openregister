@@ -39,7 +39,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\CopyFiles
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 class CopyFilesTest extends TestCase {
 

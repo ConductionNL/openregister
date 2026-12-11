@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators
  * @uses   \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class McpDeclarationCheckTest extends TestCase {
 

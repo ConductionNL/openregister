@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
  * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 
@@ -167,6 +168,8 @@ class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 				return [self::object('obj-' . $schema->getId(), 'Object of ' . $schema->getId(), '3'), self::object('obj-b', null, null)];
 			}
 		);
+		// Every linked row is readable here; the per-row filter (#1534) has its own test.
+		$magic->method('filterReadableUuids')->willReturnArgument(2);
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturnCallback(
 			function (int $registerId, int $schemaId, array $objectData) use (&$log) {

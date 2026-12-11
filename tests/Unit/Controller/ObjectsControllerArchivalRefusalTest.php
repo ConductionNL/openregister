@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * arrived as one flattened string. A client following the spec and testing
  * `body.error === 'SCHEMA_ARCHIVAL_IMMUTABLE'` matched nothing.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerArchivalRefusalTest extends TestCase {
 
@@ -72,7 +72,7 @@ class ObjectsControllerArchivalRefusalTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

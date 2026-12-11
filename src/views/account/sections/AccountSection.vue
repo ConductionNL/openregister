@@ -58,7 +58,7 @@ import { fetchSignedInUser } from './signedInUser.js'
  */
 function fetchDeactivationStatus() {
 	return axios.get(
-		generateUrl('/apps/openregister/api/user/me/deactivation-status'),
+		generateUrl('/apps/openregister/api/v1/user/me/deactivation-status'),
 	)
 }
 
@@ -112,7 +112,7 @@ export default {
 		async requestDeactivation() {
 			try {
 				await axios.post(
-					generateUrl('/apps/openregister/api/user/me/deactivate'),
+					generateUrl('/apps/openregister/api/v1/user/me/deactivate'),
 					{ reason: this.reason },
 				)
 				this.showRequestPending()
@@ -147,7 +147,7 @@ export default {
 		async cancelDeactivation() {
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/user/me/deactivate'),
+					generateUrl('/apps/openregister/api/v1/user/me/deactivate'),
 				)
 				this.status = 'active'
 				this.requestedAt = null

@@ -170,7 +170,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such run.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lockByUuid(string $uuid): FlowRun {
 		$qb = $this->db->getQueryBuilder();
@@ -226,15 +226,51 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	}//end findAllRuns()
 
 	/**
+	 * How a run ended, for a run read without its log.
+	 *
+	 * @param FlowRun $run The run, read with or without its log.
+	 *
+	 * @return string The outcome, from the status vocabulary.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function outcomeOf(FlowRun $run): string {
+		if ((string)$run->getStatus() !== FlowRun::STATUS_STOPPED || $run->getLog() !== null) {
+			return $run->getOutcome();
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('log')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$run->getId(), IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$raw = $result->fetchOne();
+		$result->closeCursor();
+
+		$log = json_decode((string)$raw, true);
+		if (is_array($log) === false) {
+			$log = [];
+		}
+
+		$withLog = clone $run;
+		$withLog->setLog($log);
+
+		return $withLog->getOutcome();
+	}//end outcomeOf()
+
+	/**
 	 * The newest-first page of a run history, before narrowing and scoping.
 	 *
-	 * @param FlowRunListing $listing The paging window.
+	 * Reads the listing's columns: whole runs, or the light columns of a list.
+	 *
+	 * @param FlowRunListing $listing The paging window and the columns to read.
 	 *
 	 * @return IQueryBuilder The query.
 	 */
 	private function listingPage(FlowRunListing $listing): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
+		$qb->select(...$listing->columns)
 			->from($this->getTableName())
 			->orderBy('id', 'DESC')
 			->setMaxResults($listing->limit)
@@ -561,7 +597,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	private function scopeToVisible(IQueryBuilder $qb, FlowRunViewer $viewer): void {
 		if ($viewer->requesterUid === null) {
@@ -604,7 +640,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return FlowRun[] The suspended runs for that subject, oldest first.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findSuspendedBySubject(string $subjectUuid, int $limit = 25): array {
 		if (trim($subjectUuid) === '') {
@@ -635,7 +671,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return FlowRun|null The run, or null when it does not exist or is not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByUuidVisibleTo(string $uuid, FlowRunViewer $viewer): ?FlowRun {
 		$qb = $this->db->getQueryBuilder();
@@ -1599,7 +1635,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id; flows without runs are absent.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array {
 		if ($flowIds === []) {
@@ -1638,7 +1674,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 

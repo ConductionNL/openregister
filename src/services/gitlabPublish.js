@@ -6,7 +6,7 @@
  * "group/project" value and this splits it at the last slash: everything
  * before it is the namespace, which may itself hold subgroups.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -18,6 +18,8 @@ use PHPUnit\Framework\TestCase;
  * What a rule key resolves to, and what a save refuses.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RuleColumns
+ * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
@@ -146,4 +148,38 @@ class RuleColumnsTest extends TestCase {
 		$this->assertTrue($columns->refusesAtSave(key: "a\n"));
 		$this->assertTrue($columns->refusesAtSave(key: ''));
 	}//end testWithoutASchemaASaveJudgesTheForm()
+	/**
+	 * A dotted key compiles into a plain object property with a supported condition (openregister#1472).
+	 *
+	 * @return void
+	 */
+	public function testANestedKeyReachesIntoAnObjectProperty(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'permissions' => ['type' => 'object', 'properties' => ['viewers' => ['type' => 'array']]],
+			'person'      => ['type' => 'object', '$ref' => 'person', 'objectConfiguration' => ['handling' => 'related-object']],
+			'title'       => ['type' => 'string'],
+			'tags'        => ['type' => 'array'],
+		]);
+		$columns = new RuleColumns(schema: $schema);
+
+		$this->assertTrue($columns->admits(match: ['permissions.viewers' => ['$contains' => '$user.groups']]));
+		$this->assertTrue($columns->admits(match: ['permissions.owner' => '$userId', 'title' => 'x']));
+		$this->assertTrue($columns->admits(match: ['permissions.viewers' => null]));
+		$this->assertFalse($columns->admits(match: ['permissions.viewers' => ['$gt' => 'a']]));
+		$this->assertFalse($columns->admits(match: ['permissions.viewers' => 5]));
+		$this->assertFalse($columns->admits(match: ['person.id' => 'x']));
+		$this->assertFalse($columns->admits(match: ['title.x' => 'x']));
+		$this->assertFalse($columns->admits(match: ['tags.0' => 'x']));
+		$this->assertFalse($columns->admits(match: ['missing.x' => 'x']));
+		$this->assertFalse($columns->admits(match: ["permissions.v'x" => 'x']));
+
+		$this->assertFalse($columns->refusesAtSave(key: 'permissions.viewers'));
+		$this->assertFalse($columns->refusesAtSave(key: 'permissions.team.viewers'));
+		$this->assertTrue($columns->refusesAtSave(key: 'person.id'));
+		$this->assertTrue($columns->refusesAtSave(key: 'title.x'));
+		$this->assertTrue($columns->refusesAtSave(key: 'missing.x'));
+		$this->assertTrue($columns->refusesAtSave(key: 'permissions..viewers'));
+		$this->assertFalse((new RuleColumns())->admits(match: ['permissions.viewers' => 'x']));
+	}//end testANestedKeyReachesIntoAnObjectProperty()
 }//end class

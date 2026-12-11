@@ -29,7 +29,7 @@ class FlowRegistrarTest extends TestCase {
 		FlowRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Flow\FlowRunAuthorization',
 				'OCA\OpenRegister\Service\Flow\FlowRunnableGuard',
 				'OCA\OpenRegister\Service\Flow\FlowRunContext',
@@ -41,7 +41,7 @@ class FlowRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\TaskService',
 				'OCA\OpenRegister\Service\FlowLinkService',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -75,16 +75,16 @@ class FlowRegistrarTest extends TestCase {
 		FlowRegistrar::register(context: $context);
 
 		$doubles = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
-				$doubles[$id] ??= $this->createMock(originalClassName: $id);
+				$doubles[$id] ??= $this->createMock($id);
 				return $doubles[$id];
 			}
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 }//end class

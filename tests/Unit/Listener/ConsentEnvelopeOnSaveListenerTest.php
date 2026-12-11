@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -49,13 +49,13 @@ class ConsentEnvelopeOnSaveListenerTest extends TestCase {
 	private ConsentEnvelopeOnSaveListener $listener;
 
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getRemoteAddress')->willReturn('203.0.113.5');
 		$this->request->method('getHeader')->willReturn('Mozilla/5.0 (test)');
 
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('guardian-42');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -63,7 +63,7 @@ class ConsentEnvelopeOnSaveListenerTest extends TestCase {
 			$this->schemaMapper,
 			$this->userSession,
 			$this->request,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

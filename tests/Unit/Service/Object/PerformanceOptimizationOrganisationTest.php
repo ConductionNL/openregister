@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,9 +40,7 @@ class PerformanceOptimizationOrganisationTest extends TestCase {
 		];
 	}//end cases()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testActiveOrganisation(mixed $answer, ?string $expected, array $logs): void {
 		$organisations = $this->createMock(OrganisationServiceInterface::class);
 		if ($answer === 'throw') {

@@ -1,3 +1,5 @@
+import type {Page} from '@playwright/test';
+
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,6 +34,28 @@ const PLACEHOLDER_TOKEN = 'YOUR_TOKEN_HERE'
 void NIL_UUID
 void PLACEHOLDER_TOKEN
 
+/**
+ * Open the Cases tab and the first case in its list.
+ *
+ * The row button is named exactly "Open" and lives in the case table; a
+ * substring match also hits other "Open ..." controls on the page.
+ *
+ * @return Whether a case was opened (false on an instance without cases).
+ */
+async function openFirstCase(page: Page): Promise<boolean> {
+	await page.getByRole('button', { name: 'Cases' }).click()
+	const firstOpen = page
+		.locator('.avgTable')
+		.getByRole('button', { name: 'Open', exact: true })
+		.first()
+	if (!(await firstOpen.isVisible({ timeout: 10_000 }).catch(() => false))) {
+		return false
+	}
+	await firstOpen.click()
+	await expect(page.getByRole('button', { name: 'Back to cases' })).toBeVisible()
+	return true
+}
+
 test.describe('dsar-case-ui — Cases surface', () => {
 	test.use({ storageState: STORAGE_STATE })
 
@@ -59,7 +83,9 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	}) => {
 		await page.getByRole('button', { name: 'Cases' }).click()
 		// Either a populated table or the empty-state — never an error.
-		const listOrEmpty = page.locator('.avgTable, .empty-content')
+		const listOrEmpty = page
+			.locator('.avgTable, .empty-content')
+			.filter({ visible: true })
 		await expect(listOrEmpty.first()).toBeVisible({ timeout: 15_000 })
 		// The other AVG tabs are still reachable.
 		await expect(page.getByRole('button', { name: 'Activities' })).toBeVisible()
@@ -94,7 +120,10 @@ test.describe('dsar-case-ui — Cases surface', () => {
 		page,
 	}) => {
 		await page.getByRole('button', { name: 'Cases' }).click()
-		await page.getByRole('switch', { name: 'Overdue only' }).click()
+		// The switch input is visually hidden; the user clicks its label.
+		const overdue = page.getByRole('switch', { name: 'Overdue only' })
+		await page.getByText('Overdue only', { exact: true }).click()
+		await expect(overdue).toBeChecked()
 		// The status/handler filter selects carry accessible labels (WCAG AA).
 		await expect(page.getByLabel('Filter by status')).toBeVisible()
 		await expect(page.getByLabel('Filter by handler')).toBeVisible()
@@ -107,11 +136,10 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	 * @e2e openspec/specs/dsar-case-detail-actions/spec.md#overdue-case-is-shown-as-breached
 	 */
 	test('detail shows the deadline and escalation tier', async ({ page }) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
-			await expect(page.getByText('Deadline tracking')).toBeVisible()
+		if (await openFirstCase(page)) {
+			await expect(
+				page.getByRole('heading', { name: 'Deadline tracking', exact: true }),
+			).toBeVisible()
 			await expect(page.getByText('Escalation tier')).toBeVisible()
 		}
 	})
@@ -125,11 +153,10 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	test('transition controls reflect the declared graph and post transitions', async ({
 		page,
 	}) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
-			await expect(page.getByText('Lifecycle')).toBeVisible()
+		if (await openFirstCase(page)) {
+			await expect(
+				page.getByRole('heading', { name: 'Lifecycle', exact: true }),
+			).toBeVisible()
 		}
 	})
 
@@ -142,11 +169,10 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	test('finalise-denial is blocked until a regulator reference is recorded', async ({
 		page,
 	}) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
-			await expect(page.getByText('Denial')).toBeVisible()
+		if (await openFirstCase(page)) {
+			await expect(
+				page.getByRole('heading', { name: 'Denial', exact: true }),
+			).toBeVisible()
 		}
 	})
 
@@ -160,10 +186,7 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	test('denial composer shows pack grounds and template reference', async ({
 		page,
 	}) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
+		if (await openFirstCase(page)) {
 			await page.getByRole('button', { name: 'Compose denial' }).click()
 			await expect(page.getByLabel('Denial ground')).toBeVisible()
 		}
@@ -176,10 +199,7 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	 * @e2e openspec/specs/dsar-case-detail-actions/spec.md#triggering-a-harvest-updates-item-status
 	 */
 	test('evidence panel lists items and triggers a harvest', async ({ page }) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
+		if (await openFirstCase(page)) {
 			await expect(
 				page.getByRole('button', { name: 'Collect evidence' }),
 			).toBeVisible()
@@ -192,10 +212,7 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	 * @e2e openspec/specs/dsar-case-detail-actions/spec.md#applying-a-redaction-records-it-on-the-case
 	 */
 	test('a field-level redaction is recorded on the case', async ({ page }) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
+		if (await openFirstCase(page)) {
 			await page.getByRole('button', { name: 'Apply redaction' }).click()
 			await expect(page.getByLabel('Redaction ground')).toBeVisible()
 		}
@@ -207,10 +224,7 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	 * @e2e openspec/specs/dsar-case-detail-actions/spec.md#generating-a-bundle-yields-a-single-download
 	 */
 	test('the export bundle offers a single one-time download', async ({ page }) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
+		if (await openFirstCase(page)) {
 			await expect(
 				page.getByRole('button', { name: 'Generate export bundle' }),
 			).toBeVisible()
@@ -226,10 +240,7 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	test('seam triggers render the fail-closed result, never a false success', async ({
 		page,
 	}) => {
-		await page.getByRole('button', { name: 'Cases' }).click()
-		const firstOpen = page.getByRole('button', { name: 'Open' }).first()
-		if (await firstOpen.isVisible().catch(() => false)) {
-			await firstOpen.click()
+		if (await openFirstCase(page)) {
 			await expect(
 				page.getByRole('button', { name: 'Verify identity' }),
 			).toBeVisible()

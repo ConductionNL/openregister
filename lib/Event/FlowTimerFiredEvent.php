@@ -121,7 +121,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null `preBreach`, `slaBreached` or `postBreach`; null for an expiry or when unknown.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function getRungTrigger(): ?string {
 		return $this->firing->rungTrigger;
@@ -165,7 +165,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The consequence line, or null when the rung carries none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	public function getConsequence(): ?string {
 		return $this->notice->consequence;

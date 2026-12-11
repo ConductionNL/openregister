@@ -54,7 +54,6 @@ use OCP\IDBConnection;
  * @method EndpointLog update(Entity $entity)
  * @method EndpointLog insertOrUpdate(Entity $entity)
  * @method EndpointLog delete(Entity $entity)
- * @method EndpointLog find(int $id)
  * @method EndpointLog findEntity(IQueryBuilder $query)
  * @method EndpointLog[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<EndpointLog> findEntities(IQueryBuilder $query)
@@ -98,6 +97,37 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	public function findByEndpoint(int $endpointId, ?int $limit = null, ?int $offset = null): array {
 		return $this->findByEndpoints(endpointIds: [$endpointId], query: self::page(limit: $limit, offset: $offset));
 	}//end findByEndpoint()
+
+	/**
+	 * The number of logs findByEndpoints() lists unbounded, counted in the database.
+	 *
+	 * @param int[] $endpointIds Endpoint IDs; an empty list matches nothing
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByEndpoints(array $endpointIds): int {
+		if ($endpointIds === []) {
+			return 0;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->in(
+					'endpoint_id',
+					$qb->createNamedParameter(array_values($endpointIds), IQueryBuilder::PARAM_INT_ARRAY)
+				)
+			);
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByEndpoints()
 
 	/**
 	 * Find logs of any of the given endpoints, newest first
@@ -195,7 +225,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	public function findPage(array $endpointIds, ListQuery $query): array {
 		return [
 			$this->findByEndpoints(endpointIds: $endpointIds, query: $query),
-			count($this->findByEndpoints(endpointIds: $endpointIds, query: ListQuery::unbounded())),
+			$this->countByEndpoints(endpointIds: $endpointIds),
 		];
 	}//end findPage()
 

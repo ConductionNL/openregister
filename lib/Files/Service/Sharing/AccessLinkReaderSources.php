@@ -25,13 +25,14 @@ namespace OCA\OpenRegister\Files\Service\Sharing;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectInterface;
 use OCP\IUserManager;
 
 /**
  * What an access link reader reads: the object path, the subject parser and the file restrictions.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class AccessLinkReaderSources {
 	/**
@@ -42,8 +43,10 @@ final class AccessLinkReaderSources {
 	 * @param FileRestrictionStore|null  $restrictions Refuses a restricted file to a link. Null only in legacy fixtures.
 	 * @param IUserManager|null          $users        Resolves the account that minted a view link; without it a view link serves nothing.
 	 * @param DraftPreviewInterface|null $drafts       Resolves the draft a preview link opens; without it a preview link serves nothing.
+	 * @param FileServiceInterface|null  $files        Lists the files in an object's folder, where an attached file lives;
+	 *                                                 without it a file link serves only files recorded on the object.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,
@@ -51,6 +54,7 @@ final class AccessLinkReaderSources {
 		public readonly ?FileRestrictionStore $restrictions = null,
 		public readonly ?IUserManager $users = null,
 		public readonly ?DraftPreviewInterface $drafts = null,
+		public readonly ?FileServiceInterface $files = null,
 	) {
 	}//end __construct()
 }//end class

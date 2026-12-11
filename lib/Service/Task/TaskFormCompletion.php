@@ -92,12 +92,19 @@ class TaskFormCompletion implements TaskFormCompletionInterface {
 		// The task verb's authorization FIRST, fail-closed and audited on
 		// denial, before a single byte reaches the subject object.
 		$task = $this->tasks->authorizedOpenTask(act: new TaskAct(verb: 'complete', actor: $actor), uuid: $request->uuid);
-		$this->submit(submission: new TaskFormSubmission(task: $task, data: $request->data, actor: $actor));
+		$answers = $this->submit(submission: new TaskFormSubmission(task: $task, data: $request->data, actor: $actor));
+
+		// Answer fields stay on the task as its responses, where the flow
+		// reads them as `answers.<field>`; none means no responses written.
+		$payload = null;
+		if ($answers !== []) {
+			$payload = new TaskAnswerPayload(responses: $answers);
+		}
 
 		$answer = $request->answer;
 		return $this->tasks->completeWithAnswer(
 			uuid: $request->uuid,
-			answer: new TaskAnswer(outcome: $answer->outcome, resultText: $answer->resultText, comment: $answer->comment),
+			answer: new TaskAnswer(outcome: $answer->outcome, resultText: $answer->resultText, comment: $answer->comment, payload: $payload),
 			actor: $actor
 		);
 	}//end complete()
@@ -108,18 +115,18 @@ class TaskFormCompletion implements TaskFormCompletionInterface {
 	 *
 	 * @param TaskFormSubmission $submission The opened task, values and actor.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The accepted answers the task keeps; empty when none.
 	 *
 	 * @throws TaskFormRefusedException When the form, checklist or values are refused.
 	 * @throws TaskSubjectWriteRefusedException When the subject refuses the write.
 	 */
-	private function submit(TaskFormSubmission $submission): void {
+	private function submit(TaskFormSubmission $submission): array {
 		$task = $submission->task;
 		try {
 			$described = $this->forms->describe(task: $task);
 			$this->refuseUnresolvable(described: $described);
 			$this->refuseUncheckedItems(task: $task, required: $described['requireChecklist']);
-			$this->writer->write(submission: $submission, form: $described['form']);
+			return $this->writer->write(submission: $submission, form: $described['form']);
 		} catch (TaskFormRefusedException | TaskSubjectWriteRefusedException $refused) {
 			// A refused attempt, distinguishable from a completion: the task
 			// keeps its pre-call state and the audit says somebody tried.

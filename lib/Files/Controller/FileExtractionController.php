@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Service\FileExtractionOptions;
+use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
@@ -37,7 +38,7 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\IRootFolder;
@@ -76,9 +77,9 @@ class FileExtractionController extends Controller {
 	/**
 	 * Unified vectorization service
 	 *
-	 * @var VectorizationServiceInterface
+	 * @var VectorIndexInterface
 	 */
-	private readonly VectorizationServiceInterface $vectorizationService;
+	private readonly VectorIndexInterface $vectorizationService;
 
 	/**
 	 * Chunk mapper for text chunks
@@ -376,7 +377,7 @@ class FileExtractionController extends Controller {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function objectUuidOf(int $fileId): ?string {
 		if ($this->ownerLookup === null) {
@@ -481,7 +482,10 @@ class FileExtractionController extends Controller {
 
 		try {
 			// ExtractFile returns void, not an object.
-			$this->textExtractor->extractFile(fileId: $id, options: new FileExtractionOptions(forceReExtract: $forceReExtract));
+			$this->textExtractor->extractFile(
+				fileId: $id,
+				options: new FileExtractionOptions(forceReExtract: $forceReExtract, policyContext: (new PolicyContextParam())->from(request: $this->request))
+			);
 
 			return $this->succeeded(body: ['message' => 'File extraction completed']);
 		} catch (NotFoundException $e) {

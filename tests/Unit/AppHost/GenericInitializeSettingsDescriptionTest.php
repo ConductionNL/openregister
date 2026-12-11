@@ -25,6 +25,7 @@ use OCA\OpenRegister\AppHost\Repair\CredentialOnboarding;
 use OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings;
 use OCA\OpenRegister\AppHost\Service\GenericSettingsService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -64,13 +65,13 @@ class GenericInitializeSettingsDescriptionTest extends TestCase {
 	}//end manifests()
 
 	/**
-	 * @dataProvider manifests
 	 *
 	 * @param string|null $manifest The bundled manifest.
 	 * @param string|null $expected The description.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('manifests')]
 	public function testTheManifestDescription(?string $manifest, ?string $expected): void {
 		$this->appDir = sys_get_temp_dir() . '/or-desc-' . bin2hex(random_bytes(6));
 		mkdir($this->appDir . '/src', 0777, true);

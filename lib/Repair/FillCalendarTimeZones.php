@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Fills the `timezone` of every working calendar that has none.
  *
- * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class FillCalendarTimeZones implements IRepairStep {
 
@@ -62,7 +62,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 * @param IConfig                   $config  The instance's `default_timezone`.
 	 * @param LoggerInterface           $logger  Records the fallback and any calendar not written.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
@@ -76,7 +76,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function getName(): string {
 		return 'Give every working calendar without a time zone the instance default_timezone';
@@ -89,7 +89,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function run(IOutput $output): void {
 		try {
@@ -126,7 +126,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @return string The IANA zone name.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function instanceZone(IOutput $output): string {
 		$zone = trim($this->config->getSystemValueString('default_timezone', ''));
@@ -154,7 +154,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @return list<ObjectEntity> The calendars.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function calendarsWithoutZone(): array {
 		$result = $this->objects->searchObjectsBySlug(
@@ -190,7 +190,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @return bool Whether it was written.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function fill(ObjectEntity $calendar, string $zone): bool {
 		$data = $calendar->getObject();

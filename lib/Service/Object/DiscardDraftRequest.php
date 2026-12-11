@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * One request to discard an owner's draft: the destination it lives in, its id, and who asks.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
  */
 final class DiscardDraftRequest {
 	/**

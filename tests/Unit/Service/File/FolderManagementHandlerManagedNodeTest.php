@@ -16,17 +16,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\FileHandlerSupportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -44,6 +47,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\DocumentStore
+ * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
 class FolderManagementHandlerManagedNodeTest extends TestCase {
 
@@ -70,7 +75,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 		$this->home = $this->createMock(Folder::class);
 	}//end setUp()
 
-	private function handler(?FileHandlerSupportInterface $fileService, ?ContainerInterface $container = null): FolderManagementHandler {
+	private function handler(?FileAccountInterface $fileService, ?ContainerInterface $container = null, ?DocumentStore $documentStore = null): FolderManagementHandler {
 		return new FolderManagementHandler(
 			rootFolder: $this->rootFolder,
 			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
@@ -78,21 +83,32 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->logger,
-			auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
 			fileService: $fileService,
-			container: $container
+			container: $container,
+			documentStore: $documentStore
 		);
 	}//end handler()
 
+	private function documentStore(bool $moveDone): DocumentStore {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnArgument(2);
+		$appConfig->method('getValueBool')->willReturnCallback(
+			fn (string $app, string $key, bool $default): bool => $key === DocumentStore::MOVE_DONE_KEY ? $moveDone : $default
+		);
+
+		return new DocumentStore(appConfig: $appConfig, rootFolder: $this->rootFolder);
+	}//end documentStore()
+
 	/**
-	 * @return FileHandlerSupportInterface&MockObject
+	 * @return FileAccountInterface&MockObject
 	 */
-	private function systemAccount(): FileHandlerSupportInterface {
+	private function systemAccount(): FileAccountInterface {
 		$account = $this->createMock(IUser::class);
 		$account->method('getUID')->willReturn('openregister');
-		$fileService = $this->createMock(FileHandlerSupportInterface::class);
+		$fileService = $this->createMock(FileAccountInterface::class);
 		$fileService->method('getUser')->willReturn($account);
 		$this->rootFolder->method('getUserFolder')->with('openregister')->willReturn($this->home);
 
@@ -137,7 +153,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 		$fileService = $this->systemAccount();
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())->method('get')
-			->with(FileHandlerSupportInterface::class)->willReturn($fileService);
+			->with(FileAccountInterface::class)->willReturn($fileService);
 		$node = $this->node('/openregister/files/Open Registers');
 		$this->home->method('getFirstNodeById')->with(9)->willReturn($node);
 
@@ -152,7 +168,7 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not wired'));
 		$this->logger->expects($this->once())->method('warning')
-			->with($this->stringContains('FileService could not be resolved: not wired'));
+			->with($this->stringContains('The file account could not be resolved: not wired'));
 
 		$this->assertNull($this->handler(null, $container)->getManagedNodeById(42));
 	}//end testAContainerThatCannotBuildTheFileServiceIsLoggedAndYieldsNoNode()
@@ -173,4 +189,20 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 
 		$this->assertFalse($this->handler(null)->isManagedNode($node));
 	}//end testANodeWhosePathCannotBeReadIsNotManaged()
+
+	public function testBeforeTheMoveIsDoneAPersonsHomeStillCounts(): void {
+		$handler = $this->handler(null, null, $this->documentStore(false));
+
+		$this->assertTrue($handler->isManagedNode($this->node('/alice/files/Open Registers/R/x.pdf')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers/R/x.pdf')));
+	}//end testBeforeTheMoveIsDoneAPersonsHomeStillCounts()
+
+	public function testOnceTheMoveIsDoneOnlyTheOpenRegisterHomeCounts(): void {
+		$handler = $this->handler(null, null, $this->documentStore(true));
+
+		$this->assertFalse($handler->isManagedNode($this->node('/alice/files/Open Registers/R/x.pdf')));
+		$this->assertFalse($handler->isManagedNode($this->node('/openregister2/files/Open Registers/R/x.pdf')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers')));
+		$this->assertTrue($handler->isManagedNode($this->node('/openregister/files/Open Registers/R/x.pdf')));
+	}//end testOnceTheMoveIsDoneOnlyTheOpenRegisterHomeCounts()
 }//end class

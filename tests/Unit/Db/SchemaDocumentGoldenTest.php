@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -37,6 +38,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
+ * @uses \OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemaDocumentGoldenTest extends TestCase {
 
@@ -113,7 +118,7 @@ class SchemaDocumentGoldenTest extends TestCase {
 			$schema->setUuid('schema-uuid');
 			$outcome = [];
 			try {
-				$schema->hydrate($input, $validator);
+				CheckedSchema::settled($schema->hydrate($input, $validator));
 			} catch (\Throwable $e) {
 				$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();
 			}

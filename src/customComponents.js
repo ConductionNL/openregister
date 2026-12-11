@@ -1,5 +1,6 @@
 /**
- * Function handlers the manifest names, passed to CnAppRoot as `customComponents`.
+ * Function handlers the manifest names. main.js hands them to CnAppRoot as
+ * `kind: 'handler'` entries of the v2 registry (ADR-036).
  *
  * CnIndexPage resolves a header action's `handler` string against this map.
  * Pages stay in `registry.js`; this file only holds handlers that no manifest
@@ -48,7 +49,7 @@ export const CONNECTION_REPORT_DIALOG = 'connectionReport'
  * store names it as the active dialog.
  *
  * @return {void}
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function openConnectionReportDialog() {
 	useNavigationStore(pinia).setDialog(CONNECTION_REPORT_DIALOG)

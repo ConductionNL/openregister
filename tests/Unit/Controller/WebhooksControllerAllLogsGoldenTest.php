@@ -182,6 +182,22 @@ class WebhooksControllerAllLogsGoldenTest extends TestCase {
 				return array_slice(array_slice($rows, 1), (int)$offset, $limit);
 			}
 		);
+		$mapper->method('countAll')->willReturnCallback(
+			function () use ($case, $rows): int {
+				$this->calls[] = ['countAll' => []];
+				if (($case['throw'] ?? false) === true) {
+					throw new RuntimeException('db down');
+				}
+
+				return count($rows);
+			}
+		);
+		$mapper->method('countByWebhook')->willReturnCallback(
+			function (int $webhookId) use ($rows): int {
+				$this->calls[] = ['countByWebhook' => [$webhookId]];
+				return count($rows) - 1;
+			}
+		);
 		return $mapper;
 	}
 

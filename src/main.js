@@ -1,6 +1,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
@@ -20,7 +21,10 @@ import pinia from './pinia.js'
 import registry from './registry.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
 
-import '@conduction/nextcloud-vue/css/index.css'
+// The library's stylesheet is not imported here: the build copies it to
+// css/nextcloud-vue.css and templates/index.php links it, so the browser keeps
+// it parsed between loads instead of this bundle inserting ~1.4 MB of CSS text
+// on every page load (scripts/library-stylesheet-copy.js).
 import 'gridstack/dist/gridstack.min.css'
 
 // Register nextcloud-vue's own catalogue for the reader's language. The library
@@ -76,7 +80,7 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 	},
 	{
 		id: 'kvk',
-		label: t('openregister', 'KvK Company Register'),
+		label: t('openregister', 'KvK company register'),
 		icon: 'OfficeBuilding',
 		order: 32,
 		referenceType: 'kvk',
@@ -85,12 +89,29 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		id: 'opencorporates',
 		// Not wrapped in t(): the label is the bare product name. No locale has ever
 		// carried a value differing from it — the app's own backend catalogue leaves
-		// it English in all 37 — whereas "KvK Company Register" above is real prose
+		// it English in all 37 — whereas "KvK company register" above is real prose
 		// and is translated in twelve of them.
 		label: 'OpenCorporates',
 		icon: 'OfficeBuildingOutline',
 		order: 33,
 		referenceType: 'opencorporates',
+	},
+	{
+		// The server-side face is BrpPersonProvider; without this entry its
+		// tab was advertised and never mounted (#2454).
+		id: 'brp-haalcentraal',
+		label: t('openregister', 'BRP Person Register (HaalCentraal)'),
+		icon: 'AccountSearch',
+		order: 34,
+		referenceType: 'brp-haalcentraal',
+	},
+	{
+		// The server-side face is MessageDispatchProvider (#2454).
+		id: 'message-dispatch',
+		label: t('openregister', 'Outbound messaging (SMS / WhatsApp)'),
+		icon: 'MessageText',
+		order: 35,
+		referenceType: 'message-dispatch',
 	},
 ]
 
@@ -314,8 +335,32 @@ routes.push({
 	props: true,
 })
 
+/**
+ * The manifest's named handlers as v2 registry entries.
+ *
+ * @param {Object<string, function(): void>} handlers Handler functions by the name a manifest action uses.
+ * @return {Object<string, {kind: string, handler: function(): void}>} One `kind: 'handler'` entry per handler.
+ */
+function handlerEntries(handlers) {
+	return Object.fromEntries(
+		Object.entries(handlers).map(([name, handler]) => [name, { kind: 'handler', handler }]),
+	)
+}
+
+// A link from the hash-mode days (`/apps/openregister/#/schemas/5`) still
+// reaches this page: apps and bookmarks carry them (dossiq's "Manage object
+// types" opens `#/registers/dossiq`). History mode ignores the hash, so the
+// catch-all sent every such link to the Dashboard (openregister#2942). The
+// hash path becomes the URL path before the router reads it.
+// @spec openspec/specs/deep-link-registry/spec.md#requirement-cross-app-deep-linking-shall-work-with-hash-based-and-history-mode-routing
+const legacyHashPath = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : null
+if (legacyHashPath !== null) {
+	window.history.replaceState(window.history.state, '', routerBase() + legacyHashPath)
+}
+
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// The lean history saves the scroll position without a forced layout when the page is left.
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes,
 })
 
@@ -324,19 +369,18 @@ const router = createRouter({
 // and anything that later attaches per-component caches to them throws
 // "object is not extensible". Cloning here yields extensible objects without
 // changing the values the lib resolves at render time.
-const registryProp = { ...registry }
+// The header-action handlers the manifest names (Add integration, Daily
+// report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
+// resolves a handler name there first, and the legacy `customComponents` prop
+// is deprecated for v2 manifests (ADR-036, a console warning on every load).
+const registryProp = { ...registry, ...handlerEntries(customComponents) }
 const pageTypesProp = { ...defaultPageTypes }
-// The Connections page's Add integration handler (adopt-connection-registry).
-// Same shallow-copy reason as above. Its two formatters are nextcloud-vue
-// built-ins.
-const customComponentsProp = { ...customComponents }
 
 const app = createApp({
 	render: () =>
 		h(App, {
 			manifest: mergedManifest,
 			registry: registryProp,
-			customComponents: customComponentsProp,
 			pageTypes: pageTypesProp,
 		}),
 })

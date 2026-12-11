@@ -27,7 +27,7 @@ import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { failureText, whileLoading } from './loadingState.js'
 
-const API_BASE = generateUrl('/apps/openregister/api')
+const API_BASE = generateUrl('/apps/openregister/api/v1')
 
 /**
  * Slug of the operator-imported `reports` register. Operators can
@@ -58,7 +58,7 @@ function widgetCacheKey(dataSource) {
 		return `gql:${(dataSource.graphqlQuery || '').slice(0, 200)}`
 	}
 	if (mode === 'statistics') {
-		return `stats:${dataSource.register || ''}:${dataSource.schema || ''}`
+		return `stats:${dataSource.endpoint ? dataSource.endpoint + ':' : ''}${dataSource.register || ''}:${dataSource.schema || ''}`
 	}
 	return `unknown:${mode}`
 }
@@ -70,6 +70,16 @@ const WIDGET_FETCHERS = {
 	aggregation: '_fetchAggregation',
 	graphql: '_fetchGraphql',
 	statistics: '_fetchStatistics',
+}
+
+/**
+ * The dashboard read a `statistics` data source's `endpoint` names, the same
+ * map the server-side render resolves (ReportStatisticsResolver, #1372).
+ */
+export const STATISTICS_ENDPOINTS = {
+	'audit-trail/statistics': '/dashboard/statistics/audit-trail',
+	'audit-trail/action-chart-data': '/dashboard/charts/audit-trail-actions',
+	'audit-trail/action-distribution': '/dashboard/statistics/audit-trail-distribution',
 }
 
 /**
@@ -290,7 +300,7 @@ export const useReportsStore = defineStore('reports', {
 			if (!query) {
 				throw new Error('graphql data-source requires graphqlQuery')
 			}
-			const response = await axios.post(`${API_BASE}/graphql`, { query })
+			const response = await axios.post(generateUrl('/apps/openregister/api/graphql'), { query })
 			return response.data?.data ?? response.data
 		},
 
@@ -306,7 +316,9 @@ export const useReportsStore = defineStore('reports', {
 			const params = {}
 			if (register) params.registerId = register
 			if (schema) params.schemaId = schema
-			const response = await axios.get(`${API_BASE}/dashboard/statistics`, {
+			if (dataSource.hours) params.hours = dataSource.hours
+			const path = STATISTICS_ENDPOINTS[dataSource.endpoint] || '/dashboard/statistics'
+			const response = await axios.get(`${API_BASE}${path}`, {
 				params,
 			})
 			return response.data

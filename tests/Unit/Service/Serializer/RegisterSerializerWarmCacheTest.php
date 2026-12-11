@@ -70,6 +70,50 @@ class RegisterSerializerWarmCacheTest extends TestCase {
 	}//end register()
 
 	/**
+	 * Schemas the caller already read for the page are not read again; only the rest are.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testSchemasTheCallerReadAreNotReadAgain(): void {
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->expects($this->once())->method('findMultipleOptimized')->with([3])->willReturn([3 => $this->schema(id: 3)]);
+		$mapper->expects($this->never())->method('find');
+
+		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(LoggerInterface::class));
+
+		$out = $serializer->serializePage(
+			[$this->register(id: 10, schemaIds: [1, 2]), $this->register(id: 11, schemaIds: [2, 3])],
+			new RegisterListExtension(extend: ['schemas'], schemasById: [1 => $this->schema(id: 1), 2 => $this->schema(id: 2)])
+		);
+
+		$this->assertSame(['Schema 1', 'Schema 2'], array_column($out[0]['schemas'], 'title'));
+		$this->assertSame(['Schema 2', 'Schema 3'], array_column($out[1]['schemas'], 'title'));
+	}//end testSchemasTheCallerReadAreNotReadAgain()
+
+	/**
+	 * When the caller read every schema, nothing is read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testAPageTheCallerReadWhollyReadsNothing(): void {
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->expects($this->never())->method('findMultipleOptimized');
+		$mapper->expects($this->never())->method('find');
+
+		$serializer = new RegisterSerializer(schemaMapper: $mapper, logger: $this->createMock(LoggerInterface::class));
+		$out = $serializer->serializePage(
+			[$this->register(id: 10, schemaIds: [1])],
+			new RegisterListExtension(extend: ['schemas'], schemasById: [1 => $this->schema(id: 1)])
+		);
+
+		$this->assertSame(['Schema 1'], array_column($out[0]['schemas'], 'title'));
+	}//end testAPageTheCallerReadWhollyReadsNothing()
+
+	/**
 	 * The batch resolves every numeric id, so find() must never be called.
 	 *
 	 * @return void

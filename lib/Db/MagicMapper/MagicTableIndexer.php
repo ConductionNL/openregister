@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -233,7 +233,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
@@ -265,11 +265,11 @@ final class MagicTableIndexer {
 	 *
 	 * @return list<list<string>> The property names of each index, in order.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function compositeIndexColumns(Schema $schema): array {
 		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		if (is_array($declared) === false) {
 			return [];
 		}
@@ -341,9 +341,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
-	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createStemmedMetadataIndex(MagicTableIndexRun $run): void {
 		if ($this->textSearchConfig === null) {
@@ -352,7 +350,7 @@ final class MagicTableIndexer {
 
 		try {
 			$this->db->executeStatement(
-				TextSearchConfiguration::metadataIndexSql(
+				TextSearchSql::metadataIndexSql(
 					config: $this->textSearchConfig,
 					tableName: $run->tableName,
 					fullTableName: $run->fullTableName
@@ -520,23 +518,34 @@ final class MagicTableIndexer {
 			$run->sortIndexes[] = $run->column;
 		}
 
-		if (($propertyConfig['searchable'] ?? false) === true && $this->trgm->available() === true) {
+		if (($propertyConfig['searchable'] ?? false) === true) {
+			$this->createSearchIndexes(run: $run);
+		}
+
+		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
+	}//end createOptInIndexes()
+
+	/**
+	 * Create a searchable property's indexes: the trigram index where pg_trgm is available, and on
+	 * PostgreSQL the accent-folded trigram index where it can be built.
+	 *
+	 * @param MagicTableIndexRun $run The index-creation pass, positioned on the property's column.
+	 *
+	 * @return void
+	 */
+	private function createSearchIndexes(MagicTableIndexRun $run): void {
+		if ($this->trgm->available() === true) {
 			$this->createSearchableIndex(run: $run);
 		}
 
-		if (($propertyConfig['searchable'] ?? false) === true
-			&& $run->isPostgres === true
-			&& $this->foldedIndexesPossible() === true
-		) {
+		if ($run->isPostgres === true && $this->foldedIndexesPossible() === true) {
 			$this->createFoldedTrigramIndex(
 				run: $run,
 				name: $run->columnIndexName(suffix: self::FOLDED_TRIGRAM_SUFFIX),
 				quotedColumn: $run->quotedColumn
 			);
 		}
-
-		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
-	}//end createOptInIndexes()
+	}//end createSearchIndexes()
 
 	/**
 	 * Create a `lower()` expression index for an indexed text column on PostgreSQL.
@@ -552,7 +561,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function createLowerOrderingIndex(MagicTableIndexRun $run, array $propertyConfig): void {
 		if ($this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === false) {
@@ -654,7 +663,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	private function wantsSortIndex(array $propertyConfig): bool {
 		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
@@ -694,7 +703,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, string> The names dropped.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function dropUnasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -754,7 +763,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> By name.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function describe(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$known = [];

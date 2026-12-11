@@ -22,17 +22,20 @@ non-string value for a flagged property SHALL be left unchanged and logged
   `x-openregister-encrypted: true`, with `bsn: "123456789"`
 - **THEN** the value persisted for `bsn` is an `openregister:enc:v1:`-prefixed
   envelope, never the plaintext `"123456789"`
+- @e2e exclude no screen shows the stored value (every screen shows the decrypted one); asserted by MagicMapperTest::testTheSingleWritePathStoresAnEncryptedPropertyOnlyAsAnEnvelope and FieldEncryptionHandlerTest::testEncryptPropertiesEncryptsOnlyFlaggedFields
 
 #### Scenario: An unflagged field is never encrypted
 - **WHEN** an object is saved against a schema where property `name` carries
   no `x-openregister-encrypted` flag
 - **THEN** the persisted value for `name` is unchanged plaintext
+- @e2e exclude no screen shows the stored value; asserted by FieldEncryptionHandlerTest::testEncryptPropertiesEncryptsOnlyFlaggedFields and testEncryptPropertiesNoOpWhenSchemaHasNoEncryptedProperties
 
 #### Scenario: Re-saving an already-encrypted value is idempotent
 - **WHEN** an object whose flagged property already holds an
   `openregister:enc:v1:` envelope is saved again unchanged
 - **THEN** the persisted envelope is unchanged — it is not re-encrypted or
   double-wrapped
+- @e2e exclude no screen shows the stored envelope; asserted by FieldEncryptionHandlerTest::testEncryptPropertiesIsIdempotent
 
 ### Requirement: Authorized reads are decrypted; unauthorized reads never see ciphertext
 
@@ -82,6 +85,7 @@ caller) SHALL instead receive a thrown, typed exception.
 - **THEN** the response is still returned (HTTP 200), the successfully
   decrypted property has its plaintext value, and the failed property carries
   a structured error marker instead of its value
+- @e2e exclude a browser cannot corrupt stored ciphertext; asserted by RenderObjectFieldEncryptionTest::testDecryptionFailureSurfacesStructuredErrorNotSilentLoss and FieldEncryptionHandlerTest::testDecryptPropertiesFailureProducesErrorMarkerByDefault
 
 #### Scenario: The migration command fails loud on a decryption failure
 - **WHEN** the `openregister:encrypt-field` command's per-row encryption
@@ -89,6 +93,7 @@ caller) SHALL instead receive a thrown, typed exception.
 - **THEN** the command reports the failure per row and exits with a non-zero
   (failure) status — it does not report success while data remains
   unprotected
+- @e2e exclude an occ command, no screen; asserted by EncryptFieldCommandTest::testAValueThatCannotBeEncryptedFailsTheRun and testARowThatCannotBeWrittenFailsTheRunAndTheOthersStillEncrypt
 
 ### Requirement: Encrypted fields are excluded from search and facets
 
@@ -109,6 +114,7 @@ nothing to the caller.
   `integer`, is flagged `x-openregister-encrypted: true`
 - **THEN** `age` has a nullable `text` column without an index, and every value
   stored in it is an `openregister:enc:v1:` envelope
+- @e2e exclude a database column, no screen; asserted by MagicMapperTest::testAnEncryptedPropertyGetsAColumnTheWritePathCanUse and testTheSingleWritePathStoresAnEncryptedPropertyOnlyAsAnEnvelope
 
 #### Scenario: Filtering on an encrypted property is rejected, not silently empty
 - **WHEN** a caller issues a list/search request with a filter on property
@@ -132,6 +138,7 @@ nothing to the caller.
 - **WHEN** a GraphQL list query sorts on an encrypted property
 - **THEN** the HTTP status is 400, the error names the property and
   `extensions.code` is `BAD_REQUEST`
+- @e2e exclude API-only (a GraphQL query); asserted by GraphQLResolverErrorsTest::testAListSortedOnAnEncryptedPropertyIsABadRequest
 
 #### Scenario: An encrypted property never appears as a facet option
 - **WHEN** a caller requests facetable fields or facet counts for a schema
@@ -144,6 +151,7 @@ nothing to the caller.
   flagged encrypted string property
 - **THEN** the encrypted property is not included in the full-text `LIKE`
   scan conditions
+- @e2e exclude a browser cannot tell a skipped column from a ciphertext that does not match; asserted by MagicSearchHandlerSearchLeafGoldenTest::testSearchSqlMatchesGolden (the encrypted 'secret' column is absent from the LIKE scan)
 
 ### Requirement: Existing plaintext values can be migrated to encrypted
 
@@ -159,15 +167,56 @@ reports counts without writing.
 - **THEN** every existing plaintext `bsn` value across that schema's objects
   is replaced with an `openregister:enc:v1:` envelope, and objects that
   already held an envelope (or no `bsn` value) are left unchanged
+- @e2e exclude an occ command, no screen; asserted by EncryptFieldCommandTest::testEncryptsPlaintextValuesAndPersistsEnvelope
 
 #### Scenario: Dry run reports without writing
 - **WHEN** an operator runs the migration command with `--dry-run`
 - **THEN** the command reports the number of values that would be encrypted
   without modifying any stored data
+- @e2e exclude an occ command, no screen; asserted by EncryptFieldCommandTest::testDryRunDoesNotWrite
 
 #### Scenario: Re-running the migration is a no-op on already-migrated data
 - **WHEN** the migration command is run a second time after a successful
   first run with no new plaintext data added
 - **THEN** it reports zero newly-encrypted values — it does not re-encrypt
   already-enveloped values
+- @e2e exclude an occ command, no screen; asserted by EncryptFieldCommandTest::testReRunIsIdempotentAndSkipsAlreadyEncryptedRows
 
+
+### Requirement: The field encryption key can be rotated
+
+An operator SHALL be able to rotate the key field values are encrypted under,
+without downtime and without losing a value. `occ openregister:encryption:rotate-key
+--new-key` SHALL add a new random key to the key ring (a sensitive app config
+value, `field_encryption_keys`) and make it the active key
+(`field_encryption_active_key`), then re-wrap every encrypted value of every
+schema with encrypted properties under it. New values SHALL be written as
+`openregister:enc:v2:<keyId>:<ciphertext>` under the active key; before any
+rotation they stay `openregister:enc:v1:` envelopes under the instance secret.
+A value SHALL be decrypted with the key its envelope names, so old keys stay in
+the ring and a value not yet re-wrapped still opens. The command SHALL be
+resumable and idempotent: a value already under the active key is skipped, so an
+interrupted run is finished by running it again; `--dry-run` counts without
+writing and adds no key, and `--register` / `--schema` narrow it. A value that
+cannot be re-wrapped SHALL be reported and SHALL fail the run, leaving that value
+as it was. An envelope naming a key the ring does not hold SHALL fail to decrypt
+with an error naming the key, never silently. Multiple simultaneous keys per
+tenant and non-scalar fields stay out of scope. Decision (#2709, 8 Dec 2026):
+field encryption, key rotation only.
+
+#### Scenario: Rotating the key re-wraps the old values
+- **GIVEN** objects whose `bsn` is a v1 envelope under the instance secret
+- **WHEN** an operator runs `occ openregister:encryption:rotate-key --new-key`
+- **THEN** every `bsn` value is a v2 envelope naming the new key and decrypts to the same plaintext
+- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}
+
+#### Scenario: A value not yet re-wrapped still opens
+- **GIVEN** a rotated key ring and a value still under the previous key
+- **WHEN** an authorised reader reads it
+- **THEN** it decrypts with the key its envelope names
+- @e2e exclude {asserted in tests/Unit/Service/FieldEncryptionKeyRotationTest.php}
+
+#### Scenario: Running the rotation again changes nothing
+- **WHEN** the rotation runs again without `--new-key` after a complete run
+- **THEN** it reports zero re-wrapped values
+- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}

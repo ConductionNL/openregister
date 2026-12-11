@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 281;
+	private const LISTENER_COUNT = 296;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -55,8 +55,26 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the ChangeGateListener took the decided approval sequences too,
 	 * on TaskSequenceCompletedEvent after the ApprovalChainAdvanceListener and on the new
 	 * TaskSequenceRejectedEvent (279 -> 281).
+	 * Then one PersonalTokenGrantRevokedListener registration on TokenInvalidatedEvent in
+	 * AccessListenerRegistrar (scoped-api-tokens, 281 -> 282).
+	 * Then two JourneyValidationListener registrations (ObjectCreatingEvent, ObjectUpdatingEvent)
+	 * (count 282 -> 284).
+	 * Then EntityEditAuditListener also took the three organisation events
+	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
+	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
+	 * Then SearchIndexListener on ObjectCreated/Updated/DeletedEvent (unified-search-index-table, 282 -> 285 counted here).
+	 * Then StateDeleteGuardListener on ObjectDeletingEvent, after ObjectStateDeleteGuardListener, and on
+	 * ObjectLeavingEvent after the concept leaving guard (lifecycle-state-refuses-delete, 285 -> 287).
+ * Then LifecycleMoveAnnounceListener on ObjectUpdatedEvent, after LifecycleActionRecordListener
+ * (a-plain-lifecycle-move-fires-the-transitioned-event, 287 -> 288).
+	 * Then FolderAccessDeniedAuditListener on FolderAccessDeniedEvent, after the entity edit audit
+	 * listeners (functional-areas-depend-in-one-direction 3.2: Core announces, Compliance audits; 288 -> 289).
+	 * Then RegisterFlowWriteThroughInterface on ObjectCreatedEvent and ObjectUpdatedEvent, after
+	 * FlowCalendarIndexListener (#2905: a flow authored in the flows register reaches the flow table; 290 -> 292).
+	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
+	 * Files at once; 292 -> 293).
 	 */
-	private const SEQUENCE_SHA256 = 'd57c79019fc3f8ec1ed20378a85b33b300560b0ad63d41506ec80eae8c15c1a1';
+	private const SEQUENCE_SHA256 = 'f6bc924163837ab8a88c19f5fa373d2732382bfe8903cb1eed4dbdfb93e964ad';
 
 	/**
 	 * The registration calls, in call order, with every argument.

@@ -40,7 +40,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			$actual[$name] = $requested;
 		}
 
-		$this->assertSame(expected: self::expectedRequests(), actual: $actual);
+		$this->assertSame(self::expectedRequests(), $actual);
 	}//end testEveryFactoryAsksForTheSameServicesInOrder()
 
 	/**
@@ -149,11 +149,12 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
 				'OCA\\OpenRegister\\Db\\MappingMapper',
 				'OCP\\IAppConfig',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaConfigurationCheckInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
 				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
-				'OCA\\OpenRegister\\Service\\FileService',
-				'OCA\\OpenRegister\\Files\\Service\\File\\RegisterFolderProvisionerInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StoredFileWriterInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Files\\RegisterFolderProvisioningInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\NoteServiceInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectCalendarTasksInterface',
 				'OCP\\IUserSession',
@@ -164,6 +165,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupRightsInterface',
 				'OCA\\OpenRegister\\Service\\Schema\\SchemaVersioningService',
 				'OCA\\OpenRegister\\Service\\Archival\\SelectionListSeeder',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ProcessingCatalogueSeederInterface',
 				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugHandler',
 			],
 			'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler' => [
@@ -257,6 +259,8 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
 				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaEditHistoryInterface',
+				'Psr\\Log\\LoggerInterface',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationBundleService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
@@ -273,6 +277,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCA\\OpenRegister\\Service\\SettingsService',
+				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SeedActionProviderRegistry',
 			],
 		];
 	}//end expectedRequests()

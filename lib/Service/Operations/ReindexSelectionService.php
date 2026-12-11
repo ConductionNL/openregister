@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * in the job argument: a list of ids does not fit the job list's argument
  * column, and the run removes the key when it ends.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
  */
 class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
@@ -98,7 +98,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @throws ReindexRefusedException When the request is not exactly one selection, selects nothing or selects too much.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function start(array $params, string $actor): array {
 		$selection = ReindexSelection::fromRequest(params: $params);
@@ -106,7 +106,8 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
 		if ($total > self::MAX_OBJECTS) {
 			throw new ReindexRefusedException(
-				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS).' objects, the most one reindex may take. Rebuild the whole index instead.'
+				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS)
+					.' objects, the most one reindex may take. Rebuild the whole index instead.'
 			);
 		}
 
@@ -133,7 +134,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @throws RuntimeException When the stored selection or the administrator is gone.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
 		$key = self::STORE_PREFIX.$runKey;
@@ -263,6 +264,10 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
 	 */
 	private function load(array $uuids, ReindexSelection $selection): array {
+		if ($selection->kind === ReindexSelection::KIND_IDS) {
+			return $this->loadByUuid(uuids: $uuids);
+		}
+
 		return $this->entitiesByUuid(
 			found: $this->objects->searchObjects(
 				query: $selection->scope(),
@@ -271,6 +276,34 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		);
 
 	}//end load()
+
+	/**
+	 * Load named objects one by one, wherever they are stored.
+	 *
+	 * An id selection names no register or schema, and a search without them
+	 * does not reach the per-schema tables, so every id came back missing. A
+	 * find by uuid resolves the object's own table; it runs as the
+	 * administrator, so what they may not read stays missing.
+	 *
+	 * @param array<int, string> $uuids The uuids of the batch.
+	 *
+	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
+	 */
+	private function loadByUuid(array $uuids): array {
+		$objects = [];
+		foreach ($uuids as $uuid) {
+			try {
+				$object = $this->objects->findSilent(id: $uuid);
+			} catch (Throwable) {
+				continue;
+			}
+
+			$objects[$uuid] = $object;
+		}
+
+		return $objects;
+
+	}//end loadByUuid()
 
 	/**
 	 * The objects of a search answer keyed by uuid, skipping anything that is no object.

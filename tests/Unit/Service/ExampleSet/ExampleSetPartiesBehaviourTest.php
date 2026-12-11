@@ -32,7 +32,9 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetParties;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Party\PartyHolding;
 use OCA\OpenRegister\Service\Party\PartyRoleService;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Service\Party\PartyLinkSeeds;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +47,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\Party\PartyLinkSeeds
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
  * @uses \OCA\OpenRegister\Service\Party\PartyHolding
  * @uses \OCA\OpenRegister\Service\PersonLinkRef
@@ -62,11 +66,11 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 	private PartyRoleService&MockObject $roles;
 
 	/**
-	 * The party service.
+	 * The object layer, which reads the row's object with rbac and multitenancy off.
 	 *
-	 * @var PartyService&MockObject
+	 * @var ObjectOperationsInterface&MockObject
 	 */
-	private PartyService&MockObject $parties;
+	private ObjectOperationsInterface&MockObject $parties;
 
 	/**
 	 * The link mapper.
@@ -89,11 +93,11 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->roles   = $this->createMock(PartyRoleService::class);
-		$this->parties = $this->createMock(PartyService::class);
+		$this->parties = $this->createMock(ObjectOperationsInterface::class);
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$map           = [
-			PartyRoleService::class           => $this->roles,
-			PartyService::class               => $this->parties,
+			PartyLinkSeedInterface::class     => new PartyLinkSeeds(roles: $this->roles),
+			ObjectOperationsInterface::class  => $this->parties,
 			ContactLinkMapperInterface::class => $this->links,
 		];
 		$container     = $this->createMock(ContainerInterface::class);
@@ -162,7 +166,7 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteLinksThePartyWithTheAppAsLinker(): void {
 		$object = new ObjectEntity();
-		$this->parties->expects($this->once())->method('findUnscoped')->with('obj-1')->willReturn($object);
+		$this->parties->expects($this->once())->method('find')->with('obj-1', $this->anything(), false, false)->willReturn($object);
 		$this->roles->expects($this->once())->method('importParty')->with(
 			$object,
 			['partyUuid' => 'party-1', 'role' => 'gemachtigde', 'note' => 'Awb 2:1'],
@@ -183,7 +187,7 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteOntoAMissingObjectLinksNothing(): void {
-		$this->parties->method('findUnscoped')->willReturn(null);
+		$this->parties->method('find')->willReturn(null);
 		$this->roles->expects($this->never())->method('importParty');
 
 		$result = $this->subject->write(row: new ExampleSetRow(app: 'alpha', key: 'k', data: $this->link()));
@@ -197,7 +201,7 @@ class ExampleSetPartiesBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteThePartyModelRefusesReturnsItsMessage(): void {
-		$this->parties->method('findUnscoped')->willReturn(new ObjectEntity());
+		$this->parties->method('find')->willReturn(new ObjectEntity());
 		$this->roles->method('importParty')->willThrowException(new RuntimeException('"x" is not a party'));
 
 		$result = $this->subject->write(row: new ExampleSetRow(app: 'alpha', key: 'k', data: $this->link()));

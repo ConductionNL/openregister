@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IDateTimeZone;
@@ -76,13 +75,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private array $declarationCache = [];
 
 	/**
-	 * Builds one VEVENT per declared date.
-	 *
-	 * @var ObjectDateEventBuilder
-	 */
-	private readonly ObjectDateEventBuilder $eventBuilder;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectCalendarFeedSources   $sources   The stores the object calendar feed reads from.
@@ -94,7 +86,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		private readonly ObjectCalendarFeedRendering $rendering,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->eventBuilder = $rendering->eventBuilder;
 	}//end __construct()
 
 	/**
@@ -133,7 +124,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 */
 	private function renderAs(IUser $user, CalendarFeedToken $token): ?string {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($token): ?string {
 					return $this->renderAsCurrentUser(token: $token);
@@ -190,11 +181,11 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @return ObjectDateEvents|null The events, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($scopeType, $scopeId): ?ObjectDateEvents {
 					return $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId);
@@ -266,7 +257,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private function objectEvents(ObjectEntity $object, DateTimeZone $timeZone): array {
 		$events = [];
 		foreach ($this->declarationsFor(object: $object) as $declaration) {
-			$event = $this->eventBuilder->build(
+			$event = $this->rendering->eventBuilder()->build(
 				occurrence: new ObjectDateOccurrence(
 					object: $object,
 					schemaId: (string)$object->getSchema(),
@@ -315,10 +306,10 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @return array{name: string, schemaId: null, viewId: string} The scope.
 	 */
 	private function viewScope(string $viewId): array {
-		$view = $this->sources->views->find($viewId);
+		$view = $this->sources->views->find(viewId: $viewId);
 
 		return [
-			'name' => $this->displayName(candidate: (string)$view->getName()),
+			'name' => $this->displayName(candidate: (string)$view->name),
 			'schemaId' => null,
 			'viewId' => $viewId,
 		];
@@ -378,21 +369,25 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		}
 
 		if ($views === null) {
-			$query['@self'] = ['schema' => $scope['schemaId']];
+			$query['@self'] = ['schema' => [$scope['schemaId']]];
 		}
 
-		$results = $this->sources->objects->searchObjects(
+		// The paginated search: a schema without its register resolves no
+		// single magic table, while a one-item schema list is a multi-schema
+		// search that finds the owning register(s) itself.
+		$page = $this->sources->objects()->searchObjectsPaginated(
 			query: $query,
 			_rbac: true,
 			_multitenancy: true,
 			options: new SearchOptions(views: $views)
 		);
 
+		$results = ($page['results'] ?? []);
 		if (is_array($results) === false) {
 			return [];
 		}
 
-		return $results;
+		return array_values($results);
 	}//end listObjects()
 
 	/**

@@ -30,7 +30,7 @@ afterEach(() => {
 describe('searchUrl', () => {
 	it('encodes the query and limits to 10', () => {
 		expect(searchUrl('schemas', 'a b&c')).toBe(
-			'/index.php/apps/openregister/api/schemas?_search=a%20b%26c&_limit=10',
+			'/index.php/apps/openregister/api/v1/schemas?_search=a%20b%26c&_limit=10',
 		)
 	})
 })

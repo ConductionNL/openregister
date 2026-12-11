@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
@@ -58,24 +58,19 @@ class ExportServiceGapTest extends TestCase {
 	 * Create a Schema entity mock.
 	 * getProperties() is a real method (onlyMethods), getSlug() is magic (addMethods).
 	 */
-	private function createSchemaEntity(string $slug, array $properties): Schema&MockObject {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn($slug);
-		$schema->method('getProperties')->willReturn($properties);
+	private function createSchemaEntity(string $slug, array $properties): Schema {
+		$schema = new Schema();
+		$schema->setSlug($slug);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
 	/**
 	 * Create a Register entity mock. getId() is a magic method.
 	 */
-	private function createRegisterEntity(int $id): Register&MockObject {
-		$register = $this->getMockBuilder(Register::class)
-			->addMethods(['getId'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
+	private function createRegisterEntity(int $id): Register {
+		$register = new Register();
+		$register->setId($id);
 		return $register;
 	}
 

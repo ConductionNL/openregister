@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IRequest;
  * The page submits through the public `forms#submit` route, which applies the
  * same audience check before anything is written.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 class PublicFormPageController extends Controller {
 
@@ -58,6 +58,21 @@ class PublicFormPageController extends Controller {
 	 * @var string
 	 */
 	public const STATE_KEY = 'publicForm';
+
+	/**
+	 * The robots answer of a page: Nextcloud owns `/robots.txt`, so a surface answers per response.
+	 */
+	public const ROBOTS_HEADER = 'X-Robots-Tag';
+
+	/**
+	 * The answer for a surface that declares it may not be indexed.
+	 */
+	public const NOINDEX = 'noindex, nofollow';
+
+	/**
+	 * The answer for a surface that declares it may be indexed.
+	 */
+	public const INDEX = 'all';
 
 	/**
 	 * Constructor.
@@ -81,9 +96,11 @@ class PublicFormPageController extends Controller {
 	 *
 	 * @param string $formId The form id.
 	 *
-	 * @return PublicTemplateResponse The page; status 404 when the form is not open to visitors.
+	 * @return PublicTemplateResponse The page; status 404 when the form is not open to visitors; noindex
+	 *                                unless the form declares it may be indexed.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -97,6 +114,15 @@ class PublicFormPageController extends Controller {
 		$response->setFooterVisible(false);
 		if ($form === null) {
 			$response->setStatus(Http::STATUS_NOT_FOUND);
+		}
+
+		// Nextcloud answers noindex on every page; only a form that declares it may be indexed lifts that.
+		if (($form['indexable'] ?? null) === true) {
+			$response->addHeader(self::ROBOTS_HEADER, self::INDEX);
+		}
+
+		if (($form['indexable'] ?? null) === false) {
+			$response->addHeader(self::ROBOTS_HEADER, self::NOINDEX);
 		}
 
 		return $response;

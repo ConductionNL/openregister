@@ -59,15 +59,17 @@ function mockLibrary() {
 	const slotted = (name, tag) => ({
 		name,
 		inheritAttrs: false,
-		props: ['disabled', 'title', 'variant', 'primary', 'menuName', 'closeAfterClick'],
+		props: ['disabled', 'title', 'variant', 'primary', 'menuName', 'closeAfterClick', 'ariaLabel'],
 		emits: ['click'],
 		render() {
 			return h(
 				tag,
 				{
-					class: name,
+					class: [name, this.$attrs.class],
 					disabled: this.disabled || undefined,
 					title: this.title,
+					'aria-label': this.ariaLabel,
+					'aria-haspopup': this.$attrs['aria-haspopup'],
 					onClick: () => this.$emit('click'),
 				},
 				[this.$slots.icon?.(), this.$slots.default?.()],
@@ -103,7 +105,7 @@ jest.mock('vue-material-design-icons/Upload.vue', () => ({ name: 'UploadIcon', r
 const push = jest.fn()
 
 /**
- * Mount a card.
+ * Mount a card with its action menus mounted, as once it is pointed at.
  *
  * @param {object} item The register or schema
  * @param {string} type 'register' or 'schema'
@@ -112,6 +114,7 @@ const push = jest.fn()
 function mountCard(item, type) {
 	return mount(RegisterSchemaCard, {
 		props: { item, type },
+		data: () => ({ rowActionsReady: true }),
 	})
 }
 
@@ -254,7 +257,7 @@ describe('register card', () => {
 
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
 		expect(dialog.exists()).toBe(true)
-		expect(dialog.props('schemasLabel')).toBe('Schemas')
+		expect(dialog.props('schemasLabel')).toBeUndefined()
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
 
 		dialog.props('afterSave')()
@@ -287,23 +290,23 @@ describe('register card', () => {
 			'Edit',
 			'Publish OAS',
 			'Import',
-			'View API Documentation',
-			'Download API Specification',
+			'View API documentation',
+			'Download API specification',
 			'Delete',
-			'View Details',
+			'View details',
 		])
 	})
 
 	it('opens the API documentation for the register', async () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
-		await action(wrapper, 'View API Documentation').trigger('click')
+		await action(wrapper, 'View API documentation').trigger('click')
 		expect(viewRegisterOas).toHaveBeenCalledWith(7)
 	})
 
 	it('downloads the API specification', async () => {
 		const item = { id: 7, title: 'Reg', schemas: [] }
 		const wrapper = mountCard(item, 'register')
-		await action(wrapper, 'Download API Specification').trigger('click')
+		await action(wrapper, 'Download API specification').trigger('click')
 		await flushPromises()
 		expect(downloadRegisterOas).toHaveBeenCalledWith(item)
 		expect(showError).not.toHaveBeenCalled()
@@ -313,7 +316,7 @@ describe('register card', () => {
 		const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
 		downloadRegisterOas.mockRejectedValueOnce(new Error('boom'))
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
-		await action(wrapper, 'Download API Specification').trigger('click')
+		await action(wrapper, 'Download API specification').trigger('click')
 		await flushPromises()
 		expect(showError).toHaveBeenCalledWith('Failed to download API specification')
 		spy.mockRestore()
@@ -428,5 +431,151 @@ describe('description', () => {
 		await text.element.parentElement.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))
 		await flushPromises()
 		expect(wrapper.find('.registerDescription').classes()).not.toContain('registerDescription--expanded')
+	})
+})
+
+describe('schema row menus on demand', () => {
+	/**
+	 * A register card with three schema rows.
+	 *
+	 * @param {object} options Mount options
+	 * @return {object} The wrapper
+	 */
+	function mountRows(options = {}) {
+		const schemas = [1, 2, 3].map((id) => schemaRow(id))
+		return mount(RegisterSchemaCard, {
+			props: { item: { id: 7, title: 'Reg', schemas }, type: 'register' },
+			...options,
+		})
+	}
+
+	it('renders a plain trigger per row until the card is pointed at', async () => {
+		const wrapper = mountRows()
+		// No action menu yet: the header and each row have a stand-in.
+		expect(wrapper.findAll('.NcActions')).toHaveLength(0)
+		const triggers = wrapper.findAll('.tableColumnActions button.rowActionsTrigger')
+		expect(triggers).toHaveLength(3)
+		expect(triggers[0].attributes('aria-label')).toBe('Actions')
+		expect(triggers[0].attributes('aria-haspopup')).toBe('menu')
+
+		await wrapper.find('.registerSchemaCard').trigger('pointerenter')
+		expect(wrapper.findAll('.NcActions')).toHaveLength(4)
+		expect(wrapper.findAll('.rowActionsTrigger')).toHaveLength(0)
+	})
+
+	it('draws the header menu as a primary stand-in until the card is pointed at', async () => {
+		const wrapper = mountRows()
+		const standIn = wrapper.find('.cardHeaderTitleRow .headerActionsStandIn button')
+		expect(standIn.exists()).toBe(true)
+		expect(standIn.classes()).toContain('NcButton')
+		expect(standIn.text()).toBe('Actions')
+		expect(standIn.attributes('aria-haspopup')).toBe('menu')
+		expect(wrapper.findAll('button.NcActionButton')).toHaveLength(0)
+
+		await wrapper.find('.registerSchemaCard').trigger('pointerenter')
+		expect(wrapper.find('.headerActionsStandIn').exists()).toBe(false)
+		expect(wrapper.find('.cardHeaderTitleRow .NcActions').exists()).toBe(true)
+	})
+
+	it('draws a schema card header stand-in too', async () => {
+		const wrapper = mount(RegisterSchemaCard, {
+			props: { item: { id: 3, title: 'Schema', properties: {} }, type: 'schema' },
+		})
+		expect(wrapper.find('.headerActionsStandIn').exists()).toBe(true)
+		expect(wrapper.findAll('.NcActions')).toHaveLength(0)
+		await wrapper.find('.registerSchemaCard').trigger('focusin')
+		expect(wrapper.findAll('.NcActions')).toHaveLength(1)
+	})
+
+	it('moves keyboard focus from the header stand-in to the mounted menu trigger', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			const standIn = wrapper.find('.headerActionsStandIn button')
+			standIn.element.focus()
+			await flushPromises()
+
+			const menuTrigger = wrapper.find('.cardHeaderTitleRow .NcActions button').element
+			expect(wrapper.find('.headerActionsStandIn').exists()).toBe(false)
+			expect(document.activeElement).toBe(menuTrigger)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
+	it('moves keyboard focus from a row stand-in to that row\'s menu trigger', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			wrapper.findAll('.rowActionsTrigger')[2].element.focus()
+			await flushPromises()
+
+			const cell = wrapper.findAll('.tableColumnActions')[2]
+			expect(document.activeElement).toBe(cell.find('.NcActions button').element)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
+	it('leaves focus alone when the card is only pointed at', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			await wrapper.find('.registerSchemaCard').trigger('pointerenter')
+			await flushPromises()
+			expect(document.activeElement).toBe(document.body)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
+	it('opens the header menu when its stand-in is activated directly', async () => {
+		const clicked = []
+		const click = jest
+			.spyOn(HTMLButtonElement.prototype, 'click')
+			.mockImplementation(function () {
+				clicked.push(this)
+			})
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			await wrapper.find('.headerActionsStandIn button').trigger('click')
+			await flushPromises()
+
+			const menu = wrapper.find('.cardHeaderTitleRow .NcActions')
+			expect(menu.exists()).toBe(true)
+			const menuTrigger = wrapper.find('.cardHeaderTitleRow button').element
+			expect(menu.element.contains(menuTrigger)).toBe(true)
+			expect(clicked).toEqual([menuTrigger])
+			expect(document.activeElement).toBe(menuTrigger)
+		} finally {
+			click.mockRestore()
+			wrapper.unmount()
+		}
+	})
+
+	it('mounts the row menus when focus enters the card', async () => {
+		const wrapper = mountRows()
+		await wrapper.find('.registerSchemaCard').trigger('focusin')
+		expect(wrapper.findAll('.tableColumnActions .NcActions')).toHaveLength(3)
+	})
+
+	it('opens the row menu when its stand-in is activated directly', async () => {
+		const clicked = []
+		const click = jest
+			.spyOn(HTMLButtonElement.prototype, 'click')
+			.mockImplementation(function () {
+				clicked.push(this)
+			})
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			await wrapper.findAll('.rowActionsTrigger')[1].trigger('click')
+			await flushPromises()
+
+			const cell = wrapper.findAll('.tableColumnActions')[1]
+			const menuTrigger = cell.find('button').element
+			expect(cell.find('.NcActions').exists()).toBe(true)
+			expect(clicked).toEqual([menuTrigger])
+			expect(document.activeElement).toBe(menuTrigger)
+		} finally {
+			click.mockRestore()
+			wrapper.unmount()
+		}
 	})
 })

@@ -170,7 +170,7 @@ describe('EntitiesIndex handlers', () => {
 		const state = page(EntitiesIndex)
 		const actions = state.entityActions({ id: 3 })
 		expect(actions).toHaveLength(1)
-		expect(actions[0].label).toBe('View Details')
+		expect(actions[0].label).toBe('t:View details')
 		expect(actions[0].icon).toEqual({ name: 'EyeOutline' })
 		actions[0].run()
 		expect(state.$router.push).toHaveBeenCalledWith({ name: 'entityDetails', params: { id: 3 } })
@@ -202,7 +202,7 @@ describe('EntityDetail relations', () => {
 	it.each([
 		[{ fileId: 4, objectId: 5 }, 't:File', 't:File #{id}{"id":4}'],
 		[{ objectId: 5, chunkId: 6 }, 't:Object', 't:Object #{id}{"id":5}'],
-		[{ chunkId: 6 }, 't:Chunk', 't:Text Chunk #{id}{"id":6}'],
+		[{ chunkId: 6 }, 't:Chunk', 't:Text chunk #{id}{"id":6}'],
 	])('labels %j as %s', (relation, type, title) => {
 		const state = page(EntityDetail)
 		expect(state.getRelationType(relation)).toBe(type)

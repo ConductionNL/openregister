@@ -51,7 +51,7 @@ class RelationHandlerChunkLoadTest extends TestCase {
 		$ours   = $this->object(uuid: 'ours-1', organisation: 'org-a');
 		$theirs = $this->object(uuid: 'theirs-1', organisation: 'org-b');
 
-		$magic = $this->createMock(originalClassName: MagicMapper::class);
+		$magic = $this->createMock(MagicMapper::class);
 		$magic->method('findMultipleAcrossAllMagicTables')->willReturnCallback(
 			static fn (array $uuids): array => array_values(array_filter([$ours, $theirs], static fn (ObjectEntity $o): bool => in_array($o->getUuid(), $uuids, true)))
 		);
@@ -64,7 +64,7 @@ class RelationHandlerChunkLoadTest extends TestCase {
 			}
 		);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturnCallback(
 			static function ($id): Register {
 				$register = new Register();
@@ -72,7 +72,7 @@ class RelationHandlerChunkLoadTest extends TestCase {
 				return $register;
 			}
 		);
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			static function ($id): Schema {
 				$schema = new Schema();
@@ -81,7 +81,7 @@ class RelationHandlerChunkLoadTest extends TestCase {
 			}
 		);
 
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(false);
 		$rbac->method('getCurrentUserId')->willReturn('bob');
 		$rbac->method('hasRowPermission')->willReturn($readable);
@@ -89,7 +89,7 @@ class RelationHandlerChunkLoadTest extends TestCase {
 		return new RelationHandler(
 			stores: new RelationHandlerStores(objects: $magic, schemas: $schemaMapper, registers: $registerMapper),
 			rbacHandler: $rbac,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end handler()
 

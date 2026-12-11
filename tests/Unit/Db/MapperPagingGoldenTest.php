@@ -75,6 +75,8 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Webhook
  */
 class MapperPagingGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -98,7 +100,7 @@ class MapperPagingGoldenTest extends TestCase {
 			'webhook log by webhook' => [WebhookLogMapper::class, 'findByWebhook', ['webhookId' => 7, 'page' => null]],
 			'chunk unvectorized' => [ChunkMapper::class, 'findUnvectorized', []],
 			'chunk file source summaries' => [ChunkMapper::class, 'getFileSourceSummaries', ['search' => 'abc']],
-			'webhook all' => [WebhookMapper::class, 'findAll', ['query' => ListQuery::class, 'filters' => ['a' => 1]]],
+			'webhook all' => [WebhookMapper::class, 'findAll', ['query' => ListQuery::class, 'filters' => ['id' => 1]]],
 			'bulk job member by job' => [BulkJobMemberMapper::class, 'findByJob', ['jobId' => 8, 'outcome' => 'failed']],
 			'import preview row by preview' => [ImportPreviewRowMapper::class, 'findByPreview', ['previewId' => 9, 'query' => ListQuery::class, 'filters' => ['decision' => 'skip']]],
 		];

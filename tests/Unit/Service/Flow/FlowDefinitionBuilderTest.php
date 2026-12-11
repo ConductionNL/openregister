@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder;

@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\MigrationController;
@@ -57,8 +57,8 @@ class MigrationControllerGoldenTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->migrationService = $this->createMock(MigrationService::class);
 		$this->controller = new MigrationController($this->request, $this->migrationService);
-		$this->register = $this->createMock(Register::class);
-		$this->schema = $this->createMock(Schema::class);
+		$this->register = new Register();
+		$this->schema = new Schema();
 	}
 
 	private function withParams(array $params): void {

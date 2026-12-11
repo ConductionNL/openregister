@@ -19,8 +19,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Formats\TimeZoneFormat
  * @uses   \OCA\OpenRegister\Formats\FormatFactory
  * @uses   \OCA\OpenRegister\Formats\UserFormat
+ * @uses \OCA\OpenRegister\Formats\IbanFormat
  *
- * @spec openspec/changes/calendar-time-zone/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
  */
 class TimeZoneFormatTest extends TestCase {
 

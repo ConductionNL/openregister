@@ -48,6 +48,10 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Service\Flow\Timer\BusinessTime;
+use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
+use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 
 /**
  * Behaviour of ScheduledNotificationJob on the paths the contract tests leave out.
@@ -382,6 +386,34 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
 
 
     /**
+     * A rule with a reminder block sends the reminder with its sequence and
+     * never takes the fingerprint path: one dispatch, no fingerprint row.
+     */
+    public function testAReminderRuleSendsItsReminderInsteadOfTheFingerprintDispatch(): void
+    {
+        $rules = [
+            'chase' => [
+                'trigger'  => ['type' => 'scheduled', 'intervalSec' => 60],
+                'reminder' => ['anchor' => 'requestedOn', 'offset' => ['value' => 7, 'unit' => 'calendarDays']],
+            ],
+        ];
+        $this->schemaMapper->method('findAll')->willReturn([$this->schema(rules: $rules)]);
+        $this->objectMapper->method('findBySchema')->willReturn([$this->object(uuid: 'u-1', data: ['requestedOn' => '2020-01-01'])]);
+        $this->appConfig->method('getValueString')->willReturnArgument(2);
+        $this->stateCache->method('get')->willReturn(null);
+        $this->dedupeMapper->method('findByKey')->willReturn(null);
+
+        $this->dedupeMapper->expects($this->never())->method('upsert');
+        $this->dedupeMapper->expects($this->once())->method('recordReminder');
+        $this->dispatcher->expects($this->once())->method('dispatch')
+            ->with($this->isInstanceOf(ObjectEntity::class), 'scheduled', ['notificationName' => 'chase', 'reminderSequence' => 1]);
+
+        $this->runJob(businessTime: new BusinessTime(calendars: $this->createMock(WorkingCalendarService::class), calculator: new SlaCalculator()));
+
+    }//end testAReminderRuleSendsItsReminderInsteadOfTheFingerprintDispatch()
+
+
+    /**
      * @param array<string, mixed> $trigger Extra trigger keys
      *
      * @return array<string, mixed>
@@ -419,11 +451,11 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
     }//end object()
 
 
-    private function runJob(): void
+    private function runJob(?BusinessTimeInterface $businessTime=null): void
     {
         $job = new ScheduledNotificationJob(
             $this->createMock(ITimeFactory::class),
-            new ScheduledObjectSources(new SchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->schemaMapper, tables: $this->objectMapper), new ScheduledFilterEvaluator(logger: $this->logger)),
+            new ScheduledObjectSources(new SchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->schemaMapper, tables: $this->objectMapper), new ScheduledFilterEvaluator(logger: $this->logger), businessTime: $businessTime),
             new ScheduledNotificationDelivery($this->dispatcher, $this->dedupeMapper, $this->appConfig, $this->logger),
             $this->cacheFactory
         );

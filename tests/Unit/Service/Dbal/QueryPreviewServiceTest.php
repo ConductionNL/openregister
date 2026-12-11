@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(QueryPreviewException::class)]
 #[UsesClass(ReadOnlyQueryGuard::class)]
 #[UsesClass(ReadOnlyReadScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class QueryPreviewServiceTest extends TestCase {
 
 	/**

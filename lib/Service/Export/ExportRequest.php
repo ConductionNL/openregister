@@ -78,7 +78,7 @@ final class ExportRequest {
 	 *
 	 * @return ExportPage|null
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function page(): ?ExportPage {
 		return $this->page;
@@ -91,7 +91,7 @@ final class ExportRequest {
 	 *
 	 * @return self A copy; this request is unchanged.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function withPage(ExportPage $page): self {
 		$copy       = clone $this;
@@ -105,7 +105,7 @@ final class ExportRequest {
 	 *
 	 * @return self A copy; this request is unchanged.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function forThePublic(): self {
 		$copy         = clone $this;
@@ -119,11 +119,40 @@ final class ExportRequest {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isForThePublic(): bool {
 		return $this->public;
 	}//end isForThePublic()
+
+	/**
+	 * Whether the export leaves out the properties declared personal data.
+	 *
+	 * Asked with `_excludePersonal=true`; a property is personal when its
+	 * schema definition carries `x-openregister-personal: true` (dossiq#5323).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function leavesOutPersonalData(): bool {
+		return filter_var(($this->filters['_excludePersonal'] ?? false), FILTER_VALIDATE_BOOLEAN);
+	}//end leavesOutPersonalData()
+
+	/**
+	 * The property names this export leaves out as personal data.
+	 *
+	 * @return array<int, string> Empty unless {@see leavesOutPersonalData()} and a schema is set.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function personalPropertiesLeftOut(): array {
+		if ($this->schema === null || $this->leavesOutPersonalData() === false) {
+			return [];
+		}
+
+		return $this->schema->getPersonalProperties();
+	}//end personalPropertiesLeftOut()
 
 	/**
 	 * The request over the stored rows behind an exporter-contract request.
