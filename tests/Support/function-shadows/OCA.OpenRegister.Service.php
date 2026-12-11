@@ -62,3 +62,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\class_exists') === false) {
 		return FunctionShadow::call('class_exists', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\glob') === false) {
+	/**
+	 * Shadow of \glob().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function glob(mixed ...$args): mixed {
+		return FunctionShadow::call('glob', $args);
+	}
+}
