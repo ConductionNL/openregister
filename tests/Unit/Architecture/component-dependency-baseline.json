@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "dbbf82074999",
+ "generated_on": "184b7c1d85a1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -337,8 +337,6 @@
   "lib/Controller/EndpointsController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/EntityRelationsController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/EntityRelationsController.php -> lib/Controller/Trait/RequiresJsonBodyTrait.php",
-  "lib/Controller/EntityRelationsController.php -> lib/Db/EmailLink.php",
-  "lib/Controller/EntityRelationsController.php -> lib/Db/EmailLinkMapperInterface.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/EntityRelation.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/FederatedConfigController.php -> lib/Controller/Support/ControllerSession.php",
@@ -451,7 +449,6 @@
   "lib/Controller/Support/EndpointsControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/EntityRelationPatch.php -> lib/Db/EntityRelation.php",
   "lib/Controller/Support/EntityRelationsDomain.php -> lib/Service/Object/PermissionHandlerInterface.php",
-  "lib/Controller/Support/EntityRelationsLinks.php -> lib/Db/EmailLinkMapperInterface.php",
   "lib/Controller/Support/EntityRelationsMappers.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/Support/EntityRelationsPlatform.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/FederatedConfigControllerServices.php -> lib/Controller/Support/ControllerSession.php",
