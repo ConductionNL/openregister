@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+ * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
  */
 class MonitoringOverview {
 
@@ -73,7 +73,7 @@ class MonitoringOverview {
 	 *     metrics: array{tokenSet: bool, allowedRanges: int}
 	 * }
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
+	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function summary(): array {
 		return [

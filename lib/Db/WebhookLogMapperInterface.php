@@ -119,7 +119,7 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 * @return array{successful: int, failed: int}
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function outcomesSince(DateTime $since): array;
 
@@ -130,7 +130,7 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function deliveryDurationStats(array $boundsMs): array;
 
