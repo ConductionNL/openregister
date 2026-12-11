@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -51,7 +51,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
- * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\Audit\AdministrativeRetention
  */
 final class AuditTrailMapperSoftPathsDirectTest extends TestCase {

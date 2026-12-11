@@ -4987,7 +4987,7 @@ Kernel/Contracts/MandateEvidenceInterface.php,,Kernel,Kernel,Kernel/Contracts/Ma
 Service/Task/TaskSubstitution.php,,Service,Work,Work/Service/Task/TaskSubstitution.php,0,,Processes
 BackgroundJob/TaskSubstitutionJob.php,,BackgroundJob,Work,Work/BackgroundJob/TaskSubstitutionJob.php,0,,Processes
 Listener/TaskAbsenceListener.php,,Listener,Flows,Flows/Listener/TaskAbsenceListener.php,0,,Processes
-Service/Audit/AuditCategory.php,,Service,,,,,Compliance
+Kernel/Contracts/AuditCategory.php,,Kernel,,,,,Kernel
 Service/Audit/AdministrativeRetention.php,,Service,,,,,Compliance
 Migration/Version1Date20261114230015.php,,Migration,,,,,Platform
 Controller/BreakGlassController.php,58,Controller,Access,Access/Controller/BreakGlassController.php,0,,Core

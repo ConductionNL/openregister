@@ -4837,6 +4837,8 @@ OC.L10N.register(
     "This message is not part of a conversation" : "Tato zpráva není součástí konverzace",
     "This migration pack does not exist." : "Tento migrační balíček neexistuje.",
     "This object has no materialised attribute-provenance map." : "Tento objekt nemá materializovanou mapu původu atributů.",
+    "This object is locked by {user}" : "Tento objekt uzamkl {user}",
+    "This object is locked by {user} for process {process}" : "Tento objekt uzamkl {user} pro proces {process}",
     "This object is locked by {user} for process {process} until {date}" : "Tento objekt uzamkl {user} pro proces {process} do {date}",
     "This object is locked by {user} until {date}" : "Tento objekt uzamkl {user} do {date}",
     "This operation may take some time to complete." : "Tato operace může chvíli trvat.",
