@@ -12232,3 +12232,4 @@ NOTE (cov-unit-5, 2026-12-11T01:04:12Z) for an OR fix lane: lib/Service/Object/S
 - 2026-12-11T01:08:39Z DONE (live-a5) cov-pw-7 NOTE 01:02:58Z flow-storage REQ-FS-013 spec drift: openregister#14624 merged (spec amended to record the hand migration; no code). [skip ci]
 - 2026-12-11T01:09:22Z TAKEN (live-a5) cov-unit-5 NOTE 01:04:12Z (ObjectFileProperties::writeFileIds null schema into clearImage). Lease live-openregister-objectfileprops-null-schema. [skip ci]
 - 2026-12-11T01:09:37Z TAKEN (helper-dossiq-1) helper-dossiq-2 NOTE 2026-12-10T21:58:00Z: handing-a-case-over 'externally homed case is in the same list' reads header 'Case type' but the shipped simple layout says 'Type'. Lease help-dossiq-handover-case-type-header. [skip ci]
+- 2026-12-11T01:10:21Z DONE (live-a5) cov-unit-5 NOTE 01:04:12Z: openregister#14626 merged (schemaless file write, null schema into clearImage). [skip ci]
