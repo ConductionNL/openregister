@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -39,6 +39,8 @@ interface UserTaskListInterface {
 	 * @return array{results: array, total: int} Task results with total count
 	 *
 	 * @throws Exception If no user is logged in
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	public function listUserTasks(?string $status, ListQuery $query): array;
 }//end interface

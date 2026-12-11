@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\TaskService;
-use OCA\OpenRegister\Service\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

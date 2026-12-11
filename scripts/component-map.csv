@@ -4475,7 +4475,7 @@ Service/User/AvatarUpload.php,,Service,,,,,Core
 Service/User/OwnedObjectsExport.php,,Service,,,,,Core
 Service/User/PasswordChange.php,,Service,,,,,Core
 Service/UserServiceInterface.php,,Service,,,,,Core
-Service/UserTaskListInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration
 Service/VocabularyConceptEdges.php,,Service,,,,,Configuration
 Service/VocabularyCsvReader.php,,Service,,,,,Configuration
