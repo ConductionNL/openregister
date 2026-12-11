@@ -42,6 +42,8 @@ use OCA\OpenRegister\Event\AbstractObjectEntityEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
@@ -111,8 +113,11 @@ class ChangeGateListenerTest extends TestCase {
 
 		return new ChangeGateListener(
 			$this->schemas,
-			new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-			$this->draftVersions,
+			new DraftFinder(
+				objects: $this->createMock(ObjectOperationsInterface::class),
+				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+				versionRows: $this->draftVersions
+			),
 			$session,
 			$this->groups,
 			$this->logger

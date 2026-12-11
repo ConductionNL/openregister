@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
@@ -190,6 +191,37 @@ final class FlowDefinitionsTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->definitions->install(definition: ['name' => 'Imported', 'byCaller' => true], owner: 'openregister');
 	}//end testInstallByACallerWithoutOrganisationIsRefused()
+
+	/**
+	 * A flow the caller brings in is checked against the caller's node rights first: a refused step stores nothing and
+	 * reads no ownership; a shipped flow is never checked.
+	 *
+	 * @return void
+	 */
+	public function testInstallByTheCallerChecksTheStepsBeforeTheOwnership(): void {
+		$mail = [['id' => 'mail', 'type' => 'openregister.send-email']];
+		$this->flows->expects($this->once())->method('assertCallerMayAuthor')
+			->with(['nodes' => $mail, 'edges' => []])
+			->willThrowException(new FlowNodeRightRefused(nodeType: 'openregister.send-email', step: 'mail', right: 'flow.node.send-email'));
+		$this->caller->expects($this->never())->method('ownership');
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->definitions->install(definition: ['name' => 'Relay', 'nodes' => $mail, 'edges' => [], 'byCaller' => true], owner: 'openregister');
+	}//end testInstallByTheCallerChecksTheStepsBeforeTheOwnership()
+
+	/**
+	 * A shipped flow (not by the caller) is not checked against the caller's node rights.
+	 *
+	 * @return void
+	 */
+	public function testAShippedFlowIsNotCheckedAgainstTheCallersRights(): void {
+		$this->flows->expects($this->never())->method('assertCallerMayAuthor');
+		$this->active->method('activeOrganisationUuid')->willReturn('org-1');
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$this->definitions->install(definition: ['name' => 'Shipped', 'nodes' => [['id' => 'mail', 'type' => 'openregister.send-email']]], owner: 'app');
+	}//end testAShippedFlowIsNotCheckedAgainstTheCallersRights()
 
 	/**
 	 * Update writes a change and skips a definition that changes nothing.

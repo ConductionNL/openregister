@@ -105,7 +105,7 @@ class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private function subject(): ExampleSetTalkConversations {
 		$services  = [
 			ExampleSetTalkStore::class => $this->talkStore(),
-			TalkLinkMapperInterface::class => $this->linkMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->linkMapper(), $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class)),
 			ObjectOperationsInterface::class        => $this->objectLayer(),
 		];
 		$container = $this->createMock(ContainerInterface::class);

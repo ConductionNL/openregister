@@ -114,6 +114,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 * @return string The flow uuid.
 	 *
 	 * @throws DoesNotExistException When `byCaller` is set and the caller has no owner or organisation.
+	 * @throws FlowNodeRightRefused  When `byCaller` is set and the caller may not author one of its steps.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
@@ -123,7 +124,14 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 		$flow->setApp($owner);
 		self::declare(flow: $flow, definition: $definition);
 		$flow->setEnabled(false);
-		['owner' => $person, 'organisation' => $organisation] = $this->ownership(byCaller: (($definition['byCaller'] ?? false) === true));
+		$byCaller = (($definition['byCaller'] ?? false) === true);
+		if ($byCaller === true) {
+			// A flow the caller brings in is stored only when the caller may author every step of it, as on every
+			// other flow save, and before the caller's ownership is read.
+			$this->flows->assertCallerMayAuthor(document: ['nodes' => $flow->getNodes(), 'edges' => $flow->getEdges()]);
+		}
+
+		['owner' => $person, 'organisation' => $organisation] = $this->ownership(byCaller: $byCaller);
 		$flow->setOwner($person);
 		$flow->setOrganisation($organisation);
 		$flow->setCreated(new DateTime());
@@ -151,7 +159,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 		$ownership = $this->caller->ownership();
 		if ($ownership['owner'] === null || $ownership['organisation'] === null) {
 			throw new DoesNotExistException(
-				'Installing a flow needs a logged-in owner and an active organisation; '
+				'Installing a flow needs a signed-in owner and an active organisation; '
 				.'refusing to store one that belongs to nobody — it could never be seen again.'
 			);
 		}

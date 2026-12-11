@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\AnalyticsSeriesService
  * @uses   \OCA\OpenRegister\Db\AnalyticsSeries
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 class AnalyticsSeriesServiceGuardsTest extends TestCase {
 

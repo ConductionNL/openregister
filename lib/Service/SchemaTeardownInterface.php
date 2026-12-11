@@ -42,6 +42,13 @@ interface SchemaTeardownInterface {
 	public const TRIGGER_BULK_DELETE = 'bulk_schema_delete';
 
 	/**
+	 * Audit action recorded once for a teardown an operator forced.
+	 *
+	 * @var string
+	 */
+	public const ACTION_FORCED_TEARDOWN = 'schema.teardown_forced';
+
+	/**
 	 * How many objects `cascadeDeleteSchema()` would destroy.
 	 *
 	 * Counts what the delete enumerates: every magic table resolved for the
