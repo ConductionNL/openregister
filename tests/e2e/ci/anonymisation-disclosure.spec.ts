@@ -4,7 +4,7 @@
  *
  * THE DETECTOR AND ITS PIPELINE DISCLOSE THEMSELVES ON THE FILE CONFIGURATION PAGE.
  *
- * @e2e anonymisation-disclosure::an-operator-sees-a-step-that-is-off
+ * @e2e anonymisation-disclosure::an-operator-sees-a-sanitiser-that-is-off
  * @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
  * @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
  * @e2e anonymisation-disclosure::an-officer-sees-where-the-text-went

@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Event\AbstractPersonLinkEvent
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
  */
 class SlotOccupantAuditListenerTest extends TestCase {
 

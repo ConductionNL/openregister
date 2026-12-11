@@ -81,6 +81,10 @@ final class MagicNumberColumnSizes {
 	 * @return array<string, array{precision: int, scale: int}> Sizes keyed by lower-cased column name.
 	 */
 	private function read(string $key): array {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			return self::decimalSizes(columns: (new SqliteCatalogue(db: $this->db))->columns(fullTableName: $key));
+		}
+
 		$sql = 'SELECT LOWER(column_name) AS col, numeric_precision, numeric_scale FROM information_schema.columns';
 		$sql .= " WHERE LOWER(table_name) = ? AND LOWER(data_type) IN ('decimal', 'numeric')";
 		$sql .= ' AND ' . (new CatalogueScope(db: $this->db))->condition();
@@ -94,6 +98,29 @@ final class MagicNumberColumnSizes {
 
 		return $sizes;
 	}//end read()
+
+	/**
+	 * The sizes of the decimal columns among catalogue rows.
+	 *
+	 * @param list<array<string, mixed>> $columns Rows shaped as information_schema.columns rows.
+	 *
+	 * @return array<string, array{precision: int, scale: int}> Sizes keyed by lower-cased column name.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	private static function decimalSizes(array $columns): array {
+		$sizes = [];
+		foreach ($columns as $column) {
+			if (in_array($column['data_type'], ['decimal', 'numeric'], true) === true && $column['numeric_precision'] !== null) {
+				$sizes[strtolower((string)$column['column_name'])] = [
+					'precision' => (int)$column['numeric_precision'],
+					'scale' => (int)$column['numeric_scale'],
+				];
+			}
+		}
+
+		return $sizes;
+	}//end decimalSizes()
 
 	/**
 	 * Forget a table's sizes after its columns changed.

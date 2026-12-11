@@ -665,7 +665,8 @@ class McpServerControllerJsonRpcGoldenTest extends TestCase {
 				'calls' => [],
 			],
 			'expired session' => [
-				'status' => 200,
+				// #4478: Streamable HTTP answers an unknown or expired session with 404.
+				'status' => 404,
 				'session' => null,
 				'authenticate' => null,
 				'data' => [

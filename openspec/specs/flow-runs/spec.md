@@ -19,6 +19,7 @@ object hold two independent markings.
 - **GIVEN** a marking of two places
 - **WHEN** it is written and read back through the run's marking store
 - **THEN** both places are returned
+- @e2e exclude engine persistence: the Petri-net marking is a stored column no screen renders; PHPUnit FlowRunMarkingStoreDeltaTest::testASiblingsCommittedEffectSurvivesThisProcessesNextWrite and FlowRunMarkingStoreDeltaTest::testSyncCommittedReplacesTheViewWithTheLockedRead
 
 ### Requirement: A step can suspend a run (REQ-FR-002)
 
@@ -57,6 +58,7 @@ due-runs query would keep waking a finished run.
 - **WHEN** it resumes
 - **THEN** the step receives exactly those items
 - **AND** the run completes
+- @e2e exclude the run's stored items are not rendered by any screen, and the GIVEN plants items no re-seed could produce directly on the run row; PHPUnit FlowRunServiceTest::testResumingCarriesTheStoredItemsRatherThanReseeding
 
 ### Requirement: A terminal run is never re-executed (REQ-FR-004)
 
@@ -71,12 +73,14 @@ never `running` — a run left `running` looks claimed by a worker forever.
 - **GIVEN** a run with status `completed`
 - **WHEN** it is executed
 - **THEN** no step is dispatched
+- @e2e exclude a worker/engine guard on executePass for a terminal run; "no step is dispatched" is an absence only observable on the dispatcher; PHPUnit FlowRunServiceTest::testATerminalRunIsNeverReExecuted
 
 #### Scenario: A malformed flow fails the run
 
 - **GIVEN** a run against a flow with no nodes
 - **WHEN** it is executed
 - **THEN** the run's status is `failed` and its error is set
+- @e2e exclude engine guard inside FlowRunService::executePass, reached by handing the pass a definition with no nodes; no screen passes the engine a raw definition; PHPUnit FlowRunServiceTest::testAMalformedFlowFailsTheRunRatherThanLeavingItRunning
 
 ### Requirement: Runs execute off the triggering request (REQ-FR-005)
 

@@ -46,6 +46,7 @@ use InvalidArgumentException;
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 class ScheduleFlowStoreTest extends TestCase {
 	private FlowMapper&MockObject $mapper;

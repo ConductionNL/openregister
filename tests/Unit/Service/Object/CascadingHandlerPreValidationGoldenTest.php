@@ -36,6 +36,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  */
 class CascadingHandlerPreValidationGoldenTest extends TestCase {
 

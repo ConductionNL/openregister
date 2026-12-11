@@ -95,29 +95,20 @@ messages are logged, never returned.
 
 | `kind` | Params | Executes as |
 |---|---|---|
-| `objectCount` | `register`, `schema` (slugs), `groupBy[]`, `filter`, `labelMap`, `zeroLabels[]` | OpenRegister portable aggregation (no raw JSON SQL) |
+| `objectCount` | `register`, `schema` (slugs), `groupBy[]`, `filter`, `labelDefaults`, `labelMap`, `zeroLabels` | OpenRegister portable aggregation (no raw JSON SQL) |
 | `objectSum` | as above + `field` (numeric JSON field) | OpenRegister aggregation SUM |
-| `tableCount` | `table`, `groupBy[]`, `filter`, `labelDefaults`, `labelMap` | QueryBuilder COUNT / GROUP BY (aggregate-only) |
+| `tableCount` | `table`, `groupBy[]`, `filter`, `labelDefaults`, `labelMap`, `zeroLabels` | QueryBuilder COUNT / GROUP BY (aggregate-only) |
 | `appConfig` | `key` | `IAppConfig::getValueInt` |
-| `provider` | — | the family of the app's `IMetricsProvider` output named like the descriptor; a provider with no family of that name hands over everything |
+| `provider` | — | the app's registered `IMetricsProvider` output: the family named like the descriptor, or every family when none is |
 | *(implicit)* | — | `{app}_info`, `{app}_up` |
 
-On a grouped `objectCount` / `objectSum`, `labelMap` renames a group-by field
-to the label it is reported under (`{"statusCode": "status"}` keeps a metric
-moved from `tableCount` column `status_code` on the label `status`), and
-`zeroLabels` lists label sets that are always reported: a set no group
-produced is reported as 0, so `rate()` and `absent()` see a series at zero
-instead of no series:
-
-```json
-{ "name": "calls_total", "type": "counter",
-  "source": { "kind": "objectCount", "schema": "call-log", "groupBy": ["statusCode"],
-              "labelMap": { "statusCode": "status" },
-              "zeroLabels": [ { "status": "200" } ] } }
-```
-
-A metric family is rendered once: when two descriptors report the same family
-(two provider descriptors), the first one collected is kept.
+`labelMap` publishes a group-by column or field under another label name (so a
+`tableCount` descriptor moved to `objectCount` keeps its labels). `zeroLabels`
+lists label sets, under their published names, that a grouped descriptor emits
+with value `0` when the count produced none of them, e.g.
+`"zeroLabels": [{ "status": "200" }]` yields `{app}_calls_total{status="200"} 0`
+on an empty instance. A metric family is rendered once: a later descriptor that
+returns a family already rendered is dropped.
 
 `filter` operators: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `like`, with the
 server-side date tokens `now` and `today`.

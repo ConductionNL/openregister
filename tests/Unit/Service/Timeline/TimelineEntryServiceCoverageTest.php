@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Db\TimelineEntry
  * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
  * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  */
 class TimelineEntryServiceCoverageTest extends TestCase {
 	/**

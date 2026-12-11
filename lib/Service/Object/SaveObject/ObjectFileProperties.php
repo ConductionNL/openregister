@@ -62,8 +62,9 @@ final class ObjectFileProperties {
 		$this->logger->debug(message: '[SaveObject] processFilePropertiesWithRollback called', context: $context);
 
 		try {
-			if ($this->storeProperties(write: $write) !== []) {
-				$this->writeFileIds(write: $write);
+			$properties = $this->storeProperties(write: $write);
+			if ($properties !== []) {
+				$this->writeFileIds(write: $write, properties: $properties);
 			}
 
 			return $write->entity;
@@ -115,7 +116,7 @@ final class ObjectFileProperties {
 			return $updated;
 		}
 
-		$updated->setObject(array_replace($updated->getObject() ?? [], array_intersect_key($run->data, array_flip($properties))));
+		$updated->setObject(array_replace($updated->getObject(), array_intersect_key($run->data, array_flip($properties))));
 		$this->clearImage(object: $updated, schema: $run->schema);
 
 		return $this->objects->update(entity: $updated, register: $run->register, schema: $run->schema);
@@ -158,18 +159,22 @@ final class ObjectFileProperties {
 	}//end isFile()
 
 	/**
-	 * Write the data with file ids back onto the saved object and update it.
+	 * Write the file ids back onto the saved object and update it.
 	 *
-	 * @param ObjectFileWrite $write The file write.
+	 * Only the stored file properties are written over the saved data: what the
+	 * creating listeners filled in (a lifecycle's initial state) stays (#4598).
+	 *
+	 * @param ObjectFileWrite $write      The file write.
+	 * @param array           $properties The names of the stored file properties.
 	 *
 	 * @return void
 	 */
-	private function writeFileIds(ObjectFileWrite $write): void {
+	private function writeFileIds(ObjectFileWrite $write, array $properties): void {
 		$this->logger->debug(
 			message: '[SaveObject] File properties processed, updating object with file IDs',
 			context: ['app' => 'openregister', 'uuid' => $write->entity->getUuid()]
 		);
-		$write->entity->setObject($write->data);
+		$write->entity->setObject(array_replace($write->entity->getObject(), array_intersect_key($write->data, array_flip($properties))));
 		$this->clearImage(object: $write->entity, schema: $write->schema);
 		$write->entity = $this->objects->update(entity: $write->entity, register: $write->register, schema: $write->schema);
 	}//end writeFileIds()
@@ -192,7 +197,7 @@ final class ObjectFileProperties {
 			return;
 		}
 
-		if ((($schema->getProperties() ?? [])[$field]['type'] ?? '') === 'file') {
+		if (($schema->getProperties()[$field]['type'] ?? '') === 'file') {
 			$object->setImage(null);
 		}
 	}//end clearImage()

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
@@ -66,6 +67,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Db\EntityMention
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class EntityRecognitionThresholdTest extends TestCase {
 
@@ -96,7 +98,7 @@ class EntityRecognitionThresholdTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($appConfig);
+		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end fileSettings()
 
 	/**

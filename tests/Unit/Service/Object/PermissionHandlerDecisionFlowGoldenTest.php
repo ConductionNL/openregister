@@ -96,6 +96,11 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 

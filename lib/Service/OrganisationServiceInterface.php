@@ -25,12 +25,15 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 
 /**
  * Every public method of OrganisationService. Callers depend on this interface, not on the class.
+ *
+ * It includes the Core tenancy port, so a caller handed this interface can hold it as the port.
  */
-interface OrganisationServiceInterface {
+interface OrganisationServiceInterface extends TenancyInterface {
 
 	/**
 	 * Ensure default organisation exists, create if needed

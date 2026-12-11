@@ -31,7 +31,7 @@ When a user opens any detail page, the frontend subscribes to that object's `or-
 
 When a user enters edit mode, the frontend acquires a server-side lock with a short TTL (default 30 minutes, renewed every 10 while the user is active). Other users opening the same object see the locked state in real time via their subscription, and their Edit affordance is disabled with a "Locked by X" banner.
 
-- **Wire format**: see [Object lifecycle — locking](../Features/objects.md#locking).
+- **Wire format**: see [Object lifecycle — locking](../Features/objects.md#locking-objects).
 - **Endpoints**: `POST /apps/openregister/api/objects/{register}/{schema}/{id}/lock` to acquire; `DELETE` on the same path to release.
 - **TTL safety net**: locks expire automatically if the holder's tab closes without a clean release.
 

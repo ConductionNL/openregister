@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Service;
 use OC\AppFramework\Middleware\Security\Exceptions\SecurityException;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Service\Audit\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\TokenIdentity;
@@ -54,7 +55,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
  */
-class AuthorizationService {
+class AuthorizationService implements ConsumerCredentialCheckInterface {
 
 	/**
 	 * Supported HMAC algorithms.

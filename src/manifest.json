@@ -49,6 +49,9 @@
       "type": "custom",
       "title": "Dashboard",
       "component": "Dashboard",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/"
+      },
       "_note": "Bespoke OpenRegister dashboard (DashboardIndex) with OR-specific widgets and stores; not expressible as a built-in dashboard widget grid."
     },
     {
@@ -57,6 +60,9 @@
       "type": "custom",
       "title": "Registers",
       "component": "RegistersIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/registers/"
+      },
       "_note": "Register is an OpenRegister foundation entity served by its own controller/store, not a register-stored object; the built-in index renderer (useObjectStore by register+schema slug) cannot resolve it."
     },
     {
@@ -65,6 +71,9 @@
       "type": "custom",
       "title": "Register",
       "component": "RegisterDetail",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/registers/"
+      },
       "_note": "Register foundation entity detail; no register+schema slug for the built-in detail renderer."
     },
     {
@@ -81,6 +90,9 @@
       "type": "custom",
       "title": "Schemas",
       "component": "SchemasIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/schemas/"
+      },
       "_note": "Schema is an OpenRegister foundation entity served by its own controller/store, not a register-stored object; the built-in index renderer cannot resolve it."
     },
     {
@@ -97,6 +109,9 @@
       "type": "custom",
       "title": "Data sources",
       "component": "SourcesIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/sources/"
+      },
       "_note": "Source is an OpenRegister foundation entity served by its own controller/store, not a register-stored object."
     },
     {
@@ -105,6 +120,9 @@
       "type": "custom",
       "title": "Organisations",
       "component": "OrganisationsIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/"
+      },
       "_note": "Tenant-aware organisation management with bespoke widgets; not a generic object list."
     },
     {
@@ -113,6 +131,9 @@
       "type": "custom",
       "title": "Applications",
       "component": "ApplicationsIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/applications/"
+      },
       "_note": "Application (virtual app) is an OpenRegister foundation entity served by its own controller/store, not a register-stored object."
     },
     {
@@ -145,6 +166,9 @@
       "type": "custom",
       "title": "Search / views",
       "component": "SearchIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/objects/"
+      },
       "_note": "Faceted cross-schema search via OR's bespoke SearchIndex; the built-in search page would change behaviour."
     },
     {
@@ -177,6 +201,9 @@
       "type": "custom",
       "title": "Audit Trails",
       "component": "AuditTrailIndex",
+      "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/observability/"
+      },
       "_note": "Audit-log viewer over OR's audit store; the built-in logs page is not adopted in this shell-swap change."
     },
     {
@@ -196,6 +223,7 @@
       "config": {
         "entitySource": "flows",
         "rowRoute": "flow-overview",
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/flow-triggers/",
         "columns": [
           {
             "key": "name",
@@ -323,9 +351,11 @@
       "route": "/flow-tasks",
       "type": "index",
       "title": "Tasks",
-      "_note": "The fleet task inbox (flow-task-inbox-projections 5.1): an ordinary index over the NAMED `tasks` source (nextcloud-vue 2.30.0, cn-tasks-entity-source). The source supplies columns, the scope quick filters and the row click, which leaves the SPA for /apps/openregister/flow-tasks/{uuid} by full URL — served below by flow-task-detail. Like `flows`, this is the engine's cross-app surface; the source's own defaults fit it, so no columns are restated here.",
+      "_note": "The fleet task inbox (flow-task-inbox-projections 5.1): an ordinary index over the NAMED `tasks` source (nextcloud-vue 2.30.0, cn-tasks-entity-source). The source supplies columns, the scope quick filters and the row click, which leaves the SPA for /apps/openregister/flow-tasks/{uuid} by full URL — served below by flow-task-detail. Like `flows`, this is the engine's cross-app surface; the source's own defaults fit it, so no columns are restated here. `sidebar` is on because the search box and the filter fields live in it: without it the page had no search box, and the source's `_search` and `kind` narrowing had no control on screen.",
       "config": {
-        "entitySource": "tasks"
+        "entitySource": "tasks",
+        "sidebar": { "enabled": true },
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/flow-triggers/"
       }
     },
     {
@@ -471,6 +501,7 @@
       },
       "_note": "OpenRegister's outside connections (adopt-connection-registry, hydra connection-registry D8). The rows are integriq's `app_connection` objects, synced from lib/Settings/connections.json; integriq works out each status and OpenRegister only reports. The `app=openregister` preset is the menu entry's `query` (ADR-097 decision 5), which the index page merges into the fetch as a bare filter key. This is NOT the ADR-019 Integrations page (`integrationsView`), which shows integrations beside one object and stays as it is.",
       "config": {
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/credential-broker/",
         "register": "integriq",
         "schema": "app_connection",
         "showViewAction": false,
@@ -897,7 +928,7 @@
     }
   ],
   "observability": {
-    "_note": "OpenRegister dogfoods its own AppHost observability engine (ADR-040). These descriptors reproduce the output of the now-deleted hand-written HealthController + MetricsController. The /api/health and /api/metrics routes are aliased to AppHost\\Controller\\GenericHealth#index / GenericMetrics#index in appinfo/routes.php, so the engine reads this block at request time. Parity: metric names, types and label keys match the pre-adoption contract; documented intentional improvements are the added health `app` field, the implicit `nextcloud_version` info label, and the objects_total register/schema labels now carrying numeric ids (engine tableCount groupBy) rather than titles. The two task gauges are published here, once for the instance, because tasks are OpenRegister records (oc_openregister_tasks) and no leaf app should re-count them. tasks_total is a plain tableCount grouped by state. tasks_overdue_total is the one metric the declarative kinds cannot express: overdue is COALESCE(due_at, expires_at) < now, and a tableCount filter compares one column to a literal, so it takes the provider escape hatch and reuses TaskMapper::countOverdueOpen() and TaskTemporalProjection::now(). Its name is produced by Service\\Task\\TaskMetricsProvider; this entry documents it. The same single provider entry also publishes webhook_retry_queue_depth (failed deliveries whose next_retry_at is still ahead, Service\\Observability\\WebhookRetryMetricsProvider): the engine runs the app's one provider once per provider descriptor, so a second entry would emit every provider metric twice. Service\\Observability\\OpenRegisterMetricsProvider joins them. The same provider entry also publishes tasks_open_by_flow and tasks_overdue_by_flow (tasks-progress-report): open and overdue open tasks per flow, labelled flow, for the 100 flows with the most open tasks, with the rest summed under flow=\"other\" so label cardinality stays bounded; TaskMapper::countOpenByFlow() counts them with the same overdue rule. search_requests_total{type}, the search_duration_seconds{type} histogram and embeddings_generated_total{status} come from the same provider (Service\\Observability\\SearchMetricsProvider): the type label is derived from the recorded metric_type, the histogram needs bucket sums, and every non-success embedding status folds into failure, none of which a tableCount expresses. webhook_delivery_duration_seconds (a histogram of the duration_ms each delivery attempt records, Service\\Observability\\WebhookDurationMetricsProvider) joins the same provider, as does db_connection_healthy (1 when a SELECT 1 round-trip succeeds within 5 seconds, Service\\Observability\\DatabaseHealthMetricsProvider). Beside the database and filesystem checks below, the health endpoint runs OpenRegister's IHealthCheckProvider (Service\\Observability\\OpenRegisterHealthChecks): search_backend, webhooks and database_latency, all of degraded severity. upFollowsHealth makes the up gauge 0 whenever health is not ok. requests_total{method,endpoint,status}, the request_duration_seconds{method,endpoint} histogram and errors_total{type} come from the same provider too (Service\\Observability\\RequestMetricsProvider): Middleware\\RequestMetricsMiddleware counts each request in APCu and one request per minute flushes the counters into cumulative openregister_metrics rows. objects_total{register,schema} comes from the same provider as well (Service\\Observability\\ObjectCountMetricsProvider) instead of a tableCount: objects live in one magic table per register and schema, so a count of the legacy openregister_objects table missed every object stored since; it counts the rows without a _deleted marker in every magic table, adds the legacy rows that are not deleted, and leaves out tables whose register or schema is gone. The CRUD counters are grouped by the audit trail register and schema ids.",
+    "_note": "OpenRegister dogfoods its own AppHost observability engine (ADR-040). These descriptors reproduce the output of the now-deleted hand-written HealthController + MetricsController. The /api/health and /api/metrics routes are aliased to AppHost\\Controller\\GenericHealth#index / GenericMetrics#index in appinfo/routes.php, so the engine reads this block at request time. Parity: metric names, types and label keys match the pre-adoption contract; documented intentional improvements are the added health `app` field, the implicit `nextcloud_version` info label, and the objects_total register/schema labels now carrying numeric ids (engine tableCount groupBy) rather than titles. The two task gauges are published here, once for the instance, because tasks are OpenRegister records (oc_openregister_tasks) and no leaf app should re-count them. tasks_total is a plain tableCount grouped by state. tasks_overdue_total is the one metric the declarative kinds cannot express: overdue is COALESCE(due_at, expires_at) < now, and a tableCount filter compares one column to a literal, so it takes the provider escape hatch and reuses TaskMapper::countOverdueOpen() and TaskTemporalProjection::now(). Its name is produced by Service\\Task\\TaskMetricsProvider. The single provider entry is named provider_families, after none of the provider's families: a provider descriptor receives only the family named like it when there is one (REQ-AHO-GRP-001), so naming it tasks_overdue_total published that family alone and dropped every other one below. The same single provider entry also publishes webhook_retry_queue_depth (failed deliveries whose next_retry_at is still ahead, Service\\Observability\\WebhookRetryMetricsProvider): the engine runs the app's one provider once per provider descriptor, so a second entry would emit every provider metric twice. Service\\Observability\\OpenRegisterMetricsProvider joins them. The same provider entry also publishes tasks_open_by_flow and tasks_overdue_by_flow (tasks-progress-report): open and overdue open tasks per flow, labelled flow, for the 100 flows with the most open tasks, with the rest summed under flow=\"other\" so label cardinality stays bounded; TaskMapper::countOpenByFlow() counts them with the same overdue rule. search_requests_total{type}, the search_duration_seconds{type} histogram and embeddings_generated_total{status} come from the same provider (Service\\Observability\\SearchMetricsProvider): the type label is derived from the recorded metric_type, the histogram needs bucket sums, and every non-success embedding status folds into failure, none of which a tableCount expresses. webhook_delivery_duration_seconds (a histogram of the duration_ms each delivery attempt records, Service\\Observability\\WebhookDurationMetricsProvider) joins the same provider, as does db_connection_healthy (1 when a SELECT 1 round-trip succeeds within 5 seconds, Service\\Observability\\DatabaseHealthMetricsProvider). Beside the database and filesystem checks below, the health endpoint runs OpenRegister's IHealthCheckProvider (Service\\Observability\\OpenRegisterHealthChecks): search_backend, webhooks and database_latency, all of degraded severity. upFollowsHealth makes the up gauge 0 whenever health is not ok. requests_total{method,endpoint,status}, the request_duration_seconds{method,endpoint} histogram and errors_total{type} come from the same provider too (Service\\Observability\\RequestMetricsProvider): Middleware\\RequestMetricsMiddleware counts each request in APCu and one request per minute flushes the counters into cumulative openregister_metrics rows. objects_total{register,schema} comes from the same provider as well (Service\\Observability\\ObjectCountMetricsProvider) instead of a tableCount: objects live in one magic table per register and schema, so a count of the legacy openregister_objects table missed every object stored since; it counts the rows without a _deleted marker in every magic table, adds the legacy rows that are not deleted, and leaves out tables whose register or schema is gone. The CRUD counters are grouped by the audit trail register and schema ids.",
     "health": {
       "statusCodePolicy": "adr006",
       "upFollowsHealth": true,
@@ -1036,9 +1067,9 @@
         }
       },
       {
-        "name": "tasks_overdue_total",
+        "name": "provider_families",
         "type": "gauge",
-        "help": "Open tasks whose effective deadline has passed",
+        "help": "Every family OpenRegister's metrics provider reports (named like none of them, so it receives them all)",
         "source": {
           "kind": "provider"
         }

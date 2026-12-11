@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoteAddedTriggerValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
  */
 class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 
@@ -59,5 +60,20 @@ class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 
 	public function testOtherTriggersStillIgnoreAVisibilityKey(): void {
 		$this->assertSame([], $this->errors(['type' => 'created', 'visibility' => 'nonsense']));
+	}
+
+	/**
+	 * `deleted` is a trigger type of its own, and reserved as an app event (#4054).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function testADeletedTriggerIsValidAndReserved(): void {
+		$this->assertSame(expected: [], actual: $this->errors(trigger: ['type' => 'deleted']));
+		$this->assertSame(
+			expected: ['notification-app-event-reserved'],
+			actual: array_column($this->errors(trigger: 'deleted'), 'code')
+		);
 	}
 }

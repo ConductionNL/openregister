@@ -115,6 +115,7 @@ function page(overrides = {}) {
 		...overrides,
 	}
 	ctx.saveTranslations = (result) => methods.saveTranslations.call(ctx, result)
+	ctx.allLanguagesOf = (target) => methods.allLanguagesOf.call(ctx, target)
 	return ctx
 }
 
@@ -247,13 +248,40 @@ describe('the Translate action', () => {
 			saveObject: jest.fn().mockResolvedValue(saved),
 			setObjectItem: jest.fn(),
 		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning', de: 'Genehmigung' }, code: 'A1' } })
 		const ctx = page({ translation: { key: '3-7', languages: ['nl', 'en'], translatable: ['title'] } })
 		methods.openTranslate.call(ctx)
 		await navigationStore.setTransferData.mock.calls[0][0].onTranslated({ from: 'nl', to: 'en', translated: { title: 'Permit' }, skipped: {} })
 
-		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', { id: 'uuid-1', title: { nl: 'Vergunning', en: 'Permit' }, code: 'A1' })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/3/7/uuid-1', { params: { _translations: 'all' } })
+		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', { id: 'uuid-1', title: { nl: 'Vergunning', de: 'Genehmigung', en: 'Permit' }, code: 'A1' })
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith(saved)
 		expect(showError).not.toHaveBeenCalled()
+	})
+
+	it('🔴 an English reader\'s page does not become the Dutch value, and saves nothing without the full read', async () => {
+		Object.assign(objectStore, {
+			objectItem: { id: 'uuid-1', title: 'Permit', body: 'Text' },
+			objectTypes: ['3-7'],
+			registerObjectType: jest.fn(),
+			saveObject: jest.fn().mockResolvedValue({ id: 'uuid-1' }),
+			setObjectItem: jest.fn(),
+		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning', en: 'Permit' }, body: { nl: 'Tekst', en: 'Text' } } })
+		const ctx = page({ translation: { key: '3-7', languages: ['nl', 'en', 'de'], translatable: ['title', 'body'] } })
+		await methods.saveTranslations.call(ctx, { from: 'nl', to: 'de', translated: { title: 'Genehmigung' }, skipped: {} })
+
+		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', {
+			id: 'uuid-1',
+			title: { nl: 'Vergunning', en: 'Permit', de: 'Genehmigung' },
+			body: { nl: 'Tekst', en: 'Text' },
+		})
+
+		objectStore.saveObject.mockClear()
+		axios.get.mockRejectedValue(new Error('404'))
+		await methods.saveTranslations.call(ctx, { from: 'nl', to: 'de', translated: { title: 'Genehmigung' }, skipped: {} })
+		expect(objectStore.saveObject).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledWith('The translations could not be saved on the object.')
 	})
 
 	it('saves nothing when nothing was translated, and says so when the save fails', async () => {
@@ -264,6 +292,7 @@ describe('the Translate action', () => {
 			saveObject: jest.fn().mockResolvedValue(null),
 			setObjectItem: jest.fn(),
 		})
+		axios.get.mockResolvedValue({ data: { id: 'uuid-1', title: { nl: 'Vergunning' } } })
 		const ctx = page()
 		await methods.saveTranslations.call(ctx, { to: 'en', translated: {}, skipped: { title: 'no-source-value' } })
 		expect(objectStore.saveObject).not.toHaveBeenCalled()

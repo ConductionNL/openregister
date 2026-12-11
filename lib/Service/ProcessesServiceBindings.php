@@ -31,7 +31,9 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
@@ -86,6 +88,7 @@ use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange;
@@ -519,5 +522,7 @@ final class ProcessesServiceBindings {
 		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
 		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
+		OperationsRunsInterface::class                   => OperationsRuns::class,
+		ReviewPolicySettingsInterface::class             => ReviewPolicyResolver::class,
 	];
 }//end class

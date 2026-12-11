@@ -77,7 +77,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 */
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		try {
-			return $this->familiesOf(descriptor: $descriptor, samples: $this->providerSamples(appId: $appId));
+			return self::familyOf(samples: $this->providerSamples(appId: $appId), name: $descriptor->name);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[AppHost\\Metrics] provider for app "%s" threw: %s', $appId, $e->getMessage()),
@@ -88,28 +88,28 @@ class ProviderMetricSource implements MetricSourceInterface {
 	}//end collect()
 
 	/**
-	 * The provider's families that belong to this descriptor: the family named
-	 * like it. The engine asks once per provider descriptor, so handing every
-	 * descriptor the whole payload rendered each family once per descriptor.
-	 * A provider that reports no family under the descriptor's name keeps
-	 * getting its whole payload (a manifest with one catch-all provider
-	 * descriptor), and the engine drops the repeated families.
+	 * The family a descriptor names, when the provider reports one by that name; else everything.
 	 *
-	 * @param MetricDescriptor $descriptor The provider descriptor.
-	 * @param MetricSample[]   $samples    Everything the provider reported.
+	 * The engine collects once per provider descriptor, so returning every family
+	 * from each rendered each one N times (openregister#2308). A descriptor that
+	 * names none of the provider's families keeps the escape-hatch behaviour of
+	 * passing all of them on; the engine drops a family it already rendered.
+	 *
+	 * @param MetricSample[] $samples The provider's samples.
+	 * @param string         $name    The descriptor's metric name.
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/specs/apphost-observability/spec.md
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-grouped-metrics-keep-their-label-names-and-their-zero-series-req-aho-grp-001
 	 */
-	private function familiesOf(MetricDescriptor $descriptor, array $samples): array {
-		$own = array_values(array_filter($samples, static fn (MetricSample $sample): bool => $sample->name === $descriptor->name));
-		if ($own !== []) {
-			return $own;
+	private static function familyOf(array $samples, string $name): array {
+		$named = array_values(array_filter($samples, static fn (MetricSample $sample): bool => $sample->name === $name));
+		if ($named !== []) {
+			return $named;
 		}
 
 		return $samples;
-	}//end familiesOf()
+	}//end familyOf()
 
 	/**
 	 * The samples the app's own IMetricsProvider reports; none when it has no provider.

@@ -173,6 +173,45 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	}//end resolve()
 
 	/**
+	 * Whether the principal a reference names exists, apart from who holds it.
+	 *
+	 * False for a type nothing on this instance resolves (no such principal
+	 * either). Null when the type's resolver cannot say (it does not implement
+	 * IPrincipalExistence, or it threw): the caller then reports the reference
+	 * as resolving to nobody, as before.
+	 *
+	 * @param PrincipalReference $reference The reference.
+	 *
+	 * @return bool|null Whether it exists, or null when unknown.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	public function exists(PrincipalReference $reference): ?bool {
+		$this->load();
+
+		$resolver = ($this->resolvers[$reference->type] ?? null);
+		if ($resolver === null) {
+			return false;
+		}
+
+		if (($resolver instanceof IPrincipalExistence) === false) {
+			return null;
+		}
+
+		try {
+			return $resolver->exists(id: $reference->id);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[PrincipalResolverRegistry] Checking "' . (string)$reference . '" failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+
+			return null;
+		}
+
+	}//end exists()
+
+	/**
 	 * The ids one resolver gives for a reference, or none when it throws.
 	 *
 	 * @param IPrincipalResolver $resolver  The resolver for the reference's type.

@@ -13,10 +13,29 @@ import { flushPromises, mount } from '@vue/test-utils'
 import FlowTaskDetail from './FlowTaskDetail.vue'
 
 jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn() }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), patch: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@conduction/nextcloud-vue', () => {
+	const { h } = jest.requireActual('vue')
+	return {
+		__esModule: true,
+		// The form fields as the page hands them over: each field's value and flag on a row.
+		CnTaskFormFields: {
+			name: 'CnTaskFormFields',
+			props: ['form', 'values', 'errors', 'idPrefix'],
+			emits: ['answer'],
+			render() {
+				return h('div', { 'data-stub': 'task-form-fields' }, (this.form.fields || []).map((field) => h('p', {
+					'data-field': field.field,
+					'data-value': String(this.values[field.field] ?? ''),
+					'data-error': String(this.errors[field.field] ?? ''),
+				})))
+			},
+		},
+	}
+})
 
 const TASK = {
 	uuid: 'task-1',
@@ -231,9 +250,42 @@ describe('FlowTaskDetail verbs', () => {
 		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approve' })
 	})
 
+	it('offers the outcomes a flow step stored in the task metadata', async () => {
+		// A flow step's task carries its offered outcomes in metadata, the
+		// list the server checks a completion against; a lone "Complete"
+		// would post `done`, which the server refuses for such a task.
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', metadata: { outcomes: ['approved', 'rejected'] } })
+		axios.post.mockResolvedValue({})
+		const buttons = wrapper.findAll('[data-testid="task-complete"]')
+
+		expect(buttons.map((b) => b.text())).toEqual(['Complete: approved', 'Complete: rejected'])
+		await buttons[0].trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approved' })
+	})
+
 	it('falls back to the default outcome', async () => {
 		const wrapper = await pageWith({ uuid: 'x', assignee: 'alice' })
 		expect(wrapper.findAll('[data-testid="task-complete"]').map((b) => b.text())).toEqual(['Complete'])
+	})
+
+	it('follows the server on a task assigned to a group the viewer is in', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'jamal' })
+		const member = await pageWith({ uuid: 'g', assignee: 'group:vergunningen', can: ['complete', 'delegate'] })
+		expect(member.findAll('[data-testid="task-complete"]').map((b) => b.text())).toEqual(['Complete'])
+		expect(member.find('[data-testid="task-claim"]').exists()).toBe(false)
+
+		const outsider = await pageWith({ uuid: 'g', assignee: 'group:vergunningen', can: [] })
+		expect(outsider.find('.taskActions').exists()).toBe(false)
+
+		const pooled = await pageWith({ uuid: 'p', assignee: 'alice', can: ['claim'] })
+		expect(pooled.find('[data-testid="task-claim"]').exists()).toBe(true)
+		expect(pooled.find('[data-testid="task-complete"]').exists()).toBe(false)
+
+		const done = await pageWith({ uuid: 'd', assignee: 'group:vergunningen', can: ['complete'], isTerminal: true })
+		expect(done.find('.taskActions').exists()).toBe(false)
+		getCurrentUser.mockReturnValue({ uid: 'alice' })
 	})
 
 	it('offers nothing to a watcher or on a terminal task', async () => {
@@ -275,5 +327,149 @@ describe('FlowTaskDetail verbs', () => {
 		expect(wrapper.vm.outcomeId({})).toBe('')
 		expect(wrapper.vm.outcomeId(null)).toBe('')
 		expect(wrapper.vm.completeLabel({ id: 'done' })).toBe('Complete')
+	})
+})
+
+describe('FlowTaskDetail comment', () => {
+	it('holds a rejecting outcome until a comment is written, then sends it', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', metadata: { outcomes: ['approved', 'rejected'] } })
+		axios.post.mockResolvedValue({})
+		const buttons = () => wrapper.findAll('[data-testid="task-complete"]')
+
+		expect(wrapper.find('[data-testid="task-comment"]').exists()).toBe(true)
+		expect(wrapper.vm.commentHint).toBe('A comment is required to reject or return the task.')
+		expect(buttons()[0].attributes('disabled')).toBeUndefined()
+		expect(buttons()[1].attributes('disabled')).toBeDefined()
+
+		wrapper.vm.comment = '  The attachment is missing.  '
+		await flushPromises()
+		expect(buttons()[1].attributes('disabled')).toBeUndefined()
+		await buttons()[1].trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', {
+			outcome: 'rejected',
+			comment: 'The attachment is missing.',
+		})
+	})
+
+	it.each(['Returned', ' declined ', { id: 'denied', label: 'Deny' }])('treats %p as rejecting', async (outcome) => {
+		const wrapper = await pageWith({ uuid: 'x' })
+		expect(wrapper.vm.isRejecting(outcome)).toBe(true)
+		expect(wrapper.vm.needsComment(outcome)).toBe(true)
+		expect(wrapper.vm.needsComment('approved')).toBe(false)
+	})
+
+	it('shows no hint and no field when nothing can be completed', async () => {
+		const plain = await pageWith({ uuid: 'x', assignee: 'alice' })
+		expect(plain.vm.commentHint).toBe('')
+
+		getCurrentUser.mockReturnValue(null)
+		const watcher = await pageWith(TASK)
+		expect(watcher.find('[data-testid="task-comment"]').exists()).toBe(false)
+	})
+
+	it('forgets the comment when the route moves to another task', async () => {
+		const wrapper = await pageWith(TASK)
+		wrapper.vm.comment = 'draft'
+		wrapper.vm.$options.watch['$route.params.uuid'].call(wrapper.vm)
+		await flushPromises()
+
+		expect(wrapper.vm.comment).toBe('')
+	})
+})
+
+describe('FlowTaskDetail form and checklist', () => {
+	const FORM = {
+		kind: 'fields',
+		state: 'ready',
+		fields: [
+			{ field: 'motivatie', required: true, order: 0, renderable: true },
+			{ field: 'bedrag', required: false, order: 1, renderable: true },
+		],
+	}
+
+	it('renders the declared form and sends the typed values as data with the outcome', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', form: FORM })
+		axios.post.mockResolvedValue({})
+		const fields = wrapper.findComponent({ name: 'CnTaskFormFields' })
+
+		expect(fields.props('form')).toEqual(FORM)
+		fields.vm.$emit('answer', { field: 'motivatie', value: 'Omdat het moet' })
+		await wrapper.find('[data-testid="task-complete"]').trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', {
+			outcome: 'done',
+			data: { motivatie: 'Omdat het moet' },
+		})
+		expect(wrapper.vm.formValues).toEqual({})
+	})
+
+	it('sends no data for a task without a form', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', form: null })
+		axios.post.mockResolvedValue({})
+		expect(wrapper.find('[data-testid="task-form"]').exists()).toBe(false)
+		await wrapper.find('[data-testid="task-complete"]').trigger('click')
+		await flushPromises()
+
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'done' })
+	})
+
+	it('flags the fields a refusal names and keeps what was typed', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', form: FORM })
+		const refusal = 'Missing required input: motivatie.'
+		axios.post.mockRejectedValue({ response: { status: 400, data: { error: refusal, fields: ['motivatie'], kind: 'missing' } } })
+		wrapper.findComponent({ name: 'CnTaskFormFields' }).vm.$emit('answer', { field: 'bedrag', value: '12' })
+		await wrapper.find('[data-testid="task-complete"]').trigger('click')
+		await flushPromises()
+
+		expect(showError).toHaveBeenCalledWith(refusal)
+		expect(wrapper.find('[data-testid="task-form-refusal"]').text()).toBe(refusal)
+		const row = (field) => wrapper.find(`[data-field="${field}"]`)
+		expect(row('motivatie').attributes('data-error')).toBe(refusal)
+		expect(row('bedrag').attributes('data-error')).toBe('')
+		expect(row('bedrag').attributes('data-value')).toBe('12')
+
+		// Typing in the flagged field clears its flag.
+		wrapper.findComponent({ name: 'CnTaskFormFields' }).vm.$emit('answer', { field: 'motivatie', value: 'Nu wel' })
+		await flushPromises()
+		expect(row('motivatie').attributes('data-error')).toBe('')
+	})
+
+	it('hides the form on a terminal task', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', isTerminal: true, form: FORM })
+		expect(wrapper.find('[data-testid="task-form"]').exists()).toBe(false)
+	})
+
+	it('checks a checklist item through the task verb, never as a form value', async () => {
+		const checklist = [{ id: 'id-checked', label: 'Identiteit gecontroleerd', checked: false }]
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', form: FORM, requireChecklist: true, checklist })
+		axios.patch.mockResolvedValue({ data: { checklist: [{ ...checklist[0], checked: true }] } })
+
+		expect(wrapper.find('[data-testid="task-checklist"]').text()).toContain('Check every item before you complete the task.')
+		await wrapper.find('[data-testid="task-checklist-item"] input').trigger('click')
+		await flushPromises()
+
+		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/checklist/id-checked', { checked: true })
+		expect(wrapper.find('[data-testid="task-checklist-item"]').attributes('data-checked')).toBe('true')
+		expect(wrapper.vm.formValues).toEqual({})
+	})
+
+	it('shows a refused check in the server words and leaves the item as it was', async () => {
+		const checklist = [{ id: 'a', label: 'A', checked: false }]
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', checklist })
+		axios.patch.mockRejectedValue({ response: { data: { error: 'Not yours' } } })
+		await wrapper.find('[data-testid="task-checklist-item"] input').trigger('click')
+		await flushPromises()
+
+		expect(showError).toHaveBeenCalledWith('Not yours')
+		expect(wrapper.find('[data-testid="task-checklist-item"]').attributes('data-checked')).toBe('false')
+	})
+
+	it('offers a watcher the checklist read-only', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'someone-else' })
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', checklist: [{ id: 'a', label: 'A', checked: true }] })
+		expect(wrapper.find('[data-testid="task-checklist-item"]').attributes('data-disabled')).toBe('true')
 	})
 })

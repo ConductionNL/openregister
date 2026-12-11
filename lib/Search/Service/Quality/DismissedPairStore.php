@@ -184,7 +184,7 @@ class DismissedPairStore {
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
+			$data = $object->getObject();
 			$a = (string)($data['objectA'] ?? '');
 			$b = (string)($data['objectB'] ?? '');
 			if ($a === '' || $b === '') {
@@ -254,7 +254,7 @@ class DismissedPairStore {
 			)
 		);
 
-		$stored = ($saved->getObject() ?? []);
+		$stored = $saved->getObject();
 		$stored['id'] = $saved->getUuid();
 
 		return $stored;
@@ -281,7 +281,7 @@ class DismissedPairStore {
 			return null;
 		}
 
-		$row = ($existing->getObject() ?? []);
+		$row = $existing->getObject();
 		$row['active'] = false;
 		$row['reversedBy'] = $reversedBy;
 		$row['reversedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);

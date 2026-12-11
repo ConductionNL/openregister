@@ -33,7 +33,6 @@ use Psr\Log\LoggerInterface;
  * @method GdprEntity update(Entity $entity)
  * @method GdprEntity insertOrUpdate(Entity $entity)
  * @method GdprEntity delete(Entity $entity)
- * @method GdprEntity find(int|string $id)
  * @method GdprEntity findEntity(IQueryBuilder $query)
  * @method GdprEntity[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<GdprEntity> findEntities(IQueryBuilder $query)

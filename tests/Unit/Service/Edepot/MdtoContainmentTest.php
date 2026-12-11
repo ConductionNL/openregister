@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\MdtoContainment;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
@@ -27,10 +27,12 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Edepot\MdtoContainment
  *
  * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class MdtoContainmentTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 
 	private MdtoSourceReader&MockObject $sourceReader;
 
@@ -38,7 +40,7 @@ class MdtoContainmentTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->sourceReader = $this->createMock(MdtoSourceReader::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
@@ -52,8 +54,8 @@ class MdtoContainmentTest extends TestCase {
 		$parent = $this->record(uuid: 'parent');
 		$child = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->with($parent)->willReturn([['id' => 'child-1', 'name' => 'Aanvraag'], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->expects(self::once())->method('find')
-			->with('child-2', null, null, false, false, false)
+		$this->objects->expects(self::once())->method('findUnscoped')
+			->with('child-2')
 			->willReturn($child);
 		$this->sourceReader->method('name')->with($child)->willReturn('Besluit');
 
@@ -71,7 +73,7 @@ class MdtoContainmentTest extends TestCase {
 	public function testAPartThatCannotBeReadIsNamedByItsId(): void {
 		$nameless = $this->record(uuid: 'child-2');
 		$this->sourceReader->method('parts')->willReturn([['id' => 'gone', 'name' => null], ['id' => 'child-2', 'name' => null]]);
-		$this->objects->method('find')->willReturnCallback(
+		$this->objects->method('findUnscoped')->willReturnCallback(
 			static function (string|int $identifier) use ($nameless): ObjectEntity {
 				if ($identifier === 'gone') {
 					throw new DoesNotExistException('gone');

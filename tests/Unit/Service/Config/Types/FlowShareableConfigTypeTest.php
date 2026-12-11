@@ -48,7 +48,7 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$this->caller = $this->createMock(FlowCaller::class);
 		$this->caller->method('ownership')
 			->willReturn(['owner' => 'installer', 'organisation' => 'org-here']);
-		$this->type = new FlowShareableConfigType($this->mapper, $this->flows, $this->caller);
+		$this->type = $this->typeOver($this->mapper, $this->flows, $this->caller);
 	}//end setUp()
 
 	private function storedFlow(): Flow {
@@ -238,7 +238,7 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$caller = $this->createMock(FlowCaller::class);
 		$caller->method('ownership')
 			->willReturn(['owner' => null, 'organisation' => null]);
-		$type = new FlowShareableConfigType($this->mapper, $this->flows, $caller);
+		$type = $this->typeOver($this->mapper, $this->flows, $caller);
 
 		$this->mapper->expects($this->never())->method('insert');
 		$this->expectException(DoesNotExistException::class);
@@ -305,4 +305,27 @@ class FlowShareableConfigTypeTest extends TestCase {
 		$this->expectException(FlowNodeRightRefused::class);
 		$this->type->deserialise(['flows' => [['name' => 'Relay', 'trigger' => 'manual', 'nodes' => $mail, 'edges' => []]]]);
 	}//end testInstallRefusesAStepTheInstallerMayNotAuthor()
+
+	/**
+	 * The type over the Processes flow definitions, on this mapper, flow service and caller.
+	 *
+	 * @param FlowMapper  $mapper The flow store.
+	 * @param FlowService $flows  The scoped flow reads and the authoring check.
+	 * @param FlowCaller  $caller Who installs.
+	 *
+	 * @return FlowShareableConfigType
+	 */
+	private function typeOver(FlowMapper $mapper, FlowService $flows, FlowCaller $caller): FlowShareableConfigType {
+		return new FlowShareableConfigType(
+			definitions: new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
+				mapper: $mapper,
+				flows: $flows,
+				versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
+				caller: $caller,
+				active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
+		);
+	}//end typeOver()
 }//end class

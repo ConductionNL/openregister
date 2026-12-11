@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditTrailMapperImportJobAndOriginTest extends TestCase {
 

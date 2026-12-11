@@ -1,0 +1,301 @@
+<?php
+
+/**
+ * EmlRedactor — redacts a parsed e-mail message on its decoded content.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Files\Service\File
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Files\Service\File;
+
+use DateTimeInterface;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Applies one value-to-placeholder map to every part of a parsed message.
+ *
+ * The body (plain and html), the display headers and every attachment share
+ * the map, so a person carries the same placeholder throughout. Text-like
+ * attachments are redacted here; Word and PDF attachments go to the document
+ * redactor the caller hands in; a nested message recurses on the structure the
+ * parser already built (its depth cap applies). Anything else is flagged
+ * unsupported and its content dropped, and so is any attachment whose
+ * redactor fails: nothing is ever handed back unredacted.
+ *
+ * Logging names indexes, MIME types and depths only, never content.
+ *
+ * @spec openspec/specs/eml-anonymisation/spec.md
+ */
+final class EmlRedactor {
+
+	/**
+	 * MIME types redacted here as text.
+	 *
+	 * @var list<string>
+	 */
+	private const TEXT_TYPES = ['text/plain', 'text/csv', 'text/html', 'text/markdown'];
+
+	/**
+	 * Extensions redacted here as text when the MIME type is generic.
+	 *
+	 * @var list<string>
+	 */
+	private const TEXT_EXTENSIONS = ['txt', 'csv', 'html', 'htm', 'md'];
+
+	/**
+	 * Extensions the document redactor handles (Word and PDF paths).
+	 *
+	 * @var list<string>
+	 */
+	private const DOCUMENT_EXTENSIONS = ['doc', 'docx', 'pdf'];
+
+	/**
+	 * MIME types the document redactor handles.
+	 *
+	 * @var list<string>
+	 */
+	private const DOCUMENT_TYPES = [
+		'application/pdf',
+		'application/msword',
+		'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param array<string, string>                          $replacements Needle to placeholder, shared by every part.
+	 * @param callable(EmlAttachment, int): (string|null)     $documents    Redacts a Word or PDF attachment's bytes; null when it cannot.
+	 * @param LoggerInterface                                $logger       Logger (no content).
+	 */
+	public function __construct(
+		private readonly array $replacements,
+		private readonly mixed $documents,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Redact a parsed message, recursively for nested messages.
+	 *
+	 * @param EmlStructure $structure The parsed message.
+	 * @param int          $depth     Its nesting depth (the root is 0).
+	 *
+	 * @return AnonymisedEmlStructure
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-message-rfc822-inputs-must-not-be-redacted-via-the-raw-text-fallback
+	 */
+	public function redact(EmlStructure $structure, int $depth = 0): AnonymisedEmlStructure {
+		$body = new AnonymisedEmlBody(
+			plain: $this->text(text: $structure->body->plainText),
+			html: $this->text(text: $structure->body->html)
+		);
+
+		$attachments  = [];
+		$inlineImages = [];
+		foreach (array_values($structure->attachments) as $index => $attachment) {
+			$redacted      = $this->attachment(attachment: $attachment, depth: $depth, index: $index);
+			$attachments[] = $redacted;
+			if ($attachment->isInline === true && $attachment->contentId !== null && $redacted->redactedContent !== null) {
+				$inlineImages[$attachment->contentId] = $redacted->redactedContent;
+			}
+		}
+
+		return new AnonymisedEmlStructure(
+			headers: $this->headers(headers: $structure->headers),
+			body: $body,
+			attachments: $attachments,
+			inlineImages: $inlineImages
+		);
+	}//end redact()
+
+	/**
+	 * Apply the map to a decoded text, case-insensitively; null stays null.
+	 *
+	 * The needles are applied longest first by the caller's map order, as the
+	 * other redactors do.
+	 *
+	 * @param string|null $text The decoded text.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-both-body-parts-and-the-display-headers-must-be-redacted-with-the-shared-replacement-map
+	 */
+	public function text(?string $text): ?string {
+		if ($text === null) {
+			return null;
+		}
+
+		foreach ($this->replacements as $needle => $placeholder) {
+			$needle = (string)$needle;
+			if ($needle !== '') {
+				$text = str_ireplace($needle, $placeholder, $text);
+			}
+		}
+
+		return $text;
+	}//end text()
+
+	/**
+	 * The display headers, redacted; the date as ISO 8601 text.
+	 *
+	 * @param array<string, mixed> $headers The parsed headers.
+	 *
+	 * @return array{from: string, to: list<string>, cc: list<string>, replyTo: string, subject: string, date: string}
+	 */
+	private function headers(array $headers): array {
+		$date = ($headers['date'] ?? null);
+		$dateText = '';
+		if ($date instanceof DateTimeInterface) {
+			$dateText = $date->format('c');
+		} else if (is_string($date) === true) {
+			$dateText = $date;
+		}
+
+		return [
+			'from' => (string)$this->text(text: (string)($headers['from'] ?? '')),
+			'to' => $this->textList(values: (array)($headers['to'] ?? [])),
+			'cc' => $this->textList(values: (array)($headers['cc'] ?? [])),
+			'replyTo' => (string)$this->text(text: (string)($headers['replyTo'] ?? '')),
+			'subject' => (string)$this->text(text: (string)($headers['subject'] ?? '')),
+			'date' => (string)$this->text(text: $dateText),
+		];
+	}//end headers()
+
+	/**
+	 * A list of header values, each redacted.
+	 *
+	 * @param array<mixed> $values The values.
+	 *
+	 * @return list<string>
+	 */
+	private function textList(array $values): array {
+		return array_values(array_map(fn ($value): string => (string)$this->text(text: (string)$value), $values));
+	}//end textList()
+
+	/**
+	 * Redact one attachment, or flag it unsupported with no content.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 * @param int           $depth      The depth of the message carrying it.
+	 * @param int           $index      Its position, for the log.
+	 *
+	 * @return AnonymisedEmlAttachment
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
+	 */
+	private function attachment(EmlAttachment $attachment, int $depth, int $index): AnonymisedEmlAttachment {
+		$mimeType = strtolower(trim($attachment->mimeType));
+		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
+
+		if ($mimeType === 'message/rfc822' || $extension === 'eml') {
+			if ($attachment->nestedEml === null) {
+				return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'nested message beyond the depth cap');
+			}
+
+			return new AnonymisedEmlAttachment(
+				filename: (string)$this->text(text: $attachment->filename),
+				mimeType: $attachment->mimeType,
+				redactedContent: null,
+				unsupported: false,
+				nestedEml: $this->redact(structure: $attachment->nestedEml, depth: $depth + 1)
+			);
+		}
+
+		if (in_array($mimeType, self::TEXT_TYPES, true) === true
+			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::TEXT_EXTENSIONS, true) === true)
+		) {
+			return $this->supported(attachment: $attachment, content: (string)$this->text(text: $attachment->content));
+		}
+
+		if (in_array($mimeType, self::DOCUMENT_TYPES, true) === true || in_array($extension, self::DOCUMENT_EXTENSIONS, true) === true) {
+			return $this->document(attachment: $attachment, depth: $depth, index: $index);
+		}
+
+		return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'no redactor for this format');
+	}//end attachment()
+
+	/**
+	 * A Word or PDF attachment through the document redactor; unsupported when it fails.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 * @param int           $depth      The depth of the message carrying it.
+	 * @param int           $index      Its position, for the log.
+	 *
+	 * @return AnonymisedEmlAttachment
+	 */
+	private function document(EmlAttachment $attachment, int $depth, int $index): AnonymisedEmlAttachment {
+		try {
+			$content = ($this->documents)($attachment, $index);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[EmlRedactor] An attachment could not be redacted; its content is dropped',
+				context: ['index' => $index, 'mimeType' => $attachment->mimeType, 'depth' => $depth, 'error' => $e::class]
+			);
+			$content = null;
+		}
+
+		if (is_string($content) === false) {
+			return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'the redactor gave no output');
+		}
+
+		return $this->supported(attachment: $attachment, content: $content);
+	}//end document()
+
+	/**
+	 * A redacted attachment entry.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 * @param string        $content    Its redacted bytes.
+	 *
+	 * @return AnonymisedEmlAttachment
+	 */
+	private function supported(EmlAttachment $attachment, string $content): AnonymisedEmlAttachment {
+		return new AnonymisedEmlAttachment(
+			filename: (string)$this->text(text: $attachment->filename),
+			mimeType: $attachment->mimeType,
+			redactedContent: $content,
+			unsupported: false
+		);
+	}//end supported()
+
+	/**
+	 * An attachment entry without content, flagged unsupported.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 * @param int           $depth      The depth of the message carrying it.
+	 * @param int           $index      Its position, for the log.
+	 * @param string        $reason     Why, for the log.
+	 *
+	 * @return AnonymisedEmlAttachment
+	 *
+	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-unsupported-attachment-formats-must-be-flagged-and-their-content-dropped
+	 */
+	private function unsupported(EmlAttachment $attachment, int $depth, int $index, string $reason): AnonymisedEmlAttachment {
+		$this->logger->info(
+			message: '[EmlRedactor] Attachment flagged unsupported, content dropped',
+			context: ['index' => $index, 'mimeType' => $attachment->mimeType, 'depth' => $depth, 'reason' => $reason]
+		);
+
+		return new AnonymisedEmlAttachment(
+			filename: (string)$this->text(text: $attachment->filename),
+			mimeType: $attachment->mimeType,
+			redactedContent: null,
+			unsupported: true
+		);
+	}//end unsupported()
+}//end class

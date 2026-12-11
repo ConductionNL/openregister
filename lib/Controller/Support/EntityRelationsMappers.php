@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 
 /**
@@ -34,13 +34,13 @@ final class EntityRelationsMappers {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param EntityRelationMapperInterface $entityRelationMapper Relation mapper.
-	 * @param SchemaCatalogInterface        $catalog              Register, schema and object loaders (object lookup and hasPermission inputs).
+	 * @param EntityMentionDecisionsInterface $entityRelationMapper Relation mapper.
+	 * @param SchemaCatalogInterface          $catalog              Register, schema and object loaders (object lookup and hasPermission inputs).
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
-		public readonly EntityRelationMapperInterface $entityRelationMapper,
+		public readonly EntityMentionDecisionsInterface $entityRelationMapper,
 		public readonly SchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()

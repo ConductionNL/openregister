@@ -69,41 +69,25 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
+		$rendered = [];
+		foreach ($samples as $sample) {
+			$rendered[$sample->name] = true;
+		}
+
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
+				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
+				if (isset($rendered[$sample->name]) === true) {
+					continue;
+				}
+
+				$rendered[$sample->name] = true;
 				$samples[] = $sample;
 			}
 		}
 
-		return $this->renderer->render(appId: $manifest->appId, samples: $this->firstOfEachFamily(samples: $samples));
+		return $this->renderer->render(appId: $manifest->appId, samples: $samples);
 	}//end render()
-
-	/**
-	 * One family per metric name, the first one collected. A second HELP/TYPE
-	 * block for a family makes the whole exposition invalid to a Prometheus
-	 * parser, so a family reported twice (two provider descriptors handed the
-	 * same payload) is rendered once.
-	 *
-	 * @param MetricSample[] $samples The collected families.
-	 *
-	 * @return MetricSample[]
-	 *
-	 * @spec openspec/specs/apphost-observability/spec.md
-	 */
-	private function firstOfEachFamily(array $samples): array {
-		$seen = [];
-		$kept = [];
-		foreach ($samples as $sample) {
-			if (isset($seen[$sample->name]) === true) {
-				continue;
-			}
-
-			$seen[$sample->name] = true;
-			$kept[] = $sample;
-		}
-
-		return $kept;
-	}//end firstOfEachFamily()
 
 	/**
 	 * Collect one descriptor, honouring cacheTtl.

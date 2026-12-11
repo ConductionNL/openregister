@@ -22,6 +22,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Flow
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FlowNodeTypeRewriteTest extends TestCase {
 

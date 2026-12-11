@@ -276,66 +276,9 @@ final class MetricDescriptor {
 
 		self::validateGroupBy(name: $name, source: $source);
 		self::validateFilter(name: $name, source: $source);
-		self::validateObjectLabels(name: $name, source: $source);
+		self::validateLabelMaps(name: $name, source: $source);
+		self::validateZeroLabels(name: $name, source: $source);
 	}//end validateObjectSource()
-
-	/**
-	 * Validate the optional `labelMap` (group-by field => label name) and
-	 * `zeroLabels` (label sets always reported, at 0 when no group has them)
-	 * of an object source.
-	 *
-	 * @param string               $name   Metric name (for messages).
-	 * @param array<string, mixed> $source Raw source block.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When either is malformed.
-	 *
-	 * @spec openspec/specs/apphost-observability/spec.md
-	 */
-	private static function validateObjectLabels(string $name, array $source): void {
-		$labelMap = self::optionalArray(value: $source['labelMap'] ?? null, error: sprintf('Metric "%s" labelMap must be an object.', $name));
-		foreach ($labelMap as $field => $label) {
-			self::validateFieldName(label: sprintf('Metric "%s" labelMap', $name), field: $field);
-			self::validateLabelName(label: sprintf('Metric "%s" labelMap', $name), labelName: $label);
-		}
-
-		$sets = self::optionalArray(value: $source['zeroLabels'] ?? null, error: sprintf('Metric "%s" zeroLabels must be a list.', $name));
-		foreach ($sets as $set) {
-			if (is_array($set) === false || $set === []) {
-				throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels entries must be non-empty objects.', $name));
-			}
-
-			foreach ($set as $labelName => $value) {
-				self::validateLabelName(label: sprintf('Metric "%s" zeroLabels', $name), labelName: $labelName);
-				if (is_scalar($value) === false) {
-					throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels value for "%s" must be scalar.', $name, $labelName));
-				}
-			}
-		}
-	}//end validateObjectLabels()
-
-	/**
-	 * Validate a Prometheus label name.
-	 *
-	 * @param string $label     Message prefix, e.g. `Metric "x" labelMap`.
-	 * @param mixed  $labelName The label name.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When the name is not a valid label name.
-	 *
-	 * @spec openspec/specs/apphost-observability/spec.md
-	 */
-	private static function validateLabelName(string $label, mixed $labelName): void {
-		if (is_string($labelName) === false) {
-			throw new ObservabilityValidationException(sprintf('%s label must be a string, got %s.', $label, get_debug_type($labelName)));
-		}
-
-		if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/D', $labelName) !== 1) {
-			throw new ObservabilityValidationException(sprintf('%s label "%s" is invalid.', $label, $labelName));
-		}
-	}//end validateLabelName()
 
 	/**
 	 * Validate the `schema` slug (required) and `register` slug (optional) of an object source.
@@ -379,10 +322,45 @@ final class MetricDescriptor {
 		self::validateGroupBy(name: $name, source: $source);
 		self::validateFilter(name: $name, source: $source);
 		self::validateLabelMaps(name: $name, source: $source);
+		self::validateZeroLabels(name: $name, source: $source);
 	}//end validateTableSource()
 
 	/**
-	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table source.
+	 * Validate the optional `zeroLabels` list: label sets a grouped source emits as 0 when it counted none.
+	 *
+	 * @param string               $name   Metric name (for messages).
+	 * @param array<string, mixed> $source Raw source block.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When the list is malformed or the source is not grouped.
+	 */
+	private static function validateZeroLabels(string $name, array $source): void {
+		$error = sprintf('Metric "%s" zeroLabels must be a list of label objects.', $name);
+		$sets  = self::optionalArray(value: ($source['zeroLabels'] ?? null), error: $error);
+		if ($sets === []) {
+			return;
+		}
+
+		if (array_is_list($sets) === false) {
+			throw new ObservabilityValidationException($error);
+		}
+
+		if (is_array($source['groupBy'] ?? null) === false || $source['groupBy'] === []) {
+			throw new ObservabilityValidationException(sprintf('Metric "%s" zeroLabels needs a groupBy.', $name));
+		}
+
+		foreach ($sets as $set) {
+			if (is_array($set) === false || $set === []) {
+				throw new ObservabilityValidationException($error);
+			}
+
+			self::validateColumnMap(label: sprintf('Metric "%s" zeroLabels', $name), map: $set);
+		}
+	}//end validateZeroLabels()
+
+	/**
+	 * Validate the optional `labelMap` and `labelDefaults` column maps of a table or object source.
 	 *
 	 * @param string               $name   Metric name (for messages).
 	 * @param array<string, mixed> $source Raw source block.

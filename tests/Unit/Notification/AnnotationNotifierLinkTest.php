@@ -215,6 +215,26 @@ class AnnotationNotifierLinkTest extends TestCase {
 		$this->assertSame([['View', self::BASE . '/apps/pipelinq/clients/c-1']], $this->actionLinks);
 	}//end testAClaimedSchemaLinksToTheOwningApp()
 
+	public function testAnAbsoluteOwnedLinkIsKeptAsItIs(): void {
+		$registry = $this->makeRegistry();
+		$registry->add(registration: new DeepLinkRegistration(appId: 'pipelinq', registerSlug: 'pipelinq', schemaSlug: 'client', urlTemplate: 'https://crm.example/clients/{uuid}'));
+
+		$this->makeNotifier($registry)->prepare(
+			$this->makeNotification(
+				[
+					'_text' => 'Client changed: Acme',
+					'registerId' => 7,
+					'schemaId' => 12,
+					'objectUuid' => 'c-1',
+				]
+			),
+			'en'
+		);
+
+		$this->assertSame('https://crm.example/clients/c-1', $this->notificationLink);
+		$this->assertSame([['View', 'https://crm.example/clients/c-1']], $this->actionLinks);
+	}//end testAnAbsoluteOwnedLinkIsKeptAsItIs()
+
 	public function testAnUnclaimedSchemaLinksToTheOpenRegisterObjectView(): void {
 		$this->makeNotifier($this->makeRegistry())->prepare(
 			$this->makeNotification(

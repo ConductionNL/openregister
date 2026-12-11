@@ -98,7 +98,7 @@ final class ConfidentialityReadGate {
 
 		$block = ($schema->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION];
 
-		return ConfidentialityRule::fromBlock(block: $block, properties: ($schema->getProperties() ?? []));
+		return ConfidentialityRule::fromBlock(block: $block, properties: $schema->getProperties());
 	}//end ruleFor()
 
 	/**

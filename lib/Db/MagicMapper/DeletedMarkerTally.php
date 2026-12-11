@@ -93,7 +93,7 @@ final class DeletedMarkerTally {
 			$this->byDeleter[$deleter] = (($this->byDeleter[$deleter] ?? 0) + 1);
 		}
 
-		$deletedAt = DeletedFilter::deletedAt(marker: $marker);
+		$deletedAt = DeletionMoment::of(marker: $marker);
 		if ($deletedAt !== null && ($this->oldest === null || $deletedAt < $this->oldest)) {
 			$this->oldest = $deletedAt;
 		}

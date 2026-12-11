@@ -3,7 +3,7 @@
   "info": {
     "title": "Vocabulary",
     "description": "Canonical SKOS-aligned controlled-vocabulary register: concept schemes and their concepts, shared fleet-wide so leaf apps (OpenCatalogi TOOI/DiWoo lookups, softwarecatalog GEMMA referentiecomponenten, decidesk ORI/organisation URIs) consume one authoritative source of concept URIs instead of hand-rolling their own value lists. Backs NL-SBB (mandatory for Federatief Datastelsel participants per 1 January 2026), DiWoo value-list binding, and DCAT-AP-NL 3.0 vocabulary URI requirements.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "x-openregister": {
     "type": "core",
