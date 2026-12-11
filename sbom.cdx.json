@@ -16479,22 +16479,22 @@
     {
       "type": "library",
       "name": "dompurify",
-      "version": "3.5.0",
-      "bom-ref": "openregister@1.0.0|dompurify@3.5.0",
+      "version": "3.5.1",
+      "bom-ref": "openregister@1.0.0|dompurify@3.5.1",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.5.0",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz",
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2d80b466413c3f5578d89b11613c0c7667bfd844fc4a939ce4003678e1633ff21a76f45dd9fc224f84d5cf9be47f2d17531d76692d946919139df54f34ebfdbf"
+              "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
