@@ -617,6 +617,7 @@
   "lib/Kernel/Contracts/Integrations/LeafClientBundlesInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingLookupInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingRunnerInterface.php",
+  "lib/Kernel/Contracts/Integrations/ObjectCalendarEventLinksInterface.php",
   "lib/Kernel/Contracts/Integrations/ObjectDateEventsSourceInterface.php",
   "lib/Kernel/Contracts/Integrations/ObjectHandoffInterface.php",
   "lib/Kernel/Contracts/Integrations/ObjectLinkSeedsInterface.php",
@@ -1289,7 +1290,7 @@
   "Configuration": 540,
   "Core": 25628,
   "Files": 279,
-  "Integrations": 3143,
+  "Integrations": 3153,
   "Kernel": 11279,
   "Notifications": 1202,
   "Platform": 0,
@@ -1905,6 +1906,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13369,
- "total_loc": 551862,
+ "total_loc": 551888,
  "violation_degree": 0.0037
 }

@@ -63,10 +63,10 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\TaskEventsControllerServices;
 use OCA\OpenRegister\Controller\Support\TaskLeafGuard;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
-use OCA\OpenRegister\Service\CalendarEventKey;
-use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -74,7 +74,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCA\OpenRegister\Service\LinkTarget;
 
 /**
  * REST surface for the calendar leaf on a task.
@@ -96,9 +95,9 @@ class TaskEventsController extends Controller {
 	/**
 	 * The link-table layer, uuid-anchored.
 	 *
-	 * @var CalendarLinkServiceInterface
+	 * @var ObjectCalendarEventLinksInterface
 	 */
-	private readonly CalendarLinkServiceInterface $links;
+	private readonly ObjectCalendarEventLinksInterface $links;
 
 	/**
 	 * The VEVENT layer, for the legacy
@@ -261,9 +260,8 @@ class TaskEventsController extends Controller {
 		$data['objectTitle'] = ($task->getTitle() ?? (string)$task->getUuid());
 
 		return $this->linked(
-			write: fn () => $this->links->createLinkedEvent(
-				target: (new LinkTarget(objectUuid: (string)$task->getUuid(), registerId: (int)$task->getRegisterId()))
-					->inSchema(schemaId: (int)$task->getSchemaId()),
+			write: fn () => $this->links->createLinkedEventOn(
+				object: self::refOf(task: $task),
 				eventData: $data
 			)
 		);
@@ -283,10 +281,10 @@ class TaskEventsController extends Controller {
 		}
 
 		return $this->linked(
-			write: fn () => $this->links->linkLocatedEvent(
-				target: (new LinkTarget(objectUuid: (string)$task->getUuid(), registerId: (int)$task->getRegisterId()))
-					->inSchema(schemaId: (int)$task->getSchemaId()),
-				key: new CalendarEventKey(calendarUri: $named['calendarUri'], eventUid: $named['eventUid'])
+			write: fn () => $this->links->linkLocatedEventOn(
+				object: self::refOf(task: $task),
+				calendarUri: $named['calendarUri'],
+				eventUid: $named['eventUid']
 			)
 		);
 	}//end linkEvent()
@@ -354,7 +352,7 @@ class TaskEventsController extends Controller {
 	/**
 	 * Run a link write and answer its row with 201, or 400 on failure.
 	 *
-	 * @param callable $write Returns the link entity.
+	 * @param callable $write Returns the stored link, serialised.
 	 *
 	 * @return JSONResponse The response.
 	 */
@@ -365,8 +363,19 @@ class TaskEventsController extends Controller {
 			return $this->failed(failure: $failure, status: Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($link->jsonSerialize(), Http::STATUS_CREATED);
+		return new JSONResponse($link, Http::STATUS_CREATED);
 	}//end linked()
+
+	/**
+	 * The task as the calendar link layer names an object: register id, schema id and uuid.
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return ObjectRef The reference.
+	 */
+	private static function refOf(TaskInterface $task): ObjectRef {
+		return new ObjectRef(register: (int)$task->getRegisterId(), schema: (int)$task->getSchemaId(), id: (string)$task->getUuid());
+	}//end refOf()
 
 	/**
 	 * Run a write and answer success, or 400 on failure.
