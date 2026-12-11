@@ -568,7 +568,7 @@ class ChatControllerTest extends TestCase {
 		$this->agentMapper->method('findByUuid')->willReturn($agent);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->chatService->method('ensureUniqueTitle')->willReturn('New Conversation');
-		$this->conversationMapper->method('insert')->willReturn($conv);
+		$this->conversationMapper->method('start')->willReturn($conv);
 		$this->chatService->method('processMessage')->willReturn(['response' => 'Hi']);
 
 		$result = $this->controller->sendMessage();

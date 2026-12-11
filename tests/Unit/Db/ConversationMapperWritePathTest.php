@@ -27,6 +27,7 @@ use DateTime;
 use OCA\OpenRegister\Event\ConversationCreatedEvent;
 use OCA\OpenRegister\Event\ConversationDeletedEvent;
 use OCA\OpenRegister\Event\ConversationUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -123,6 +124,32 @@ class ConversationMapperWritePathTest extends TestCase {
 
 		$this->mapper(rows: [[]])->findByUuid(uuid: 'gone');
 	}//end testAMissingConversationIsDoesNotExist()
+
+	public function testStartBuildsTheConversationAndInsertsIt(): void {
+		$saved = $this->mapper()->start(
+			conversation: new NewConversation(userId: 'alice', agentId: 7, title: 'Hi', organisation: 'org-a', metadata: ['m' => 1])
+		);
+
+		$this->assertSame('alice', $saved->getUserId());
+		$this->assertSame(7, $saved->getAgentId());
+		$this->assertSame('Hi', $saved->getTitle());
+		$this->assertSame('org-a', $saved->getOrganisation());
+		$this->assertSame(['m' => 1], $saved->getMetadata());
+		$this->assertNotNull($saved->getUuid());
+		$this->assertInstanceOf(DateTime::class, $saved->getCreated());
+		$this->assertSame('#1 insert(openregister_conversations)', $this->queryLog[0]);
+		$this->assertInstanceOf(ConversationCreatedEvent::class, $this->dispatched[0]);
+	}//end testStartBuildsTheConversationAndInsertsIt()
+
+	public function testStartLeavesAMissingOrganisationAndMetadataUnwritten(): void {
+		$saved = $this->mapper()->start(conversation: new NewConversation(userId: 'bob', agentId: null, title: null));
+
+		$this->assertArrayNotHasKey('organisation', $saved->getUpdatedFields());
+		$this->assertArrayNotHasKey('metadata', $saved->getUpdatedFields());
+		$this->assertArrayHasKey('userId', $saved->getUpdatedFields());
+		$this->assertNull($saved->getAgentId());
+		$this->assertNull($saved->getTitle());
+	}//end testStartLeavesAMissingOrganisationAndMetadataUnwritten()
 
 	public function testInsertStampsUuidAndTimestampsAndAnnouncesTheConversation(): void {
 		$conversation = new Conversation();

@@ -43,7 +43,9 @@ use OCA\OpenRegister\Controller\Support\ChatStreamTurn;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
+use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
@@ -335,9 +337,9 @@ class ChatStreamController extends Controller {
 	 *
 	 * @param ChatStreamTurn $turn The turn.
 	 *
-	 * @return Conversation The conversation.
+	 * @return Entity&ConversationInterface The conversation.
 	 */
-	private function turnConversation(ChatStreamTurn $turn): Conversation {
+	private function turnConversation(ChatStreamTurn $turn): Entity&ConversationInterface {
 		try {
 			return $this->resolveConversation(turn: $turn);
 		} catch (RuntimeException $e) {
@@ -695,7 +697,7 @@ class ChatStreamController extends Controller {
 	 * @param ChatStreamTurn $turn The turn: its conversation UUID ('' to create new),
 	 *                             agent UUID (required when creating new) and caller.
 	 *
-	 * @return Conversation Resolved conversation.
+	 * @return Entity&ConversationInterface Resolved conversation.
 	 *
 	 * @throws RuntimeException When the caller does not own the conversation
 	 *                          (message === self::ERROR_FORBIDDEN); the
@@ -704,7 +706,7 @@ class ChatStreamController extends Controller {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function resolveConversation(ChatStreamTurn $turn): Conversation {
+	private function resolveConversation(ChatStreamTurn $turn): Entity&ConversationInterface {
 		$userId = $turn->userId;
 		if ($turn->conversationUuid !== '') {
 			$conversation = $this->conversationMapper->findByUuid(uuid: $turn->conversationUuid);
@@ -723,11 +725,6 @@ class ChatStreamController extends Controller {
 		// Need an agent to create a new conversation.
 		$agent = $this->agentMapper->findByUuid(uuid: $turn->agentUuid);
 
-		$conversation = new Conversation();
-		$conversation->setUserId($userId);
-		$conversation->setAgentId($agent->getId());
-		$conversation->setTitle('New conversation');
-
-		return $this->conversationMapper->insert($conversation);
+		return $this->conversationMapper->start(new NewConversation(userId: $userId, agentId: $agent->getId(), title: 'New conversation'));
 	}//end resolveConversation()
 }//end class

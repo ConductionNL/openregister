@@ -37,6 +37,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 
 /**
  * ConversationMapper handles database operations for Conversation entities
@@ -140,6 +141,34 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 
 		return $entity;
 	}//end insert()
+
+	/**
+	 * Start a conversation: build it from the given fields and insert it.
+	 *
+	 * The uuid and timestamps are minted by insert(); an organisation or
+	 * metadata left null is not written.
+	 *
+	 * @param NewConversation $conversation The fields of the new conversation
+	 *
+	 * @return Conversation The inserted conversation
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	public function start(NewConversation $conversation): Conversation {
+		$entity = new Conversation();
+		$entity->setUserId($conversation->userId);
+		if ($conversation->organisation !== null) {
+			$entity->setOrganisation($conversation->organisation);
+		}
+
+		$entity->setAgentId($conversation->agentId);
+		$entity->setTitle($conversation->title);
+		if ($conversation->metadata !== null) {
+			$entity->setMetadata($conversation->metadata);
+		}
+
+		return $this->insert(entity: $entity);
+	}//end start()
 
 	/**
 	 * Update a conversation entity

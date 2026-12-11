@@ -38,7 +38,9 @@ use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
+use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
@@ -48,7 +50,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * ConversationController
@@ -239,12 +240,12 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	/**
 	 * Serialize a list of conversations.
 	 *
-	 * @param array<Conversation> $conversations The conversations
+	 * @param array<Entity&ConversationInterface> $conversations The conversations
 	 *
 	 * @return array The serialized conversations
 	 */
 	private function serialized(array $conversations): array {
-		return array_map(fn (Conversation $conv) => $conv->jsonSerialize(), $conversations);
+		return array_map(fn (Entity&ConversationInterface $conv) => $conv->jsonSerialize(), $conversations);
 	}//end serialized()
 
 	/**
@@ -274,7 +275,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		$failure = new ConversationFailure(uuid: $uuid, error: 'Failed to fetch conversation');
 		return $this->reading(
 			failure: $failure->loggedAs(message: 'Failed to get conversation'),
-			action: function (Conversation $conversation): JSONResponse {
+			action: function (Entity&ConversationInterface $conversation): JSONResponse {
 				// Without messages; the message count is read separately for efficiency.
 				$response = $conversation->jsonSerialize();
 				$response['messageCount'] = $this->messageMapper->countByConversation($conversation->getId());
@@ -310,18 +311,18 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		$failure = new ConversationFailure(uuid: $uuid, error: 'Failed to fetch messages');
 		return $this->reading(
 			failure: $failure->loggedAs(message: 'Failed to get messages'),
-			action: fn (Conversation $conversation): JSONResponse => $this->messagePage(conversation: $conversation)
+			action: fn (Entity&ConversationInterface $conversation): JSONResponse => $this->messagePage(conversation: $conversation)
 		);
 	}//end messages()
 
 	/**
 	 * One page of a conversation's messages.
 	 *
-	 * @param Conversation $conversation A conversation the caller may read
+	 * @param Entity&ConversationInterface $conversation A conversation the caller may read
 	 *
 	 * @return JSONResponse The page
 	 */
-	private function messagePage(Conversation $conversation): JSONResponse {
+	private function messagePage(Entity&ConversationInterface $conversation): JSONResponse {
 		$page     = $this->paging(params: $this->request->getParams());
 		$messages = $this->messageMapper->findByConversation(
 			conversationId: $conversation->getId(),
@@ -416,7 +417,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		try {
 			$data             = $this->request->getParams();
 			$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
-			$conversation     = $this->conversationMapper->insert($this->newConversation(data: $data, organisationUuid: $organisationUuid));
+			$conversation     = $this->conversationMapper->start($this->newConversation(data: $data, organisationUuid: $organisationUuid));
 			$this->logger->info(
 				message: '[ConversationController] Conversation created',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
@@ -432,26 +433,32 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 
 	/**
 	 * A new conversation owned by the current user in the active
-	 * organisation; the request cannot set either.
+	 * organisation; the request cannot set either. The mapper mints the
+	 * uuid and timestamps when it inserts it.
 	 *
 	 * @param array<string, mixed> $data             The request parameters
 	 * @param string|null          $organisationUuid The active organisation
 	 *
-	 * @return Conversation The conversation, not yet inserted
+	 * @return NewConversation The fields of the conversation, not yet inserted
 	 */
-	private function newConversation(array $data, ?string $organisationUuid): Conversation {
-		$agentId      = $this->requestedAgentId(data: $data);
-		$conversation = new Conversation();
-		$conversation->setUuid(Uuid::v4()->toRfc4122());
-		$conversation->setUserId($this->userId);
-		$conversation->setOrganisation($organisationUuid);
-		$conversation->setAgentId($agentId);
-		$conversation->setTitle($this->titleFor(data: $data, agentId: $agentId));
-		$conversation->setMetadata($data['metadata'] ?? []);
-		$conversation->setCreated(new DateTime());
-		$conversation->setUpdated(new DateTime());
+	private function newConversation(array $data, ?string $organisationUuid): NewConversation {
+		$agentId = $this->requestedAgentId(data: $data);
+		$title   = $this->titleFor(data: $data, agentId: $agentId);
+		if ($agentId !== null) {
+			$agentId = (int) $agentId;
+		}
 
-		return $conversation;
+		if ($title !== null) {
+			$title = (string) $title;
+		}
+
+		return new NewConversation(
+			userId: $this->userId,
+			agentId: $agentId,
+			title: $title,
+			organisation: $organisationUuid,
+			metadata: $data['metadata'] ?? []
+		);
 	}//end newConversation()
 
 	/**
@@ -537,7 +544,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	public function update(string $uuid): JSONResponse {
 		return $this->modifying(
 			change: new ConversationChange(uuid: $uuid, verb: 'modify', error: 'Failed to update conversation'),
-			action: fn (Conversation $conversation): JSONResponse => $this->saveUpdate(conversation: $conversation, uuid: $uuid)
+			action: fn (Entity&ConversationInterface $conversation): JSONResponse => $this->saveUpdate(conversation: $conversation, uuid: $uuid)
 		);
 	}//end update()
 
@@ -547,12 +554,12 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * SECURITY: only title and metadata change; organisation, owner, userId,
 	 * agentId and created are immutable.
 	 *
-	 * @param Conversation $conversation A conversation the caller may modify
+	 * @param Entity&ConversationInterface $conversation A conversation the caller may modify
 	 * @param string       $uuid         The conversation UUID, for the log
 	 *
 	 * @return JSONResponse The saved conversation
 	 */
-	private function saveUpdate(Conversation $conversation, string $uuid): JSONResponse {
+	private function saveUpdate(Entity&ConversationInterface $conversation, string $uuid): JSONResponse {
 		$data = $this->request->getParams();
 		if (($data['title'] ?? null) !== null) {
 			$conversation->setTitle($data['title']);
@@ -590,7 +597,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	public function destroy(string $uuid): JSONResponse {
 		return $this->modifying(
 			change: new ConversationChange(uuid: $uuid, verb: 'delete', error: 'Failed to delete conversation'),
-			action: function (Conversation $conversation) use ($uuid): JSONResponse {
+			action: function (Entity&ConversationInterface $conversation) use ($uuid): JSONResponse {
 				// An already archived (soft-deleted) conversation is deleted permanently.
 				if ($conversation->getDeletedAt() !== null) {
 					$this->logged(message: 'Permanently deleting archived conversation', uuid: $uuid);
@@ -626,7 +633,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	public function restore(string $uuid): JSONResponse {
 		return $this->modifying(
 			change: new ConversationChange(uuid: $uuid, verb: 'restore', error: 'Failed to restore conversation'),
-			action: function (Conversation $conversation) use ($uuid): JSONResponse {
+			action: function (Entity&ConversationInterface $conversation) use ($uuid): JSONResponse {
 				$conversation = $this->conversationMapper->restore($conversation->getId());
 				$this->logged(message: 'Conversation restored', uuid: $uuid);
 				return new JSONResponse(data: $conversation->jsonSerialize(), statusCode: 200);
@@ -655,21 +662,21 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	public function destroyPermanent(string $uuid): JSONResponse {
 		return $this->modifying(
 			change: new ConversationChange(uuid: $uuid, verb: 'delete', error: 'Failed to permanently delete conversation'),
-			action: fn (Conversation $conversation): JSONResponse => $this->purge(conversation: $conversation, uuid: $uuid)
+			action: fn (Entity&ConversationInterface $conversation): JSONResponse => $this->purge(conversation: $conversation, uuid: $uuid)
 		);
 	}//end destroyPermanent()
 
 	/**
 	 * Delete a conversation with its feedback and messages.
 	 *
-	 * @param Conversation $conversation The conversation.
+	 * @param Entity&ConversationInterface $conversation The conversation.
 	 * @param string       $uuid         Its UUID, for the log and the response.
 	 *
 	 * @return JSONResponse The deletion confirmation.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function purge(Conversation $conversation, string $uuid): JSONResponse {
+	private function purge(Entity&ConversationInterface $conversation, string $uuid): JSONResponse {
 		$this->feedbackMapper->deleteByConversation($conversation->getId());
 		$this->messageMapper->deleteByConversation($conversation->getId());
 		$this->conversationMapper->delete($conversation);
@@ -687,12 +694,12 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	/**
 	 * Archive (soft delete) a conversation.
 	 *
-	 * @param Conversation $conversation The conversation to archive.
+	 * @param Entity&ConversationInterface $conversation The conversation to archive.
 	 * @param string       $uuid         The requested conversation UUID.
 	 *
 	 * @return JSONResponse The archive confirmation.
 	 */
-	private function archive(Conversation $conversation, string $uuid): JSONResponse {
+	private function archive(Entity&ConversationInterface $conversation, string $uuid): JSONResponse {
 		$this->conversationMapper->softDelete($conversation->getId());
 		$this->logged(message: 'Conversation archived (soft deleted)', uuid: $uuid);
 
@@ -740,13 +747,13 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	/**
 	 * The refusal for a caller who may not read the conversation, in the active organisation.
 	 *
-	 * @param Conversation $conversation The conversation.
+	 * @param Entity&ConversationInterface $conversation The conversation.
 	 *
 	 * @return JSONResponse|null A 403, or null when the caller may read it.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function readDenied(Conversation $conversation): ?JSONResponse {
+	private function readDenied(Entity&ConversationInterface $conversation): ?JSONResponse {
 		$organisation = $this->organisationService->getActiveOrganisation();
 		$mayRead = $this->conversationMapper->canUserAccessConversation(
 			conversation: $conversation,
@@ -762,14 +769,14 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	/**
 	 * The refusal for a caller who may not change the conversation.
 	 *
-	 * @param Conversation $conversation The conversation.
+	 * @param Entity&ConversationInterface $conversation The conversation.
 	 * @param string       $message      The refusal text.
 	 *
 	 * @return JSONResponse|null A 403, or null when the caller may change it.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function modifyDenied(Conversation $conversation, string $message): ?JSONResponse {
+	private function modifyDenied(Entity&ConversationInterface $conversation, string $message): ?JSONResponse {
 		$mayModify = $this->conversationMapper->canUserModifyConversation(conversation: $conversation, userId: $this->userId);
 		if ($mayModify === false) {
 			return $this->accessDenied(message: $message);

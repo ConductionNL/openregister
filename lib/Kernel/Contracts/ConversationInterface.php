@@ -41,6 +41,9 @@ use JsonSerializable;
  * @method DateTime|null getDeletedAt()
  * @method DateTime|null getCreated()
  * @method DateTime|null getUpdated()
+ * @method void setTitle(?string $title)
+ * @method void setMetadata(?array $metadata)
+ * @method void setUpdated(?DateTime $updated)
  */
 interface ConversationInterface extends JsonSerializable {
 }//end interface

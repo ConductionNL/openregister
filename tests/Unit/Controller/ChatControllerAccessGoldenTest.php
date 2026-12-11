@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 use Exception;
 use OCA\OpenRegister\Controller\ChatController;
@@ -151,14 +152,14 @@ class ChatControllerAccessGoldenTest extends TestCase {
 		$agent->setId(3);
 		$this->agentMapper->method('findByUuid')->willReturn($agent);
 		$this->chatService->method('ensureUniqueTitle')->willReturn('New Conversation 2');
-		$this->conversationMapper->expects($this->once())->method('insert')
-			->with($this->callback(
-				fn (Conversation $c): bool => $c->getUserId() === 'alice' && $c->getOrganisation() === 'org-a'
-					&& $c->getAgentId() === 3 && $c->getTitle() === 'New Conversation 2'
-			))
-			->willReturnCallback(function (Conversation $c): Conversation {
+		$this->conversationMapper->expects($this->once())->method('start')
+			->with(new NewConversation(userId: 'alice', agentId: 3, title: 'New Conversation 2', organisation: 'org-a'))
+			->willReturnCallback(function (NewConversation $new): Conversation {
+				$c = new Conversation();
 				$c->setId(12);
 				$c->setUuid('new-uuid');
+				$c->setUserId($new->userId);
+				$c->setAgentId($new->agentId);
 				return $c;
 			});
 		$this->chatService->method('processMessage')->willReturn([]);
