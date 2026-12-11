@@ -9744,3 +9744,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-11T07:30:16Z integrator-20261211T071948-3ebe6da1 NORESULT tree c843e6e219: deps failed
 2026-12-11T07:34:27Z helper-dossiq-2-20261211T072817-dcff8444 helper-dossiq-2 nextcloud-vue#3494 merged (Release lint red fixed); dossiq changes gated; leases released
 2026-12-11T07:37:21Z session-20261211T072731-b3774887 live-thematiq-1 run start: re-verify thematiq main 2d4c8ab0 (#3258 #3262 merged after the 07:12Z green pass on 83c197b2); NC 34.0.7 + SQLite, APCu, php -S :8080, OR main 107a0331, launchpad main cbd43f0, pipelinq development 31e65a7; full e2e running, Newman after. [skip ci]
+2026-12-11T07:45:24Z integrator-20261211T071948-3ebe6da1 GREEN tree c843e6e219 on dev 107a033163 prs 4 front=ok: Tests: 84634, Assertions: 335917, Errors: 1, Failures: 11, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 56.
