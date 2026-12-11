@@ -9,9 +9,10 @@
  * driven through the browser against a real Talk:
  *   - a record with no conversation shows the empty state, and its "Create new
  *     room" call to action starts a conversation in Talk and links it;
- *   - a record with earlier conversations opens on the most recent one: the
- *     conversation linked last is the first row, with the last chat message
- *     posted in Talk as its preview, and opens the conversation in Talk.
+ *   - a record with earlier conversations lists the most recent one first:
+ *     the conversation linked last is the first row, with the last chat
+ *     message posted in Talk as its preview, and opens the conversation in
+ *     Talk (the scenario's compose box is not built, so not tagged).
  *
  * Needs the Talk app (spreed; tests/e2e/ci/seed.sh installs it).
  *
@@ -198,8 +199,11 @@ test.describe('the Chat tab on a record', () => {
 		await expect(rows(panel).first()).toContainText(CREATED_ROOM)
 	})
 
-	/**
-	 * @e2e integration-talk::object-with-prior-conversation-opens-to-chat
+	/*
+	 * Not tagged for integration-talk::object-with-prior-conversation-opens-to-chat
+	 * on purpose: that scenario's AND (a compose box in the tab) is not built,
+	 * CnTalkTab is a conversation list. This test holds the half that is: the
+	 * most recent conversation comes first, with its last message.
 	 */
 	test('a record with earlier conversations opens on the most recent one, with its last message', async ({ page }) => {
 		const uuid = await createRecord('Sluis Noord')
