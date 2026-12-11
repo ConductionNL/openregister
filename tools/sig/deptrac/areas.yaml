@@ -119,8 +119,6 @@ deptrac:
             - type: directory
               value: 'lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface[.]php$'
             - type: directory
-              value: 'lib/Search/Service/Vectorization/EmbeddingProbe[.]php$'
-            - type: directory
               value: 'lib/Service/(AppPrincipalContext|AuthorizationChange|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface)[.]php$'
             - type: directory
               value: 'lib/Service/Anonymisation/OfficialsSource[.]php$'
@@ -6552,8 +6550,6 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/SearchAnnotationValidators[.]php$'
         - type: directory
-          value: 'lib/Search/Service/SeededViewStore[.]php$'
-        - type: directory
           value: 'lib/Search/Service/SizeTally[.]php$'
         - type: directory
           value: 'lib/Search/Service/StoredViewQueries[.]php$'
@@ -6642,21 +6638,7 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Search/SearchIndexStores[.]php$'
         - type: directory
-          value: 'lib/Search/Service/Vectorization/ChunkVectorIndex[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/EmbeddingCodec[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/HybridSearchRequest[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/SemanticSearchRequest[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorEmbeddings[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorEmbeddingsInterface[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorizationRun[.]php$'
-        - type: directory
-          value: 'lib/Search/Service/Vectorization/VectorizedEntity[.]php$'
+          value: 'lib/Search/Service/Vectorization/[^/]*$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/Handlers/[^/]*$'
         - type: directory

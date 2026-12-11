@@ -766,9 +766,7 @@
   "lib/Kernel/Contracts/Search/SavedView.php",
   "lib/Kernel/Contracts/Search/SavedViewsInterface.php",
   "lib/Kernel/Contracts/Search/SearchBackendSettingsInterface.php",
-  "lib/Kernel/Contracts/Search/SearchJobHandlesInterface.php",
   "lib/Kernel/Contracts/Search/SearchScopesInterface.php",
-  "lib/Kernel/Contracts/Search/SeededViewStoreInterface.php",
   "lib/Kernel/Contracts/Search/UnifiedSearchProviders.php",
   "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
   "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
@@ -913,6 +911,7 @@
   "lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SchemaListing.php",
   "lib/Repair/Support/RepairPlatform.php",
+  "lib/Search/BackgroundJob/SearchJobHandlesInterface.php",
   "lib/Search/Db/View.php",
   "lib/Search/Db/ViewMapperInterface.php",
   "lib/Search/Listener/Registrar/SearchListenerRegistrar.php",
@@ -932,6 +931,7 @@
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
+  "lib/Search/Service/ViewService.php",
   "lib/Service/ActivityEntriesOptions.php",
   "lib/Service/Aggregation/AggregationRunner.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php",
@@ -1287,11 +1287,11 @@
   "Core": 24621,
   "Files": 279,
   "Integrations": 3138,
-  "Kernel": 11478,
+  "Kernel": 11456,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 686,
-  "Search": 381
+  "Search": 669
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1825,7 +1825,6 @@
   "lib/Search/Service/Aggregation/AggregationSlot.php",
   "lib/Search/Service/Aggregation/CrossSchemaTarget.php",
   "lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php",
-  "lib/Search/Service/Vectorization/EmbeddingProbe.php",
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
@@ -1908,7 +1907,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13568,
- "total_loc": 550028,
+ "kernel_loc": 13546,
+ "total_loc": 549977,
  "violation_degree": 0.0037
 }
