@@ -354,6 +354,23 @@ describe('the run page', () => {
 		})
 	})
 
+	it('shows a run parked for consent as waiting, not as failed', async () => {
+		const parked = {
+			...FAILED_RUN,
+			status: 'awaiting_consent',
+			log: [],
+			error: 'Waiting for "m.jansen" to allow "admin" to act as them.',
+		}
+		serve(parked)
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.failure).toBeNull()
+		expect(vm.consentWait).toEqual({
+			title: 'Waiting for consent',
+			error: parked.error,
+		})
+	})
+
 	it('says there is no such run and stays put', async () => {
 		axios.get.mockRejectedValue({ response: { status: 404 } })
 		const vm = makeVm(FlowRunDetail, { uuid: 'gone' })
