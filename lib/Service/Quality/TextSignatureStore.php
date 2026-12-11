@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Quality;
 use DateTime;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,7 +41,7 @@ use Throwable;
  * is indexed all the same and the file is reported as not extracted in any
  * grouping until its next extraction.
  */
-final class TextSignatureStore {
+final class TextSignatureStore implements TextSignatureStoreInterface {
 
 	/**
 	 * Constructor.
