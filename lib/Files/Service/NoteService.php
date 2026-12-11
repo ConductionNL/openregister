@@ -42,7 +42,7 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 
 /**
@@ -130,7 +130,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @param ICommentsManager                   $commentsManager Comments manager for CRUD operations
 	 * @param NoteAccounts                       $accounts        User session and user manager
-	 * @param TimelineVisibilityServiceInterface $visibility      Normalises the internal/public flag
+	 * @param ObjectTimelineInterface            $visibility      Normalises the internal/public flag
 	 * @param NoteVersionService                 $versions        Keeps and reads what a note said before
 	 * @param NoteLockService|null               $lock            The lock rules of a note; built from these collaborators when omitted
 	 * @param IEventDispatcher|null              $events          Announces a saved note (ObjectNoteAddedEvent); none is announced without it
@@ -142,7 +142,7 @@ class NoteService implements NoteServiceInterface {
 	public function __construct(
 		private readonly ICommentsManager $commentsManager,
 		private readonly NoteAccounts $accounts,
-		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ObjectTimelineInterface $visibility,
 		private readonly NoteVersionService $versions,
 		private readonly ?NoteLockService $lock = null,
 		private readonly ?IEventDispatcher $events = null,

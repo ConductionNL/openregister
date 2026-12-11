@@ -92,7 +92,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 		// instead of overwriting the first one's reason.
 		$retention = (new LegalHoldLedger())->placeAction(retention: ($object->getRetention() ?? []), action: $action);
 		$object->setRetention($retention);
-		$this->records->objectMapper->update($object);
+		$this->records->objectWriter->update($object);
 
 		$facts = ['reason' => $action->reason, 'ownerKey' => $action->ownerKey, 'placedBy' => $action->stamp->userId];
 		$this->logger->info(message: '[LegalHoldService] Legal hold placed on object', context: $this->logContext(object: $object, facts: $facts));
@@ -140,7 +140,7 @@ class LegalHoldService implements LegalHoldServiceInterface {
 		// every hold, as a release always did.
 		$retention = (new LegalHoldLedger())->releaseAction(retention: ($object->getRetention() ?? []), action: $action);
 		$object->setRetention($retention);
-		$this->records->objectMapper->update($object);
+		$this->records->objectWriter->update($object);
 
 		$facts = ['releaseReason' => $action->reason, 'ownerKey' => $action->ownerKey, 'releasedBy' => $action->stamp->userId];
 		$this->logger->info(message: '[LegalHoldService] Legal hold released on object', context: $this->logContext(object: $object, facts: $facts));

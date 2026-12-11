@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\ExpressionEvaluationFailureInterface;
 use RuntimeException;
 
-class EvaluationException extends RuntimeException {
+class EvaluationException extends RuntimeException implements ExpressionEvaluationFailureInterface {
 }//end class

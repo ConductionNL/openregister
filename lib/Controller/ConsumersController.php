@@ -26,11 +26,9 @@ use OCA\OpenRegister\Controller\Support\ConsumersControllerServices;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,18 +59,11 @@ class ConsumersController extends Controller {
 	private readonly IL10N $l10n;
 
 	/**
-	 * Refuses a token grant that cannot be issued.
+	 * The verbs this instance knows, and why a token grant cannot be issued.
 	 *
-	 * @var TokenGrantValidator
+	 * @var ObjectGrantsInterface
 	 */
-	private readonly TokenGrantValidator $grantValidator;
-
-	/**
-	 * The verbs this instance knows.
-	 *
-	 * @var PermissionCatalogueInterface
-	 */
-	private readonly PermissionCatalogueInterface $catalogue;
+	private readonly ObjectGrantsInterface $grants;
 
 	/**
 	 * Who is changing a consumer, for the recorded renewal.
@@ -94,8 +85,7 @@ class ConsumersController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->consumerMapper = $services->consumerMapper;
 		$this->l10n = $services->l10n;
-		$this->grantValidator = $services->grantValidator;
-		$this->catalogue = $services->catalogue;
+		$this->grants = $services->grants;
 		$this->userSession = $services->userSession;
 	}//end __construct()
 
@@ -215,17 +205,17 @@ class ConsumersController extends Controller {
 		// the older spelling and is still checked so neither key skips the validator.
 		foreach (['authorizationConfiguration', 'configuration'] as $key) {
 			$configuration = ($data[$key] ?? null);
-			if (is_array($configuration) === false || array_key_exists(TokenGrant::KEY, $configuration) === false) {
+			if (is_array($configuration) === false || array_key_exists(ObjectGrantsInterface::TOKEN_GRANT_KEY, $configuration) === false) {
 				continue;
 			}
 
-			$grant = $configuration[TokenGrant::KEY];
+			$grant = $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY];
 			if (is_array($grant) === false) {
 				return 'a grant must be an object';
 			}
 
-			$refusal = $this->grantValidator->refusalFor(
-				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->catalogue->verbs(), now: new DateTimeImmutable())
+			$refusal = $this->grants->tokenGrantRefusal(
+				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->grants->verbs(), now: new DateTimeImmutable())
 			);
 			if ($refusal !== null) {
 				return $refusal;
@@ -253,15 +243,15 @@ class ConsumersController extends Controller {
 	 */
 	private function withRecordedRenewal(int $id, array $data): array {
 		$configuration = ($data['authorizationConfiguration'] ?? null);
-		if (is_array($configuration) === false || is_array(($configuration[TokenGrant::KEY] ?? null)) === false) {
+		if (is_array($configuration) === false || is_array(($configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null)) === false) {
 			return $data;
 		}
 
 		$stored = $this->consumerMapper->find($id)->getAuthorizationConfiguration();
 
 		$configuration[TokenGrantRenewals::KEY] = TokenGrantRenewals::after(
-			previousGrant: ($stored[TokenGrant::KEY] ?? null),
-			grant: $configuration[TokenGrant::KEY],
+			previousGrant: ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null),
+			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
 			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
 			actor: (string) $this->userSession?->getUser()?->getUID(),
 			at: (new DateTimeImmutable())->format(DATE_ATOM)
