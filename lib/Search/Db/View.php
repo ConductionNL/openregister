@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\ConfigurationMembershipInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Db\IsoTimestampsTrait;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Entity class representing a View
