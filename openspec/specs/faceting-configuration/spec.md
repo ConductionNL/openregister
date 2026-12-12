@@ -678,7 +678,6 @@ selectable as a filter that returns exactly those objects.
 - **GIVEN** a user who may read twenty of the forty objects, eight of them missing the value
 - **WHEN** the same facet is requested
 - **THEN** the missing bucket counts eight
-- @e2e exclude {access resolution, covered by unit tests}
 
 ## Current Implementation Status
 - **Fully implemented -- facetable config object support**: `FacetHandler.normalizeFacetConfig()` (line ~1119) handles both boolean and config object formats with `aggregated`, `title`, `description`, `order` fields. Type and options fields supported.
