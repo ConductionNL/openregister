@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantReach;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
@@ -41,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrant::class)]
 #[UsesClass(TokenGrantReach::class)]
 #[UsesClass(TokenGrantTerms::class)]
+#[UsesClass(PersonalTokenRef::class)]
+#[UsesClass(TokenGrantWrite::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 final class PersonalTokenGrantStoreTest extends TestCase {
 	/**
@@ -98,7 +102,7 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 	public function testAWrittenGrantIsKeptUnderItsOwnerAndTokenId(): void {
 		$store = $this->store();
-		$store->write('alice', '42', self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
 
 		$this->assertArrayHasKey('alice/openregister/token_grant_42', $this->values);
 		$this->assertNull($store->read('bob', '42'));
@@ -114,7 +118,7 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 	}//end testAWrittenGrantIsKeptUnderItsOwnerAndTokenId()
 
 	public function testTheFirstWriteRecordsTheIssuerAndNoRenewal(): void {
-		$record = $this->store()->write('alice', '42', self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+		$record = $this->store()->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
 
 		$this->assertSame('alice', $record['issuedBy']);
 		$this->assertSame('2026-11-16T10:00:00+00:00', $record['issuedAt']);
@@ -123,8 +127,8 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 	public function testAChangedEndDateIsRecordedAsARenewalWithItsActor(): void {
 		$store = $this->store();
-		$store->write('alice', '42', self::grant('2026-12-01T00:00:00+00:00'), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
-		$record = $store->write('alice', '42', self::grant('2027-03-01T00:00:00+00:00'), 'alice', new DateTimeImmutable('2026-11-20T09:30:00+00:00'));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant('2026-12-01T00:00:00+00:00'), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
+		$record = $store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant('2027-03-01T00:00:00+00:00'), 'alice', new DateTimeImmutable('2026-11-20T09:30:00+00:00')));
 
 		$this->assertSame('2026-11-16T10:00:00+00:00', $record['issuedAt']);
 		$this->assertSame(
@@ -136,8 +140,8 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 	public function testAnUnchangedEndDateIsNoRenewal(): void {
 		$store = $this->store();
-		$store->write('alice', '42', self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
-		$record = $store->write('alice', '42', ['verbs' => ['read', 'update']] + self::grant(), 'alice', new DateTimeImmutable('2026-11-17T10:00:00+00:00'));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
+		$record = $store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(['verbs' => ['read', 'update']] + self::grant(), 'alice', new DateTimeImmutable('2026-11-17T10:00:00+00:00')));
 
 		$this->assertSame([], $record['renewals']);
 		$this->assertSame(['read', 'update'], $record['grant']['verbs']);
@@ -145,9 +149,9 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 	public function testRenewalsKeepOnlyTheMostRecent(): void {
 		$store = $this->store();
-		$store->write('alice', '42', self::grant('2027-01-00'), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant('2027-01-00'), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
 		for ($i = 1; $i <= (PersonalTokenGrantStore::MAX_RENEWALS + 5); $i++) {
-			$record = $store->write('alice', '42', self::grant("2027-01-$i"), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+			$record = $store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant("2027-01-$i"), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
 		}
 
 		$this->assertCount(PersonalTokenGrantStore::MAX_RENEWALS, $record['renewals']);
@@ -168,7 +172,7 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 
 	public function testRemovingTheGrantLeavesTheTokenWithNone(): void {
 		$store = $this->store();
-		$store->write('alice', '42', self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00'));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant(), 'alice', new DateTimeImmutable('2026-11-16T10:00:00+00:00')));
 		$store->remove('alice', '42');
 
 		$this->assertNull($store->grantFor('alice', '42'));
@@ -178,9 +182,9 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 	public function testTheIndexListsEveryGrantedTokenOnceUntilItIsRemoved(): void {
 		$store = $this->store();
 		$now   = new DateTimeImmutable('2026-11-16T10:00:00+00:00');
-		$store->write('alice', '42', self::grant(), 'alice', $now);
-		$store->write('alice', '42', self::grant('2027-02-01T00:00:00+00:00'), 'alice', $now);
-		$store->write('bob', '42', self::grant(), 'bob', $now);
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant(), 'alice', $now));
+		$store->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant('2027-02-01T00:00:00+00:00'), 'alice', $now));
+		$store->write(new PersonalTokenRef('bob', '42'), new TokenGrantWrite(self::grant(), 'bob', $now));
 
 		$this->assertSame([['uid' => 'alice', 'tokenId' => '42'], ['uid' => 'bob', 'tokenId' => '42']], $store->all());
 
@@ -201,7 +205,7 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 		);
 
 		$now = new DateTimeImmutable('2026-11-20T09:30:00+00:00');
-		$record = $this->store()->write('alice', '42', self::grant('2027-03-01T00:00:00+00:00'), 'alice', $now);
+		$record = $this->store()->write(new PersonalTokenRef('alice', '42'), new TokenGrantWrite(self::grant('2027-03-01T00:00:00+00:00'), 'alice', $now));
 
 		$this->assertSame('admin', $record['issuedBy']);
 		$this->assertSame(
@@ -213,16 +217,16 @@ final class PersonalTokenGrantStoreTest extends TestCase {
 	public function testARewriteWithoutALabelKeepsTheStoredLabel(): void {
 		$store = $this->store();
 		$now   = new DateTimeImmutable('2026-12-01T10:00:00+00:00');
-		$store->write('alice', '7', ['expiresAt' => '2027-01-01'], 'alice', $now, 'CI pipeline');
+		$store->write(new PersonalTokenRef('alice', '7'), new TokenGrantWrite(['expiresAt' => '2027-01-01'], 'alice', $now, label: 'CI pipeline'));
 
-		$record = $store->write('alice', '7', ['expiresAt' => '2027-02-01'], 'alice', $now);
+		$record = $store->write(new PersonalTokenRef('alice', '7'), new TokenGrantWrite(['expiresAt' => '2027-02-01'], 'alice', $now));
 
 		$this->assertSame('CI pipeline', $record['label']);
 		$this->assertSame('CI pipeline', $store->read('alice', '7')['label']);
 	}
 
 	public function testAnEmptyLabelIsNotStored(): void {
-		$record = $this->store()->write('alice', '8', ['expiresAt' => '2027-01-01'], 'alice', new DateTimeImmutable('2026-12-01'), '');
+		$record = $this->store()->write(new PersonalTokenRef('alice', '8'), new TokenGrantWrite(['expiresAt' => '2027-01-01'], 'alice', new DateTimeImmutable('2026-12-01'), label: ''));
 
 		$this->assertArrayNotHasKey('label', $record);
 	}
