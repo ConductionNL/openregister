@@ -254,4 +254,35 @@ final class BaseImportFilesTest extends TestCase {
 		$this->temp[] = $path;
 		return $path;
 	}
+
+	public function testAFileTheArchiveDoesNotHoldIsFetchedFromItsAddress(): void {
+		$archive = $this->archive(['export/files/other.pdf' => 'x', 'export/weg.pdf/' => '']);
+		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/weg.pdf', 'entry' => 'weg.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $archive);
+
+		$this->assertSame(1, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/weg.pdf'], $this->fetched);
+	}
+
+	public function testFilesOfSeveralRowsAndColumnsAreTalliedInRowOrder(): void {
+		$table = new BaseTable(
+			name: 'Projecten',
+			columns: [
+				new BaseColumn(name: 'A', type: BaseColumn::TYPE_FILE),
+				new BaseColumn(name: 'B', type: BaseColumn::TYPE_FILE),
+			],
+			rows: [
+				'1' => ['A' => [['name' => 'a1', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/a1', 'entry' => '']], 'B' => [['name' => 'b1', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/b1', 'entry' => '']]],
+				'2' => ['A' => [['name' => 'a2', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => '']]],
+			]
+		);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['2' => 'uuid-2', '1' => 'uuid-1', '3' => 'uuid-3'], exportPath: '');
+
+		$this->assertSame(2, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/a1', 'https://dl.example.org/b1'], $this->fetched);
+		$this->assertSame(['uuid-1', 'uuid-1'], array_column($this->written, 'uuid'));
+		$this->assertSame([['row' => '2', 'file' => 'a2']], array_map(static fn (array $skip): array => ['row' => $skip['row'], 'file' => $skip['file']], $outcome['skipped']));
+	}
 }
