@@ -61,6 +61,28 @@ describe('objectTranslation', () => {
 
 	it('gives an empty field only its new slot', () => {
 		expect(withTranslations({ title: null }, { to: 'en', translated: { title: 'Permit' } })).toEqual({ title: { en: 'Permit' } })
+		expect(withTranslations({ title: '' }, { to: 'en', translated: { title: 'Permit' } })).toEqual({ title: { en: 'Permit' } })
+		expect(withTranslations({ title: ['a'] }, { to: 'en', translated: { title: 'Permit' } })).toEqual({ title: { en: 'Permit' } })
+		expect(withTranslations({}, { to: 'en', translated: { title: 'Permit' } })).toEqual({ title: { en: 'Permit' } })
+	})
+
+	it('reads a non-map answer the way it always has', () => {
+		expect(withTranslations({ title: 'x' }, { to: 'en', translated: 'Permit' })).toBeNull()
+		expect(withTranslations({ title: 'x' }, { to: 'en', translated: null })).toBeNull()
+		expect(withTranslations({ title: 'x' }, { to: '', translated: { title: 'y' } })).toBeNull()
+		expect(withTranslations({ title: 'x' }, null)).toBeNull()
+		expect(withTranslations({ a: 'x' }, { to: 'en', translated: ['y'] })).toEqual({ a: 'x', 0: { en: 'y' } })
+	})
+
+	it('copies only map-valued languages from the full read, and every translatable one', () => {
+		const all = { title: { nl: 'a' }, body: ['x'], code: null }
+		const base = withAllLanguages({ title: 't', body: 'b', code: 'c' }, all, ['title', 'body', 'code', 'missing'])
+
+		expect(base).toEqual({ title: { nl: 'a' }, body: 'b', code: 'c' })
+		expect(base.title).not.toBe(all.title)
+		expect(withAllLanguages({ title: 't' }, { title: { nl: 'a' } }, null)).toEqual({ title: 't' })
+		expect(withAllLanguages({ title: 't' }, 'text', ['title'])).toBeNull()
+		expect(withAllLanguages({ title: 't' }, [{ nl: 'a' }], ['0'])).toEqual({ title: 't', 0: { nl: 'a' } })
 	})
 
 	it('has nothing to save when nothing was translated', () => {
@@ -94,5 +116,8 @@ describe('sameRecord', () => {
 		expect(sameRecord(item, '')).toBeNull()
 		expect(sameRecord(item, undefined)).toBeNull()
 		expect(sameRecord({ id: null, slug: '' }, '')).toBeNull()
+		expect(sameRecord(item, null)).toBeNull()
+		expect(sameRecord({ id: 0 }, 0)).toEqual({ id: 0 })
+		expect(sameRecord({ id: null, slug: '', uuid: undefined }, 'null')).toBeNull()
 	})
 })
