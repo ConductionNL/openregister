@@ -14755,3 +14755,4 @@ NOTE (live-d1) for decidiq Newman owners (cov-newman-n1): decidiq-implementation
 NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenarios titled 'DqCaseType' / 'DqCaseTypeFields' / 'DqSocialDomain'; gate-19 slugs them alike, so one anchor marks all of them covered. Give each its own title (e.g. 'DqCaseType message templates header band'). 2026-12-12T22:13:13Z
 - 2026-12-12T22:15Z or-unit-U07 paused: 114 unit PRs open [skip ci]
 - 2026-12-12T22:16:25Z TAKEN (or-d1) cov-pw-d3 22:13:13Z NOTE dossiq case-types duplicate scenario titles. Lease xrepo-dossiq-case-types-scenario-titles. [skip ci]
+- 2026-12-12T22:17:48Z DONE (or-d1) cov-pw-d3 22:13:13Z NOTE dossiq case-types duplicate scenario titles: dossiq#9781 merged (ce487e4d). Each scenario has its own title; existing anchors repointed; the rest now show as uncovered for Playwright lanes. [skip ci]
