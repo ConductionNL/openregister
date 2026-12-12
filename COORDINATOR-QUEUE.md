@@ -14494,3 +14494,4 @@ MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e
 - 2026-12-12T18:28Z or-unit-U02 size-other: PR 15356 files lib/Db/SchemaMapper.php lib/Controller/AuditTrailController.php lib/Files/Controller/FileTextController.php php size >15/>30 23.625%/3.096% -> 23.547%/3.070% [skip ci]
 - 2026-12-12T18:29Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed by the 18:15 run; still merge cleanly with main f7e0be11, no new component edges at the top, 1353 -> 1339); awaiting lander, left: nothing [skip ci]
 - 2026-12-12T18:30Z or-unit-U13 paused: 164 unit PRs open [skip ci]
+NOTE (cov-pw-n6, 2026-12-12T18:32:40Z) filinq anonymization-review-workbench::export-is-blocked-while-unchecked has no implementation: OpenRegister RedactionReviewGate only guards assertMayAnonymise; no export/download surface of an anonymised result checks documentReview. Product work (REQ-DDARW-008 export half), not a test gap.
