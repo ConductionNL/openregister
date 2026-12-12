@@ -7268,7 +7268,7 @@ deptrac:
         - type: directory
           value: 'lib/Push/[^/]*$'
         - type: directory
-          value: 'lib/Service/(ActivityEntriesOptions|NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php$'
+          value: 'lib/Service/(NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionReportForbiddenException[.]php$'
         - type: directory

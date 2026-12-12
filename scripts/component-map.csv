@@ -4237,7 +4237,6 @@ Repair/TaskFixtureMappers.php,,Repair,,,,,Processes
 Repair/TaskSubjectLocationBackfill.php,,Repair,,,,,Processes
 Repair/V1ChainVerificationRun.php,,Repair,,,,,Compliance
 Repair/VirtualRegisterSeed.php,,Repair,,,,,Platform
-Service/ActivityEntriesOptions.php,,Service,,,,,Notifications
 Service/ActivityFilter.php,,Service,,,,,Integrations
 Service/ActivityFilterServiceInterface.php,,Service,,,,,Integrations
 Service/AlbumLinkRun.php,,Service,,,,,Integrations

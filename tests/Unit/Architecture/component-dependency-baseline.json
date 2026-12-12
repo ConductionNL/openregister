@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "f6e68840a24b",
+ "generated_on": "2a02a4aba429",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -265,7 +265,6 @@
   "lib/Command/TablesSyncCommand.php -> lib/Service/ObjectSource/TablesSchemaReconcilerInterface.php",
   "lib/ContextChat/ContentProvider.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/ContextChat/Support/ContentProviderSources.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/Controller/ActivityLinksController.php -> lib/Service/ActivityEntriesOptions.php",
   "lib/Controller/AgentsController.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/AnalyticsLinksController.php -> lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/AnalyticsLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
@@ -1030,8 +1029,6 @@
   "lib/Search/Service/VectorizationServiceInterface.php -> lib/Service/Vectorization/Strategies/VectorizationStrategyInterface.php",
   "lib/Search/Service/ViewService.php -> lib/Service/Rbac/ViewerReach.php",
   "lib/Service/ActionRightsCatalogue.php -> lib/Service/Flow/FlowNodeRightsGuardInterface.php",
-  "lib/Service/ActivityFilterService.php -> lib/Service/ActivityEntriesOptions.php",
-  "lib/Service/ActivityFilterServiceInterface.php -> lib/Service/ActivityEntriesOptions.php",
   "lib/Service/ApiCaller/ApiCallRecorder.php -> lib/Db/ApiCallKey.php",
   "lib/Service/ApiCaller/ApiCallRecorder.php -> lib/Db/ApiCallKeys.php",
   "lib/Service/ApiCaller/ApiCallRecorder.php -> lib/Db/ApiCallRecordMapperInterface.php",
@@ -1129,7 +1126,6 @@
   "lib/Service/Configuration/SeedDirectoryImporter.php -> lib/Service/WriteCause.php",
   "lib/Service/ConfigurationService.php -> lib/Service/SystemOperationContext.php",
   "lib/Service/ConfigurationTransferInterface.php -> lib/Service/AppConfigurationImporterInterface.php",
-  "lib/Service/Connection/ConnectionReportKind.php -> lib/Notifications/Db/ScheduledReport.php",
   "lib/Service/Consumer/AccountConsumerLookup.php -> lib/Service/Audit/NamedIdentifier.php",
   "lib/Service/ContractBindings.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/Audit/AccessLinkUseRecorder.php",

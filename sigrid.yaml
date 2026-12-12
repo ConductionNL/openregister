@@ -3657,7 +3657,7 @@ components:
       - ".*/lib/Notifications/Service/Timeline/[^/]*"
       - ".*/lib/Notifications/Service/WebPush/[^/]*"
       - ".*/lib/Push/[^/]*"
-      - ".*/lib/Service/(ActivityEntriesOptions|NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php"
+      - ".*/lib/Service/(NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php"
       - ".*/lib/Service/Connection/ConnectionReportForbiddenException[.]php"
       - ".*/lib/Service/Interaction/FavouriteService[.]php"
       - ".*/lib/Service/Interaction/FavouriteServiceInterface[.]php"
