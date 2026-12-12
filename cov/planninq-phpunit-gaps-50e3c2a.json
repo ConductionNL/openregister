@@ -1,0 +1,60 @@
+{
+    "Controller/DependencyController.php": [
+        83
+    ],
+    "Listener/ProjectActivityListener.php": [
+        106
+    ],
+    "Listener/RegisterProjectsLeafListener.php": [
+        273,
+        278,
+        287
+    ],
+    "Listener/TaskCalendarExportListener.php": [
+        163
+    ],
+    "Middleware/Support/ApiPathAliases.php": [
+        99,
+        100,
+        213,
+        214,
+        215
+    ],
+    "Portal/ClientProjectDocuments.php": [
+        204
+    ],
+    "Service/CaseHandoverService.php": [
+        472
+    ],
+    "Service/ImapClient.php": [
+        524
+    ],
+    "Service/MailIntake/MimeMessageParser.php": [
+        532
+    ],
+    "Service/ObjectServiceCalls.php": [
+        140
+    ],
+    "Service/ProjectActionSupport.php": [
+        258
+    ],
+    "Service/ProjectHealthService.php": [
+        263,
+        264
+    ],
+    "Service/RegisterImportService.php": [
+        106,
+        127,
+        128,
+        189
+    ],
+    "Service/SettingValueValidator.php": [
+        66
+    ],
+    "Service/TaskCalendarTaskStore.php": [
+        187
+    ],
+    "Service/TimetableCsvParser.php": [
+        141
+    ]
+}

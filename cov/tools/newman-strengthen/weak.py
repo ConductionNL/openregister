@@ -4,7 +4,7 @@ def walk(items):
         if 'item' in it: yield from walk(it['item'])
         else: yield it
 for app in sys.argv[1:]:
-    for f in sorted(glob.glob(app+'/tests/postman/*.postman_collection.json')+glob.glob(app+'/tests/integration/*.postman_collection.json')):
+    for f in sorted(glob.glob(app+'/tests/postman/*.postman_collection.json')+glob.glob(app+'/tests/integration/*.postman_collection.json')+glob.glob(app+'/tests/newman/*.postman_collection.json')):
         try: c=json.load(open(f))
         except Exception: continue
         n=weak=none=0

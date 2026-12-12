@@ -2,9 +2,20 @@
 
 Ruben, 5 December 2026: "build all remaining features on all our apps, one lane per app, without respinning containers; a single run per phase; get everything done today." The coordinator decides everything else; you decide everything inside your lane. Nothing waits for Ruben.
 
-## Apps that develop on main (ADR-122; updated 11 Dec 2026)
+## Apps that develop on main (ADR-122; updated 12 Dec 2026: ALL fleet apps)
 
-openregister, thematiq, launchpad, pipelinq and dossiq: PRs go to `main` (never `development`, which is locked), released lines live on `stableX.Y` (thematiq stable1.2, launchpad stable1.1, pipelinq stable0.5, dossiq stable0.4, openregister stable2.1). Fixes for a released line land on main first, then `/backport to stableX.Y` on the PR. Every other app still uses `development`. The list of record is `main-branch` in ConductionNL/.github fleet-apps.json.
+EVERY fleet app now develops on main: openregister, thematiq, launchpad, pipelinq, dossiq, versioniq, keepiq, larpinq, planninq, buildiq, hermiq, learniq, shillinq, stackiq, humaniq, opencatalogi, integriq, filinq, portaliq and decidiq.
+- PRs go to `main`. `development` and `beta` are LOCKED (tagged archive/development-2026-12-12 and archive/beta-2026-12-12 for the last batches). Merge main into your branches.
+- Released lines live on `stableX.Y`:
+  - thematiq stable1.2, launchpad stable1.1, pipelinq stable0.5, dossiq stable0.4, openregister stable2.1;
+  - versioniq stable1.6, keepiq stable0.3, larpinq stable0.3, planninq stable0.2 (stable0.1 is history only), buildiq stable0.7;
+  - hermiq stable0.2, learniq stable0.3, shillinq stable0.5, stackiq stable0.2;
+  - opencatalogi stable2.1, integriq stable0.4, filinq stable0.2, portaliq stable0.2, decidiq stable1.2;
+  - humaniq has no stable line yet.
+- Fixes for a released line land on main first, then `/backport to stableX.Y` on the PR.
+- -dev prereleases come from a CI-running push to main in the daily release window; never dispatch release.yml for an app.
+- ONLY nextcloud-vue stays on development (its npm flow; a stable npm release is Ruben's call). zaakafhandelapp is out of scope.
+- The list of record is `main-branch` in ConductionNL/.github fleet-apps.json.
 
 ## Never close another person's issue (Ruben, 10 Dec 2026)
 
