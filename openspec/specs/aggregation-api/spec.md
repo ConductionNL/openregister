@@ -612,7 +612,6 @@ sheddable under database pressure, like the reads it carries.
 - **GIVEN** a caller who may not aggregate schema `secret`
 - **WHEN** the batch carries a read of `secret` and a read of `lead`
 - **THEN** the first result SHALL be 403 and the second SHALL answer its value
-- @e2e exclude {covered by AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer}
 
 ### Requirement: A client can tell whether the batch is served
 
@@ -623,7 +622,6 @@ a client never posts it to one that does not.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** `openregister.platform.aggregationBatch` SHALL be true
-- @e2e exclude {covered by PlatformCapabilityTest::testTheAggregationBatchIsAdvertised}
 
 ### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
 
