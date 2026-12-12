@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "En avvisning trenger to forskjellige objekter.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Du er ikke i en gruppe som dette skjemaet tillater å avvise duplikatpar.",
         "One of the objects could not be read.": "Et av objektene kunne ikke leses.",
-        "This pair has no dismissal to undo.": "Dette paret har ingen avvisning å angre."
+        "This pair has no dismissal to undo.": "Dette paret har ingen avvisning å angre.",
+        "The change could not be saved.": "Endringen kunne ikke lagres.",
+        "You may not change this object, so you cannot change its contacts.": "Du kan ikke endre dette objektet, så du kan ikke endre kontaktene til det.",
+        "You may not change this object, so you cannot change its integrations.": "Du kan ikke endre dette objektet, så du kan ikke endre integrasjonene til det.",
+        "Only an administrator may list the grants over another user.": "Bare en administrator kan liste tillatelsene over en annen bruker.",
+        "No such export key.": "Denne eksportnøkkelen finnes ikke.",
+        "Migration not found": "Migreringen ble ikke funnet",
+        "Reading who has access to this object needs the right to read its grants": "For å se hvem som har tilgang til dette objektet trenger du rett til å lese tillatelsene",
+        "Reading who holds rights on this object needs the manage permission": "For å se hvem som har rettigheter til dette objektet trenger du administrasjonstillatelsen",
+        "No such share": "Denne delingen finnes ikke",
+        "No party holds that address": "Ingen part har den adressen",
+        "TMLO is not enabled on this register": "TMLO er ikke slått på for dette registeret",
+        "This provider is not configured on this server": "Denne leverandøren er ikke satt opp på denne serveren",
+        "Unknown user": "Ukjent bruker",
+        "Not signed in": "Ikke logget inn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

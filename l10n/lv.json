@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "Noraidīšanai vajadzīgi divi dažādi objekti.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Jūs neesat grupā, kurai šī shēma ļauj noraidīt dublikātu pārus.",
         "One of the objects could not be read.": "Vienu no objektiem nevarēja nolasīt.",
-        "This pair has no dismissal to undo.": "Šim pārim nav noraidījuma, ko atsaukt."
+        "This pair has no dismissal to undo.": "Šim pārim nav noraidījuma, ko atsaukt.",
+        "The change could not be saved.": "Izmaiņas nevarēja saglabāt.",
+        "You may not change this object, so you cannot change its contacts.": "Jūs nedrīkstat mainīt šo objektu, tāpēc nevarat mainīt tā kontaktus.",
+        "You may not change this object, so you cannot change its integrations.": "Jūs nedrīkstat mainīt šo objektu, tāpēc nevarat mainīt tā integrācijas.",
+        "Only an administrator may list the grants over another user.": "Tikai administrators drīkst uzskaitīt piešķīrumus par citu lietotāju.",
+        "No such export key.": "Šādas eksporta atslēgas nav.",
+        "Migration not found": "Migrācija nav atrasta",
+        "Reading who has access to this object needs the right to read its grants": "Lai redzētu, kam ir piekļuve šim objektam, vajadzīgas tiesības lasīt tā piešķīrumus",
+        "Reading who holds rights on this object needs the manage permission": "Lai redzētu, kam ir tiesības uz šo objektu, vajadzīga pārvaldības atļauja",
+        "No such share": "Šāda koplietojuma nav",
+        "No party holds that address": "Nevienai pusei nav šīs adreses",
+        "TMLO is not enabled on this register": "TMLO šim reģistram nav ieslēgts",
+        "This provider is not configured on this server": "Šis nodrošinātājs šajā serverī nav konfigurēts",
+        "Unknown user": "Nezināms lietotājs",
+        "Not signed in": "Nav pieteicies"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

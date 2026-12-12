@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "En afvisning kræver to forskellige objekter.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Du er ikke i en gruppe, som dette skema tillader at afvise dubletpar.",
         "One of the objects could not be read.": "Et af objekterne kunne ikke læses.",
-        "This pair has no dismissal to undo.": "Dette par har ingen afvisning at fortryde."
+        "This pair has no dismissal to undo.": "Dette par har ingen afvisning at fortryde.",
+        "The change could not be saved.": "Ændringen kunne ikke gemmes.",
+        "You may not change this object, so you cannot change its contacts.": "Du må ikke ændre dette objekt, så du kan ikke ændre dets kontakter.",
+        "You may not change this object, so you cannot change its integrations.": "Du må ikke ændre dette objekt, så du kan ikke ændre dets integrationer.",
+        "Only an administrator may list the grants over another user.": "Kun en administrator må vise bevillingerne over en anden bruger.",
+        "No such export key.": "Denne eksportnøgle findes ikke.",
+        "Migration not found": "Migreringen blev ikke fundet",
+        "Reading who has access to this object needs the right to read its grants": "For at se, hvem der har adgang til dette objekt, skal du have ret til at læse dets bevillinger",
+        "Reading who holds rights on this object needs the manage permission": "For at se, hvem der har rettigheder til dette objekt, skal du have administrationstilladelsen",
+        "No such share": "Denne deling findes ikke",
+        "No party holds that address": "Ingen part har den adresse",
+        "TMLO is not enabled on this register": "TMLO er ikke slået til for dette register",
+        "This provider is not configured on this server": "Denne udbyder er ikke sat op på denne server",
+        "Unknown user": "Ukendt bruger",
+        "Not signed in": "Ikke logget ind"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

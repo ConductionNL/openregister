@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Для отклонения нужны два разных объекта.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Вы не состоите в группе, которой эта схема разрешает отклонять пары дубликатов.",
         "One of the objects could not be read.": "Один из объектов не удалось прочитать.",
-        "This pair has no dismissal to undo.": "У этой пары нет отклонения, которое можно отменить."
+        "This pair has no dismissal to undo.": "У этой пары нет отклонения, которое можно отменить.",
+        "The change could not be saved.": "Не удалось сохранить изменение.",
+        "You may not change this object, so you cannot change its contacts.": "Вы не можете изменять этот объект, поэтому не можете изменять и его контакты.",
+        "You may not change this object, so you cannot change its integrations.": "Вы не можете изменять этот объект, поэтому не можете изменять и его интеграции.",
+        "Only an administrator may list the grants over another user.": "Только администратор может просматривать полномочия в отношении другого пользователя.",
+        "No such export key.": "Такого ключа экспорта нет.",
+        "Migration not found": "Миграция не найдена",
+        "Reading who has access to this object needs the right to read its grants": "Чтобы увидеть, у кого есть доступ к этому объекту, нужно право читать его полномочия",
+        "Reading who holds rights on this object needs the manage permission": "Чтобы увидеть, у кого есть права на этот объект, нужно разрешение на управление",
+        "No such share": "Такого общего доступа нет",
+        "No party holds that address": "Ни у одной стороны нет этого адреса",
+        "TMLO is not enabled on this register": "TMLO не включён для этого реестра",
+        "This provider is not configured on this server": "Этот провайдер не настроен на этом сервере",
+        "Unknown user": "Неизвестный пользователь",
+        "Not signed in": "Вход не выполнен"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

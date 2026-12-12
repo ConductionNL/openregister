@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Μια απόρριψη χρειάζεται δύο διαφορετικά αντικείμενα.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Δεν ανήκετε σε ομάδα που αυτό το σχήμα επιτρέπει να απορρίπτει διπλά ζεύγη.",
         "One of the objects could not be read.": "Ένα από τα αντικείμενα δεν ήταν δυνατό να διαβαστεί.",
-        "This pair has no dismissal to undo.": "Αυτό το ζεύγος δεν έχει απόρριψη για αναίρεση."
+        "This pair has no dismissal to undo.": "Αυτό το ζεύγος δεν έχει απόρριψη για αναίρεση.",
+        "The change could not be saved.": "Η αλλαγή δεν ήταν δυνατό να αποθηκευτεί.",
+        "You may not change this object, so you cannot change its contacts.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, άρα δεν μπορείτε να αλλάξετε τις επαφές του.",
+        "You may not change this object, so you cannot change its integrations.": "Δεν μπορείτε να αλλάξετε αυτό το αντικείμενο, άρα δεν μπορείτε να αλλάξετε τις ενσωματώσεις του.",
+        "Only an administrator may list the grants over another user.": "Μόνο ένας διαχειριστής μπορεί να απαριθμήσει τις εξουσιοδοτήσεις για άλλον χρήστη.",
+        "No such export key.": "Δεν υπάρχει τέτοιο κλειδί εξαγωγής.",
+        "Migration not found": "Η μετάβαση δεν βρέθηκε",
+        "Reading who has access to this object needs the right to read its grants": "Για να δείτε ποιος έχει πρόσβαση σε αυτό το αντικείμενο χρειάζεστε το δικαίωμα ανάγνωσης των εξουσιοδοτήσεών του",
+        "Reading who holds rights on this object needs the manage permission": "Για να δείτε ποιος έχει δικαιώματα σε αυτό το αντικείμενο χρειάζεστε την άδεια διαχείρισης",
+        "No such share": "Δεν υπάρχει τέτοια κοινοποίηση",
+        "No party holds that address": "Κανένα μέρος δεν έχει αυτή τη διεύθυνση",
+        "TMLO is not enabled on this register": "Το TMLO δεν είναι ενεργό για αυτό το μητρώο",
+        "This provider is not configured on this server": "Αυτός ο πάροχος δεν έχει ρυθμιστεί σε αυτόν τον διακομιστή",
+        "Unknown user": "Άγνωστος χρήστης",
+        "Not signed in": "Δεν έχετε συνδεθεί"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

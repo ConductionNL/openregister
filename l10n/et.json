@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Tagasilükkamiseks on vaja kahte erinevat objekti.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Sa ei ole üheski grupis, mida see skeem lubab topeltpaare tagasi lükata.",
         "One of the objects could not be read.": "Ühte objektidest ei õnnestunud lugeda.",
-        "This pair has no dismissal to undo.": "Sellel paaril pole tagasivõetavat tagasilükkamist."
+        "This pair has no dismissal to undo.": "Sellel paaril pole tagasivõetavat tagasilükkamist.",
+        "The change could not be saved.": "Muudatust ei õnnestunud salvestada.",
+        "You may not change this object, so you cannot change its contacts.": "Sa ei tohi seda objekti muuta, seega ei saa sa muuta selle kontakte.",
+        "You may not change this object, so you cannot change its integrations.": "Sa ei tohi seda objekti muuta, seega ei saa sa muuta selle integratsioone.",
+        "Only an administrator may list the grants over another user.": "Ainult administraator tohib loetleda teise kasutaja kohta antud õigusi.",
+        "No such export key.": "Sellist eksportvõtit pole.",
+        "Migration not found": "Migratsiooni ei leitud",
+        "Reading who has access to this object needs the right to read its grants": "Et näha, kellel on sellele objektile juurdepääs, on vaja õigust lugeda selle õigusi",
+        "Reading who holds rights on this object needs the manage permission": "Et näha, kellel on selle objekti suhtes õigusi, on vaja haldusõigust",
+        "No such share": "Sellist jagamist pole",
+        "No party holds that address": "Ühelgi osapoolel pole seda aadressi",
+        "TMLO is not enabled on this register": "TMLO pole selle registri jaoks sisse lülitatud",
+        "This provider is not configured on this server": "See teenusepakkuja pole selles serveris seadistatud",
+        "Unknown user": "Tundmatu kasutaja",
+        "Not signed in": "Pole sisse logitud"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

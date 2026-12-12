@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Zamietnutie potrebuje dva rôzne objekty.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nie ste v skupine, ktorej táto schéma dovoľuje zamietať duplicitné páry.",
         "One of the objects could not be read.": "Jeden z objektov sa nepodarilo prečítať.",
-        "This pair has no dismissal to undo.": "Tento pár nemá žiadne zamietnutie na vrátenie."
+        "This pair has no dismissal to undo.": "Tento pár nemá žiadne zamietnutie na vrátenie.",
+        "The change could not be saved.": "Zmenu sa nepodarilo uložiť.",
+        "You may not change this object, so you cannot change its contacts.": "Tento objekt nesmiete meniť, takže nemôžete meniť ani jeho kontakty.",
+        "You may not change this object, so you cannot change its integrations.": "Tento objekt nesmiete meniť, takže nemôžete meniť ani jeho integrácie.",
+        "Only an administrator may list the grants over another user.": "Iba správca smie vypísať oprávnenia udelené k inému používateľovi.",
+        "No such export key.": "Taký exportný kľúč neexistuje.",
+        "Migration not found": "Migrácia sa nenašla",
+        "Reading who has access to this object needs the right to read its grants": "Zobrazenie, kto má k tomuto objektu prístup, vyžaduje právo čítať jeho oprávnenia",
+        "Reading who holds rights on this object needs the manage permission": "Zobrazenie, kto má k tomuto objektu práva, vyžaduje oprávnenie na správu",
+        "No such share": "Také zdieľanie neexistuje",
+        "No party holds that address": "Žiadna strana nemá túto adresu",
+        "TMLO is not enabled on this register": "TMLO nie je pre tento register zapnuté",
+        "This provider is not configured on this server": "Tento poskytovateľ nie je na tomto serveri nastavený",
+        "Unknown user": "Neznámy používateľ",
+        "Not signed in": "Neprihlásené"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

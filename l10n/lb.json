@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Eng Oflehnung brauch zwee verschidden Objeten.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Du bass a kenger Grupp, där dëst Schema erlaabt, duebel Puer ofzeleenen.",
         "One of the objects could not be read.": "Ee vun den Objete konnt net gelies ginn.",
-        "This pair has no dismissal to undo.": "Dëst Puer huet keng Oflehnung fir réckgängeg ze maachen."
+        "This pair has no dismissal to undo.": "Dëst Puer huet keng Oflehnung fir réckgängeg ze maachen.",
+        "The change could not be saved.": "D'Ännerung konnt net gespäichert ginn.",
+        "You may not change this object, so you cannot change its contacts.": "Du däerfs dësen Objet net änneren, also kanns du seng Kontakter net änneren.",
+        "You may not change this object, so you cannot change its integrations.": "Du däerfs dësen Objet net änneren, also kanns du seng Integratiounen net änneren.",
+        "Only an administrator may list the grants over another user.": "Nëmmen en Administrateur däerf d'Berechtegungen iwwer en anere Benotzer opzielen.",
+        "No such export key.": "Esou en Exportschlëssel gëtt et net.",
+        "Migration not found": "Migratioun net fonnt",
+        "Reading who has access to this object needs the right to read its grants": "Fir ze gesinn, wien Zougang zu dësem Objet huet, brauchs du d'Recht, seng Berechtegungen ze liesen",
+        "Reading who holds rights on this object needs the manage permission": "Fir ze gesinn, wien Rechter op dësem Objet huet, brauchs du d'Verwaltungsrecht",
+        "No such share": "Esou eng Deelung gëtt et net",
+        "No party holds that address": "Keng Partei huet déi Adress",
+        "TMLO is not enabled on this register": "TMLO ass fir dëse Register net aktivéiert",
+        "This provider is not configured on this server": "Dësen Ubidder ass op dësem Server net ageriicht",
+        "Unknown user": "Onbekannte Benotzer",
+        "Not signed in": "Net ugemellt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

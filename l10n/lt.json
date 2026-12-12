@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "Atmetimui reikia dviejų skirtingų objektų.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nesate grupėje, kuriai ši schema leidžia atmesti pasikartojančias poras.",
         "One of the objects could not be read.": "Vieno iš objektų nepavyko perskaityti.",
-        "This pair has no dismissal to undo.": "Ši pora neturi atmetimo, kurį būtų galima atšaukti."
+        "This pair has no dismissal to undo.": "Ši pora neturi atmetimo, kurį būtų galima atšaukti.",
+        "The change could not be saved.": "Pakeitimo nepavyko išsaugoti.",
+        "You may not change this object, so you cannot change its contacts.": "Negalite keisti šio objekto, todėl negalite keisti jo kontaktų.",
+        "You may not change this object, so you cannot change its integrations.": "Negalite keisti šio objekto, todėl negalite keisti jo integracijų.",
+        "Only an administrator may list the grants over another user.": "Tik administratorius gali išvardyti kito naudotojo suteiktas teises.",
+        "No such export key.": "Tokio eksporto rakto nėra.",
+        "Migration not found": "Migracija nerasta",
+        "Reading who has access to this object needs the right to read its grants": "Norint matyti, kas turi prieigą prie šio objekto, reikia teisės skaityti jo suteiktas teises",
+        "Reading who holds rights on this object needs the manage permission": "Norint matyti, kas turi teises į šį objektą, reikia valdymo leidimo",
+        "No such share": "Tokio bendrinimo nėra",
+        "No party holds that address": "Jokia šalis neturi šio adreso",
+        "TMLO is not enabled on this register": "TMLO šiam registrui neįjungtas",
+        "This provider is not configured on this server": "Šis teikėjas šiame serveryje nesukonfigūruotas",
+        "Unknown user": "Nežinomas naudotojas",
+        "Not signed in": "Neprisijungta"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

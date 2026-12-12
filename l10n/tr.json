@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Bir reddetme iki farklı nesne gerektirir.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Bu şemanın yinelenen çiftleri reddetmeye izin verdiği bir grupta değilsiniz.",
         "One of the objects could not be read.": "Nesnelerden biri okunamadı.",
-        "This pair has no dismissal to undo.": "Bu çiftin geri alınacak bir reddi yok."
+        "This pair has no dismissal to undo.": "Bu çiftin geri alınacak bir reddi yok.",
+        "The change could not be saved.": "Değişiklik kaydedilemedi.",
+        "You may not change this object, so you cannot change its contacts.": "Bu nesneyi değiştiremezsiniz, bu yüzden kişilerini de değiştiremezsiniz.",
+        "You may not change this object, so you cannot change its integrations.": "Bu nesneyi değiştiremezsiniz, bu yüzden entegrasyonlarını da değiştiremezsiniz.",
+        "Only an administrator may list the grants over another user.": "Başka bir kullanıcı üzerindeki yetkileri yalnızca bir yönetici listeleyebilir.",
+        "No such export key.": "Böyle bir dışa aktarma anahtarı yok.",
+        "Migration not found": "Taşıma bulunamadı",
+        "Reading who has access to this object needs the right to read its grants": "Bu nesneye kimin erişebildiğini görmek için yetkilerini okuma hakkı gerekir",
+        "Reading who holds rights on this object needs the manage permission": "Bu nesne üzerinde kimin hakları olduğunu görmek için yönetme izni gerekir",
+        "No such share": "Böyle bir paylaşım yok",
+        "No party holds that address": "Hiçbir tarafın bu adresi yok",
+        "TMLO is not enabled on this register": "Bu kayıt için TMLO etkin değil",
+        "This provider is not configured on this server": "Bu sağlayıcı bu sunucuda yapılandırılmamış",
+        "Unknown user": "Bilinmeyen kullanıcı",
+        "Not signed in": "Oturum açılmadı"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

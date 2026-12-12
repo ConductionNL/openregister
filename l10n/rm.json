@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "In refus dovra dus objects differents.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Ti n'es en nagina gruppa che quest schema lubescha da refusar pèrs dublads.",
         "One of the objects could not be read.": "In dals objects n'ha betg pudì vegnir legì.",
-        "This pair has no dismissal to undo.": "Quest pèr n'ha nagin refus da revocar."
+        "This pair has no dismissal to undo.": "Quest pèr n'ha nagin refus da revocar.",
+        "The change could not be saved.": "La midada n'ha betg pudì vegnir memorisada.",
+        "You may not change this object, so you cannot change its contacts.": "Ti na dastgas betg midar quest object, perquai na pos ti betg midar ses contacts.",
+        "You may not change this object, so you cannot change its integrations.": "Ti na dastgas betg midar quest object, perquai na pos ti betg midar sias integraziuns.",
+        "Only an administrator may list the grants over another user.": "Mo in administratur dastga far ina glista da las autorisaziuns sur in auter utilisader.",
+        "No such export key.": "Ina tala clav d'export n'exista betg.",
+        "Migration not found": "Migraziun betg chattada",
+        "Reading who has access to this object needs the right to read its grants": "Per vesair tgi che ha access a quest object dovras ti il dretg da leger sias autorisaziuns",
+        "Reading who holds rights on this object needs the manage permission": "Per vesair tgi che ha dretgs sin quest object dovras ti la permissiun d'administraziun",
+        "No such share": "Ina tala partiziun n'exista betg",
+        "No party holds that address": "Nagina partida n'ha quella adressa",
+        "TMLO is not enabled on this register": "TMLO n'è betg activà per quest register",
+        "This provider is not configured on this server": "Quest purschider n'è betg configurà sin quest server",
+        "Unknown user": "Utilisader nunenconuschent",
+        "Not signed in": "Betg annunzià"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

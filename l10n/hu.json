@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Az elutasításhoz két különböző objektum kell.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nem vagy olyan csoportban, amelynek ez a séma engedi a duplikált párok elutasítását.",
         "One of the objects could not be read.": "Az egyik objektumot nem sikerült beolvasni.",
-        "This pair has no dismissal to undo.": "Ennek a párnak nincs visszavonható elutasítása."
+        "This pair has no dismissal to undo.": "Ennek a párnak nincs visszavonható elutasítása.",
+        "The change could not be saved.": "A módosítást nem sikerült menteni.",
+        "You may not change this object, so you cannot change its contacts.": "Ezt az objektumot nem módosíthatod, így a kapcsolatait sem.",
+        "You may not change this object, so you cannot change its integrations.": "Ezt az objektumot nem módosíthatod, így az integrációit sem.",
+        "Only an administrator may list the grants over another user.": "Csak rendszergazda listázhatja a más felhasználóra vonatkozó jogosításokat.",
+        "No such export key.": "Ilyen exportkulcs nincs.",
+        "Migration not found": "A migráció nem található",
+        "Reading who has access to this object needs the right to read its grants": "Ahhoz, hogy lásd, ki fér hozzá ehhez az objektumhoz, jogosultság kell a jogosításai olvasásához",
+        "Reading who holds rights on this object needs the manage permission": "Ahhoz, hogy lásd, kinek van joga ehhez az objektumhoz, kezelési jogosultság kell",
+        "No such share": "Ilyen megosztás nincs",
+        "No party holds that address": "Egyik félnek sincs ilyen címe",
+        "TMLO is not enabled on this register": "A TMLO nincs bekapcsolva ennél a nyilvántartásnál",
+        "This provider is not configured on this server": "Ez a szolgáltató nincs beállítva ezen a kiszolgálón",
+        "Unknown user": "Ismeretlen felhasználó",
+        "Not signed in": "Nincs bejelentkezve"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "Un rejet nécessite deux objets différents.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Vous n'êtes dans aucun groupe que ce schéma autorise à rejeter des paires de doublons.",
         "One of the objects could not be read.": "L'un des objets n'a pas pu être lu.",
-        "This pair has no dismissal to undo.": "Cette paire n'a aucun rejet à annuler."
+        "This pair has no dismissal to undo.": "Cette paire n'a aucun rejet à annuler.",
+        "The change could not be saved.": "La modification n'a pas pu être enregistrée.",
+        "You may not change this object, so you cannot change its contacts.": "Vous ne pouvez pas modifier cet objet, vous ne pouvez donc pas modifier ses contacts.",
+        "You may not change this object, so you cannot change its integrations.": "Vous ne pouvez pas modifier cet objet, vous ne pouvez donc pas modifier ses intégrations.",
+        "Only an administrator may list the grants over another user.": "Seul un administrateur peut lister les autorisations sur un autre utilisateur.",
+        "No such export key.": "Cette clé d'export n'existe pas.",
+        "Migration not found": "Migration introuvable",
+        "Reading who has access to this object needs the right to read its grants": "Voir qui a accès à cet objet nécessite le droit de lire ses autorisations",
+        "Reading who holds rights on this object needs the manage permission": "Voir qui détient des droits sur cet objet nécessite la permission de gestion",
+        "No such share": "Ce partage n'existe pas",
+        "No party holds that address": "Aucune partie n'a cette adresse",
+        "TMLO is not enabled on this register": "TMLO n'est pas activé sur ce registre",
+        "This provider is not configured on this server": "Ce fournisseur n'est pas configuré sur ce serveur",
+        "Unknown user": "Utilisateur inconnu",
+        "Not signed in": "Non connecté"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

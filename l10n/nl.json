@@ -3834,7 +3834,21 @@
         "A dismissal needs two different objects.": "Een afwijzing heeft twee verschillende objecten nodig.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Je zit niet in een groep die dit schema toestaat om dubbele paren af te wijzen.",
         "One of the objects could not be read.": "Een van de objecten kon niet worden gelezen.",
-        "This pair has no dismissal to undo.": "Dit paar heeft geen afwijzing om ongedaan te maken."
+        "This pair has no dismissal to undo.": "Dit paar heeft geen afwijzing om ongedaan te maken.",
+        "The change could not be saved.": "De wijziging kon niet worden opgeslagen.",
+        "You may not change this object, so you cannot change its contacts.": "Je mag dit object niet wijzigen, dus je kunt de contacten ervan niet wijzigen.",
+        "You may not change this object, so you cannot change its integrations.": "Je mag dit object niet wijzigen, dus je kunt de koppelingen ervan niet wijzigen.",
+        "Only an administrator may list the grants over another user.": "Alleen een beheerder mag de machtigingen over een andere gebruiker opvragen.",
+        "No such export key.": "Deze exportsleutel bestaat niet.",
+        "Migration not found": "Migratie niet gevonden",
+        "Reading who has access to this object needs the right to read its grants": "Om te zien wie toegang heeft tot dit object heb je het recht nodig om de toegangsrechten ervan te lezen",
+        "Reading who holds rights on this object needs the manage permission": "Om te zien wie rechten heeft op dit object heb je de beheerrechten nodig",
+        "No such share": "Deze deling bestaat niet",
+        "No party holds that address": "Geen partij heeft dat adres",
+        "TMLO is not enabled on this register": "TMLO staat niet aan voor dit register",
+        "This provider is not configured on this server": "Deze aanbieder is niet ingesteld op deze server",
+        "Unknown user": "Onbekende gebruiker",
+        "Not signed in": "Niet aangemeld"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

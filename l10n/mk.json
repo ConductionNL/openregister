@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Отфрлањето бара два различни објекти.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Не сте во група на која оваа шема ѝ дозволува да отфрла дупликат парови.",
         "One of the objects could not be read.": "Еден од објектите не можеше да се прочита.",
-        "This pair has no dismissal to undo.": "Овој пар нема отфрлање за поништување."
+        "This pair has no dismissal to undo.": "Овој пар нема отфрлање за поништување.",
+        "The change could not be saved.": "Промената не можеше да се зачува.",
+        "You may not change this object, so you cannot change its contacts.": "Не смеете да го менувате овој објект, па не можете да ги менувате ни неговите контакти.",
+        "You may not change this object, so you cannot change its integrations.": "Не смеете да го менувате овој објект, па не можете да ги менувате ни неговите интеграции.",
+        "Only an administrator may list the grants over another user.": "Само администратор смее да ги наведе овластувањата над друг корисник.",
+        "No such export key.": "Таков клуч за извоз не постои.",
+        "Migration not found": "Миграцијата не е пронајдена",
+        "Reading who has access to this object needs the right to read its grants": "За да видите кој има пристап до овој објект, потребно е право да ги читате неговите овластувања",
+        "Reading who holds rights on this object needs the manage permission": "За да видите кој има права над овој објект, потребна е дозвола за управување",
+        "No such share": "Такво споделување не постои",
+        "No party holds that address": "Ниту една страна ја нема таа адреса",
+        "TMLO is not enabled on this register": "TMLO не е вклучен за овој регистар",
+        "This provider is not configured on this server": "Овој давател не е поставен на овој сервер",
+        "Unknown user": "Непознат корисник",
+        "Not signed in": "Не сте најавени"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
