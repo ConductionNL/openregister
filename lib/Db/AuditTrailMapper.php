@@ -1130,18 +1130,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$shipped = $this->sinkConfigured();
-		$own     = $this->beginReadTransaction(rows: count($rows));
+		$own = $this->beginReadTransaction(rows: count($rows));
 		try {
-			foreach ($rows as $row) {
-				if ($shipped === true) {
-					$this->insert(entity: $row);
-					continue;
-				}
-
-				$this->insertWithoutId(row: $row);
-			}
-
+			array_map($this->readRowWriter(), $rows);
 			if ($own === true) {
 				$this->db->commit();
 			}
@@ -1150,9 +1141,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		if ($shipped === true) {
-			$this->shipToSink(entries: $rows);
-		}
+		$this->shipToSink(entries: $rows);
 	}//end flushDeferredReads()
 
 	/**
@@ -1173,7 +1162,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		foreach (array_keys($row->getUpdatedFields()) as $property) {
 			if ($property !== 'id') {
 				$value = $row->{'get'.ucfirst($property)}();
-				$qb->setValue($row->propertyToColumn($property), $qb->createNamedParameter($value, $this->getParameterTypeForProperty(entity: $row, property: $property)));
+				$type  = $this->getParameterTypeForProperty(entity: $row, property: $property);
+				$qb->setValue($row->propertyToColumn($property), $qb->createNamedParameter($value, $type));
 			}
 		}
 
@@ -1181,19 +1171,24 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end insertWithoutId()
 
 	/**
-	 * Whether an audit sink is configured to ship rows to.
+	 * How a read row is written: with its new id when an audit sink ships it
+	 * (the sink names the id), else without the id round trip.
 	 *
-	 * @return bool True when a configured sink is registered.
+	 * @return callable(AuditTrail): mixed The writer.
 	 */
-	private function sinkConfigured(): bool {
+	private function readRowWriter(): callable {
 		try {
 			$sink = $this->container->get(AuditSinkShipperInterface::class);
 		} catch (Throwable $e) {
-			return false;
+			return $this->insertWithoutId(...);
 		}
 
-		return $sink instanceof AuditSinkShipperInterface && $sink->isConfigured() === true;
-	}//end sinkConfigured()
+		if ($sink instanceof AuditSinkShipperInterface && $sink->isConfigured() === true) {
+			return $this->insert(...);
+		}
+
+		return $this->insertWithoutId(...);
+	}//end readRowWriter()
 
 	/**
 	 * Open a transaction for the read rows unless one is already open or none
