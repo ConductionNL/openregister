@@ -1439,6 +1439,21 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'connection-report-' . (new DateTime())->format('Y-m-d') . '.csv';
 		}
 
+		$slug = $this->slugify(value: (string)$report->getName());
+		$date = (new DateTime())->format('Y-m-d');
+
+		return sprintf('%s_%s.%s', $slug, $date, $this->fileExtension(report: $report));
+	}//end buildFilename()
+
+	/**
+	 * The extension of a report's delivered file: the profile's format when it
+	 * runs one, else the template's format, else the report's own format.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string
+	 */
+	private function fileExtension(ScheduledReport $report): string {
 		$extension = match ($report->getFormat()) {
 			'csv' => 'csv',
 			'pdf' => 'pdf',
@@ -1450,25 +1465,36 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			$extension = $this->templateReports->validOptions(options: $report->getOptionsArray())['format'];
 		}
 
-		// A profile writes its own format, and the name has to say so: a file
-		// called .xlsx holding csv bytes is the kind of thing a receiving system
-		// opens once and never trusts again.
-		if ($report->getProfileId() !== null && $this->profileService !== null) {
-			try {
-				$extension = ($this->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[ScheduledReportService] Could not read the profile format for the filename',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
-				);
-			}
+		return $this->profileExtension(report: $report) ?? $extension;
+	}//end fileExtension()
+
+	/**
+	 * The format of the profile a report runs, or null when it runs none or the
+	 * profile cannot be read.
+	 *
+	 * A profile writes its own format, and the name has to say so: a file
+	 * called .xlsx holding csv bytes is the kind of thing a receiving system
+	 * opens once and never trusts again.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string|null
+	 */
+	private function profileExtension(ScheduledReport $report): ?string {
+		if ($report->getProfileId() === null || $this->profileService === null) {
+			return null;
 		}
 
-		$slug = $this->slugify(value: (string)$report->getName());
-		$date = (new DateTime())->format('Y-m-d');
-
-		return sprintf('%s_%s.%s', $slug, $date, $extension);
-	}//end buildFilename()
+		try {
+			return ($this->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[ScheduledReportService] Could not read the profile format for the filename',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end profileExtension()
 
 	/**
 	 * Slugify a value for use in a filename.
@@ -1536,15 +1562,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			throw new RuntimeException('Owner Nextcloud Files folder unavailable: ' . $e->getMessage());
 		}
 
-		$folderPath = trim((string)($run->report->getDeliveryFolder() ?? 'Reports/'), '/');
-		if ($folderPath === '') {
-			$folderPath = 'Reports';
-		}
-
-		if (str_contains($folderPath, '..') === true) {
-			throw new RuntimeException('Delivery folder contains a path-traversal segment and was rejected.');
-		}
-
+		$folderPath = self::deliveryFolderPath(report: $run->report);
 		if ($userFolder->nodeExists(path: $folderPath) === false) {
 			$userFolder->newFolder(path: $folderPath);
 		}
@@ -1556,6 +1574,28 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		return $folder;
 	}//end deliveryFolder()
+
+	/**
+	 * The report's delivery folder path, trimmed of slashes; `Reports` when none is set.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the path traverses.
+	 */
+	private static function deliveryFolderPath(ScheduledReport $report): string {
+		$folderPath = trim((string)($report->getDeliveryFolder() ?? 'Reports/'), '/');
+		if ($folderPath === '') {
+			$folderPath = 'Reports';
+		}
+
+		if (str_contains($folderPath, '..') === true) {
+			throw new RuntimeException('Delivery folder contains a path-traversal segment and was rejected.');
+		}
+
+		return $folderPath;
+	}//end deliveryFolderPath()
 
 	/**
 	 * Record what this run produced.
@@ -1684,14 +1724,40 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'No valid recipient email address available (no recipients configured and the owner has no email on file).';
 		}
 
-		if ($this->isOversize(run: $run) === true && $run->delivered === false) {
-			try {
-				$this->deliverToFiles(run: $run);
-			} catch (\Throwable $e) {
-				return 'Export exceeds the email attachment size limit and the Files fallback failed: ' . $e->getMessage();
-			}
+		return $this->oversizeFallbackFailure(run: $run) ?? $this->sendEmail(run: $run, recipients: $recipients);
+	}//end deliverToEmail()
+
+	/**
+	 * Write an export too large to attach to Files, when the Files leg has not
+	 * already, so the data is never silently lost.
+	 *
+	 * @param ScheduledReportRun $run The run.
+	 *
+	 * @return string|null The failure reason, or null when nothing failed.
+	 */
+	private function oversizeFallbackFailure(ScheduledReportRun $run): ?string {
+		if ($this->isOversize(run: $run) === false || $run->delivered === true) {
+			return null;
 		}
 
+		try {
+			$this->deliverToFiles(run: $run);
+		} catch (\Throwable $e) {
+			return 'Export exceeds the email attachment size limit and the Files fallback failed: ' . $e->getMessage();
+		}
+
+		return null;
+	}//end oversizeFallbackFailure()
+
+	/**
+	 * Send the report email.
+	 *
+	 * @param ScheduledReportRun $run        The run.
+	 * @param array<string,string> $recipients Email address => display name.
+	 *
+	 * @return string|null The failure reason, or null on success.
+	 */
+	private function sendEmail(ScheduledReportRun $run, array $recipients): ?string {
 		try {
 			// Nextcloud's mailer does not throw when the mail server refuses or
 			// cannot be reached: it logs and returns the recipients it failed.
@@ -1705,7 +1771,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		return null;
-	}//end deliverToEmail()
+	}//end sendEmail()
 
 	/**
 	 * Whether the export is too large to attach to an email.

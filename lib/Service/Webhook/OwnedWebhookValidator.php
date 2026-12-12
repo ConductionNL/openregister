@@ -138,14 +138,29 @@ class OwnedWebhookValidator {
 			return self::refuse(field: 'events', message: 'an owned webhook must name one or more of the object created, updated and deleted events');
 		}
 
-		foreach ($events as $event) {
-			if (is_string($event) === false || in_array($event, OwnedWebhookView::EVENTS, true) === false) {
-				return self::refuse(field: 'events', message: 'an owned webhook may only subscribe to the object created, updated and deleted events');
-			}
+		if (self::onlyObjectEvents(events: $events) === false) {
+			return self::refuse(field: 'events', message: 'an owned webhook may only subscribe to the object created, updated and deleted events');
 		}
 
 		return null;
 	}//end eventsRefusal()
+
+	/**
+	 * Whether every event is one of the object events an owner may subscribe to.
+	 *
+	 * @param array<mixed> $events The events.
+	 *
+	 * @return bool
+	 */
+	private static function onlyObjectEvents(array $events): bool {
+		foreach ($events as $event) {
+			if (is_string($event) === false || in_array($event, OwnedWebhookView::EVENTS, true) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end onlyObjectEvents()
 
 	/**
 	 * The refusal of an administrator-only configuration key, or null.
@@ -164,6 +179,17 @@ class OwnedWebhookValidator {
 			return self::refuse(field: 'configuration', message: 'configuration must be an object');
 		}
 
+		return self::adminOnlyRefusal(configuration: $configuration);
+	}//end configurationRefusal()
+
+	/**
+	 * The refusal of the first administrator-only key the configuration sets, or null.
+	 *
+	 * @param array<mixed> $configuration The decoded configuration.
+	 *
+	 * @return array{field: string, message: string}|null
+	 */
+	private static function adminOnlyRefusal(array $configuration): ?array {
 		foreach (self::ADMIN_ONLY_CONFIGURATION as $key) {
 			$value = $configuration[$key] ?? null;
 			if ($value !== null && $value !== false) {
@@ -172,7 +198,7 @@ class OwnedWebhookValidator {
 		}
 
 		return null;
-	}//end configurationRefusal()
+	}//end adminOnlyRefusal()
 
 	/**
 	 * The refusal of one webhook more than the owner may have, or null.
@@ -211,26 +237,55 @@ class OwnedWebhookValidator {
 	 */
 	private function scope(mixed $filters, string $owner): array {
 		$filters = $this->decoded(value: $filters);
+		$refusal = self::scopeShapeRefusal(filters: $filters);
+		if ($refusal !== null) {
+			return ['refusal' => $refusal];
+		}
+
+		return $this->resolvedScope(filters: $filters, owner: $owner);
+	}//end scope()
+
+	/**
+	 * The refusal of a scope that does not name one register and one or more
+	 * schemas, or null.
+	 *
+	 * @param mixed $filters The decoded `filters` field.
+	 *
+	 * @return array{field: string, message: string}|null
+	 */
+	private static function scopeShapeRefusal(mixed $filters): ?array {
 		if (is_array($filters) === false) {
-			return ['refusal' => self::refuse(field: 'filters.register', message: 'an owned webhook must name a register')];
+			return self::refuse(field: 'filters.register', message: 'an owned webhook must name a register');
 		}
 
-		$register = $filters['register'] ?? null;
-		if (self::isNamedId(value: $register) === false) {
-			return ['refusal' => self::refuse(field: 'filters.register', message: 'an owned webhook must name exactly one register')];
+		if (self::isNamedId(value: $filters['register'] ?? null) === false) {
+			return self::refuse(field: 'filters.register', message: 'an owned webhook must name exactly one register');
 		}
 
-		$schemas = self::schemaList(value: $filters['schema'] ?? null);
-		if ($schemas === []) {
-			return ['refusal' => self::refuse(field: 'filters.schema', message: 'an owned webhook must name one or more schemas')];
+		if (self::schemaList(value: $filters['schema'] ?? null) === []) {
+			return self::refuse(field: 'filters.schema', message: 'an owned webhook must name one or more schemas');
 		}
 
+		return null;
+	}//end scopeShapeRefusal()
+
+	/**
+	 * A well-shaped scope as stored ids, or the refusal of a register or schema
+	 * that does not exist or that the owner cannot read.
+	 *
+	 * @param array<string, mixed> $filters The decoded `filters` field.
+	 * @param string               $owner   The owner's user id.
+	 *
+	 * @return array{filters?: array<string, mixed>, refusal?: array{field: string, message: string}}
+	 */
+	private function resolvedScope(array $filters, string $owner): array {
 		try {
-			$registerId = (string)$this->registers->find(id: $register)->getId();
+			$registerId = (string)$this->registers->find(id: $filters['register'])->getId();
 		} catch (Throwable) {
 			return ['refusal' => self::refuse(field: 'filters.register', message: 'the register does not exist or you cannot read it')];
 		}
 
+		$schemas   = self::schemaList(value: $filters['schema'] ?? null);
 		$schemaIds = $this->readableSchemaIds(schemas: $schemas, owner: $owner, registerId: $registerId);
 		if ($schemaIds === null) {
 			return ['refusal' => self::refuse(field: 'filters.schema', message: 'a schema does not exist or you cannot read it')];
@@ -240,7 +295,7 @@ class OwnedWebhookValidator {
 		$filters['schema']   = $schemaIds;
 
 		return ['filters' => $filters];
-	}//end scope()
+	}//end resolvedScope()
 
 	/**
 	 * Whether a value names an id: a non-blank string or an integer.
