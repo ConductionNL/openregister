@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
@@ -39,6 +40,7 @@ use ReflectionNamedType;
  * The port is bound by Configuration to the handler that already answered, and the Files classes type against it.
  *
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
  */
 final class RedactionSettingsPortTest extends TestCase {
 
@@ -48,12 +50,12 @@ final class RedactionSettingsPortTest extends TestCase {
 	}
 
 	public function testTheFilesClassesTypeAgainstThePort(): void {
-		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: DocumentRedactionServices::class, name: 'fileSettings'));
+		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: DocumentRedactionFormats::class, name: 'fileSettings'));
 		$this->assertSame(RedactionSettingsInterface::class, $this->parameterType(class: EntityRecognitionHandler::class, name: 'fileSettings'));
 	}
 
 	public function testThePortsAreOptionalAsBefore(): void {
-		foreach ([DocumentRedactionServices::class, EntityRecognitionHandler::class] as $class) {
+		foreach ([DocumentRedactionFormats::class, EntityRecognitionHandler::class] as $class) {
 			foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
 				if ($parameter->getName() === 'fileSettings') {
 					$this->assertTrue($parameter->allowsNull());
@@ -126,11 +128,13 @@ final class RedactionSettingsPortTest extends TestCase {
 		$bag = new DocumentRedactionServices(
 			entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
 			sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-			fileSettings: $settings
+			formats: new DocumentRedactionFormats(
+				fileSettings: $settings
+			)
 		);
 
-		$this->assertSame($settings, $bag->fileSettings);
-		$this->assertSame(['PERSON' => ['form' => 'initials']], $bag->fileSettings?->maskForms());
+		$this->assertSame($settings, $bag->formats->fileSettings);
+		$this->assertSame(['PERSON' => ['form' => 'initials']], $bag->formats->fileSettings?->maskForms());
 	}
 
 	/**

@@ -29,7 +29,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Files\Controller\Support\FileEditing;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessGuards;
 use OCA\OpenRegister\Files\Controller\Support\FileGuards;
+use OCA\OpenRegister\Files\Controller\Support\FileTransferGuards;
 use OCA\OpenRegister\Files\Controller\Support\FilePlatform;
 use OCA\OpenRegister\Files\Controller\Support\FilesControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileStore;
@@ -69,6 +71,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileStore
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FilePlatform
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileGuards
+ * @uses   \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
+ * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileEditing
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
@@ -195,7 +199,7 @@ class FilesCreateFromUrlTest extends TestCase {
 					eventDispatcher: $this->createMock(IEventDispatcher::class),
 					userSession: $session,
 				),
-				guards: new FileGuards(objectFileAccess: $this->access, fileAuditHandler: $this->audit, malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+				guards: new FileGuards(access: new FileAccessGuards(objectFileAccess: $this->access, fileAuditHandler: $this->audit), transfer: new FileTransferGuards(malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck())),
 				editing: new FileEditing(),
 			)
 		);
