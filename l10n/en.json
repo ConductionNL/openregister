@@ -4316,7 +4316,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.",
         "The schema \"%s\" has no property \"%s\".": "The schema \"%s\" has no property \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "A \"transition\" filter has no \"%s\" list; it holds: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filters %s only; this trigger names \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" must be a non-empty list of names. Leave it out to match every value.",
+        "\"%s\" holds only non-blank names.": "\"%s\" holds only non-blank names.",
+        "An object trigger must name an \"event\" — one of: %s": "An object trigger must name an \"event\" — one of: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Unknown trigger event \"%s\". The engine fires: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Invalid visibility — expected one of: %s",
+        "Invalid chartType — expected one of: %s": "Invalid chartType — expected one of: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pages by UUID and cannot be combined with %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

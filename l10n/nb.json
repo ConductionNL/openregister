@@ -4317,7 +4317,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "For utløseren for innkommende webhooks angir \"runAs\" verdien \"%s\", som ikke er en eksisterende brukerkonto.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Den planlagte utløserens \"runAs\" angir \"%s\", som ikke er en eksisterende brukerkonto. En kjøring som ikke kan fastslå sin utførende identitet, avvises i stedet for å startes.",
         "The schema \"%s\" has no property \"%s\".": "Skjemaet \"%s\" har ingen egenskap \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-utløseren \"%s\" deklarerer et svar, men flyten kjøres asynkront, så den som kaller ville aldri motta det. Sett flytens kjøremodus til \"sync\", eller fjern svaret."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-utløseren \"%s\" deklarerer et svar, men flyten kjøres asynkront, så den som kaller ville aldri motta det. Sett flytens kjøremodus til \"sync\", eller fjern svaret.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "En objektutløser må angi nøyaktig én \"%s\". En utløser uten %s samsvarer enten med ingenting og utløses aldri, eller samsvarer med alt — og begge deler skjer ubemerket.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Et \"transition\"-filter er et objekt av lister: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Et tomt objekt starter flyten ved hver overgang.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Et \"transition\"-filter har ingen liste \"%s\"; det inneholder: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrerer bare %s; denne utløseren angir \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" må være en ikke-tom liste med navn. Utelat den for å samsvare med alle verdier.",
+        "\"%s\" holds only non-blank names.": "\"%s\" kan bare inneholde navn som ikke er tomme.",
+        "An object trigger must name an \"event\" — one of: %s": "En objektutløser må angi en \"event\" — en av: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Ukjent utløserhendelse \"%s\". Motoren sender ut: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Et omfang for en objektutløser angir én \"property\" og én skalar \"value\", for eksempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ugyldig \"visibility\" — forventet en av: %s",
+        "Invalid chartType — expected one of: %s": "Ugyldig \"chartType\" — forventet en av: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor blar etter UUID og kan ikke kombineres med %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

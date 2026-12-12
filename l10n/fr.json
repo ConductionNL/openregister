@@ -4320,7 +4320,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Le \"runAs\" du déclencheur de webhook entrant désigne \"%s\", qui n'est pas un compte utilisateur existant.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Le \"runAs\" du déclencheur planifié désigne \"%s\", qui n'est pas un compte utilisateur existant. Une exécution qui ne peut pas déterminer l'identité sous laquelle elle agit est refusée au lieu d'être lancée.",
         "The schema \"%s\" has no property \"%s\".": "Le schéma \"%s\" n'a pas de propriété \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Le déclencheur de webhook \"%s\" déclare une réponse, mais le flux s'exécute de manière asynchrone : l'appelant ne la recevrait donc jamais. Définissez le mode d'exécution du flux sur \"sync\" ou supprimez la réponse."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Le déclencheur de webhook \"%s\" déclare une réponse, mais le flux s'exécute de manière asynchrone : l'appelant ne la recevrait donc jamais. Définissez le mode d'exécution du flux sur \"sync\" ou supprimez la réponse.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Un déclencheur d'objet doit indiquer un seul \"%s\". Un déclencheur sans %s ne correspond à rien et ne se déclenche jamais, ou correspond à tout — et les deux passent inaperçus.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Un filtre \"transition\" est un objet de listes : {\"actions\": [..], \"from\": [..], \"to\": [..]}. Un objet vide lance le flux à chaque transition.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Un filtre \"transition\" n'a pas de liste \"%s\" ; il contient : %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" ne filtre que %s ; ce déclencheur indique \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" doit être une liste de noms non vide. Omettez-le pour accepter toutes les valeurs.",
+        "\"%s\" holds only non-blank names.": "\"%s\" ne doit contenir que des noms non vides.",
+        "An object trigger must name an \"event\" — one of: %s": "Un déclencheur d'objet doit indiquer un \"event\" — parmi : %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Événement de déclencheur inconnu \"%s\". Le moteur émet : %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "La portée d'un déclencheur d'objet indique une seule \"property\" et une seule \"value\" scalaire, par exemple {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" invalide — attendu l'une de : %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" invalide — attendu l'un de : %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagine par UUID et ne peut pas être combiné avec %s"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

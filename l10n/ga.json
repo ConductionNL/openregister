@@ -4326,7 +4326,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Ainmníonn \"runAs\" an truicir crúca gréasáin isteach \"%s\", nach cuntas úsáideora atá ann cheana.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Ainmníonn \"runAs\" an truicir sceidil \"%s\", nach cuntas úsáideora atá ann cheana. Diúltaítear do rith nach féidir leis an aitheantas a ngníomhaíonn sé faoi a réiteach, seachas é a thosú.",
         "The schema \"%s\" has no property \"%s\".": "Sa scéimre \"%s\", níl aon airí \"%s\" ann.",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Fógraíonn an truicear crúca gréasáin \"%s\" freagra, ach ritheann an sreabhadh go neamhshioncrónach, mar sin ní bhfaigheadh an glaoiteoir choíche é. Socraigh mód rite an tsreafa go \"sync\", nó bain an freagra."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Fógraíonn an truicear crúca gréasáin \"%s\" freagra, ach ritheann an sreabhadh go neamhshioncrónach, mar sin ní bhfaigheadh an glaoiteoir choíche é. Socraigh mód rite an tsreafa go \"sync\", nó bain an freagra.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Ní mór do thruicear oibiachta \"%s\" amháin a ainmniú. Ní mheaitseálann truicear gan %s aon rud agus ní lasann sé riamh, nó meaitseálann sé gach rud — agus tarlaíonn an dá rud gan aird.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Is oibiacht liostaí é scagaire \"transition\": {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tosaíonn oibiacht fholamh an sreabhadh ag gach aistriú.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Níl aon liosta \"%s\" ag scagaire \"transition\"; tá sé seo ann: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "Ní scagann \"%s\" ach %s; ainmníonn an truicear seo \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "Ní mór do \"%s\" a bheith ina liosta ainmneacha nach bhfuil folamh. Fág ar lár é chun gach luach a mheaitseáil.",
+        "\"%s\" holds only non-blank names.": "Ní féidir ach ainmneacha nach bhfuil bán a bheith i \"%s\".",
+        "An object trigger must name an \"event\" — one of: %s": "Ní mór do thruicear oibiachta \"event\" a ainmniú — ceann de: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Imeacht truicir anaithnid \"%s\". Lasann an t-inneall: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ainmníonn raon truicir oibiachta \"property\" amháin agus \"value\" scálach amháin, mar shampla {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" neamhbhailí — bhíothas ag súil le ceann de: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" neamhbhailí — bhíothas ag súil le ceann de: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "Déanann _cursor leathanú de réir UUID agus ní féidir é a chur le %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {
