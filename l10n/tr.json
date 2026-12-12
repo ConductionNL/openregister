@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Anonimleştirme hattını okumak için yönetici yetkileri gerekir",
         "Register or schema not found: %s": "Kayıt veya şema bulunamadı: %s",
         "Invalid method; expected one of: %s": "Geçersiz yöntem; şunlardan biri bekleniyordu: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Bu nesne %s tarihine kadar hâlâ geri yüklenebilir. Daha önce yok etmek için sürenin açıkça kaldırılması gerekir."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Bu nesne %s tarihine kadar hâlâ geri yüklenebilir. Daha önce yok etmek için sürenin açıkça kaldırılması gerekir.",
+        "Too many requests": "Çok fazla istek",
+        "resolutions must be a list of {recordId, action}": "resolutions bir {recordId, action} listesi olmalıdır",
+        "This source has no such record": "Bu kaynakta böyle bir kayıt yok",
+        "Name the check whose finding this repairs.": "Bunun düzelttiği bulgunun ait olduğu kontrolü belirtin.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Aralık 0 (devre dışı) veya en az 300 saniye (5 dakika) olmalıdır",
+        "Missing provider": "Sağlayıcı eksik",
+        "Invalid config": "Geçersiz yapılandırma",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP uç noktası için yapılandırılmış bir OAuth yetkilendirme sunucusu yok",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Yükleme reddedildi: \"%s\" arşiv öğesi taranamadı (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Yükleme reddedildi: \"%s\" içinde kötü amaçlı yazılım bulundu (%s)",
+        "No %s token provided": "%s belirteci sağlanmadı"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

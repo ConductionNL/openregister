@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Administratorrettigheter kreves for å lese anonymiseringspipelinen",
         "Register or schema not found: %s": "Register eller skjema ikke funnet: %s",
         "Invalid method; expected one of: %s": "Ugyldig metode; forventet en av: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dette objektet kan fortsatt gjenopprettes til %s. Skal det destrueres før det, må fristen uttrykkelig frafalles."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dette objektet kan fortsatt gjenopprettes til %s. Skal det destrueres før det, må fristen uttrykkelig frafalles.",
+        "Too many requests": "For mange forespørsler",
+        "resolutions must be a list of {recordId, action}": "resolutions må være en liste med {recordId, action}",
+        "This source has no such record": "Denne kilden har ingen slik post",
+        "Name the check whose finding this repairs.": "Oppgi kontrollen som dette retter funnet for.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervallet må være 0 (deaktivert) eller minst 300 sekunder (5 minutter)",
+        "Missing provider": "Leverandør mangler",
+        "Invalid config": "Ugyldig konfigurasjon",
+        "No OAuth authorization server is configured for the MCP endpoint": "Ingen OAuth-autorisasjonsserver er konfigurert for MCP-endepunktet",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Opplasting avvist: arkivfilen \"%s\" kunne ikke skannes (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Opplasting avvist: skadelig programvare funnet i \"%s\" (%s)",
+        "No %s token provided": "Ingen %s-token oppgitt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

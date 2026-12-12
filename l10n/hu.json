@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Az anonimizálási folyamat olvasásához rendszergazdai jogosultság szükséges",
         "Register or schema not found: %s": "A regiszter vagy a séma nem található: %s",
         "Invalid method; expected one of: %s": "Érvénytelen módszer; a következők egyike várható: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ez az objektum még %s-ig visszaállítható. Ha előbb meg akarja semmisíteni, kifejezetten le kell mondani a határidőről."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ez az objektum még %s-ig visszaállítható. Ha előbb meg akarja semmisíteni, kifejezetten le kell mondani a határidőről.",
+        "Too many requests": "Túl sok kérés",
+        "resolutions must be a list of {recordId, action}": "A resolutions értékének {recordId, action} elemekből álló listának kell lennie",
+        "This source has no such record": "Ennek a forrásnak nincs ilyen rekordja",
+        "Name the check whose finding this repairs.": "Nevezze meg az ellenőrzést, amelynek megállapítását ez javítja.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Az intervallum 0 (kikapcsolva) vagy legalább 300 másodperc (5 perc) lehet",
+        "Missing provider": "Hiányzó szolgáltató",
+        "Invalid config": "Érvénytelen konfiguráció",
+        "No OAuth authorization server is configured for the MCP endpoint": "Az MCP végponthoz nincs beállítva OAuth engedélyezési kiszolgáló",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Feltöltés elutasítva: a(z) „%s” archívumtagot nem sikerült ellenőrizni (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Feltöltés elutasítva: kártevő található ebben: „%s” (%s)",
+        "No %s token provided": "Nincs megadva %s token"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

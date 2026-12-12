@@ -3847,7 +3847,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Pro čtení anonymizační pipeline jsou nutná oprávnění správce",
         "Register or schema not found: %s": "Registr nebo schéma nebylo nalezeno: %s",
         "Invalid method; expected one of: %s": "Neplatná metoda; očekávána jedna z: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tento objekt lze ještě obnovit do %s. Zničit ho dříve lze jen při výslovném vzdání se lhůty."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tento objekt lze ještě obnovit do %s. Zničit ho dříve lze jen při výslovném vzdání se lhůty.",
+        "Too many requests": "Příliš mnoho požadavků",
+        "resolutions must be a list of {recordId, action}": "resolutions musí být seznam {recordId, action}",
+        "This source has no such record": "Tento zdroj takový záznam nemá",
+        "Name the check whose finding this repairs.": "Uveďte kontrolu, jejíž zjištění tato oprava řeší.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Interval musí být 0 (vypnuto) nebo alespoň 300 sekund (5 minut)",
+        "Missing provider": "Chybí poskytovatel",
+        "Invalid config": "Neplatná konfigurace",
+        "No OAuth authorization server is configured for the MCP endpoint": "Pro koncový bod MCP není nastaven žádný autorizační server OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Nahrání odmítnuto: položku archivu „%s“ nebylo možné zkontrolovat (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Nahrání odmítnuto: v „%s“ byl nalezen malware (%s)",
+        "No %s token provided": "Nebyl zadán token %s"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

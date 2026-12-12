@@ -3840,7 +3840,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Administrator privileges are required to read the anonymisation pipeline",
         "Register or schema not found: %s": "Register or schema not found: %s",
         "Invalid method; expected one of: %s": "Invalid method; expected one of: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.",
+        "Too many requests": "Too many requests",
+        "resolutions must be a list of {recordId, action}": "resolutions must be a list of {recordId, action}",
+        "This source has no such record": "This source has no such record",
+        "Name the check whose finding this repairs.": "Name the check whose finding this repairs.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)",
+        "Missing provider": "Missing provider",
+        "Invalid config": "Invalid config",
+        "No OAuth authorization server is configured for the MCP endpoint": "No OAuth authorization server is configured for the MCP endpoint",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload refused: archive member \"%s\" could not be scanned (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upload refused: malware found in \"%s\" (%s)",
+        "No %s token provided": "No %s token provided"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

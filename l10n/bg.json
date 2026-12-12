@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "За четене на процеса за анонимизация са необходими администраторски права",
         "Register or schema not found: %s": "Регистърът или схемата не са намерени: %s",
         "Invalid method; expected one of: %s": "Невалиден метод; очаква се един от: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Този обект все още може да бъде възстановен до %s. Унищожаването му преди това изисква изрично отказване от срока."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Този обект все още може да бъде възстановен до %s. Унищожаването му преди това изисква изрично отказване от срока.",
+        "Too many requests": "Твърде много заявки",
+        "resolutions must be a list of {recordId, action}": "resolutions трябва да е списък от {recordId, action}",
+        "This source has no such record": "Този източник няма такъв запис",
+        "Name the check whose finding this repairs.": "Посочете проверката, чиято констатация това поправя.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Интервалът трябва да е 0 (изключено) или поне 300 секунди (5 минути)",
+        "Missing provider": "Липсва доставчик",
+        "Invalid config": "Невалидна конфигурация",
+        "No OAuth authorization server is configured for the MCP endpoint": "Няма конфигуриран OAuth сървър за оторизация за крайната точка на MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Качването е отказано: елементът от архива „%s“ не можа да бъде сканиран (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Качването е отказано: открит е зловреден софтуер в „%s“ (%s)",
+        "No %s token provided": "Не е подаден %s токен"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

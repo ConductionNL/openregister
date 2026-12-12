@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Zum Lesen der Anonymisierungs-Pipeline sind Administratorrechte erforderlich",
         "Register or schema not found: %s": "Register oder Schema nicht gefunden: %s",
         "Invalid method; expected one of: %s": "Ungültige Methode; erwartet wird eine von: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dieses Objekt kann noch bis %s wiederhergestellt werden. Wer es vorher vernichten will, muss ausdrücklich auf die Frist verzichten."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dieses Objekt kann noch bis %s wiederhergestellt werden. Wer es vorher vernichten will, muss ausdrücklich auf die Frist verzichten.",
+        "Too many requests": "Zu viele Anfragen",
+        "resolutions must be a list of {recordId, action}": "resolutions muss eine Liste von {recordId, action} sein",
+        "This source has no such record": "Diese Quelle hat keinen solchen Datensatz",
+        "Name the check whose finding this repairs.": "Nennen Sie die Prüfung, deren Befund dies behebt.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Das Intervall muss 0 (deaktiviert) oder mindestens 300 Sekunden (5 Minuten) betragen",
+        "Missing provider": "Anbieter fehlt",
+        "Invalid config": "Ungültige Konfiguration",
+        "No OAuth authorization server is configured for the MCP endpoint": "Für den MCP-Endpunkt ist kein OAuth-Autorisierungsserver konfiguriert",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload abgelehnt: Archivdatei „%s“ konnte nicht gescannt werden (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upload abgelehnt: Schadsoftware in „%s“ gefunden (%s)",
+        "No %s token provided": "Kein %s-Token angegeben"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

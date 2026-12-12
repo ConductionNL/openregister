@@ -3847,7 +3847,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Za branje cevovoda za anonimizacijo so potrebne skrbniške pravice",
         "Register or schema not found: %s": "Registra ali sheme ni mogoče najti: %s",
         "Invalid method; expected one of: %s": "Neveljavna metoda; pričakovana ena od: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ta predmet je mogoče obnoviti še do %s. Za uničenje pred tem se je treba roku izrecno odpovedati."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ta predmet je mogoče obnoviti še do %s. Za uničenje pred tem se je treba roku izrecno odpovedati.",
+        "Too many requests": "Preveč zahtev",
+        "resolutions must be a list of {recordId, action}": "resolutions mora biti seznam {recordId, action}",
+        "This source has no such record": "Ta vir nima takega zapisa",
+        "Name the check whose finding this repairs.": "Navedite preverjanje, katerega ugotovitev to popravlja.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Interval mora biti 0 (onemogočeno) ali vsaj 300 sekund (5 minut)",
+        "Missing provider": "Ponudnik manjka",
+        "Invalid config": "Neveljavna konfiguracija",
+        "No OAuth authorization server is configured for the MCP endpoint": "Za končno točko MCP ni nastavljen noben strežnik za avtorizacijo OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Nalaganje zavrnjeno: člana arhiva »%s« ni bilo mogoče pregledati (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Nalaganje zavrnjeno: v »%s« je bila najdena zlonamerna programska oprema (%s)",
+        "No %s token provided": "Žeton %s ni bil podan"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

@@ -3847,7 +3847,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Для чтения конвейера анонимизации требуются права администратора",
         "Register or schema not found: %s": "Реестр или схема не найдены: %s",
         "Invalid method; expected one of: %s": "Недопустимый метод; ожидается один из: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Этот объект ещё можно восстановить до %s. Чтобы уничтожить его раньше, нужно явно отказаться от срока."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Этот объект ещё можно восстановить до %s. Чтобы уничтожить его раньше, нужно явно отказаться от срока.",
+        "Too many requests": "Слишком много запросов",
+        "resolutions must be a list of {recordId, action}": "resolutions должен быть списком {recordId, action}",
+        "This source has no such record": "В этом источнике нет такой записи",
+        "Name the check whose finding this repairs.": "Укажите проверку, замечание которой это исправляет.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Интервал должен быть 0 (отключено) или не менее 300 секунд (5 минут)",
+        "Missing provider": "Не указан провайдер",
+        "Invalid config": "Недопустимая конфигурация",
+        "No OAuth authorization server is configured for the MCP endpoint": "Для конечной точки MCP не настроен сервер авторизации OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Загрузка отклонена: не удалось проверить элемент архива «%s» (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Загрузка отклонена: в «%s» найдено вредоносное ПО (%s)",
+        "No %s token provided": "Токен %s не указан"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

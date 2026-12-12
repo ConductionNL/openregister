@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Stjórnandaréttindi þarf til að lesa nafnleyndarferlið",
         "Register or schema not found: %s": "Skrá eða skema fannst ekki: %s",
         "Invalid method; expected one of: %s": "Ógild aðferð; búist var við einni af: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Enn er hægt að endurheimta þennan hlut til %s. Til að eyða honum fyrr þarf að falla sérstaklega frá frestinum."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Enn er hægt að endurheimta þennan hlut til %s. Til að eyða honum fyrr þarf að falla sérstaklega frá frestinum.",
+        "Too many requests": "Of margar beiðnir",
+        "resolutions must be a list of {recordId, action}": "resolutions verður að vera listi af {recordId, action}",
+        "This source has no such record": "Þessi uppspretta hefur enga slíka færslu",
+        "Name the check whose finding this repairs.": "Nefndu prófunina sem þetta lagfærir niðurstöðu fyrir.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Bilið verður að vera 0 (óvirkt) eða að minnsta kosti 300 sekúndur (5 mínútur)",
+        "Missing provider": "Þjónustuveitu vantar",
+        "Invalid config": "Ógild stilling",
+        "No OAuth authorization server is configured for the MCP endpoint": "Enginn OAuth-heimildaþjónn er stilltur fyrir MCP-endapunktinn",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upphleðslu hafnað: ekki tókst að skanna safnhlutann „%s“ (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upphleðslu hafnað: spilliforrit fannst í „%s“ (%s)",
+        "No %s token provided": "Ekkert %s-tákn var gefið upp"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

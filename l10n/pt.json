@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "São necessários privilégios de administrador para ler o pipeline de anonimização",
         "Register or schema not found: %s": "Registo ou esquema não encontrado: %s",
         "Invalid method; expected one of: %s": "Método inválido; esperado um de: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Este objeto ainda pode ser restaurado até %s. Destruí-lo antes disso exige renunciar expressamente ao prazo."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Este objeto ainda pode ser restaurado até %s. Destruí-lo antes disso exige renunciar expressamente ao prazo.",
+        "Too many requests": "Demasiados pedidos",
+        "resolutions must be a list of {recordId, action}": "resolutions tem de ser uma lista de {recordId, action}",
+        "This source has no such record": "Esta fonte não tem esse registo",
+        "Name the check whose finding this repairs.": "Indique a verificação cuja constatação esta reparação corrige.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "O intervalo tem de ser 0 (desativado) ou pelo menos 300 segundos (5 minutos)",
+        "Missing provider": "Fornecedor em falta",
+        "Invalid config": "Configuração inválida",
+        "No OAuth authorization server is configured for the MCP endpoint": "Não está configurado nenhum servidor de autorização OAuth para o endpoint MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Carregamento recusado: não foi possível analisar o membro do arquivo \"%s\" (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Carregamento recusado: malware encontrado em \"%s\" (%s)",
+        "No %s token provided": "Nenhum token %s fornecido"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

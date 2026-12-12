@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Απαιτούνται δικαιώματα διαχειριστή για την ανάγνωση της διαδικασίας ανωνυμοποίησης",
         "Register or schema not found: %s": "Το μητρώο ή το σχήμα δεν βρέθηκε: %s",
         "Invalid method; expected one of: %s": "Μη έγκυρη μέθοδος· αναμενόταν μία από: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Αυτό το αντικείμενο μπορεί ακόμη να αποκατασταθεί έως τις %s. Για να καταστραφεί νωρίτερα, πρέπει να γίνει ρητή παραίτηση από την προθεσμία."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Αυτό το αντικείμενο μπορεί ακόμη να αποκατασταθεί έως τις %s. Για να καταστραφεί νωρίτερα, πρέπει να γίνει ρητή παραίτηση από την προθεσμία.",
+        "Too many requests": "Πάρα πολλά αιτήματα",
+        "resolutions must be a list of {recordId, action}": "Το resolutions πρέπει να είναι λίστα από {recordId, action}",
+        "This source has no such record": "Αυτή η πηγή δεν έχει τέτοια εγγραφή",
+        "Name the check whose finding this repairs.": "Ονομάστε τον έλεγχο του οποίου το εύρημα επιδιορθώνει αυτό.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Το διάστημα πρέπει να είναι 0 (απενεργοποιημένο) ή τουλάχιστον 300 δευτερόλεπτα (5 λεπτά)",
+        "Missing provider": "Λείπει ο πάροχος",
+        "Invalid config": "Μη έγκυρη διαμόρφωση",
+        "No OAuth authorization server is configured for the MCP endpoint": "Δεν έχει ρυθμιστεί διακομιστής εξουσιοδότησης OAuth για το τελικό σημείο MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Η μεταφόρτωση απορρίφθηκε: το μέλος του αρχείου «%s» δεν ήταν δυνατό να σαρωθεί (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Η μεταφόρτωση απορρίφθηκε: βρέθηκε κακόβουλο λογισμικό στο «%s» (%s)",
+        "No %s token provided": "Δεν δόθηκε διακριτικό %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

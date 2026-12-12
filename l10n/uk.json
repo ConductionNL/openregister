@@ -3847,7 +3847,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Для читання конвеєра анонімізації потрібні права адміністратора",
         "Register or schema not found: %s": "Реєстр або схему не знайдено: %s",
         "Invalid method; expected one of: %s": "Недійсний метод; очікується один із: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Цей об'єкт ще можна відновити до %s. Щоб знищити його раніше, потрібно явно відмовитися від строку."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Цей об'єкт ще можна відновити до %s. Щоб знищити його раніше, потрібно явно відмовитися від строку.",
+        "Too many requests": "Забагато запитів",
+        "resolutions must be a list of {recordId, action}": "resolutions має бути списком {recordId, action}",
+        "This source has no such record": "У цьому джерелі немає такого запису",
+        "Name the check whose finding this repairs.": "Вкажіть перевірку, зауваження якої це виправляє.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Інтервал має бути 0 (вимкнено) або щонайменше 300 секунд (5 хвилин)",
+        "Missing provider": "Не вказано постачальника",
+        "Invalid config": "Недійсна конфігурація",
+        "No OAuth authorization server is configured for the MCP endpoint": "Для кінцевої точки MCP не налаштовано сервер авторизації OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Завантаження відхилено: не вдалося перевірити елемент архіву «%s» (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Завантаження відхилено: у «%s» знайдено шкідливе ПЗ (%s)",
+        "No %s token provided": "Токен %s не вказано"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

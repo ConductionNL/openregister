@@ -3844,7 +3844,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Norint skaityti anonimizavimo srautą, reikia administratoriaus teisių",
         "Register or schema not found: %s": "Registras arba schema nerasta: %s",
         "Invalid method; expected one of: %s": "Netinkamas metodas; tikėtasi vieno iš: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šį objektą dar galima atkurti iki %s. Norint jį sunaikinti anksčiau, reikia aiškiai atsisakyti termino."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šį objektą dar galima atkurti iki %s. Norint jį sunaikinti anksčiau, reikia aiškiai atsisakyti termino.",
+        "Too many requests": "Per daug užklausų",
+        "resolutions must be a list of {recordId, action}": "resolutions turi būti {recordId, action} sąrašas",
+        "This source has no such record": "Šis šaltinis tokio įrašo neturi",
+        "Name the check whose finding this repairs.": "Nurodykite patikrą, kurios radinį tai taiso.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervalas turi būti 0 (išjungta) arba bent 300 sekundžių (5 minutės)",
+        "Missing provider": "Trūksta teikėjo",
+        "Invalid config": "Netinkama konfigūracija",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP galiniam taškui nesukonfigūruotas joks OAuth autorizacijos serveris",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Įkėlimas atmestas: archyvo nario „%s“ nepavyko nuskaityti (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Įkėlimas atmestas: faile „%s“ rasta kenkėjiška programa (%s)",
+        "No %s token provided": "Nepateiktas %s prieigos raktas"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

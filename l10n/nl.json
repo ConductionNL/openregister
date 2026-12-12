@@ -4121,7 +4121,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Voor het lezen van de anonimiseringspijplijn zijn beheerdersrechten nodig",
         "Register or schema not found: %s": "Register of schema niet gevonden: %s",
         "Invalid method; expected one of: %s": "Ongeldige methode; verwacht een van: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dit object kan nog worden hersteld tot %s. Wie het eerder wil vernietigen, moet de termijn uitdrukkelijk laten vervallen."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dit object kan nog worden hersteld tot %s. Wie het eerder wil vernietigen, moet de termijn uitdrukkelijk laten vervallen.",
+        "Too many requests": "Te veel verzoeken",
+        "resolutions must be a list of {recordId, action}": "resolutions moet een lijst van {recordId, action} zijn",
+        "This source has no such record": "Deze bron heeft zo'n record niet",
+        "Name the check whose finding this repairs.": "Noem de controle waarvan je de bevinding herstelt.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Het interval moet 0 (uitgeschakeld) of minstens 300 seconden (5 minuten) zijn",
+        "Missing provider": "Aanbieder ontbreekt",
+        "Invalid config": "Ongeldige configuratie",
+        "No OAuth authorization server is configured for the MCP endpoint": "Er is geen OAuth-autorisatieserver ingesteld voor het MCP-endpoint",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload geweigerd: archiefbestand \"%s\" kon niet worden gescand (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upload geweigerd: malware gevonden in \"%s\" (%s)",
+        "No %s token provided": "Geen %s-token opgegeven"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

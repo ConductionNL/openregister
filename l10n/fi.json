@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Anonymisointiputken lukemiseen tarvitaan ylläpitäjän oikeudet",
         "Register or schema not found: %s": "Rekisteriä tai skeemaa ei löytynyt: %s",
         "Invalid method; expected one of: %s": "Virheellinen menetelmä; odotettiin yhtä seuraavista: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tämän objektin voi vielä palauttaa %s asti. Sen tuhoaminen ennen sitä edellyttää, että määräajasta luovutaan nimenomaisesti."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tämän objektin voi vielä palauttaa %s asti. Sen tuhoaminen ennen sitä edellyttää, että määräajasta luovutaan nimenomaisesti.",
+        "Too many requests": "Liian monta pyyntöä",
+        "resolutions must be a list of {recordId, action}": "resolutions-arvon on oltava luettelo muotoa {recordId, action}",
+        "This source has no such record": "Tässä lähteessä ei ole tällaista tietuetta",
+        "Name the check whose finding this repairs.": "Nimeä tarkistus, jonka havainnon tämä korjaa.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Aikavälin on oltava 0 (pois käytöstä) tai vähintään 300 sekuntia (5 minuuttia)",
+        "Missing provider": "Palveluntarjoaja puuttuu",
+        "Invalid config": "Virheellinen määritys",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP-päätepisteelle ei ole määritetty OAuth-valtuutuspalvelinta",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Lähetys hylätty: arkiston jäsentä \"%s\" ei voitu tarkistaa (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Lähetys hylätty: haittaohjelma löytyi kohteesta \"%s\" (%s)",
+        "No %s token provided": "%s-tunnusta ei annettu"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

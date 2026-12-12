@@ -3844,7 +3844,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Se requieren privilegios de administrador para leer la canalización de anonimización",
         "Register or schema not found: %s": "Registro o esquema no encontrado: %s",
         "Invalid method; expected one of: %s": "Método no válido; se esperaba uno de: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Este objeto aún se puede restaurar hasta el %s. Destruirlo antes requiere renunciar expresamente al plazo."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Este objeto aún se puede restaurar hasta el %s. Destruirlo antes requiere renunciar expresamente al plazo.",
+        "Too many requests": "Demasiadas solicitudes",
+        "resolutions must be a list of {recordId, action}": "resolutions debe ser una lista de {recordId, action}",
+        "This source has no such record": "Esta fuente no tiene ese registro",
+        "Name the check whose finding this repairs.": "Indica la comprobación cuyo hallazgo repara esto.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "El intervalo debe ser 0 (desactivado) o de al menos 300 segundos (5 minutos)",
+        "Missing provider": "Falta el proveedor",
+        "Invalid config": "Configuración no válida",
+        "No OAuth authorization server is configured for the MCP endpoint": "No hay ningún servidor de autorización OAuth configurado para el endpoint MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Subida rechazada: no se pudo analizar el miembro del archivo \"%s\" (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Subida rechazada: se encontró malware en \"%s\" (%s)",
+        "No %s token provided": "No se proporcionó ningún token de %s"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Administratörsbehörighet krävs för att läsa anonymiseringspipelinen",
         "Register or schema not found: %s": "Register eller schema hittades inte: %s",
         "Invalid method; expected one of: %s": "Ogiltig metod; förväntade en av: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Det här objektet kan fortfarande återställas till och med %s. För att förstöra det dessförinnan måste fristen uttryckligen frångås."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Det här objektet kan fortfarande återställas till och med %s. För att förstöra det dessförinnan måste fristen uttryckligen frångås.",
+        "Too many requests": "För många förfrågningar",
+        "resolutions must be a list of {recordId, action}": "resolutions måste vara en lista med {recordId, action}",
+        "This source has no such record": "Den här källan har ingen sådan post",
+        "Name the check whose finding this repairs.": "Ange kontrollen vars fynd detta åtgärdar.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervallet måste vara 0 (inaktiverat) eller minst 300 sekunder (5 minuter)",
+        "Missing provider": "Leverantör saknas",
+        "Invalid config": "Ogiltig konfiguration",
+        "No OAuth authorization server is configured for the MCP endpoint": "Ingen OAuth-auktoriseringsserver är konfigurerad för MCP-slutpunkten",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Uppladdning nekad: arkivfilen \"%s\" kunde inte genomsökas (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Uppladdning nekad: skadlig kod hittades i \"%s\" (%s)",
+        "No %s token provided": "Ingen %s-token angavs"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

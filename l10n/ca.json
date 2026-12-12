@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Calen privilegis d'administrador per llegir el pipeline d'anonimització",
         "Register or schema not found: %s": "No s'ha trobat el registre o l'esquema: %s",
         "Invalid method; expected one of: %s": "Mètode no vàlid; s'esperava un de: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Aquest objecte encara es pot restaurar fins al %s. Destruir-lo abans requereix renunciar expressament al termini."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Aquest objecte encara es pot restaurar fins al %s. Destruir-lo abans requereix renunciar expressament al termini.",
+        "Too many requests": "Massa sol·licituds",
+        "resolutions must be a list of {recordId, action}": "resolutions ha de ser una llista de {recordId, action}",
+        "This source has no such record": "Aquesta font no té aquest registre",
+        "Name the check whose finding this repairs.": "Indica la comprovació la troballa de la qual repara això.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "L'interval ha de ser 0 (desactivat) o d'almenys 300 segons (5 minuts)",
+        "Missing provider": "Falta el proveïdor",
+        "Invalid config": "Configuració no vàlida",
+        "No OAuth authorization server is configured for the MCP endpoint": "No hi ha cap servidor d'autorització OAuth configurat per al punt final MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Pujada rebutjada: no s'ha pogut analitzar el membre de l'arxiu \"%s\" (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Pujada rebutjada: s'ha trobat programari maliciós a \"%s\" (%s)",
+        "No %s token provided": "No s'ha proporcionat cap testimoni de %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

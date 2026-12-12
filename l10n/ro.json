@@ -3844,7 +3844,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Sunt necesare privilegii de administrator pentru a citi fluxul de anonimizare",
         "Register or schema not found: %s": "Registrul sau schema nu a fost găsită: %s",
         "Invalid method; expected one of: %s": "Metodă nevalidă; se aștepta una dintre: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Acest obiect mai poate fi restaurat până la %s. Distrugerea lui înainte de această dată necesită renunțarea expresă la termen."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Acest obiect mai poate fi restaurat până la %s. Distrugerea lui înainte de această dată necesită renunțarea expresă la termen.",
+        "Too many requests": "Prea multe cereri",
+        "resolutions must be a list of {recordId, action}": "resolutions trebuie să fie o listă de {recordId, action}",
+        "This source has no such record": "Această sursă nu are o astfel de înregistrare",
+        "Name the check whose finding this repairs.": "Numește verificarea a cărei constatare o repară aceasta.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervalul trebuie să fie 0 (dezactivat) sau de cel puțin 300 de secunde (5 minute)",
+        "Missing provider": "Lipsește furnizorul",
+        "Invalid config": "Configurație nevalidă",
+        "No OAuth authorization server is configured for the MCP endpoint": "Nu este configurat niciun server de autorizare OAuth pentru endpointul MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Încărcare refuzată: membrul arhivei „%s” nu a putut fi scanat (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Încărcare refuzată: malware găsit în „%s” (%s)",
+        "No %s token provided": "Nu a fost furnizat niciun token %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

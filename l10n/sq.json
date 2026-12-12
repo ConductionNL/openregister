@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Për të lexuar procesin e anonimizimit nevojiten privilegje administratori",
         "Register or schema not found: %s": "Regjistri ose skema nuk u gjet: %s",
         "Invalid method; expected one of: %s": "Metodë e pavlefshme; pritej një nga: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ky objekt mund të rikthehet ende deri më %s. Për ta shkatërruar më herët duhet hequr dorë shprehimisht nga afati."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ky objekt mund të rikthehet ende deri më %s. Për ta shkatërruar më herët duhet hequr dorë shprehimisht nga afati.",
+        "Too many requests": "Shumë kërkesa",
+        "resolutions must be a list of {recordId, action}": "resolutions duhet të jetë një listë me {recordId, action}",
+        "This source has no such record": "Ky burim nuk ka një regjistrim të tillë",
+        "Name the check whose finding this repairs.": "Emërto kontrollin, gjetjen e të cilit e ndreq kjo.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervali duhet të jetë 0 (i çaktivizuar) ose të paktën 300 sekonda (5 minuta)",
+        "Missing provider": "Mungon ofruesi",
+        "Invalid config": "Konfigurim i pavlefshëm",
+        "No OAuth authorization server is configured for the MCP endpoint": "Nuk është konfiguruar asnjë server autorizimi OAuth për pikën fundore MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Ngarkimi u refuzua: anëtari i arkivit \"%s\" nuk mund të skanohej (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Ngarkimi u refuzua: u gjet malware në \"%s\" (%s)",
+        "No %s token provided": "Nuk u dha asnjë token %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

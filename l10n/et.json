@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Anonüümimise töövoo lugemiseks on vaja administraatori õigusi",
         "Register or schema not found: %s": "Registrit või skeemi ei leitud: %s",
         "Invalid method; expected one of: %s": "Vigane meetod; oodati üht järgmistest: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Selle objekti saab taastada kuni %s. Enne seda hävitamiseks tuleb tähtajast sõnaselgelt loobuda."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Selle objekti saab taastada kuni %s. Enne seda hävitamiseks tuleb tähtajast sõnaselgelt loobuda.",
+        "Too many requests": "Liiga palju päringuid",
+        "resolutions must be a list of {recordId, action}": "resolutions peab olema loend kujul {recordId, action}",
+        "This source has no such record": "Sellel allikal pole sellist kirjet",
+        "Name the check whose finding this repairs.": "Nimeta kontroll, mille leiu see parandab.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervall peab olema 0 (välja lülitatud) või vähemalt 300 sekundit (5 minutit)",
+        "Missing provider": "Pakkuja puudub",
+        "Invalid config": "Vigane seadistus",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP lõpp-punktile pole seadistatud OAuth autoriseerimisserverit",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Üleslaadimine keelatud: arhiivi liiget \"%s\" ei saanud skannida (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Üleslaadimine keelatud: failist \"%s\" leiti pahavara (%s)",
+        "No %s token provided": "%s tokenit pole antud"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

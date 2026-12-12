@@ -3847,7 +3847,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Hemm bżonn privileġġi ta' amministratur biex taqra l-proċess tal-anonimizzazzjoni",
         "Register or schema not found: %s": "Ir-reġistru jew l-iskema ma nstabux: %s",
         "Invalid method; expected one of: %s": "Metodu invalidu; mistenni wieħed minn: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dan l-oġġett għadu jista' jiġi rrestawrat sa %s. Biex jinqered qabel, il-perjodu jrid jiġi rinunzjat espliċitament."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dan l-oġġett għadu jista' jiġi rrestawrat sa %s. Biex jinqered qabel, il-perjodu jrid jiġi rinunzjat espliċitament.",
+        "Too many requests": "Wisq talbiet",
+        "resolutions must be a list of {recordId, action}": "resolutions irid tkun lista ta' {recordId, action}",
+        "This source has no such record": "Dan is-sors m'għandux rekord bħal dan",
+        "Name the check whose finding this repairs.": "Semmi l-verifika li s-sejba tagħha qed tissewwa b'dan.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "L-intervall irid ikun 0 (diżattivat) jew mill-inqas 300 sekonda (5 minuti)",
+        "Missing provider": "Il-fornitur nieqes",
+        "Invalid config": "Konfigurazzjoni invalida",
+        "No OAuth authorization server is configured for the MCP endpoint": "L-ebda server tal-awtorizzazzjoni OAuth mhu kkonfigurat għall-endpoint MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "It-tlugħ ġie rrifjutat: il-membru tal-arkivju \"%s\" ma setax jiġi skenjat (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "It-tlugħ ġie rrifjutat: instab malware f'\"%s\" (%s)",
+        "No %s token provided": "Ma ngħata l-ebda token %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

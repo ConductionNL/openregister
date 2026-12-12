@@ -3841,7 +3841,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Per leger il process d'anonimisaziun dovras ti dretgs d'administratur",
         "Register or schema not found: %s": "Register u schema betg chattà: %s",
         "Invalid method; expected one of: %s": "Metoda nunvalida; spetgà ina da: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Quest object po vegnir restaurà anc fin ils %s. Per al destruir pli baud stoss ti renunziar explicitamain al termin."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Quest object po vegnir restaurà anc fin ils %s. Per al destruir pli baud stoss ti renunziar explicitamain al termin.",
+        "Too many requests": "Memia bleras dumondas",
+        "resolutions must be a list of {recordId, action}": "resolutions sto esser ina glista da {recordId, action}",
+        "This source has no such record": "Questa funtauna n'ha betg ina tala inscripziun",
+        "Name the check whose finding this repairs.": "Numna la controlla da la quala quai repara il resultat.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "L'interval sto esser 0 (deactivà) u almain 300 secundas (5 minutas)",
+        "Missing provider": "Il purschider manca",
+        "Invalid config": "Configuraziun nunvalida",
+        "No OAuth authorization server is configured for the MCP endpoint": "Per il endpoint MCP n'è configurà nagin server d'autorisaziun OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Chargiada refusada: il commember da l'archiv «%s» n'ha betg pudì vegnir scannà (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Chargiada refusada: malware chattà en «%s» (%s)",
+        "No %s token provided": "Nagin token %s indicà"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

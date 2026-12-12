@@ -3844,7 +3844,18 @@
         "Administrator privileges are required to read the anonymisation pipeline": "Lai lasītu anonimizācijas konveijeru, nepieciešamas administratora tiesības",
         "Register or schema not found: %s": "Reģistrs vai shēma nav atrasta: %s",
         "Invalid method; expected one of: %s": "Nederīga metode; tika gaidīta viena no: %s",
-        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šo objektu vēl var atjaunot līdz %s. Lai to iznīcinātu agrāk, no termiņa ir skaidri jāatsakās."
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šo objektu vēl var atjaunot līdz %s. Lai to iznīcinātu agrāk, no termiņa ir skaidri jāatsakās.",
+        "Too many requests": "Pārāk daudz pieprasījumu",
+        "resolutions must be a list of {recordId, action}": "resolutions jābūt sarakstam ar {recordId, action}",
+        "This source has no such record": "Šim avotam nav šāda ieraksta",
+        "Name the check whose finding this repairs.": "Norādiet pārbaudi, kuras konstatējumu tas labo.",
+        "Interval must be 0 (disabled) or at least 300 seconds (5 minutes)": "Intervālam jābūt 0 (atspējots) vai vismaz 300 sekundēm (5 minūtēm)",
+        "Missing provider": "Trūkst nodrošinātāja",
+        "Invalid config": "Nederīga konfigurācija",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP galapunktam nav konfigurēts OAuth autorizācijas serveris",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Augšupielāde noraidīta: arhīva dalībnieku \"%s\" nevarēja skenēt (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Augšupielāde noraidīta: failā \"%s\" atrasta ļaunprogrammatūra (%s)",
+        "No %s token provided": "Nav norādīts %s marķieris"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {
