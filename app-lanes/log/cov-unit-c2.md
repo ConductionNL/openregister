@@ -3,3 +3,4 @@
 - 2026-12-12T08:37:27Z MERGED openregister#14903 (MagicMapper 9980 getRegisterSchemaPairsForSchema, mutant killed), #14906 (MagicMapper 6818, 7301-7302, 7345-7346: trash counts skip unnamed catalogue rows and outlive a failing table, 3/3 mutants). [skip ci]
 - 2026-12-12T11:23:39Z RUN START cov-unit-c2 phpunit openregister slice since1211-tail continued (MagicMapper 56 gap lines, ChatStreamController 12, PdfImageBurner 4 at 9d9e434d); re-leased cov-phpunit-openregister-since1211-tail [skip ci]
 - 2026-12-12T11:35:34Z MERGED openregister#14989 (MagicMapper 1574, 1851-1853, 1931-1934: facet entry points reach a real facet handler, counted search gives no rows; 3/3 mutants killed). [skip ci]
+- 2026-12-12T11:44:06Z MERGED openregister#14997 (MagicMapper 6352/6358 loadLiveMagicTables row skips; @uses for #14989's 3 risky tests so their coverage counts under beStrictAboutCoverageMetadata; 0 risky). [skip ci]
