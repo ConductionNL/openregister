@@ -5712,3 +5712,5 @@ Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SharedObjectPropertiesInterface.php,,Kernel,,,,,Core
 Service/Rbac/SchemaAuthorizationRules.php,,Service,,,,,Core
+Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
+Controller/FlowPinController.php,,Controller,,,,,Processes
