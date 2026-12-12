@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.081183, 0.011076, 0.0], "unit_interfacing": [0.04424, 0.002587, 0.0], "unit_size": [0.063076, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.077749, 0.009743, 0.0], "unit_interfacing": [0.04368, 0.002585, 0.0], "unit_size": [0.060582, 0.0, 0.0]},
   "php": {"unit_complexity": [0.085584, 0.001457, 0.0], "unit_interfacing": [0.110216, 0.01321, 0.00245], "unit_size": [0.230981, 0.028743, 0.000144]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.051721, 0.001292, 0.0], "unit_interfacing": [0.005204, 0.0, 0.0], "unit_size": [0.096946, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.05042, 0.001293, 0.0], "unit_interfacing": [0.005207, 0.0, 0.0], "unit_size": [0.087876, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9268,7 +9268,7 @@
   "src/modals/configuration/DeleteConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 28, "s": [0, 0, 0], "sha": "1d887768d311"},
   "src/modals/configuration/EditConfiguration.vue": {"c": [20, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 403, "s": [38, 0, 0], "sha": "cdc1e4b07f6e"},
   "src/modals/configuration/ExportConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 82, "s": [0, 0, 0], "sha": "fe79d43dfe61"},
-  "src/modals/configuration/ImportConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 416, "s": [152, 0, 0], "sha": "49e92497e245"},
+  "src/modals/configuration/ImportConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 430, "s": [0, 0, 0], "sha": "7d7eb884b1c7"},
   "src/modals/configuration/InstanceBackup.vue": {"c": [18, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 111, "s": [61, 0, 0], "sha": "694121d82e3a"},
   "src/modals/configuration/PreviewConfiguration.vue": {"c": [0, 0, 0], "i": [4, 0, 0], "lang": "vue", "loc": 82, "s": [35, 0, 0], "sha": "eb479f10cdcc"},
   "src/modals/configuration/PublishConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 24, "s": [18, 0, 0], "sha": "ff014f34ff70"},
@@ -9335,13 +9335,13 @@
   "src/modals/register/ImportRegister.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 186, "s": [16, 0, 0], "sha": "26cfe0ab766c"},
   "src/modals/register/PublishRegister.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 29, "s": [18, 0, 0], "sha": "17491c2470dc"},
   "src/modals/register/WholeBaseImport.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 208, "s": [20, 0, 0], "sha": "b8f6a33c4a64"},
-  "src/modals/register/wholeBase.js": {"c": [51, 20, 0], "i": [8, 0, 0], "lang": "javascript", "loc": 137, "s": [37, 0, 0], "sha": "072cbbc18428"},
+  "src/modals/register/wholeBase.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 147, "s": [0, 0, 0], "sha": "32f6b3b5f001"},
   "src/modals/schema/DeleteSchema.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 74, "s": [0, 0, 0], "sha": "483061498af5"},
   "src/modals/schema/DeleteSchemaObjects.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 59, "s": [0, 0, 0], "sha": "9a0da4af563e"},
   "src/modals/schema/DeleteSchemaProperty.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 70, "s": [0, 0, 0], "sha": "7a498f51842d"},
   "src/modals/schema/EditSchema.vue": {"c": [9, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 218, "s": [0, 0, 0], "sha": "42801cf7eff9"},
   "src/modals/schema/EditSchemaProperty.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 173, "s": [0, 0, 0], "sha": "42849488f3ce"},
-  "src/modals/schema/ExploreSchema.vue": {"c": [37, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 488, "s": [122, 0, 0], "sha": "b85dd73eb2a7"},
+  "src/modals/schema/ExploreSchema.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 459, "s": [20, 0, 0], "sha": "2e9e848d829b"},
   "src/modals/schema/SchemaRelationFields.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 2, "s": [0, 0, 0], "sha": "4e3f241845fe"},
   "src/modals/schema/UploadSchema.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 56, "s": [0, 0, 0], "sha": "f734e3ad42c7"},
   "src/modals/schema/ValidateSchema.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 58, "s": [0, 0, 0], "sha": "6f7daa782c5e"},
