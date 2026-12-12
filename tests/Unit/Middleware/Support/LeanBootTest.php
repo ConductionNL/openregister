@@ -51,7 +51,7 @@ class LeanBootTest extends TestCase {
 	 */
 	public function testPreflightAcceptsAKnownInstance(): void {
 		$this->assertNull(
-			LeanBoot::preflight(config: self::config(), ocVersion: self::VERSION, host: 'registers.example.nl', baseSource: self::BASE)
+			LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'registers.example.nl', 'baseSource' => self::BASE])
 		);
 	}//end testPreflightAcceptsAKnownInstance()
 
@@ -88,14 +88,14 @@ class LeanBootTest extends TestCase {
 		foreach (['_extend=owner', '_extend[]=owner&_limit=2', 'extend=owner', '_limit=5&_extend=a,b'] as $query) {
 			$this->assertSame(
 				'extend asked',
-				LeanBoot::preflight(config: self::config(), ocVersion: self::VERSION, host: 'localhost', baseSource: self::BASE, query: $query),
+				LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'localhost', 'baseSource' => self::BASE, 'query' => $query]),
 				$query
 			);
 		}
 
 		foreach (['', '_limit=5&_page=2', '_search=extend', '_order[n]=desc'] as $query) {
 			$this->assertNull(
-				LeanBoot::preflight(config: self::config(), ocVersion: self::VERSION, host: 'localhost', baseSource: self::BASE, query: $query),
+				LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'localhost', 'baseSource' => self::BASE, 'query' => $query]),
 				$query
 			);
 		}
@@ -114,7 +114,7 @@ class LeanBootTest extends TestCase {
 	 */
 	#[DataProvider('refusals')]
 	public function testPreflightRefuses(array $config, array $version, string $host, string $base, string $reason): void {
-		$this->assertSame($reason, LeanBoot::preflight(config: $config, ocVersion: $version, host: $host, baseSource: $base));
+		$this->assertSame($reason, LeanBoot::preflight(request: ['config' => $config, 'ocVersion' => $version, 'host' => $host, 'baseSource' => $base]));
 	}//end testPreflightRefuses()
 
 	/**

@@ -66,55 +66,124 @@ final class LeanBoot {
 	private static array $registered = [];
 
 	/**
+	 * The preflight checks in order, each with the reason it gives when it fails.
+	 */
+	private const CHECKS = [
+		'flagOn'         => 'flag off',
+		'installed'      => 'not installed or in maintenance',
+		'supportedMajor' => 'unsupported Nextcloud version',
+		'coreCurrent'    => 'core upgrade pending',
+		'trustedRequest' => 'host not literally trusted',
+		'knownBase'      => 'unexpected base.php',
+		'noExtend'       => 'extend asked',
+	];
+
+	/**
 	 * Why the minimal boot cannot serve this request, decided from config.php and the version file alone.
 	 *
-	 * @param array<string, mixed> $config     The merged system config (config.php and *.config.php).
-	 * @param array<int, int>      $ocVersion  `$OC_Version` from `version.php`.
-	 * @param string               $host       The Host the client asked for, without port.
-	 * @param string               $baseSource The source of `lib/base.php`.
-	 * @param string               $query      The query string of the request.
+	 * @param array<string, mixed> $request `config` (the merged system config, config.php and *.config.php),
+	 *                                      `ocVersion` (`$OC_Version` from version.php), `host` (the requested
+	 *                                      Host, without port), `baseSource` (the source of lib/base.php) and
+	 *                                      `query` (the query string).
 	 *
 	 * @return string|null The reason to use the normal boot, or null when the minimal boot may run.
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public static function preflight(array $config, array $ocVersion, string $host, string $baseSource, string $query=''): ?string {
-		if (($config[self::SYSTEM_FLAG] ?? false) !== true) {
-			return 'flag off';
-		}
-
-		if (($config['installed'] ?? false) !== true || ($config['maintenance'] ?? false) === true) {
-			return 'not installed or in maintenance';
-		}
-
-		if (in_array((int)($ocVersion[0] ?? 0), self::SUPPORTED_MAJORS, true) === false) {
-			return 'unsupported Nextcloud version';
-		}
-
-		// A pending core upgrade: config.php still names the old version.
-		if (version_compare((string)($config['version'] ?? ''), implode('.', $ocVersion), '!=') === true) {
-			return 'core upgrade pending';
-		}
-
-		if (self::trustedHost(config: $config, host: $host) === false) {
-			return 'host not literally trusted';
-		}
-
-		if (self::strippable(source: $baseSource) === false) {
-			return 'unexpected base.php';
-		}
-
-		// `_extend` can reach a provider of another app, which the minimal boot does not register.
-		parse_str($query, $parameters);
-		if (array_key_exists('_extend', $parameters) === true || array_key_exists('extend', $parameters) === true) {
-			return 'extend asked';
+	public static function preflight(array $request): ?string {
+		foreach (self::CHECKS as $check => $reason) {
+			if (self::$check(request: $request) === false) {
+				return $reason;
+			}
 		}
 
 		return null;
 	}//end preflight()
 
 	/**
-	 * Whether the host is one of `trusted_domains` written out in full (no wildcard, no pattern).
+	 * Whether config.php opts in.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True when `openregister.lean_boot` is true.
+	 */
+	private static function flagOn(array $request): bool {
+		return (($request['config'] ?? [])[self::SYSTEM_FLAG] ?? false) === true;
+	}//end flagOn()
+
+	/**
+	 * Whether Nextcloud is installed and not in maintenance.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True when installed and serving.
+	 */
+	private static function installed(array $request): bool {
+		$config = ($request['config'] ?? []);
+		return ($config['installed'] ?? false) === true && ($config['maintenance'] ?? false) !== true;
+	}//end installed()
+
+	/**
+	 * Whether this is a Nextcloud major whose `OC::init()` this class mirrors.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True for a supported major.
+	 */
+	private static function supportedMajor(array $request): bool {
+		return in_array((int)(($request['ocVersion'] ?? [])[0] ?? 0), self::SUPPORTED_MAJORS, true);
+	}//end supportedMajor()
+
+	/**
+	 * Whether no core upgrade is pending: config.php names the version the code has.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True when current.
+	 */
+	private static function coreCurrent(array $request): bool {
+		$installed = (string)(($request['config'] ?? [])['version'] ?? '');
+		return version_compare($installed, implode('.', ($request['ocVersion'] ?? [])), '==') === true;
+	}//end coreCurrent()
+
+	/**
+	 * Whether the requested host is literally trusted.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True when trusted.
+	 */
+	private static function trustedRequest(array $request): bool {
+		return self::trustedHost(config: ($request['config'] ?? []), host: (string)($request['host'] ?? ''));
+	}//end trustedRequest()
+
+	/**
+	 * Whether lib/base.php has the shape this class can strip.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True for a known shape.
+	 */
+	private static function knownBase(array $request): bool {
+		return self::strippable(source: (string)($request['baseSource'] ?? ''));
+	}//end knownBase()
+
+	/**
+	 * Whether the read asks for no `_extend`, which can reach a provider of an app the minimal boot does not
+	 * register.
+	 *
+	 * @param array<string, mixed> $request See {@see self::preflight()}.
+	 *
+	 * @return bool True without extend.
+	 */
+	private static function noExtend(array $request): bool {
+		parse_str((string)($request['query'] ?? ''), $parameters);
+		return array_key_exists('_extend', $parameters) === false && array_key_exists('extend', $parameters) === false;
+	}//end noExtend()
+
+	/**
+	 * Whether the host is one of `trusted_domains` written out in full (no wildcard, no pattern), on an
+	 * instance that does not rewrite hosts or trust proxies.
 	 *
 	 * Wildcards and the trusted-proxy rules stay with Nextcloud's own check on the normal boot.
 	 *
@@ -135,13 +204,7 @@ final class LeanBoot {
 			return false;
 		}
 
-		foreach ($domains as $domain) {
-			if (is_string($domain) === true && strtolower($domain) === strtolower($host)) {
-				return true;
-			}
-		}
-
-		return false;
+		return in_array(strtolower($host), array_map(static fn (mixed $domain): string => strtolower((string)$domain), $domains), true);
 	}//end trustedHost()
 
 	/**
@@ -182,29 +245,41 @@ final class LeanBoot {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function readConfig(string $configDir): array {
-		$merged = [];
-		$files  = glob($configDir . '*.config.php');
+		$files = glob($configDir . '*.config.php');
 		if (is_array($files) === false) {
 			$files = [];
 		}
 
-		array_unshift($files, $configDir . 'config.php');
-		foreach ($files as $file) {
-			if (is_file($file) === false) {
-				continue;
-			}
-
-			$values = (static function (string $configFile): mixed {
-				include $configFile;
-				return (get_defined_vars()['CONFIG'] ?? null);
-			})($file);
-			if (is_array($values) === true) {
-				$merged = array_merge($merged, $values);
-			}
+		$merged = [];
+		foreach ([$configDir . 'config.php', ...$files] as $file) {
+			$merged = array_merge($merged, self::readConfigFile(file: $file));
 		}
 
 		return $merged;
 	}//end readConfig()
+
+	/**
+	 * The `$CONFIG` array one config file sets.
+	 *
+	 * @param string $file The file.
+	 *
+	 * @return array<string, mixed> Its values, empty when the file is missing or sets none.
+	 */
+	private static function readConfigFile(string $file): array {
+		if (is_file($file) === false) {
+			return [];
+		}
+
+		$values = (static function (string $configFile): mixed {
+			include $configFile;
+			return (get_defined_vars()['CONFIG'] ?? null);
+		})($file);
+		if (is_array($values) === false) {
+			return [];
+		}
+
+		return $values;
+	}//end readConfigFile()
 
 	/**
 	 * Load the `OC` class from a stripped copy of `lib/base.php`, cached in the data directory.
@@ -409,6 +484,41 @@ final class LeanBoot {
 
 		\OC::handleRequest();
 	}//end completeAndHandle()
+
+	/**
+	 * Serve on the lean path: OpenRegister's controller action through `App::main`, without Nextcloud's
+	 * router and login chain. The answer carries `X-OpenRegister-Entry: <entry>`.
+	 *
+	 * @param LeanRoute $route The matched route.
+	 * @param string    $entry The entry point name for the header (`lean` or `lean-minimal`).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function dispatch(LeanRoute $route, string $entry): void {
+		define('OPENREGISTER_LEAN', true);
+		// Names the entry point that answered; the comparison test and operators read it.
+		header('X-OpenRegister-Entry: ' . $entry);
+
+		$container = self::container();
+		try {
+			$container->get(\OCP\IRequest::class)->throwDecodingExceptionIfAny();
+			\OC\AppFramework\App::main(
+				controllerName: 'ObjectsController',
+				methodName: $route->action,
+				container: $container->get(\OCA\OpenRegister\AppInfo\Application::class)->getContainer(),
+				urlParams: $route->urlParams + ['_route' => $route->routeName()]
+			);
+		} catch (\Throwable $exception) {
+			// The same last resort as Nextcloud's index.php: log and answer 500 without leaking the exception.
+			$container->get(\Psr\Log\LoggerInterface::class)->error(
+				$exception->getMessage(),
+				['app' => 'openregister', 'exception' => $exception]
+			);
+			http_response_code(500);
+		}
+	}//end dispatch()
 
 	/**
 	 * Register apps with Nextcloud's bootstrap coordinator, each once.

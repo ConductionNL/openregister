@@ -90,31 +90,6 @@ if ($openRegisterLeanRoute === null || LeanGate::isBearerJwt(authorization: $ope
 	$openRegisterLeanFallback($openRegisterLeanRoot);
 }
 
-// Serve on the lean path: OpenRegister's controller, dispatched without Nextcloud's router and login chain.
-$openRegisterLeanDispatch = static function (LeanRoute $route, string $entry): void {
-	define('OPENREGISTER_LEAN', true);
-	// Names the entry point that answered; the comparison test and operators read it.
-	header('X-OpenRegister-Entry: ' . $entry);
-
-	try {
-		$openRegisterLeanRequest = \OCP\Server::get(\OCP\IRequest::class);
-		$openRegisterLeanRequest->throwDecodingExceptionIfAny();
-		$openRegisterLeanContainer = \OCP\Server::get(\OCA\OpenRegister\AppInfo\Application::class)->getContainer();
-		\OC\AppFramework\App::main(
-			'ObjectsController',
-			$route->action,
-			$openRegisterLeanContainer,
-			$route->urlParams + ['_route' => $route->routeName()]
-		);
-	} catch (\Throwable $exception) {
-		// The same last resort as Nextcloud's index.php: log and answer 500 without leaking the exception.
-		\OCP\Server::get(\Psr\Log\LoggerInterface::class)->error(
-			$exception->getMessage(),
-			['app' => 'openregister', 'exception' => $exception]
-		);
-		http_response_code(500);
-	}
-};
 
 // Step 2 (ADR-015): a read boots only what it needs, when config.php allows it and nothing argues against it.
 if ($openRegisterLeanRoute->writes() === false) {
@@ -130,11 +105,13 @@ if ($openRegisterLeanRoute->writes() === false) {
 	})($openRegisterLeanRoot);
 	$openRegisterLeanHost      = strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
 	$openRegisterLeanPreflight = LeanBoot::preflight(
-		config: $openRegisterLeanConfig,
-		ocVersion: $openRegisterLeanVersion,
-		host: $openRegisterLeanHost,
-		baseSource: $openRegisterLeanBase,
-		query: $openRegisterLeanQuery,
+		request: [
+			'config'     => $openRegisterLeanConfig,
+			'ocVersion'  => $openRegisterLeanVersion,
+			'host'       => $openRegisterLeanHost,
+			'baseSource' => $openRegisterLeanBase,
+			'query'      => $openRegisterLeanQuery,
+		]
 	);
 	if ($openRegisterLeanPreflight === null) {
 		chdir($openRegisterLeanRoot);
@@ -179,7 +156,7 @@ if ($openRegisterLeanRoute->writes() === false) {
 			exit();
 		}
 
-		$openRegisterLeanDispatch($openRegisterLeanRoute, 'lean-minimal');
+		LeanBoot::dispatch(route: $openRegisterLeanRoute, entry: 'lean-minimal');
 		exit();
 	}//end if
 }//end if
@@ -235,4 +212,4 @@ if ($openRegisterLeanServes === false) {
 	$openRegisterLeanFallback($openRegisterLeanRoot);
 }
 
-$openRegisterLeanDispatch($openRegisterLeanRoute, 'lean');
+LeanBoot::dispatch(route: $openRegisterLeanRoute, entry: 'lean');

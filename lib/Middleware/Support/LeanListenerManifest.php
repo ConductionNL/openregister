@@ -166,21 +166,36 @@ final class LeanListenerManifest {
 
 		$foreign = [];
 		foreach ($dispatcher->getSymfonyDispatcher()->getListeners() as $event => $listeners) {
-			if (str_starts_with((string)$event, self::OWN_NAMESPACE) === false) {
-				continue;
-			}
-
-			foreach ($listeners as $listener) {
-				if (str_starts_with(self::owner(listener: $listener), self::OWN_NAMESPACE) === false) {
-					$foreign[] = (string)$event;
-					break;
-				}
+			if (self::foreignListened(event: (string)$event, listeners: $listeners) === true) {
+				$foreign[] = (string)$event;
 			}
 		}
 
 		sort($foreign);
 		return $foreign;
 	}//end foreignEvents()
+
+	/**
+	 * Whether an OpenRegister event has a listener of a class outside OpenRegister.
+	 *
+	 * @param string            $event     The event name.
+	 * @param array<int, mixed> $listeners The listeners of that event.
+	 *
+	 * @return bool True when another app (or an unknown owner) listens to an OpenRegister event.
+	 */
+	private static function foreignListened(string $event, array $listeners): bool {
+		if (str_starts_with($event, self::OWN_NAMESPACE) === false) {
+			return false;
+		}
+
+		foreach ($listeners as $listener) {
+			if (str_starts_with(self::owner(listener: $listener), self::OWN_NAMESPACE) === false) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end foreignListened()
 
 	/**
 	 * The class a listener belongs to, empty when it cannot be told.
@@ -196,16 +211,6 @@ final class LeanListenerManifest {
 			$listener = ($listener[0] ?? null);
 		}
 
-		if ($listener instanceof \Closure) {
-			$function = new \ReflectionFunction($listener);
-			$scope    = $function->getClosureScopeClass();
-			if ($scope === null) {
-				return '';
-			}
-
-			return $scope->getName();
-		}
-
 		if (is_string($listener) === true) {
 			return $listener;
 		}
@@ -214,19 +219,34 @@ final class LeanListenerManifest {
 			return '';
 		}
 
-		// Nextcloud wraps a registered listener class in a ServiceEventListener; the class it names counts.
-		$reflection = new \ReflectionObject($listener);
-		if ($reflection->hasProperty('class') === true) {
-			$class = $reflection->getProperty('class')->getValue($listener);
-			if (is_string($class) === false) {
-				return '';
-			}
+		return self::objectOwner(listener: $listener);
+	}//end owner()
 
-			return ltrim($class, '\\');
+	/**
+	 * The class an object listener belongs to: a closure by its scope, Nextcloud's wrapped service listener by
+	 * the class it names, anything else by its own class.
+	 *
+	 * @param object $listener The listener.
+	 *
+	 * @return string The class name, or empty.
+	 */
+	private static function objectOwner(object $listener): string {
+		if ($listener instanceof \Closure) {
+			return ((new \ReflectionFunction($listener))->getClosureScopeClass()?->getName() ?? '');
 		}
 
-		return $listener::class;
-	}//end owner()
+		$reflection = new \ReflectionObject($listener);
+		if ($reflection->hasProperty('class') === false) {
+			return $listener::class;
+		}
+
+		$class = $reflection->getProperty('class')->getValue($listener);
+		if (is_string($class) === false) {
+			return '';
+		}
+
+		return ltrim($class, '\\');
+	}//end objectOwner()
 
 	/**
 	 * Store the foreign-listener record when it changed.
