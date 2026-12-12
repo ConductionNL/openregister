@@ -5811,3 +5811,9 @@ Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
 Service/Schema/SchemaChangeNoticeMessage.php,,Service,,,,,Core
 Service/File/UploadCaller.php,,Service,,,,,Files
 Service/File/UploadPart.php,,Service,,,,,Files
+Controller/Support/RecordImportReading.php,,Controller,,,,,Core
+Controller/Support/RecordImportOutcome.php,,Controller,,,,,Core
+Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
+Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
+Files/Service/NoteTimeline.php,,Files,,,,,Files
+Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
