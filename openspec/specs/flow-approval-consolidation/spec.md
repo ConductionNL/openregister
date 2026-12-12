@@ -47,7 +47,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **THEN** three tasks MUST exist
 - **AND** exactly one of them, at the first position, MUST be enabled
 - **AND** the other two MUST be non-terminal and not enabled
-- @e2e exclude sequence provisioning contract, covered by TaskSequenceService unit tests
 
 #### Scenario: An approving decision enables the next position in the same request
 
@@ -55,7 +54,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the second position MUST be enabled before the completing request returns
 - **AND** the third position MUST still not be enabled
-- @e2e exclude in-request advance, covered by TaskSequenceService unit tests
 
 #### Scenario: The last approving decision completes the sequence
 
@@ -63,21 +61,18 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the sequence MUST become terminal with an approving outcome
 - **AND** no further position MUST be enabled
-- @e2e exclude terminality, covered by TaskSequenceService unit tests
 
 #### Scenario: A sequence with no run is first-class
 
 - **GIVEN** a sequence provisioned by a schema-declared gate, with no run uuid and no node id
 - **WHEN** it is provisioned, advanced and completed
 - **THEN** every step MUST behave identically to a sequence created from a flow
-- @e2e exclude fleet-generic requirement, covered by unit tests without a run
 
 #### Scenario: Done from the task inbox approves a chain that declares no set
 
 - **GIVEN** a running sequence whose template declares no `approvingOutcomes`
 - **WHEN** the enabled task is completed with outcome `done`
 - **THEN** the next position MUST be enabled
-- @e2e exclude default vocabulary, covered by TaskSequenceService unit tests
 
 #### Scenario: An empty outcome does not advance
 
@@ -85,7 +80,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an empty outcome
 - **THEN** the second position MUST NOT be enabled
 - **AND** the sequence MUST NOT complete
-- @e2e exclude backend rule, covered by TaskSequenceService unit tests
 
 #### Scenario: A declared set replaces the default
 
@@ -93,14 +87,12 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** the enabled task is completed with outcome `done`
 - **THEN** the next position MUST NOT be enabled
 - **AND** a completion with outcome ` Approved ` on such a sequence MUST enable the next position
-- @e2e exclude backend rule, covered by TaskSequenceService unit tests
 
 #### Scenario: A rejecting outcome in a declared set still rejects
 
 - **GIVEN** a running sequence whose template declares `approvingOutcomes: ["approved", "rejected"]`
 - **WHEN** the enabled task is completed with outcome `rejected` and a comment
 - **THEN** the sequence MUST become terminal as rejected
-- @e2e exclude backend rule, covered by TaskSequenceService unit tests
 
 ### Requirement: A rejection terminates the sequence and every task it still owns
 
@@ -126,7 +118,6 @@ process that worked, and SHALL be reported as such to every caller.
 - **THEN** the sequence MUST become terminal as rejected
 - **AND** the second and third tasks MUST be terminated with a reason naming the first position
 - **AND** none of the three MUST appear as actionable in any inbox
-- @e2e exclude propagation — covered by TaskSequenceService unit tests
 
 #### Scenario: A rejection without a comment is refused
 
@@ -134,7 +125,6 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a rejecting outcome is submitted with an empty comment
 - **THEN** the decision MUST be refused
 - **AND** the task MUST remain enabled and non-terminal
-- @e2e exclude mandatory-comment rule — covered by TaskSequenceService unit tests
 
 #### Scenario: A new attempt does not erase the rejected one
 
@@ -142,7 +132,6 @@ process that worked, and SHALL be reported as such to every caller.
 - **WHEN** a new sequence is opened for the same object and template
 - **THEN** the rejected sequence and its decisions MUST still be readable
 - **AND** the two sequences MUST be distinguishable by their open time
-- @e2e exclude history preservation — covered by TaskSequenceService unit tests
 
 ### Requirement: The role performer survives as a group performer with single-role routing
 
@@ -168,14 +157,12 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **THEN** its task MUST carry performer type `group` with candidate group `finance-clerks`
 - **AND** it MUST have no assignee
 - **AND** it MUST appear in the unclaimed inbox of every member of that group
-- @e2e exclude performer mapping — covered by provisioning unit tests
 
 #### Scenario: Group membership is evaluated at decision time
 
 - **GIVEN** a running sequence whose enabled position names a role group
 - **WHEN** a user is added to that group after the sequence was provisioned
 - **THEN** that user MUST be able to decide the enabled task
-- @e2e exclude late-membership rule — covered by authorization unit tests
 
 #### Scenario: An empty role assigns nobody and advances nothing
 
@@ -183,7 +170,6 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **WHEN** the sequence is inspected
 - **THEN** the task MUST be unassigned in the pool
 - **AND** the sequence MUST NOT advance past that position
-- @e2e exclude empty-pool rule — covered by routing unit tests
 
 ### Requirement: The chain and step runtime is removed, and a migrated approval cannot be decided twice
 
@@ -212,7 +198,6 @@ component.
 - **WHEN** any of the nine retired approval routes is requested
 - **THEN** the request MUST NOT reach a controller
 - **AND** no route entry MUST name a removed controller method
-- @e2e exclude route-reachability contract — covered by the route-reachability gate and Newman
 
 #### Scenario: A migrated approval decided once cannot be decided again
 
@@ -220,14 +205,12 @@ component.
 - **WHEN** any surface attempts to decide it again
 - **THEN** the attempt MUST be refused with a reason naming the terminal state
 - **AND** the recorded decision, actor and time MUST be unchanged
-- @e2e exclude double-decision guard — covered by TaskService unit tests
 
 #### Scenario: No shim survives the removal
 
 - **GIVEN** the source tree after this change
 - **WHEN** it is searched for the removed class names and route paths
 - **THEN** the only matches MUST be in migration and repair code that reads the legacy tables
-- @e2e exclude static assertion — covered by a repository-wide grep test
 
 ### Requirement: Every in-flight approval survives the migration at the same position
 
@@ -349,14 +332,12 @@ receive events it can no longer answer.
 - **GIVEN** a running sequence on its final position
 - **WHEN** that task is completed with an approving outcome
 - **THEN** `TaskSequenceCompletedEvent` MUST be dispatched with the sequence, the final task, the decider and the approving status
-- @e2e exclude event contract — covered by sequence event unit tests
 
 #### Scenario: An unmigrated consumer fails visibly, not silently
 
 - **GIVEN** an app registering a listener for a retired approval event
 - **WHEN** the app is loaded after this change
 - **THEN** the registration MUST fail visibly at load rather than register a listener that never fires
-- @e2e exclude deliberate breakage — covered by an integration test with a stale registration
 
 ### Requirement: The signal node keeps machine-to-machine work and gains a correlation key
 
@@ -390,7 +371,6 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** that run MUST be signalled
 - **AND** no other suspended run MUST be affected
-- @e2e exclude signal addressing — covered by signal-resolution unit tests
 
 #### Scenario: An ambiguous key wakes nothing
 
@@ -398,7 +378,6 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** the delivery MUST be refused as ambiguous
 - **AND** both runs MUST remain suspended
-- @e2e exclude ambiguity guard — covered by signal-resolution unit tests
 
 #### Scenario: An unmatched key is refused, not held
 
@@ -406,14 +385,12 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** it MUST be refused as not found
 - **AND** a run that later suspends with that key MUST NOT receive it
-- @e2e exclude no-replay rule — covered by signal-resolution unit tests
 
 #### Scenario: A correlated signal cannot decide a human task
 
 - **GIVEN** a run suspended on a user-task node, and a correlation key resolving to it
 - **WHEN** a signal is delivered for that key
 - **THEN** the task MUST remain non-terminal and the run MUST remain suspended
-- @e2e exclude authority boundary — covered by mixed-flow unit tests
 
 ### Requirement: A human-in-the-loop semantic is not retired until it has a named home
 
@@ -455,7 +432,6 @@ declared approving set onto every position task it provisions.
 - **GIVEN** the retirement inventory for the openconnector approval runner
 - **WHEN** it is checked against the `approval_request` declaration
 - **THEN** every declared property MUST name either a target field or verb, or an explicit decision not to carry it with a reason
-- @e2e exclude documentation contract, covered by a fixture test over the inventory
 
 #### Scenario: The skip outcome skips
 
@@ -463,14 +439,12 @@ declared approving set onto every position task it provisions.
 - **WHEN** the outcome is applied
 - **THEN** the subject MUST be skipped
 - **AND** it MUST NOT be recorded as an error
-- @e2e exclude harvested semantic, covered by outcome unit tests
 
 #### Scenario: A consumed approval cannot authorize twice
 
 - **GIVEN** an approving decision that has already been consumed by the work it authorized
 - **WHEN** a later run attempts to rely on the same approval
 - **THEN** the attempt MUST be refused
-- @e2e exclude idempotency of authorization, covered by consumption unit tests
 
 #### Scenario: An undecided completion cannot be consumed
 
@@ -478,21 +452,18 @@ declared approving set onto every position task it provisions.
 - **WHEN** a run attempts to consume it
 - **THEN** the attempt MUST be refused as undecided, naming the outcome
 - **AND** no consumption MUST be recorded
-- @e2e exclude backend verb, covered by consumption unit tests
 
 #### Scenario: A task's declared set replaces the default
 
 - **GIVEN** a task completed with outcome `done` whose snapshot declares `approvingOutcomes: ["approved"]`
 - **WHEN** a run attempts to consume it
 - **THEN** the attempt MUST be refused as undecided
-- @e2e exclude backend verb, covered by consumption unit tests
 
 #### Scenario: A sequence task carries its chain's set
 
 - **GIVEN** a chain declaring `approvingOutcomes: ["approved"]`
 - **WHEN** a sequence is provisioned from it
 - **THEN** every position task's snapshot MUST carry `approvingOutcomes: ["approved"]`
-- @e2e exclude provisioning, covered by TaskSequenceService unit tests
 
 ### Requirement: A leaf app consumes the task service and ships no approval engine of its own
 
@@ -525,21 +496,18 @@ runtime.
 - **GIVEN** an app shipping an ordered-approval service with its own advance-on-approval logic
 - **WHEN** the anti-pattern check runs against it
 - **THEN** the check MUST report the finding with the file and the rule it broke
-- @e2e exclude gate behaviour — covered by the gate's own fixture suite
 
 #### Scenario: A stored overdue flag is detected
 
 - **GIVEN** an app schema whose status enum contains an overdue value, or which declares an overdue property
 - **WHEN** the anti-pattern check runs
 - **THEN** the check MUST report it
-- @e2e exclude gate behaviour — covered by the gate's own fixture suite
 
 #### Scenario: A call to a removed approval route is detected
 
 - **GIVEN** an app calling a retired approval chain or step route, or registering a listener for a retired approval event
 - **WHEN** the anti-pattern check runs
 - **THEN** the check MUST report it as a broken integration, not as a style finding
-- @e2e exclude gate behaviour — covered by the gate's own fixture suite
 
 ### Requirement: An app contributes node types and resolves flow definitions from the flow entity
 
@@ -562,14 +530,12 @@ app's contributed nodes cannot change the graph a suspended run resumes on.
 - **WHEN** its flow list is loaded
 - **THEN** the rows MUST come from the flow entity
 - **AND** no object-schema mirror MUST be read
-- @e2e exclude cross-app contract — covered by the contributing app's own tests
 
 #### Scenario: A declared definition mirror is a finding
 
 - **GIVEN** an app schema declaring nodes and edges alongside a trigger and a schedule
 - **WHEN** the anti-pattern check runs
 - **THEN** the check MUST report it as a flow-definition mirror
-- @e2e exclude gate behaviour — covered by the gate's own fixture suite
 
 ### Requirement: A completion that neither approves nor rejects ends the sequence as undecided
 
@@ -596,7 +562,6 @@ declares no usable entry.
 - **THEN** the sequence MUST become terminal as undecided
 - **AND** `TaskSequenceUndecidedEvent` MUST be dispatched
 - **AND** `TaskSequenceCompletedEvent` MUST NOT be dispatched
-- @e2e exclude backend rule, covered by TaskSequenceService unit tests
 
 #### Scenario: The remaining positions are terminated with a reason
 
@@ -604,7 +569,6 @@ declares no usable entry.
 - **WHEN** the first task is completed with an empty outcome
 - **THEN** the second and third tasks MUST be terminated with a reason naming the first position
 - **AND** none of them MUST be enabled
-- @e2e exclude propagation, covered by TaskSequenceService unit tests
 
 #### Scenario: A new attempt after an undecided sequence opens a new one
 
@@ -640,28 +604,24 @@ still be accepted.
 - **WHEN** the user creates a task on that object with `sequenceUuid` set to the sequence, `sequencePosition` 2 and state `enabled`
 - **THEN** the creation MUST be refused naming `sequenceUuid`
 - **AND** no task MUST be written
-- @e2e exclude backend refusal, covered by TaskService unit tests
 
 #### Scenario: An administrator cannot forge a position either
 
 - **GIVEN** an administrator
 - **WHEN** they create a task with `sequencePosition` 0
 - **THEN** the creation MUST be refused naming `sequencePosition`
-- @e2e exclude backend refusal, covered by TaskService unit tests
 
 #### Scenario: A caller cannot choose what approves their task
 
 - **GIVEN** a user creating a task
 - **WHEN** the payload's `templateSnapshot` carries `approvingOutcomes`
 - **THEN** the creation MUST be refused naming `templateSnapshot.approvingOutcomes`
-- @e2e exclude backend refusal, covered by TaskService unit tests
 
 #### Scenario: The sequence still provisions its positions
 
 - **GIVEN** a chain declaring two positions
 - **WHEN** the task sequence provisions them
 - **THEN** each task MUST carry its `sequenceUuid`, `sequencePosition` and position snapshot
-- @e2e exclude trusted path, covered by TaskService and TaskSequenceService unit tests
 
 ### Requirement: An approval position may declare the form its task presents
 
@@ -673,25 +633,21 @@ An `approvers` entry of `x-openregister-approval-chains` MAY carry `form` in the
 - **WHEN** an approval is requested on an object of that schema
 - **THEN** the created task carries `metadata.form` with kind `fields` and the field `goedgekeurdBedrag` marked required
 - **AND** completing the task without `goedgekeurdBedrag` is refused naming that field
-- @e2e exclude {backend; task 2.1 adds a unit test through the real TaskSequenceService and TaskService}
 
 #### Scenario: an unrenderable field is refused when the schema is saved
 
 - **GIVEN** a schema whose property `besluitnummer` is read-only
 - **WHEN** an administrator saves an approval chain whose position form declares `besluitnummer`
 - **THEN** the save is refused naming the chain, the position, `besluitnummer` and that it is read-only
-- @e2e exclude {validation; task 1.2 adds the unit test}
 
 #### Scenario: an open task keeps its form
 
 - **GIVEN** an open approval task created with a form of two fields
 - **WHEN** the chain's position form is changed to one field
 - **THEN** the open task still presents two fields, and the next approval request presents one
-- @e2e exclude {backend; task 2.2 adds the unit test}
 
 #### Scenario: a position without a form is unchanged
 
 - **GIVEN** a chain whose positions carry no `form`
 - **WHEN** an approval is requested
 - **THEN** the created tasks carry no `metadata.form`, as before
-- @e2e exclude {regression guard; covered by the existing TaskSequenceService tests}

@@ -137,7 +137,6 @@ be judged against the person who asked for it.
 - **GIVEN** an organisation with an empty trusted-keys allowlist and no `allowUnverifiedBundles`
 - **WHEN** an unsigned bundle, or one signed by any key, is installed
 - **THEN** the install is refused with 403
-- @e2e exclude {service unit test}
 
 #### Scenario: An administrator allows unverified bundles
 
@@ -150,7 +149,6 @@ be judged against the person who asked for it.
 - **GIVEN** a caller who may install but is not an administrator
 - **WHEN** the bundle's schema holds a rule with `crossOrganisation: true`, as an array or as JSON text
 - **THEN** the install is refused with 403 and nothing is written
-- @e2e exclude {guard unit test}
 
 #### Scenario: Signing enforcement pins publishers
 
@@ -213,7 +211,6 @@ OpenBuild) emits the scaffolding; OpenRegister owns the configuration + federati
 - **WHEN** the repository is inspected
 - **THEN** it carries both the configuration set and the installable app scaffold (info.xml with OpenRegister required, the packaged Vue runtime)
 
-@e2e exclude backend service + fleet contract — covered by unit tests
 (IShareableConfigType registry, allowlist enforcement, secret exclusion) and
 Playwright e2e on the first two consumers (OpenBuild apps + Flows: publish →
 discover → install → run); design-first change, no code in this proposal

@@ -679,21 +679,18 @@ duplicate audit entries.
 A schema MAY declare `x-openregister-retention.inheritAppraisalFrom` as a list of property names whose values reference other objects. Before an object is judged eligible for destruction, `RetentionService` SHALL resolve those references, and recursively the same declaration on each referenced object's schema, up to five levels, visiting each object once. When any object reached that way has a retain-permanently appraisal (`Appraisal::RETAIN_PERMANENTLY_ALIASES`), the object SHALL NOT be eligible, SHALL NOT receive a pre-destruction notification, and the reason SHALL name the ancestor. The schema annotation validator SHALL refuse a declaration naming a property the schema does not have or one that is not a reference.
 
 #### Scenario: a publication under a hotspot subject is kept
-<!-- @e2e exclude Background destruction run; covered by PHPUnit RetentionInheritedAppraisalTest::testAPublicationUnderAHotspotIsNotEligible. -->
 
 - **GIVEN** a publication whose own appraisal is `vernietigen` with a past destruction date, whose `subjects` property references a subject with appraisal `blijvend_bewaren`, and a publication schema declaring `inheritAppraisalFrom: ["subjects"]`
 - **WHEN** `DestructionCheckJob` runs
 - **THEN** the publication is not on the destruction list and the run's report names the subject as the reason
 
 #### Scenario: no declaration, no change
-<!-- @e2e exclude Background run; covered by PHPUnit RetentionInheritedAppraisalTest::testWithoutTheDeclarationOnlyTheOwnAppraisalCounts. -->
 
 - **GIVEN** the same objects but a schema without the declaration
 - **WHEN** the job runs
 - **THEN** the publication is eligible as today
 
 #### Scenario: a cycle does not hang the job
-<!-- @e2e exclude Background run; covered by PHPUnit RetentionInheritedAppraisalTest::testACycleIsVisitedOnce. -->
 
 - **GIVEN** two objects that reference each other through declared properties
 - **WHEN** the job runs
@@ -704,7 +701,6 @@ A schema MAY declare `x-openregister-retention.inheritAppraisalFrom` as a list o
 When a declared reference cannot be resolved (the target is deleted, missing or unreadable to the system context), the object SHALL NOT be eligible for destruction in that run, and the run's report SHALL list it with the unresolved reference.
 
 #### Scenario: a dangling subject reference
-<!-- @e2e exclude Background run; covered by PHPUnit RetentionInheritedAppraisalTest::testAnUnresolvableAncestorHoldsTheObjectBack. -->
 
 - **GIVEN** a publication whose declared `subjects` reference points at a deleted object
 - **WHEN** the job runs

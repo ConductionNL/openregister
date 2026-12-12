@@ -57,19 +57,16 @@ The audit reads that answer about the whole trail, whichever register, schema or
 - **GIVEN** a signed-in user who is not in the `admin` group or the auditor group
 - **WHEN** they request `/api/audit-trails/subject-lookup?identifier=123456789`
 - **THEN** the response is HTTP 403 and the trail is not searched
-- @e2e exclude {access gate, asserted in tests/Unit/Controller/InstanceWideAuditReadsTest.php}
 
 #### Scenario: a non-admin cannot count the trail
 - **GIVEN** a signed-in user who is not in the `admin` group
 - **WHEN** they request the processing activity overview or the purpose report
 - **THEN** the response is HTTP 403 and the trail is not counted
-- @e2e exclude {access gate, asserted in tests/Unit/Controller/InstanceWideAuditReadsTest.php}
 
 #### Scenario: a non-admin is not given the trail count of a schema or register
 - **GIVEN** a signed-in non-admin or anonymous caller
 - **WHEN** they read a schema or register with `_extend=@self.stats`, or a schema's stats
 - **THEN** `logs` is `{"total": 0, "size": 0}` and the trail is not counted, while an administrator is given the counts
-- @e2e exclude {asserted in tests/Unit/Controller/SchemasControllerTest.php and RegistersControllerTest.php}
 
 ### Requirement: The system MUST support audit trail export
 An API endpoint MUST allow exporting audit trail entries in JSON or CSV format for external compliance auditing.
@@ -112,13 +109,11 @@ Beyond the audit-trail-derived read views, the system MUST expose `Verwerkingsac
 - **GIVEN** activities of organisations `A` and `B`, and a non-admin member of both whose active organisation is `A`
 - **WHEN** they list the activities, or read one of `B` by id, uuid or code
 - **THEN** the list holds only the activities of `A`, and the read of `B`'s activity is HTTP 404
-- @e2e exclude {asserted in tests/Unit/Controller/ProcessingActivitiesScopeTest.php}
 
 #### Scenario: A non-admin without an active organisation sees no activity
 - **GIVEN** a non-admin with no active organisation
 - **WHEN** they list the activities or read one
 - **THEN** the list is `{count: 0, results: []}` and the read is HTTP 404
-- @e2e exclude {asserted in tests/Unit/Controller/ProcessingActivitiesScopeTest.php}
 
 #### Scenario: Writes are admin-gated
 - **GIVEN** a non-admin authenticated user
@@ -143,19 +138,16 @@ The report MUST answer within the caller's organisation. Audit rows carry no rel
 - **GIVEN** activities of organisations `A` and `B`, and a non-admin member of both whose active organisation is `A`
 - **WHEN** they request the accountability report
 - **THEN** the report lists only the activities of `A`, and the audit rows are counted for those activities only
-- @e2e exclude {asserted in tests/Unit/Controller/AccountabilityReportScopeTest.php}
 
 #### Scenario: A non-admin without an active organisation gets nothing
 - **GIVEN** a non-admin with no active organisation
 - **WHEN** they request the accountability report
 - **THEN** the response is `{count: 0, activities: []}` and no audit row is counted
-- @e2e exclude {asserted in tests/Unit/Controller/AccountabilityReportScopeTest.php}
 
 #### Scenario: An administrator gets every activity
 - **GIVEN** a member of the `admin` group
 - **WHEN** they request the accountability report
 - **THEN** every activity is listed with its counts, as before
-- @e2e exclude {golden recorded on the previous code in tests/Unit/Controller/AccountabilityReportScopeTest.php}
 
 #### Scenario: Report aggregates audit counts per action
 - **GIVEN** activity `A` (uuid `u1`) has 3 `create`, 2 `update`, and 5 `read` audit rows
@@ -200,7 +192,6 @@ audit entry for that query.
 - **THEN** the read is refused with 403 `PURPOSE_REFUSED`, as `GET /api/objects/{register}/{schema}` refuses it
 - **AND** an id of a row there that the caller may not read answers as an id that matches no row
 - **AND** ids that only hit tables without the annotation answer as before
-- @e2e exclude {needs an administered purpose and processing activity; proven on a live NC 34 + PostgreSQL bench, unit tests pin the refusal and the leave-out}
 
 #### Scenario: a text search that names no table leaves out the tables it may not read
 
@@ -208,7 +199,6 @@ audit entry for that query.
 - **WHEN** `/api/objects?_search=` runs without a usable declared purpose
 - **THEN** the search answers 200 with the matches of the other tables, and none of that schema
 - **AND** with a usable declared purpose the rows of that schema are in the answer
-- @e2e exclude {needs an administered purpose and processing activity; proven on a live NC 34 + PostgreSQL bench, unit tests pin the refusal and the leave-out}
 
 #### Scenario: a relation search that names no table leaves out the tables it may not read
 
@@ -216,7 +206,6 @@ audit entry for that query.
 - **WHEN** `/api/objects?_relations_contains=` runs without a usable declared purpose
 - **THEN** the search answers 200 with the referring rows of the other tables, and none of that schema
 - **AND** with a usable declared purpose the referring rows of that schema are in the answer
-- @e2e exclude {needs an administered purpose and processing activity; unit tests pin the leave-out}
 
 #### Scenario: every route that answers one schema's object data carries the purpose check
 
@@ -232,4 +221,3 @@ audit entry for that query.
 - **GIVEN** a month of queries under three purposes
 - **WHEN** the audit trail is read by purpose
 - **THEN** each purpose carries its own count
-- @e2e exclude {reporting query, covered by unit tests}

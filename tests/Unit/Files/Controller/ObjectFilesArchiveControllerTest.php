@@ -419,31 +419,37 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 	}//end testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose()
 
 	/**
-	 * A read the purpose guard lets through goes on to the archive, handed the found object.
+	 * #3976: a read whose purpose the guard accepts gets its archive; the guard is asked about the route's register and schema.
 	 *
 	 * @return void
 	 */
-	public function testAPurposeTheGuardAcceptsLetsTheDownloadThrough(): void {
-		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+	public function testAPurposeTheGuardAcceptsGetsTheArchive(): void {
+		$register = new \OCA\OpenRegister\Db\Register();
+		$schema   = new \OCA\OpenRegister\Db\Schema();
+		$object   = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('obj-1');
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
 		$this->objectService->method('find')->willReturn($object);
-		$guard = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
-		$guard->expects($this->once())->method('enforce')->willReturn('dienstverlening');
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->expects($this->once())->method('enforce')->with($register, $schema);
 		$this->purposeGuard = $guard;
-		$tempZip = (string) tempnam(directory: sys_get_temp_dir(), prefix: 'test_zip_');
-		file_put_contents(filename: $tempZip, data: 'zip');
-		$archive = $this->createMock(originalClassName: ObjectFilesArchiveInterface::class);
-		$archive->expects($this->once())->method('createZip')->with($object)
-			->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+
+		$zip = (string) tempnam(sys_get_temp_dir(), 'purpose_zip_');
+		file_put_contents($zip, 'zip-bytes');
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->expects($this->once())->method('createZip')
+			->willReturn(['path' => $zip, 'filename' => 'obj-1.zip', 'mimeType' => 'application/zip', 'size' => 9]);
 		$this->archive = $archive;
 
-		$response = $this->controller()->downloadFiles(id: 'obj-1', register: 'zaken', schema: 'persoon', objectService: $this->objectService);
+		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
 
-		$this->assertInstanceOf(expected: \OCP\AppFramework\Http\DataDownloadResponse::class, actual: $response);
-		$this->assertSame(expected: 'zip', actual: $response->render());
-		$this->assertFileDoesNotExist(filename: $tempZip);
-	}//end testAPurposeTheGuardAcceptsLetsTheDownloadThrough()
+		$this->assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		$this->assertSame('zip-bytes', $response->render());
+		$this->assertFileDoesNotExist($zip, 'the temporary ZIP is removed');
+	}//end testAPurposeTheGuardAcceptsGetsTheArchive()
 
 	/**
 	 * A built ZIP that cannot be read back answers 500, is still removed, and is not audited.
