@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "76d78f97cbfd",
+ "generated_on": "0091eca7bf12",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -391,7 +391,6 @@
   "lib/Controller/Settings/EdepotSettingsController.php -> lib/Service/Edepot/Transport/RestApiTransportInterface.php",
   "lib/Controller/Settings/EdepotSettingsController.php -> lib/Service/Edepot/Transport/SftpTransportInterface.php",
   "lib/Controller/Settings/EdepotSettingsController.php -> lib/Service/Edepot/Transport/TransportInterface.php",
-  "lib/Controller/Settings/LlmSettingsController.php -> lib/Search/Service/Vectorization/EmbeddingProbe.php",
   "lib/Controller/Settings/LlmSettingsController.php -> lib/Service/Connection/ConnectionReporterInterface.php",
   "lib/Controller/SettingsController.php -> lib/Controller/Support/SettingsControllerServices.php",
   "lib/Controller/SetupController.php -> lib/Controller/Support/SetupControllerServices.php",
@@ -1017,8 +1016,6 @@
   "lib/Search/Service/DashboardService.php -> lib/Db/MagicMapper/StatisticsScope.php",
   "lib/Search/Service/DashboardSizes.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Search/Service/DashboardSizes.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Search/Service/ExampleSet/ExampleSetViews.php -> lib/Search/Db/ViewMapperInterface.php",
-  "lib/Search/Service/ExampleSet/ExampleSetViews.php -> lib/Search/Service/ViewService.php",
   "lib/Search/Service/GraphQL/GraphQLAccessServices.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Search/Service/GraphQL/GraphQLAccessServices.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Search/Service/GraphQL/GraphQLAccessServices.php -> lib/Service/PropertyRbacHandlerInterface.php",
@@ -1429,7 +1426,6 @@
   "lib/Service/OpenRegisterActionAuthService.php -> lib/AppHost/Service/GenericActionAuthService.php",
   "lib/Service/Operations/JobRunRecorder.php -> lib/Service/Operations/JobRunContext.php",
   "lib/Service/Operations/JobRunRecorder.php -> lib/Service/Operations/JobRunStart.php",
-  "lib/Service/Operations/OperationsJobsService.php -> lib/Search/BackgroundJob/SearchJobHandlesInterface.php",
   "lib/Service/Operations/OperationsJobsService.php -> lib/Service/Operations/JobRunContext.php",
   "lib/Service/Operations/OperationsJobsService.php -> lib/Service/Operations/JobRunStart.php",
   "lib/Service/OperationsConsoleService.php -> lib/BackgroundJob/RecordsItsRuns.php",

@@ -3285,6 +3285,7 @@ components:
       - ".*/lib/Search/Service/RegisterSchemaPair[.]php"
       - ".*/lib/Search/Service/SavedViews[.]php"
       - ".*/lib/Search/Service/SearchAnnotationValidators[.]php"
+      - ".*/lib/Search/Service/SeededViewStore[.]php"
       - ".*/lib/Search/Service/SizeTally[.]php"
       - ".*/lib/Search/Service/StoredViewQueries[.]php"
       - ".*/lib/Search/Service/VectorizationService[.]php"
