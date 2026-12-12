@@ -37,6 +37,15 @@ same PHP process.**
   `/apps/openregister/api/v2/objects/{register}/{schema}[/{id}]`; the rule maps it to `lean.php`. Without the
   rule nothing changes: the file is not reachable through Nextcloud's own front controller, and the v1 URLs
   keep going through `index.php`.
+- On Apache the rule uses the `END` flag, not `L`, and lives in Nextcloud's root `.htaccess` above its
+  `DO NOT CHANGE ANYTHING ABOVE THIS LINE` marker. With `L` the rewritten `lean.php` URL passes the
+  `.htaccess` again and, with pretty URLs on, Nextcloud's front-controller rule sends it to `index.php` (every
+  v2 path 404 in the official `nextcloud:34-apache` image, where server-level rules are not inherited by the
+  document root). `END` also skips Nextcloud's own `HTTP_AUTHORIZATION` line, so the rule carries
+  `E=HTTP_AUTHORIZATION:%{HTTP:Authorization}` and `lean.php` reads the header from `apache_request_headers()`
+  as well; without the token the request falls back and is answered as an anonymous one. The target is the
+  apps directory OpenRegister is installed in (`custom_apps` in that image, else `apps`). The rule is in
+  `docs/Installation/lean-api-entry.md`.
 - The `v2` path answers exactly as the v1 route with the same method and parameters: same body, status and
   headers. `v2` names the entry point, not a new API version; it carries no new behaviour.
 - Served in the first version: `GET` list (`objects#index`), `GET` show (`objects#show`), then search
@@ -255,4 +264,6 @@ any enable, disable or upgrade, until a normal request records again). Creates h
   `LeanBoot` adopts it. The preflight requires `config.php` to opt in (`openregister.lean_boot`), so an
   operator who does not set it keeps step 1.
 - (−) Hosting needs an extra web-server rule (Apache and nginx examples ship with the change). Without it
-  nothing changes.
+  nothing changes. A wrong rule is silent: a v2 request that reaches `index.php`, or reaches `lean.php` without
+  its `Authorization` header, still answers, as v1 or as an anonymous caller. The guide therefore says to check
+  the `X-OpenRegister-Entry` header and to compare a v2 list with the v1 list once after adding the rule.
