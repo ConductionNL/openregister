@@ -79,37 +79,28 @@ final class AdministratorCheck {
 			$uid = $user->getUID();
 		}
 
-		$uid = (string)$uid;
-
-		self::$verdicts ??= new WeakMap();
-		$now   = time();
-		$known = (self::$verdicts[$groupManager][$uid] ?? null);
-		if ($known !== null && $known['until'] > $now) {
-			return $known['verdict'];
-		}
-
-		$verdict = ($groupManager->isAdmin($uid) === true);
-		self::remember(groupManager: $groupManager, uid: $uid, verdict: $verdict, until: $now + self::MEMO_SECONDS);
-
-		return $verdict;
+		return self::verdict(groupManager: $groupManager, uid: (string)$uid);
 	}//end isAdministrator()
 
 	/**
-	 * Keep a verdict for a manager and uid until a moment.
+	 * The manager's verdict on a uid: the kept one while it holds, else asked and kept.
 	 *
-	 * @param IGroupManager $groupManager The manager that answered.
+	 * @param IGroupManager $groupManager The manager that answers.
 	 * @param string        $uid          The user id.
-	 * @param bool          $verdict      Its answer.
-	 * @param int           $until        Unix time the verdict expires.
 	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The verdict is data, not a switch.
+	 * @return bool True when the manager counts the user as an administrator.
 	 */
-	private static function remember(IGroupManager $groupManager, string $uid, bool $verdict, int $until): void {
+	private static function verdict(IGroupManager $groupManager, string $uid): bool {
 		self::$verdicts ??= new WeakMap();
-		$byUid       = (self::$verdicts[$groupManager] ?? []);
-		$byUid[$uid] = ['verdict' => $verdict, 'until' => $until];
+		$byUid = (self::$verdicts[$groupManager] ?? []);
+		$now   = time();
+		if (($byUid[$uid]['until'] ?? 0) > $now) {
+			return $byUid[$uid]['verdict'];
+		}
+
+		$byUid[$uid] = ['verdict' => ($groupManager->isAdmin($uid) === true), 'until' => $now + self::MEMO_SECONDS];
 		self::$verdicts[$groupManager] = $byUid;
-	}//end remember()
+
+		return $byUid[$uid]['verdict'];
+	}//end verdict()
 }//end class
