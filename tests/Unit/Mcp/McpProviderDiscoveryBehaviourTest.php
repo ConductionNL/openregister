@@ -49,7 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Mcp\AttributeToolScanner
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Mcp\McpDiscoveryRun

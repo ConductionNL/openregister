@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
@@ -43,6 +43,7 @@ use DateTimeZone;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
@@ -51,8 +52,8 @@ use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
@@ -102,7 +103,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessivePublicCount) Same reason: the slug backfill's run entry
  *   (recordSlugBackfill) is one more entry point that must seal into the hash chain here.
  */
-class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
+class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, AuditEventsInterface {
 
 	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
 	use TrailRetentionTrait {
@@ -1908,6 +1909,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 		return parent::insert(entity: $this->stampCategory(auditTrail: $entity));
 	}//end insert()
+
+	/**
+	 * Store a row a caller built itself, through the same path as insert().
+	 *
+	 * The typed form of insert() for the areas above the trail, which write
+	 * through AuditEventsInterface: the category and retention are stamped
+	 * exactly as insert() stamps them.
+	 *
+	 * @param AuditTrail $row The row.
+	 *
+	 * @return AuditTrail The stored row.
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs during insert
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	#[\Override]
+	public function insertRow(AuditTrail $row): AuditTrail {
+		$this->insert(entity: $row);
+
+		return $row;
+	}//end insertRow()
 
 	/**
 	 * Give a row its category, from its action unless a writer set one, and

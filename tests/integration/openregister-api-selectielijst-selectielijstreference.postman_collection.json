@@ -543,7 +543,7 @@
 								"exec": [
 									"pm.test('status 403', () => pm.response.to.have.status(403))",
 									"const b = pm.response.json()",
-									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Onvoldoende rechten: archivaris rol is vereist'))"
+									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Insufficient rights: the archivist role is required'))"
 								]
 							}
 						}
@@ -887,7 +887,7 @@
 								"exec": [
 									"pm.test('status 403', () => pm.response.to.have.status(403))",
 									"const b = pm.response.json()",
-									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Onvoldoende rechten: archivaris rol is vereist'))"
+									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Insufficient rights: the archivist role is required'))"
 								]
 							}
 						}
@@ -1238,7 +1238,7 @@
 								"exec": [
 									"pm.test('status 403', () => pm.response.to.have.status(403))",
 									"const b = pm.response.json()",
-									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Onvoldoende rechten: archivaris rol is vereist'))"
+									"pm.test('archivist role refusal', () => pm.expect(b.error).to.eql('Insufficient rights: the archivist role is required'))"
 								]
 							}
 						}

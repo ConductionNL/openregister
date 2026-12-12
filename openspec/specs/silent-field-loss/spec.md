@@ -67,7 +67,6 @@ the post-migration ones (`schemas_org_app_slug_unique`,
 - **WHEN** it is translated
 - **THEN** the generic message is returned
 
-@e2e exclude pure message mapping — covered by DatabaseConstraintExceptionSlugTest
 
 ### Requirement: A property the schema does not declare is never dropped silently (REQ-SL-003)
 

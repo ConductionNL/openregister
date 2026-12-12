@@ -1204,14 +1204,12 @@ SHALL accept `scope[<property>]=<value>`, returning the rules with exactly that 
   object trigger node is scoped to `caseType` `b`
 - **WHEN** the inventory is asked with `scope[caseType]=a`
 - **THEN** it lists the calculation and the state field block, and not the flow
-- @e2e exclude {API filter, covered by unit tests}
 
 #### Scenario: No filter
 
 - **GIVEN** the same schema
 - **WHEN** the inventory is asked without a scope
 - **THEN** it lists all three rules, each with its scope or `null`
-- @e2e exclude {API filter, covered by unit tests}
 
 ### Requirement: A trigger naming another user MUST be refused without a grant
 
@@ -1444,7 +1442,6 @@ pass through unchanged.
 - **GIVEN** a flow running as a user who can read but not update leads
 - **WHEN** its tag step reaches a lead
 - **THEN** the step fails naming the lead's uuid and the lead's tags are unchanged
-- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
 
 ### Requirement: The tag step changes nothing that is already so
 
@@ -1458,14 +1455,12 @@ tag only when that tag has no colour.
 - **GIVEN** a flow triggered on `tag.assigned` for "Large deal" whose step adds "Large deal"
 - **WHEN** a user tags a lead "Large deal"
 - **THEN** the flow runs once and its step assigns nothing
-- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
 
 #### Scenario: an administrator's colour is kept
 
 - **GIVEN** a tag "Large deal" an administrator coloured `2d7b3f`
 - **WHEN** a flow's step adds "Large deal" with colour `d94c3d`
 - **THEN** the tag keeps colour `2d7b3f`
-- @e2e exclude {specified only; task 1.1 adds TaggingHandlerTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
 
 ### Requirement: An object trigger can start a flow on a state change
 
@@ -1534,7 +1529,6 @@ object-write step when it deletes, SHALL declare rights.
 - **GIVEN** an administrator on the action rights settings screen
 - **WHEN** they mark node type `openconnector.source-call` as requiring `flow.node.source-call` and grant it to group `integration-builders`
 - **THEN** `GET /api/flow/node-catalog` for a planner outside that group lists the source-call step with `locked: true` and `requiresRight: "flow.node.source-call"`
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
 
 ### Requirement: A flow with a restricted step is saved only by someone who holds its right
 
@@ -1549,14 +1543,14 @@ Running a stored flow SHALL NOT be affected.
 - **GIVEN** a planner who holds `flow.create` but not `flow.node.send-email`
 - **WHEN** they call `POST /api/flows` with a flow containing an `openregister.send-email` step
 - **THEN** the response is 403 and its message names `openregister.send-email` and `flow.node.send-email`, and no flow is stored
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: editing a powerful flow is refused too
 
 - **GIVEN** a stored flow with an e-mail step, built by an administrator
 - **WHEN** the same planner calls `PUT /api/flows/{id}` changing only its name
 - **THEN** the response is 403 naming `flow.node.send-email`, and the flow is unchanged
-- @e2e exclude {specified only; task 2.1 adds FlowControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: The action rights are administered and published
 
@@ -1572,14 +1566,13 @@ right with its app, its description and the node types that require it.
 - **GIVEN** an instance where an administrator narrowed `flow.create` to group `flow-authors`
 - **WHEN** Open Register is upgraded to the release with node rights
 - **THEN** `GET /api/settings/action-rights` shows `flow.create` still granted to `flow-authors`, and `flow.node.send-email` granted to administrators
-- @e2e exclude {specified only; task 3.1 adds the repair test, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
 
 #### Scenario: the catalogue shows a node right
 
 - **GIVEN** any signed-in user
 - **WHEN** they call `GET /api/permissions`
 - **THEN** `actions` contains `flow.node.send-email` with app `openregister` and node type `openregister.send-email`
-- @e2e exclude {specified only; task 3.3 adds PermissionsControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: A calendar trigger starts a flow at a date held on a record
 
@@ -1864,7 +1857,6 @@ the last try SHALL reach the step's `onError` policy.
 - **WHEN** the called service fails twice and answers the third time
 - **THEN** the run completes normally
 - **AND** the run trace for the step shows three attempts, two failed and one succeeded
-- @e2e exclude {specified only; covered by FlowEngineRetryTest in task 1.2}
 
 #### Scenario: limits above the cap are refused
 
@@ -1887,7 +1879,6 @@ edge SHALL be refused, naming the node.
 - **WHEN** the flow runs on three items and the mapping fails for one
 - **THEN** two items continue on the normal edge and one reaches the notification node with `json.error.message` set
 - **AND** the run ends `completed`, and the trace marks the step `branched` with one item
-- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/flow-error-branch.spec.ts}
 
 #### Scenario: a branch to nowhere is refused
 
@@ -1920,7 +1911,6 @@ rules use each named condition.
 - **GIVEN** two named conditions that reference each other
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both conditions
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: an unresolvable reference refuses rather than passes
 
@@ -1965,7 +1955,6 @@ operands decided the verdict.
 - **GIVEN** a rule declaring that it requires a prior value, attached to a create trigger
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the rule
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: A condition compares a date to now, in calendar or business units (REQ-RCT-003)
 
@@ -1996,7 +1985,6 @@ objects rather than evaluated per object.
 - **GIVEN** a rule in business units whose calendar cannot be resolved
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the calendar
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: the sweep is a query, not a loop
 
@@ -2043,21 +2031,18 @@ The flow editor SHALL let a person draw two or more edges out of one node to sta
 - **AND** saves the flow
 - **THEN** the stored flow has two edges out of the start node and `join: true` on `Beslissen`
 - **AND** a run reaches `Beslissen` once, after both checks have finished
-- @e2e exclude {specified only; task 2.1 adds the e2e}
 
 #### Scenario: A process waits for an answer from outside
 - **GIVEN** the flow above with an await-signal node `Wachten op advies` placed before `Beslissen`
 - **WHEN** a run reaches `Wachten op advies`
 - **THEN** the run page shows the run waiting at that node
 - **AND** when the signal arrives the run continues to `Beslissen`
-- @e2e exclude {specified only; task 2.1 adds the e2e}
 
 #### Scenario: A process modelled in another tool is edited here
 - **GIVEN** a BPMN file with a parallel gateway that splits into two tasks and joins them again
 - **WHEN** an administrator imports it and opens the flow
 - **THEN** the canvas shows the two paths and the joined node with "Wait for all paths" on
 - **AND** after the administrator moves a node and saves, the flow runs as before
-- @e2e exclude {specified only; task 1.3 adds the import e2e}
 
 ### Requirement: The form pane and the JSON pane are two views of one config
 
@@ -2142,7 +2127,6 @@ when it cannot reach what it needs to decide.
 - **GIVEN** an imported flow that nobody has adopted
 - **WHEN** an administrator runs it
 - **THEN** the run is refused, naming the missing owner
-- @e2e exclude {door-level refusal, covered by unit tests}
 
 ### Requirement: A declaration says which store it governs (REQ-FRH-002)
 

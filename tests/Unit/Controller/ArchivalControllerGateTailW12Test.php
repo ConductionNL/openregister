@@ -107,7 +107,7 @@ class ArchivalControllerGateTailW12Test extends TestCase {
 		$this->lists->expects($this->never())->method($this->anything());
 		$this->destruction->expects($this->never())->method($this->anything());
 
-		$refusal = ['error' => 'Onvoldoende rechten: archivaris rol is vereist'];
+		$refusal = ['error' => 'Insufficient rights: the archivist role is required'];
 		foreach ([
 			$this->controller->getDestructionList('dl-1'),
 			$this->controller->approveDestructionList('dl-1'),
