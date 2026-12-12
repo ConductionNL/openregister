@@ -864,6 +864,10 @@ export default {
 				['resultCountFrom', this.resultCountFrom],
 				['resultCountTo', this.resultCountTo],
 			])
+			// The activity period travels in the URL too, so a reload or a shared
+			// link opens the same bucketing; daily is the default and stays out.
+			const period = this.selectedActivityPeriod?.value
+			if (period && period !== 'daily') query.period = period
 			return query
 		},
 
@@ -887,6 +891,8 @@ export default {
 			this.dateFrom = routeDate(q.dateFrom)
 			this.dateTo = routeDate(q.dateTo)
 			this.applyRangeFilters(q)
+			const period = this.activityPeriodOptions.find((option) => option.value === q.period)
+			if (period) this.selectedActivityPeriod = period
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
