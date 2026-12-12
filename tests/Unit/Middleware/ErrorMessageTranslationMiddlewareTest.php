@@ -65,6 +65,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
+					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
+					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
 					'An access link must expire in the future.' => 'Een toegangslink moet in de toekomst verlopen.',
 					'scheduleHour must be between 0 and 23.' => 'scheduleHour moet tussen 0 en 23 liggen.',
 					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
@@ -1905,6 +1908,34 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testAnAuthorizationRefusalTranslatesItsLocation()
 
 	/**
+	 * Locations nest at most four deep: a fifth nested location is kept as written, so a crafted message
+	 * cannot recurse without end.
+	 *
+	 * @return void
+	 */
+	public function testANestedLocationStopsTranslatingAtDepthFour(): void {
+		$message = "Authorization rules for action 'a' in action 'b' in action 'c' in action 'd' in action 'e' in schema must be an array";
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message], 400));
+		$this->assertSame(
+			"De autorisatieregels voor actie 'a' in actie 'b' in actie 'c' in actie 'd' in action 'e' in schema moeten een lijst zijn",
+			$out->getData()['error']
+		);
+	}//end testANestedLocationStopsTranslatingAtDepthFour()
+
+	/**
+	 * An empty message is no catalogue key: it stays empty without asking the translator.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyMessageNeverReachesTheTranslator(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->expects($this->never())->method('t');
+
+		$out = (new ErrorMessageTranslationMiddleware(l10n: $l10n))->afterController(null, 'x', new JSONResponse(['message' => '', 'code' => 'x'], 400));
+		$this->assertSame(['message' => '', 'code' => 'x'], $out->getData());
+	}//end testAnEmptyMessageNeverReachesTheTranslator()
+
+	/**
 	 * A `_registry` lens refusal reads Dutch, whole or with the states it lists (#1904).
 	 *
 	 * @return void
@@ -2255,4 +2286,108 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheScheduledReportAndAccessLinkRefusalsAreInEveryCatalogue()
+	/**
+	 * A hardening refusal the controller returns as 400 under "error", and an
+	 * object sharing refusal it returns as 400 under "message", read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAHardeningOrSharingRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'An administrator cannot bar their own account.'], 400));
+		$this->assertSame('Een beheerder kan het eigen account niet blokkeren.', $out->getData()['error']);
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'That grant does not belong to this object'], 400));
+		$this->assertSame('Die toekenning hoort niet bij dit object', $out->getData()['message']);
+	}//end testAHardeningOrSharingRefusalIsTranslated()
+
+	/**
+	 * The address allowlist, statement, held grant, bar and object sharing
+	 * refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheHardeningAndSharingRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'An address allowlist is kept for the admin and the api surface only.',
+			'An address must be written out as text.',
+			'Each entry must be an address or a range in CIDR notation, such as 192.0.2.0/24.',
+			'An origin must be written out as text.',
+			'An origin reads as https://example.nl, with no path.',
+			'An origin is http or https.',
+			'An origin carries no path, query or credentials.',
+			'A statement carries a version, so an acceptance can name one.',
+			'A statement carries the text a user is asked to accept.',
+			'This instance publishes no statement, so there is nothing to accept.',
+			'An acceptance is recorded against an account.',
+			'A grant is held on a stored register or schema.',
+			'A held grant is settled by a different administrator than the one who made it.',
+			'A bar needs an account and a reason.',
+			'An administrator cannot bar their own account.',
+			'A grant needs a principal to grant to',
+			'A valid email address is required',
+			'Could not resolve the object folder to share',
+			'Could not resolve the object folder',
+			'No such grant',
+			'That grant does not belong to this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheHardeningAndSharingRefusalsAreInEveryCatalogue()
+	/**
+	 * An import, instance set encryption, fetch URL or BAG address refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAImportOrAddressRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'postcode must be four digits and two letters, such as 2611AB'], 400));
+		$this->assertSame('postcode moet vier cijfers en twee letters zijn, zoals 2611AB', $out->getData()['message']);
+	}//end testAImportOrAddressRefusalIsTranslated()
+
+	/**
+	 * The an import, instance set encryption, fetch URL or BAG address refusal refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportOrAddressRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'CSV import requires a specific schema',
+			'JSON import requires a specific schema',
+			'JSON import expects an array of objects',
+			'CSV import requires a register',
+			'An encryption block names mode passphrase or key.',
+			'An encryption block with mode key names a keyId.',
+			'This set was encrypted with a passphrase.',
+			'An encryption block with mode passphrase names a passphrase.',
+			'This set was encrypted with an export key.',
+			'URL host could not be resolved.',
+			'URL resolves to a non-public address and cannot be fetched.',
+			'Invalid URL.',
+			'Only http and https URLs are allowed.',
+			'postcode must be four digits and two letters, such as 2611AB',
+			'huisnummer must be a whole number from 1 to 99999',
+			'huisletter must be one letter',
+			'toevoeging must be up to four letters or digits',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheImportOrAddressRefusalsAreInEveryCatalogue()
 }//end class
