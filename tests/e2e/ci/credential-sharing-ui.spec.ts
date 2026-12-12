@@ -20,6 +20,7 @@
  * @spec openspec/changes/shared-credentials-and-flows/tasks.md
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
+
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
@@ -46,7 +47,16 @@ async function apiAs(user: string): Promise<APIRequestContext> {
 }
 
 async function pageAs(browser: Browser, user: string): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE, httpCredentials: { username: user, password: PASS } })
+	// The config sends admin Basic auth (and an admin storage state) to every context;
+	// this context carries the user's own instead.
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(`${user}:${PASS}`).toString('base64')}`,
+			'OCS-APIRequest': 'true',
+		},
+	})
 	// The first-run wizard and walkthrough would open over the settings dialog.
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
@@ -55,6 +65,20 @@ async function pageAs(browser: Browser, user: string): Promise<Page> {
 		}
 	})
 	return context.newPage()
+}
+
+/** Open a credential's Share panel; the list reloads once after first paint, which can close it. */
+async function openSharePanel(page: Page) {
+	const item = page.locator('.cn-credentials__item', { hasText: NAME })
+	await expect(item).toBeVisible({ timeout: 30_000 })
+	const panel = item.getByTestId('credential-share-panel')
+	await expect(async () => {
+		if (await panel.count() === 0) {
+			await item.getByTestId('credential-share-toggle').click()
+		}
+		await expect(panel).toBeVisible({ timeout: 2_000 })
+	}).toPass({ timeout: 30_000 })
+	return panel
 }
 
 async function brokerStatusAs(api: APIRequestContext, id: string): Promise<number> {
@@ -99,11 +123,7 @@ test.describe('sharing a credential from the settings screen', () => {
 		const page = await pageAs(browser, OWNER)
 		await page.goto(SETTINGS_PATH)
 
-		const item = page.locator('.cn-credentials__item', { hasText: NAME })
-		await expect(item).toBeVisible({ timeout: 30_000 })
-		await item.getByTestId('credential-share-toggle').click()
-
-		const panel = item.getByTestId('credential-share-panel')
+		const panel = await openSharePanel(page)
 		await expect(panel.getByTestId('credential-share-empty')).toBeVisible()
 		await panel.getByTestId('credential-share-who').locator('input').fill(OTHER)
 		await page.getByRole('option', { name: new RegExp(OTHER) }).first().click()
@@ -136,10 +156,7 @@ test.describe('sharing a credential from the settings screen', () => {
 		const page = await pageAs(browser, OWNER)
 		await page.goto(SETTINGS_PATH)
 
-		const item = page.locator('.cn-credentials__item', { hasText: NAME })
-		await expect(item).toBeVisible({ timeout: 30_000 })
-		await item.getByTestId('credential-share-toggle').click()
-		const panel = item.getByTestId('credential-share-panel')
+		const panel = await openSharePanel(page)
 		await expect(panel.getByTestId('credential-share-row')).toHaveCount(1)
 
 		const saved = page.waitForResponse((r) => r.url().includes(`/credentials/${credentialId}/shares`) && r.request().method() === 'PUT')

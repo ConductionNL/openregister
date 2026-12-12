@@ -135,7 +135,8 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 * @return string|null The secret, or null when nothing is stored.
 	 */
 	public function getForOwner(string $uuid, string $ownerUid): ?string {
-		if (trim($ownerUid) === '' || $ownerUid === self::SYSTEM_IDENTITY) {
+		// A blank owner is the system identity, which holds organisation secrets only.
+		if (trim($ownerUid) === '') {
 			return null;
 		}
 
