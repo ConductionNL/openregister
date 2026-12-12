@@ -509,6 +509,22 @@ class PortalTaskServiceBehaviourTest extends TestCase {
 	}//end testEachUploadConstraintRefusesNamingItself()
 
 	/**
+	 * A size limit that is not a number sets no limit, and a file set within
+	 * the count reaches the per-file checks.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericSizeLimitSetsNoLimit(): void {
+		$big  = ['name' => 'big.pdf', 'type' => 'application/pdf', 'size' => PHP_INT_MAX];
+		$task = $this->task(metadata: ['upload' => ['maxFiles' => 2, 'maxSizeBytes' => 'ten']]);
+		$task->setObjectUuid('case-7');
+
+		$this->assertSame(0, $this->countOfRefusals($task, [$big, $big]));
+		$this->assertSame(1, $this->countOfRefusals($task, [$big, $big, $big]));
+		$this->assertSame(1, $this->countOfRefusals($task, [['name' => '', 'size' => 1]]));
+	}//end testANonNumericSizeLimitSetsNoLimit()
+
+	/**
 	 * How many refusals the constraints raise for the files (0 or 1).
 	 *
 	 * @param Task $task The task.
