@@ -218,6 +218,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private const RAW_BODY_MAX_BYTES = 16777216;
 
 	/**
+	 * The `_extend` name that asks a single read for `@self.unreadCounts`, the per-tab badge counts.
+	 *
+	 * @var string
+	 */
+	public const UNREAD_COUNTS_EXTEND = '@self.unreadCounts';
+
+	/**
+	 * The `_extend` name that asks a single read for `@self.actions`, the actions the caller may take.
+	 *
+	 * @var string
+	 */
+	public const ACTIONS_EXTEND = '@self.actions';
+
+	/**
 	 * Reads the request body raw; replaced in tests.
 	 *
 	 * @var RawRequestBody|null
@@ -3875,10 +3889,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $rendered;
 		}
 
-		$rendered['@self'] = array_merge(
-			$this->withUnreadCounts(self: $rendered['@self'], object: $shown->entity),
-			$shown->resolvedExtras()
-		);
+		$self = $rendered['@self'];
+		if (in_array(self::UNREAD_COUNTS_EXTEND, $shown->extend, true) === true) {
+			$self = $this->withUnreadCounts(self: $self, object: $shown->entity);
+		}
+
+		$rendered['@self'] = array_merge($self, $shown->resolvedExtras());
 		if (in_array('_names', $shown->extend, true) === true) {
 			$rendered['@self']['names'] = $this->collectNamesForResponse(renderedData: $rendered, cacheHandler: $shown->show->services->names);
 		}
@@ -3982,7 +3998,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function withPermittedActions(array $renderedData, ShownEntity $shown): array {
 		$schema = $shown->show->resolved['schemaEntity'];
-		if ($schema === null || isset($renderedData['@self']) === false) {
+		if ($schema === null || isset($renderedData['@self']) === false
+			|| in_array(self::ACTIONS_EXTEND, $shown->extend, true) === false
+		) {
 			return $renderedData;
 		}
 

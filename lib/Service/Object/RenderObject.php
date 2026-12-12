@@ -1039,6 +1039,20 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private const MAX_BASE64_BYTES = (10 * 1024 * 1024);
 
 	/**
+	 * The `_extend` names that ask for the reader's watch markers (`watching`, `watchNotify`, `watcherCount`).
+	 *
+	 * @var array<int, string>
+	 */
+	public const WATCHER_EXTENDS = ['@self.watching', '@self.watcherCount'];
+
+	/**
+	 * The `_extend` name that asks for the reader's `unread` marker.
+	 *
+	 * @var string
+	 */
+	public const UNREAD_EXTEND = '@self.unread';
+
+	/**
 	 * The schema configuration keys that copy a property into `@self` metadata.
 	 *
 	 * @var array<string, string> configuration key => `@self` field
@@ -3308,8 +3322,15 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$this->applyUrn(entity: $run->entity);
 		$this->applyTranslationCompleteness(entity: $run->entity, schema: $run->schema);
 		$this->applyRegistryState(entity: $run->entity, schema: $run->schema);
-		$this->applyWatcherMarkers(entity: $run->entity);
-		$this->applyReadStateMarkers(entity: $run->entity);
+		$extend = $run->context->selection->extend;
+		if (self::asksFor(extend: $extend, names: self::WATCHER_EXTENDS) === true) {
+			$this->applyWatcherMarkers(entity: $run->entity);
+		}
+
+		if (self::asksFor(extend: $extend, names: [self::UNREAD_EXTEND]) === true) {
+			$this->applyReadStateMarkers(entity: $run->entity);
+		}
+
 		$this->applyUpdateRightMarker(run: $run);
 		$annotations = new RecordAnnotations(logger: $this->runtime->logger, archival: $this->runtime->extensions->archivalReading);
 		$annotations->attachRetention(entity: $run->entity, schema: $run->schema);
@@ -3798,12 +3819,26 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
 	 */
 	private static function asksForRights(array|string|null $extend): bool {
+		return self::asksFor(extend: $extend, names: ['@self.can']);
+	}//end asksForRights()
+
+	/**
+	 * Whether an extend parameter asks for any of the given `@self` extras.
+	 *
+	 * @param array|string|null  $extend The _extend parameter.
+	 * @param array<int, string> $names  The extras, such as `@self.unread`.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private static function asksFor(array|string|null $extend, array $names): bool {
 		if (is_string($extend) === true) {
 			$extend = array_map('trim', explode(',', $extend));
 		}
 
-		return in_array('@self.can', ($extend ?? []), true);
-	}//end asksForRights()
+		return array_intersect($names, ($extend ?? [])) !== [];
+	}//end asksFor()
 
 	/**
 	 * Set the `can` marker: the actions the caller may run, and PermissionHandlerInterface's verdict on update.
