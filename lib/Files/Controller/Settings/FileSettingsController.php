@@ -195,6 +195,9 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated file settings
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFileSettings(): JSONResponse {
 		try {
@@ -239,6 +242,9 @@ class FileSettingsController extends Controller {
 	 *     message?: 'Dolphin connection successful'}, array<never, never>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testDolphinConnection(string $apiEndpoint, string $apiKey): JSONResponse {
 		try {
@@ -273,6 +279,9 @@ class FileSettingsController extends Controller {
 	 *     message?: string, capabilities?: array}, array<never, never>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testPresidioConnection(string $apiEndpoint): JSONResponse {
 		try {
@@ -319,6 +328,9 @@ class FileSettingsController extends Controller {
 	 *     message?: string}, array<never, never>>
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {
