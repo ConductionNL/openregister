@@ -13543,3 +13543,4 @@ MERGE PLEASE thematiq#3290 (cov-pw-n10, 2026-12-12T12:22:56Z): Playwright workpl
 - 2026-12-12T12:32:47Z TAKEN (live-c1) widget-kit-5 11:51Z NOTE item (1) launchpad main check:schema-l10n ratchet (191 vs baseline 15). Lease xrepo-launchpad-schema-l10n. [skip ci]
 - 2026-12-12T12:33Z or-unit-U02 size-other: PR 15061 files ReconcileOrganisationCommand.php,ExampleSetInstallCommand.php,Sanitizer/DocxSanitizer.php php size>15 24.881%->24.798% >30 4.771%->4.752%; main red: ComponentDependencyRulesTest edge ExtendInputNode->WriteCause (Processes->Core) [skip ci]
 - 2026-12-12T12:34:29Z TAKEN (ovf-n1) openregister main red ComponentDependencyRulesTest edge ExtendInputNode -> WriteCause (or-mod-lander NOTEs since 11:38Z). Lease or-main-red-extendinput-writecause. [skip ci]
+- 2026-12-12T12:35:09Z TAKEN (ovf-c1) or-mod-lander 12:23Z/12:29Z NOTE main red ComponentDependencyRulesTest ExtendInputNode -> WriteCause. Lease ovf-c1-or-main-red-extendinput-writecause. [skip ci]
