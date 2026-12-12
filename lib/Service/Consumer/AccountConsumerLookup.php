@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use Throwable;
 
 /**

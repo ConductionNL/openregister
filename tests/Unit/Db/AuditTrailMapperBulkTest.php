@@ -146,7 +146,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 			resolver: $this->createMock(\OCA\OpenRegister\Service\Audit\TokenResolver::class)
 		);
 		$this->tokenContext->claim(
-			identity: new \OCA\OpenRegister\Service\Audit\TokenIdentity(mechanism: 'bearer', token: new \OCA\OpenRegister\Service\Audit\NamedIdentifier(id: 'tok-1'), consumer: new \OCA\OpenRegister\Service\Audit\NamedIdentifier(name: 'portal'))
+			identity: new \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity(mechanism: 'bearer', token: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(id: 'tok-1'), consumer: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(name: 'portal'))
 		);
 
 		$trail = \OCA\OpenRegister\Service\OrganisationContext::run(

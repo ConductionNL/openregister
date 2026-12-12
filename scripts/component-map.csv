@@ -2061,7 +2061,6 @@ Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configurati
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
 Service/Audit/TokenAttribution.php,71,Service,Compliance,Compliance/Service/Audit/TokenAttribution.php,0,,Compliance
 Service/Audit/TokenContext.php,30,Service,Integrations,Integrations/Service/Audit/TokenContext.php,2,453,Compliance
-Service/Audit/TokenIdentity.php,52,Service,Integrations,Integrations/Service/Audit/TokenIdentity.php,2,,Compliance
 Service/Audit/TokenResolver.php,125,Service,Integrations,Integrations/Service/Audit/TokenResolver.php,0,,Compliance
 Service/AuditCanonicalV1.php,53,Service,Compliance,Compliance/Service/AuditCanonicalV1.php,0,,Compliance
 Service/AuditHashService.php,526,Service,Compliance,Compliance/Service/AuditHashService.php,20,,Compliance

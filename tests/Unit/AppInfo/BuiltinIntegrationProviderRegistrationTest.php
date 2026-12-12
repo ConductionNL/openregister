@@ -61,7 +61,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider' => [
-			'OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders',
+			'OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\XwikiProvider' => [

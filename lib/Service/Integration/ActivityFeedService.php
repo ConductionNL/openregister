@@ -17,7 +17,7 @@
  * and each of them would break silently on an instance without that app.
  *
  * 🔴 THE TRAIL IS READ THROUGH THE OBJECT'S HISTORY FOR THIS CALLER. The
- * audit rows come from ObjectHistoryForReaders::page(), so the object is read
+ * audit rows come from the readable object history (ReadableObjectHistoryInterface::page()), so the object is read
  * with the caller's RBAC and organisation, the doelbinding guard runs, and a
  * summary names only the properties the caller may see. A caller who may not
  * read the object gets no audit rows. Whether this caller may see the object
@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ActivityProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,13 +66,13 @@ class ActivityFeedService {
 	 * Constructor.
 	 *
 	 * @param ActivityFeedMerge $merge    Decides order, bounds and the cursor.
-	 * @param ObjectHistoryForReaders $history The object's history, as this caller is given it.
+	 * @param ReadableObjectHistoryInterface $history The object's history, as this caller is given it.
 	 * @param ActivityProvider  $activity The NC Activity rows marked for this object.
 	 * @param LoggerInterface   $logger   Logger.
 	 */
 	public function __construct(
 		private readonly ActivityFeedMerge $merge,
-		private readonly ObjectHistoryForReaders $history,
+		private readonly ReadableObjectHistoryInterface $history,
 		private readonly ActivityProvider $activity,
 		private readonly LoggerInterface $logger,
 	) {
@@ -196,7 +196,7 @@ class ActivityFeedService {
 	 * them at the query would make the toggle unable to bring them back
 	 * without a second, differently shaped read.
 	 *
-	 * The history is asked for the whole trail: ObjectHistoryForReaders reads
+	 * The history is asked for the whole trail: the readable object history reads
 	 * and redacts the whole trail before it pages anyway, so a limit there
 	 * saves nothing, and a limit taken BEFORE hidden reads and the cursor are
 	 * applied spends the page on rows the reader never sees (see bounded()).
@@ -205,7 +205,7 @@ class ActivityFeedService {
 	 *
 	 * @return array<int,array<string,mixed>> The rows, newest first, or none when the caller may not read the object.
 	 *
-	 * @throws \OCA\OpenRegister\Service\Audit\PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface When the schema asks for a purpose and none usable was named.
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md
 	 */

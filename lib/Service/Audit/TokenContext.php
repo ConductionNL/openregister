@@ -22,7 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenClaimInterface;
 use Throwable;
 
 /**
@@ -45,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
-class TokenContext implements CallingTokenInterface {
+class TokenContext implements CallingTokenInterface, TokenClaimInterface {
 	/**
 	 * The identity the authorisation layer claimed for this request.
 	 *

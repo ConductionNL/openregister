@@ -22,9 +22,9 @@ use OC\AppFramework\Middleware\Security\Exceptions\SecurityException;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
-use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenClaimInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
@@ -113,7 +113,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *                                 endpoint's users/groups allow-list
 	 * @param ConsumerMapperInterface $consumerMapper Consumer database mapper
 	 * @param \OCA\OpenRegister\Service\Rbac\TokenGrantSource|null $tokenGrantSource What the calling token may do
-	 * @param TokenContext|null $tokenContext Carries the calling token to the audit writer
+	 * @param TokenClaimInterface|null $tokenContext Carries the calling token to the audit writer
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for jti replay refusal
 	 * @param IRequest|null $request The current request (the OAuth Bearer guard)
 	 */
@@ -126,7 +126,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		// only one would have compiled, and quietly disabled the other's
 		// feature on an authorisation path.
 		private readonly ?\OCA\OpenRegister\Service\Rbac\TokenGrantSource $tokenGrantSource = null,
-		private readonly ?TokenContext $tokenContext = null,
+		private readonly ?TokenClaimInterface $tokenContext = null,
 		private readonly ?ICacheFactory $cacheFactory = null,
 		private readonly ?IRequest $request = null,
 	) {
@@ -228,7 +228,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * Tell the audit writer which consumer's token opened this request.
 	 *
 	 * The authorisation layer is the ONLY place that knows this. A JWT presents
-	 * no Nextcloud app password, so the resolver behind TokenContext finds
+	 * no Nextcloud app password, so the resolver behind the audit token context finds
 	 * nothing to work with, and by the time the save path writes an audit row
 	 * the issuer is long out of scope. Without this call a koppeling
 	 * authenticating by JWT writes rows that cannot say which koppeling wrote
