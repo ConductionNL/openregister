@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware\Support;
 
 use Closure;
+use Psr\Container\ContainerInterface;
 
 /**
  * Boots Nextcloud for one lean objects read without `OC::init()`.
@@ -73,6 +74,8 @@ final class LeanBoot {
 	 * @param string               $baseSource The source of `lib/base.php`.
 	 *
 	 * @return string|null The reason to use the normal boot, or null when the minimal boot may run.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function preflight(array $config, array $ocVersion, string $host, string $baseSource): ?string {
 		if (($config[self::SYSTEM_FLAG] ?? false) !== true) {
@@ -112,6 +115,8 @@ final class LeanBoot {
 	 * @param string               $host   The requested host, without port.
 	 *
 	 * @return bool True when the host is literally trusted.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function trustedHost(array $config, string $host): bool {
 		if ($host === '' || isset($config['overwritehost']) === true || isset($config['trusted_proxies']) === true) {
@@ -138,6 +143,8 @@ final class LeanBoot {
 	 * @param string $source The source of `lib/base.php`.
 	 *
 	 * @return bool True when the source can be loaded without running `init()`.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function strippable(string $source): bool {
 		return substr_count($source, "\n" . self::INIT_CALL) === 1
@@ -150,6 +157,8 @@ final class LeanBoot {
 	 * @param string $source The source of `lib/base.php`, {@see self::strippable()}.
 	 *
 	 * @return string The source that declares `OC` and runs nothing.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function strip(string $source): string {
 		$trimmed = rtrim($source);
@@ -162,6 +171,8 @@ final class LeanBoot {
 	 * @param string $configDir The config directory, with a trailing slash.
 	 *
 	 * @return array<string, mixed> The merged config, empty when config.php is missing.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function readConfig(string $configDir): array {
 		$merged = [];
@@ -176,10 +187,12 @@ final class LeanBoot {
 				continue;
 			}
 
-			$CONFIG = [];
-			include $file;
-			if (is_array($CONFIG) === true) {
-				$merged = array_merge($merged, $CONFIG);
+			$values = (static function (string $configFile): mixed {
+				include $configFile;
+				return (get_defined_vars()['CONFIG'] ?? null);
+			})($file);
+			if (is_array($values) === true) {
+				$merged = array_merge($merged, $values);
 			}
 		}
 
@@ -194,6 +207,8 @@ final class LeanBoot {
 	 * @param string               $source The source of `lib/base.php`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function loadOcClass(string $root, array $config, string $source): void {
 		$dataDir = rtrim((string)($config['datadirectory'] ?? ($root . '/data')), '/');
@@ -225,16 +240,18 @@ final class LeanBoot {
 	}//end loadOcClass()
 
 	/**
-	 * Boot: everything of `OC::init()` a stateless objects read needs, nothing else.
+	 * Boot: everything of `OC::init()` a stateless objects read needs before any app is registered.
 	 *
 	 * @param string $root The Nextcloud root.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function boot(string $root): void {
 		\OC::setRequiredIniValues();
 		self::inOc(
-			static function (): void {
+			closure: static function (): void {
 				static::handleAuthHeaders();
 			}
 		);
@@ -245,38 +262,52 @@ final class LeanBoot {
 		);
 		date_default_timezone_set('UTC');
 
-		\OC::$SERVERROOT = $root;
-		\OC::$CLI        = false;
+		\OC::$SERVERROOT         = $root;
+		\OC::$CLI                = false;
 		\OC::$composerAutoloader = require_once $root . '/lib/composer/autoload.php';
-		\OC::$composerAutoloader->setApcuPrefix(null);
+		\OC::$composerAutoloader->setApcuPrefix(apcuPrefix: null);
 		\OC::initPaths();
 		require_once $root . '/3rdparty/autoload.php';
 
 		$config = self::inOc(
-			static function (): \OC\Config {
+			closure: static function (): \OC\Config {
 				return static::$config;
 			}
 		);
-		\OC\AppFramework\Utility\SimpleContainer::$useLazyObjects = (bool)$config->getValue('enable_lazy_objects', true);
-		\OC::$server = new \OC\Server(\OC::$WEBROOT, $config);
+		\OC\AppFramework\Utility\SimpleContainer::$useLazyObjects = (bool)$config->getValue(key: 'enable_lazy_objects', default: true);
+		\OC::$server = new \OC\Server(webRoot: \OC::$WEBROOT, config: $config);
 		\OC::$server->boot();
 
 		self::installErrorHandlers();
-		register_shutdown_function([\OCP\Server::get(\OCP\ITempManager::class), 'clean']);
-		register_shutdown_function([\OCP\Server::get(\OCP\Lock\ILockingProvider::class), 'releaseAll']);
+		register_shutdown_function([self::container()->get(\OCP\ITempManager::class), 'clean']);
+		register_shutdown_function([self::container()->get(\OCP\Lock\ILockingProvider::class), 'releaseAll']);
 	}//end boot()
+
+	/**
+	 * The booted server container.
+	 *
+	 * @return ContainerInterface Nextcloud's server container.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function container(): ContainerInterface {
+		return \OC::$server;
+	}//end container()
 
 	/**
 	 * Register core, OpenRegister and the authentication apps, set up the user backends and send the
 	 * security headers: the rest of the minimal boot, once the checks after {@see self::boot()} passed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function registerMinimal(): void {
-		$appManager = \OCP\Server::get(\OCP\App\IAppManager::class);
+		$container  = self::container();
+		$appManager = $container->get(\OCP\App\IAppManager::class);
 		$apps       = ['core', 'openregister'];
 		foreach ($appManager->getEnabledApps() as $appId) {
-			if ($appId !== 'openregister' && $appManager->isType($appId, ['authentication', 'prelogin']) === true) {
+			if ($appId !== 'openregister' && $appManager->isType(app: $appId, types: ['authentication', 'prelogin']) === true) {
 				$apps[] = $appId;
 			}
 		}
@@ -284,70 +315,81 @@ final class LeanBoot {
 		self::register(apps: $apps);
 
 		// Users and groups: the database backends and the configured extra backends, as OC::init() does.
-		\OCP\Server::get(\OCP\IUserManager::class)->registerBackend(new \OC\User\Database());
-		\OCP\Server::get(\OCP\IGroupManager::class)->addBackend(new \OC\Group\Database());
+		$container->get(\OCP\IUserManager::class)->registerBackend(backend: new \OC\User\Database());
+		$container->get(\OCP\IGroupManager::class)->addBackend(backend: new \OC\Group\Database());
 		\OC_User::setupBackends();
 
 		self::inOc(
-			static function (): void {
+			closure: static function (): void {
 				static::addSecurityHeaders();
 			}
 		);
 	}//end registerMinimal()
 
 	/**
-	 * Load (boot) the authentication apps registered by {@see self::boot()}, as the normal stack does first.
+	 * Load (boot) the authentication apps {@see self::registerMinimal()} registered, as the normal stack
+	 * does before it authenticates anyone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function loadAuthenticationApps(): void {
-		\OCP\Server::get(\OCP\App\IAppManager::class)->loadApps(['authentication']);
+		self::container()->get(\OCP\App\IAppManager::class)->loadApps(types: ['authentication']);
 	}//end loadAuthenticationApps()
 
 	/**
-	 * After a minimal boot: run the rest of `OC::init()` and let `OC::handleRequest()` answer.
+	 * After {@see self::boot()}: run the rest of `OC::init()` and let `OC::handleRequest()` answer.
 	 *
-	 * Used when a check that needs the booted server says the lean path must not serve. Mirrors the part of
-	 * `OC::init()` that {@see self::boot()} skips, in the same order.
+	 * Used when a check that needs the booted server says the minimal boot must not serve. Mirrors, in the
+	 * same order, the part of `OC::init()` that {@see self::boot()} skips.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function completeAndHandle(): void {
-		$appManager = \OCP\Server::get(\OCP\App\IAppManager::class);
+		$container  = self::container();
+		$appManager = $container->get(\OCP\App\IAppManager::class);
 		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
 
-		$systemConfig = \OCP\Server::get(\OC\SystemConfig::class);
-		$config       = \OCP\Server::get(\OCP\IConfig::class);
-		$appManager->loadApps(['session']);
+		$systemConfig = $container->get(\OC\SystemConfig::class);
+		$config       = $container->get(\OCP\IConfig::class);
+		$appManager->loadApps(types: ['session']);
 		\OC::initSession();
 		\OC::checkConfig();
-		\OC::checkInstalled($systemConfig);
+		\OC::checkInstalled(systemConfig: $systemConfig);
 		self::inOc(
-			static function () use ($config): void {
-				static::performSameSiteCookieProtection($config);
+			closure: static function () use ($config): void {
+				static::performSameSiteCookieProtection(config: $config);
+				static::addSecurityHeaders();
 			}
 		);
 
-		$errors = \OC_Util::checkServer($systemConfig);
+		$errors = \OC_Util::checkServer(config: $systemConfig);
 		if (count($errors) > 0) {
 			http_response_code(503);
-			\OCP\Server::get(\OCP\Template\ITemplateManager::class)->printGuestPage('', 'error', ['errors' => $errors]);
+			$container->get(\OCP\Template\ITemplateManager::class)->printGuestPage(
+				application: '',
+				name: 'error',
+				parameters: ['errors' => $errors]
+			);
 			exit();
 		}
 
-		\OCP\Server::get(\OCP\IUserManager::class)->registerBackend(new \OC\User\Database());
-		\OCP\Server::get(\OCP\IGroupManager::class)->addBackend(new \OC\Group\Database());
+		$container->get(\OCP\IUserManager::class)->registerBackend(backend: new \OC\User\Database());
+		$container->get(\OCP\IGroupManager::class)->addBackend(backend: new \OC\Group\Database());
 		\OCP\Util::connectHook(
-			'\OCA\Files_Sharing\API\Server2Server',
-			'preLoginNameUsedAsUserName',
-			'\OC\User\Database',
-			'preLoginNameUsedAsUserName'
+			signalClass: '\OCA\Files_Sharing\API\Server2Server',
+			signalName: 'preLoginNameUsedAsUserName',
+			slotClass: '\OC\User\Database',
+			slotName: 'preLoginNameUsedAsUserName'
 		);
 		\OC_User::setupBackends();
-		\OC::registerCleanupHooks($systemConfig);
-		\OC::registerShareHooks($systemConfig);
+		\OC::registerCleanupHooks(systemConfig: $systemConfig);
+		\OC::registerShareHooks(systemConfig: $systemConfig);
 		self::inOc(
-			static function (): void {
+			closure: static function (): void {
 				static::registerEncryptionWrapperAndHooks();
 				static::registerAccountHooks();
 				static::registerResourceCollectionHooks();
@@ -356,12 +398,7 @@ final class LeanBoot {
 				static::registerAppRestrictionsHooks();
 			}
 		);
-		$appManager->loadApp('settings');
-		self::inOc(
-			static function (): void {
-				static::addSecurityHeaders();
-			}
-		);
+		$appManager->loadApp(app: 'settings');
 
 		\OC::handleRequest();
 	}//end completeAndHandle()
@@ -380,7 +417,8 @@ final class LeanBoot {
 		}
 
 		self::$registered = array_merge(self::$registered, $apps);
-		$coordinator      = \OCP\Server::get(\OC\AppFramework\Bootstrap\Coordinator::class);
+		$coordinator      = self::container()->get(\OC\AppFramework\Bootstrap\Coordinator::class);
+		// The coordinator registers a list of apps only through its private registerApps().
 		Closure::bind(
 			static function (\OC\AppFramework\Bootstrap\Coordinator $coordinator, array $apps): void {
 				$coordinator->registerApps($apps);
@@ -396,8 +434,9 @@ final class LeanBoot {
 	 * @return void
 	 */
 	private static function installErrorHandlers(): void {
-		$errorHandler = new \OC\Log\ErrorHandler(\OCP\Server::get(\Psr\Log\LoggerInterface::class));
-		if (\OCP\Server::get(\OCP\IConfig::class)->getSystemValueBool('debug', false) === true) {
+		$container    = self::container();
+		$errorHandler = new \OC\Log\ErrorHandler(logger: $container->get(\Psr\Log\LoggerInterface::class));
+		if ($container->get(\OCP\IConfig::class)->getSystemValueBool(key: 'debug', default: false) === true) {
 			set_error_handler([$errorHandler, 'onAll'], E_ALL);
 		} else {
 			set_error_handler([$errorHandler, 'onError']);

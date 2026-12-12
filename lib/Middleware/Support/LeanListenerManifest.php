@@ -138,6 +138,8 @@ final class LeanListenerManifest {
 	 * @param array<string, string> $appVersions App id to installed version.
 	 *
 	 * @return string The cache key.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function foreignKey(array $appVersions): string {
 		ksort($appVersions);
@@ -154,6 +156,8 @@ final class LeanListenerManifest {
 	 * @param IEventDispatcher $dispatcher The event dispatcher of a fully booted request.
 	 *
 	 * @return list<string>|null The event names, sorted; null when the dispatcher cannot be inspected.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function foreignEvents(IEventDispatcher $dispatcher): ?array {
 		if (method_exists($dispatcher, 'getSymfonyDispatcher') === false) {
@@ -184,6 +188,8 @@ final class LeanListenerManifest {
 	 * @param mixed $listener A listener as the Symfony dispatcher holds it.
 	 *
 	 * @return string The class name, or empty.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function owner(mixed $listener): string {
 		if (is_array($listener) === true) {
@@ -193,18 +199,30 @@ final class LeanListenerManifest {
 		if ($listener instanceof \Closure) {
 			$function = new \ReflectionFunction($listener);
 			$scope    = $function->getClosureScopeClass();
-			return $scope === null ? '' : $scope->getName();
+			if ($scope === null) {
+				return '';
+			}
+
+			return $scope->getName();
+		}
+
+		if (is_string($listener) === true) {
+			return $listener;
 		}
 
 		if (is_object($listener) === false) {
-			return is_string($listener) === true ? $listener : '';
+			return '';
 		}
 
 		// Nextcloud wraps a registered listener class in a ServiceEventListener; the class it names counts.
 		$reflection = new \ReflectionObject($listener);
 		if ($reflection->hasProperty('class') === true) {
 			$class = $reflection->getProperty('class')->getValue($listener);
-			return is_string($class) === true ? ltrim($class, '\\') : '';
+			if (is_string($class) === false) {
+				return '';
+			}
+
+			return ltrim($class, '\\');
 		}
 
 		return $listener::class;
@@ -217,6 +235,8 @@ final class LeanListenerManifest {
 	 * @param list<string> $events The events with foreign listeners.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function recordForeign(string $key, array $events): void {
 		if ($this->cache->get($key) === $events) {
@@ -232,6 +252,8 @@ final class LeanListenerManifest {
 	 * @param string $key The cache key, {@see self::foreignKey()}.
 	 *
 	 * @return bool True only for a recorded empty list; false when nothing was recorded yet.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function noForeignListeners(string $key): bool {
 		return $this->cache->get($key) === [];
