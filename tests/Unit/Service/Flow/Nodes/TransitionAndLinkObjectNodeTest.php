@@ -64,7 +64,7 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 	 * @return LinkObjectNode
 	 */
 	private function link(): LinkObjectNode {
-		return new LinkObjectNode($this->objects, $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class));
+		return new LinkObjectNode($this->objects, $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class), new \OCA\OpenRegister\Service\WriteCauseLookup());
 	}//end link()
 
 	/**
@@ -133,6 +133,28 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 
 		$this->link()->execute(new FlowNodeCall(items: [$this->item()], config: ['handoff' => 'convert-to-case'], context: []));
 	}//end testAHandOverWithoutItsTargetAppFailsVisibly()
+
+	public function testAnyOtherHandOverRefusalFailsTheStepWithItsOwnMessage(): void {
+		$this->handoffs->method('execute')
+			->willThrowException(new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'The schema declares no handoff convert-to-case.'));
+
+		try {
+			$this->link()->execute(new FlowNodeCall(items: [$this->item()], config: ['handoff' => 'convert-to-case'], context: []));
+			$this->fail('the refused handoff did not fail the step');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The schema declares no handoff convert-to-case.', $e->getMessage());
+			$this->assertInstanceOf(HandoffException::class, $e->getPrevious());
+		}
+	}//end testAnyOtherHandOverRefusalFailsTheStepWithItsOwnMessage()
+
+	public function testAHandOverOfAnItemThatNamesNoObjectFails(): void {
+		$this->handoffs->expects($this->never())->method('execute');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The link step could not tell which object the item is.');
+
+		$this->link()->execute(new FlowNodeCall(items: [FlowItems::item(json: ['title' => 'Zonder id'])], config: ['handoff' => 'convert-to-case'], context: []));
+	}//end testAHandOverOfAnItemThatNamesNoObjectFails()
 
 	public function testAHandOverCarriesTheHandoffsAnswer(): void {
 		$this->handoffs->method('execute')->willReturn(['status' => 'executed', 'target' => ['uuid' => 'case-1']]);

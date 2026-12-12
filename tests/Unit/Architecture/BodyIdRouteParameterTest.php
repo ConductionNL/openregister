@@ -33,7 +33,7 @@ class BodyIdRouteParameterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTimeTrackerLinkRouteDoesNotNameItsObjectId(): void {
-		$declared = require dirname(path: __DIR__, levels: 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(path: __DIR__, levels: 3) . '/appinfo/routes.php');
 		$urls     = [];
 		foreach (($declared['routes'] ?? []) as $route) {
 			if (($route['name'] ?? '') === 'timeTrackerLinks#link') {

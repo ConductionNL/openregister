@@ -136,6 +136,15 @@ final class SecondFactorReadGateTest extends TestCase {
 		$this->assertSame("Reading register 'Register 2' requires a verified second factor", $refusal);
 	}//end testARegisterHoldingTheSchemaDeclaresIt()
 
+	public function testAnUnsavedSchemaIsNotLookedUpInTheRegisters(): void {
+		// Were the registers asked, their failure would require the factor.
+		$this->registersFail = true;
+		$schema = $this->schema(declares: false);
+		$schema->setId(null);
+
+		$this->assertNull($this->gate()->readRefusal($schema, 'bea'));
+	}//end testAnUnsavedSchemaIsNotLookedUpInTheRegisters()
+
 	public function testUnreadableRegistersRequireTheFactor(): void {
 		$this->registersFail = true;
 

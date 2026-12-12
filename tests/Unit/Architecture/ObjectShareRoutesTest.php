@@ -44,7 +44,7 @@ class ObjectShareRoutesTest extends TestCase {
 	 * @return string|null The route name, or null when none matches.
 	 */
 	private function firstRouteFor(string $verb, string $url): ?string {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 		$wanted   = preg_replace('/\{[^}]+\}/', '{}', $url);
 		foreach (($declared['routes'] ?? []) as $route) {
 			$path = preg_replace('/\{[^}]+\}/', '{}', (string) ($route['url'] ?? ''));
