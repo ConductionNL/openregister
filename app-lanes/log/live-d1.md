@@ -1,2 +1,3 @@
 - 2026-12-12T20:41:35Z START live-d1 run (scheduled 20:40Z, first run). Own-scope CLOUD rows unchanged (RUBEN/EXTERNAL/release-bound per live-n1/live-c1). START OVERFLOW cov-pw-d1 20:38Z NOTE CnChildRecordsField line Unit price edit dropped on Save, lease xrepo-ncvue-childrecords-unit-price, branch app-lane/live-d1/childrecords-unit-price. [skip ci]
 - 2026-12-12T20:45:54Z PR nextcloud-vue#3544 (MERGE PLEASE queued): CnFormDialog child rows of an @self-id record were never saved (cov-pw-d1 NOTE). jest red/green. Not live. [skip ci]
+- 2026-12-12T20:47:17Z PR nextcloud-vue#3545 (MERGE PLEASE queued): CnChildRecordsField cell aria-label + normalizeMetricFormat sibling decimals (cov-pw-d1 NOTE). jest red/green. Not live. [skip ci]
