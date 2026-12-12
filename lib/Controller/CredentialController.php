@@ -839,6 +839,12 @@ class CredentialController extends Controller {
 			);
 		}
 
+		// An entry without a permission means `use`, the only thing a credential share
+		// grants; stored as null it failed the schema (permission is a string) with a 500.
+		foreach ($valid as $index => $entry) {
+			$valid[$index]['permission'] = ($entry['permission'] ?? 'use');
+		}
+
 		$data = $existing->getObject();
 		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $valid;
 		$data = $this->services->tokens->shareDeriver->apply(object: $data);

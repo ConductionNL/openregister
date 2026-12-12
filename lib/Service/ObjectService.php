@@ -166,6 +166,8 @@ use OCA\OpenRegister\Service\Object\SavedScopeIds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use Closure;
+use Error;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
@@ -357,7 +359,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ObjectRemovalServices
      */
-    private readonly ObjectRemovalServices $removal;
+    private ObjectRemovalServices $removal;
 
     /**
      * Storage collaborators (object folders, cache handler, object sources), the platform bundle's own group.
@@ -385,14 +387,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var SaveObjectInterface
      */
-    private readonly SaveObjectInterface $saveHandler;
+    private SaveObjectInterface $saveHandler;
 
     /**
      * Collaborator taken from the save bundle.
      *
      * @var SaveObjects
      */
-    private readonly SaveObjects $saveObjectsHandler;
+    private SaveObjects $saveObjectsHandler;
 
     /**
      * Search collaborators (search query, query, facets), the query bundle's own group.
@@ -406,14 +408,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ValidateObjectInterface
      */
-    private readonly ValidateObjectInterface $validateHandler;
+    private ValidateObjectInterface $validateHandler;
 
     /**
      * Collaborator taken from the history bundle.
      *
      * @var LockHandler
      */
-    private readonly LockHandler $lockHandler;
+    private LockHandler $lockHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -427,7 +429,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ValidationHandler
      */
-    private readonly ValidationHandler $validationHandler;
+    private ValidationHandler $validationHandler;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -490,36 +492,55 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var SaveBoundaryInterface|null
      */
-    private readonly ?SaveBoundaryInterface $autoTransitions;
+    private ?SaveBoundaryInterface $autoTransitions;
+
+    /**
+     * The properties the write bundle fills. Not readonly: they are filled once, either by the constructor or
+     * on first use from the deferred bundle ({@see self::__get()}), and never reassigned.
+     */
+    private const WRITE_PROPERTIES = [
+        'removal',
+        'saveHandler',
+        'saveObjectsHandler',
+        'validateHandler',
+        'lockHandler',
+        'validationHandler',
+        'autoTransitions',
+    ];
+
+    /**
+     * Builds the write bundle on the first use of a write property; null once built, or when it came built.
+     *
+     * @var Closure(): ObjectWriteServices|null
+     */
+    private ?Closure $deferredWrite = null;
 
     /**
      * Constructor for ObjectService.
      *
-     * The collaborators arrive in four autowired bundles; each is unpacked into
-     * its own property here, except the caller bundle, which is kept whole.
+     * The collaborators arrive in four bundles; each is unpacked into its own
+     * property here, except the caller bundle, which is kept whole. The write
+     * bundle may arrive as a factory (the container registers one): its
+     * properties are then filled on first use, so a read never builds the save,
+     * removal and history handlers.
      *
-     * @param ObjectWriteServices    $write    Save, removal and history handlers.
-     * @param ObjectQueryServices    $query    Read, search and shaping handlers.
-     * @param ObjectAccessServices   $access   Caller identity and authorisation.
-     * @param ObjectPlatformServices $platform Mappers, storage and runtime services.
+     * @param ObjectWriteServices|Closure $write Save, removal and history handlers, or a factory of them.
+     * @param ObjectQueryServices         $query    Read, search and shaping handlers.
+     * @param ObjectAccessServices        $access   Caller identity and authorisation.
+     * @param ObjectPlatformServices      $platform Mappers, storage and runtime services.
      */
     public function __construct(
-        ObjectWriteServices $write,
+        ObjectWriteServices|Closure $write,
         ObjectQueryServices $query,
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->removal = $write->removal;
+        $this->takeWrite(write: $write);
         $this->storage = $platform->storage;
         $this->read = $query->read;
         $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->saveHandler = $write->save->saveHandler;
-        $this->saveObjectsHandler = $write->save->saveObjectsHandler;
         $this->search = $query->search;
-        $this->validateHandler = $write->save->validateHandler;
-        $this->lockHandler = $write->history->lockHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
-        $this->validationHandler = $write->save->validationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
@@ -528,7 +549,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->logger = $platform->runtime->logger;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
-        $this->autoTransitions = $write->history->autoTransitions;
 
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
             registerMapper: $this->registerMapper,
@@ -540,6 +560,71 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             context: ['file' => __FILE__, 'line' => __LINE__]
         );
     }//end __construct()
+
+    /**
+     * Fill the write properties now, or leave them unset until first use when the bundle is a factory.
+     *
+     * @param ObjectWriteServices|Closure $write The bundle, or a factory of it.
+     *
+     * @return void
+     */
+    private function takeWrite(ObjectWriteServices|Closure $write): void
+    {
+        if ($write instanceof ObjectWriteServices) {
+            $this->assignWrite(write: $write);
+            return;
+        }
+
+        // An unset typed property sends its first read to __get(), which builds the bundle.
+        foreach (self::WRITE_PROPERTIES as $property) {
+            unset($this->$property);
+        }
+
+        $this->deferredWrite = $write;
+    }//end takeWrite()
+
+    /**
+     * Fill the write properties from the bundle.
+     *
+     * @param ObjectWriteServices $write The bundle.
+     *
+     * @return void
+     */
+    private function assignWrite(ObjectWriteServices $write): void
+    {
+        $this->removal = $write->removal;
+        $this->saveHandler = $write->save->saveHandler;
+        $this->saveObjectsHandler = $write->save->saveObjectsHandler;
+        $this->validateHandler = $write->save->validateHandler;
+        $this->lockHandler = $write->history->lockHandler;
+        $this->validationHandler = $write->save->validationHandler;
+        $this->autoTransitions = $write->history->autoTransitions;
+    }//end assignWrite()
+
+    /**
+     * Build the deferred write bundle on the first read of one of its properties from this class.
+     *
+     * Only a write property, only while it is still deferred, and only from inside ObjectService: any other
+     * read is refused as PHP refuses reading a private property.
+     *
+     * @param string $name The property read.
+     *
+     * @return mixed The property's value.
+     *
+     * @throws Error For any other property, or a read from outside this class.
+     */
+    public function __get(string $name): mixed
+    {
+        $factory = $this->deferredWrite;
+        $caller  = (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['class'] ?? '');
+        if ($factory === null || in_array($name, self::WRITE_PROPERTIES, true) === false || is_a($caller, self::class, true) === false) {
+            throw new Error('Cannot access private property '.self::class.'::$'.$name);
+        }
+
+        $this->deferredWrite = null;
+        $this->assignWrite(write: $factory());
+        return $this->$name;
+    }//end __get()
 
     /**
      * The id of the register this service is set to, or null when none is set.
@@ -3798,17 +3883,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $messages = [];
-
         $incompleteness = $this->notSupplied()->validate(object: $object, schema: $this->currentSchema);
-        foreach ($incompleteness as $violation) {
-            $messages[] = $violation['message'];
-        }
-
-        $groups = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
-        foreach ($groups as $violation) {
-            $messages[] = $violation['message'];
-        }
+        $groups         = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
 
         // A geometry is checked on every write, like the bounds above: a
         // polygon that does not close cannot be searched or drawn, and the
@@ -3817,28 +3893,82 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             object: $object,
             schema: $this->currentSchema
         );
-        foreach ($geometries as $property => $errors) {
-            $messages[] = sprintf("Property '%s' is not a valid geometry: %s.", $property, implode('; ', $errors));
-        }
 
+        $messages = array_merge(
+            $this->violationMessages(violations: $incompleteness),
+            $this->violationMessages(violations: $groups),
+            $this->geometryMessages(geometries: $geometries)
+        );
         if ($messages === []) {
             return;
         }
 
+        $this->refuseDeclaredShapes(
+            messages: $messages,
+            violations: ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries]
+        );
+    }//end enforceDeclaredShapes()
+
+    /**
+     * Log and refuse a write whose repeating groups, not-supplied record or geometries are invalid.
+     *
+     * @param string[]             $messages   The refusal messages, in order.
+     * @param array<string, array> $violations The groups, incompleteness and geometries findings.
+     *
+     * @return never
+     *
+     * @throws ValidationException Always.
+     */
+    private function refuseDeclaredShapes(array $messages, array $violations): never
+    {
         $this->logger->info(
             message: '[ObjectService] repeating-group / not-supplied / geometry enforcement rejected the write',
             context: [
                 'file'           => __FILE__,
                 'line'           => __LINE__,
-                'schemaId'       => $this->currentSchema->getId(),
-                'groups'         => $groups,
-                'incompleteness' => $incompleteness,
-                'geometries'     => $geometries,
+                'schemaId'       => $this->currentSchema?->getId(),
+                'groups'         => $violations['groups'],
+                'incompleteness' => $violations['incompleteness'],
+                'geometries'     => $violations['geometries'],
             ]
         );
 
         throw new ValidationException(message: implode(' ', $messages));
-    }//end enforceDeclaredShapes()
+    }//end refuseDeclaredShapes()
+
+    /**
+     * The messages of a list of shape violations, in order.
+     *
+     * @param array<int, array{message: string}> $violations The violations.
+     *
+     * @return string[]
+     */
+    private function violationMessages(array $violations): array
+    {
+        $messages = [];
+        foreach ($violations as $violation) {
+            $messages[] = $violation['message'];
+        }
+
+        return $messages;
+    }//end violationMessages()
+
+    /**
+     * One refusal message per property whose geometry is not valid.
+     *
+     * @param array<string, string[]> $geometries The geometry errors, per property.
+     *
+     * @return string[]
+     */
+    private function geometryMessages(array $geometries): array
+    {
+        $messages = [];
+        foreach ($geometries as $property => $errors) {
+            $messages[] = sprintf("Property '%s' is not a valid geometry: %s.", $property, implode('; ', $errors));
+        }
+
+        return $messages;
+    }//end geometryMessages()
 
     /**
      * Enforce JSON-Schema `readOnly: true` and `immutable: true` on the
@@ -4472,10 +4602,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // so the MagicMapper lookups below can only miss, and a scoped miss
         // would be rethrown as "not found" before the delete handler's
         // provider dispatch runs.
-        $sourcedSchema = null;
-        if ($this->currentSchema !== null && $this->currentSchema->getObjectSource() !== null) {
-            $sourcedSchema = $this->currentSchema;
-        }
+        $sourcedSchema = $this->sourcedCurrentSchema();
 
         $this->rejectRefusedDelete(request: $request, sourcedSchema: $sourcedSchema);
 
@@ -4495,21 +4622,48 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
         return $this->removal->deleteHandler->deleteObject(
-            request: new DeletionRequest(
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                uuid: $request->uuid,
-                options: new DeletionOptions(
-                    scoped: $request->scoped,
-                    permanent: $permanent,
-                    actingUserId: $request->actingUserId(),
-                    reach: $request->reach
-                )
-            ),
+            request: $this->deletionRequest(request: $request, permanent: $permanent),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
     }//end deleteWithinScope()
+
+    /**
+     * The current schema when an object source serves it; null otherwise.
+     *
+     * @return Schema|null
+     */
+    private function sourcedCurrentSchema(): ?Schema
+    {
+        if ($this->currentSchema !== null && $this->currentSchema->getObjectSource() !== null) {
+            return $this->currentSchema;
+        }
+
+        return null;
+    }//end sourcedCurrentSchema()
+
+    /**
+     * The delete handler's request for a scoped delete in the current register and schema.
+     *
+     * @param ObjectDeleteRequest $request   The delete as the caller asked it.
+     * @param bool                $permanent Whether the object is removed for good.
+     *
+     * @return DeletionRequest
+     */
+    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent): DeletionRequest
+    {
+        return new DeletionRequest(
+            register: $this->currentRegister,
+            schema: $this->currentSchema,
+            uuid: $request->uuid,
+            options: new DeletionOptions(
+                scoped: $request->scoped,
+                permanent: $permanent,
+                actingUserId: $request->actingUserId(),
+                reach: $request->reach
+            )
+        );
+    }//end deletionRequest()
 
     /**
      * Resolve a delete call's register and schema onto the current context.
@@ -5831,26 +5985,59 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $result['@self']['multi']   = $_multitenancy;
         $result['@self']['deleted'] = $options->deleted;
 
-        $result = $this->extendSearchResult(result: $result, query: $query);
-        // `_snippet=true` adds `@self.snippet` to each row (search-dutch-language-quality
-        // REQ-SDL-002); without it the result is returned untouched.
-        if (SearchSnippetAttacher::asked(query: $query) === true) {
-            $result = (new SearchSnippetAttacher(
-                schemas: $this->schemaMapper,
-                snippets: $this->snippetBuilder(),
-                content: $this->contentSnippetFinder()
-            ))->attach(result: $result, query: $query);
-        }
+        $result = $this->attachSearchSnippets(
+            result: $this->extendSearchResult(result: $result, query: $query),
+            query: $query
+        );
 
-        (new SearchTrailRecorder(
-            searchQueryHandler: $this->search->searchQueryHandler,
-            logger: $this->logger,
-            startTime: $searchStartTime
-        ))->record(query: $query, result: $result);
-        $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
+        $this->recordSearch(query: $query, result: $result, startTime: $searchStartTime);
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * Add `@self.snippet` to each row when the query asks `_snippet=true`
+     * (search-dutch-language-quality REQ-SDL-002); otherwise the result is returned untouched.
+     *
+     * @param array<string, mixed> $result The paginated search result.
+     * @param array<string, mixed> $query  The scoped search query.
+     *
+     * @return array<string, mixed>
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SearchSnippetAttacher::asked() reads the query only.
+     */
+    private function attachSearchSnippets(array $result, array $query): array
+    {
+        if (SearchSnippetAttacher::asked(query: $query) === false) {
+            return $result;
+        }
+
+        return (new SearchSnippetAttacher(
+            schemas: $this->schemaMapper,
+            snippets: $this->snippetBuilder(),
+            content: $this->contentSnippetFinder()
+        ))->attach(result: $result, query: $query);
+    }//end attachSearchSnippets()
+
+    /**
+     * Record a finished search: its search trail (with the real response time) and the
+     * processing log of the objects it read.
+     *
+     * @param array<string, mixed> $query     The scoped search query.
+     * @param array<string, mixed> $result    The paginated search result.
+     * @param float                $startTime When the search started (microtime).
+     *
+     * @return void
+     */
+    private function recordSearch(array $query, array $result, float $startTime): void
+    {
+        (new SearchTrailRecorder(
+            searchQueryHandler: $this->search->searchQueryHandler,
+            logger: $this->logger,
+            startTime: $startTime
+        ))->record(query: $query, result: $result);
+        $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
+    }//end recordSearch()
 
     /**
      * The finder that quotes a content hit from a clean, published anonymised copy; null when it cannot be built.
@@ -6997,14 +7184,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
 
         // A move removes rows from the source and writes rows into the target.
-        $targetRegister = $this->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
-        $targetRegisterId = null;
-        if ($targetRegister instanceof Register) {
-            $targetRegisterId = $targetRegister->getId();
-        }
-
         $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
-        $this->rejectSharedMasterDataDelete(registerId: $targetRegisterId, schemaId: $targetSchema->getId());
+        $this->rejectSharedMasterDataDelete(
+            registerId: $this->migrationTargetRegisterId(migration: $migration),
+            schemaId: $targetSchema->getId()
+        );
 
         $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
         $report    = $this->removal->migrationHandler->migrateObjects(
@@ -7021,6 +7205,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
         );
     }//end migrate()
+
+    /**
+     * The id of a migration's target register; null when it does not resolve.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return int|null
+     */
+    private function migrationTargetRegisterId(ObjectMigration $migration): ?int
+    {
+        $targetRegister = $this->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
+        if ($targetRegister instanceof Register) {
+            return $targetRegister->getId();
+        }
+
+        return null;
+    }//end migrationTargetRegisterId()
 
     /**
      * The source table of a migration, or null when its register or schema does not resolve.
