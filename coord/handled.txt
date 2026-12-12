@@ -4681,3 +4681,6 @@ nextcloud-vue#3512
 nextcloud-vue#3516
 nextcloud-vue#3517
 dossiq#9565
+nextcloud-vue#3513
+stackiq#2608
+portaliq#4272
