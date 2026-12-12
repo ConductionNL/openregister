@@ -100,4 +100,3 @@ days, with `0` disabling it. Runs are operational data and grow without bound.
 - **WHEN** the queue call returns
 - **THEN** its status is `queued` and no step has been dispatched
 
-@e2e exclude run persistence is backend-only — covered by PHPUnit; the run-history surface is covered by #2070

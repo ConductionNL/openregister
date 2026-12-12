@@ -77,14 +77,12 @@ vocabulary SHALL publish the modifier. Export and import SHALL keep it.
 - **GIVEN** an administrator editing schema `klant` in the schema edit modal
 - **WHEN** the administrator gives property `contractEnd` the names "Einddatum contract" for `nl` and "Contract end date" for `en` and saves
 - **THEN** the stored property holds `titles: { "nl": "Einddatum contract", "en": "Contract end date" }` beside its `title`
-- @e2e exclude {the modal is covered by EditSchemaProperty.logic.spec.js; tests/e2e/ci/field-names-per-language.spec.ts reads the stored titles back over the API}
 
 #### Scenario: a bad language key is refused
 
 - **GIVEN** the same administrator
 - **WHEN** the schema is saved through `PUT /api/schemas/{id}` with `titles: { "dutch language": "Einddatum" }` on a property
 - **THEN** the save is refused with 422 naming the property and the key
-- @e2e exclude {API contract; covered by PropertyValidatorHandlerTest in task 1.1}
 
 ### Requirement: A schema read can answer names in the reader's language
 

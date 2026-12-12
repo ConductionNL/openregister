@@ -15,7 +15,6 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** register `zaken` with 40,000 cases
 - **WHEN** a functional administrator opens the operations page, writes a `zaken` query grouped by month of `startdatum` in the "Query" section and presses "Run"
 - **THEN** the section shows one row per month with its count, the number of rows, and the duration
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}
 
 #### Scenario: a mutation is refused before it runs
 
@@ -23,21 +22,18 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **WHEN** they run `mutation { deleteZaak(id: "00000000-0000-0000-0000-000000000000") { id } }` in the "Query" section
 - **THEN** the response is 400 with code `READ_ONLY`
 - **AND** no object is changed and no resolver ran
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}
 
 #### Scenario: a large result stops at the cap
 
 - **GIVEN** a query that would list 40,000 cases
 - **WHEN** a functional administrator runs it
 - **THEN** 1,000 rows are returned, `truncated` is true, and the section says the result was cut at 1,000 rows
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}
 
 #### Scenario: a caseworker cannot use the console
 
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/operations/query`
 - **THEN** the response is 403
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}
 
 ### Requirement: The result downloads as CSV or JSON
 
@@ -48,14 +44,12 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** the grouped query from the earlier scenario
 - **WHEN** the administrator presses "Download CSV"
 - **THEN** the browser saves `query-{date}.csv` with a header row and one line per month
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}
 
 #### Scenario: a formula in the data stays text
 
 - **GIVEN** a case whose `omschrijving` is `=HYPERLINK("http://example.org")`
 - **WHEN** an administrator downloads a query result that includes it as CSV
 - **THEN** the cell reads `'=HYPERLINK("http://example.org")`
-- @e2e exclude {specified only; task 2.1 covers it in tests/Unit/Controller/OperationsQueryControllerTest.php}
 
 ### Requirement: Every run and download is on the audit trail
 
@@ -67,4 +61,3 @@ Each console run SHALL write a `query.run` audit row and each download a `query.
 - **WHEN** an auditor reads `GET /api/audit-trails?action=query.export`
 - **THEN** the row names the administrator, the organisation, the query text and the variable name `bsn`
 - **AND** the citizen's number does not appear in the row
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/query-console.spec.ts}

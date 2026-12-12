@@ -307,7 +307,6 @@ The MCP standard endpoint SHALL require Nextcloud authentication: an app passwor
 - **GIVEN** an OAuth 2.1 client sends `POST /api/mcp` with `Authorization: Bearer <token>` that Nextcloud resolves to a user
 - **WHEN** the request reaches the controller
 - **THEN** it MUST be processed as that user, and MUST NOT be refused with `CORS requires basic auth`
-- @e2e exclude needs an OAuth provider app; covered by PHPUnit (the route carries no `@CORS`)
 
 #### Scenario: Missing authentication answers 401 with the challenges
 - **GIVEN** a client sends `POST /api/mcp` with no credentials
@@ -326,7 +325,6 @@ The app SHALL serve RFC 9728 protected-resource metadata for the MCP endpoint at
 #### Scenario: no authorization server known
 - **GIVEN** the setting is empty and the `oidc` app is not enabled
 - **THEN** `GET /api/mcp/oauth-protected-resource` MUST answer 404
-- @e2e exclude covered by PHPUnit
 
 ### Requirement: MCP Audit Logging
 All MCP protocol operations SHALL be logged via `Psr\Log\LoggerInterface` for debugging and operational visibility. Tool calls, session lifecycle events, and errors MUST produce structured log entries.
@@ -501,7 +499,6 @@ alternative is one bad app removing MCP from the instance.
 - **WHEN** discovery runs
 - **THEN** the built-in providers are still in the catalogue
 
-@e2e exclude discovery is backend-only — covered by PHPUnit
 
 ### Requirement: A definition tool holds the caller to the rights of the REST routes
 
@@ -511,13 +508,11 @@ The `openregister.schemas` and `openregister.registers` tools MUST apply the rig
 - **GIVEN** a signed-in user who is no administrator and in no group of the `manage` rule
 - **WHEN** the user calls the tool with create, update or delete
 - **THEN** the call MUST answer with a tool error and nothing MUST be written
-- @e2e exclude {provider unit tests, the MCP envelope has its own tests}
 
 #### Scenario: A manager adds a cross-organisation marker
 - **GIVEN** a member of a group the `manage` rule names, who is no administrator
 - **WHEN** the user sends an authorization with a new `crossOrganisation: true` rule, as an array or as JSON text
 - **THEN** the call MUST answer with a tool error and nothing MUST be written
-- @e2e exclude {provider unit tests}
 
 ## Current Implementation Status
 - **Fully implemented -- Discovery API**: `McpDiscoveryService` (`lib/Service/McpDiscoveryService.php`) provides Tier 1 public catalog via `getCatalog()` and Tier 2 authenticated detail via `getCapabilityDetail()`. Routes registered at `/api/mcp/v1/discover` and `/api/mcp/v1/discover/{capability}` in `appinfo/routes.php`.

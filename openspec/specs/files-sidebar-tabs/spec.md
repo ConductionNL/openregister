@@ -111,7 +111,7 @@ Using the route query as the canonical filter store makes the filter state share
 
 ---
 
-### Requirement: Backend File Reverse-Lookup and Extraction Status @e2e exclude backend service — covered by PHPUnit
+### Requirement: Backend File Reverse-Lookup and Extraction Status
 
 The system MUST provide a `FileSidebarService` that backs the OpenRegister tab in the
 Nextcloud Files app sidebar. `getObjectsForFile(int $fileId): array` MUST find every

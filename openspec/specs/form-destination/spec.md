@@ -75,7 +75,6 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a user-task step whose form names a read-only property
 - **WHEN** the step is saved
 - **THEN** the refusal comes from `FormDestinationValidator`, and `TaskFormReader` delegates to it
-- @e2e exclude a delegation between two services, invisible on screen; PHPUnit TaskFormReaderTest::testTheStepSaveRefusalComesFromTheFormDestinationValidator
 
 #### Scenario: An author's check names the findings
 
@@ -173,7 +172,6 @@ A submit repeated with the same idempotency key by the same subject with the sam
 
 - **WHEN** a published public form is submitted with `_hp` filled
 - **THEN** the answer is 202 and no object is created
-- @e2e exclude the honeypot field is hidden from people by design, so only a bot or an API call fills it; PHPUnit FormsControllerTest::testAFilledHoneypotStoresNothing; Newman openregister-api-timetrackerlinks-analyticslinks ('submit: honeypot answers 202 and stores nothing')
 
 ### Requirement: A form stored in OpenRegister MUST be recognised by its body
 
@@ -249,7 +247,6 @@ When a schema's properties or required list are saved, OpenRegister SHALL dispat
 - **GIVEN** two published forms into `ticket`, one mapping `priority` and one not
 - **WHEN** a save proposes `priority` as required
 - **THEN** the validator runs for both forms and only the second has a `required-unmapped` finding
-- @e2e exclude needs an owning app's forms registered against the schema; PHPUnit FormDependentsCheckBehaviourTest::testOnlyFormsWithFindingsAreAffectedAndTheBreakDefaultsToUnpublish, FormDependentsCheckTest::testAssessAloneChangesNothing and SchemasControllerTest::testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak
 
 ### Requirement: A schema save MUST unpublish the forms it breaks by default
 
@@ -260,7 +257,6 @@ With the owning app's default setting (`formDestinationBreak: unpublish`), after
 - **GIVEN** a published form into `ticket` without `priority`, and the default setting
 - **WHEN** `priority` becomes required
 - **THEN** the form is unpublished, the response names it, and its author is notified
-- @e2e exclude needs an owning app's form and its author notification; PHPUnit FormDependentsCheckTest::testANewRequiredPropertyUnpublishesTheFormThatLacksIt and SchemasControllerTest::testUpdateListsTheFormsItUnpublished
 
 ### Requirement: An owning app MUST be able to refuse a schema save that breaks its forms
 
@@ -271,7 +267,6 @@ An owning app whose setting `formDestinationBreak` is `refuse` SHALL block a sav
 - **GIVEN** a published form into `ticket` without `priority`, owned by an app set to `refuse`
 - **WHEN** `priority` is made required through the schema API
 - **THEN** the save answers 409 naming the form, the schema is unchanged and the form stays published
-- @e2e exclude needs an owning app set to refuse; PHPUnit FormDependentsCheckTest::testAnOwningAppSetToRefuseBlocksTheSave, FormDependentsCheckBehaviourTest::testOneAppThatRefusesRefusesTheWholeSaveAndNothingIsUnpublished and SchemasControllerTest::testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak
 
 ### Requirement: Every writer of a schema MUST re-check the forms that submit into it
 
@@ -314,7 +309,6 @@ Object metadata SHALL carry a stored `@self.status` with at least the values `dr
 - **THEN** its status is deduced from its dates exactly as before
 
 #### Scenario: A plain save still cannot leave draft
-@e2e exclude unit; DraftStatusPolicyTest and DraftActivationTest (the allowance does not outlive the activation) cover the refusal, the Newman collection openregister-draft-activation covers it over HTTP
 
 - **GIVEN** a draft and its owner
 - **WHEN** the owner saves it with PUT or PATCH and `@self.status` set to `active`
@@ -337,7 +331,6 @@ A draft's owner SHALL be either a Nextcloud user or a scope value `<scope>:<refe
 - **GIVEN** a caller asserting owner `portal:subject-1`
 - **WHEN** it saves a draft, reads it back by id, finds it by destination, and sends it
 - **THEN** the draft is stored with owner `portal:subject-1` and status `draft`, each read answers its data, and the send moves it to `active`
-- @e2e exclude a portal subject is a leaf portal's in-process identity, not an OpenRegister browser login; PHPUnit FormSubmitServiceTest::testAPortalSubjectSavesReadsFindsAndSendsItsOwnDraft
 
 #### Scenario: A malformed scope value is refused
 - **WHEN** an owner is built from an empty reference, a scope with upper case or a colon, or a value longer than 64 characters
@@ -352,7 +345,6 @@ A draft owned by a scope value SHALL be found, read, saved and sent only by a ca
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-2`, or a signed-in user, reads, saves or sends it by id
 - **THEN** each answers 404 and the draft is unchanged
-- @e2e exclude a portal subject is a leaf portal's in-process identity, not a browser login; PHPUnit FormSubmitServiceTest::testAnyoneElseGets404OnAPortalDraft
 
 ### Requirement: The owner assertion MUST authorise a draft's writes, in process only
 
@@ -363,7 +355,6 @@ The owner assertion SHALL be the authorisation for every write of that draft, it
 - **WHEN** an in-process caller asserting owner `portal:subject-1` saves a first draft, and later sends it
 - **THEN** the draft is stored with that owner and the send moves it to `active`
 - **AND** an anonymous submit without a draft into the same destination still answers 403
-- @e2e exclude a portal subject is a leaf portal's in-process identity; PHPUnit FormSubmitServiceTest::testAScopeOwnedDraftStartsWhereThePublicMayNotCreate and ::testWithoutAnOwnedDraftThePublicCreateRuleStillDecides
 
 #### Scenario: A request cannot name the owner
 - **WHEN** a draft save or a submit arrives over HTTP with `_owner` or `@self.owner` in its body
@@ -394,16 +385,13 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
 - **WHEN** an app's service lists `case` with RBAC off, or an administrator lists it
 - **THEN** the list, its total and its facets hold the active object only
-- @e2e exclude list query lens, the OpenRegister object list has no drafts control; PHPUnit DraftListLensTest::testNoParameterHidesDrafts, MagicSearchHandlerDraftLensTest::testTheUnionPathHidesDraftsByDefault and ::testTheSingleTablePathCarriesTheSameLens
 
 #### Scenario: The owner still sees their own drafts
 - **GIVEN** a draft owned by the signed-in caller
 - **WHEN** the caller lists the schema without `_drafts`
 - **THEN** their draft is in the list beside the objects that are not drafts
-- @e2e exclude list query lens, no drafts control on screen; PHPUnit DraftListLensTest::testTheOwnerKeepsTheirOwnDrafts and MagicSearchHandlerDraftLensTest::testTheUnionPathKeepsTheCallersOwnDrafts; Newman openregister-draft-activation ('GET the list as the owner')
 
 #### Scenario: A work list without the caller's own drafts
-@e2e exclude unit; DraftListLensTest covers the lens and its clause, the Newman collection openregister-draft-activation covers it over HTTP
 
 - **GIVEN** a draft owned by the signed-in caller and an active object in the same schema
 - **WHEN** the caller lists the schema with `_drafts=none`
@@ -417,12 +405,10 @@ Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (o
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`
 - **THEN** it answers drafts alone, drafts beside the rest, and the drafts the status filter names, each within what the caller may read
-- @e2e exclude the _drafts parameter has no control on any OpenRegister screen; PHPUnit DraftListLensTest::testTheParameterPicksTheLens, ::testOnlyAndAny and MagicSearchHandlerDraftLensTest::testTheUnionPathShowsDraftsWhenAsked
 
 #### Scenario: A typo does not widen the list
 - **WHEN** the list is asked with `_drafts=al`
 - **THEN** it answers the work list without drafts
-- @e2e exclude the _drafts parameter has no control on any OpenRegister screen; PHPUnit DraftListLensTest::testTheParameterPicksTheLens (data set 'a typo') and ::testASchemaCanKeepOwnDraftsOutOfItsLists
 
 ### Requirement: The form destination check MUST refuse from the first release
 
@@ -442,7 +428,6 @@ Only the owner SHALL be admitted: the object's stored owner is exactly the asser
 A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` with an HTTP error status that reaches the caller unchanged: 401 `not-signed-in`, 404 `not-found` (unknown, or not readable by the caller), 409 `not-a-draft`, 403 `not-the-owner`, 422 `invalid` with one finding `{ property, code, message }` per property. Generic by construction (decision 182): the caller names the register, the schema and the object, OpenRegister knows no app or procedure.
 
 #### Scenario: The owner makes a complete draft definitive
-@e2e exclude unit; DraftActivationTest and ObjectDraftControllerTest cover it, the Newman collection openregister-draft-activation asserts the delivered 200 over HTTP
 
 - **GIVEN** a draft the signed-in user owns, holding every required property
 - **WHEN** the user posts to its `activate` action
@@ -450,7 +435,6 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **AND** `ObjectActivatedEvent` is dispatched once
 
 #### Scenario: An incomplete draft is refused per field
-@e2e exclude unit; DraftActivationTest runs a real schema validation, the Newman collection openregister-draft-activation asserts the delivered 422 and its findings
 
 - **GIVEN** a draft that misses the required properties `subject` and `channel`
 - **WHEN** its owner activates it
@@ -458,7 +442,6 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **AND** the object is still a draft and no event is dispatched
 
 #### Scenario: A stored empty value is a property nobody filled in
-@e2e exclude unit; DraftActivationTest covers the stored nulls, the Newman collection openregister-draft-activation asserts the `required` finding on a draft read back from its table
 
 - **GIVEN** a stored draft whose table holds null for `channel`, for a property with a default and for a server-set property
 - **WHEN** its owner activates it
@@ -466,7 +449,6 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **AND** the property with a default and the server-set property get no finding
 
 #### Scenario: Somebody else is refused with a real error status
-@e2e exclude unit; DraftActivationTest covers the owner check and ObjectDraftControllerTest the plain Controller, the Newman collection openregister-draft-activation asserts the delivered 403 from a caller's side
 
 - **GIVEN** a draft owned by another user, readable by an administrator
 - **WHEN** the administrator activates it
@@ -474,7 +456,6 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **AND** the object is still a draft
 
 #### Scenario: What the caller may not read does not exist
-@e2e exclude unit; ObjectDraftControllerTest covers the read through the RBAC boundary
 
 - **GIVEN** a draft the caller may not read, and an id that does not exist
 - **WHEN** the caller activates either
@@ -490,7 +471,6 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **AND** the answer is not 404
 
 #### Scenario: A scope-value owner activates its own draft
-@e2e exclude unit; DraftActivationTest covers the scope-value owner and its control
 
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** in-process code activates it asserting `portal:subject-1`
@@ -510,7 +490,6 @@ A draft answers to its owner only, unless its schema shows drafts to others (`dr
 - **AND** the draft holds what its owner typed
 
 #### Scenario: The rule is about drafts only
-@e2e exclude unit; ObjectServiceDraftWriteTest covers each control
 
 - **GIVEN** the same save on a uuid nobody stored, on a stored object that is not a draft, with RBAC off, and on a schema with `draftsVisible`
 - **WHEN** it runs
@@ -521,28 +500,24 @@ A draft answers to its owner only, unless its schema shows drafts to others (`dr
 A draft SHALL have a lifetime of 30 days unless its schema says otherwise (decisions 201 and 228). A schema SHALL be able to declare `draftLifetimeDays` in its configuration: a whole number of days, 1 or more, sets another lifetime; `false` opts out and the schema's drafts SHALL be kept. An absent key or `null` SHALL mean the default. The key SHALL survive a schema save, an import and an export, the value `false` included. Any other value (zero, a negative number, a fraction, `true`, text) SHALL be refused: it SHALL be stored as `false` and reported as a dropped key, so a typing error keeps drafts and never reads as "remove every draft now" or "remove after 30 days". A stored value nobody can read SHALL keep the drafts too.
 
 #### Scenario: No setting means thirty days
-@e2e exclude unit; DraftStatusPolicyTest covers the default, DraftExpiryTest the cutoff to the second
 
 - **GIVEN** schema `case` without `draftLifetimeDays`, a draft last changed 30 days and one second ago and a draft last changed exactly 30 days ago
 - **WHEN** the cleanup runs
 - **THEN** the first draft is removed and the second stays
 
 #### Scenario: A schema opts out
-@e2e exclude unit; SchemaFormConfigurationTest covers the stored value, DraftExpiryTest that the schema is not even listed
 
 - **GIVEN** schema `memo` with `draftLifetimeDays: false` and a draft last changed years ago
 - **WHEN** the cleanup runs
 - **THEN** the draft stays and the schema's drafts are not listed
 
 #### Scenario: The lifetime and the opt-out survive an import and an export
-@e2e exclude unit; DraftLifetimeImportExportTest runs the real import and export handlers, with an undeclared key as its control
 
 - **GIVEN** an app's register file with a schema that sets `configuration.draftLifetimeDays` to 7 and one that sets it to `false`
 - **WHEN** the file is imported, the register is exported and the export is imported again
 - **THEN** the first schema's draft lifetime is 7 and the second keeps its drafts, after each step
 
 #### Scenario: A value that is no lifetime keeps the drafts
-@e2e exclude unit; SchemaFormConfigurationTest covers every refused value
 
 - **WHEN** a schema is saved with `draftLifetimeDays` 0, -7, 1.5, `true` or "a week"
 - **THEN** the key is stored as `false`, it is reported as dropped, and the rest of the configuration is kept
@@ -556,7 +531,6 @@ The work of one run SHALL be bounded (decision 228): at most 1,000 delete attemp
 Because the default applies to drafts that exist at the upgrade, the first run after it removes drafts that were kept until then. The changelog and the release notes SHALL say so.
 
 #### Scenario: An abandoned draft is removed
-@e2e exclude unit; DraftExpiryJobTest starts from the job appinfo/info.xml declares and runs it down to the delete, DraftExpiryTest covers the cutoff
 
 - **GIVEN** schema `ticket` with `draftLifetimeDays` 7, a draft last changed eight days ago and a draft changed yesterday
 - **WHEN** the job runs
@@ -564,14 +538,12 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 - **AND** the log holds a line for `ticket` with its counts
 
 #### Scenario: One run is bounded
-@e2e exclude unit; DraftExpiryTest covers the limit and the deferred count
 
 - **GIVEN** 1,002 expired drafts over two schemas
 - **WHEN** the job runs
 - **THEN** 1,000 are removed and 2 are counted as deferred
 
 #### Scenario: The job is registered
-@e2e exclude unit; DraftExpiryJobTest fails when appinfo/info.xml does not declare the job
 
 - **WHEN** `appinfo/info.xml` is read
 - **THEN** it declares exactly one background job that runs the draft expiry
@@ -581,7 +553,6 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 OpenRegister SHALL offer `occ openregister:drafts:expired` (decision 228). It SHALL list, per register and schema, how many drafts a run of the cleanup at that moment would remove and the lifetime that applies, and SHALL remove nothing. `--json` SHALL print the same counts as JSON. A schema that opts out SHALL NOT be listed. The command SHALL say how a schema keeps its drafts.
 
 #### Scenario: A look before the first run after an upgrade
-@e2e exclude unit; DraftsExpiredCommandTest runs the command over the real sweep and counts the deletes, DraftExpiryTest checks that the sweep removes exactly what the preview counted
 
 - **GIVEN** schema `case` without a setting, holding two drafts older than 30 days and one of three days
 - **WHEN** an administrator runs `occ openregister:drafts:expired`
@@ -593,14 +564,12 @@ OpenRegister SHALL offer `occ openregister:drafts:expired` (decision 228). It SH
 A draft is not yet a record (decisions 180 and 216): it holds unsent input, nothing refers to it, and it was never received. The ordinary object delete SHALL therefore admit an object stored in status `draft` on a schema that declares `x-openregister-archival`, where every other user delete is refused. It SHALL admit nothing else: an object in any other status, an object without a stored status, and an object the caller's lookup cannot reach SHALL be refused as before. Every other rule of the delete SHALL still apply (the caller's delete permission, append-only, referential integrity). Deleting a draft SHALL remove it permanently, with its files, on every schema: no tombstone of unsent input is kept. A saved object can never return to `draft`, so no record can be made deletable this way.
 
 #### Scenario: A draft on an archival schema is removed for good
-@e2e exclude unit; ObjectServiceDraftDeleteTest drives the real delete path
 
 - **GIVEN** schema `ticket` with an `x-openregister-archival` block and a stored draft
 - **WHEN** its owner, or the draft cleanup, deletes it
 - **THEN** the delete is not refused and the object is removed permanently
 
 #### Scenario: A record on the same schema is still refused
-@e2e exclude unit; ObjectServiceDraftDeleteTest covers active, no stored status and an unreachable object as controls
 
 - **GIVEN** the same schema and an object in status `active`, or without a stored status
 - **WHEN** a user deletes it
@@ -608,7 +577,6 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **AND** the delete handler is not reached, so nothing is removed and nothing is recorded as removed
 
 #### Scenario: An ordinary delete stays a soft delete
-@e2e exclude unit; ObjectServiceDraftDeleteTest covers the control
 
 - **GIVEN** a schema without an archival block and an object that is not a draft
 - **WHEN** it is deleted
@@ -621,7 +589,6 @@ The permanent delete of an object in status `draft` SHALL write exactly one entr
 The entries the draft's own saves wrote before the removal lose their values before this entry is written: see gdpr-data-subject-rights, requirement "A removed draft leaves no values in the audit trail" (openregister#4708).
 
 #### Scenario: A user removes a draft
-@e2e exclude unit; DraftRemovalRecordTest drives the real delete handler, DraftRemovalAuditRowTest reads the row back from the migrated audit table
 
 - **GIVEN** a draft on schema `ticket` holding a subject and an e-mail address
 - **WHEN** its owner deletes it
@@ -629,14 +596,12 @@ The entries the draft's own saves wrote before the removal lose their values bef
 - **AND** no column of the entry holds the subject, the e-mail address or their property names
 
 #### Scenario: The cleanup removes a draft
-@e2e exclude unit; DraftExpiryJobTest covers the actor of the removal, DraftRemovalAuditRowTest the stored row
 
 - **GIVEN** a draft past its schema's lifetime
 - **WHEN** the cleanup removes it
 - **THEN** the entry's actor is `job:DraftExpiryJob`
 
 #### Scenario: A record leaves no draft entry
-@e2e exclude unit; DraftRemovalRecordTest covers the control
 
 - **GIVEN** an object in status `active`
 - **WHEN** it is permanently deleted
@@ -665,7 +630,6 @@ The notification rules a schema declares (`x-openregister-notifications`) SHALL 
 A schema SHALL be able to declare `draftsListed: false` in its configuration (decision 216). Lists, searches, counts and facets of that schema SHALL then leave out every draft by default, the caller's own included, on every query path. A caller who asks (`_drafts=true`, `_drafts=any`, or a filter on `@self[status]`) SHALL still get the drafts the read RBAC lets them reach. A schema without the key, or with `true`, SHALL keep the caller's own drafts in its lists, as decision 201 set. The key SHALL survive a schema save, an import and an export. It is for a schema whose drafts are offered back on their own entry screen, so a half-typed entry never sits in a work list or its total.
 
 #### Scenario: A work list of such a schema holds no half-typed entry
-@e2e exclude unit; DraftListLensTest and MagicSearchHandlerDraftLensTest cover the default on both query paths, with a schema that does not set the key as control
 
 - **GIVEN** schema `ticket` with `draftsListed: false` and a draft the signed-in agent owns
 - **WHEN** the agent lists the schema without `_drafts`
