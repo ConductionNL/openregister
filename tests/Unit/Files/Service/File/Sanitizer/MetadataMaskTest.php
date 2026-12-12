@@ -223,6 +223,28 @@ class MetadataMaskTest extends TestCase {
 	}//end testANonTextCustomPropertyIsRemovedAndNamedInAPdf()
 
 	/**
+	 * In a PDF the provenance fields are kept as they are even when they hold
+	 * a name, a text field the map does not touch is not counted, and the
+	 * count names only what changed.
+	 *
+	 * @return void
+	 */
+	public function testPdfProvenanceIsKeptAndAnUntouchedFieldIsNotCounted(): void {
+		$this->requireSapp();
+		$mask = new MetadataMask(substitutions: self::MAP);
+		$doc  = $this->pdfDoc(info: ['Trapped' => '(Jan Jansen)', 'Afdeling' => '(Burgerzaken)', 'Author' => '(Jan Jansen)']);
+
+		$summary = (new PdfMetadataSanitizer(logger: $this->createMock(LoggerInterface::class)))->sanitize(doc: $doc, mask: $mask);
+		$info    = $this->pdfInfo(bytes: (string) $doc->to_pdf_file_s(rebuild: true));
+
+		$this->assertSame(1, $summary['info_fields_stripped']);
+		$this->assertSame('Jan Jansen', $info['Trapped']);
+		$this->assertSame('Burgerzaken', $info['Afdeling']);
+		$this->assertSame('DocuDesk Anonymisation', $info['Author']);
+		$this->assertSame([], $mask->unmaskable());
+	}//end testPdfProvenanceIsKeptAndAnUntouchedFieldIsNotCounted()
+
+	/**
 	 * Without a mask the sanitisers behave as before: descriptive fields
 	 * go to the sentinel, the binary property stays, nothing is named.
 	 *

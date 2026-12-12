@@ -301,6 +301,53 @@ class PdfDocumentSanitizerTest extends TestCase {
 
 	}//end testBytesThatAreNotAPdfAreRefused()
 
+	public function testBytesThatLookLikeAPdfButDoNotParseAreRefused(): void {
+		try {
+			$this->sanitizer()->sanitizeBytes(bytes: "%PDF-1.7\nnot a pdf body");
+			$this->fail('Unparsable bytes must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+		}
+
+	}//end testBytesThatLookLikeAPdfButDoNotParseAreRefused()
+
+	public function testAStoredPdfThatCannotBeReadIsAnInternalFailure(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/pdf');
+		$file->method('getContent')->willThrowException(new \RuntimeException('storage down'));
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getById')->willReturn([$file]);
+
+		try {
+			$this->sanitizer(root: $root)->sanitize(fileId: 7);
+			$this->fail('An unreadable file must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+			$this->assertInstanceOf(\RuntimeException::class, $e->getPrevious());
+		}
+
+	}//end testAStoredPdfThatCannotBeReadIsAnInternalFailure()
+
+	public function testNoTemporaryFileIsAnInternalFailure(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/pdf');
+		$file->method('getContent')->willReturn(self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>'] + self::onePage()));
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getById')->willReturn([$file]);
+		$temp = $this->createMock(ITempManager::class);
+		$temp->method('getTemporaryFile')->willReturn(false);
+		$sanitizer = new PdfDocumentSanitizer($root, $temp, new PdfMetadataSanitizer(new NullLogger()), new NullLogger());
+
+		try {
+			$sanitizer->sanitize(fileId: 7);
+			$this->fail('A missing temporary file must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+			$this->assertStringContainsString('temporary file', $e->getMessage());
+		}
+
+	}//end testNoTemporaryFileIsAnInternalFailure()
+
 	public function testAStoredPdfIsSanitizedIntoATemporaryFileAndTheSourceIsUntouched(): void {
 		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R /OpenAction 20 0 R >>', 20 => '<< /S /JavaScript /JS (x\(\)) >>'] + self::onePage());
 		$file = $this->createMock(File::class);
