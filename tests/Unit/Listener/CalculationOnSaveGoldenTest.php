@@ -58,6 +58,9 @@ class CalculationOnSaveGoldenTest extends TestCase {
 	/** @var list<string> Rule run log entries as "ruleId|status|message". */
 	private array $runs = [];
 
+	/** @var list<string> The recorder calls in order: begin, record, end. */
+	private array $recorderCalls = [];
+
 	/** @var list<string> Warnings logged. */
 	private array $warnings = [];
 
@@ -143,6 +146,17 @@ class CalculationOnSaveGoldenTest extends TestCase {
 		$ruleRuns->method('record')->willReturnCallback(
 			function (RuleRunSubject $subject, RuleTrace $trace): void {
 				$this->runs[] = $subject->ruleId.'|'.$subject->schemaSlug.'|'.$trace->getVerdict().'|'.($trace->getMessage() ?? '').'|'.$subject->objectUuid.'|'.$subject->registerSlug;
+				$this->recorderCalls[] = 'record';
+			}
+		);
+		$ruleRuns->method('beginBatch')->willReturnCallback(
+			function (): void {
+				$this->recorderCalls[] = 'begin';
+			}
+		);
+		$ruleRuns->method('endBatch')->willReturnCallback(
+			function (): void {
+				$this->recorderCalls[] = 'end';
 			}
 		);
 
@@ -260,6 +274,21 @@ class CalculationOnSaveGoldenTest extends TestCase {
 		unset($data['id']);
 		return $data;
 	}//end data()
+
+	/**
+	 * One save records all its calculations inside one recorder batch.
+	 *
+	 * @return void
+	 */
+	public function testOneSaveRecordsItsCalculationsInOneBatch(): void {
+		$object = $this->object(['title' => 'T']);
+		$this->listener($this->schema())->handle(new ObjectCreatingEvent($object));
+
+		$this->assertGreaterThan(2, count($this->recorderCalls));
+		$this->assertSame('begin', $this->recorderCalls[0]);
+		$this->assertSame('end', $this->recorderCalls[count($this->recorderCalls) - 1]);
+		$this->assertSame(['begin' => 1, 'record' => count($this->runs), 'end' => 1], array_count_values($this->recorderCalls));
+	}//end testOneSaveRecordsItsCalculationsInOneBatch()
 
 	/**
 	 * On update a sequence calculation is skipped and no register is resolved.

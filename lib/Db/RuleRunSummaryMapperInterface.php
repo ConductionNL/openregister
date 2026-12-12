@@ -94,4 +94,30 @@ interface RuleRunSummaryMapperInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary;
+
+	/**
+	 * The summaries of the given rules, keyed by rule id; a rule without one is absent.
+	 *
+	 * @param array<int, string> $ruleIds The rule ids.
+	 *
+	 * @return array<string, RuleRunSummary> The summaries.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function findByRules(array $ruleIds): array;
+
+	/**
+	 * Record one evaluation against a summary the caller already read (null: the rule has none yet).
+	 *
+	 * Same throttle as record().
+	 *
+	 * @param RuleRunSummary|null $known      The stored summary, or null.
+	 * @param RuleRun             $run        The run: its rule id and schema.
+	 * @param RuleEvaluation      $evaluation The verdict reached, when, and the message of an error.
+	 *
+	 * @return RuleRunSummary The stored summary, written or not.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function recordOnto(?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary;
 }//end interface
