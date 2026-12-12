@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode muss aus véier Zifferen an zwee Buschtawen bestoen, z. B. 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer muss eng ganz Zuel vun 1 bis 99999 sinn",
         "huisletter must be one letter": "huisletter muss ee Buschtaf sinn",
-        "toevoeging must be up to four letters or digits": "toevoeging dierf héchstens véier Buschtawen oder Zifferen hunn"
+        "toevoeging must be up to four letters or digits": "toevoeging dierf héchstens véier Buschtawen oder Zifferen hunn",
+        "text is required and must be a non-empty string.": "text ass néideg a muss en net eidelen Text sinn.",
+        "words must be a list of {text, page, box}.": "words muss eng Lëscht vun {text, page, box} sinn.",
+        "entityTypes must be a list of entity type names.": "entityTypes muss eng Lëscht vun Entitéitstypnimm sinn.",
+        "The query filter must be a set of conditions": "De Ufrofilter muss eng Rei vu Konditioune sinn",
+        "The query filter cannot name a register or schema; the share names them": "De Ufrofilter kann kee Register a kee Schema nennen; dat mécht d'Deelen",
+        "Only a pending share received from another instance can be accepted or declined": "Nëmmen eng ausstoend Deelung vun enger anerer Instanz kann ugeholl oder ofgeleent ginn",
+        "A consent request needs both a principal and an identity.": "Eng Zoustëmmungsufro brauch e Prinzipal an eng Identitéit.",
+        "Acting as yourself is not delegation; no consent is needed.": "Als Iech selwer handelen ass keng Delegatioun; et brauch keng Zoustëmmung.",
+        "This request has already been answered.": "Dës Ufro gouf scho beäntwert.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" muss e gëltegen IANA-Zäitzonennumm sinn.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" muss eng Lëscht vu ganzen Zuelen 0-6 sinn.",
+        "\"days\" entries must be integers 0-6.": "D'Agäng vun \"days\" mussen ganz Zuelen 0-6 sinn.",
+        "A feed token must name the schema or view it covers.": "E Feed-Token muss d'Schema oder d'Usiicht nennen, déi e ofdeckt.",
+        "A logged-in user is required to mint a calendar feed token.": "Fir e Kalenner-Feed-Token z'erstellen, muss e Benotzer ugemellt sinn."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

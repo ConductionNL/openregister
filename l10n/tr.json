@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode dört rakam ve iki harften oluşmalıdır, örneğin 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer 1 ile 99999 arasında bir tam sayı olmalıdır",
         "huisletter must be one letter": "huisletter tek bir harf olmalıdır",
-        "toevoeging must be up to four letters or digits": "toevoeging en fazla dört harf veya rakamdan oluşmalıdır"
+        "toevoeging must be up to four letters or digits": "toevoeging en fazla dört harf veya rakamdan oluşmalıdır",
+        "text is required and must be a non-empty string.": "text gereklidir ve boş olmayan bir metin dizesi olmalıdır.",
+        "words must be a list of {text, page, box}.": "words bir {text, page, box} listesi olmalıdır.",
+        "entityTypes must be a list of entity type names.": "entityTypes bir varlık türü adları listesi olmalıdır.",
+        "The query filter must be a set of conditions": "Sorgu filtresi bir koşullar kümesi olmalıdır",
+        "The query filter cannot name a register or schema; the share names them": "Sorgu filtresi bir kayıt defteri veya şema belirtemez; bunları paylaşım belirtir",
+        "Only a pending share received from another instance can be accepted or declined": "Yalnızca başka bir kurulumdan alınan bekleyen bir paylaşım kabul edilebilir veya reddedilebilir",
+        "A consent request needs both a principal and an identity.": "Bir onay isteği hem bir sorumlu (principal) hem de bir kimlik gerektirir.",
+        "Acting as yourself is not delegation; no consent is needed.": "Kendi adınıza hareket etmek yetki devri değildir; onay gerekmez.",
+        "This request has already been answered.": "Bu istek zaten yanıtlandı.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" geçerli bir IANA saat dilimi adı olmalıdır.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" 0-6 arası tam sayılardan oluşan bir dizi olmalıdır.",
+        "\"days\" entries must be integers 0-6.": "\"days\" girdileri 0-6 arası tam sayılar olmalıdır.",
+        "A feed token must name the schema or view it covers.": "Bir akış belirteci kapsadığı şemayı veya görünümü belirtmelidir.",
+        "A logged-in user is required to mint a calendar feed token.": "Takvim akışı belirteci oluşturmak için oturum açmış bir kullanıcı gerekir."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

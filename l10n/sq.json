@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode duhet të jetë katër shifra dhe dy shkronja, si 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer duhet të jetë numër i plotë nga 1 deri në 99999",
         "huisletter must be one letter": "huisletter duhet të jetë një shkronjë",
-        "toevoeging must be up to four letters or digits": "toevoeging duhet të ketë deri në katër shkronja ose shifra"
+        "toevoeging must be up to four letters or digits": "toevoeging duhet të ketë deri në katër shkronja ose shifra",
+        "text is required and must be a non-empty string.": "text kërkohet dhe duhet të jetë varg jo bosh.",
+        "words must be a list of {text, page, box}.": "words duhet të jetë një listë me {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes duhet të jetë një listë emrash llojesh entitetesh.",
+        "The query filter must be a set of conditions": "Filtri i kërkesës duhet të jetë një grup kushtesh",
+        "The query filter cannot name a register or schema; the share names them": "Filtri i kërkesës nuk mund të emërtojë një regjistër ose skemë; i emërton ndarja",
+        "Only a pending share received from another instance can be accepted or declined": "Vetëm një ndarje në pritje e marrë nga një instalim tjetër mund të pranohet ose refuzohet",
+        "A consent request needs both a principal and an identity.": "Një kërkesë për pëlqim ka nevojë si për një principal ashtu edhe për një identitet.",
+        "Acting as yourself is not delegation; no consent is needed.": "Të veprosh në emrin tënd nuk është delegim; nuk nevojitet pëlqim.",
+        "This request has already been answered.": "Kësaj kërkese i është përgjigjur tashmë.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" duhet të jetë emër i vlefshëm zone kohore IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" duhet të jetë një varg numrash të plotë 0-6.",
+        "\"days\" entries must be integers 0-6.": "Hyrjet e \"days\" duhet të jenë numra të plotë 0-6.",
+        "A feed token must name the schema or view it covers.": "Një token burimi duhet të emërtojë skemën ose pamjen që mbulon.",
+        "A logged-in user is required to mint a calendar feed token.": "Për të krijuar një token burimi kalendari nevojitet një përdorues i identifikuar."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

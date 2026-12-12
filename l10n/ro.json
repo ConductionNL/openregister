@@ -4275,7 +4275,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode trebuie să aibă patru cifre și două litere, de exemplu 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer trebuie să fie un număr întreg de la 1 la 99999",
         "huisletter must be one letter": "huisletter trebuie să fie o singură literă",
-        "toevoeging must be up to four letters or digits": "toevoeging poate avea cel mult patru litere sau cifre"
+        "toevoeging must be up to four letters or digits": "toevoeging poate avea cel mult patru litere sau cifre",
+        "text is required and must be a non-empty string.": "text este obligatoriu și trebuie să fie un șir nevid.",
+        "words must be a list of {text, page, box}.": "words trebuie să fie o listă de {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes trebuie să fie o listă de nume de tipuri de entități.",
+        "The query filter must be a set of conditions": "Filtrul interogării trebuie să fie un set de condiții",
+        "The query filter cannot name a register or schema; the share names them": "Filtrul interogării nu poate numi un registru sau o schemă; partajarea le numește",
+        "Only a pending share received from another instance can be accepted or declined": "Doar o partajare în așteptare primită de la altă instanță poate fi acceptată sau refuzată",
+        "A consent request needs both a principal and an identity.": "O cerere de consimțământ are nevoie atât de un principal, cât și de o identitate.",
+        "Acting as yourself is not delegation; no consent is needed.": "A acționa în nume propriu nu este delegare; nu este nevoie de consimțământ.",
+        "This request has already been answered.": "Această cerere a primit deja un răspuns.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" trebuie să fie un nume valid de fus orar IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" trebuie să fie o listă de numere întregi 0-6.",
+        "\"days\" entries must be integers 0-6.": "Intrările din \"days\" trebuie să fie numere întregi 0-6.",
+        "A feed token must name the schema or view it covers.": "Un token de flux trebuie să numească schema sau vizualizarea pe care o acoperă.",
+        "A logged-in user is required to mint a calendar feed token.": "Este necesar un utilizator autentificat pentru a crea un token de flux de calendar."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -4275,7 +4275,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode turi būti keturi skaitmenys ir dvi raidės, pvz., 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer turi būti sveikasis skaičius nuo 1 iki 99999",
         "huisletter must be one letter": "huisletter turi būti viena raidė",
-        "toevoeging must be up to four letters or digits": "toevoeging gali turėti ne daugiau kaip keturias raides arba skaitmenis"
+        "toevoeging must be up to four letters or digits": "toevoeging gali turėti ne daugiau kaip keturias raides arba skaitmenis",
+        "text is required and must be a non-empty string.": "text privalomas ir turi būti netuščia eilutė.",
+        "words must be a list of {text, page, box}.": "words turi būti {text, page, box} sąrašas.",
+        "entityTypes must be a list of entity type names.": "entityTypes turi būti esybių tipų pavadinimų sąrašas.",
+        "The query filter must be a set of conditions": "Užklausos filtras turi būti sąlygų rinkinys",
+        "The query filter cannot name a register or schema; the share names them": "Užklausos filtras negali nurodyti registro ar schemos; juos nurodo bendrinimas",
+        "Only a pending share received from another instance can be accepted or declined": "Priimti arba atmesti galima tik laukiantį bendrinimą, gautą iš kito egzemplioriaus",
+        "A consent request needs both a principal and an identity.": "Sutikimo užklausai reikia ir subjekto (principal), ir tapatybės.",
+        "Acting as yourself is not delegation; no consent is needed.": "Veikimas savo vardu nėra įgaliojimas; sutikimo nereikia.",
+        "This request has already been answered.": "Į šią užklausą jau atsakyta.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" turi būti galiojantis IANA laiko juostos pavadinimas.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" turi būti sveikųjų skaičių 0-6 masyvas.",
+        "\"days\" entries must be integers 0-6.": "\"days\" įrašai turi būti sveikieji skaičiai 0-6.",
+        "A feed token must name the schema or view it covers.": "Sklaidos kanalo prieigos raktas turi nurodyti schemą arba rodinį, kurį jis apima.",
+        "A logged-in user is required to mint a calendar feed token.": "Kalendoriaus sklaidos kanalo prieigos raktui sukurti reikia prisijungusio naudotojo."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

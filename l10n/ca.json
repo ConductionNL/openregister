@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode ha de tenir quatre xifres i dues lletres, com ara 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer ha de ser un nombre enter de 1 a 99999",
         "huisletter must be one letter": "huisletter ha de ser una sola lletra",
-        "toevoeging must be up to four letters or digits": "toevoeging ha de tenir com a màxim quatre lletres o xifres"
+        "toevoeging must be up to four letters or digits": "toevoeging ha de tenir com a màxim quatre lletres o xifres",
+        "text is required and must be a non-empty string.": "text és obligatori i ha de ser una cadena no buida.",
+        "words must be a list of {text, page, box}.": "words ha de ser una llista de {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes ha de ser una llista de noms de tipus d'entitat.",
+        "The query filter must be a set of conditions": "El filtre de consulta ha de ser un conjunt de condicions",
+        "The query filter cannot name a register or schema; the share names them": "El filtre de consulta no pot indicar un registre o esquema; la compartició ja els indica",
+        "Only a pending share received from another instance can be accepted or declined": "Només es pot acceptar o rebutjar una compartició pendent rebuda d'una altra instància",
+        "A consent request needs both a principal and an identity.": "Una sol·licitud de consentiment necessita un principal i una identitat.",
+        "Acting as yourself is not delegation; no consent is needed.": "Actuar en nom propi no és delegació; no cal consentiment.",
+        "This request has already been answered.": "Aquesta sol·licitud ja s'ha respost.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" ha de ser un nom de zona horària IANA vàlid.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" ha de ser una matriu d'enters 0-6.",
+        "\"days\" entries must be integers 0-6.": "Les entrades de \"days\" han de ser enters 0-6.",
+        "A feed token must name the schema or view it covers.": "Un testimoni de feed ha d'indicar l'esquema o la vista que cobreix.",
+        "A logged-in user is required to mint a calendar feed token.": "Cal un usuari amb la sessió iniciada per crear un testimoni de feed de calendari."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

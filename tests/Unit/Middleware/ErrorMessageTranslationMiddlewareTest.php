@@ -65,6 +65,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
 					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
 					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
@@ -2390,4 +2391,49 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheImportOrAddressRefusalsAreInEveryCatalogue()
+	/**
+	 * A provided-text, federation share, delegation consent, delivery window or calendar feed refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFileTextOrDelegationRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'This request has already been answered.'], 400));
+		$this->assertSame('Dit verzoek is al beantwoord.', $out->getData()['error']);
+	}//end testAFileTextOrDelegationRefusalIsTranslated()
+
+	/**
+	 * The a provided-text, federation share, delegation consent, delivery window or calendar feed refusal refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFileTextOrDelegationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'text is required and must be a non-empty string.',
+			'words must be a list of {text, page, box}.',
+			'entityTypes must be a list of entity type names.',
+			'The query filter must be a set of conditions',
+			'The query filter cannot name a register or schema; the share names them',
+			'Only a pending share received from another instance can be accepted or declined',
+			'A consent request needs both a principal and an identity.',
+			'Acting as yourself is not delegation; no consent is needed.',
+			'This request has already been answered.',
+			'"timezone" must be a valid IANA timezone name.',
+			'"days" must be an array of integers 0-6.',
+			'"days" entries must be integers 0-6.',
+			'A feed token must name the schema or view it covers.',
+			'A logged-in user is required to mint a calendar feed token.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFileTextOrDelegationRefusalsAreInEveryCatalogue()
 }//end class

@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode трябва да е четири цифри и две букви, например 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer трябва да е цяло число от 1 до 99999",
         "huisletter must be one letter": "huisletter трябва да е една буква",
-        "toevoeging must be up to four letters or digits": "toevoeging трябва да е до четири букви или цифри"
+        "toevoeging must be up to four letters or digits": "toevoeging трябва да е до четири букви или цифри",
+        "text is required and must be a non-empty string.": "text е задължителен и трябва да е непразен низ.",
+        "words must be a list of {text, page, box}.": "words трябва да е списък от {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes трябва да е списък с имена на типове обекти.",
+        "The query filter must be a set of conditions": "Филтърът на заявката трябва да е набор от условия",
+        "The query filter cannot name a register or schema; the share names them": "Филтърът на заявката не може да посочва регистър или схема; споделянето ги посочва",
+        "Only a pending share received from another instance can be accepted or declined": "Само чакащо споделяне, получено от друга инсталация, може да бъде прието или отказано",
+        "A consent request needs both a principal and an identity.": "Заявката за съгласие изисква както принципал, така и идентичност.",
+        "Acting as yourself is not delegation; no consent is needed.": "Действието от собствено име не е делегиране; не е нужно съгласие.",
+        "This request has already been answered.": "На тази заявка вече е отговорено.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" трябва да е валидно име на часова зона по IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" трябва да е масив от цели числа 0-6.",
+        "\"days\" entries must be integers 0-6.": "Елементите на \"days\" трябва да са цели числа 0-6.",
+        "A feed token must name the schema or view it covers.": "Токенът за емисия трябва да посочва схемата или изгледа, които обхваща.",
+        "A logged-in user is required to mint a calendar feed token.": "За създаване на токен за календарна емисия е необходим влязъл потребител."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

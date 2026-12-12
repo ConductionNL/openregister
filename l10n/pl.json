@@ -4278,7 +4278,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode musi składać się z czterech cyfr i dwóch liter, np. 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer musi być liczbą całkowitą od 1 do 99999",
         "huisletter must be one letter": "huisletter musi być jedną literą",
-        "toevoeging must be up to four letters or digits": "toevoeging może mieć najwyżej cztery litery lub cyfry"
+        "toevoeging must be up to four letters or digits": "toevoeging może mieć najwyżej cztery litery lub cyfry",
+        "text is required and must be a non-empty string.": "text jest wymagany i musi być niepustym ciągiem znaków.",
+        "words must be a list of {text, page, box}.": "words musi być listą {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes musi być listą nazw typów encji.",
+        "The query filter must be a set of conditions": "Filtr zapytania musi być zbiorem warunków",
+        "The query filter cannot name a register or schema; the share names them": "Filtr zapytania nie może wskazywać rejestru ani schematu; wskazuje je udostępnienie",
+        "Only a pending share received from another instance can be accepted or declined": "Zaakceptować lub odrzucić można tylko oczekujące udostępnienie otrzymane z innej instancji",
+        "A consent request needs both a principal and an identity.": "Prośba o zgodę wymaga zarówno podmiotu (principal), jak i tożsamości.",
+        "Acting as yourself is not delegation; no consent is needed.": "Działanie we własnym imieniu nie jest delegowaniem; zgoda nie jest potrzebna.",
+        "This request has already been answered.": "Na tę prośbę już odpowiedziano.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" musi być prawidłową nazwą strefy czasowej IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" musi być tablicą liczb całkowitych 0-6.",
+        "\"days\" entries must be integers 0-6.": "Elementy \"days\" muszą być liczbami całkowitymi 0-6.",
+        "A feed token must name the schema or view it covers.": "Token kanału musi wskazywać schemat lub widok, który obejmuje.",
+        "A logged-in user is required to mint a calendar feed token.": "Do utworzenia tokenu kanału kalendarza wymagany jest zalogowany użytkownik."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

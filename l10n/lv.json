@@ -4275,7 +4275,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode jābūt četriem cipariem un diviem burtiem, piemēram, 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer jābūt veselam skaitlim no 1 līdz 99999",
         "huisletter must be one letter": "huisletter jābūt vienam burtam",
-        "toevoeging must be up to four letters or digits": "toevoeging drīkst būt ne vairāk kā četri burti vai cipari"
+        "toevoeging must be up to four letters or digits": "toevoeging drīkst būt ne vairāk kā četri burti vai cipari",
+        "text is required and must be a non-empty string.": "text ir obligāts, un tam jābūt netukšai virknei.",
+        "words must be a list of {text, page, box}.": "words jābūt {text, page, box} sarakstam.",
+        "entityTypes must be a list of entity type names.": "entityTypes jābūt entītiju tipu nosaukumu sarakstam.",
+        "The query filter must be a set of conditions": "Vaicājuma filtram jābūt nosacījumu kopai",
+        "The query filter cannot name a register or schema; the share names them": "Vaicājuma filtrs nevar norādīt reģistru vai shēmu; tos norāda koplietojums",
+        "Only a pending share received from another instance can be accepted or declined": "Pieņemt vai noraidīt var tikai gaidošu koplietojumu, kas saņemts no citas instances",
+        "A consent request needs both a principal and an identity.": "Piekrišanas pieprasījumam nepieciešams gan principāls, gan identitāte.",
+        "Acting as yourself is not delegation; no consent is needed.": "Rīkoties savā vārdā nav deleģēšana; piekrišana nav vajadzīga.",
+        "This request has already been answered.": "Uz šo pieprasījumu jau ir atbildēts.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" jābūt derīgam IANA laika joslas nosaukumam.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" jābūt veselu skaitļu 0-6 masīvam.",
+        "\"days\" entries must be integers 0-6.": "\"days\" ierakstiem jābūt veseliem skaitļiem 0-6.",
+        "A feed token must name the schema or view it covers.": "Plūsmas marķierim jānorāda shēma vai skats, ko tas aptver.",
+        "A logged-in user is required to mint a calendar feed token.": "Lai izveidotu kalendāra plūsmas marķieri, nepieciešams pieteicies lietotājs."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

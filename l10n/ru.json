@@ -4278,7 +4278,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode должен состоять из четырёх цифр и двух букв, например 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer должен быть целым числом от 1 до 99999",
         "huisletter must be one letter": "huisletter должен быть одной буквой",
-        "toevoeging must be up to four letters or digits": "toevoeging должен содержать не более четырёх букв или цифр"
+        "toevoeging must be up to four letters or digits": "toevoeging должен содержать не более четырёх букв или цифр",
+        "text is required and must be a non-empty string.": "text обязателен и должен быть непустой строкой.",
+        "words must be a list of {text, page, box}.": "words должен быть списком {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes должен быть списком названий типов сущностей.",
+        "The query filter must be a set of conditions": "Фильтр запроса должен быть набором условий",
+        "The query filter cannot name a register or schema; the share names them": "Фильтр запроса не может указывать реестр или схему: их указывает общий доступ",
+        "Only a pending share received from another instance can be accepted or declined": "Принять или отклонить можно только ожидающий общий доступ, полученный от другого экземпляра",
+        "A consent request needs both a principal and an identity.": "Запросу согласия нужны и принципал, и идентичность.",
+        "Acting as yourself is not delegation; no consent is needed.": "Действовать от своего имени — не делегирование; согласие не требуется.",
+        "This request has already been answered.": "На этот запрос уже ответили.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" должен быть допустимым названием часового пояса IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" должен быть массивом целых чисел 0-6.",
+        "\"days\" entries must be integers 0-6.": "Элементы \"days\" должны быть целыми числами 0-6.",
+        "A feed token must name the schema or view it covers.": "Токен ленты должен указывать схему или представление, которые он охватывает.",
+        "A logged-in user is required to mint a calendar feed token.": "Для создания токена ленты календаря требуется вошедший в систему пользователь."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

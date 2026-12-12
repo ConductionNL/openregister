@@ -4275,7 +4275,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode debe tener cuatro dígitos y dos letras, como 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer debe ser un número entero de 1 a 99999",
         "huisletter must be one letter": "huisletter debe ser una sola letra",
-        "toevoeging must be up to four letters or digits": "toevoeging debe tener como máximo cuatro letras o dígitos"
+        "toevoeging must be up to four letters or digits": "toevoeging debe tener como máximo cuatro letras o dígitos",
+        "text is required and must be a non-empty string.": "text es obligatorio y debe ser una cadena no vacía.",
+        "words must be a list of {text, page, box}.": "words debe ser una lista de {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes debe ser una lista de nombres de tipos de entidad.",
+        "The query filter must be a set of conditions": "El filtro de consulta debe ser un conjunto de condiciones",
+        "The query filter cannot name a register or schema; the share names them": "El filtro de consulta no puede indicar un registro o esquema; los indica el recurso compartido",
+        "Only a pending share received from another instance can be accepted or declined": "Solo se puede aceptar o rechazar un recurso compartido pendiente recibido de otra instancia",
+        "A consent request needs both a principal and an identity.": "Una solicitud de consentimiento necesita un principal y una identidad.",
+        "Acting as yourself is not delegation; no consent is needed.": "Actuar en su propio nombre no es delegación; no se necesita consentimiento.",
+        "This request has already been answered.": "Esta solicitud ya ha sido respondida.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" debe ser un nombre de zona horaria IANA válido.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" debe ser una matriz de enteros 0-6.",
+        "\"days\" entries must be integers 0-6.": "Las entradas de \"days\" deben ser enteros 0-6.",
+        "A feed token must name the schema or view it covers.": "Un token de feed debe indicar el esquema o la vista que cubre.",
+        "A logged-in user is required to mint a calendar feed token.": "Se requiere un usuario con sesión iniciada para crear un token de feed de calendario."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
