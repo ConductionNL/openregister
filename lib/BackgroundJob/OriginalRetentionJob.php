@@ -27,16 +27,9 @@ namespace OCA\OpenRegister\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OriginalCustody;
-use OCA\OpenRegister\Db\OriginalCustodyMapper;
-use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\File\DeleteFileHandler;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -77,24 +70,14 @@ class OriginalRetentionJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time       The clock.
-	 * @param OriginalCustodyMapper      $custody    The custody rows.
-	 * @param ObjectOperationsInterface  $objects    Reads the object of each original, without audit.
-	 * @param IRootFolder                $rootFolder Resolves the original.
-	 * @param DeleteFileHandler          $deleter    The file delete path.
-	 * @param FileAuditHandlerInterface  $audit      Writes the audit row.
-	 * @param LoggerInterface            $logger     Where the run's report goes.
+	 * @param OriginalRetentionReads  $reads  The clock, the custody rows, the objects and the root folder.
+	 * @param OriginalRetentionWrites $writes The file delete path, the audit row and the run's report.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly OriginalCustodyMapper $custody,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IRootFolder $rootFolder,
-		private readonly DeleteFileHandler $deleter,
-		private readonly FileAuditHandlerInterface $audit,
-		private readonly LoggerInterface $logger,
+		private readonly OriginalRetentionReads $reads,
+		private readonly OriginalRetentionWrites $writes,
 	) {
-		parent::__construct(time: $time);
+		parent::__construct(time: $reads->time);
 		$this->setInterval(seconds: 86400);
 	}//end __construct()
 
@@ -112,12 +95,12 @@ class OriginalRetentionJob extends TimedJob {
 	protected function run(mixed $argument): void {
 		$now    = DateTime::createFromInterface($this->time->getDateTime());
 		$report = ['deleted' => [], 'held' => [], 'gone' => [], 'failed' => []];
-		foreach ($this->custody->findDue(now: $now) as $row) {
+		foreach ($this->reads->custody->findDue(now: $now) as $row) {
 			$outcome = $this->handle(row: $row, now: $now);
 			$report[$outcome['outcome']][] = $outcome['entry'];
 		}
 
-		$this->logger->info(
+		$this->writes->logger->info(
 			message: '[OriginalRetentionJob] Originals past their retention handled',
 			context: [
 				'deleted' => count($report['deleted']),
@@ -154,7 +137,7 @@ class OriginalRetentionJob extends TimedJob {
 		}
 
 		try {
-			$deleted = $this->deleter->deleteFile(file: $file, object: $object);
+			$deleted = $this->writes->deleter->deleteFile(file: $file, object: $object);
 		} catch (Throwable $error) {
 			$deleted = false;
 			$entry['error'] = $error->getMessage();
@@ -184,7 +167,7 @@ class OriginalRetentionJob extends TimedJob {
 		}
 
 		try {
-			return $this->objects->findSilent(id: $row->getObjectUuid(), _rbac: false, _multitenancy: false);
+			return $this->reads->objects->findSilent(id: $row->getObjectUuid(), _rbac: false, _multitenancy: false);
 		} catch (Throwable $unreadable) {
 			return null;
 		}
@@ -230,7 +213,7 @@ class OriginalRetentionJob extends TimedJob {
 	 */
 	private function originalFile(int $fileId): ?File {
 		try {
-			$node = ($this->rootFolder->getById($fileId)[0] ?? null);
+			$node = ($this->reads->rootFolder->getById($fileId)[0] ?? null);
 		} catch (Throwable $unreachable) {
 			return null;
 		}
@@ -252,7 +235,7 @@ class OriginalRetentionJob extends TimedJob {
 	 */
 	private function writeAudit(OriginalCustody $row, ObjectEntity $object): void {
 		try {
-			$this->audit->logFileAction(
+			$this->writes->audit->logFileAction(
 				object: $object,
 				fileId: $row->getOriginalFileId(),
 				action: self::AUDIT_ACTION,
@@ -265,7 +248,7 @@ class OriginalRetentionJob extends TimedJob {
 				]
 			);
 		} catch (Throwable $error) {
-			$this->logger->error(
+			$this->writes->logger->error(
 				message: '[OriginalRetentionJob] The original was deleted but its audit row could not be written',
 				context: ['originalFileId' => $row->getOriginalFileId(), 'error' => $error->getMessage()]
 			);
@@ -286,6 +269,6 @@ class OriginalRetentionJob extends TimedJob {
 		$row->setStatus($status);
 		$row->setOutcomeAt($now);
 		$row->setOutcomeReason($reason);
-		$this->custody->update(entity: $row);
+		$this->reads->custody->update(entity: $row);
 	}//end close()
 }//end class

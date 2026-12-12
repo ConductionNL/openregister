@@ -37,20 +37,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\WholeSetExportActionInterface;
-use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
-use OCA\OpenRegister\Service\Export\ExportProfileServiceInterface;
-use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
-use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
-use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\Files\File;
 use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
-use OCP\IUser;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
@@ -84,26 +76,15 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	/**
 	 * Wire the collaborators.
 	 *
-	 * @param ExportProfileServiceInterface $profiles     Profile lookups and scope.
-	 * @param ExportProfileWriterInterface  $writer       Projection and CSV lines.
-	 * @param ExportRightService   $rightService The export verb.
-	 * @param ExportAuditRecorderInterface  $recorder     The audit trail.
-	 * @param SchemaMapperInterface         $schemaMapper Schema lookups for the per-schema file.
-	 * @param IRootFolder          $rootFolder   The actor's Files folder.
-	 * @param ExportRunRecorder|null $runs      Records the file as one export run that
-	 *                                          grows per row. Nullable so a hand-built
-	 *                                          action still writes.
+	 * @param WholeSetExportReads  $reads  The profile, the row's schema and the export verb.
+	 * @param WholeSetExportWrites $writes The CSV writer, the audit trail, the actor's Files
+	 *                                     folder and the export run the file is.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExportProfileServiceInterface $profiles,
-		private readonly ExportProfileWriterInterface $writer,
-		private readonly ExportRightService $rightService,
-		private readonly ExportAuditRecorderInterface $recorder,
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly IRootFolder $rootFolder,
-		private readonly ?ExportRunRecorder $runs = null,
+		private readonly WholeSetExportReads $reads,
+		private readonly WholeSetExportWrites $writes,
 	) {
 	}//end __construct()
 
@@ -185,7 +166,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 		}
 
 		try {
-			$profile = $this->profiles->find(id: (int)$profileId);
+			$profile = $this->reads->profiles->find(id: (int)$profileId);
 		} catch (Throwable $e) {
 			throw new InvalidArgumentException('Export profile ' . (string)$profileId . ' does not exist.');
 		}
@@ -218,7 +199,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 		}
 
 		try {
-			$profile = $this->profiles->find(id: (int)($step->parameters['profileId'] ?? 0));
+			$profile = $this->reads->profiles->find(id: (int)($step->parameters['profileId'] ?? 0));
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The export profile could not be read: ' . $e->getMessage());
 		}
@@ -247,7 +228,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
+			return $this->reads->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -261,12 +242,12 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult What happened, or what would happen.
 	 */
 	private function exportRow(WholeSetExportRun $run): BulkActionResult {
-		$refusal = $this->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID(), object: $run->step->object);
+		$refusal = $this->reads->rightService->refusalForUid(schema: $run->schema, userId: $run->actor->getUID(), object: $run->step->object);
 		if ($refusal !== null) {
 			return $this->refuse(run: $run, refusal: $refusal);
 		}
 
-		$line = $this->writer->csvLineFor(
+		$line = $this->writes->writer->csvLineFor(
 			projection: new ProfileProjection(profile: $run->profile, schema: $run->schema),
 			object: $run->step->object
 		);
@@ -290,7 +271,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult The refusal, by its rule.
 	 */
 	private function refuse(WholeSetExportRun $run, ExportRefusedException $refusal): BulkActionResult {
-		$this->recorder->recordRefused(
+		$this->writes->recorder->recordRefused(
 			profile: ($run->profile->getName() ?? ''),
 			rule: $refusal->getRule(),
 			reason: $refusal->getMessage(),
@@ -312,12 +293,12 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 */
 	private function commitRow(WholeSetExportRun $run, string $line): BulkActionResult {
 		try {
-			$this->append(profile: $run->profile, schemaId: $run->schemaId, actor: $run->actor, line: $line);
+			$this->append(run: $run, line: $line);
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
-		$this->recorder->recordCompleted(
+		$this->writes->recorder->recordCompleted(
 			profile: ($run->profile->getName() ?? ''),
 			rowCount: 1,
 			format: 'csv',
@@ -349,18 +330,16 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * Append one line to the file this schema owns, creating it with its
 	 * metadata line and header when it is not there yet.
 	 *
-	 * @param ExportProfile $profile  The profile.
-	 * @param int|null      $schemaId The object's schema.
-	 * @param IUser         $actor    The user the job runs as.
-	 * @param string        $line     The CSV line, newline terminated.
+	 * @param WholeSetExportRun $run  The row's run: its profile, schema and actor.
+	 * @param string            $line The CSV line, newline terminated.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the export folder is not a folder, or the file is not a writable file.
 	 * @throws \OCP\Files\NotPermittedException When the Files folder refuses the write.
 	 */
-	private function append(ExportProfile $profile, ?int $schemaId, IUser $actor, string $line): void {
-		$userFolder = $this->rootFolder->getUserFolder(userId: $actor->getUID());
+	private function append(WholeSetExportRun $run, string $line): void {
+		$userFolder = $this->writes->rootFolder->getUserFolder(userId: $run->actor->getUID());
 		if ($userFolder->nodeExists(path: self::FOLDER) === false) {
 			$userFolder->newFolder(path: self::FOLDER);
 		}
@@ -375,10 +354,10 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			);
 		}
 
-		$filename = $this->filenameFor(profile: $profile, schemaId: $schemaId);
+		$filename = $this->filenameFor(profile: $run->profile, schemaId: $run->schemaId);
 
 		if ($folder->nodeExists(path: $filename) === false) {
-			$folder->newFile(path: $filename, content: $this->writer->csvOpeningFor(profile: $profile));
+			$folder->newFile(path: $filename, content: $this->writes->writer->csvOpeningFor(profile: $run->profile));
 		}
 
 		// A target that is not a file, or cannot be opened, fails the row: a
@@ -399,7 +378,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 		fwrite($handle, $line);
 		fclose($handle);
 
-		$this->recordRow(profile: $profile, actor: $actor, file: $file, filename: $filename);
+		$this->recordRow(run: $run, file: $file);
 	}//end append()
 
 	/**
@@ -410,31 +389,45 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * already in the file, and failing it would make the job retry a write
 	 * that happened.
 	 *
-	 * @param ExportProfile $profile  The profile.
-	 * @param IUser         $actor    The user the job runs as.
-	 * @param File          $file     The file the row went into.
-	 * @param string        $filename The file's name.
+	 * @param WholeSetExportRun $run  The row's run: its profile, schema and actor.
+	 * @param File              $file The file the row went into.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
-	private function recordRow(ExportProfile $profile, IUser $actor, File $file, string $filename): void {
-		if ($this->runs === null) {
+	private function recordRow(WholeSetExportRun $run, File $file): void {
+		if ($this->writes->runs === null) {
 			return;
 		}
 
 		try {
-			$this->runs->recordAppended(
-				origin: new ExportRunOrigin(source: 'whole-set', actor: $actor->getUID(), profile: $profile->getName()),
+			$this->writes->runs->recordAppended(
+				origin: new ExportRunOrigin(source: 'whole-set', actor: $run->actor->getUID(), profile: $run->profile->getName()),
 				format: 'csv',
-				file: new ExportRunFile(filename: $filename, fileId: (int)$file->getId(), filePath: $file->getPath()),
-				retentionSeconds: $profile->getRetentionSeconds()
+				file: $this->runFile(run: $run, file: $file),
+				retentionSeconds: $run->profile->getRetentionSeconds()
 			);
 		} catch (Throwable $e) {
 			unset($e);
 		}
 	}//end recordRow()
+
+	/**
+	 * The file a row went into, as the export run records it.
+	 *
+	 * @param WholeSetExportRun $run  The row's run: its profile and schema name the file.
+	 * @param File              $file The file the row went into.
+	 *
+	 * @return ExportRunFile The file's name, id and path.
+	 */
+	private function runFile(WholeSetExportRun $run, File $file): ExportRunFile {
+		return new ExportRunFile(
+			filename: $this->filenameFor(profile: $run->profile, schemaId: $run->schemaId),
+			fileId: (int)$file->getId(),
+			filePath: $file->getPath()
+		);
+	}//end runFile()
 
 	/**
 	 * The file one schema's rows go into.

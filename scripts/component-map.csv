@@ -3838,6 +3838,9 @@ Service/Integration/ExternalRegisterLookup.php,182,Service,Integrations,Integrat
 Kernel/Contracts/SchemaReadCheckInterface.php,,Kernel,,,,,Kernel
 Service/Object/SchemaReadCheck.php,,Service,,,,,Core
 Service/Integration/ExternalRegisterLookupInterface.php,41,Service,Integrations,Integrations/Service/Integration/ExternalRegisterLookupInterface.php,0,,Integrations
+Service/Integration/ExternalRecordRef.php,,Service,,,,,Integrations
+Service/Integration/ExternalRegisterLookupAccess.php,,Service,,,,,Integrations
+Service/Integration/ExternalRegisterLookupSource.php,,Service,,,,,Integrations
 Service/Interaction/,,Service,,,,,Processes
 Service/Interaction/WatcherServiceInterface.php,,Service,,,,,Notifications
 Service/Interaction/WatcherStore.php,,Service,,,,,Notifications
@@ -3934,6 +3937,8 @@ BulkAction/RunActionActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/SetPropertiesActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/TransitionActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/WholeSetExportRun.php,,BulkAction,,,,,Configuration
+BulkAction/WholeSetExportReads.php,,BulkAction,,,,,Configuration
+BulkAction/WholeSetExportWrites.php,,BulkAction,,,,,Configuration
 Command/DedupeRegistersRun.php,,Command,,,,,Core
 Command/DescriptorImportTarget.php,,Command,,,,,Configuration
 Command/FieldEncryptionPass.php,,Command,,,,,Core
@@ -4856,6 +4861,8 @@ Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
 Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
 BackgroundJob/OriginalRetentionJob.php,,BackgroundJob,,,,,Files
+BackgroundJob/OriginalRetentionReads.php,,BackgroundJob,,,,,Files
+BackgroundJob/OriginalRetentionWrites.php,,BackgroundJob,,,,,Files
 Migration/Version1Date20261114100300.php,,Migration,,,,,Platform
 Repair/MigrateTextExtractionCeiling.php,,Repair,,,,,Configuration
 Files/Service/TextExtraction/TextSearchedMarker.php,,Files,,,,,Files
