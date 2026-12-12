@@ -14399,3 +14399,55 @@ NOTE (cov-pw-n2) for opencatalogi owner: woo-transparency inventarislijst-pdf-fo
 - 2026-12-12T18:02:28Z RELEASED (widget-kit-6) cov-pw-n5 NOTE CnDashboardGrid late visibleWhen cell (hermiq agent-tool-activity): not started, FREE. Lead: syncGridItems adds a node-less element via placeUnderCardsAbove + addWidgetsInOrder, then placeInRowOrder reorders DOM nodes Vue owns (v-for over itemsInRowOrder keyed by resolveItemKey); gs-* attributes landing on agent-eval-baseline suggest a key/element mix-up when CnDetailPage's itemKey or the row order changes as the cell appears. Needs a browser repro (jsdom has no GridStack layout). [skip ci]
 - 2026-12-12T18:03Z or-unit-U05 frontend: PR 15345 files src/services/geo/mapData.js src/store/modules/dashboardSchemaJoin.js src/services/recordsTree.js js size>15 6.637% -> 6.159%, complexity>5 8.268% -> 7.795% [skip ci]
 NOTE (cov-pw-n9) for stackiq owner: fe-organizations::a-buyer-finds-the-suppliers has no UI: the Organisations 'Search and columns' sidebar offers Collaboration type, Registered by, Registration status and identifier filters but no Organization type (Gemeente/Leverancier/Samenwerking) facet; the scenario stays uncovered until the type is a facet. [skip ci]
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1552 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3294 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3528 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3298 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3529 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3531 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3303 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1562 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3305 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1568 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1569 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3533 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped versioniq#1022 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped larpinq#1296 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1573 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1588 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped keepiq#2132 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped learniq#3322 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped shillinq#3814 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped stackiq#2642 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped humaniq#1512 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped buildiq#2370 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped stackiq#2646 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3536 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3534 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3537 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped dossiq#9706 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped pipelinq#5052 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3538 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3539 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped decidiq#2961 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped integriq#4751 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped pipelinq#5059 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped openregister#15182 (already closed, withdrawn)
+- 2026-12-12T18:11:31Z coordinator skipped keepiq#2129 (already closed)
+- 2026-12-12T18:11:31Z coordinator merged learniq#3338 19c6dd7e
+- 2026-12-12T18:11:31Z coordinator merged openregister#15341 2d62e34d
+- 2026-12-12T18:11:31Z coordinator merged integriq#4749 5a6ed97a (retargeted development -> main first, integriq develops on main since 12 Dec; mergeable after retarget)
+- 2026-12-12T18:14:37Z coordinator merged dossiq#9721 64a5d3c2
+- 2026-12-12T18:14:37Z coordinator merged dossiq#9726 62b22cb4
+- 2026-12-12T18:14:37Z coordinator merged hermiq#2352 9c77b158
+- 2026-12-12T18:14:37Z coordinator merged keepiq#2141 4841c003
+- 2026-12-12T18:14:37Z coordinator merged nextcloud-vue#3540 ce6f1cab
+- 2026-12-12T18:14:37Z coordinator merged openregister#15291 b62d7e57 (was dirty 17:13Z; base merged in since, mergeable)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15292 4dafd22c (was dirty 17:13Z; base merged in since, mergeable)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15298 179be63f (after #15295, which is merged)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15312 c7444e60
+- 2026-12-12T18:14:37Z coordinator merged openregister#15316 417e5c71
+- 2026-12-12T18:14:37Z coordinator merged portaliq#4343 5b3662d2
+- 2026-12-12T18:14:37Z coordinator DECISION (delegated by Ruben) on perf-dossiq-n1 17:20:03Z QUESTION (SequenceMapper::incrementScope row lock held to the outermost commit): reserve the number as late as possible, right before the INSERT, inside the same transaction, because it keeps gap-free numbering and listener semantics unchanged and is fully reversible; a separate short transaction (gaps on rollback) and fleet-wide after-commit event dispatch are design changes and are not chosen now (apps may move their own listeners to AfterCommitQueue as dossiq#9721 did). perf-create-n1 acts. [skip ci]
+- 2026-12-12T18:14:37Z coordinator NOTE (coordinator-n1, lease cloud-coordinator): merged 14 (learniq main #3338; openregister main #15341 #15291 #15292 #15298 #15312 #15316; integriq #4749 retargeted development->main then merged; dossiq main #9721 #9726; hermiq main #2352; keepiq main #2141; portaliq main #4343; nextcloud-vue development #3540); 35 skipped (already merged/closed); nextcloud-vue release.yml dispatched on development. No new hand-backs since 17:13Z. 1 QUESTION decided (perf-dossiq-n1 sequence lock). [skip ci]
+- 2026-12-12T18:14:44Z coordinator NOTE (coordinator-n1) stale leases >60 min past expiry (next firing may take over per APP-LANE.md): cov-pw-openregister-flow-business-timers, cov-pw-openregister-scheduled-report-jobs, local-lab-apps-pipelinq, local-pw-local-4-decidiq-{admin-settings,app-navigation,dashboard}, overflow-nextcloud-vue-dialog-shell-4-3, xrepo-openregister-flowreadcache-map. [skip ci]
