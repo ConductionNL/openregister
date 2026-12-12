@@ -123,6 +123,30 @@ final class TalkGateway {
 	}//end findRoom()
 
 	/**
+	 * Find a room only as the user sees it: no fallback to the raw token lookup.
+	 *
+	 * For linking, where a room the user is not in (and cannot join) must stay
+	 * unlinkable; findRoom() keeps its raw fallback for reads of existing links.
+	 *
+	 * @param TalkSession $session   Talk's Manager and the user the room is read as.
+	 * @param string      $roomToken Talk room token.
+	 *
+	 * @return object|null Talk Room, or null when the user cannot see it.
+	 */
+	public function findRoomForUser(TalkSession $session, string $roomToken): ?object {
+		$manager = $session->manager;
+		if (method_exists($manager, 'getRoomForUserByToken') === false) {
+			return null;
+		}
+
+		try {
+			return $manager->getRoomForUserByToken($roomToken, $session->userUid);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end findRoomForUser()
+
+	/**
 	 * Set a room's description, best-effort (older Talk versions may not support it).
 	 *
 	 * @param object      $room        The Talk room.
