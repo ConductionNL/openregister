@@ -7,3 +7,4 @@
 - 2026-12-12T12:33:35Z START root-hidden-parents-once branch perf/root-hidden-parents-once (54b623be)
 - 2026-12-12T12:33:35Z perf-read-n1: check:strict running on branch 1 and on a local merge of all ten branches; PRs open once it reports
 - 2026-12-12T13:02:39Z perf-read-n1 run 2 resumes run 1 (same lane holder; previous run silent since 12:35Z): verify, merge main, open PRs for the 11 pushed branches
+- 2026-12-12T13:14:04Z START registry-state-per-page branch perf/registry-state-per-page (166cfd02); all 11 run-1 branches re-merged with origin/main a2812833 and pushed, php -l green; vendor install in progress
