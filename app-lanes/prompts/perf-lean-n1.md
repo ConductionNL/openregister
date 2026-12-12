@@ -109,3 +109,8 @@ PRIORITY CHECK (checker run on main 417e5c71, 12 Dec evening): the last trims of
 4. The read audit as one insert.
 5. Create listener fan-out skipped per schema.
 Before each PR, check with a CPU-time measurement (getrusage, or SPX in CPU mode) on the default path that the change reduces CPU per request. Skip trims that only show in wall time at 1 user.
+
+UPSTREAM DRAFT LOCATION (correction, 12 Dec): a cloud lane cannot write to the laptop inbox. Put the Nextcloud core proposal (base.php session and CSRF work on token requests, OC_Util::checkServer per request) on this state branch as research/upstream-drafts/base-php-token-requests.md: a patch, the problem and an issue text, with no benchmark figures (relative wording only).
+- Mark it as a DRAFT for Ruben to rewrite in his own words and submit himself, per the Nextcloud AI policy: Assisted-by only, no Signed-off-by.
+- Never open or comment on anything upstream.
+- Add the queue line "- <UTC> perf-lean-n1 UPSTREAM DRAFT research/upstream-drafts/base-php-token-requests.md [skip ci]". The laptop copies it to Ruben's folder.
