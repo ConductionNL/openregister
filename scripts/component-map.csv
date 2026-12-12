@@ -5778,6 +5778,7 @@ Service/Form/JourneyStepInput.php,,Service,,,,,Processes
 Service/Form/JourneyRunLookup.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeSweepTarget.php,,Service,,,,,Processes
 Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Core
+BackgroundJob/TokenGrantLapseSources.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
