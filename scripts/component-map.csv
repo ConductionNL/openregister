@@ -1874,7 +1874,6 @@ Search/Service/Aggregation/AggregateReportPeriods.php,180,Search,Search,Search/S
 Search/Service/Aggregation/CrossRegisterReport.php,111,Search,Search,Search/Service/Aggregation/CrossRegisterReport.php,0,,Search
 Search/Service/Aggregation/AggregationAnnotationValidator.php,233,Search,Search,Search/Service/Aggregation/AggregationAnnotationValidator.php,0,91,Search
 Search/Service/Aggregation/AggregationCache.php,156,Search,Search,Search/Service/Aggregation/AggregationCache.php,0,175,Search
-Search/Service/Aggregation/AggregationCacheInterface.php,12,Search,Search,Search/Service/Aggregation/AggregationCacheInterface.php,0,,Kernel
 Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,140,Search,Search,Search/Service/Aggregation/AggregationJoinAnnotationValidator.php,0,,Search
 Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,103,Search,Search,Search/Service/Aggregation/AggregationMetricsAnnotationValidator.php,0,,Search
 Search/Service/Aggregation/AggregationQuery.php,267,Search,Search,Search/Service/Aggregation/AggregationQuery.php,22,81,Kernel
@@ -5701,7 +5700,6 @@ Search/Service/Aggregation/AggregationQueryRules.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationQueryShape.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
-Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php,,Search,,,,,Kernel
 Db/Schema/PropertyAuthorization.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
