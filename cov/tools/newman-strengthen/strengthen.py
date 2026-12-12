@@ -122,9 +122,23 @@ def main(coll_path, reports):
     seen = [[] for _ in items]
     for rp in reports:
         execs = json.load(open(rp))['run']['executions']
-        if len(execs) != len(items) or any(e['item']['name'] != i['name'] for e, i in zip(execs, items)):
-            sys.exit(f'{rp}: executions do not match the collection order (setNextRequest or a different file)')
-        for n, ex in enumerate(execs):
+        # Align executions to items in order; an execution that repeats an earlier item (a setNextRequest
+        # loop, e.g. polling) counts as one more observation of that item, so a loop step whose answer
+        # changes between passes is left alone as unstable.
+        slots, p = [], 0
+        for e in execs:
+            name = e['item']['name']
+            if p < len(items) and items[p]['name'] == name:
+                slots.append(p)
+                p += 1
+                continue
+            back = [q for q in range(p - 1, -1, -1) if items[q]['name'] == name]
+            if not back:
+                sys.exit(f'{rp}: executions do not match the collection order (a different file?)')
+            slots.append(back[0])
+        if p != len(items):
+            sys.exit(f'{rp}: {len(items) - p} requests never ran (setNextRequest skipped them?)')
+        for n, ex in zip(slots, execs):
             resp = ex.get('response') or {}
             body = bytes((resp.get('stream') or {}).get('data') or []).decode('utf-8', 'replace')
             ctype = next((h['value'] for h in resp.get('header', []) if h['key'].lower() == 'content-type'), '')
