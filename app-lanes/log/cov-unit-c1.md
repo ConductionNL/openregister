@@ -1,0 +1,1 @@
+- 2026-12-12T12:07:09Z RUN START cov-unit-c1 phpunit dossiq slice gaps1212c1 (openregister at 99.76%, its gap lists held by c3/n3; dossiq whole tests/Unit gaps after n1's run, starting from n1's next list SettlementOverview/CoApplicantSeat/PrimaryTeamService/MatchRunReadiness); leased cov-phpunit-dossiq-gaps1212c1 [skip ci]
