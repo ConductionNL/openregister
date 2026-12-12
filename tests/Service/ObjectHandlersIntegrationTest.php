@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -746,13 +747,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	 * Test logSearchTrail does not throw.
 	 */
 	public function testLogSearchTrailDoesNotThrow(): void {
-		$this->searchQueryHandler->logSearchTrail(
-			['_search' => 'test'],
-			10,
-			100,
-			50.5,
-			'sync'
-		);
+		$this->searchQueryHandler->logSearchTrail(['_search' => 'test'], new SearchMeasurement(10, 100, 50.5, 'sync'));
 		$this->assertTrue(true, 'logSearchTrail completed without exception');
 	}
 

@@ -5744,3 +5744,8 @@ Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
+Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
+Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
+Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
+Service/Object/SearchQueryTermServices.php,,Service,,,,,Core
+Service/Object/SearchTrailServices.php,,Service,,,,,Core
