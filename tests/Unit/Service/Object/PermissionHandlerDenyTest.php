@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -600,6 +601,79 @@ class PermissionHandlerDenyTest extends TestCase {
 		$this->assertIsArray($denial);
 		$this->assertSame('waarnemers', $denial['principal']);
 	}//end testTheDenialIsStillResolvableWhileStaging()
+
+	/**
+	 * A remote recipient named by a deny is refused while the switch enforces.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientNamedByADenyIsDenied(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+		$schema = $this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]);
+
+		$denial = $handler->remoteRecipientDenial($schema, $this->objectWith(null), ['federated:bob', 'waarnemers'], 'read');
+
+		$this->assertIsArray($denial);
+		$this->assertSame('waarnemers', $denial['principal']);
+		$this->assertSame('read', $denial['action']);
+	}//end testARemoteRecipientNamedByADenyIsDenied()
+
+	/**
+	 * A remote recipient no deny names, and a schema without any deny, are not denied.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientNoDenyNamesIsNotDenied(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertNull(
+			$handler->remoteRecipientDenial(
+				$this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]),
+				$this->objectWith(null),
+				['federated:bob'],
+				'read'
+			)
+		);
+		$this->assertNull($handler->remoteRecipientDenial($this->schemaWith(['read' => ['public']]), $this->objectWith(null), ['waarnemers'], 'read'));
+	}//end testARemoteRecipientNoDenyNamesIsNotDenied()
+
+	/**
+	 * Staging records a remote recipient's denial under its last principal and admits it; `off` does neither.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientsStagedDenyIsRecordedAndAdmitted(): void {
+		$records = [];
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_STAGING, $this->loggerRecordingWarningsInto($records));
+		$schema = $this->schemaWith(['read' => ['public'], 'deny' => ['read' => ['waarnemers']]]);
+
+		$this->assertNull($handler->remoteRecipientDenial($schema, $this->objectWith(null), ['waarnemers', 'federated:bob'], 'read'));
+
+		$staged = $this->stagedRecordsIn($records);
+		$this->assertCount(1, $staged);
+		$this->assertSame('federated:bob', $staged[0]['context']['userId']);
+		$this->assertSame('read', $staged[0]['context']['action']);
+		$this->assertSame('waarnemers', $staged[0]['context']['principal']);
+
+		$records = [];
+		$off = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_OFF, $this->loggerRecordingWarningsInto($records));
+		$this->assertNull($off->remoteRecipientDenial($schema, $this->objectWith(null), ['waarnemers'], 'read'));
+		$this->assertCount(0, $this->stagedRecordsIn($records));
+	}//end testARemoteRecipientsStagedDenyIsRecordedAndAdmitted()
+
+	/**
+	 * A schema the handler cannot resolve answers the unresolvable denial, naming the first principal.
+	 *
+	 * @return void
+	 */
+	public function testARemoteRecipientOfAnUnknownSchemaKindIsUnresolvable(): void {
+		$handler = $this->handlerInMode(null, [], DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertSame(
+			['rule' => null, 'principal' => 'federated:bob', 'action' => 'read', 'conditional' => false, 'unresolvable' => true],
+			$handler->remoteRecipientDenial($this->createMock(SchemaInterface::class), $this->objectWith(null), ['federated:bob'], 'read')
+		);
+	}//end testARemoteRecipientOfAnUnknownSchemaKindIsUnresolvable()
 
 	/**
 	 * A logger that keeps every warning it is handed.
