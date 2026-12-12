@@ -34,6 +34,7 @@ class ImplementationFormTest extends TestCase {
 			'exact class'     => [new class { public function run(ArrayObject $o): void {} }, true],
 			'parent type'     => [new class { public function run(Countable $o): void {} }, true],
 			'union with it'   => [new class { public function run(ArrayObject|array $o): void {} }, true],
+			'dnf with it'     => [new class { public function run((Countable&\Stringable)|ArrayObject $o): void {} }, true],
 			'nullable'        => [new class { public function run(?ArrayObject $o): void {} }, true],
 			'untyped'         => [new class { public function run($o): void {} }, true],
 			'mixed'           => [new class { public function run(mixed $o): void {} }, true],
