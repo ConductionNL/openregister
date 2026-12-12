@@ -1,0 +1,1 @@
+- 2026-12-12T20:13:40Z perf-learniq-d1 START filtered-listeners branch perf/learniq-filtered-listeners (learniq registers ~110 object-event listeners unfiltered; each is constructed on every object write of any schema). lease perf-learniq-filtered-listeners [skip ci]
