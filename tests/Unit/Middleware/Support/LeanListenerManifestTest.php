@@ -1,0 +1,159 @@
+<?php
+
+/**
+ * LeanListenerManifestTest: a create is served lean only while its write listeners equal the full stack's.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Middleware\Support
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
+
+use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\ICache;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @covers \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
+ */
+class LeanListenerManifestTest extends TestCase {
+
+	/**
+	 * The key changes with the enabled apps and versions, not with their order.
+	 *
+	 * @return void
+	 */
+	public function testKeyFollowsAppsAndVersions(): void {
+		$key = LeanListenerManifest::key(appVersions: ['openregister' => '2.2.0', 'files' => '2.0']);
+
+		$this->assertSame($key, LeanListenerManifest::key(appVersions: ['files' => '2.0', 'openregister' => '2.2.0']));
+		$this->assertNotSame($key, LeanListenerManifest::key(appVersions: ['files' => '2.0', 'openregister' => '2.3.0']));
+		$this->assertNotSame($key, LeanListenerManifest::key(appVersions: ['openregister' => '2.2.0']));
+	}//end testKeyFollowsAppsAndVersions()
+
+	/**
+	 * Recorded counts match equal counts and nothing else.
+	 *
+	 * @return void
+	 */
+	public function testMatchesOnlyRecordedEqualCounts(): void {
+		$manifest = new LeanListenerManifest(cache: $this->memoryCache());
+		$counts   = array_fill_keys(LeanListenerManifest::EVENTS, 3);
+
+		$this->assertFalse($manifest->matches(key: 'k', counts: $counts), 'nothing recorded');
+
+		$manifest->record(key: 'k', counts: $counts);
+		$this->assertTrue($manifest->matches(key: 'k', counts: $counts));
+
+		$fewer = $counts;
+		$fewer[LeanListenerManifest::EVENTS[2]] = 2;
+		$this->assertFalse($manifest->matches(key: 'k', counts: $fewer), 'the lean path misses a listener');
+		$this->assertFalse($manifest->matches(key: 'k', counts: null), 'counts unknown');
+		$this->assertFalse($manifest->matches(key: 'other', counts: $counts), 'another instance state');
+	}//end testMatchesOnlyRecordedEqualCounts()
+
+	/**
+	 * Recording the same counts again writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testRecordSkipsUnchangedCounts(): void {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturn(['a' => 1]);
+		$cache->expects($this->never())->method('set');
+
+		(new LeanListenerManifest(cache: $cache))->record(key: 'k', counts: ['a' => 1]);
+	}//end testRecordSkipsUnchangedCounts()
+
+	/**
+	 * A dispatcher without a listener listing gives no counts; one with it gives a count per event.
+	 *
+	 * @return void
+	 */
+	public function testSnapshotCountsListenersPerEvent(): void {
+		$this->assertNull(LeanListenerManifest::snapshot(dispatcher: $this->createMock(IEventDispatcher::class)));
+
+		$listing = new class {
+			/**
+			 * Two listeners for the created event, none otherwise.
+			 *
+			 * @param string $event The event name.
+			 *
+			 * @return array<int, callable>
+			 */
+			public function getListeners(string $event): array {
+				if ($event === LeanListenerManifest::EVENTS[2]) {
+					return [static fn () => null, static fn () => null];
+				}
+
+				return [];
+			}
+		};
+		$dispatcher = new class ($listing) implements IEventDispatcher {
+			/**
+			 * @param object $listing The listener listing.
+			 */
+			public function __construct(private object $listing) {
+			}
+
+			/**
+			 * @return object The listing.
+			 */
+			public function getSymfonyDispatcher(): object {
+				return $this->listing;
+			}
+
+			public function addListener(string $eventName, callable $listener, int $priority=0): void {
+			}
+
+			public function removeListener(string $eventName, callable $listener): void {
+			}
+
+			public function addServiceListener(string $eventName, string $className, int $priority=0): void {
+			}
+
+			public function hasListeners(string $eventName): bool {
+				return false;
+			}
+
+			public function dispatch(string $eventName, Event $event): void {
+			}
+
+			public function dispatchTyped(Event $event): void {
+			}
+		};
+
+		$counts = LeanListenerManifest::snapshot(dispatcher: $dispatcher);
+		$this->assertSame(
+			[LeanListenerManifest::EVENTS[0] => 0, LeanListenerManifest::EVENTS[1] => 0, LeanListenerManifest::EVENTS[2] => 2],
+			$counts
+		);
+	}//end testSnapshotCountsListenersPerEvent()
+
+	/**
+	 * An in-memory ICache.
+	 *
+	 * @return ICache The cache.
+	 */
+	private function memoryCache(): ICache {
+		$store = [];
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
+			return $store[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$store): bool {
+			$store[$key] = $value;
+			return true;
+		});
+		return $cache;
+	}//end memoryCache()
+}//end class
