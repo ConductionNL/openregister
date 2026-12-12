@@ -14767,3 +14767,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:22Z or-mod-lander landed 14994 15013 15067 15097 15098 15103 skipped none (15106 15107 unfinished: run hit its time limit) main exposed 44914 of 557684 lines, Kernel 13881, violation degree 0.0039, 2 references against the order [skip ci]
 - 2026-12-12T22:23Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main d6eceee0, gates green), left: nothing, awaiting lander [skip ci]
 - 2026-12-12T22:26Z or-unit-U08 paused: 113 unit PRs open [skip ci]
+- 2026-12-12T22:27Z or-unit-U02 size-other: PR 15409 files lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php lib/Controller/CredentialOauth2Controller.php lib/Repair/EnsureTaskKeyUniqueIndex.php php size>15 21.02% -> 20.95% [skip ci]
