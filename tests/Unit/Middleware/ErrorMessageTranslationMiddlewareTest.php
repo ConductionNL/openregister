@@ -67,6 +67,11 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
+					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
+					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
+					'Unknown trigger event "%s". The engine fires: %s.' => 'Onbekende triggergebeurtenis "%s". De engine kent: %s.',
+					'An object trigger must name an "event" — one of: %s' => 'Een objecttrigger moet een "event" opgeven — een van: %s',
+					'A webhook response "status" must be a whole number from 200 to 599.' => 'Een webhookantwoord "status" moet een geheel getal van 200 tot en met 599 zijn.',
 					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
 					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
 					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
@@ -2477,4 +2482,158 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheQueryPreviewOrSeriesRefusalsAreInEveryCatalogue()
+	/**
+	 * A flow trigger save refusal FlowController returns as 400 reads Dutch, with the values it carries (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowTriggerSaveRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'The schema "case" has no property "due".'], 400));
+		$this->assertSame('Het schema "case" heeft geen eigenschap "due".', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A webhook response "status" must be a whole number from 200 to 599.'], 400));
+		$this->assertSame('Een webhookantwoord "status" moet een geheel getal van 200 tot en met 599 zijn.', $out->getData()['error']);
+	}//end testAFlowTriggerSaveRefusalIsTranslated()
+
+	/**
+	 * The calendar, schedule and webhook trigger, webhook response and delegation store refusals are keys in every
+	 * backend locale, translated everywhere but English, and each one carrying a value is a template (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowTriggerSaveRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A calendar trigger must carry a "runAs" naming the user its runs act as. Nobody is present when a date comes due, and the flow\'s owner is not used as a fallback.',
+			'A calendar trigger must name the "dateProperty" whose value the moment is counted from.',
+			'A calendar trigger must name the "register" and the "schema" whose records carry the date.',
+			'A calendar trigger\'s "workingCalendar" names a calendar by its slug, as text.',
+			'A cron expression has five space-separated fields (minute hour day month weekday); "%s" has %s.',
+			'A schedule trigger must carry a "cron" expression — without one nothing ever starts it, which is indistinguishable from a flow with nothing to do.',
+			'A schedule trigger must carry a "runAs" naming the user its runs act as. Nobody is present when a schedule fires, so there is no session to take an identity from, and the flow\'s owner is not used as a fallback — authoring a flow is not consent to unattended execution as its author.',
+			'A schedule trigger\'s timezone must be a timezone identifier like "Europe/Amsterdam"; "%s" is not one.',
+			'A webhook response "headers" must be an object of header names to text values.',
+			'A webhook response "status" must be a whole number from 200 to 599.',
+			'A webhook response may not set the "%s" header.',
+			'An incoming-webhook trigger must carry a "runAs" naming the user its runs act as. The caller has no account here, and the flow\'s owner is not used as a fallback.',
+			'Cannot verify that "%s" may schedule runs as "%s": the delegation store is unavailable. The trigger has not been saved.',
+			'The calendar trigger\'s "dateProperty" names "%s", which is not a date. It accepts a property with the format %s.',
+			'The calendar trigger\'s "offset" must be an ISO 8601 duration such as "-P30D" or "P1W"; "%s" is not.',
+			'The calendar trigger\'s "runAs" names "%s", which is not an existing user account.',
+			'The calendar trigger\'s schema "%s" cannot be found.',
+			'The incoming-webhook trigger\'s "authentication" is "%s"; it must be one of %s.',
+			'The incoming-webhook trigger\'s "runAs" names "%s", which is not an existing user account.',
+			'The schedule trigger\'s "runAs" names "%s", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.',
+			'The schema "%s" has no property "%s".',
+			'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+		}
+	}//end testTheFlowTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * An object trigger save refusal FlowController returns as 400 reads Dutch, with the values it carries (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnObjectTriggerSaveRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Unknown trigger event "object.moved". The engine fires: object.created, object.updated.'], 400));
+		$this->assertSame('Onbekende triggergebeurtenis "object.moved". De engine kent: object.created, object.updated.', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'An object trigger must name an "event" — one of: object.created, object.updated'], 400));
+		$this->assertSame('Een objecttrigger moet een "event" opgeven — een van: object.created, object.updated', $out->getData()['error']);
+	}//end testAnObjectTriggerSaveRefusalIsTranslated()
+
+	/**
+	 * The object trigger event, subject, transition, changed-fields and scope refusals are keys in every backend
+	 * locale, translated everywhere but English, and each one carrying a value is a template (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectTriggerSaveRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'An object trigger must name one "%s". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.',
+			'A "transition" filter is an object of lists: {"actions": [..], "from": [..], "to": [..]}. An empty object starts the flow on every transition.',
+			'A "transition" filter has no "%s" list; it holds: %s.',
+			'"%s" filters %s only; this trigger names "%s".',
+			'"%s" must be a non-empty list of names. Leave it out to match every value.',
+			'"%s" holds only non-blank names.',
+			'An object trigger must name an "event" — one of: %s',
+			'Unknown trigger event "%s". The engine fires: %s.',
+			'An object trigger scope names one "property" and one scalar "value", for example {"property": "caseType", "value": "<uuid>"}.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			if (str_contains($key, '%s') === true) {
+				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			}
+		}
+	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A series visibility/chartType or cursor-conflict refusal reads Dutch, with the value it carries (#1904).
+	 *
+	 * @return void
+	 */
+	public function testASeriesOrCursorConflictRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '_cursor pages by UUID and cannot be combined with _page'], 400));
+		$this->assertSame('_cursor bladert op UUID en kan niet worden gecombineerd met _page', $out->getData()['error']);
+	}//end testASeriesOrCursorConflictRefusalIsTranslated()
+
+	/**
+	 * The series visibility/chartType and cursor-conflict refusals are templates and keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid visibility — expected one of: %s',
+			'Invalid chartType — expected one of: %s',
+			'_cursor pages by UUID and cannot be combined with %s',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+		}
+	}//end testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue()
 }//end class

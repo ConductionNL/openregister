@@ -67,7 +67,7 @@ The system SHALL register `"openregister"` as a valid entity type with Nextcloud
 - **AND** the validation closure MUST return `true` for existing object UUIDs and `false` for non-existent ones
 
 #### Scenario: Comment on non-existent object rejected by Nextcloud
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude Nextcloud's comments validation closure on a crafted comment for a nonexistent object; no page creates one
 - **GIVEN** a direct attempt to create a comment with `objectType: "openregister"` and `objectId: "nonexistent-uuid"`
 - **WHEN** Nextcloud's comment system validates the entity
 - **THEN** the validation closure MUST return `false`
@@ -181,19 +181,19 @@ transition from the task's current state SHALL be refused rather than
 applied.
 
 #### Scenario: Status normalization on read
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude CalDAV STATUS to API value mapping; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** a VTODO with `STATUS:NEEDS-ACTION`
 - **WHEN** the task is returned via the API
 - **THEN** the `status` field MUST be `"needs-action"`
 
 #### Scenario: Status normalization on write
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude API value to CalDAV STATUS mapping; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** an API request with `{"status": "in-process"}`
 - **WHEN** the task is updated
 - **THEN** the VTODO STATUS MUST be set to `IN-PROCESS`
 
 #### Scenario: Complete status mapping table
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude CalDAV STATUS mapping table; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** the following CalDAV STATUS values
 - **THEN** the mapping MUST be:
   - `NEEDS-ACTION` to/from `"needs-action"`
@@ -202,7 +202,7 @@ applied.
   - `CANCELLED` to/from `"cancelled"`
 
 #### Scenario: A VTODO status maps to a transition, not to a state
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the status change is made in a CalDAV client, outside OpenRegister's pages
 - **GIVEN** a projected VTODO whose engine task is in a state from which the requested transition is not legal
 - **WHEN** its status is changed in a calendar client
 - **THEN** the change MUST be refused
@@ -237,7 +237,7 @@ other surface.
 - **THEN** the service MUST use the `personal` calendar
 
 #### Scenario: No VTODO-supporting calendar available
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the 500 and exception text of the standalone task API; the Tasks tab's no-calendar state is its own scenario (#977)
 - **GIVEN** the user has no calendars that support VTODO
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No VTODO-supporting calendar found for user {uid}"`
@@ -259,20 +259,19 @@ other surface.
 - **AND** a user who already has a task list MUST get it back with HTTP 200 and `created: false`, and nothing is created
 
 #### Scenario: No user logged in
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude requires a request without a session; every OpenRegister page needs a signed-in user
 - **GIVEN** no user session is active
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No user logged in"`
 
 #### Scenario: A projection targets the assignee's calendar
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an engine task assigned to a user, transitioned by a different user
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
 
 #### Scenario: A missing calendar skips the projection, not the task
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the skipped projection is only written to the server log
 - **GIVEN** an assignee with no VTODO-supporting calendar
 - **WHEN** a task is assigned to them
 - **THEN** the assignment MUST succeed
@@ -349,7 +348,7 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** one structured log line at `info` level MUST still be emitted server-side per locked file, so operators retain traceability even when the field is hidden from the caller
 
 #### Scenario: `lock.type` maps Nextcloud lock constants to string aliases
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude lock sub-object fields of the files listing JSON for server-set Nextcloud locks; no screen shows lock type or scope
 - **GIVEN** a file is locked with `ILock::TYPE_USER`
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.type` MUST equal `"user"`
@@ -357,14 +356,14 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** `lock.scope` MUST be `"exclusive"` for `ILock::LOCK_EXCLUSIVE` and `"shared"` for `ILock::LOCK_SHARED`
 
 #### Scenario: `lock.expiresAt` is null when the lock has no timeout
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude lock.expiresAt/createdAt fields of the files listing JSON; no screen shows them
 - **GIVEN** a lock with `getTimeout()` returning `0` (no timeout)
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.expiresAt` MUST be `null`
 - **AND** `lock.createdAt` MUST still be an ISO 8601 string
 
 #### Scenario: Lock provider is not available
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude requires disabling the files_lock app; the outcome is listing JSON fields and an absent ILockManager call
 - **GIVEN** the `files_lock` app is disabled, `ILockManager::isLockProviderAvailable()` returns `false`, and the caller is authenticated
 - **WHEN** any file is formatted in a listing response
 - **THEN** each file entry MUST have `locked: false`
@@ -380,7 +379,7 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** the listing MUST NOT acquire a shared lock on any file during formatting
 
 #### Scenario: Ownership repair still runs when the current user can read the file
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a direct DB ownership repair inside the files listing; nothing on a page shows it
 - **GIVEN** the current user can read file 42 (bitmask allows `PERMISSION_READ`) but is not recorded as its OpenRegister owner
 - **WHEN** the file is encountered during listing
 - **THEN** the ownership record MUST be repaired via `FileMapper::setFileOwnership($fileId, $userId)` (a direct DB write)
@@ -415,13 +414,13 @@ The system SHALL provide tag management for categorizing objects and files. Tags
 - **THEN** the response MUST return all distinct tags used in the system
 
 #### Scenario: Tags used for object filtering
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen filters objects by tag; only the REST query takes a tag filter
 - **GIVEN** 5 objects are tagged with `urgent`
 - **WHEN** objects are queried with a tag filter
 - **THEN** only objects matching the specified tag MUST be returned
 
 #### Scenario: Tags on files
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen filters an object's files by tag; only the REST query takes a tag filter
 - **GIVEN** a file attached to an object has tag `contract`
 - **WHEN** files are queried with a tag filter
 - **THEN** only files matching the specified tag MUST be returned
@@ -431,25 +430,23 @@ The system SHALL provide tag management for categorizing objects and files. Tags
 All interaction mutations (note created, note deleted, task created, task completed, task deleted, file uploaded, file deleted) SHALL be reflected in the object's audit trail as defined by the [audit-trail-immutable](../audit-trail-immutable/spec.md) spec. The audit trail entries for interactions MUST be distinguishable from data mutation entries.
 
 #### Scenario: Note creation generates audit entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` creates a note on object `abc-123`
 - **WHEN** the note is persisted
 - **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note content in `data`
 
 #### Scenario: Task completion generates audit entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude standalone CalDAV task completion has no OpenRegister screen; the Tasks tab drives flow tasks
 - **GIVEN** user `coordinator-1` completes task `Review documents` on object `abc-123`
 - **WHEN** the task status is updated to `completed`
 - **THEN** an audit trail entry SHOULD be created with `action: "task.completed"` and the task summary in `data`
 
 #### Scenario: File upload generates audit entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` uploads file `contract.pdf` to object `abc-123`
 - **WHEN** the file is persisted
 - **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"` and the file metadata in `data`
 
 #### Scenario: Audit entries are hash-chained
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude hash-chain verification is an auditor/API operation; no screen verifies the chain
 - **GIVEN** interaction audit entries exist for object `abc-123`
 - **WHEN** an auditor verifies the hash chain
 - **THEN** interaction entries MUST participate in the same hash chain as data mutation entries per [audit-trail-immutable](../audit-trail-immutable/spec.md)
@@ -504,7 +501,7 @@ The system SHALL cascade-delete all linked interactions when an OpenRegister obj
 - **AND** log the number of deleted tasks
 
 #### Scenario: Partial cleanup failure does not block deletion
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs a task deletion to fail mid-cleanup; cannot be induced from the browser
 - **GIVEN** object `abc-123` has 3 tasks and the second task deletion fails
 - **WHEN** the object is deleted
 - **THEN** the first and third tasks MUST still be deleted
@@ -512,7 +509,7 @@ The system SHALL cascade-delete all linked interactions when an OpenRegister obj
 - **AND** the object deletion MUST proceed
 
 #### Scenario: Delete object with files
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude file cleanup happens in the Nextcloud filesystem after the object is gone; no OpenRegister page shows it
 - **GIVEN** object `abc-123` has 2 attached files
 - **WHEN** the object is deleted
 - **THEN** the linked files SHOULD be cleaned up from the Nextcloud filesystem
@@ -534,14 +531,12 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - **THEN** the controller MUST first validate the object exists and the user has access via `ObjectService::setRegister()`, `setSchema()`, `setObject()`, and `getObject()`
 
 #### Scenario: Note deletion authorization gap (known limitation)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the current `NoteService::deleteNote()` implementation
 - **WHEN** any authenticated user with object access calls DELETE on a note
 - **THEN** the note is deleted regardless of whether the user authored it
 - **AND** this is a documented known limitation — future versions SHOULD enforce author-or-admin authorization
 
 #### Scenario: Admin can delete any interaction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin user
 - **WHEN** the admin deletes a note, task, or file on any object
 - **THEN** the operation MUST succeed regardless of who created the interaction
@@ -593,20 +588,19 @@ the surface that can actually answer it.
 - **THEN** the task MUST appear in the user's calendar with its summary, due date, priority, and status
 
 #### Scenario: Task edited in Nextcloud Tasks app
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude standalone tasks have no OpenRegister screen; the THEN is read from the API after an edit in the Tasks app
 - **GIVEN** a STANDALONE task linked to object `abc-123` is edited in the Nextcloud Tasks app (e.g., status changed to completed)
 - **WHEN** the task is queried via OpenRegister's API
 - **THEN** the updated status MUST be reflected in the API response
 - **AND** the `X-OPENREGISTER-*` linking properties MUST remain intact
 
 #### Scenario: X-properties ignored by third-party CalDAV clients
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude behaviour of third-party CalDAV clients, an external system
 - **GIVEN** a third-party CalDAV client syncs the user's calendar
 - **WHEN** it encounters `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, `X-OPENREGISTER-OBJECT`
 - **THEN** the client MUST ignore these properties per RFC 5545 section 3.8.8.2 (non-standard properties)
 
 #### Scenario: Projected task edited in Nextcloud Tasks app
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a projected VTODO for an engine task assigned to the acting user
 - **WHEN** the user marks it completed in the Tasks app
 - **THEN** the engine task MUST be completed through its authorized lifecycle verb
@@ -624,7 +618,7 @@ the surface that can actually answer it.
 The system SHALL use in-memory filtering for task queries. `TaskService::getTasksForObject()` MUST load calendar objects via `CalDavBackend::getCalendarObjects()`, perform a fast `strpos()` pre-filter for the object UUID, and only parse matching objects with `Sabre\VObject\Reader`. This approach MUST complete within 2 seconds for objects with up to 50 tasks.
 
 #### Scenario: Pre-filter reduces parsing overhead
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude which calendar objects get parsed is internal performance behaviour
 - **GIVEN** a user's calendar has 500 VTODOs but only 3 are linked to object `abc-123`
 - **WHEN** tasks are queried for `abc-123`
 - **THEN** only calendar objects containing the string `abc-123` MUST be parsed with `Sabre\VObject\Reader`
@@ -637,7 +631,7 @@ The system SHALL use in-memory filtering for task queries. `TaskService::getTask
 - **THEN** objects not containing `VTODO` in their data MUST be skipped before parsing
 
 #### Scenario: Performance degradation warning
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a performance limitation on 10,000+ object calendars; not a page outcome
 - **GIVEN** a user with a very large calendar (10,000+ objects)
 - **WHEN** tasks are queried
 - **THEN** the query MAY take longer than 2 seconds
@@ -648,7 +642,7 @@ The system SHALL use in-memory filtering for task queries. `TaskService::getTask
 All interaction endpoints SHALL follow a consistent sub-resource pattern under the objects URL. This pattern MUST align with the existing files sub-resource endpoints and enable consuming apps to discover all available interactions for an object.
 
 #### Scenario: Consistent URL structure
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude REST URL structure of the interaction endpoints; no screen shows it
 - **GIVEN** the base object URL `/api/objects/{register}/{schema}/{id}`
 - **THEN** interaction endpoints MUST follow this pattern:
   - Notes: `GET|POST .../notes`, `DELETE .../notes/{noteId}`
@@ -662,7 +656,7 @@ All interaction endpoints SHALL follow a consistent sub-resource pattern under t
 - **THEN** the response MUST include appropriate CORS headers following existing OpenRegister CORS patterns
 
 #### Scenario: Content-Type for all responses
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude Content-Type and list envelope of the REST responses; no screen shows them
 - **GIVEN** any interaction endpoint
 - **WHEN** a response is returned
 - **THEN** the Content-Type MUST be `application/json`
@@ -703,7 +697,7 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - @e2e the user-wide task aggregate lists engine tasks
 
 #### Scenario: Filter the aggregate by status and assignee
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude status/assignee query handling of /api/tasks; no screen sends these parameters
 - **GIVEN** a GET request to `/api/tasks?status=active&assignee=jan`
 - **WHEN** the controller reads the parameters
 - **THEN** the lifecycle state filter MUST be applied by the inbox query
@@ -711,7 +705,7 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - **AND** `assignee` MUST NOT be honoured as a filter: the aggregate is already scoped to the caller, and a free-text assignee filter over description prose no longer exists
 
 #### Scenario: Aggregate pagination caps the limit
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the 200 _limit cap of /api/tasks; no screen requests more than a page
 - **GIVEN** a GET request to `/api/tasks?_limit=500`
 - **WHEN** the controller computes the limit
 - **THEN** the effective limit MUST be capped at 200
@@ -822,7 +816,6 @@ Endpoint execution MUST be gated by group-based access control and MUST persist 
 The star is retired: starring is following with notifications off. For one release the system SHALL keep the favourite surface as a deprecated alias of following. `PUT .../favourite` SHALL follow the object for the current user with notifications off when they do not follow it yet, and SHALL leave an existing follow and its notification setting unchanged. `DELETE .../favourite` SHALL unfollow. Both SHALL answer with a `Deprecation: true` header and a `Link` header naming `.../watch` as `successor-version`. Object reads and lists SHALL carry `@self.favourite` with the same value as `@self.watching`. Neither route SHALL write an audit entry or a version on the object.
 
 #### Scenario: starring leaves the object untouched
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object with three audit entries
 - **WHEN** a user stars it and reads it back
@@ -863,7 +856,6 @@ newest first to anyone who may read the note. A locked note SHALL refuse the
 edit with HTTP 423.
 
 #### Scenario: the previous text survives an edit
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a note reading "Applicant called" by user A
 - **WHEN** user A edits it to "Applicant called, will send documents"
@@ -871,14 +863,12 @@ edit with HTTP 423.
 - @e2e tests/e2e/ci/note-edit-history.spec.ts
 
 #### Scenario: a locked note cannot be edited
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
 
 #### Scenario: a colleague with update cannot rewrite another's note
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a note by user A and user B with `update` but not `manage` on the object
 - **WHEN** user B tries to edit it
@@ -903,7 +893,6 @@ the editor. Deleting a note SHALL delete its versions.
 The system SHALL let a user who may read an object follow it and unfollow it, storing the follow per user outside the object so that following writes no audit entry and no version on the object. Every follow SHALL carry a notification switch. `PUT .../watch` SHALL accept an optional body `{"notify": true|false}`: given, it sets the switch; absent, a new follow notifies and an existing follow keeps its setting. Object reads and lists SHALL carry `@self.watching` and, when the caller follows the object, `@self.watchNotify` for the current user only.
 
 #### Scenario: following leaves the object untouched
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object with three audit entries
 - **WHEN** a user watches it and reads it back
@@ -930,7 +919,7 @@ The system SHALL let a user who may read an object follow it and unfollow it, st
 The object query SHALL accept `_watching=true` returning the current user's followed objects, resolved inside the query as an `EXISTS` on the follow table so the page, the total and the facets see one restriction. An anonymous caller SHALL get an empty page. `GET .../watchers` SHALL list an object's followers, whatever their notification setting, for a user with `update`, without anybody's notification setting; a user with `manage` SHALL be able to add or remove another user, and any follower SHALL be able to remove themselves.
 
 #### Scenario: a team lead lists who follows a case
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen lists an object's watchers
 
 - **GIVEN** a case followed by two users, one of them with notifications off, and a team lead with `update`
 - **WHEN** the team lead lists the watchers
@@ -938,14 +927,14 @@ The object query SHALL accept `_watching=true` returning the current user's foll
 - `@e2e tests/e2e/ci/object-watchers.spec.ts` and tests/integration/openregister-object-watchers.postman_collection.json
 
 #### Scenario: the lens is resolved in the query
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude internal query rewrite (_watchingFor instead of _ids); the page sees only the filtered list
 
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
 
 #### Scenario: the lens is resolved in the query
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude internal query rewrite (_watchingFor instead of _ids); the page sees only the filtered list
 
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
@@ -984,7 +973,6 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - @e2e exclude {the collapse is a GROUP BY in SQL; covered by AuditTrailMapperReadHistoryTest against the migrated table}
 
 #### Scenario: one user's history is never another's
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two users who opened different cases
 - **WHEN** each queries `_recent=true`
@@ -1029,7 +1017,7 @@ The `_recent` lens SHALL count an audit `read` row only when its cause is `perso
 - **AND** the audit trail holds the guard's `read` row for A with cause `lookup`
 
 #### Scenario: a read inside an import keeps its cause
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the read cause stamped inside an import is an internal audit column
 
 - **GIVEN** an import running with cause `import`
 - **WHEN** code inside it reads an object through a lookup site
@@ -1068,7 +1056,7 @@ A `_recent=true` search over several schemas or registers, and one over no regis
 The upgrade that ships this change SHALL move every favourite into the follow table with notifications off and SHALL then drop the favourites table. When a user had both starred and followed an object, the follow SHALL keep notifications on.
 
 #### Scenario: a favourite survives the upgrade as a quiet follow
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a database migration on upgrade
 
 - **GIVEN** a user who starred case A and both starred and followed case B
 - **WHEN** the instance upgrades
@@ -1086,7 +1074,7 @@ When a create or update sets the property a schema marks `x-openregister-role: a
 - @e2e exclude {an event listener; asserted by AssigneeFollowListenerTest::testANewAssigneeFollowsWithNotificationsOn}
 
 #### Scenario: a group in the assignee property is not a follower
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude asserts the absence of a follow row for a group principal; no screen lists follows per principal
 
 - **GIVEN** the same schema
 - **WHEN** a case is saved with `assignee` set to the group id `behandelaars`
@@ -1134,14 +1122,13 @@ note, and `replyCount`.
 - **AND** `GET .../notes` returns the question with `replyCount` 1 and the reply with the question's id as `parentId`
 
 #### Scenario: a reply cannot point at another record's note
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude only a crafted request can name another record's note as parentId; the Reply action always targets this record
 
 - **GIVEN** a note on case `Z-2026-015`
 - **WHEN** the handler posts a reply on case `Z-2026-014` with that note's id as `parentId`
 - **THEN** the answer is 422 with "The note you reply to is not on this record."
 
 #### Scenario: replies outlive a deleted question
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the question and its reply from the first scenario
 - **WHEN** the colleague deletes the question
@@ -1161,7 +1148,7 @@ as membership. An entry served to nobody SHALL NOT be counted in a badge or
 a total.
 
 #### Scenario: a custodian reads an entry for the custodian group
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen sets audienceGroups, and a group-member reader needs a second user
 
 - **GIVEN** an entry on a case with `audienceGroups: ["vertrouwenspersonen"]`
 - **WHEN** a member of `vertrouwenspersonen` with read on the case opens its timeline
@@ -1174,7 +1161,7 @@ a total.
 - **THEN** the entry is in none of them and no count includes it
 
 #### Scenario: an entry for named groups cannot be public
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen writes audienceGroups or visibility; only a crafted request reaches the 400
 
 - **GIVEN** a request that writes a note with `audienceGroups` and `visibility: public`
 - **WHEN** it is sent
@@ -1189,14 +1176,14 @@ with who closed it and when. An entry with no kind SHALL behave as a plain
 note.
 
 #### Scenario: a contact moment carries a channel and a direction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen writes or shows timeline entry kinds
 
 - **GIVEN** a kind `contactmoment` declaring `channel` and `direction`
 - **WHEN** an entry of that kind is written with both values
 - **THEN** reading the entry returns them, validated
 
 #### Scenario: a callback is open until somebody closes it
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen writes or closes entry-kind follow-ups
 
 - **GIVEN** a kind declaring a follow-up state
 - **WHEN** an entry of that kind is created and later closed
@@ -1225,7 +1212,7 @@ detected language of an inbound message SHALL be recorded on the entry.
 - **THEN** the four come first, each naming who pinned it
 
 #### Scenario: a disputed arrival date is settled by the headers
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen reads an inbound message's raw source
 
 - **GIVEN** an entry created from an inbound e-mail
 - **WHEN** a reader who may read the entry asks for the source
@@ -1247,14 +1234,13 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen declares reference patterns and the notes tab does not linkify codes
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"
 - **THEN** the code renders as a link and both objects hold the reference
 
 #### Scenario: an undeclared pattern changes nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
@@ -1269,14 +1255,14 @@ a group, and insertable into an entry with the same variable substitution
 message templates use.
 
 #### Scenario: one afstemmingsverslag on two cases
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen writes one note to several related objects
 
 - **GIVEN** two related objects
 - **WHEN** one note is written to both
 - **THEN** each holds an entry with the same text, and each names the other
 
 #### Scenario: a standard answer is inserted, not retyped
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen administers or inserts canned text blocks
 
 - **GIVEN** an administered canned text block scoped to a schema
 - **WHEN** a handler inserts it into an entry on an object of that schema
@@ -1289,14 +1275,12 @@ watcher of the object through the watcher primitive. A principal who may
 not read the object SHALL NOT be subscribed and SHALL NOT be notified.
 
 #### Scenario: the jurist is pulled in and stays in
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a handler naming a colleague in a note
 - **WHEN** the note is saved
 - **THEN** the colleague is notified and is a watcher of the object
 
 #### Scenario: a mention cannot grant access
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a principal who may not read the object
 - **WHEN** they are named in an entry
@@ -1312,14 +1296,14 @@ collection SHALL stay registered, and comments stored under it SHALL keep
 resolving.
 
 #### Scenario: a comment on a zaak is filed under the zaak app
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude per-app comments collection registration needs a claiming app; the notes tab does not show the collection
 
 - **GIVEN** an app claiming a register and schema
 - **WHEN** a comment is created on one of its objects through its collection
 - **THEN** it is accepted and attributed to that app
 
 #### Scenario: a foreign object is refused by an app's collection
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the per-app collection's validation closure only meets a crafted comment for a foreign object
 
 - **GIVEN** the same collection
 - **WHEN** a comment names an object outside that app's claimed pairs
@@ -1346,7 +1330,6 @@ collection it was filed under.
 - **THEN** the app's display name and icon are shown
 
 #### Scenario: the collection grants nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user who may not read an object
 - **WHEN** they read comments through that app's collection
@@ -1369,7 +1352,6 @@ OpenRegister's record page SHALL show, beside the record's title, one Follow con
 - **THEN** the toggle returns to not following and the page shows the server's message
 
 #### Scenario: following a record whose schema notifies nobody says so
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a record whose schema has no notification rule that targets watchers
 - **WHEN** the user hovers the Follow toggle
@@ -1426,14 +1408,13 @@ write an audit entry on the object naming the note and both values.
 - **THEN** `visibility` is `internal`
 
 #### Scenario: making a note public is audited
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the notes tab has no visibility control; only the REST API sets it
 
 - **GIVEN** an internal note and a user with `update`
 - **WHEN** the user sets `visibility` to `public`
 - **THEN** the object's audit trail gains an entry naming the note, `internal` and `public`
 
 #### Scenario: a reader cannot flip the flag
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user with `read` but not `update` on the object
 - **WHEN** the user tries to set `visibility`
@@ -1447,7 +1428,6 @@ that raw HTML is escaped. When the Nextcloud Text app is present the leaf
 SHALL offer its editor; otherwise a Markdown textarea.
 
 #### Scenario: a heading renders and a script tag does not
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
 - **WHEN** the note is rendered on the object
@@ -1461,14 +1441,12 @@ status 423, SHALL display who locked it and when, and SHALL NOT be
 unlockable. Locking SHALL write an audit entry on the object.
 
 #### Scenario: an edit on a locked note is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
 
 #### Scenario: a reader cannot lock
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
@@ -1481,7 +1459,7 @@ with author, time and lock state, as a PDF through the existing PDF export
 format and as Markdown.
 
 #### Scenario: the sheet lists notes in order with their lock state
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen offers the journal-sheet export
 
 - **GIVEN** an object with three notes of which the second is locked
 - **WHEN** the journal sheet is exported as Markdown

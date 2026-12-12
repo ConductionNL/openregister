@@ -178,6 +178,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -1009,9 +1010,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			appConfig: $this->appConfig,
 			magicMapper: $this,
 			metadataColumns: $this->metadataColumnHealer,
-			catalogue: $this->catalogue()
+			catalogue: $this->catalogue(),
+			buildLocks: fn (): ?IMemcache => $this->buildLocks()
 		);
 	}//end initializeTableHandler()
+
+	/**
+	 * The shared memory cache the table build lock lives in, or null when none is configured.
+	 *
+	 * Asked only when a table is built or synced. The lock must not depend on
+	 * the database connection: under a transaction-mode pooler a session lock
+	 * is taken on one server connection and released on another.
+	 *
+	 * @return IMemcache|null The cache, or null to lock in the database.
+	 */
+	private function buildLocks(): ?IMemcache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($factory instanceof ICacheFactory === false || $factory->isAvailable() === false) {
+				return null;
+			}
+
+			$cache = $factory->createDistributed('openregister_build_lock');
+			if ($cache instanceof IMemcache === false) {
+				return null;
+			}
+
+			return $cache;
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end buildLocks()
 
 	/**
 	 * Assemble the related-row applier from the RBAC and table handlers.
@@ -5081,7 +5110,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$identifier     = $find->identifier;
 		$includeDeleted = $find->includeDeleted;
 
-		$this->ensureTableWhenMagicEnabled(register: $register, schema: $schema);
+		// A schema without a table yet (no object written) holds nothing. Asking PostgreSQL anyway
+		// fails with 42P01, and inside a caller's transaction that aborts every later statement (25P02).
+		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
+			throw new DoesNotExistException('Object not found: the register+schema table does not exist yet');
+		}
 
 		$lookup = (new MagicObjectLookup(register: $register, schema: $schema))->lookingFor(
 			identifier: $identifier,

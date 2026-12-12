@@ -43,6 +43,7 @@ use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Import\RefusedRowNumbers;
 use OCA\OpenRegister\Service\Import\BundleObjectRouting;
 use OCA\OpenRegister\Service\Import\CsvControlBytes;
 use OCA\OpenRegister\Service\Import\DryRunBatch;
@@ -1260,8 +1261,8 @@ class ImportService implements ObjectImporterInterface {
 
 		if (empty($allObjects) === false && $import['register'] !== null && $import['schema'] !== null) {
 			$summary = $this->saveImportedObjects(
-				objects: $allObjects,
-				import: $import + ['summary' => $summary, 'sheetTitle' => $sheet->getTitle()]
+				objects: array_values($allObjects),
+				import: $import + ['summary' => $summary, 'sheetTitle' => $sheet->getTitle(), 'rows' => array_keys($allObjects)]
 			);
 		}
 
@@ -1294,7 +1295,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @param MappedSheet  $sheet  The sheet and its column mapping
 	 * @param ImportTarget $target The register, schema and importing user
 	 *
-	 * @return list<array> The parsed objects
+	 * @return array<int, array> The parsed objects, keyed by their sheet row
 	 */
 	private function spreadsheetRowObjects(MappedSheet $sheet, ImportTarget $target): array {
 		$objects = [];
@@ -1305,7 +1306,7 @@ class ImportService implements ObjectImporterInterface {
 				continue;
 			}
 
-			$objects[] = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
+			$objects[$row] = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
 		}
 
 		return $objects;
@@ -1395,7 +1396,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		if (empty($parsed['objects']) === false) {
-			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: $import);
+			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: ['rows' => $parsed['rows']] + $import);
 		}
 
 		$summary['performance'] = $this->importPerformance(summary: $summary, startTime: $startTime);
@@ -1513,7 +1514,9 @@ class ImportService implements ObjectImporterInterface {
 	 * when `$import['sheetTitle']` is set.
 	 *
 	 * @param list<array> $objects The parsed objects
-	 * @param array       $import  The import options with the summary so far and the sheetTitle (null for CSV)
+	 * @param array       $import  The import options with the summary so far, the sheetTitle (null for CSV)
+	 *                             and, when known, `rows`: the spreadsheet row of each object, so a
+	 *                             refused object's error names its row
 	 *
 	 * @return array The summary with created, updated, unchanged and validation errors
 	 */
@@ -1522,8 +1525,24 @@ class ImportService implements ObjectImporterInterface {
 
 		$saveResult = $this->bulkSaveWithNotifyPush(objects: $objects, import: $import);
 		$summary = $this->withSaveOutcome(summary: $import['summary'], saveResult: $saveResult);
+		$rowNumbers = new RefusedRowNumbers(objects: $objects, rows: ($import['rows'] ?? []));
 		foreach (($saveResult['invalid'] ?? []) as $invalidItem) {
-			$summary['errors'][] = $this->validationError(invalidItem: $invalidItem, sheetTitle: $import['sheetTitle']);
+			$error = $this->validationError(invalidItem: $invalidItem, sheetTitle: $import['sheetTitle']);
+			$row = null;
+			if (is_array($error['object']) === true) {
+				$index = $invalidItem['index'] ?? null;
+				if (is_int($index) === false) {
+					$index = null;
+				}
+
+				$row = $rowNumbers->rowOf(refused: $error['object'], index: $index);
+			}
+
+			if ($row !== null) {
+				$error = ['row' => $row] + $error;
+			}
+
+			$summary['errors'][] = $error;
 		}
 
 		return $summary;

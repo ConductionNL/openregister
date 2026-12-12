@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
 use OCP\AppFramework\Controller;
@@ -94,7 +95,7 @@ class ObjectTransferController extends Controller {
 
 		try {
 			return new JSONResponse(
-				$this->transfer->preview(root: $root, target: $this->target(), policies: $this->policies(), depth: $this->depth())
+				$this->transfer->preview(request: $this->transferRequest(root: $root))
 			);
 		} catch (ObjectGraphTransferRefusal $e) {
 			return new JSONResponse(['message' => $e->getMessage()], $e->getCode());
@@ -124,11 +125,8 @@ class ObjectTransferController extends Controller {
 		try {
 			return new JSONResponse(
 				$this->transfer->transfer(
-					root: $root,
-					target: $this->target(),
-					policies: $this->policies(),
-					approval: (string)$this->request->getParam('approval', ''),
-					depth: $this->depth()
+					request: $this->transferRequest(root: $root),
+					approval: (string)$this->request->getParam('approval', '')
 				)
 			);
 		} catch (ObjectGraphTransferRefusal $e) {
@@ -163,6 +161,17 @@ class ObjectTransferController extends Controller {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * The transfer the body asks for, of this root.
+	 *
+	 * @param ObjectEntity $root The root as the caller may read it.
+	 *
+	 * @return GraphTransferRequest
+	 */
+	private function transferRequest(ObjectEntity $root): GraphTransferRequest {
+		return new GraphTransferRequest(root: $root, target: $this->target(), policies: $this->policies(), depth: $this->depth());
+	}//end transferRequest()
 
 	/**
 	 * The target organisation uuid from the body.

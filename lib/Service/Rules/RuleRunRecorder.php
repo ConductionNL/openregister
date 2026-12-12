@@ -45,6 +45,14 @@ use Throwable;
  * caught and reported to the PSR logger. The inverse, a save that fails because
  * its audit of itself failed, is the outage this catch exists to prevent.
  *
+ * A catch alone does not keep that promise inside the save's transaction: on
+ * PostgreSQL a failed statement aborts the whole transaction, and every later
+ * statement of the save fails with it. So each write runs in a savepoint of
+ * its own and a failed one is rolled back alone. Two first saves of a schema
+ * racing to insert the same rule's summary are the common case: the loser's
+ * unique violation is rolled back and its summary written again onto the row
+ * the winner inserted.
+ *
  * THE LOG CAN BE SWITCHED OFF. A rule that fires on every object save writes a
  * row per save. That is the point on an instance that wants to know why a flow
  * did not run, and it is unwanted weight on an instance importing four hundred
@@ -200,7 +208,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		}
 
 		try {
-			$this->stores->runs->insertAll(runs: $runs);
+			$this->stores->isolated(write: fn () => $this->stores->runs->insertAll(runs: $runs));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write ' . count($runs) . ' run rows at once, writing them one by one', failure: $e);
 			foreach ($held as $entry) {
@@ -248,16 +256,20 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		}
 
 		$ruleId = (string)$run->getRuleId();
+		$onto   = ($known[$ruleId] ?? null);
 		try {
-			$known[$ruleId] = $this->stores->summaries->recordOnto(
-				known: ($known[$ruleId] ?? null),
-				run: $run,
-				evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+			$known[$ruleId] = $this->stores->isolated(
+				write: fn () => $this->stores->summaries->recordOnto(
+					known: $onto,
+					run: $run,
+					evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+				)
 			);
-		} catch (Throwable $e) {
-			// The stored state is unknown now: the rest of the batch reads per rule, as record() does.
+		} catch (Throwable) {
+			// The stored state is unknown now (another save may have inserted the
+			// summary first): this one and the rest of the batch read per rule.
 			$known = null;
-			$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+			$this->recordSummary(run: $run, trace: $trace);
 		}
 	}//end recordHeld()
 
@@ -304,15 +316,23 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 * @return void
 	 */
 	private function recordSummary(RuleRun $run, RuleTrace $trace): void {
+		$write = fn () => $this->stores->summaries->record(
+			run: $run,
+			evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+		);
 		try {
-			$this->stores->summaries->record(
-				run: $run,
-				evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
-			);
-		} catch (Throwable $e) {
-			$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+			$this->stores->isolated(write: $write);
+		} catch (Throwable) {
+			// Most often another save inserted this rule's first summary between
+			// the read and the insert: read again and write onto that row.
+			try {
+				$this->stores->isolated(write: $write);
+			} catch (Throwable $e) {
+				$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+			}
 		}
 	}//end recordSummary()
+
 
 	/**
 	 * The error a summary keeps: the engine's sentence, on an error verdict only.
@@ -339,7 +359,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 */
 	private function recordDetail(RuleRun $run, RuleTrace $trace): void {
 		try {
-			$this->stores->runs->insert($this->detailRow(run: $run, trace: $trace));
+			$this->stores->isolated(write: fn () => $this->stores->runs->insert($this->detailRow(run: $run, trace: $trace)));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write a run row for rule ' . $run->getRuleId(), failure: $e);
 		}

@@ -271,39 +271,40 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		IRequest $request,
 		RegistersControllerServices $services,
 	) {
-		$session      = $services->session;
-		$this->logger = $session->logger;
-		$this->logger->debug(
-			message: '[RegistersController] Constructor started.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->logger = $services->session->logger;
+		$this->traceConstruction(step: 'Constructor started.');
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->downloads = new RegisterDownloads(services: $services);
 		$this->statistics = new RegisterStatistics(services: $services);
 		$this->gitHub = new RegisterGitHubPublisher(request: $request, services: $services);
 		$this->registerService = $services->registers->registerService;
-		$this->userSession = $session->userSession;
-		$this->session = $session;
+		$this->userSession = $services->session->userSession;
+		$this->session = $services->session;
 		$this->container = $services->integrations->container;
-		$this->groupManager = $session->groupManager;
-		$this->logger->debug(
-			message: '[RegistersController] Parent constructor called.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->groupManager = $services->session->groupManager;
+		$this->traceConstruction(step: 'Parent constructor called.');
 		$this->bundles = $services->integrations->bundles;
-		$this->logger->debug(
-			message: '[RegistersController] ConfigurationService assigned.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$this->traceConstruction(step: 'ConfigurationService assigned.');
 		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
 		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->registerMapper = $services->mappers->registerMapper;
+		$this->traceConstruction(step: 'Constructor completed.');
+	}//end __construct()
+
+	/**
+	 * Log one construction step at debug level.
+	 *
+	 * @param string $step The step, as it appears after the class tag.
+	 *
+	 * @return void
+	 */
+	private function traceConstruction(string $step): void {
 		$this->logger->debug(
-			message: '[RegistersController] Constructor completed.',
+			message: '[RegistersController] ' . $step,
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-	}//end __construct()
+	}//end traceConstruction()
 
 	/**
 	 * The import service, built on the first import (not with the controller).
@@ -374,16 +375,11 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
 	 */
 	private function holdingListing(array $params): array {
-		$wanted = ($params['schema'] ?? null);
-		if (is_string($wanted) === true || is_int($wanted) === true) {
-			$wanted = [$wanted];
-		}
-
-		if (is_array($wanted) === false || $wanted === []) {
+		$wanted = self::wantedSchemas(params: $params);
+		if ($wanted === null) {
 			return $this->listedRegisters(params: $params);
 		}
 
-		$wanted = array_map('strval', array_filter($wanted, 'is_scalar'));
 		$unpaged = $params;
 		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
 		$holding = array_values(
@@ -396,6 +392,26 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return array_slice($holding, ($page['offset'] ?? 0), $page['limit']);
 	}//end holdingListing()
+
+	/**
+	 * The schema references a list request filters on, as strings, or null when it names none.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, string>|null The references.
+	 */
+	private static function wantedSchemas(array $params): ?array {
+		$wanted = ($params['schema'] ?? null);
+		if (is_string($wanted) === true || is_int($wanted) === true) {
+			$wanted = [$wanted];
+		}
+
+		if (is_array($wanted) === false || $wanted === []) {
+			return null;
+		}
+
+		return array_map('strval', array_filter($wanted, 'is_scalar'));
+	}//end wantedSchemas()
 
 	/**
 	 * The page of registers a list request asks for.
@@ -457,35 +473,58 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array<string, mixed>> The serialized registers.
 	 */
 	private function serializedList(array $registers, mixed $extend): array {
-		$wantsStats = in_array('@self.stats', $extend, true);
-		$wantsSchemaStats = ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true);
-		$statsByRegisterId = null;
-		$schemasById = [];
-		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
-			// One batched schema read for the counts and the expansion alike.
-			$schemasById = $this->statistics->schemasOf(registers: $registers);
-			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
-		} else if ($wantsSchemaStats === true) {
-			// Totals without the expansion: the counts need only the ids of the schemas that exist.
-			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
-			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
-		}
-
+		[$statsByRegisterId, $schemasById] = $this->listStats(registers: $registers, extend: $extend);
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
 			new RegisterListExtension(extend: $extend, statsByRegister: $statsByRegisterId, schemasById: $schemasById)
 		);
-		if ($wantsStats === false) {
+		if (in_array('@self.stats', $extend, true) === false) {
 			return $serialized;
 		}
 
 		$serialized = $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
-		if ($wantsSchemaStats === true && in_array('schemas', $extend, true) === false) {
+		if (self::wantsSchemaTotals(extend: $extend) === true) {
 			return $this->withSchemaTotals(registers: $serialized, schemasById: $schemasById, statsByRegisterId: $statsByRegisterId);
 		}
 
 		return $serialized;
 	}//end serializedList()
+
+	/**
+	 * The schema counts per register and the schemas they were counted from, as far as `_extend` asks.
+	 *
+	 * @param array<int, Register> $registers The page's registers.
+	 * @param mixed                $extend    The `_extend` list.
+	 *
+	 * @return array{0: array<int, array>|null, 1: array<int, mixed>} The counts (null when not asked) and the schemas by id.
+	 */
+	private function listStats(array $registers, mixed $extend): array {
+		$wantsStats = in_array('@self.stats', $extend, true);
+		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
+			// One batched schema read for the counts and the expansion alike.
+			$schemasById = $this->statistics->schemasOf(registers: $registers);
+		} else if ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true) {
+			// Totals without the expansion: the counts need only the ids of the schemas that exist.
+			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
+		} else {
+			return [null, []];
+		}
+
+		return [$this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById), $schemasById];
+	}//end listStats()
+
+	/**
+	 * Whether `_extend` asks for per-schema totals next to the schema ids rather than the expanded schemas.
+	 *
+	 * @param mixed $extend The `_extend` list.
+	 *
+	 * @return bool
+	 */
+	private static function wantsSchemaTotals(mixed $extend): bool {
+		return in_array('@self.stats', $extend, true) === true
+			&& in_array('@self.schemaStats', $extend, true) === true
+			&& in_array('schemas', $extend, true) === false;
+	}//end wantsSchemaTotals()
 
 	/**
 	 * Attach each register's per-schema object totals, keyed by schema id, next to its schema ids.
@@ -801,37 +840,61 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		}
 
-		if ($this->checkRegisterManagePermission(register: $existingRegister) === false) {
-			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
-		}
-
-		$refusal = $this->grantCeilingRefusal(existing: $existingRegister, document: $update->data);
+		$refusal = $this->updateRefusal(existing: $existingRegister, document: $update->data);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$lastAdministrator = LastAdministratorGuard::refusal(
-			kind: 'register',
-			name: (string) ($existingRegister->getTitle() ?? $existingRegister->getSlug() ?? $id),
-			stored: $existingRegister->getAuthorization(),
-			document: $update->data
-		);
-		if ($lastAdministrator !== null) {
-			return new JSONResponse(data: $lastAdministrator, statusCode: 409);
-		}
-
-		$held = HeldGrantAnswer::for(
-			container: $this->container,
-			target: $existingRegister,
-			document: $update->data,
-			requestedBy: ($this->userSession->getUser()?->getUID() ?? '')
-		);
-		if ($held !== null) {
-			return $held;
-		}
-
 		return $this->updateResponse(update: $update, existing: $existingRegister);
 	}//end update()
+
+	/**
+	 * The answer that stops an update before anything is stored, or null when it may go on.
+	 *
+	 * In order: no manage permission (403), a grant beyond the editor's rights (403),
+	 * removing the last administrator (409), a grant held for approval.
+	 *
+	 * @param Register             $existing The register as stored.
+	 * @param array<string, mixed> $document The incoming register.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function updateRefusal(Register $existing, array $document): ?JSONResponse {
+		if ($this->checkRegisterManagePermission(register: $existing) === false) {
+			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
+		}
+
+		return $this->grantCeilingRefusal(existing: $existing, document: $document)
+			?? $this->lastAdministratorRefusal(existing: $existing, document: $document)
+			?? HeldGrantAnswer::for(
+				container: $this->container,
+				target: $existing,
+				document: $document,
+				requestedBy: ($this->userSession->getUser()?->getUID() ?? '')
+			);
+	}//end updateRefusal()
+
+	/**
+	 * A 409 when the update would leave the register without an administrator.
+	 *
+	 * @param Register             $existing The register as stored.
+	 * @param array<string, mixed> $document The incoming register.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function lastAdministratorRefusal(Register $existing, array $document): ?JSONResponse {
+		$lastAdministrator = LastAdministratorGuard::refusal(
+			kind: 'register',
+			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+			stored: $existing->getAuthorization(),
+			document: $document
+		);
+		if ($lastAdministrator === null) {
+			return null;
+		}
+
+		return new JSONResponse(data: $lastAdministrator, statusCode: 409);
+	}//end lastAdministratorRefusal()
 
 	/**
 	 * Refuse a register authorization edit that gives an action the editor does not hold.
@@ -856,28 +919,40 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return null;
 		}
 
-		$definitions = $this->roleDefinitions(configuration: ($document['configuration'] ?? $existing->getConfiguration()));
-		$actions     = [];
-		if (array_key_exists('authorization', $document) === true) {
-			$actions = (new AddedGrants())->between(
-				old: $existing->getAuthorization(),
-				new: $document['authorization'],
-				definitions: $definitions
-			);
-		}
-
 		try {
-			if ($actions !== []) {
-				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
-			}
-
-			$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document, definitions: $definitions);
+			$this->assertGrantsWithinCeiling(existing: $existing, document: $document);
 		} catch (GrantExceedsGranterException $refusal) {
 			return new JSONResponse(data: $refusal->body(), statusCode: 403);
 		}
 
 		return null;
 	}//end grantCeilingRefusal()
+
+	/**
+	 * Throw unless the editor holds every action the edit adds, to the block and to the role definitions.
+	 *
+	 * @param Register             $existing The register as stored.
+	 * @param array<string, mixed> $document The incoming register.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When an added action is beyond the editor's rights.
+	 */
+	private function assertGrantsWithinCeiling(Register $existing, array $document): void {
+		$definitions = $this->roleDefinitions(configuration: ($document['configuration'] ?? $existing->getConfiguration()));
+		if (array_key_exists('authorization', $document) === true) {
+			$actions = (new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $document['authorization'],
+				definitions: $definitions
+			);
+			if ($actions !== []) {
+				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			}
+		}
+
+		$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document, definitions: $definitions);
+	}//end assertGrantsWithinCeiling()
 
 	/**
 	 * Throw unless the editor holds every action a role definition gains, wherever that role is assigned.
@@ -905,23 +980,34 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			old: $this->roleDefinitions(configuration: $existing->getConfiguration()),
 			new: $definitions
 		);
-		if ($gained === []) {
-			return;
-		}
-
-		$block = ($document['authorization'] ?? $existing->getAuthorization());
+		$block  = ($document['authorization'] ?? $existing->getAuthorization());
 		foreach ($gained as $role => $actions) {
 			if (self::assignsRole(block: $block, role: $role) === true) {
 				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
 			}
 
-			foreach ($this->schemasWithOwnBlock(register: $existing) as $schema) {
-				if (self::assignsRole(block: $schema->getAuthorization(), role: $role) === true) {
-					$this->assertWithinCeiling(actions: $actions, schemas: [$schema], register: $existing);
-				}
-			}
+			$this->assertOnOwnSchemaBlocks(register: $existing, role: $role, actions: $actions);
 		}
 	}//end assertRoleDefinitionsWithinCeiling()
+
+	/**
+	 * Throw unless the editor holds a role's gained actions on every schema whose own block assigns that role.
+	 *
+	 * @param Register           $register The register.
+	 * @param string             $role     The role that gained actions.
+	 * @param array<int, string> $actions  The gained actions.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When a gained action is beyond the editor's rights.
+	 */
+	private function assertOnOwnSchemaBlocks(Register $register, string $role, array $actions): void {
+		foreach ($this->schemasWithOwnBlock(register: $register) as $schema) {
+			if (self::assignsRole(block: $schema->getAuthorization(), role: $role) === true) {
+				$this->assertWithinCeiling(actions: $actions, schemas: [$schema], register: $register);
+			}
+		}
+	}//end assertOnOwnSchemaBlocks()
 
 	/**
 	 * The `roles` definitions of a register configuration, as a list.
@@ -984,6 +1070,18 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			);
 		}
 
+		$ceiling->assertWithin(granter: $granter, grants: self::grantedRights(schemas: $schemas, actions: $actions));
+	}//end assertWithinCeiling()
+
+	/**
+	 * Every action on every schema, as granted rights.
+	 *
+	 * @param array<int, Schema> $schemas The schemas.
+	 * @param array<int, string> $actions The actions.
+	 *
+	 * @return array<int, GrantedRight> The rights, schema by schema.
+	 */
+	private static function grantedRights(array $schemas, array $actions): array {
 		$grants = [];
 		foreach ($schemas as $schema) {
 			foreach ($actions as $action) {
@@ -991,8 +1089,8 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			}
 		}
 
-		$ceiling->assertWithin(granter: $granter, grants: $grants);
-	}//end assertWithinCeiling()
+		return $grants;
+	}//end grantedRights()
 
 	/**
 	 * The schemas of a register that write no block of their own, so the register's block decides them.
@@ -1109,16 +1207,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $updated): void {
 		try {
-			$log    = $this->container->get(RegisterAccessChangeLogInterface::class);
-			$change = $audit->authorizationChange(after: $updated);
-			if ($change !== null) {
-				$log->recordRegisterChange(change: $change);
-			}
-
-			$change = $audit->roleChange(after: $updated);
-			if ($change !== null) {
-				$log->recordRoleChange(change: $change);
-			}
+			$this->recordAccessChanges(audit: $audit, updated: $updated);
 		} catch (\Throwable $e) {
 			// Audit logging should not break the update operation.
 			$this->logger->warning(
@@ -1130,6 +1219,27 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			);
 		}
 	}//end logAccessChanges()
+
+	/**
+	 * Write the authorization change and the role change, each when there is one.
+	 *
+	 * @param RegisterAccessAudit $audit   The access settings before the update.
+	 * @param Register            $updated The saved register.
+	 *
+	 * @return void
+	 */
+	private function recordAccessChanges(RegisterAccessAudit $audit, Register $updated): void {
+		$log    = $this->container->get(RegisterAccessChangeLogInterface::class);
+		$change = $audit->authorizationChange(after: $updated);
+		if ($change !== null) {
+			$log->recordRegisterChange(change: $change);
+		}
+
+		$change = $audit->roleChange(after: $updated);
+		if ($change !== null) {
+			$log->recordRoleChange(change: $change);
+		}
+	}//end recordAccessChanges()
 
 	/**
 	 * Patch (partially update) a register
@@ -2012,17 +2122,12 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function importJsonObjects(array $options): array|JSONResponse {
 		$peek = json_decode((string)file_get_contents($options['file']['tmp_name']), true);
-		if ($options['register'] === null && $this->isRegisterBundle(peek: $peek) === false) {
-			return $this->missingImportRegisterResponse(registerSlugOrId: (string)$options['id']);
+		$refusal = $this->jsonImportRefusal(options: $options, peek: $peek);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$schemaId = $this->jsonImportSchemaId(peek: $peek);
-		if ($this->isBlank(value: $schemaId) === true && $this->isRegisterBundle(peek: $peek) === false) {
-			return new JSONResponse(data: ['error' => 'Could not determine schema for JSON import; pass a schema parameter.'], statusCode: 400);
-		}
-
-		$schema = $this->jsonImportSchema(schemaId: $schemaId, register: $options['register']);
-
+		$schema = $this->jsonImportSchema(schemaId: $this->jsonImportSchemaId(peek: $peek), register: $options['register']);
 		$scope = new ImportScope(
 			register: $options['register'],
 			schema: $schema,
@@ -2036,6 +2141,32 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			_multitenancy: true
 		);
 	}//end importJsonObjects()
+
+	/**
+	 * Why a JSON file cannot be imported as objects, or null when it can.
+	 *
+	 * A register bundle passes both checks: it brings its own register and schemas.
+	 *
+	 * @param array<string, mixed> $options The import options.
+	 * @param mixed                $peek    The decoded file.
+	 *
+	 * @return JSONResponse|null A 404 for a missing register, a 400 for an undetermined schema, or null.
+	 */
+	private function jsonImportRefusal(array $options, mixed $peek): ?JSONResponse {
+		if ($this->isRegisterBundle(peek: $peek) === true) {
+			return null;
+		}
+
+		if ($options['register'] === null) {
+			return $this->missingImportRegisterResponse(registerSlugOrId: (string)$options['id']);
+		}
+
+		if ($this->isBlank(value: $this->jsonImportSchemaId(peek: $peek)) === true) {
+			return new JSONResponse(data: ['error' => 'Could not determine schema for JSON import; pass a schema parameter.'], statusCode: 400);
+		}
+
+		return null;
+	}//end jsonImportRefusal()
 
 	/**
 	 * The 404 for a JSON import whose register does not exist and whose upload is
@@ -2482,30 +2613,37 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	#[NoCSRFRequired]
 	public function stats(int $id): JSONResponse {
 		try {
-			$register = $this->registerService->find($id);
-			$objects  = array_merge(
-				['total' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0],
-				$this->statistics->objectTotals(registerId: (int)$register->getId(), schemaStats: null)
-			);
-
-			// The same envelope SchemasController::stats answers, plus the register itself.
-			return new JSONResponse(
-				data: [
-					'register' => $register->jsonSerialize(),
-					'objectCount' => $objects['total'],
-					'objects_count' => $objects['total'],
-					'objects' => $objects,
-					'logs' => $this->auditLogStats(registerId: (int)$register->getId()),
-					'files' => ['total' => 0, 'size' => 0],
-					'schemas' => count($register->getSchemas()),
-				]
-			);
+			return new JSONResponse(data: $this->statsOf(register: $this->registerService->find($id)));
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Register stats read failed');
 		}
 	}//end stats()
+
+	/**
+	 * The statistics envelope of one register: the same envelope SchemasController::stats answers, plus the register itself.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<string, mixed> The envelope.
+	 */
+	private function statsOf(Register $register): array {
+		$objects = array_merge(
+			['total' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0],
+			$this->statistics->objectTotals(registerId: (int)$register->getId(), schemaStats: null)
+		);
+
+		return [
+			'register' => $register->jsonSerialize(),
+			'objectCount' => $objects['total'],
+			'objects_count' => $objects['total'],
+			'objects' => $objects,
+			'logs' => $this->auditLogStats(registerId: (int)$register->getId()),
+			'files' => ['total' => 0, 'size' => 0],
+			'schemas' => count($register->getSchemas()),
+		];
+	}//end statsOf()
 
 	/**
 	 * Parse boolean parameter from request with enhanced support for string values
@@ -2606,15 +2744,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		$totals = [];
 		foreach ($ids as $id) {
-			$totals[$id] = ['total' => 0, 'size' => 0];
-			foreach (($perPair[(string)$id] ?? []) as $pair) {
-				$totals[$id]['total'] += $pair['total'];
-				$totals[$id]['size'] += $pair['size'];
-			}
+			$totals[$id] = self::summedPairs(pairs: ($perPair[(string)$id] ?? []));
 		}
 
 		return $totals;
 	}//end auditTotalsOfPage()
+
+	/**
+	 * The audit trail total and size of one register, summed over its register/schema pairs.
+	 *
+	 * @param array<int, array{total: int, size: int}> $pairs The pairs of the register.
+	 *
+	 * @return array{total: int, size: int} The sums.
+	 */
+	private static function summedPairs(array $pairs): array {
+		$sum = ['total' => 0, 'size' => 0];
+		foreach ($pairs as $pair) {
+			$sum['total'] += $pair['total'];
+			$sum['size'] += $pair['size'];
+		}
+
+		return $sum;
+	}//end summedPairs()
 
 	/**
 	 * The audit-trail statistics of one register, for an administrator only.
