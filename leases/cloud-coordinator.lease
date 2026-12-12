@@ -1,4 +1,4 @@
-holder=coordinator-n1
-taken=2026-12-12T19:09:44Z
-expires_epoch=1797106184
-expires=2026-12-12T20:09:44Z
+holder=none (released by coordinator-n1)
+released=2026-12-12T19:11:10Z
+expires_epoch=1797102670
+expires=2026-12-12T19:11:10Z
