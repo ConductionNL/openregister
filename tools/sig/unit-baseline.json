@@ -4,14 +4,14 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.108568, 0.027693, 0.001401], "unit_interfacing": [0.050647, 0.002602, 0.0], "unit_size": [0.107901, 0.014614, 0.0]},
+  "javascript": {"unit_complexity": [0.10138, 0.021329, 0.0], "unit_interfacing": [0.05059, 0.002599, 0.0], "unit_size": [0.10038, 0.009665, 0.0]},
   "php": {"unit_complexity": [0.096185, 0.002328, 0.0], "unit_interfacing": [0.113054, 0.014302, 0.002703], "unit_size": [0.245373, 0.040612, 0.000442]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.064209, 0.003467, 0.0], "unit_interfacing": [0.005092, 0.0, 0.0], "unit_size": [0.116392, 0.002275, 0.0]}
+  "vue": {"unit_complexity": [0.05963, 0.002346, 0.0], "unit_interfacing": [0.00509, 0.0, 0.0], "unit_size": [0.111067, 0.001155, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "2034ebd2016f"},
-  "exapps/flow-code-runner/lib/egress.js": {"c": [52, 52, 21], "i": [0, 0, 0], "lang": "javascript", "loc": 58, "s": [52, 31, 0], "sha": "20682440977e"},
+  "exapps/flow-code-runner/lib/egress.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 71, "s": [0, 0, 0], "sha": "aad02f5ea674"},
   "exapps/flow-code-runner/lib/limits.js": {"c": [12, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 43, "s": [0, 0, 0], "sha": "6b398d6de752"},
   "exapps/flow-code-runner/lib/run.js": {"c": [0, 0, 0], "i": [5, 0, 0], "lang": "javascript", "loc": 133, "s": [0, 0, 0], "sha": "28175babf1b8"},
   "exapps/flow-code-runner/lib/server.js": {"c": [30, 30, 0], "i": [4, 0, 0], "lang": "javascript", "loc": 66, "s": [46, 0, 0], "sha": "afd4ef943b88"},
@@ -9275,7 +9275,7 @@
   "src/modals/object/SelectedObjectsDialogFrame.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "b57ae9b4ad65"},
   "src/modals/object/TransferMessages.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "86f8778ef58c"},
   "src/modals/object/UploadObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 141, "s": [0, 0, 0], "sha": "6eecd65e9306"},
-  "src/modals/object/ViewObject.vue": {"c": [149, 31, 0], "i": [21, 0, 0], "lang": "vue", "loc": 1053, "s": [179, 31, 0], "sha": "583a806517b7"},
+  "src/modals/object/ViewObject.vue": {"c": [23, 0, 0], "i": [21, 0, 0], "lang": "vue", "loc": 1066, "s": [33, 0, 0], "sha": "cb4dfe576985"},
   "src/modals/object/l10n.js": {"c": [0, 0, 0], "i": [6, 3, 0], "lang": "javascript", "loc": 6, "s": [0, 0, 0], "sha": "91e4c0277eae"},
   "src/modals/object/objectName.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 7, "s": [0, 0, 0], "sha": "57a199ca33f5"},
   "src/modals/object/selectedObjectsDialog.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 53, "s": [0, 0, 0], "sha": "abe0c6001309"},
@@ -9418,7 +9418,7 @@
   "src/services/registerOas.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 13, "s": [0, 0, 0], "sha": "e02381562bea"},
   "src/services/renderInBatches.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 35, "s": [0, 0, 0], "sha": "cba3c06a8ccb"},
   "src/services/requestToken.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 9, "s": [0, 0, 0], "sha": "5f7befe0bc6f"},
-  "src/services/rightsMatrix.js": {"c": [54, 43, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 127, "s": [59, 43, 0], "sha": "c84cf5a489fc"},
+  "src/services/rightsMatrix.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 131, "s": [0, 0, 0], "sha": "a4fc5aa15969"},
   "src/services/routeQuery.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 40, "s": [0, 0, 0], "sha": "8b90c69194ce"},
   "src/services/routeScope.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 36, "s": [0, 0, 0], "sha": "68a894623ba2"},
   "src/services/rules.js": {"c": [0, 0, 0], "i": [24, 0, 0], "lang": "javascript", "loc": 56, "s": [0, 0, 0], "sha": "0000c6df2696"},
