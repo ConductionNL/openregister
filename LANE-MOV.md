@@ -39,7 +39,7 @@ It records and prepares. identity.conduction.nl is published by design-system's 
 - If nothing is new and nothing is open: write one line and stop within the first minute.
 
 - State 2026-12-08: every film is published in NL and EN; op-connect has NO music (Ruben). Nothing is pending. Dispatch only on a new coordinator 'FOR workspace-demo:' line dated after 2026-12-08T00:00Z.
-- Routines (12 Dec 2026): the live one is trig_012kZTX7kXLmNJRQ66ob9FBc ('cloud movie watch MOV (daily)', 03:37 UTC) on the account set up on 12 Dec. The acct3/acct4 routines stopped logging after 10 Dec. After an account switch: list routines on the new account, create this one there if missing, never run two.
+- Routines (12 Dec 2026, evening): the live one is trig_01XqDYvoQApsDPer6UTuJGpJ ('cloud movie watch MOV (daily)', 03:37 UTC) on the Danny Deploy account. trig_012kZTX7kXLmNJRQ66ob9FBc on the previous account is at its weekly limit until 19 Dec; if both run, the second sees a MOV line under 50 minutes old and ends with one line. After an account switch: list routines on the new account, create this one there if missing, never run two.
 - Only one MOV routine runs at a time: if log/MOV.md shows another MOV run in the last 50 minutes, write one line and end.
 
 ## Daily watch (from 2026-12-08; runs once a day at 03:37 UTC, acct3)
