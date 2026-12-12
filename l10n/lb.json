@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" muss eng Lëscht vu ganzen Zuelen 0-6 sinn.",
         "\"days\" entries must be integers 0-6.": "D'Agäng vun \"days\" mussen ganz Zuelen 0-6 sinn.",
         "A feed token must name the schema or view it covers.": "E Feed-Token muss d'Schema oder d'Usiicht nennen, déi e ofdeckt.",
-        "A logged-in user is required to mint a calendar feed token.": "Fir e Kalenner-Feed-Token z'erstellen, muss e Benotzer ugemellt sinn."
+        "A logged-in user is required to mint a calendar feed token.": "Fir e Kalenner-Feed-Token z'erstellen, muss e Benotzer ugemellt sinn.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" muss en Objet vu Knuettyp op Recht sinn.",
+        "Each address allowlist must be a list of addresses and ranges.": "All Adress-Erlaabnislëscht muss eng Lëscht vun Adressen a Beräicher sinn.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor muss fir déi éischt Säit eidel sinn oder den _nextCursor vun der viregter Säit sinn",
+        "A logged-in user is required to register a series": "Fir eng Rei ze registréieren ass en ageloggte Benotzer néideg",
+        "seriesKey is required to register a series": "seriesKey ass néideg fir eng Rei ze registréieren",
+        "A query-backed schema may contain only one statement.": "En op enger Ufro baséierte Schema dierf nëmmen eng Uweisung enthalen.",
+        "A query-backed schema must begin with SELECT or WITH.": "En op enger Ufro baséierte Schema muss mat SELECT oder WITH ufänken.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "En op enger Ufro baséierte Schema dierf keng Plazhalter bannen; e leeft als ofgeleet Tabell.",
+        "A query is required.": "Eng Ufro ass néideg."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

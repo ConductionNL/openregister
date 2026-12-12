@@ -4292,7 +4292,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" musi być tablicą liczb całkowitych 0-6.",
         "\"days\" entries must be integers 0-6.": "Elementy \"days\" muszą być liczbami całkowitymi 0-6.",
         "A feed token must name the schema or view it covers.": "Token kanału musi wskazywać schemat lub widok, który obejmuje.",
-        "A logged-in user is required to mint a calendar feed token.": "Do utworzenia tokenu kanału kalendarza wymagany jest zalogowany użytkownik."
+        "A logged-in user is required to mint a calendar feed token.": "Do utworzenia tokenu kanału kalendarza wymagany jest zalogowany użytkownik.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" musi być obiektem przypisującym prawo do typu węzła.",
+        "Each address allowlist must be a list of addresses and ranges.": "Każda lista dozwolonych adresów musi być listą adresów i zakresów.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor musi być pusty dla pierwszej strony lub być _nextCursor poprzedniej strony",
+        "A logged-in user is required to register a series": "Do zarejestrowania serii wymagany jest zalogowany użytkownik",
+        "seriesKey is required to register a series": "seriesKey jest wymagany do zarejestrowania serii",
+        "A query-backed schema may contain only one statement.": "Schemat oparty na zapytaniu może zawierać tylko jedną instrukcję.",
+        "A query-backed schema must begin with SELECT or WITH.": "Schemat oparty na zapytaniu musi zaczynać się od SELECT lub WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Schemat oparty na zapytaniu nie może wiązać symboli zastępczych; działa jako tabela pochodna.",
+        "A query is required.": "Zapytanie jest wymagane."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

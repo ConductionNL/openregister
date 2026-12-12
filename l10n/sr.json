@@ -4289,7 +4289,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" мора бити низ целих бројева 0-6.",
         "\"days\" entries must be integers 0-6.": "Ставке у \"days\" морају бити цели бројеви 0-6.",
         "A feed token must name the schema or view it covers.": "Токен фида мора навести шему или приказ који покрива.",
-        "A logged-in user is required to mint a calendar feed token.": "За прављење токена календарског фида потребан је пријављен корисник."
+        "A logged-in user is required to mint a calendar feed token.": "За прављење токена календарског фида потребан је пријављен корисник.",
+        "\"nodeRights\" must be an object of node type to right.": "„nodeRights“ мора бити објекат који типу чвора додељује право.",
+        "Each address allowlist must be a list of addresses and ranges.": "Свака листа дозвољених адреса мора бити листа адреса и опсега.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor мора бити празан за прву страницу или бити _nextCursor претходне странице",
+        "A logged-in user is required to register a series": "За регистрацију серије потребан је пријављени корисник",
+        "seriesKey is required to register a series": "seriesKey је обавезан за регистрацију серије",
+        "A query-backed schema may contain only one statement.": "Шема заснована на упиту сме да садржи само једну наредбу.",
+        "A query-backed schema must begin with SELECT or WITH.": "Шема заснована на упиту мора почети са SELECT или WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Шема заснована на упиту не сме да веже чуваре места; извршава се као изведена табела.",
+        "A query is required.": "Упит је обавезан."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

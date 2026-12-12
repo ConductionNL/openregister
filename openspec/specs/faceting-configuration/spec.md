@@ -136,7 +136,6 @@ Non-aggregated facets MUST include the schema ID in the API facet response so th
 - **THEN** the facet entry MUST NOT include a `schema` field
 
 #### Scenario: Frontend uses schema ID to scope filter queries
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the facet response contains `{ "schema": 42, "queryParameter": "type" }` for a non-aggregated facet
 - **WHEN** the user selects bucket value `"leverancier"` in that facet
 - **THEN** the subsequent search request MUST include both `type=leverancier` and `@self[schema]=42` to scope the filter
