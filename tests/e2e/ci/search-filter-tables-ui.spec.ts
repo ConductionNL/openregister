@@ -41,8 +41,13 @@ let publicatieSchemaId = ''
 const created: Array<{ schema: string, uuid: string }> = []
 let lawaaiUuid = ''
 
-/** Close the support dialog when it opens over the page. */
+/** Close the first-time setup wizard and the support dialog when either opens over the page. */
 async function clearDialogs(page: Page): Promise<void> {
+	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
+	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
+		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
+	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
 		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
@@ -81,7 +86,7 @@ async function shownColumn(page: Page, column: string): Promise<string[]> {
 /** Type a term in the sidebar search box and wait for the list request it sends. */
 async function search(page: Page, schemaId: string, term: string): Promise<void> {
 	const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
-	const sent = page.waitForRequest((req) => listUrl.test(req.url()) && decodeURIComponent(req.url()).includes(term))
+	const sent = page.waitForRequest((req) => listUrl.test(req.url()) && decodeURIComponent(req.url().replace(/\+/g, ' ')).includes(term))
 	const box = page.locator('#tab-search-tab').getByPlaceholder('Type to search...')
 	await box.fill(term)
 	await sent
@@ -223,7 +228,9 @@ test.describe('zoeken en filteren on the Tables page', () => {
 		expect(firstPage.length, 'more than one page of meldingen').toBeLessThan(all.length)
 		expect(firstPage).toEqual(all.slice(0, firstPage.length))
 
-		await page.getByRole('button', { name: /next page/i }).click()
+		await expect(page.getByText('Page 1 of 2')).toBeVisible()
+		await page.getByRole('button', { name: 'Next', exact: true }).click()
+		await expect(page.getByText('Page 2 of 2')).toBeVisible()
 		await expect.poll(async () => (await shownColumn(page, 'aangemaakt'))[0]).toBe(all[firstPage.length])
 		const secondPage = await shownColumn(page, 'aangemaakt')
 		expect(secondPage).toEqual(all.slice(firstPage.length, firstPage.length + secondPage.length))
