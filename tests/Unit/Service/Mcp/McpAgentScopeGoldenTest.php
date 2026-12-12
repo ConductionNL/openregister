@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Mcp;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;

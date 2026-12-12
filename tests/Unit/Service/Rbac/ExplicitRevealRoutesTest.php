@@ -76,7 +76,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
@@ -91,7 +91,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime

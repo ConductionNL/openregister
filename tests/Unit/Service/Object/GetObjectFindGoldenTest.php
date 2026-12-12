@@ -225,6 +225,29 @@ class GetObjectFindGoldenTest extends TestCase {
 	}//end testFindRoutes()
 
 	/**
+	 * A schema with `x-openregister-audit-reads: false` asks the audit trail with audit off; any other value leaves it on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function testASchemaCanStopReadAudit(): void {
+		$quiet = self::schema(null);
+		$quiet->setConfiguration([Schema::AUDIT_READS_ANNOTATION => false]);
+		$read = $this->route(
+			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $quiet))
+		);
+		$this->assertSame(['audit', 't-1', false], $read[1][1]);
+
+		$loud = self::schema(null);
+		$loud->setConfiguration([Schema::AUDIT_READS_ANNOTATION => true]);
+		$read = $this->route(
+			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $loud))
+		);
+		$this->assertSame(['audit', 't-1', true], $read[1][1]);
+	}//end testASchemaCanStopReadAudit()
+
+	/**
 	 * Every route of findSilent(): the same reads, never an audit call.
 	 *
 	 * @return void

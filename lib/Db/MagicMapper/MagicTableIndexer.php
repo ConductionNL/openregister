@@ -58,7 +58,22 @@ final class MagicTableIndexer {
 	 * the `indexed`, `facetable` and relation flags. Array GIN and trigram
 	 * indexes follow the column type and `searchable`, and are left alone.
 	 */
-	private const DROPPABLE_SUFFIXES = ['sort_idx', 'facet_idx', 'rel_idx', 'lower_idx'];
+	private const DROPPABLE_SUFFIXES = ['sort_idx', 'facet_idx', 'rel_idx', 'lower_idx', 'eq_idx'];
+
+	/**
+	 * The suffix of the equality index a required scalar property gets by default.
+	 */
+	public const EQUALITY_SUFFIX = 'eq_idx';
+
+	/**
+	 * The property types a required property gets an equality index for.
+	 */
+	private const EQUALITY_TYPES = ['string', 'integer', 'number', 'boolean'];
+
+	/**
+	 * How many leading characters of a text column MySQL and MariaDB index.
+	 */
+	private const TEXT_PREFIX_LENGTH = 191;
 
 	/**
 	 * The suffix of a trigram index on the folded text of a column.
@@ -215,8 +230,98 @@ final class MagicTableIndexer {
 			$run->column = $this->sanitizeColumnName(name: $propertyName);
 			$run->quotedColumn = $sql->quote(name: $run->column);
 			$this->createPropertyIndexes(run: $run, propertyConfig: $propertyConfig);
+			if (self::wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+				$this->createEqualityIndex(run: $run, propertyConfig: $propertyConfig);
+			}
 		}
 	}//end createSchemaIndexes()
+
+	/**
+	 * Whether a property gets the default equality index: it is required, scalar,
+	 * and no other index on its column serves an equality filter already.
+	 *
+	 * Required properties are what a client looks an object up by (`?name=...`),
+	 * and without an index each such filter reads the whole table. A property
+	 * opts out with `indexed: false`.
+	 *
+	 * @param Schema $schema         The schema.
+	 * @param string $propertyName   The property.
+	 * @param array  $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public static function wantsEqualityIndex(Schema $schema, string $propertyName, array $propertyConfig): bool {
+		if (in_array($propertyName, $schema->getRequired(), true) === false
+			&& ($propertyConfig['required'] ?? false) !== true
+		) {
+			return false;
+		}
+
+		if (in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === false) {
+			return false;
+		}
+
+		return array_key_exists('indexed', $propertyConfig) === false
+			&& ($propertyConfig['facetable'] ?? false) !== true;
+	}//end wantsEqualityIndex()
+
+	/**
+	 * Create the equality index of a required property's column.
+	 *
+	 * On PostgreSQL a text column gets a hash index: it serves `=` at any value
+	 * length, where a btree refuses a row past about 2.7 kB. MySQL and MariaDB
+	 * index a text column by its leading characters, which serves `=` too. Every
+	 * other column gets a btree. A failing statement is logged; the pass goes on.
+	 *
+	 * @param MagicTableIndexRun $run            The index-creation pass, positioned on the column.
+	 * @param array              $propertyConfig The property definition.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function createEqualityIndex(MagicTableIndexRun $run, array $propertyConfig): void {
+		$name    = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
+		$isText  = $this->isTextProperty(propertyConfig: $propertyConfig);
+		$isMySql = $run->isPostgres === false && $this->isSqlite() === false;
+
+		$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
+		if ($run->isPostgres === true && $isText === true) {
+			$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} USING HASH ({$run->quotedColumn})";
+		}
+
+		if ($isMySql === true) {
+			$column = $run->quotedColumn;
+			if ($isText === true) {
+				$column .= '('.self::TEXT_PREFIX_LENGTH.')';
+			}
+
+			$sql = "CREATE INDEX {$name} ON {$run->fullTableName} ({$column})";
+		}
+
+		try {
+			$this->db->executeStatement($sql);
+		} catch (Exception $e) {
+			// An index that already exists (MySQL has no IF NOT EXISTS) or a column it cannot serve.
+			$this->logger->debug(
+				message: '[MagicMapper] Skipped the equality index of a required property',
+				context: ['tableName' => $run->tableName, 'column' => $run->column, 'error' => $e->getMessage()]
+			);
+		}
+	}//end createEqualityIndex()
+
+	/**
+	 * Whether the connection is SQLite.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function isSqlite(): bool {
+		return stripos($this->db->getDatabasePlatform()::class, 'Sqlite') !== false;
+	}//end isSqlite()
 
 	/**
 	 * Create the composite indexes a schema declares in `x-openregister-indexes`.
@@ -746,6 +851,7 @@ final class MagicTableIndexer {
 		'lower_idx' => ['kind' => 'btree', 'flag' => null],
 		'trgm_idx' => ['kind' => 'trigram', 'flag' => 'searchable'],
 		self::FOLDED_TRIGRAM_SUFFIX => ['kind' => 'trigram', 'flag' => 'searchable'],
+		self::EQUALITY_SUFFIX => ['kind' => 'equality', 'flag' => 'required'],
 	];
 
 	/**
@@ -833,6 +939,9 @@ final class MagicTableIndexer {
 			}
 
 			$wanted = array_merge($wanted, $this->askedFor(run: $run, propertyConfig: $propertyConfig));
+			if (self::wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+				$wanted[] = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
+			}
 		}
 
 		// `{table}_name_lower_idx` is a base index of every PostgreSQL table.

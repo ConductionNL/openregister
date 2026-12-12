@@ -181,4 +181,38 @@ class MagicTableCommandTest extends TestCase {
 		$this->assertSame(7, $tester->execute(['--register' => 'zaken', '--dry-run' => true]));
 		$this->assertSame(['announce (dry)', 't_case#1', 't_task#2', 'finish 2'], $this->log);
 	}//end testEveryApplicableTableIsWorkedOnAndTheFinishDecidesTheExitCode()
+	public function testACommandWithoutItsOwnGatesStartsAndWorksOnEverySchema(): void {
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($this->registers);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		$catalog->method('tables')->willReturn($this->tables);
+		$this->registers->method('findAll')->willReturn([$this->register([1, 2])]);
+		$this->schemas->method('findAll')->willReturn([$this->schema(1, 'case'), $this->schema(2, 'note')]);
+
+		$plain = new class (new MagicTableSelection($catalog), $this) extends MagicTableCommand {
+			public function __construct(MagicTableSelection $selection, private MagicTableCommandTest $test) {
+				parent::__construct($selection);
+			}
+
+			protected function configure(): void {
+				$this->setName('openregister:plain');
+				$this->addSelectionOptions();
+			}
+
+			protected function announce(MagicTableRun $run): void {
+				$this->test->log[] = 'announce';
+			}
+
+			protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
+				$this->test->log[] = $target->tableName;
+			}
+
+			protected function finish(MagicTableRun $run): int {
+				return Command::SUCCESS;
+			}
+		};
+
+		$this->assertSame(Command::SUCCESS, (new CommandTester($plain))->execute([]));
+		$this->assertSame(['announce', 't_case', 't_note'], $this->log);
+	}//end testACommandWithoutItsOwnGatesStartsAndWorksOnEverySchema()
 }//end class
