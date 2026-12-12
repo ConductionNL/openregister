@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
+use OCA\OpenRegister\Service\Observability\MetricLabels;
+use OCA\OpenRegister\Service\Observability\MetricTally;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\IResult;
@@ -52,7 +54,7 @@ final class RequestMetricsStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAddUpdatesAnExistingRow(): void {
-		$this->store(updated: 1)->add(metricType: 'http_request', entityType: 'GET', entityId: 'objects.index', status: '200', count: 5, sumMs: 300);
+		$this->store(updated: 1)->add(labels: new MetricLabels(metricType: 'http_request', entityType: 'GET', entityId: 'objects.index', status: '200'), tally: new MetricTally(count: 5, sumMs: 300));
 
 		$this->assertSame(
 			[
@@ -72,13 +74,30 @@ final class RequestMetricsStoreTest extends TestCase {
 	}//end testAddUpdatesAnExistingRow()
 
 	/**
+	 * The entity type and the status are cut to their column lengths too; a label set and a
+	 * tally left at their defaults bind an empty route and status and a zero sum.
+	 *
+	 * @return void
+	 */
+	public function testAddCutsEveryLabelAndBindsTheDefaults(): void {
+		$labels = new MetricLabels(metricType: 'db_query', entityType: str_repeat('t', 40), entityId: '', status: str_repeat('s', 30));
+		$this->store(updated: 1)->add(labels: $labels, tally: new MetricTally(count: 3, sumMs: 12));
+		$this->assertSame([3, 12, 1700000000, 'db_query', str_repeat('t', 32), '', str_repeat('s', 20)], $this->bound);
+
+		$this->bound = [];
+		$this->calls = [];
+		$this->store(updated: 1)->add(labels: new MetricLabels(metricType: 'db_slow_query', entityType: 'select'), tally: new MetricTally(count: 1));
+		$this->assertSame([1, 0, 1700000000, 'db_slow_query', 'select', '', ''], $this->bound);
+	}//end testAddCutsEveryLabelAndBindsTheDefaults()
+
+	/**
 	 * Without an existing row one is inserted; over-long parts are cut to the column lengths.
 	 *
 	 * @return void
 	 */
 	public function testAddInsertsWhenNoRowMatched(): void {
 		$route = str_repeat('r', 80);
-		$this->store(updated: 0)->add(metricType: 'http_error', entityType: 'validation', entityId: $route, status: '', count: 2, sumMs: 0);
+		$this->store(updated: 0)->add(labels: new MetricLabels(metricType: 'http_error', entityType: 'validation', entityId: $route, status: ''), tally: new MetricTally(count: 2, sumMs: 0));
 
 		$this->assertSame('insert(openregister_metrics)', $this->calls[9]);
 		$this->assertSame('executeStatement()', $this->calls[11]);
