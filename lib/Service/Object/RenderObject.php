@@ -626,19 +626,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function translateEntityRow(ObjectEntity $row): void {
-		$schema = null;
-		if ($row->getSchema() !== null) {
-			$schema = $this->getSchema(id: $row->getSchema());
-		}
-
+		$schema = $this->entityRowSchema(row: $row);
 		if ($schema === null) {
 			return;
 		}
 
-		$register = null;
-		if ($row->getRegister() !== null) {
-			$register = $this->getRegister(id: $row->getRegister());
-		}
+		$register = $this->entityRowRegister(row: $row);
 
 		$translations = $this->enrichers->translations->translationHandler;
 		$stored       = $row->getObject();
@@ -650,6 +643,36 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$row->setName($name);
 		}
 	}//end translateEntityRow()
+
+	/**
+	 * The schema an entity row belongs to, when it names one.
+	 *
+	 * @param ObjectEntity $row The row.
+	 *
+	 * @return Schema|null
+	 */
+	private function entityRowSchema(ObjectEntity $row): ?Schema {
+		if ($row->getSchema() === null) {
+			return null;
+		}
+
+		return $this->getSchema(id: $row->getSchema());
+	}//end entityRowSchema()
+
+	/**
+	 * The register an entity row belongs to, when it names one.
+	 *
+	 * @param ObjectEntity $row The row.
+	 *
+	 * @return Register|null
+	 */
+	private function entityRowRegister(ObjectEntity $row): ?Register {
+		if ($row->getRegister() === null) {
+			return null;
+		}
+
+		return $this->getRegister(id: $row->getRegister());
+	}//end entityRowRegister()
 
 	/**
 	 * Resolve the translations of one serialized row; without a known schema it stays as it is.
@@ -672,18 +695,43 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			scope: new TranslationScope(schema: $schema, register: $this->arrayRowRegister(row: $row))
 		);
 
+		return self::withRowName(
+			row: $resolved,
+			name: $translations->translatedName(stored: $row, resolved: $resolved, schema: $schema, name: self::storedRowName(row: $row))
+		);
+	}//end translateArrayRow()
+
+	/**
+	 * A serialized row with its translated name in @self; unchanged without one.
+	 *
+	 * @param array       $row  The row, its translations resolved.
+	 * @param string|null $name The translated name, or null when the name was not translated.
+	 *
+	 * @return array
+	 */
+	private static function withRowName(array $row, ?string $name): array {
+		if ($name !== null) {
+			$row['@self']['name'] = $name;
+		}
+
+		return $row;
+	}//end withRowName()
+
+	/**
+	 * The name a serialized row carries in @self, when it is a string.
+	 *
+	 * @param array $row The row.
+	 *
+	 * @return string|null
+	 */
+	private static function storedRowName(array $row): ?string {
 		$stored = ($row['@self']['name'] ?? null);
 		if (is_string($stored) === false) {
-			$stored = null;
+			return null;
 		}
 
-		$name = $translations->translatedName(stored: $row, resolved: $resolved, schema: $schema, name: $stored);
-		if ($name !== null) {
-			$resolved['@self']['name'] = $name;
-		}
-
-		return $resolved;
-	}//end translateArrayRow()
+		return $stored;
+	}//end storedRowName()
 
 	/**
 	 * The schema a serialized row names in @self.
@@ -2399,6 +2447,46 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function finishRender(RenderRun $run, array $unprojectedData): ObjectEntity {
+		$this->applyReadBoundary(run: $run, unprojectedData: $unprojectedData);
+
+		$run->schema = $this->getSchema(id: $run->entity->getSchema());
+		$run->data   = $this->resolveRenderTranslations(run: $run);
+		$run->data   = $this->applyRequestedCalculations(run: $run);
+		$run->data   = $this->applyLens(run: $run);
+
+		$run->entity->setObject($run->data);
+		$this->applyRenderMarkers(run: $run);
+		$this->attachConfidentiality(run: $run, unprojectedData: $unprojectedData);
+
+		return $run->entity;
+	}//end finishRender()
+
+	/**
+	 * Annotate the rendered entity with its confidentiality, judged on the stored data.
+	 *
+	 * @param RenderRun $run             The render, with the entity and its schema
+	 * @param array     $unprojectedData The object data before caller projection
+	 *
+	 * @return void
+	 */
+	private function attachConfidentiality(RenderRun $run, array $unprojectedData): void {
+		(new RecordAnnotations(logger: $this->runtime->logger))->attachConfidentiality(
+			entity: $run->entity,
+			schema: $run->schema,
+			stored: $unprojectedData,
+			now: new DateTimeImmutable()
+		);
+	}//end attachConfidentiality()
+
+	/**
+	 * The read boundary: read-time values, the unreadable strip, field rules, decryption and reveal masks.
+	 *
+	 * @param RenderRun $run             The render, with the data after projection and extension
+	 * @param array     $unprojectedData The object data before caller projection
+	 *
+	 * @return void
+	 */
+	private function applyReadBoundary(RenderRun $run, array $unprojectedData): void {
 		$run->schema = $this->getSchema(id: $run->entity->getSchema());
 		$run->data   = $this->applyReadTimeValues(run: $run);
 
@@ -2416,23 +2504,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// Explicit-reveal values leave masked on every read, admins and `_rbac: false` included,
 		// after decryption so the mask is of the value and not of its ciphertext.
 		$run->data = $this->maskRenderedReveals(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data);
-
-		$run->schema = $this->getSchema(id: $run->entity->getSchema());
-		$run->data   = $this->resolveRenderTranslations(run: $run);
-		$run->data   = $this->applyRequestedCalculations(run: $run);
-		$run->data   = $this->applyLens(run: $run);
-
-		$run->entity->setObject($run->data);
-		$this->applyRenderMarkers(run: $run);
-		(new RecordAnnotations(logger: $this->runtime->logger))->attachConfidentiality(
-			entity: $run->entity,
-			schema: $run->schema,
-			stored: $unprojectedData,
-			now: new DateTimeImmutable()
-		);
-
-		return $run->entity;
-	}//end finishRender()
+	}//end applyReadBoundary()
 
 	/**
 	 * Add preloaded registers, schemas and objects to the render caches.
@@ -3240,17 +3312,50 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function resolveRenderTranslations(RenderRun $run): array {
-		$register       = $this->getRegister(id: $run->entity->getRegister());
-		$preResolveData = $run->data;
+		$register = $this->getRegister(id: $run->entity->getRegister());
 		if ($run->schema === null) {
 			return $run->data;
 		}
 
-		$run->data = $this->enrichers->translations->translationHandler->resolveTranslationsForRender(
+		$preResolveData = $this->translateRun(run: $run, register: $register);
+		$subject        = new LanguageMetaSubject(
+			entity: $run->entity,
+			schema: $run->schema,
+			registerDefault: ($register?->getDefaultLanguage() ?? 'nl'),
+			preResolveData: $preResolveData
+		);
+		return $this->withLanguageMeta(run: $run, subject: $subject);
+	}//end resolveRenderTranslations()
+
+	/**
+	 * Resolve the render's data to the requested language and rename the entity to its translated name.
+	 *
+	 * @param RenderRun     $run      The render, with a schema
+	 * @param Register|null $register The entity's register
+	 *
+	 * @return array The data as it was before translation
+	 */
+	private function translateRun(RenderRun $run, ?Register $register): array {
+		$preResolveData = $run->data;
+		$run->data      = $this->enrichers->translations->translationHandler->resolveTranslationsForRender(
 			objectData: $run->data,
 			scope: new TranslationScope(schema: $run->schema, register: $register)
 		);
-		$name      = $this->enrichers->translations->translationHandler->translatedName(
+		$this->applyTranslatedName(run: $run, preResolveData: $preResolveData);
+
+		return $preResolveData;
+	}//end translateRun()
+
+	/**
+	 * Rename the entity to its translated name, when the schema's name property was translated.
+	 *
+	 * @param RenderRun $run            The render, its data already resolved to the requested language
+	 * @param array     $preResolveData The data as stored, before translation
+	 *
+	 * @return void
+	 */
+	private function applyTranslatedName(RenderRun $run, array $preResolveData): void {
+		$name = $this->enrichers->translations->translationHandler->translatedName(
 			stored: $preResolveData,
 			resolved: $run->data,
 			schema: $run->schema,
@@ -3259,24 +3364,30 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		if ($name !== null) {
 			$run->entity->setName($name);
 		}
+	}//end applyTranslatedName()
+
+	/**
+	 * The translated data with its `_meta.languageMeta` envelope when the request opts in to it;
+	 * the data alone otherwise, or when attaching fails.
+	 *
+	 * @param RenderRun           $run     The render, its data already resolved to the requested language
+	 * @param LanguageMetaSubject $subject The entity, its schema, register default language and stored data
+	 *
+	 * @return array
+	 */
+	private function withLanguageMeta(RenderRun $run, LanguageMetaSubject $subject): array {
 		if ($this->shouldAttachLanguageMeta() === false) {
 			return $run->data;
 		}
 
 		try {
-			$subject = new LanguageMetaSubject(
-				entity: $run->entity,
-				schema: $run->schema,
-				registerDefault: ($register?->getDefaultLanguage() ?? 'nl'),
-				preResolveData: $preResolveData
-			);
 			return $this->attachLanguageMeta(objectData: $run->data, subject: $subject);
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'languageMeta attach failed for '.(string) $run->entity->getUuid(), error: $e);
 		}
 
 		return $run->data;
-	}//end resolveRenderTranslations()
+	}//end withLanguageMeta()
 
 	/**
 	 * Evaluate virtual calculations (`materialise: false`) when `calculations` is extended.
@@ -3633,9 +3744,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$hasActivity = (($entity->getProcessingActivityId() ?? '') !== '');
-		$hasActionDate = (($entity->getRetention() ?? [])['archiefactiedatum'] ?? null) !== null;
-		if ($hasActivity === false && $hasActionDate === false) {
+		if (self::hasRetentionClock(entity: $entity) === false) {
 			return;
 		}
 
@@ -3643,15 +3752,34 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$clocks = $this->runtime->container->get(RetentionClockService::class);
 			$entity->setRetentionClocks($clocks->clocksFor(object: $entity));
 		} catch (\Throwable $e) {
-			$this->runtime->logger->debug(
-				sprintf(
-					'[RenderObject] retention clocks skipped for %s: %s',
-					(string)$entity->getUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logSkippedStep(step: '[RenderObject] retention clocks skipped for '.(string)$entity->getUuid(), error: $e);
 		}
 	}//end applyRetentionClocks()
+
+	/**
+	 * Log, at debug level, a render step skipped for one object.
+	 *
+	 * @param string     $step  What was skipped, naming the object's UUID
+	 * @param \Throwable $error Why the step was skipped
+	 *
+	 * @return void
+	 */
+	private function logSkippedStep(string $step, \Throwable $error): void {
+		$this->runtime->logger->debug($step.': '.$error->getMessage());
+	}//end logSkippedStep()
+
+	/**
+	 * Whether an object carries a processing activity or an archiefactiedatum, the two things a retention clock runs on.
+	 *
+	 * @param ObjectEntity $entity The entity being rendered.
+	 *
+	 * @return bool
+	 */
+	private static function hasRetentionClock(ObjectEntity $entity): bool {
+		$hasActivity   = (($entity->getProcessingActivityId() ?? '') !== '');
+		$hasActionDate = (($entity->getRetention() ?? [])['archiefactiedatum'] ?? null) !== null;
+		return $hasActivity === true || $hasActionDate === true;
+	}//end hasRetentionClock()
 
 	/**
 	 * Attach `@self.watching`, `@self.watchNotify` and, for an editor, `@self.watcherCount`.
@@ -3961,13 +4089,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function mayManage(ObjectEntity $entity, ?string $owner): bool {
 		try {
-			$user   = $this->runtime->container->get(\OCP\IUserSession::class)->getUser();
-			$uid    = null;
-			$groups = [];
-			if ($user !== null) {
-				$uid    = $user->getUID();
-				$groups = $this->runtime->container->get(\OCP\IGroupManager::class)->getUserGroupIds($user);
-			}
+			[$uid, $groups] = $this->currentUserAndGroups();
 
 			return $this->runtime->container->get(ObjectScopeResolver::class)->admitsUnconditionally(
 				userId: $uid,
@@ -3976,12 +4098,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				authorization: $entity->getAuthorization()
 			);
 		} catch (\Throwable $e) {
-			$this->runtime->logger->debug(
-				sprintf('[RenderObject] manage right marker false for %s: %s', (string)$entity->getUuid(), $e->getMessage())
-			);
+			$this->logSkippedStep(step: '[RenderObject] manage right marker false for '.(string)$entity->getUuid(), error: $e);
 			return false;
 		}
 	}//end mayManage()
+
+	/**
+	 * The current user's id and group ids; null and none for an anonymous request.
+	 *
+	 * @return array{0: string|null, 1: array}
+	 */
+	private function currentUserAndGroups(): array {
+		$user = $this->runtime->container->get(\OCP\IUserSession::class)->getUser();
+		if ($user === null) {
+			return [null, []];
+		}
+
+		return [$user->getUID(), $this->runtime->container->get(\OCP\IGroupManager::class)->getUserGroupIds($user)];
+	}//end currentUserAndGroups()
 
 	/**
 	 * Check whether the current request opts in to the `_translationMeta`
@@ -4257,20 +4391,45 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			}
 
 			$run->override = $override;
-			$run->key = $key;
-			$run->descriptor = ($request->exposures[$key] ?? null);
-			$run->keyExtends = array_map(
-				fn (string $extendedKey) => substr(string: $extendedKey, offset: strlen($key) + 1),
-				array_filter(
-					$_extend,
-					fn (string $singleKey) => str_starts_with(haystack: $singleKey, needle: $key . '.')
-				)
-			);
-			$this->extendDotKey(run: $run);
+			$run->key      = $key;
+			$this->extendDotEntry(request: $request, run: $run);
 		}
 
 		return $run->data->jsonSerialize();
 	}//end handleExtendDot()
+
+	/**
+	 * Extend one key of the dot pass, with its exposure descriptor and the extends nested below it.
+	 *
+	 * @param ExtendDotRequest $request The pass: its extend list and exposure descriptors
+	 * @param ExtendDotRun     $run     The pass state, its data and current override and key set
+	 *
+	 * @return void
+	 */
+	private function extendDotEntry(ExtendDotRequest $request, ExtendDotRun $run): void {
+		$key             = $run->key;
+		$run->descriptor = ($request->exposures[$key] ?? null);
+		$run->keyExtends = self::nestedExtends(extend: $request->extend, key: $key);
+		$this->extendDotKey(run: $run);
+	}//end extendDotEntry()
+
+	/**
+	 * The extend entries below one key, relative to it: `owner.address` under `owner` is `address`.
+	 *
+	 * @param array  $extend The extend list
+	 * @param string $key    The extended key
+	 *
+	 * @return array The nested extends, keyed as in the extend list
+	 */
+	private static function nestedExtends(array $extend, string $key): array {
+		return array_map(
+			fn (string $extendedKey) => substr(string: $extendedKey, offset: strlen($key) + 1),
+			array_filter(
+				$extend,
+				fn (string $singleKey) => str_starts_with(haystack: $singleKey, needle: $key . '.')
+			)
+		);
+	}//end nestedExtends()
 
 	/**
 	 * A wildcard pass over the data at the given depth.
@@ -4696,31 +4855,56 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function extendObject(RenderRun $render): array {
-		$entity     = $render->entity;
-		$objectData = $render->data;
-		$context    = $render->context;
-		$_extend    = $context->selection->extend;
+		$context = $render->context;
 
 		// Add register and schema context to @self if requested.
-		if (in_array('@self.register', $_extend) === true || in_array('@self.schema', $_extend) === true) {
-			$objectData['@self'] = array_replace(
-				($objectData['@self'] ?? []),
-				$this->extendedSelf(entity: $entity, extend: $_extend)
-			);
-		}
+		$objectData = $this->withExtendedSelf(render: $render);
 
 		// Object-source relations first: a property whose `$ref` targets a
 		// schema served by an object-source provider must resolve through THAT
 		// provider — its raw key (often a plain integer) would otherwise be
 		// looked up against native object storage and can match an unrelated
-		// object entirely. Resolved keys are removed from $_extend so the
+		// object entirely. Resolved keys are removed from the extend list so the
 		// generic path below never sees them.
-		$run = self::sourceRefRun(entity: $entity, context: $context);
+		$run = self::sourceRefRun(entity: $render->entity, context: $context);
 		$run->objectData = $objectData;
 		$this->extendObjectSourceRefs(run: $run);
 
 		$this->preloadOwnExtendTargets(run: $run);
 
+		return $this->extendRemaining(run: $run, context: $context);
+	}//end extendObject()
+
+	/**
+	 * Merge the requested register and schema context into `@self`.
+	 *
+	 * @param RenderRun $render The render: the entity, its data so far and the extend list
+	 *
+	 * @return array The object data, `@self` enriched when `@self.register` or `@self.schema` is extended
+	 */
+	private function withExtendedSelf(RenderRun $render): array {
+		$objectData = $render->data;
+		$extend     = $render->context->selection->extend;
+		if (in_array('@self.register', $extend) === false && in_array('@self.schema', $extend) === false) {
+			return $objectData;
+		}
+
+		$objectData['@self'] = array_replace(
+			($objectData['@self'] ?? []),
+			$this->extendedSelf(entity: $render->entity, extend: $extend)
+		);
+		return $objectData;
+	}//end withExtendedSelf()
+
+	/**
+	 * The generic extend pass over what the object-source pass left in the extend list.
+	 *
+	 * @param SourceRefRun  $run     The object-source pass: the entity, its data and remaining extend list
+	 * @param RenderContext $context The render context, for its depth and visited ids
+	 *
+	 * @return array The extended object data
+	 */
+	private function extendRemaining(SourceRefRun $run, RenderContext $context): array {
 		$dotRun = new ExtendDotRun();
 		$dotRun->depth      = $context->path->depth;
 		$dotRun->allFlag    = in_array('all', $run->extend, true);
@@ -4729,11 +4913,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$request = new ExtendDotRequest(
 			data: $run->objectData,
 			extend: $run->extend,
-			exposures: $this->exposuresFor(schema: $this->getSchema(id: $entity->getSchema()))
+			exposures: $this->exposuresFor(schema: $this->getSchema(id: $run->entity->getSchema()))
 		);
 
 		return $this->handleExtendDot(request: $request, run: $dotRun);
-	}//end extendObject()
+	}//end extendRemaining()
 
 	/**
 	 * The object-source pass for an entity's extend list.
@@ -5181,20 +5365,29 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				find: fn (int|string $id): ?Schema => $this->getSchema(id: $id),
 				resolveId: fn (string $ref): string => $this->resolveSchemaReference(schemaRef: $ref)
 			),
-			objects: new InverseObjectHooks(
-				cache: new InverseRelationCache(
-					remember: function (ObjectEntity $object): void {
-						$this->objectsCache[$object->getUuid()] = $object;
-					}
-				),
-				render: fn (ObjectEntity $object): array => $this->renderRelated(object: $object),
-				rememberBehind: fn (array $objects) => $this->cacheReferencingObjects(objects: $objects),
-				readable: fn (array $objects): array => $this->readableInverseObjects(objects: $objects)
-			),
+			objects: $this->inverseObjectHooks(),
 		);
 
 		return $this->inverseSupport;
 	}//end inverseSupport()
+
+	/**
+	 * The object hooks inverse relation rendering calls back into: caching, rendering and the read check.
+	 *
+	 * @return InverseObjectHooks
+	 */
+	private function inverseObjectHooks(): InverseObjectHooks {
+		return new InverseObjectHooks(
+			cache: new InverseRelationCache(
+				remember: function (ObjectEntity $object): void {
+					$this->objectsCache[$object->getUuid()] = $object;
+				}
+			),
+			render: fn (ObjectEntity $object): array => $this->renderRelated(object: $object),
+			rememberBehind: fn (array $objects) => $this->cacheReferencingObjects(objects: $objects),
+			readable: fn (array $objects): array => $this->readableInverseObjects(objects: $objects)
+		);
+	}//end inverseObjectHooks()
 
 	/**
 	 * Render a related object to its full data, as a regular _extend does.
@@ -5755,26 +5948,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadExtendedRelations(array $entities, array $extend): void {
-		$allUuidsToPreload = [];
-		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true) {
-				$allUuidsToPreload = array_merge(
-					$allUuidsToPreload,
-					$this->collectUuidsForExtend(objectData: $entity->getObject(), extend: $extend)
-				);
-			}
-		}
-
-		$allUuidsToPreload = array_unique($allUuidsToPreload);
-		$this->runtime->logger->debug(
-			message: '[RenderObject] [BATCH_PRELOAD] UUIDs collected',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuidCount' => count($allUuidsToPreload),
-				'sampleUuids' => array_slice($allUuidsToPreload, 0, 3),
-			]
-		);
+		$allUuidsToPreload = $this->extendUuidsOfPage(entities: $entities, extend: $extend);
+		$this->logCollectedUuids(uuids: $allUuidsToPreload);
 
 		if (empty($allUuidsToPreload) === false) {
 			$this->cachePreloadedObjects(entities: $entities, uuids: $allUuidsToPreload, extend: $extend);
@@ -5784,6 +5959,47 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// properties like 'contactpersonen' does not query per row.
 		$this->inversePreload()->preloadInverseRelationships(entities: $entities, extend: $extend);
 	}//end preloadExtendedRelations()
+
+	/**
+	 * Log, at debug level, how many UUIDs a page preload collected and a sample of them.
+	 *
+	 * @param array $uuids The collected UUIDs.
+	 *
+	 * @return void
+	 */
+	private function logCollectedUuids(array $uuids): void {
+		$this->runtime->logger->debug(
+			message: '[RenderObject] [BATCH_PRELOAD] UUIDs collected',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuidCount' => count($uuids),
+				'sampleUuids' => array_slice($uuids, 0, 3),
+			]
+		);
+	}//end logCollectedUuids()
+
+	/**
+	 * The distinct UUIDs the extended properties of a page of entities point at.
+	 *
+	 * @param array $entities The page of entities; anything not an ObjectEntity is skipped.
+	 * @param array $extend   The relations to extend.
+	 *
+	 * @return array
+	 */
+	private function extendUuidsOfPage(array $entities, array $extend): array {
+		$uuids = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === true) {
+				$uuids = array_merge(
+					$uuids,
+					$this->collectUuidsForExtend(objectData: $entity->getObject(), extend: $extend)
+				);
+			}
+		}
+
+		return array_unique($uuids);
+	}//end extendUuidsOfPage()
 
 	/**
 	 * Load the given objects in one query and keep them in the local cache by UUID and id.
@@ -5995,39 +6211,62 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderPage(PageRender $page, array $entities): array {
-		$renderedEntities = [];
-		$selection        = new RenderSelection(
-			extend: $page->extend,
-			filter: self::trimmedList(value: $page->filter),
-			fields: self::trimmedList(value: $page->fields),
-			unset: self::trimmedList(value: $page->unset)
-		);
-		$request          = RenderRequest::page(selection: $selection);
-
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
 		$this->memo()->extendedRenders = [];
 
 		$this->memo()->unreadUuids = self::pageUuids(entities: $entities);
 
 		try {
-			foreach ($entities as $entity) {
-				$renderedEntity = $this->render(
-					entity: $entity,
-					request: $request,
-					_rbac: $page->rbac,
-					_multitenancy: $page->multitenancy
-				);
-				$renderedEntity->setSource(null);
-				$renderedEntities[] = $renderedEntity;
-			}
+			return $this->renderPageEntities(page: $page, entities: $entities);
 		} finally {
 			// PERF-1/PERF-8: drop the page's memos (file caches, the page-render flag and its
 			// extended renderings) after the page render.
 			$this->pageMemo = null;
 		}//end try
+	}//end renderPage()
+
+	/**
+	 * The selection a page render applies to every row: its extend list and trimmed filter, fields and unset lists.
+	 *
+	 * @param PageRender $page The page render options
+	 *
+	 * @return RenderSelection
+	 */
+	private static function pageSelection(PageRender $page): RenderSelection {
+		return new RenderSelection(
+			extend: $page->extend,
+			filter: self::trimmedList(value: $page->filter),
+			fields: self::trimmedList(value: $page->fields),
+			unset: self::trimmedList(value: $page->unset)
+		);
+	}//end pageSelection()
+
+	/**
+	 * Render each entity of a page with the page's request, dropping each row's source.
+	 *
+	 * @param PageRender $page     The page render options: its selection and its RBAC and multitenancy flags
+	 * @param array      $entities The page of entities
+	 *
+	 * @return ObjectEntity[]
+	 *
+	 * @psalm-return list<ObjectEntity>
+	 */
+	private function renderPageEntities(PageRender $page, array $entities): array {
+		$request          = RenderRequest::page(selection: self::pageSelection(page: $page));
+		$renderedEntities = [];
+		foreach ($entities as $entity) {
+			$renderedEntity = $this->render(
+				entity: $entity,
+				request: $request,
+				_rbac: $page->rbac,
+				_multitenancy: $page->multitenancy
+			);
+			$renderedEntity->setSource(null);
+			$renderedEntities[] = $renderedEntity;
+		}
 
 		return $renderedEntities;
-	}//end renderPage()
+	}//end renderPageEntities()
 
 	/**
 	 * Batch-preload formatted file objects + tags for an entire page of entities (PERF-1).
