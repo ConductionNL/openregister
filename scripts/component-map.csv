@@ -5108,7 +5108,7 @@ Service/Lifecycle/TransitionActor.php,,Service,,,,,Kernel
 Service/Lifecycle/TransitionMove.php,,Service,,,,,Kernel
 Service/Flow/Timer/EscalationNotice.php,,Service,,,,,Processes
 Service/Flow/Timer/TimerFiring.php,,Service,,,,,Processes
-Service/Security/SafeFetchUrl.php,,Service,,,,,Core
+Service/Security/SafeFetchUrl.php,,Service,,,,,Kernel
 Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Core
@@ -5711,3 +5711,5 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
+Db/ServiceAliases.php,,Db,,,,,Kernel
