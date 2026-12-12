@@ -499,4 +499,3 @@ HTTP as before; the transport SHALL NOT guess a local base URL.
 - **GIVEN** a connector transport with no `baseUrl` and no listener that answers
 - **WHEN** a SIP package is sent
 - **THEN** the transfer fails, and the message names installing the connector or setting `baseUrl`
-- @e2e exclude {covered by OpenConnectorTransportInProcessTest}

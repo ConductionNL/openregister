@@ -11,7 +11,6 @@ The seam that finds and burns regions in page images, standalone images and imag
 `ImageRedactionService::detectImage()` SHALL return regions for standalone images (PNG, JPEG, TIFF, WebP), image XObjects in PDF pages and images in DOCX and ODT media. A region SHALL carry `page` (null for a standalone image), `box` (`x`, `y`, `w`, `h`, each between 0 and 1 relative to the image), `entityType`, `confidence` and `source` (`ocr-text` or the detector name and version). Text entities SHALL be located through OCR word boxes passed to `TextExtractionService::extractFromProvidedText()` as `words: [{text, page, box}]`, or over HTTP through `PUT /api/files/{fileId}/text` with the body `{text, words?, entityTypes?}`, which SHALL require the right to change the file (an object's file: the object's read and addFiles rules; any other file: writable in the caller's own tree), SHALL refuse a box outside the image with 400 before anything is stored, and SHALL answer the stored text as `GET` does. Each region SHALL be stored as an `EntityRelation` with `page` and `box`.
 
 #### Scenario: a name on a scanned page gets a box
-<!-- @e2e exclude Needs OCR input with positions; covered by PHPUnit ImageRedactionServiceTest::testAnOcrLocatedNameBecomesARegion. -->
 
 - **GIVEN** an image-only PDF page whose OCR words, with boxes, contain "Jan Jansen"
 - **WHEN** detection runs on the file
@@ -36,21 +35,18 @@ The seam that finds and burns regions in page images, standalone images and imag
 A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?int $page): array{regions: list<array>, detector: array{name: string, version: string}}` and be registered with the seam. The anonymiq ExApp SHALL be reached through an adapter that calls its route `POST /api/v1/image/regions` with `{image: <base64>, page}` and expects the same return keys. When the file settings choose the external OpenAnonymiser endpoint, or the ExApp is not enabled and an endpoint is set, the adapter SHALL call the same route on that endpoint with the configured HTTP Basic credentials; a non-2xx answer SHALL be a failed run. Every detection run SHALL record per registered detector `ran`, `not-installed` or `failed` with the reason. When no detector ran, the run SHALL record `objectDetection: not-run`. A detector MAY name the classes it looked for (`detector.classes`, anonymiq offers a class only when its model reaches the recall floor); the run SHALL record them per detector, intersected over the pages, and expose `checkedClasses`, which SHALL be null (unknown) when a detector that ran did not name its classes, so a class nobody looked for is never read as checked.
 
 #### Scenario: anonymiq finds a signature
-<!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit AnonymiqRegionDetectorTest::testRegionsFromTheExAppBecomeEntityRelations with a recorded response, and by anonymiq's own contract test. -->
 
 - **GIVEN** the anonymiq ExApp installed and returning one SIGNATURE region for page 2
 - **WHEN** detection runs on the PDF
 - **THEN** an `EntityRelation` of type SIGNATURE is stored for page 2 with the returned box and `source` naming anonymiq and its version
 
 #### Scenario: a class anonymiq does not offer is not read as checked
-<!-- @e2e exclude Needs the anonymiq ExApp; covered by PHPUnit ImageRedactionServiceTest::testARunRecordsOnlyTheClassesTheDetectorChecked and AnonymiqRegionDetectorTest::testTheClassesAnonymiqOfferedArePassedOn. -->
 
 - **GIVEN** anonymiq answering `detector.classes: [SIGNATURE]` (FACE has no model past its recall floor)
 - **WHEN** detection runs on a scanned PDF and finds nothing
 - **THEN** the run records `checkedClasses: [SIGNATURE]`, so the absence of faces is not read as a page without faces
 
 #### Scenario: no detector installed
-<!-- @e2e exclude Absent-app path; covered by PHPUnit ImageRedactionServiceTest::testAnAbsentDetectorIsRecordedAsNotRun. -->
 
 - **GIVEN** anonymiq not installed
 - **WHEN** detection runs on an image
@@ -66,7 +62,6 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **THEN** an `_anonymized` JPEG is written whose region pixels are one fill colour, with no EXIF or XMP
 
 #### Scenario: an image-only PDF page is redacted
-<!-- @e2e exclude Byte-level check on the PDF; covered by PHPUnit ImageRedactionServiceTest::testAnImageOnlyPdfPageIsBurnedNotOverlaid. -->
 
 - **GIVEN** a scanned PDF with a decided region on page 1
 - **WHEN** it is anonymised
@@ -77,7 +72,6 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 `FileService::anonymizeDocument()` SHALL send image files and the image content of PDF and office files through `redactImage()` in the same call that handles their text. A path that calls `FileService::anonymizeDocument()` directly, as opencatalogi's `DocumentRedactor` does, SHALL get the same result as `POST /api/files/{id}/anonymize`.
 
 #### Scenario: opencatalogi's path burns images too
-<!-- @e2e exclude Service-level call path; covered by PHPUnit FileServiceImageRouteTest::testADirectServiceCallBurnsImageRegions. -->
 
 - **GIVEN** a PDF with a decided text entity and a decided image region
 - **WHEN** `FileService::anonymizeDocument()` is called the way `DocumentRedactor` calls it
@@ -88,7 +82,6 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 Detection SHALL hand every installed detector the image of each PDF page that holds exactly one readable image XObject, as PNG with its 1-based page, with or without OCR words. A region found in it SHALL be stored on that page, its box relative to that image, which is the image the burn replaces. A PDF without OCR words SHALL be detected only when it has such a page image and a chunk to store regions on, and `detectsPdfPageImages()` SHALL answer true so a consuming app can tell.
 
 #### Scenario: a signature in a born-digital PDF is found
-<!-- @e2e exclude Needs a detector ExApp; covered by PHPUnit ImageRedactionServiceTest::testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage. -->
 
 - **GIVEN** a PDF exported from a word processor, with text chunks, no OCR words, and one embedded image on page 1
 - **WHEN** detection runs and the detector answers one SIGNATURE region for that image
@@ -102,21 +95,18 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **THEN** no detector is called and the result says the file was not detected and names the missing OCR step
 
 #### Scenario: an image whose colour space is an indirect reference is read
-<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject. -->
 
 - **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
 
 #### Scenario: a JPEG wrapped in ASCII85 is read
-<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAnAscii85WrappedJpegIsReadAndBurned. -->
 
 - **GIVEN** a PDF page image whose filters are `[/ASCII85Decode /DCTDecode]` (reportlab's default for a JPEG)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the ASCII85 text is decoded before the JPEG, the page image reaches the detectors and the region is burned; ASCII85 that does not decode is refused with that reason
 
 #### Scenario: a page with several images is skipped with its reason
-<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
 
 - **GIVEN** a PDF page holding no image or more than one
 - **WHEN** its page images are read
@@ -127,21 +117,18 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 For a PDF without stored OCR words, locating the text findings SHALL read the text-layer words of every scanned page (one image XObject drawn over the whole page) with boxes as fractions of that page, and the anonymise call SHALL locate a PDF's findings before reading the decided regions. So a decided value of such a scan SHALL be replaced in the text layer and burned into the page image in one call. A page that is not a scan SHALL give no words.
 
 #### Scenario: a scanned page with an OCR text layer is burned
-<!-- @e2e exclude Needs Tesseract and filinq; checked live by the live lane (tasks 2.2) and covered by PHPUnit PdfTextLayerWordsTest::testTheWordsLocateAFindingTheWayOcrWordsDo. -->
 
 - **GIVEN** a PDF page that is one scanned image with an invisible OCR text layer, holding a BSN decided redact
 - **WHEN** the document is anonymised
 - **THEN** the BSN is replaced in the text layer and the region it covers is burned into the page image
 
 #### Scenario: a word's first glyph outside the layer's box is still burned
-<!-- @e2e exclude Needs Tesseract and filinq; checked live by the live lane and covered by PHPUnit PdfTextLayerWordsTest::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt. -->
 
 - **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
 - **WHEN** the BSN is burned
 - **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
 
 #### Scenario: a born-digital page gets no box
-<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfTextLayerWordsTest::testAPageWithoutAnImageIsNotAScan and ::testAnImageThatDoesNotCoverThePageIsNotAScan. -->
 
 - **GIVEN** a PDF page with text and no image, or with an image that does not cover the page
 - **WHEN** its text-layer words are read
