@@ -210,6 +210,9 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'An object trigger must name an "event" — one of: %s',
 		'An object trigger must name one "%s". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.',
 		'Unknown trigger event "%s". The engine fires: %s.',
+		'Invalid chartType — expected one of: %s',
+		'Invalid visibility — expected one of: %s',
+		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];
 

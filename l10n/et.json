@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" tohib sisaldada ainult mittetühje nimesid.",
         "An object trigger must name an \"event\" — one of: %s": "Objektipäästik peab nimetama \"event\" — üks järgmistest: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Tundmatu päästiku sündmus \"%s\". Mootor käivitab: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektipäästiku ulatus nimetab ühe \"property\" ja ühe skalaarse \"value\", näiteks {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektipäästiku ulatus nimetab ühe \"property\" ja ühe skalaarse \"value\", näiteks {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Vigane \"visibility\" — oodati üht järgmistest: %s",
+        "Invalid chartType — expected one of: %s": "Vigane \"chartType\" — oodati üht järgmistest: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor lehitseb UUID järgi ja seda ei saa kombineerida parameetriga %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

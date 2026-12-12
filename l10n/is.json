@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" má aðeins innihalda heiti sem eru ekki auð.",
         "An object trigger must name an \"event\" — one of: %s": "Hlutarkveikja verður að tilgreina \"event\" — eitt af: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Óþekktur kveikjuatburður \"%s\". Vélin sendir frá sér: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Umfang hlutarkveikju tilgreinir eitt \"property\" og eitt einfalt \"value\", til dæmis {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Umfang hlutarkveikju tilgreinir eitt \"property\" og eitt einfalt \"value\", til dæmis {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ógilt \"visibility\" — bjóst við einu af: %s",
+        "Invalid chartType — expected one of: %s": "Ógilt \"chartType\" — bjóst við einu af: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor flettir eftir UUID og er ekki hægt að sameina við %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

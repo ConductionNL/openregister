@@ -4329,7 +4329,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" drīkst saturēt tikai netukšus nosaukumus.",
         "An object trigger must name an \"event\" — one of: %s": "Objekta aktivizētājam jānorāda \"event\" — viens no: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Nezināms aktivizētāja notikums \"%s\". Dzinējs izraisa: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objekta aktivizētāja tvērums norāda vienu \"property\" un vienu skalāru \"value\", piemēram, {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objekta aktivizētāja tvērums norāda vienu \"property\" un vienu skalāru \"value\", piemēram, {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Nederīga \"visibility\" vērtība — gaidīja vienu no: %s",
+        "Invalid chartType — expected one of: %s": "Nederīga \"chartType\" vērtība — gaidīja vienu no: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor lapo pēc UUID, un to nevar apvienot ar %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

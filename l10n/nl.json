@@ -4606,7 +4606,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" mag alleen niet-lege namen bevatten.",
         "An object trigger must name an \"event\" — one of: %s": "Een objecttrigger moet een \"event\" opgeven — een van: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Onbekende triggergebeurtenis \"%s\". De engine kent: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Een scope van een objecttrigger noemt één \"property\" en één scalaire \"value\", bijvoorbeeld {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Een scope van een objecttrigger noemt één \"property\" en één scalaire \"value\", bijvoorbeeld {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ongeldige \"visibility\" — verwacht een van: %s",
+        "Invalid chartType — expected one of: %s": "Ongeldig \"chartType\" — verwacht een van: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bladert op UUID en kan niet worden gecombineerd met %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

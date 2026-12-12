@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" däerf nëmmen net eidel Nimm enthalen.",
         "An object trigger must name an \"event\" — one of: %s": "En Objet-Ausléiser muss en \"event\" uginn — eent vun: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Onbekannt Ausléiser-Evenement \"%s\". D'Engine léist aus: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "De Beräich (\"scope\") vun engem Objet-Ausléiser nennt genee eng \"property\" an ee skalaren \"value\", zum Beispill {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "De Beräich (\"scope\") vun engem Objet-Ausléiser nennt genee eng \"property\" an ee skalaren \"value\", zum Beispill {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ongëlteg \"visibility\" — erwaart gëtt eent vun: %s",
+        "Invalid chartType — expected one of: %s": "Ongëltegen \"chartType\" — erwaart gëtt eent vun: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bliedert no UUID a kann net mat %s kombinéiert ginn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
