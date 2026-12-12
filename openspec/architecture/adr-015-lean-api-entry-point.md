@@ -130,6 +130,57 @@ any enable, disable or upgrade, until a normal request records again). Creates h
 - A lean answer carries `X-OpenRegister-Entry: lean`, so operators and the comparison test can tell which
   entry point answered.
 
+### Rule 7: the minimal bootstrap (phase 2, amends Rule 2)
+
+Rule 2 keeps `OC::init()`. Phase 2 adds an opt-in minimal bootstrap that replaces it on the lean path. It is
+switched on by `'openregister.lean_bootstrap' => true` in `config.php`, or per virtual host or request by the
+web-server environment variable `OPENREGISTER_LEAN_BOOTSTRAP` (`on` or `off`, which wins over `config.php`).
+Without it the lean path boots as in Rule 2.
+
+- **Loading class `OC` without `init()`.** `lib/base.php` defines class `OC` and calls `OC::init()` on its last
+  line. `LeanBootstrap` writes a copy without that line once per Nextcloud build (keyed by the path, size and
+  modification time of `base.php`), with its two location-dependent paths (`__DIR__`, the relative
+  `require_once` of `Constants.php`) pinned to the real ones, and loads it through OPcache. The copy lives in
+  `OPENREGISTER_LEAN_CACHE_DIR`, else in a private directory under the system temp directory; the directory
+  must be owned by the PHP process user and not be writable by group or others, or the path falls back. When
+  the last line is not `OC::init();` (a Nextcloud that changed `base.php`), the path falls back.
+- **What it runs**, in `init()`'s order: the required ini values, the XML entity guard, the UTC timezone, the
+  composer and 3rdparty autoloaders, `OC::initPaths()` (config, web root, app roots), the `\OC\Server`
+  container and its `boot()`, Nextcloud's error and exception handlers, the installed, maintenance and
+  needs-upgrade checks, the trusted-domain check, the user and group database backends and
+  `OC_User::setupBackends()` (LDAP and other configured backends), the temp-file and lock clean-up at shutdown,
+  and the fallback security headers `init()` sends when `mod_headers` is missing.
+- **Registration.** A read registers `core` and `openregister` only. A create registers every enabled app, as
+  `init()` does, and connects the hooks `init()` connects (clean-up, share, encryption wrapper, account,
+  resource collection, file and render reference, app restriction) and loads the settings app, so the listener
+  manifest of Rule 5 compares the same set it compares today.
+- **What it skips, and why that is safe for an objects request authenticated by a consumer JWT:**
+  - *The PHP session.* A memory session stands in. The consumer login sets the user volatile (Rule 3) and never
+    reads or writes the session; the active organisation is resolved per request from the user value. No session
+    cookie is sent, no session is stored in the session handler, and no session lock is taken: under load the
+    normal route opens one session per JWT request.
+  - *Every other app's `register()` on reads.* No read of the objects API dispatches an event or reads a service
+    another app registers; the comparison test covers each served read shape. Writes keep them (above).
+  - *`loadApps(['session'])`.* Session apps hook the session start; there is no session.
+  - *`OC_Util::checkServer()`.* It checks the installation (data directory, PHP modules) and renders a setup error
+    page; the normal stack still runs it on every other request.
+  - *The CSRF token and CSP nonce of `addSecurityHeaders()`.* The API response sets its own policy, which replaces
+    the base policy on both routes; the remaining fallback headers are sent.
+  - *Same-site cookie protection.* It sets and checks browser cookies; a JWT client sends none, and the normal
+    route answers it the same way.
+  - *The built-in profiler and the event logger.* Diagnostics only.
+  - *On reads, the hooks of `init()` and loading the settings app.* They react to user, group, share and file
+    changes, which a read does not make.
+- **Fallback.** Once class `OC` is loaded, `index.php` can no longer be required. The fallback then runs
+  `OC::init()` (unless the bootstrap already registered apps, which must not happen twice) and
+  `OC::handleRequest()` in the same process. Every check that can send a request elsewhere (installed,
+  maintenance, upgrade, trusted domain) runs before registration, so a fallback after registration only follows
+  the flag and listener checks of Rule 5.
+- **Web-server rule.** With Apache the rule must end rewriting (`END`, not `L`): otherwise Nextcloud's own
+  `.htaccess` front-controller rule rewrites `lean.php` to `index.php`. It must also pass the `Authorization`
+  header on (`E=HTTP_AUTHORIZATION:%{HTTP:Authorization}`), which Nextcloud's `.htaccess` does for its own
+  routes; without it every request falls back as unauthenticated.
+
 ### Out of scope
 
 - Updates, patches, deletes, merges, bulk writes, file uploads and every non-object route: they stay on the
@@ -155,5 +206,9 @@ any enable, disable or upgrade, until a normal request records again). Creates h
 - (−) Risk: a web-server rule that routes more than the `v2` objects paths to `lean.php`. The router serves
   only the shapes of Rule 1 and falls back for anything else, so a too-wide rule costs time, not
   correctness.
+- (−) Risk (Rule 7): the minimal bootstrap copies `base.php` without its last line. It depends on the line being
+  `OC::init();` and on the order of `init()`, both private Nextcloud API. It is off unless switched on, falls
+  back when the line is missing, and the comparison test runs against each Nextcloud release before it is
+  switched on.
 - (−) Hosting needs an extra web-server rule (Apache and nginx examples ship with the change). Without it
   nothing changes.

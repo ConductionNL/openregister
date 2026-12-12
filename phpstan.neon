@@ -39,6 +39,13 @@ parameters:
         # so the file is excluded; its behaviour is unit-tested against stubs.
         - lib/Dav/TaskVtodoWriteBackPlugin.php
 
+        # LeanBootstrap boots Nextcloud's private core (class OC, OC\Server,
+        # OC\Config) before any container exists; none of it is in nextcloud/ocp,
+        # and phpstan aborts the whole run on "Class OC was not found" instead of
+        # reporting it. Same shape as above: excluded, and covered by the lean
+        # entry comparison test against a live Nextcloud.
+        - lib/Middleware/Support/LeanBootstrap.php
+
         # `vendor-bin` USED to be excluded by the shared base. It left the base in
         # conduction/hydra-gates v1.7.3, because a conditional path has no spelling
         # that is safe on both PHPStan majors: plain aborts 2.x (it validates the

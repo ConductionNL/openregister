@@ -11,12 +11,15 @@ It is off by default and needs two things: a web-server rule and a switch.
 Only paths below `/apps/openregister/api/v2/objects/` go to the lean entry point. Everything else stays as it
 is. Adjust the path if your apps live in another apps directory (for example `custom_apps`).
 
-Apache, in the Nextcloud `<VirtualHost>` or the root `.htaccess`, before Nextcloud's own rewrite rules:
+Apache, in the Nextcloud `<VirtualHost>` (the file path is that of `lean.php` in your apps directory):
 
 ```apache
 RewriteEngine On
-RewriteRule ^/?(?:index\.php/)?apps/openregister/api/v2/objects/ /apps/openregister/lean.php [QSA,L]
+RewriteRule ^/(?:index\.php/)?apps/openregister/api/v2/objects/ /var/www/html/apps/openregister/lean.php [END,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 ```
+
+`END` matters: with `L`, Nextcloud's own `.htaccess` rewrites `lean.php` to `index.php` and the lean path never
+runs. `E=HTTP_AUTHORIZATION` passes the Bearer token on, as Nextcloud's `.htaccess` does for its own routes.
 
 nginx, inside the Nextcloud `server` block, before the generic `location ~ \.php(?:$|/)` block:
 
@@ -41,6 +44,18 @@ php occ config:app:set openregister lean_api_enabled --value=1
 # Optional, creates as well:
 php occ config:app:set openregister lean_api_create --value=1
 ```
+
+## 3. Optional: the minimal bootstrap
+
+```bash
+php occ config:system:set openregister.lean_bootstrap --value=true --type=boolean
+```
+
+The lean path then boots without `OC::init()` and without a PHP session (ADR-015 Rule 7). A web server can
+switch it per virtual host or request with the environment variable `OPENREGISTER_LEAN_BOOTSTRAP=on|off`
+(for example `E=OPENREGISTER_LEAN_BOOTSTRAP:off` on the rewrite rule). It writes a copy of Nextcloud's
+`lib/base.php` without its last line into `OPENREGISTER_LEAN_CACHE_DIR`, or into a private directory under the
+system temp directory. A lean answer from it carries `X-OpenRegister-Entry: lean-minimal`.
 
 ## What it serves
 
