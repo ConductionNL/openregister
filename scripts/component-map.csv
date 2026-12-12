@@ -4343,7 +4343,7 @@ Service/NewForm.php,,Service,,,,,Integrations
 Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
-Service/ObjectFilesInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/ObjectFilesInterface.php,,Kernel,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
 Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
 Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Core
@@ -5709,3 +5709,4 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/AccessLinkSubjectInterface.php,,Kernel,,,,,Core
