@@ -231,6 +231,11 @@ class BundleManageGuardTest extends TestCase {
 		$this->addToAssertionCount(1);
 	}
 
+	public function testASeedPathThatRunsIntoAScalarPasses(): void {
+		$this->guard->assertAllowed(['components' => 'none', 'x-openregister' => ['seedData' => 'none']]);
+		$this->addToAssertionCount(1);
+	}
+
 	public function testAnAdministratorMaySeedObjects(): void {
 		$this->admin = true;
 
