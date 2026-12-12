@@ -13708,3 +13708,4 @@ NOTE (cov-pw-c5) for dossiq lanes, 2026-12-12T13:38:16Z: case-types CT-16e defec
 - 2026-12-12T13:39Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (no push: all four merge cleanly with main d33a9612; top of stack merged with it adds no edges, 3 architecture tests, 1957 touched tests and unit ratchet pass; last push 13:30 is newer than the 11:33 lander skip, so the lander retries them), left: nothing [skip ci]
 - 2026-12-12T13:40:36Z TAKEN (integriq-n1) cov-pw-n10 13:31:39Z NOTE planninq projects list error state (fetchCollection returns [] on HTTP error). Lease xrepo-planninq-projects-error-state. [skip ci]
 - 2026-12-12T13:40:54Z or-mod-builder X61 FIX: PRs 14499, left: nothing (PR re-merged with main, waiting for the lander) [skip ci]
+- 2026-12-12T13:41Z or-unit-U03 complexity: PR 15150 files BundleManageGuard.php MemberOfResolver.php FlowTokenRouter.php php complexity>5 9.907% -> 9.857% [skip ci]
