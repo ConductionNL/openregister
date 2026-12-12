@@ -45,6 +45,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Search\Controller\GeoController
+ * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
+ * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
+ * @uses \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
+ * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
  */
 class GeoControllerTest extends TestCase {
 

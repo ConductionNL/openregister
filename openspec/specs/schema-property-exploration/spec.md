@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend schema introspection service — covered by PHPUnit
 TBD - created by archiving change retrofit-2026-05-25-bw2-svc-flat-3. Update Purpose after archive.
 
 ## Requirements
@@ -18,6 +17,7 @@ TBD - created by archiving change retrofit-2026-05-25-bw2-svc-flat-3. Update Pur
 For each object the method MUST analyse the `getObject()` payload after removing the `@self` metadata key, MUST count per-property usage across all objects (including objects where the value is `null` or the empty string), and MUST derive, for each non-empty value, the detected scalar/array/object type, string length range, detected string format, and numeric range. Per-property usage MUST be expressed both as a raw count and as a percentage of total objects. The returned report MUST include `discovered_properties`, `existing_properties`, `property_usage_stats`, `data_types`, an `analysis_date` in ISO-8601 (`c`) format, and a `suggestions` array that merges suggestions for newly-discovered properties with improvement suggestions for already-declared properties, plus an `analysis_summary` carrying `new_properties_count`, `existing_properties_improvements`, and `total_recommendations`.
 
 #### Scenario: Exploring a schema with no objects returns an empty report
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with id `7` that has zero stored objects
 - **WHEN** `SchemaService::exploreSchemaProperties(7)` is called
@@ -27,6 +27,7 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **AND** a `message` field MUST indicate that no objects were available for analysis
 
 #### Scenario: Discovered properties carry usage counts and percentages
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema with 4 stored objects, 3 of which carry a `phoneNumber` string in their payload
 - **WHEN** `SchemaService::exploreSchemaProperties()` runs
@@ -35,12 +36,14 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **AND** the discovered `phoneNumber` entry MUST record a `usage_percentage` of `75.0`
 
 #### Scenario: The `@self` metadata key is excluded from analysis
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** stored objects whose payloads include a `@self` key alongside business properties
 - **WHEN** the payloads are analysed
 - **THEN** the `@self` key MUST NOT appear in `discovered_properties` or `property_usage_stats`
 
 #### Scenario: A missing schema raises an exception
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema id that does not resolve via `SchemaMapper::find()`
 - **WHEN** `SchemaService::exploreSchemaProperties()` is called
@@ -51,6 +54,7 @@ For each object the method MUST analyse the `getObject()` payload after removing
 `SchemaService::updateSchemaFromExploration(int $schemaId, array $propertyUpdates)` MUST merge the supplied property definitions onto the schema's existing `properties` map — each key in `$propertyUpdates` overwriting or adding the corresponding entry while leaving untouched properties intact — and MUST persist the result. After merging, the method MUST call `Schema::regenerateFacetsFromProperties()` so that facet configuration stays consistent with the new property set, then persist via `SchemaMapper::update()` and return the updated `Schema`. Any failure during lookup, merge, or persistence MUST be logged at `error` level and re-thrown as an `\Exception` whose message wraps the underlying error.
 
 #### Scenario: New and changed properties are merged without dropping existing ones
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a schema whose `properties` already contains `name`
 - **WHEN** `updateSchemaFromExploration($id, ['email' => ['type' => 'string'], 'name' => ['type' => 'string', 'format' => 'fullname']])` is called
@@ -59,6 +63,7 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **AND** the updated `Schema` entity MUST be returned
 
 #### Scenario: A persistence failure is logged and re-thrown
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `SchemaMapper::update()` throws during the save
 - **WHEN** `updateSchemaFromExploration()` runs
@@ -77,14 +82,13 @@ vocabulary SHALL publish the modifier. Export and import SHALL keep it.
 - **GIVEN** an administrator editing schema `klant` in the schema edit modal
 - **WHEN** the administrator gives property `contractEnd` the names "Einddatum contract" for `nl` and "Contract end date" for `en` and saves
 - **THEN** the stored property holds `titles: { "nl": "Einddatum contract", "en": "Contract end date" }` beside its `title`
-- @e2e exclude {the modal is covered by EditSchemaProperty.logic.spec.js; tests/e2e/ci/field-names-per-language.spec.ts reads the stored titles back over the API}
 
 #### Scenario: a bad language key is refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same administrator
 - **WHEN** the schema is saved through `PUT /api/schemas/{id}` with `titles: { "dutch language": "Einddatum" }` on a property
 - **THEN** the save is refused with 422 naming the property and the key
-- @e2e exclude {API contract; covered by PropertyValidatorHandlerTest in task 1.1}
 
 ### Requirement: A schema read can answer names in the reader's language
 
@@ -94,6 +98,7 @@ base language, and SHALL keep the stored `title` when neither exists. A read
 without a language SHALL return the schema as stored.
 
 #### Scenario: a colleague who works in English
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the schema from the first scenario
 - **WHEN** a colleague's app reads `GET /api/schemas/{id}?_lang=en`
@@ -112,18 +117,21 @@ naming the property, and SHALL write nothing. Callers without a portal subject
 SHALL see no change.
 
 #### Scenario: an internal note stays off the portal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a `case` schema whose `internalNote` has no `portal` key and whose `subject` has `portal: "read"`
 - WHEN the portal reads the resident's case on behalf of that resident
 - THEN the answer carries `subject` and no `internalNote`
 
 #### Scenario: the resident changes only what they may change
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a `case` schema whose `phone` has `portal: "edit"` and `subject` has `portal: "read"`
 - WHEN the portal saves a change to `subject` on behalf of the resident
 - THEN the write is refused naming `subject`, and the case is unchanged
 
 #### Scenario: a wrong value is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema author setting `portal: "write"` on a property
 - WHEN the schema is saved
