@@ -458,7 +458,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 *
 	 * @return MagicMapper
 	 */
-	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null): MagicMapper {
+	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null, ?LoggerInterface $logger = null): MagicMapper {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
 			fn (string $key, $default = null) => ($key === 'dbtableprefix' ? 'oc_' : $default)
@@ -497,7 +497,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				$config,
 				$this->createMock(IAppConfig::class),
 				$this->createMock(IEventDispatcher::class),
-				$this->createMock(LoggerInterface::class)
+				($logger ?? $this->createMock(LoggerInterface::class))
 			)
 		);
 
@@ -1096,4 +1096,28 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$this->assertSame('n', $found['object']->getUuid());
 	}//end testANumericIdentifierStillScans()
+
+	/**
+	 * An index that fails while locating is logged and the lookup scans the tables instead.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIndexIsLoggedAndTheLookupScansInstead(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 5, uuid: 'f', slug: 'found-by-the-scan', uri: 'u')]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[MagicMapper] Object index probe failed, scanning instead: index table locked');
+
+		$mapper = $this->makeMapper(logger: $logger);
+		$index  = $this->createMock(ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn(true);
+		$index->expects($this->once())->method('locate')->willThrowException(new \RuntimeException('index table locked'));
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'found-by-the-scan'));
+
+		$this->assertSame('f', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries());
+	}//end testAFailingIndexIsLoggedAndTheLookupScansInstead()
 }//end class
