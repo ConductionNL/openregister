@@ -160,11 +160,22 @@ class SourceService {
 				continue;
 			}
 
-			if (is_string($fields[$field] ?? null) === false || trim($fields[$field]) === '') {
+			if (self::isFilled(value: ($fields[$field] ?? null)) === false) {
 				throw new SourceRefused(field: $field, message: $field.' is required');
 			}
 		}
 	}//end validateRequired()
+
+	/**
+	 * Whether a required field holds a string with something besides whitespace.
+	 *
+	 * @param mixed $value The field as sent.
+	 *
+	 * @return bool True for a non-blank string.
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isFilled()
 
 	/**
 	 * Refuse a source whose fields break a rule, naming the first field that does.
@@ -249,8 +260,8 @@ class SourceService {
 			throw new SourceRefused(field: 'config', message: 'config must be an object');
 		}
 
-		$schema = $this->fetchers->get($type)?->getConfigSchema();
-		if ($schema === null || $schema === []) {
+		$schema = $this->configSchemaOf(type: $type);
+		if ($schema === null) {
 			return;
 		}
 
@@ -259,7 +270,38 @@ class SourceService {
 			return;
 		}
 
-		// The deepest error names the field; the ones above it only say a child failed.
+		throw self::configRefusal(error: self::deepestError(errors: $errors));
+	}//end validateConfig()
+
+	/**
+	 * The config schema of a type's fetcher; null when there is nothing to check.
+	 *
+	 * @param string $type The source type.
+	 *
+	 * @return array<string, mixed>|null The schema; null for a type without a fetcher or with an empty schema.
+	 */
+	private function configSchemaOf(string $type): ?array {
+		$fetcher = $this->fetchers->get($type);
+		if ($fetcher === null) {
+			return null;
+		}
+
+		$schema = $fetcher->getConfigSchema();
+		if ($schema === []) {
+			return null;
+		}
+
+		return $schema;
+	}//end configSchemaOf()
+
+	/**
+	 * The deepest of the schema errors: it names the field, the ones above it only say a child failed.
+	 *
+	 * @param non-empty-list<array<string, mixed>> $errors The schema errors.
+	 *
+	 * @return array<string, mixed> The first error with the longest path.
+	 */
+	private static function deepestError(array $errors): array {
 		$first = $errors[0];
 		foreach ($errors as $error) {
 			if (strlen((string)($error['path'] ?? '')) > strlen((string)($first['path'] ?? ''))) {
@@ -267,14 +309,25 @@ class SourceService {
 			}
 		}
 
-		$path = trim((string)($first['path'] ?? ''), '/');
+		return $first;
+	}//end deepestError()
+
+	/**
+	 * The refusal for one schema error, naming the config field it points at.
+	 *
+	 * @param array<string, mixed> $error The schema error.
+	 *
+	 * @return SourceRefused The refusal.
+	 */
+	private static function configRefusal(array $error): SourceRefused {
+		$path  = trim((string)($error['path'] ?? ''), '/');
 		$field = 'config';
 		if ($path !== '') {
 			$field = 'config.'.str_replace('/', '.', $path);
 		}
 
-		throw new SourceRefused(field: $field, message: (string)($first['message'] ?? 'config does not match the type\'s schema'));
-	}//end validateConfig()
+		return new SourceRefused(field: $field, message: (string)($error['message'] ?? 'config does not match the type\'s schema'));
+	}//end configRefusal()
 
 	/**
 	 * Refuse a schedule that is not a cron expression or has no resolvable enabled runAs.
@@ -289,23 +342,50 @@ class SourceService {
 	private function validateSchedule(mixed $schedule, mixed $runAs): void {
 		$schedule = trim((string)$schedule);
 		$runAs    = trim((string)$runAs);
-		if ($schedule !== '' && CronExpression::isValidExpression($schedule) === false) {
+		if ($schedule !== '') {
+			self::validateCron(schedule: $schedule, runAs: $runAs);
+		}
+
+		if ($runAs !== '') {
+			$this->validateRunAs(runAs: $runAs);
+		}
+	}//end validateSchedule()
+
+	/**
+	 * Refuse a set schedule that is not a cron expression or names no runAs.
+	 *
+	 * @param string $schedule The trimmed, non-empty cron expression.
+	 * @param string $runAs    The trimmed user id the harvest runs as.
+	 *
+	 * @return void
+	 *
+	 * @throws SourceRefused When either is refused.
+	 */
+	private static function validateCron(string $schedule, string $runAs): void {
+		if (CronExpression::isValidExpression($schedule) === false) {
 			throw new SourceRefused(field: 'schedule', message: 'schedule must be a cron expression');
 		}
 
-		if ($schedule !== '' && $runAs === '') {
+		if ($runAs === '') {
 			throw new SourceRefused(field: 'runAs', message: 'A scheduled source needs runAs: the account the harvest runs as');
 		}
+	}//end validateCron()
 
-		if ($runAs === '') {
-			return;
-		}
-
+	/**
+	 * Refuse a runAs that names no existing, enabled account.
+	 *
+	 * @param string $runAs The trimmed, non-empty user id.
+	 *
+	 * @return void
+	 *
+	 * @throws SourceRefused When the account is missing or disabled.
+	 */
+	private function validateRunAs(string $runAs): void {
 		$user = $this->users->get($runAs);
 		if ($user === null || $user->isEnabled() === false) {
 			throw new SourceRefused(field: 'runAs', message: 'runAs must name an existing, enabled account');
 		}
-	}//end validateSchedule()
+	}//end validateRunAs()
 
 	/**
 	 * Refuse conflict rules the decision-table evaluator cannot run.
@@ -374,9 +454,20 @@ class SourceService {
 		}
 
 		$ceiling = HarvestPipelineService::MAX_ITEMS_PER_RUN;
-		$value   = filter_var($max, FILTER_VALIDATE_INT);
-		if ($value === false || $value < 1 || $value > $ceiling) {
+		if (self::isWithinCeiling(value: filter_var($max, FILTER_VALIDATE_INT), ceiling: $ceiling) === false) {
 			throw new SourceRefused(field: 'maxItemsPerRun', message: 'maxItemsPerRun must be a whole number from 1 to '.$ceiling);
 		}
 	}//end validateMaxItems()
+
+	/**
+	 * Whether a validated cap is a whole number from 1 to the ceiling.
+	 *
+	 * @param int|false $value   The cap as FILTER_VALIDATE_INT read it.
+	 * @param int       $ceiling The highest cap allowed.
+	 *
+	 * @return bool True when the cap is allowed.
+	 */
+	private static function isWithinCeiling(int|false $value, int $ceiling): bool {
+		return $value !== false && $value >= 1 && $value <= $ceiling;
+	}//end isWithinCeiling()
 }//end class
