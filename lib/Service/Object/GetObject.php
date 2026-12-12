@@ -173,8 +173,28 @@ class GetObject
         //
         // The same row is what "recently opened" (the `_recent` lens) reads
         // back, so this is the only place a view is recorded.
-        return $this->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $request->audit);
+        $audit = ($request->audit === true && self::auditsReads(schema: $scope->schema) === true);
+
+        return $this->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $audit);
     }//end find()
+
+    /**
+     * Whether reads of a schema's objects go on the audit trail: unless the schema sets `x-openregister-audit-reads: false`.
+     *
+     * @param Schema|null $schema The schema, when known.
+     *
+     * @return bool
+     *
+     * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+     */
+    private static function auditsReads(?Schema $schema): bool
+    {
+        if ($schema === null) {
+            return true;
+        }
+
+        return (($schema->getConfiguration() ?? [])[Schema::AUDIT_READS_ANNOTATION] ?? true) !== false;
+    }//end auditsReads()
 
     /**
      * Fetch one object live from its object source.

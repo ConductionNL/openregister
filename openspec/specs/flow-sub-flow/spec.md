@@ -58,5 +58,4 @@ process failures.
 - **WHEN** one more sub-flow is entered
 - **THEN** the step is refused
 
-@e2e exclude engine-level node — covered by SubFlowNodeTest and live-verified on
 8080 (palette registration + DI graph); no user-facing page of its own yet

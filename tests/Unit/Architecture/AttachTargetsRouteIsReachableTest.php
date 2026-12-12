@@ -42,7 +42,7 @@ class AttachTargetsRouteIsReachableTest extends TestCase {
 	 * @return int|null The index.
 	 */
 	private function indexOf(string $name, string $url): ?int {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 		foreach (($declared['routes'] ?? []) as $index => $route) {
 			if (($route['name'] ?? '') === $name && ($route['url'] ?? '') === $url) {
 				return $index;
