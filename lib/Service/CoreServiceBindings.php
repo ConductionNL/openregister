@@ -563,7 +563,6 @@ final class CoreServiceBindings {
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
 		UniqueHintWarningsInterface::class => UniqueHintWarnings::class,
-		RateLimitResetInterface::class => SecurityService::class,
 		AccessReviewGateInterface::class => AccessReviewGate::class,
 		AdminGateInterface::class => AdminGate::class,
 		AnonymousEnvelopeInterface::class => AnonymousEnvelope::class,
