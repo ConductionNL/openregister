@@ -3,7 +3,8 @@
 # Run from an openregister checkout with vendor/ (and node_modules/ if a PR changes src/) installed.
 #   land.sh            every open PR whose branch is cloud/mod-X<nn>-*, cloud/mod-Y<nn>-* or cloud/mod-U<nn>-*
 #   land.sh <pr>...    only these, in this order
-#   BATCH=1 land.sh    one PR at a time (the single-PR path); default BATCH=5
+#   MODE=batch         the default: verified batches of up to BATCH PRs (default BATCH=5)
+#   MODE=single        one PR at a time, the single-PR path for every PR (same as BATCH=1)
 #   DRY=1 land.sh      everything except push and merge; a local ref (refs/lander/main) stands in for main
 #   STOP_AFTER=45      minutes after which no new batch or PR is started
 # Per PR: merge main in, resolve the generated files, regenerate the maps, re-record the baselines
@@ -21,7 +22,9 @@ GEN="scripts/component-map.csv sigrid.components.yaml sigrid.yaml tools/sig/dept
 ARCH="tests/Unit/Architecture/ComponentDependencyRulesTest.php tests/Unit/Architecture/ComponentDefinitionTest.php tests/Unit/Architecture/DataProvidersAreAttributesTest.php"
 CDB=tests/Unit/Architecture/component-dependency-baseline.json
 TRAILER="Assisted-by: ClaudeCode:claude-opus-5-5"
+MODE=${MODE:-batch}
 BATCH=${BATCH:-5}
+case "$MODE" in batch) ;; single) BATCH=1 ;; *) echo "MODE must be batch or single, not $MODE"; exit 2 ;; esac
 DRY=${DRY:-0}
 STOP_AFTER=${STOP_AFTER:-45}
 T=$(git rev-parse --absolute-git-dir)/lander
@@ -124,6 +127,8 @@ land() {
 # single P: the single-PR path.
 single() {
 	local p=$1 br=${BR[$1]} files before
+	# like the original lander: a real run takes main and the branch fresh for every PR
+	[ "$DRY" = 1 ] || git fetch -q origin main "+refs/heads/$br:refs/remotes/origin/$br" || { skip "$p" "fetch failed"; return; }
 	git checkout -q --detach "$MAIN"; git reset -q --hard
 	files=$(git diff --name-only "$MAIN"...origin/"$br" -- lib | grep '\.php$')
 	before=$(stan "$(present "$files")")
@@ -171,7 +176,16 @@ settle() {
 }
 
 if [ $# -eq 0 ]; then
-	set -- $(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XYU][0-9][0-9]-"))|.number')
+	# page by hand: gh api --paginate can stop after the first page without saying so
+	pg=1; all=""
+	while :; do
+		page=$(gh api "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc&page=$pg" -q '.[]|"\(.number) \(.head.ref)"') || break
+		all="$all
+$page"
+		[ "$(echo "$page" | grep -c .)" -lt 100 ] && break
+		pg=$((pg + 1))
+	done
+	set -- $(echo "$all" | awk '$2 ~ /^cloud\/mod-[XYU][0-9][0-9]-/ {print $1}')
 fi
 declare -A BR LIBS
 QUEUE=""
@@ -199,6 +213,7 @@ else
 			if [ $clash = 0 ] && [ $(echo $pick | wc -w) -lt "$BATCH" ]; then pick="$pick $p"; seen="$seen${LIBS[$p]} "; else rest="$rest $p"; fi
 		done
 		s=$(date +%s); say "batch$pick"
+		[ "$DRY" = 1 ] || git fetch -q origin main
 		DROP=""; GOOD_TIP=$(git rev-parse "$MAIN"); GOOD_CHAIN=""; GOOD_MEM=""
 		settle $pick
 		say "verified$GOOD_MEM in $(( $(date +%s) - s ))s"
