@@ -25,7 +25,6 @@ Related records returned by OpenRegister's relation endpoints SHALL carry an opt
 - **GIVEN** an object with related items returned by a relation endpoint
 - **WHEN** the endpoint serializes each related record
 - **THEN** each record carries a `url` deep-link where resolvable (registered app template or `openregister.objects.show` for objects; owning-app deep-link for leaves), and omits `url` where it cannot be resolved
-- @e2e exclude backend serialization — asserted by PHPUnit
 
 ### Requirement: Related objects SHALL carry a deep-link `url` resolved via the shared registry
 
