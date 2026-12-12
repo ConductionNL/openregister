@@ -112,11 +112,7 @@ class GlossaryService {
 		}
 
 		$matched = [];
-		foreach ($this->termsFor(pair: $pair) as $entry) {
-			if ($entry['register'] !== '' && $entry['register'] !== (string) $register) {
-				continue;
-			}
-
+		foreach (self::forRegister(terms: $this->termsFor(pair: $pair), register: $register) as $entry) {
 			if (self::occurs(needle: $entry['term'], haystack: $text, caseSensitive: $entry['caseSensitive']) === true) {
 				$matched[] = $entry;
 			}
@@ -129,6 +125,25 @@ class GlossaryService {
 
 		return array_slice($matched, 0, self::MAX_ENTRIES);
 	}//end entriesFor()
+
+	/**
+	 * The terms that apply to a register: the global ones and the register's own.
+	 *
+	 * @param list<array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}> $terms    The pair's terms.
+	 * @param string|null                                                                                              $register The register the text belongs to, if any.
+	 *
+	 * @return list<array{term: string, translation: string, doNotTranslate: bool, caseSensitive: bool, register: string}>
+	 */
+	private static function forRegister(array $terms, ?string $register): array {
+		$applying = [];
+		foreach ($terms as $entry) {
+			if ($entry['register'] === '' || $entry['register'] === (string) $register) {
+				$applying[] = $entry;
+			}
+		}
+
+		return $applying;
+	}//end forRegister()
 
 	/**
 	 * The style guide of a target language, or null when it has none.
@@ -221,11 +236,11 @@ class GlossaryService {
 		$term           = trim((string) ($data['term'] ?? ''));
 		$translation    = trim((string) ($data['translation'] ?? ''));
 		$doNotTranslate = (($data['doNotTranslate'] ?? false) === true);
-		if ($term === '' || ($translation === '' && $doNotTranslate === false)) {
+		if ($term === '' || self::appliesSomething(translation: $translation, doNotTranslate: $doNotTranslate) === false) {
 			return null;
 		}
 
-		if ((string) ($data['sourceLanguage'] ?? '') !== $pair->fromLong || (string) ($data['targetLanguage'] ?? '') !== $pair->toLong) {
+		if (self::isForPair(data: $data, pair: $pair) === false) {
 			return null;
 		}
 
@@ -237,6 +252,30 @@ class GlossaryService {
 			'register'       => trim((string) ($data['register'] ?? '')),
 		];
 	}//end entry()
+
+	/**
+	 * Whether a term has something to apply: a translation, or the instruction to leave it as it is.
+	 *
+	 * @param string $translation    The trimmed translation.
+	 * @param bool   $doNotTranslate Whether the term must stay untranslated.
+	 *
+	 * @return bool
+	 */
+	private static function appliesSomething(string $translation, bool $doNotTranslate): bool {
+		return $translation !== '' || $doNotTranslate === true;
+	}//end appliesSomething()
+
+	/**
+	 * Whether a stored term is for the language pair.
+	 *
+	 * @param array<string, mixed> $data The stored term.
+	 * @param LanguagePair         $pair The language pair.
+	 *
+	 * @return bool
+	 */
+	private static function isForPair(array $data, LanguagePair $pair): bool {
+		return (string) ($data['sourceLanguage'] ?? '') === $pair->fromLong && (string) ($data['targetLanguage'] ?? '') === $pair->toLong;
+	}//end isForPair()
 
 	/**
 	 * Whether a term occurs in a text as a whole word or phrase.
@@ -283,15 +322,31 @@ class GlossaryService {
 
 		$data = [];
 		foreach ((array) $rows as $row) {
-			if (is_object($row) === true && method_exists($row, 'getObject') === true) {
-				$row = $row->getObject();
-			}
-
-			if (is_array($row) === true) {
-				$data[] = $row;
+			$rowData = self::rowData(row: $row);
+			if ($rowData !== null) {
+				$data[] = $rowData;
 			}
 		}
 
 		return $data;
 	}//end rows()
+
+	/**
+	 * The data of one search result: an entity's object, or the row itself when it is an array; null otherwise.
+	 *
+	 * @param mixed $row The search result.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function rowData(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$row = $row->getObject();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end rowData()
 }//end class
