@@ -113,6 +113,28 @@ final class RenderPageMemo {
 	public ?array $completeness = null;
 
 	/**
+	 * The external rows that extended object-source references named during the page render, found or absent.
+	 *
+	 * Keyed by provider, register, target schema, source config and raw key;
+	 * only filled while a page render is in progress.
+	 *
+	 * @var array<string, \OCA\OpenRegister\Db\ObjectEntity|null>
+	 */
+	public array $sourceRows = [];
+
+	/**
+	 * The registry subscription state of a page's rows, asked in one query before the first row renders.
+	 *
+	 * Keyed by object uuid; null for a row of a registry schema without a
+	 * subscription row. Null outside a page render, and a row that is not in
+	 * it (an extended object, a schema the prime could not resolve) asks per
+	 * row as a single read does.
+	 *
+	 * @var array<string, array<string, mixed>|null>|null
+	 */
+	public ?array $registryStates = null;
+
+	/**
 	 * The uuids of the page being rendered whose read state is not asked yet.
 	 *
 	 * Set by renderPage(), asked in one go by the first row with a signed-in

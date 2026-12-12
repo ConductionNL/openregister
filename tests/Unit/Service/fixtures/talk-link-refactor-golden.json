@@ -1440,6 +1440,133 @@
             ]
         ]
     },
+    "link: a room only the raw lookup finds is refused": {
+        "exception": "Exception",
+        "message": "Talk room not found",
+        "code": 404,
+        "calls": [
+            [
+                "container",
+                "OCA\\Talk\\Manager"
+            ]
+        ],
+        "talk": [
+            [
+                "manager",
+                "getRoomForUserByToken",
+                [
+                    "tok",
+                    "alice"
+                ]
+            ]
+        ]
+    },
+    "link: bare room": {
+        "return": {
+            "json": {
+                "id": null,
+                "objectUuid": "abc-1",
+                "registerId": 1,
+                "schemaId": 2,
+                "roomToken": "tok",
+                "roomId": null,
+                "roomName": "Bare",
+                "roomType": 6,
+                "subtitle": "T:Note to self",
+                "participantCount": null,
+                "lastMessage": null,
+                "lastActivity": null,
+                "linkedBy": "alice",
+                "linkedAt": "<NOW>",
+                "url": "/index.php/call/tok"
+            },
+            "lastMessageData": null,
+            "updated": [
+                "objectUuid",
+                "registerId",
+                "schemaId",
+                "roomToken",
+                "roomName",
+                "roomType",
+                "subtitle",
+                "linkedBy",
+                "linkedAt"
+            ]
+        },
+        "calls": [
+            [
+                "container",
+                "OCA\\Talk\\Manager"
+            ],
+            [
+                "container",
+                "OCA\\Talk\\Service\\ParticipantService"
+            ],
+            [
+                "debug",
+                "Talk ParticipantService not resolvable: no OCA\\Talk\\Service\\ParticipantService"
+            ],
+            [
+                "insert",
+                {
+                    "json": {
+                        "id": null,
+                        "objectUuid": "abc-1",
+                        "registerId": 1,
+                        "schemaId": 2,
+                        "roomToken": "tok",
+                        "roomId": null,
+                        "roomName": "Bare",
+                        "roomType": 6,
+                        "subtitle": "T:Note to self",
+                        "participantCount": null,
+                        "lastMessage": null,
+                        "lastActivity": null,
+                        "linkedBy": "alice",
+                        "linkedAt": "<NOW>",
+                        "url": "/index.php/call/tok"
+                    },
+                    "lastMessageData": null,
+                    "updated": [
+                        "objectUuid",
+                        "registerId",
+                        "schemaId",
+                        "roomToken",
+                        "roomName",
+                        "roomType",
+                        "subtitle",
+                        "linkedBy",
+                        "linkedAt"
+                    ]
+                }
+            ]
+        ],
+        "talk": [
+            [
+                "manager",
+                "getRoomForUserByToken",
+                [
+                    "tok",
+                    "alice"
+                ]
+            ],
+            [
+                "b1",
+                "getId",
+                []
+            ],
+            [
+                "b1",
+                "getName",
+                []
+            ],
+            [
+                "b1",
+                "getType",
+                []
+            ]
+        ]
+    },
     "link: comment date not a date": {
         "return": {
             "json": {
@@ -1755,119 +1882,6 @@
         "calls": [],
         "talk": []
     },
-    "link: fallback lookup, bare room": {
-        "return": {
-            "json": {
-                "id": null,
-                "objectUuid": "abc-1",
-                "registerId": 1,
-                "schemaId": 2,
-                "roomToken": "tok",
-                "roomId": null,
-                "roomName": "Bare",
-                "roomType": 6,
-                "subtitle": "T:Note to self",
-                "participantCount": null,
-                "lastMessage": null,
-                "lastActivity": null,
-                "linkedBy": "alice",
-                "linkedAt": "<NOW>",
-                "url": "/index.php/call/tok"
-            },
-            "lastMessageData": null,
-            "updated": [
-                "objectUuid",
-                "registerId",
-                "schemaId",
-                "roomToken",
-                "roomName",
-                "roomType",
-                "subtitle",
-                "linkedBy",
-                "linkedAt"
-            ]
-        },
-        "calls": [
-            [
-                "container",
-                "OCA\\Talk\\Manager"
-            ],
-            [
-                "container",
-                "OCA\\Talk\\Service\\ParticipantService"
-            ],
-            [
-                "debug",
-                "Talk ParticipantService not resolvable: no OCA\\Talk\\Service\\ParticipantService"
-            ],
-            [
-                "insert",
-                {
-                    "json": {
-                        "id": null,
-                        "objectUuid": "abc-1",
-                        "registerId": 1,
-                        "schemaId": 2,
-                        "roomToken": "tok",
-                        "roomId": null,
-                        "roomName": "Bare",
-                        "roomType": 6,
-                        "subtitle": "T:Note to self",
-                        "participantCount": null,
-                        "lastMessage": null,
-                        "lastActivity": null,
-                        "linkedBy": "alice",
-                        "linkedAt": "<NOW>",
-                        "url": "/index.php/call/tok"
-                    },
-                    "lastMessageData": null,
-                    "updated": [
-                        "objectUuid",
-                        "registerId",
-                        "schemaId",
-                        "roomToken",
-                        "roomName",
-                        "roomType",
-                        "subtitle",
-                        "linkedBy",
-                        "linkedAt"
-                    ]
-                }
-            ]
-        ],
-        "talk": [
-            [
-                "manager",
-                "getRoomForUserByToken",
-                [
-                    "tok",
-                    "alice"
-                ]
-            ],
-            [
-                "manager",
-                "getRoomByToken",
-                [
-                    "tok"
-                ]
-            ],
-            [
-                "b1",
-                "getId",
-                []
-            ],
-            [
-                "b1",
-                "getName",
-                []
-            ],
-            [
-                "b1",
-                "getType",
-                []
-            ]
-        ]
-    },
     "link: full room": {
         "return": {
             "json": {
@@ -2064,7 +2078,40 @@
         "calls": [],
         "talk": []
     },
-    "link: old manager, room odd": {
+    "link: old manager without a per-user lookup is refused": {
+        "exception": "Exception",
+        "message": "Talk room not found",
+        "code": 404,
+        "calls": [
+            [
+                "container",
+                "OCA\\Talk\\Manager"
+            ]
+        ],
+        "talk": []
+    },
+    "link: room not found anywhere": {
+        "exception": "Exception",
+        "message": "Talk room not found",
+        "code": 404,
+        "calls": [
+            [
+                "container",
+                "OCA\\Talk\\Manager"
+            ]
+        ],
+        "talk": [
+            [
+                "manager",
+                "getRoomForUserByToken",
+                [
+                    "tok",
+                    "alice"
+                ]
+            ]
+        ]
+    },
+    "link: room odd": {
         "return": {
             "json": {
                 "id": null,
@@ -2140,10 +2187,11 @@
         ],
         "talk": [
             [
-                "old",
-                "getRoomByToken",
+                "manager",
+                "getRoomForUserByToken",
                 [
-                    "tok"
+                    "tok",
+                    "alice"
                 ]
             ],
             [
@@ -2182,34 +2230,6 @@
                 "r2",
                 "getLastMessage",
                 []
-            ]
-        ]
-    },
-    "link: room not found anywhere": {
-        "exception": "Exception",
-        "message": "Talk room not found",
-        "code": 404,
-        "calls": [
-            [
-                "container",
-                "OCA\\Talk\\Manager"
-            ]
-        ],
-        "talk": [
-            [
-                "manager",
-                "getRoomForUserByToken",
-                [
-                    "tok",
-                    "alice"
-                ]
-            ],
-            [
-                "manager",
-                "getRoomByToken",
-                [
-                    "tok"
-                ]
             ]
         ]
     },
