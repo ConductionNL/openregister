@@ -69,7 +69,10 @@ refs() {
 # the component map takes the union. A conflict outside the generated files aborts and sets CONFLICT.
 merge_in() {
 	local bad
-	who merge -q --no-edit -m "$3 [skip ci]" -m "$TRAILER" "$1" >/dev/null 2>&1 && return 0
+	CONFLICT=""
+	who merge -q --no-edit -m "$3 [skip ci]" -m "$TRAILER" "$1" > "$T/merge.txt" 2>&1 && return 0
+	# a merge that stops without conflicted files (no merge base, a refusing hook) leaves nothing to resolve
+	if [ -z "$(git diff --name-only --diff-filter=U)" ]; then git merge --abort >/dev/null 2>&1; git reset -q --hard; CONFLICT="merge failed: $(grep -v '^$' "$T/merge.txt" | tail -1)"; return 1; fi
 	bad=$(git diff --name-only --diff-filter=U | while read -r f; do case " $GEN " in *" $f "*) ;; *) echo "$f" ;; esac; done)
 	if [ -n "$bad" ]; then git merge --abort; CONFLICT=$(echo $bad); return 1; fi
 	if git diff --name-only --diff-filter=U | grep -qx scripts/component-map.csv; then
@@ -231,6 +234,9 @@ for p in "$@"; do
 	br=$(gh api "repos/$REPO/pulls/$p" -q 'select(.state=="open")|.head.ref')
 	[ -n "$br" ] || { echo "$p not open"; continue; }
 	git fetch -q origin "+refs/heads/$br:refs/remotes/origin/$br" || { skip "$p" "fetch failed"; continue; }
+	# a shallow checkout can cut main's history above the branch point: deepen main until they meet
+	d=0; while ! git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 && [ $d -lt 5 ]; do git fetch -q --deepen=300 origin main; d=$((d + 1)); done
+	git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 || { skip "$p" "no merge base with main"; continue; }
 	BR[$p]=$br; LIBS[$p]=" $(git diff --name-only "$MAIN"...origin/"$br" -- lib | tr '\n' ' ')"
 	QUEUE="$QUEUE $p"
 done
