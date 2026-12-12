@@ -21,7 +21,7 @@ baseline's "covered" floor. Raise the floor in the same PR that adds coverage;
 lowering it needs a reason in that PR. Requires --ci-only, so the floor always
 measures what CI actually runs.
 
-routes.php is read with `php -r` (resources expanded to index/show/create/update/
+routes.php is read with `php -r` through ApiPathAliases::expanded (one route per path; resources expanded to index/show/create/update/
 destroy), so php must be on PATH unless --routes is given.
 """
 import glob
@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 ROUTES_PHP = r'''spl_autoload_register(function($c){$p="OCA\\OpenRegister\\";if(strncmp($c,$p,strlen($p))===0){$f="lib/".str_replace("\\","/",substr($c,strlen($p))).".php";if(is_file($f)){require $f;}}});
-$r=require "appinfo/routes.php"; $o=[];
+$r=\OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(require "appinfo/routes.php"); $o=[];
 foreach(($r["resources"]??[]) as $n=>$v){$u=$v["url"];$c=strtolower($n);
  foreach([["index","GET",""],["show","GET","/{id}"],["create","POST",""],["update","PUT","/{id}"],["destroy","DELETE","/{id}"]] as $a)
   $o[]=["name"=>"$c#$a[0]","url"=>"/".ltrim($u,"/").$a[2],"verb"=>$a[1],"req"=>[]];}

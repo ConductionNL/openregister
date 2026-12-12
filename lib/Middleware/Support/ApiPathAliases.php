@@ -26,6 +26,14 @@ namespace OCA\OpenRegister\Middleware\Support;
  * Serves every API route under `/api/v1/` as well as at its unversioned path,
  * which stays working and is deprecated.
  *
+ * Both paths are ONE route ({@see self::withVersionedPaths()}): `/api{action}/<path>`
+ * where `action` is the empty string or `/v1`. Nextcloud unserializes the whole
+ * compiled route table of every enabled app on every request, so a route pair
+ * costs every request of every app; one route per pair halves OpenRegister's share.
+ * The variable is named `action` because Nextcloud's router drops that key before
+ * the controller runs: the version prefix never reaches request parameters, so a
+ * controller sees exactly what it saw when the two paths were two routes.
+ *
  * The scheme: `/api/<path>` is also served as `/api/v1/<path>`, with the same
  * controller, requirements and defaults. Routes that already carry a version
  * (`/api/v2/audit`, `/api/mcp/v1/...`) and standard protocol paths
@@ -86,6 +94,30 @@ final class ApiPathAliases {
 	 * @var string
 	 */
 	private const VERSIONED = '#^/api/(?:[a-z0-9-]+/)?v[0-9]{1,3}(?:/|$)#i';
+
+	/**
+	 * The route variable that carries the version prefix of a folded route.
+	 *
+	 * Nextcloud's router unsets `action` (with `caller`) before it calls the
+	 * controller, so the prefix is not a request parameter.
+	 *
+	 * @var string
+	 */
+	public const VERSION_VARIABLE = 'action';
+
+	/**
+	 * The start of a folded route's url.
+	 *
+	 * @var string
+	 */
+	public const FOLDED_PREFIX = '/api{action}';
+
+	/**
+	 * What the version variable matches: nothing (the unversioned path) or `/v1`.
+	 *
+	 * @var string
+	 */
+	private const VERSION_REQUIREMENT = '(?:/v1)?';
 
 	/**
 	 * Whether a path is an unversioned API path, which is deprecated in favour of its `/api/v1/` alias.
@@ -153,6 +185,112 @@ final class ApiPathAliases {
 
 		return $routes;
 	}//end withVersionedAliases()
+
+	/**
+	 * A routes.php declaration in which every unversioned API route also answers under `/api/v1/`, as one route.
+	 *
+	 * Each deprecated route becomes `/api{action}/<path>` with `action` matching the empty
+	 * string or `/v1`, under its own name; each resource becomes its five routes, folded
+	 * the same way, after the other routes (where Nextcloud registers resources). A renamed
+	 * path keeps only its old, unversioned form. A request matches the same controller with
+	 * the same parameters as with {@see self::withVersionedAliases()}; only the route name of
+	 * a `/api/v1/` request loses its `v1` postfix.
+	 *
+	 * @param array<string, array<array-key, mixed>> $routes The declaration.
+	 *
+	 * @return array<string, array<array-key, mixed>> The folded declaration.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public static function withVersionedPaths(array $routes): array {
+		$folded = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$url = '/'.ltrim((string)($route['url'] ?? ''), '/');
+			if (self::isDeprecated(path: $url) === true && self::renamed(path: $url) === $url) {
+				$route = self::folded(route: $route, url: $url);
+			}
+
+			$folded[] = $route;
+		}
+
+		$resources = [];
+		foreach (($routes['resources'] ?? []) as $resource => $config) {
+			$url = '/'.ltrim((string)$config['url'], '/');
+			if (self::isDeprecated(path: $url) === false) {
+				$resources[$resource] = $config;
+				continue;
+			}
+
+			foreach (self::RESOURCE_ACTIONS as [$action, $verb, $onCollection]) {
+				$path = $url;
+				if ($onCollection === false) {
+					$path .= '/{id}';
+				}
+
+				$folded[] = self::folded(route: ['name' => lcfirst((string)$resource).'#'.$action, 'url' => $path, 'verb' => $verb], url: $path);
+			}
+		}
+
+		$routes['routes'] = $folded;
+		if ($resources === []) {
+			unset($routes['resources']);
+			return $routes;
+		}
+
+		$routes['resources'] = $resources;
+
+		return $routes;
+	}//end withVersionedPaths()
+
+	/**
+	 * A folded declaration written out as separate unversioned routes followed by their `/api/v1/` aliases.
+	 *
+	 * For readers of routes.php that list paths or key on route names (endpoint labels,
+	 * route coverage, tests): the same view {@see self::withVersionedAliases()} gives.
+	 *
+	 * @param array<string, array<array-key, mixed>> $routes A declaration from {@see self::withVersionedPaths()}.
+	 *
+	 * @return array<string, array<array-key, mixed>> The declaration with every route listed per path.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	public static function expanded(array $routes): array {
+		$plain = [];
+		foreach (($routes['routes'] ?? []) as $route) {
+			$url = (string)($route['url'] ?? '');
+			if (str_starts_with($url, self::FOLDED_PREFIX) === true) {
+				$route['url'] = '/api'.substr($url, strlen(self::FOLDED_PREFIX));
+				unset($route['requirements'][self::VERSION_VARIABLE], $route['defaults'][self::VERSION_VARIABLE]);
+				foreach (['requirements', 'defaults'] as $key) {
+					if (($route[$key] ?? null) === []) {
+						unset($route[$key]);
+					}
+				}
+			}
+
+			$plain[] = $route;
+		}
+
+		$routes['routes'] = $plain;
+
+		return self::withVersionedAliases(routes: $routes);
+	}//end expanded()
+
+	/**
+	 * One route that answers at its unversioned path and under `/api/v1/`.
+	 *
+	 * @param array<array-key, mixed> $route The route.
+	 * @param string                  $url   Its unversioned path.
+	 *
+	 * @return array<array-key, mixed> The folded route.
+	 */
+	private static function folded(array $route, string $url): array {
+		$route['url']          = self::FOLDED_PREFIX.substr($url, strlen('/api'));
+		$route['requirements'] = (($route['requirements'] ?? []) + [self::VERSION_VARIABLE => self::VERSION_REQUIREMENT]);
+		$route['defaults']     = (($route['defaults'] ?? []) + [self::VERSION_VARIABLE => '']);
+
+		return $route;
+	}//end folded()
 
 	/**
 	 * The `/api/v1/` routes of a resource's five actions.

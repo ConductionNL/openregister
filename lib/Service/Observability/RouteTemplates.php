@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
+use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
+
 /**
  * Turns a route key (`objects.index`) into its URL template (`/api/objects/{register}/{schema}`).
  *
@@ -138,6 +140,6 @@ class RouteTemplates {
 			return [];
 		}
 
-		return $routes;
+		return ApiPathAliases::expanded(routes: $routes);
 	}//end appRoutes()
 }//end class

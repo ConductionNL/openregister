@@ -104,12 +104,79 @@ class ApiPathAliasesTest extends TestCase {
 	}//end testAliasesAreAddedAfterTheOriginals()
 
 	/**
+	 * A route and its `/api/v1/` alias are one route whose `action` variable carries the prefix.
+	 *
+	 * @return void
+	 */
+	public function testVersionedPathsFoldEachPairIntoOneRoute(): void {
+		$original = [
+			'resources' => ['Registers' => ['url' => 'api/registers']],
+			'routes'    => [
+				['name' => 'objects#index', 'url' => '/api/objects/{register}/{schema}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+']],
+				['name' => 'files#createMultipart', 'url' => '/api/objects/{register}/{schema}/{id}/filesMultipart', 'verb' => 'POST'],
+				['name' => 'mcpServer#handle', 'url' => '/api/mcp', 'verb' => 'POST'],
+				['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
+			],
+		];
+
+		$folded = ApiPathAliases::withVersionedPaths(routes: $original);
+
+		$this->assertArrayNotHasKey('resources', $folded);
+		$this->assertSame(
+			[
+				'name'         => 'objects#index',
+				'url'          => '/api{action}/objects/{register}/{schema}',
+				'verb'         => 'GET',
+				'requirements' => ['register' => '[^/]+', 'action' => '(?:/v1)?'],
+				'defaults'     => ['action' => ''],
+			],
+			$folded['routes'][0]
+		);
+		$this->assertSame(array_slice($original['routes'], 1), array_slice($folded['routes'], 1, 3));
+		$this->assertCount(9, $folded['routes']);
+		$this->assertSame(
+			['name' => 'registers#show', 'url' => '/api{action}/registers/{id}', 'verb' => 'GET', 'requirements' => ['action' => '(?:/v1)?'], 'defaults' => ['action' => '']],
+			$folded['routes'][5]
+		);
+	}//end testVersionedPathsFoldEachPairIntoOneRoute()
+
+	/**
+	 * Written out, a folded declaration lists the same paths and route keys as the aliased one.
+	 *
+	 * @return void
+	 */
+	public function testExpandedListsWhatTheAliasesListed(): void {
+		$original = [
+			'routes' => [
+				['name' => 'objects#index', 'url' => '/api/objects/{register}/{schema}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+']],
+				['name' => 'settings#update', 'url' => '/api/settings', 'verb' => 'PUT', 'postfix' => 'put', 'defaults' => ['x' => 'y']],
+				['name' => 'auditQuery#query', 'url' => '/api/v2/audit', 'verb' => 'GET'],
+			],
+		];
+
+		$this->assertSame(
+			ApiPathAliases::withVersionedAliases(routes: $original),
+			ApiPathAliases::expanded(routes: ApiPathAliases::withVersionedPaths(routes: $original))
+		);
+	}//end testExpandedListsWhatTheAliasesListed()
+
+	/**
+	 * The fold depends on Nextcloud's router dropping `action` before the controller runs.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionVariableIsTheKeyTheRouterDrops(): void {
+		$this->assertSame('action', ApiPathAliases::VERSION_VARIABLE);
+		$this->assertSame('/api{action}', ApiPathAliases::FOLDED_PREFIX);
+	}//end testTheVersionVariableIsTheKeyTheRouterDrops()
+
+	/**
 	 * The shipped routes.php serves every unversioned API route under `/api/v1/` too, under a new route name.
 	 *
 	 * @return void
 	 */
 	public function testTheShippedRoutesHaveVersionedAliases(): void {
-		$declared = require dirname(__DIR__, 4).'/appinfo/routes.php';
+		$declared = ApiPathAliases::expanded(routes: require dirname(__DIR__, 4).'/appinfo/routes.php');
 		$byKey    = [];
 		foreach ($declared['routes'] as $route) {
 			$byKey[$route['verb'].' '.$route['url']] = $route;
