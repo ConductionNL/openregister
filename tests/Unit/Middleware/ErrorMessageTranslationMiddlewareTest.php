@@ -380,6 +380,73 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The collections, object-action, timeline and duplicate-pair refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 objects area).
+	 *
+	 * @return void
+	 */
+	public function testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Objects of this schema do not join collections',
+			'Changing the collections of this object needs the right to update it',
+			'Collection not found',
+			'No such schema',
+			'No such object',
+			'Only an administrator declares what the timeline can carry',
+			'Only someone who may manage this object can restrict an entry to groups',
+			'This entry was not made from an inbound message',
+			'A dismissal needs two different objects.',
+			'You are not in a group this schema allows to dismiss duplicate pairs.',
+			'One of the objects could not be read.',
+			'This pair has no dismissal to undo.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The flow builder's and flow runs' refusals (a nameless flow, a missing version or
+	 * object, an assigned step, a run move without a reason, a missing flow right) are
+	 * keys in every backend locale, translated everywhere but English (#1904 flow area).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A flow needs a name.',
+			'No such version',
+			'No such object.',
+			'You do not have permission to act on this object.',
+			'This step is assigned; sign in as the assignee to answer it.',
+			'This step is assigned to someone else.',
+			'Say why these runs are being moved. The reason is kept on each of them.',
+			'You do not have the "flow.update" right.',
+			'Sign in to try a code step.',
+			'Name the object: register, schema and objectId.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
 	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
 	 *
