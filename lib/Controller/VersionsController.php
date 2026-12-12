@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
@@ -46,8 +45,10 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -115,11 +116,11 @@ class VersionsController extends Controller {
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->withObject(
 			route: [$register, $schema, $id],
-			action: fn (ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse => new JSONResponse(
+			action: fn (DraftAccess $access): JSONResponse => new JSONResponse(
 				[
 					'results' => array_map(
 						[self::class, 'summary'],
-						$this->drafts->visibleDrafts(object: $object, schema: $schemaEntity, caller: $caller)
+						$this->drafts->visibleDrafts(access: $access)
 					),
 				]
 			)
@@ -141,19 +142,13 @@ class VersionsController extends Controller {
 	public function create(string $register, string $schema, string $id): JSONResponse {
 		return $this->withObject(
 			route: [$register, $schema, $id],
-			action: function (ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				if ($this->drafts->mayCreate(object: $object, schema: $schemaEntity, caller: $caller) === false) {
+			action: function (DraftAccess $access): JSONResponse {
+				if ($this->drafts->mayCreate(access: $access) === false) {
 					return self::error(message: 'Creating a draft needs the right to change this object.', status: Http::STATUS_FORBIDDEN);
 				}
 
 				try {
-					$draft = $this->drafts->create(
-						object: $object,
-						key: (string)$this->request->getParam('key', ''),
-						name: (string)$this->request->getParam('name', ''),
-						changes: $this->changes(),
-						actor: $caller
-					);
+					$draft = $this->drafts->create(object: $access->object, new: $this->newDraft(actor: (string)$access->caller));
 				} catch (InvalidArgumentException $e) {
 					return self::error(message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
 				}
@@ -179,8 +174,8 @@ class VersionsController extends Controller {
 	public function show(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: fn (DraftVersion $draft, ObjectEntity $object): JSONResponse => new JSONResponse(
-				$this->drafts->merged(object: $object, draft: $draft) + ['@self' => ['id' => (string)$object->getUuid(), '_version' => $key]]
+			action: fn (DraftVersion $draft, DraftAccess $access): JSONResponse => new JSONResponse(
+				$this->drafts->merged(object: $access->object, draft: $draft) + ['@self' => ['id' => (string)$access->object->getUuid(), '_version' => $key]]
 			)
 		);
 	}//end show()
@@ -201,8 +196,8 @@ class VersionsController extends Controller {
 	public function update(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				$saved = $this->drafts->update(draft: $draft, object: $object, schema: $schemaEntity, changes: $this->changes(), caller: $caller);
+			action: function (DraftVersion $draft, DraftAccess $access): JSONResponse {
+				$saved = $this->drafts->update(draft: $draft, access: $access, changes: $this->changes());
 
 				return new JSONResponse(self::summary(draft: $saved));
 			}
@@ -225,8 +220,8 @@ class VersionsController extends Controller {
 	public function destroy(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
-				$this->drafts->discard(draft: $draft, object: $object, schema: $schemaEntity, caller: $caller);
+			action: function (DraftVersion $draft, DraftAccess $access): JSONResponse {
+				$this->drafts->discard(draft: $draft, access: $access);
 
 				return new JSONResponse(null, Http::STATUS_NO_CONTENT);
 			}
@@ -251,13 +246,13 @@ class VersionsController extends Controller {
 	public function promote(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
+			action: function (DraftVersion $draft, DraftAccess $access): JSONResponse {
 				try {
 					$saved = $this->promoter->promote(
 						draft: $draft,
-						object: $object,
-						schema: $schemaEntity,
-						caller: $caller,
+						object: $access->object,
+						schema: $access->schema,
+						caller: $access->caller,
 						force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
 					);
 				} catch (NotAuthorizedException $e) {
@@ -294,7 +289,7 @@ class VersionsController extends Controller {
 	public function preview(string $register, string $schema, string $id, string $key): JSONResponse {
 		return $this->withDraft(
 			route: [$register, $schema, $id, $key],
-			action: function (DraftVersion $draft, ObjectEntity $object, Schema $schemaEntity, string $caller): JSONResponse {
+			action: function (DraftVersion $draft, DraftAccess $access): JSONResponse {
 				$expiresAt = trim((string)$this->request->getParam('expiresAt', ''));
 				if ($expiresAt === '') {
 					$expiresAt = (new DateTime(self::PREVIEW_LIFETIME))->format(DateTime::ATOM);
@@ -303,7 +298,7 @@ class VersionsController extends Controller {
 				try {
 					$link = $this->links->mint(
 						new LinkMintRequest(
-							minter: $caller,
+							minter: (string)$access->caller,
 							subjectType: AccessLink::SUBJECT_OBJECT_DRAFT,
 							subjectId: (string)$draft->getUuid(),
 							terms: new AccessLinkTerms(capabilities: [AccessLink::CAP_READ], expiresAt: $expiresAt, label: 'Preview ' . (string)$draft->getDraftKey())
@@ -314,11 +309,11 @@ class VersionsController extends Controller {
 				}
 
 				$link['previewUrl'] = null;
-				$template = $schemaEntity->getPreviewUrl();
+				$template = $access->schema->getPreviewUrl();
 				if ($template !== null) {
 					$link['previewUrl'] = PreviewUrlTemplate::fill(
 						template: $template,
-						uuid: (string)$object->getUuid(),
+						uuid: (string)$access->object->getUuid(),
 						version: (string)$draft->getDraftKey(),
 						token: (string)($link['anchor'] ?? '')
 					);
@@ -359,13 +354,13 @@ class VersionsController extends Controller {
 	private function withDraft(array $route, callable $action): JSONResponse {
 		return $this->withObject(
 			route: [$route[0], $route[1], $route[2]],
-			action: function (ObjectEntity $object, Schema $schemaEntity, string $caller) use ($route, $action): JSONResponse {
-				$draft = $this->drafts->find(object: $object, schema: $schemaEntity, key: $route[3], caller: $caller);
+			action: function (DraftAccess $access) use ($route, $action): JSONResponse {
+				$draft = $this->drafts->find(access: $access, key: $route[3]);
 				if ($draft === null) {
 					return self::error(message: 'This draft does not exist.', status: Http::STATUS_NOT_FOUND);
 				}
 
-				return $action($draft, $object, $schemaEntity, $caller);
+				return $action($draft, $access);
 			}
 		);
 	}//end withDraft()
@@ -400,8 +395,24 @@ class VersionsController extends Controller {
 			return self::error(message: 'This object does not exist.', status: Http::STATUS_NOT_FOUND);
 		}
 
-		return $action($object, $schemaEntity, $user->getUID());
+		return $action(new DraftAccess(object: $object, schema: $schemaEntity, caller: $user->getUID()));
 	}//end withObject()
+
+	/**
+	 * The draft the request asks for: `key`, optional `name` and the changed fields in `object`.
+	 *
+	 * @param string $actor The user making the draft.
+	 *
+	 * @return NewDraft
+	 */
+	private function newDraft(string $actor): NewDraft {
+		return new NewDraft(
+			key: (string)$this->request->getParam('key', ''),
+			name: (string)$this->request->getParam('name', ''),
+			changes: $this->changes(),
+			actor: $actor
+		);
+	}//end newDraft()
 
 	/**
 	 * The changed fields the request carries in `object`.
