@@ -623,6 +623,46 @@
         ],
         "result": null
     },
+    "row statuses of many objects": {
+        "sql": [
+            "-- new builder",
+            "select(object_uuid, property, status)",
+            "from(openregister_translations, null)",
+            "param :p1 = [\"obj-1\",\"obj-2\"] [STR_ARRAY]",
+            "where(in(object_uuid, :p1))",
+            "param :p2 = \"en\"",
+            "andWhere(eq(language, :p2))",
+            "executeQuery()",
+            "closeCursor()"
+        ],
+        "result": {
+            "obj-1": {
+                "title": "approved",
+                "body": "draft"
+            },
+            "obj-2": {
+                "title": "draft"
+            }
+        }
+    },
+    "row statuses without rows": {
+        "sql": [
+            "-- new builder",
+            "select(object_uuid, property, status)",
+            "from(openregister_translations, null)",
+            "param :p1 = [\"obj-1\"] [STR_ARRAY]",
+            "where(in(object_uuid, :p1))",
+            "param :p2 = \"de\"",
+            "andWhere(eq(language, :p2))",
+            "executeQuery()",
+            "closeCursor()"
+        ],
+        "result": []
+    },
+    "row statuses of no objects": {
+        "sql": [],
+        "result": []
+    },
     "missing language without properties": {
         "sql": [],
         "result": []

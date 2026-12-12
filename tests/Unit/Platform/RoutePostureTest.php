@@ -248,7 +248,7 @@ final class RoutePostureTest extends TestCase {
 	 * @return list<array{name: string, url: string, verb: string}>
 	 */
 	private function routes(): array {
-		$declared = require $this->root() . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require $this->root() . '/appinfo/routes.php');
 		$routes   = [];
 		foreach (($declared['routes'] ?? []) as $route) {
 			$routes[] = ['name' => $route['name'], 'url' => $route['url'], 'verb' => ($route['verb'] ?? 'GET')];

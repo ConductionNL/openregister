@@ -125,44 +125,38 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 */
 	public function listAgents(int $limit = 50, int $offset = 0): array {
 		try {
-			$this->logger->info(
-				message: '[AgentTool] Listing agents',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'limit' => $limit,
-					'offset' => $offset,
-				]
-			);
-
-			// Get agents via mapper (RBAC is enforced in mapper).
-			$agents = $this->agentMapper->findAll(query: new ListQuery(limit: $limit, offset: $offset));
-			$total = $this->agentMapper->count();
-
-			// Convert to array.
-			$results = array_map(fn ($agent) => $agent->jsonSerialize(), $agents);
-
-			return $this->formatSuccess(
-				data: [
-					'agents' => $results,
-					'total' => $total,
-					'limit' => $limit,
-					'offset' => $offset,
-				],
-				message: "Found {$total} agents."
-			);
+			$this->trace(message: 'Listing agents', context: ['limit' => $limit, 'offset' => $offset]);
+			return $this->agentPage(limit: $limit, offset: $offset);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[AgentTool] Failed to list agents',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return $this->formatError(message: 'Failed to list agents: ' . $e->getMessage());
+			return $this->failed(action: 'list agents', context: ['error' => $e->getMessage()]);
 		}//end try
 	}//end listAgents()
+
+	/**
+	 * One page of the agents the caller may see, with the total.
+	 *
+	 * @param int $limit  Maximum number of results.
+	 * @param int $offset Offset for pagination.
+	 *
+	 * @return array The formatted success response.
+	 *
+	 * @throws \Exception When the mapper fails.
+	 */
+	private function agentPage(int $limit, int $offset): array {
+		// Get agents via mapper (RBAC is enforced in mapper).
+		$agents = $this->agentMapper->findAll(query: new ListQuery(limit: $limit, offset: $offset));
+		$total = $this->agentMapper->count();
+
+		return $this->formatSuccess(
+			data: [
+				'agents' => array_map(fn ($agent) => $agent->jsonSerialize(), $agents),
+				'total' => $total,
+				'limit' => $limit,
+				'offset' => $offset,
+			],
+			message: "Found {$total} agents."
+		);
+	}//end agentPage()
 
 	/**
 	 * Get agent details
@@ -177,10 +171,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 */
 	public function getAgent(string $uuid): array {
 		try {
-			$this->logger->info(
-				message: '[AgentTool] Getting agent',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
+			$this->trace(message: 'Getting agent', context: ['uuid' => $uuid]);
 
 			// Find agent (RBAC enforced in mapper).
 			$agent = $this->agentMapper->findByUuid(uuid: $uuid);
@@ -190,18 +181,9 @@ class AgentTool extends AbstractTool implements ToolInterface {
 				message: "Agent '{$agent->getName()}' retrieved successfully."
 			);
 		} catch (DoesNotExistException $e) {
-			return $this->formatError(message: "Agent with UUID '{$uuid}' not found.");
+			return $this->notFound(uuid: $uuid);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[AgentTool] Failed to get agent',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
-			return $this->formatError(message: 'Failed to get agent: ' . $e->getMessage());
+			return $this->failed(action: 'get agent', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 		}//end try
 	}//end getAgent()
 
@@ -235,10 +217,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 */
 	private function insertAgent(string $name, array $fields): array {
 		try {
-			$this->logger->info(
-				message: '[AgentTool] Creating agent',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'name' => $name]
-			);
+			$this->trace(message: 'Creating agent', context: ['name' => $name]);
 
 			// Save via mapper (RBAC and organisation are enforced in mapper).
 			$agent = $this->agentMapper->insert($this->newAgent(name: $name, fields: $fields));
@@ -248,16 +227,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 				message: "Agent '{$name}' created successfully with UUID {$agent->getUuid()}."
 			);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[AgentTool] Failed to create agent',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'name' => $name,
-					'error' => $e->getMessage(),
-				]
-			);
-			return $this->formatError(message: 'Failed to create agent: ' . $e->getMessage());
+			return $this->failed(action: 'create agent', context: ['name' => $name, 'error' => $e->getMessage()]);
 		}//end try
 	}//end insertAgent()
 
@@ -319,32 +289,11 @@ class AgentTool extends AbstractTool implements ToolInterface {
 		try {
 			return $this->saveAgentPatch(uuid: $uuid, fields: $fields);
 		} catch (DoesNotExistException $e) {
-			return $this->formatError(message: "Agent with UUID '{$uuid}' not found.");
+			return $this->notFound(uuid: $uuid);
 		} catch (\Exception $e) {
-			$this->logUpdateFailure(uuid: $uuid, error: $e);
-			return $this->formatError(message: 'Failed to update agent: ' . $e->getMessage());
+			return $this->failed(action: 'update agent', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 		}//end try
 	}//end patchAgent()
-
-	/**
-	 * Log a failed agent update.
-	 *
-	 * @param string     $uuid  The agent UUID.
-	 * @param \Exception $error The failure.
-	 *
-	 * @return void
-	 */
-	private function logUpdateFailure(string $uuid, \Exception $error): void {
-		$this->logger->error(
-			message: '[AgentTool] Failed to update agent',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logUpdateFailure()
 
 	/**
 	 * Load, patch and save one agent.
@@ -358,10 +307,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 * @throws \Exception When loading or saving fails.
 	 */
 	private function saveAgentPatch(string $uuid, array $fields): array {
-		$this->logger->info(
-			message: '[AgentTool] Updating agent',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-		);
+		$this->trace(message: 'Updating agent', context: ['uuid' => $uuid]);
 
 		// Find agent (RBAC enforced in mapper).
 		$agent = $this->agentMapper->findByUuid(uuid: $uuid);
@@ -389,10 +335,7 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	 */
 	public function deleteAgent(string $uuid): array {
 		try {
-			$this->logger->info(
-				message: '[AgentTool] Deleting agent',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
+			$this->trace(message: 'Deleting agent', context: ['uuid' => $uuid]);
 
 			// Find agent (RBAC enforced in mapper).
 			$agent = $this->agentMapper->findByUuid(uuid: $uuid);
@@ -401,25 +344,55 @@ class AgentTool extends AbstractTool implements ToolInterface {
 			// Delete (RBAC enforced in mapper).
 			$this->agentMapper->delete($agent);
 
-			return $this->formatSuccess(
-				data: ['uuid' => $uuid],
-				message: "Agent '{$name}' deleted successfully."
-			);
+			return $this->formatSuccess(data: ['uuid' => $uuid], message: "Agent '{$name}' deleted successfully.");
 		} catch (DoesNotExistException $e) {
-			return $this->formatError(message: "Agent with UUID '{$uuid}' not found.");
+			return $this->notFound(uuid: $uuid);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[AgentTool] Failed to delete agent',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
-			return $this->formatError(message: 'Failed to delete agent: ' . $e->getMessage());
+			return $this->failed(action: 'delete agent', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 		}//end try
 	}//end deleteAgent()
+
+	/**
+	 * Log one step of an agent operation at info level.
+	 *
+	 * @param string               $message What happens, without the tool prefix.
+	 * @param array<string, mixed> $context The operation's arguments.
+	 *
+	 * @return void
+	 */
+	private function trace(string $message, array $context): void {
+		$this->logger->info(
+			message: '[AgentTool] '.$message,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
+		);
+	}//end trace()
+
+	/**
+	 * Log a failed agent operation and answer with its error.
+	 *
+	 * @param string               $action  What failed, e.g. "get agent".
+	 * @param array<string, mixed> $context The operation's arguments, ending with the failure's `error` message.
+	 *
+	 * @return array The formatted error response.
+	 */
+	private function failed(string $action, array $context): array {
+		$this->logger->error(
+			message: '[AgentTool] Failed to '.$action,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
+		);
+		return $this->formatError(message: 'Failed to '.$action.': ' . $context['error']);
+	}//end failed()
+
+	/**
+	 * The error for an agent UUID that does not exist or is not visible.
+	 *
+	 * @param string $uuid The agent UUID.
+	 *
+	 * @return array The formatted error response.
+	 */
+	private function notFound(string $uuid): array {
+		return $this->formatError(message: "Agent with UUID '{$uuid}' not found.");
+	}//end notFound()
 
 	/**
 	 * Execute a function by name

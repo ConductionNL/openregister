@@ -163,24 +163,40 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
 	 */
 	private function resolveEntry(array $entry, RecipientSource $source): array {
-		$kind = (string)($entry['kind'] ?? '');
+		$kind = $this->entryKind(entry: $entry);
+		return match ($kind) {
+			'groups' => $this->expandGroups(gids: (array)($entry['groups'] ?? []), kind: 'groups'),
+			'role' => $this->resolveRoleEntry(roleName: (string)($entry['role'] ?? ''), roleGroups: $source->roleGroups),
+			'referrers' => $this->resolveReferrersEntry(entry: $entry, source: $source),
+			default => ['uids' => $this->resolveUidEntry(entry: $entry, source: $source), 'unresolved' => []],
+		};
+	}//end resolveEntry()
+
+	/**
+	 * The kind of a recipients entry: `watchers` for `{"watchers": true}`, its `kind` otherwise.
+	 *
+	 * @param array<string, mixed> $entry The recipients entry.
+	 *
+	 * @return string
+	 */
+	private function entryKind(array $entry): string {
 		if (($entry['watchers'] ?? null) === true) {
-			$kind = 'watchers';
+			return 'watchers';
 		}
 
-		if ($kind === 'groups') {
-			return $this->expandGroups(gids: (array)($entry['groups'] ?? []), kind: 'groups');
-		}
+		return (string)($entry['kind'] ?? '');
+	}//end entryKind()
 
-		if ($kind === 'role') {
-			return $this->resolveRoleEntry(roleName: (string)($entry['role'] ?? ''), roleGroups: $source->roleGroups);
-		}
-
-		if ($kind === 'referrers') {
-			return $this->resolveReferrersEntry(entry: $entry, source: $source);
-		}
-
-		$uids = match ($kind) {
+	/**
+	 * Resolve an entry of a kind that names people directly; an unknown kind reaches nobody.
+	 *
+	 * @param array<string, mixed> $entry  The recipients entry.
+	 * @param RecipientSource      $source What the entry is resolved against.
+	 *
+	 * @return array<int, string>
+	 */
+	private function resolveUidEntry(array $entry, RecipientSource $source): array {
+		return match ($this->entryKind(entry: $entry)) {
 			'watchers' => $this->resolveWatcherEntry(object: $source->object),
 			'users' => $this->existingUids(candidates: (array)($entry['users'] ?? [])),
 			'field' => $this->existingUids(candidates: [($source->data[(string)($entry['field'] ?? '')] ?? null)]),
@@ -189,9 +205,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			'expression' => $this->resolveExpressionEntry(entry: $entry, source: $source),
 			default => [],
 		};
-
-		return ['uids' => $uids, 'unresolved' => []];
-	}//end resolveEntry()
+	}//end resolveUidEntry()
 
 	/**
 	 * The people behind the objects that refer to the triggering one, readers of it only.
@@ -633,19 +647,12 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @return array<int, string>
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Handles six distinct relation shapes
-	 * (null, array-of-strings, array-of-objects with uid/id/userId, plain string); each
-	 * shape requires a separate extraction branch that cannot be unified.
-	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
 	public function extractUidsFromRelation(mixed $value): array {
-		if ($value === null) {
-			return [];
-		}
-
-		if (is_string($value) === true && $value !== '') {
-			return [$value];
+		$single = self::nonEmptyString(value: $value);
+		if ($single !== null) {
+			return [$single];
 		}
 
 		if (is_array($value) === false) {
@@ -654,21 +661,45 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 
 		$out = [];
 		foreach ($value as $entry) {
-			if (is_string($entry) === true && $entry !== '') {
-				$out[] = $entry;
-				continue;
-			}
-
-			if (is_array($entry) === true) {
-				$candidate = ($entry['userId'] ?? $entry['uid'] ?? $entry['user_id'] ?? null);
-				if (is_string($candidate) === true && $candidate !== '') {
-					$out[] = $candidate;
-				}
+			$uid = self::relationEntryUid(entry: $entry);
+			if ($uid !== null) {
+				$out[] = $uid;
 			}
 		}
 
 		return $out;
 	}//end extractUidsFromRelation()
+
+	/**
+	 * The uid one element of a relation list names: the element itself when it is a
+	 * string, its `userId`, `uid` or `user_id` when it is an object; null otherwise.
+	 *
+	 * @param mixed $entry One element of the relation list.
+	 *
+	 * @return string|null
+	 */
+	private static function relationEntryUid(mixed $entry): ?string {
+		if (is_array($entry) === true) {
+			return self::nonEmptyString(value: ($entry['userId'] ?? $entry['uid'] ?? $entry['user_id'] ?? null));
+		}
+
+		return self::nonEmptyString(value: $entry);
+	}//end relationEntryUid()
+
+	/**
+	 * The value when it is a non-empty string, null otherwise.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 
 	/**
 	 * Resolve recipients from the object's per-object ACL.
@@ -787,15 +818,8 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		}
 
 		try {
-			$resolver = $this->serverContainer->get($resolverTag);
-			if (($resolver instanceof RecipientResolverInterface) === false) {
-				$this->logger->warning(
-					sprintf('[NotificationRecipientResolver] expression resolver "%s" does not implement RecipientResolverInterface', $resolverTag)
-				);
-				return [];
-			}
-
-			return array_values($resolver->resolve($object, $source->context));
+			$resolver = $this->expressionResolver(resolverTag: $resolverTag);
+			return array_values(($resolver?->resolve($object, $source->context) ?? []));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[NotificationRecipientResolver] expression resolver "%s" failed: %s', $resolverTag, $e->getMessage())
@@ -803,4 +827,26 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			return [];
 		}
 	}//end resolveExpressionRecipients()
+
+	/**
+	 * The expression resolver registered under a tag, or null (logged) when the
+	 * service found there does not implement RecipientResolverInterface.
+	 *
+	 * @param string $resolverTag DI tag (or FQCN) of the resolver service.
+	 *
+	 * @return RecipientResolverInterface|null
+	 *
+	 * @throws \Throwable When the container cannot build the service.
+	 */
+	private function expressionResolver(string $resolverTag): ?RecipientResolverInterface {
+		$resolver = $this->serverContainer?->get($resolverTag);
+		if (($resolver instanceof RecipientResolverInterface) === false) {
+			$this->logger->warning(
+				sprintf('[NotificationRecipientResolver] expression resolver "%s" does not implement RecipientResolverInterface', $resolverTag)
+			);
+			return null;
+		}
+
+		return $resolver;
+	}//end expressionResolver()
 }//end class

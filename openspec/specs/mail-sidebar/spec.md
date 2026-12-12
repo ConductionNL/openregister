@@ -12,7 +12,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Nextcloud Mail IMailProvider backend — covered by PHPUnit
 
 Provide a sidebar panel inside the Nextcloud Mail app that displays OpenRegister objects related to the currently viewed email. This enables case handlers to see at a glance which cases, applications, or records are associated with an email -- and to create new associations -- without leaving the Mail app. The integration builds on the `openregister_email_links` table and `EmailService` established by the nextcloud-entity-relations spec.
 
@@ -32,6 +31,7 @@ The system SHALL provide a REST endpoint that accepts a Nextcloud Mail account I
 The existing `EmailsController` provides forward lookups (object -> emails). The sidebar needs the reverse: email -> objects. This endpoint is the primary data source for the sidebar's "Linked Objects" section.
 
 #### Scenario: Find objects linked to a specific email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 42 is linked to objects `abc-123` and `def-456` in the `openregister_email_links` table
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/42`
 - **THEN** the response MUST return HTTP 200 with JSON:
@@ -67,16 +67,19 @@ The existing `EmailsController` provides forward lookups (object -> emails). The
 - **AND** each result MUST include `registerTitle` and `schemaTitle` resolved from the Register and Schema entities
 
 #### Scenario: No objects linked to this email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 99 has no entries in `openregister_email_links`
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/99`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Invalid account ID or message ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request with non-numeric account or message ID
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "Invalid account ID or message ID"}`
 
 #### Scenario: A non-admin reads the links of mail in their own Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user who is not an administrator owns Mail account 1, and message `1/42` is linked (`_mail`) to object `abc-123`, which they may read, and to object `def-456`, which they may not read
 - **WHEN** they send a GET request to `/api/linked/mail/1/42`
 - **THEN** the account's owner MUST be checked against the session user BEFORE anything is looked up
@@ -84,15 +87,18 @@ The existing `EmailsController` provides forward lookups (object -> emails). The
 - **AND** register, schema and organisation rows MUST be left out for a non-admin
 
 #### Scenario: A non-admin asks for mail in somebody else's Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** Mail account 2 belongs to another user
 - **WHEN** a non-admin sends a GET request to `/api/linked/mail/2/42`, or names no account (`/api/linked/mail/x`)
 - **THEN** the response MUST be HTTP 403 and nothing MUST be looked up
 
 #### Scenario: A non-admin asks for a type other than mail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a non-admin sends a GET request to `/api/linked/deck/7`
 - **THEN** the response MUST be HTTP 403 (admin only, unchanged)
 
 #### Scenario: An administrator's reverse lookup is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an administrator sends a GET request to `/api/linked/{type}/{entityId}`
 - **THEN** the full reverse lookup MUST be returned as before
 
@@ -107,6 +113,7 @@ The system SHALL provide a REST endpoint that accepts a sender email address and
 Case handlers need context beyond the current email. Knowing that the sender has 3 other open cases helps prioritize and cross-reference. This query leverages the `sender` column in `openregister_email_links`.
 
 #### Scenario: Discover objects by sender email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `burger@test.local` has emails linked to objects `abc-123` (2 emails), `ghi-789` (1 email)
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=burger@test.local`
 - **THEN** the response MUST return HTTP 200 with:
@@ -138,11 +145,13 @@ Case handlers need context beyond the current email. Knowing that the sender has
 - **AND** results MUST be ordered by `linkedEmailCount` descending (most-linked first)
 
 #### Scenario: No objects found for sender
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `unknown@example.com` has no linked emails in any object
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=unknown@example.com`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Missing sender parameter
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request to `/api/emails/by-sender` without the `sender` query parameter
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "The sender parameter is required"}`
@@ -164,6 +173,7 @@ The system SHALL provide a POST endpoint that creates an email-object link with 
 The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requires knowing the register, schema, and object ID upfront and navigates from the object side. The sidebar needs to link from the email side -- the user sees the email and picks an object to link. The quick-link endpoint inverts the flow.
 
 #### Scenario: Quick-link an email to an object from the sidebar
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user viewing email (accountId: 1, messageId: 42, subject: "Aanvraag vergunning", sender: "burger@test.local", date: "2026-03-20T10:00:00Z")
 - **WHEN** a POST request is sent to `/api/emails/quick-link` with body:
   ```json
@@ -183,11 +193,13 @@ The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requir
 - **AND** the response MUST return HTTP 201 with the created link including resolved `objectTitle`, `registerTitle`, `schemaTitle`
 
 #### Scenario: Quick-link with non-existent object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a POST with `objectUuid: "nonexistent-uuid"`
 - **WHEN** the system validates the object
 - **THEN** the response MUST return HTTP 404 with `{"error": "Object not found"}`
 
 #### Scenario: Quick-link duplicate prevention
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email (accountId: 1, messageId: 42) is already linked to object `abc-123`
 - **WHEN** a POST request tries to create the same link
 - **THEN** the response MUST return HTTP 409 with `{"error": "Email already linked to this object"}`
@@ -636,34 +648,40 @@ The URL observer SHALL parse both legacy hash-based Mail-app URLs (`#/accounts/{
 The original "Email URL observation for automatic context switching" REQ covered only hash-based routing. Nextcloud Mail 5.x switched to Vue Router history mode with pushState — neither `hashchange` nor `popstate` fires on pushState navigation, so the observer also runs a 500ms polling interval. The path-based pattern is the only one used by current Mail releases.
 
 #### Scenario: Parse path-based URL with numeric mailbox
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2/thread/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL with priority box
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/priority/thread/6`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 6, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL without thread (folder view)
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 2, messageId: null, sender: null }`
 - **AND** `isMessageView` MUST be `false`
 
 #### Scenario: Parse legacy hash URL with message
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL hash is `#/accounts/1/folders/INBOX/messages/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 
 #### Scenario: Parse unrecognised URL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/files/`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: null, messageId: null, sender: null }`
 
 #### Scenario: Detect pushState navigation via polling
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the Mail app navigates from `/apps/mail/box/2/thread/42` to `/apps/mail/box/2/thread/43` via Vue Router pushState (no `hashchange`, no `popstate`)
 - **WHEN** the next 500ms poll tick fires
 - **THEN** the observer MUST detect the URL change
@@ -690,6 +708,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **AND** the same element MUST NOT be patched twice on subsequent mutations
 
 #### Scenario: Drag-start writes attachment payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the user starts dragging a patched `.attachment` element and the current URL contains `/apps/mail/box/2/thread/42`
 - **WHEN** the `dragstart` listener fires
 - **THEN** `event.dataTransfer.effectAllowed` MUST be `'copy'`
@@ -706,6 +725,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **AND** show an error toast `"Failed to add attachment to object"` on any thrown error
 
 #### Scenario: Drop is a no-op when payload mime is missing
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a drop event without `application/x-nc-mail-attachment` data
 - **WHEN** the handler runs
 - **THEN** it MUST early-return without making any HTTP call
@@ -736,12 +756,14 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **AND** `entities` MUST be populated from `response.data.data` or `response.data.results` (whichever is present)
 
 #### Scenario: Group entities by type
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `entities = [{ type: 'PERSON', value: 'Jan de Vries', confidence: 0.92 }, { type: 'IBAN', value: 'NL91…', confidence: 0.99 }, { type: 'PERSON', value: 'Sara Bakker', confidence: 0.81 }]`
 - **WHEN** `groupedEntities` computes
 - **THEN** the result MUST be `{ PERSON: [Jan, Sara], IBAN: [NL91…] }`
 - **AND** the rendered group titles MUST be `t('openregister', 'Persons')` and `t('openregister', 'IBANs')` respectively
 
 #### Scenario: Unknown type collapses to Other
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `entities` contains an item with `type: 'PRODUCT_CODE'` (not in the labels map)
 - **WHEN** `formatType('PRODUCT_CODE')` runs
 - **THEN** it MUST return the literal `'PRODUCT_CODE'` (fallthrough)
@@ -795,6 +817,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **AND** a `[OpenRegister] Sidebar already mounted` debug log MUST be emitted
 
 #### Scenario: Retry until initial-state appears
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the bundle loads before the Mail app has rendered its initial-state element
 - **WHEN** `tryMount()` checks `isMailAppPage()` and the element is absent
 - **THEN** `setTimeout(tryMount, 1000)` MUST schedule a retry
@@ -809,6 +832,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **AND** no Vue instance MUST be created
 
 #### Scenario: DOMContentLoaded gating
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `document.readyState === 'loading'`
 - **WHEN** the module top-level executes
 - **THEN** `mountSidebar` MUST be attached to `DOMContentLoaded` instead of being invoked immediately

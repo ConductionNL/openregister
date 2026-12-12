@@ -71,7 +71,7 @@ class ExportRunsHaveAProducerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAreaIsRouted(): void {
-		$declared = require $this->root() . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require $this->root() . '/appinfo/routes.php');
 
 		$found = false;
 		foreach (($declared['routes'] ?? []) as $route) {

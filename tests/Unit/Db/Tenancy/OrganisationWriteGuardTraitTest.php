@@ -390,6 +390,36 @@ final class OrganisationWriteGuardTraitTest extends TestCase {
 	}//end testSharedMasterDataIsRefusedByItsHolder()
 
 	/**
+	 * Without a logger the holder's refusal still propagates, and the log context (holder, actor) is never built.
+	 *
+	 * @return void
+	 */
+	public function testSharedMasterDataIsRefusedWithoutALogger(): void {
+		$refusal = $this->getMockBuilder(SharedMasterDataWriteException::class)
+			->setConstructorArgs(['holderUuid' => self::OTHER, 'holderName' => 'Gemeente B', 'resourceType' => 'register'])
+			->onlyMethods(['getHolderUuid', 'getResourceType'])
+			->getMock();
+		$refusal->expects($this->never())->method('getHolderUuid');
+		$refusal->expects($this->never())->method('getResourceType');
+		$shared = $this->createMock(SharedMasterDataServiceInterface::class);
+		$shared->expects($this->once())->method('assertWritable')->willThrowException($refusal);
+
+		$host = new WriteGuardHost(
+			deps: ['userSession' => $this->session(uid: 'anna'), 'organisationMapper' => $this->organisations(active: self::ORG), 'shared' => $shared],
+			table: SharedMasterDataServiceInterface::REGISTERS
+		);
+
+		try {
+			$host->call(method: 'verifyOrganisationAccess', args: ['entity' => self::entity(organisation: self::OTHER, id: 12)]);
+			$this->fail('a write to shared master data was not refused');
+		} catch (SharedMasterDataWriteException $e) {
+			$this->assertSame($refusal, $e);
+		}
+
+		$this->assertSame([], $this->warnings);
+	}//end testSharedMasterDataIsRefusedWithoutALogger()
+
+	/**
 	 * A shared row the caller may write clears the shared cache and is still refused as another organisation's.
 	 *
 	 * @return void

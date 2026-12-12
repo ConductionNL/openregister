@@ -261,6 +261,21 @@ describe('files-sidebar entry', () => {
 			expect(el._extractionApp).toBeNull()
 		})
 
+		it('an element without a node, or with a node while detached, mounts nothing', async () => {
+			load()
+			const el = document.createElement('openregister-message-tab')
+			document.body.appendChild(el)
+			el.node = { basename: 'no-id.eml' }
+			await settle()
+			expect(el._mailMessageProps).toBeUndefined()
+
+			el.remove()
+			el.node = { fileid: 4 }
+			await settle()
+			expect(el._mailMessageProps).toBeNull()
+			expect(el.innerHTML).toBe('')
+		})
+
 		it('an element removed before the tab\'s code arrives mounts nothing', async () => {
 			load()
 			const el = document.createElement('openregister-objects-tab')

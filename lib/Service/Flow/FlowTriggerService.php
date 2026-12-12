@@ -84,11 +84,6 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Constructor.
-	 *
-	 * @param FlowExecution $execution Finds flows wired to an event, queues the runs and logs.
-	 */
-	/**
 	 * The in-memory check of a trigger's own filters, after the index matched.
 	 *
 	 * @var FlowTriggerFilter
@@ -139,88 +134,169 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @return int The number of runs queued.
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	public function trigger(FlowTrigger $trigger): int {
+		try {
+			return $this->queueAll(trigger: $trigger);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[FlowTriggerService] Failed to queue flow runs for an event: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event]
+			);
+
+			return 0;
+		}
+
+	}//end trigger()
+
+	/**
+	 * Queue a run for every flow wired to the firing; the work {@see trigger()} guards.
+	 *
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return int The number of runs queued.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	private function queueAll(FlowTrigger $trigger): int {
+		$flowIds = $this->flowsFor(trigger: $trigger);
+		if ($flowIds === []) {
+			return 0;
+		}
+
+		$queued = 0;
+		foreach ($flowIds as $flowId) {
+			// 🔴 PER-FLOW ISOLATION. The fan-out queues one run PER FLOW,
+			// and one flow's refusal is a fact about THAT flow — an
+			// enabled-but-unpublished flow on the event refuses with "no
+			// published version". Thrown out of the loop it aborted the
+			// whole fan-out, so the one broken flow silenced every healthy
+			// flow wired to the same event. Log it against the flow and
+			// keep queuing the rest.
+			if ($this->queueOne(flowId: $flowId, trigger: $trigger) === true) {
+				$queued++;
+			}
+		}
+
+		$this->logQueued(event: $trigger->event, queued: $queued);
+		return $queued;
+
+	}//end queueAll()
+
+	/**
+	 * Record how many runs a firing queued.
+	 *
+	 * @param string $event  The event id.
+	 * @param int    $queued The number of runs queued.
+	 *
+	 * @return void
+	 */
+	private function logQueued(string $event, int $queued): void {
+		$this->logger->debug(
+			message: '[FlowTriggerService] Queued flow runs for an event',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $event, 'queued' => $queued]
+		);
+
+	}//end logQueued()
+
+	/**
+	 * The ids of the flows wired to the firing's event on its subject's table.
+	 *
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return array<int, string>
+	 */
+	private function flowsFor(FlowTrigger $trigger): array {
+		$subject = $trigger->subject;
+		return $this->resolvers->flowsForEvent(
+			event: $trigger->event,
+			table: new RegisterSchemaRef(register: (string)($subject['register'] ?? ''), schema: (string)($subject['schema'] ?? ''))
+		);
+
+	}//end flowsFor()
+
+	/**
+	 * Queue one flow's run for the firing, and defer its inline execution.
+	 *
+	 * @param string      $flowId  The flow.
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return bool Whether a run was queued.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares
 	 * by design; an injected instance would split it.
 	 */
-	public function trigger(FlowTrigger $trigger): int {
-		$event   = $trigger->event;
-		$subject = $trigger->subject;
+	private function queueOne(string $flowId, FlowTrigger $trigger): bool {
+		if ($this->acceptedBy(flowId: $flowId, trigger: $trigger) === false) {
+			return false;
+		}
+
+		$run = $this->queueRunFor(flowId: $flowId, trigger: $trigger);
+		if ($run === null) {
+			return false;
+		}
+
+		// A `sync` flow runs inside the call that triggered it, so its
+		// effects are done before the caller's save returns. It is still
+		// queued first and executed second — one persistence path means
+		// history, retry and resume treat it exactly like a drained run.
+		// A sync flow that suspends is simply left for the worker; the
+		// inline call never blocks on a wait.
+		//
+		// Its OWN catch, separate from the queue's: by this point the
+		// run EXISTS and the worker will drain it, so an inline failure
+		// neither uncounts this flow's run nor skips its siblings.
+		//
+		// Held until the save's transaction commits: the engine claims
+		// its places outside any transaction, and the subject is only
+		// readable once committed. Outside a save this runs at once.
+		AfterCommitQueue::defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
+		return true;
+
+	}//end queueOne()
+
+	/**
+	 * Queue the flow's run; a refusal is logged against that flow and yields null.
+	 *
+	 * @param string      $flowId  The flow.
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return FlowRun|null The queued run, or null when this flow refused.
+	 *
+	 * @spec openspec/specs/flow-triggers/spec.md
+	 */
+	private function queueRunFor(string $flowId, FlowTrigger $trigger): ?FlowRun {
 		try {
-			$register = (string)($subject['register'] ?? '');
-			$schema = (string)($subject['schema'] ?? '');
-			$flowIds = $this->resolvers->flowsForEvent(event: $event, table: new RegisterSchemaRef(register: $register, schema: $schema));
-			if ($flowIds === []) {
-				return 0;
-			}
-
-			$queued = 0;
-			foreach ($flowIds as $flowId) {
-				// 🔴 PER-FLOW ISOLATION. The fan-out queues one run PER FLOW,
-				// and one flow's refusal is a fact about THAT flow — an
-				// enabled-but-unpublished flow on the event refuses with "no
-				// published version". Thrown out of the loop it aborted the
-				// whole fan-out, so the one broken flow silenced every healthy
-				// flow wired to the same event. Log it against the flow and
-				// keep queuing the rest.
-				if ($this->acceptedBy(flowId: $flowId, trigger: $trigger) === false) {
-					continue;
-				}
-
-				try {
-					$run = $this->runner->queueRun(
-						flowId: $flowId,
-						options: new FlowRunQueueOptions(
-							subject: $subject,
-							trigger: $event,
-							context: $trigger->context,
-							user: $trigger->user
-						)
-					);
-				} catch (Throwable $one) {
-					$this->logger->error(
-						message: '[FlowTriggerService] Failed to queue a flow run for an event; '
-							. 'the event\'s other flows still queue: ' . $one->getMessage(),
-						context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $event, 'flow' => $flowId]
-					);
-					continue;
-				}
-
-				$queued++;
-
-				// A `sync` flow runs inside the call that triggered it, so its
-				// effects are done before the caller's save returns. It is still
-				// queued first and executed second — one persistence path means
-				// history, retry and resume treat it exactly like a drained run.
-				// A sync flow that suspends is simply left for the worker; the
-				// inline call never blocks on a wait.
-				//
-				// Its OWN catch, separate from the queue's: by this point the
-				// run EXISTS and the worker will drain it, so an inline failure
-				// neither uncounts this flow's run nor skips its siblings.
-				//
-				// Held until the save's transaction commits: the engine claims
-				// its places outside any transaction, and the subject is only
-				// readable once committed. Outside a save this runs at once.
-				AfterCommitQueue::defer(fn () => $this->runInlineLogged(run: $run, flowId: $flowId, trigger: $trigger));
-			}//end foreach
-
-			$this->logger->debug(
-				message: '[FlowTriggerService] Queued flow runs for an event',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $event, 'queued' => $queued]
-			);
-
-			return $queued;
-		} catch (Throwable $e) {
+			return $this->runner->queueRun(flowId: $flowId, options: $this->queueOptions(trigger: $trigger));
+		} catch (Throwable $one) {
 			$this->logger->error(
-				message: '[FlowTriggerService] Failed to queue flow runs for an event: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $event]
+				message: '[FlowTriggerService] Failed to queue a flow run for an event; '
+					. 'the event\'s other flows still queue: ' . $one->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $trigger->event, 'flow' => $flowId]
 			);
+			return null;
+		}
 
-			return 0;
-		}//end try
+	}//end queueRunFor()
 
-	}//end trigger()
+	/**
+	 * The queue options a firing hands every run it queues.
+	 *
+	 * @param FlowTrigger $trigger The firing.
+	 *
+	 * @return FlowRunQueueOptions
+	 */
+	private function queueOptions(FlowTrigger $trigger): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: $trigger->subject,
+			trigger: $trigger->event,
+			context: $trigger->context,
+			user: $trigger->user
+		);
+
+	}//end queueOptions()
 
 	/**
 	 * Run a sync flow inline; a failure is logged and the queued run left to the worker.
@@ -263,17 +339,10 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
-
 	private function runInline(FlowRun $run, string $flowId, array $subject): void {
-		$flow = $this->resolvers->resolveFlow($flowId);
+		$flow = $this->syncFlow(flowId: $flowId);
 		if ($flow === null) {
-			return;
-		}
-
-		if (strtolower(trim((string)($flow['executionMode'] ?? ''))) !== self::MODE_SYNC) {
 			return;
 		}
 
@@ -289,34 +358,90 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 		// specifically: every other trigger's unresolved subject is a genuine
 		// resolution failure and must still fall through to the worker's
 		// ordinary handling, not run inline on stale data.
-		$seed = null;
-		$object = null;
-		$uuid = trim((string)($subject['uuid'] ?? ''));
-		if ($uuid !== '') {
-			$object = $this->resolvers->resolveObject(
-				ref: new ObjectRef(
-					register: (string)($subject['register'] ?? ''),
-					schema: (string)($subject['schema'] ?? ''),
-					id: $uuid
-				)
-			);
-
-			if ($object === null && $run->hasDeletedSubjectSnapshot() === false) {
-				return;
-			}
+		$object = $this->subjectObject(subject: $subject);
+		if ($object === null && $this->subjectUuid(subject: $subject) !== '' && $run->hasDeletedSubjectSnapshot() === false) {
+			return;
 		}
 
-		if ($object === null) {
-			$object = new stdClass();
-			$payload = (array)(($run->getContext() ?? [])['payload'] ?? []);
-			if ($payload !== []) {
-				$seed = [FlowItems::item(json: $payload)];
-			}
-		}
-
+		$seed = $this->payloadSeed(run: $run, object: $object);
+		$object ??= new stdClass();
 		$this->runner->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: $object), origin: new FlowRunOrigin(items: $seed));
 
 	}//end runInline()
+
+	/**
+	 * The flow, when one resolves and it asked to run synchronously.
+	 *
+	 * @param string $flowId The flow's id.
+	 *
+	 * @return array|null The flow, or null when it is unknown or not `sync`.
+	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md
+	 */
+	private function syncFlow(string $flowId): ?array {
+		$flow = $this->resolvers->resolveFlow($flowId);
+		if ($flow === null || strtolower(trim((string)($flow['executionMode'] ?? ''))) !== self::MODE_SYNC) {
+			return null;
+		}
+
+		return $flow;
+
+	}//end syncFlow()
+
+	/**
+	 * The subject descriptor's trimmed uuid, '' when it has none.
+	 *
+	 * @param array $subject The subject descriptor.
+	 *
+	 * @return string
+	 */
+	private function subjectUuid(array $subject): string {
+		return trim((string)($subject['uuid'] ?? ''));
+
+	}//end subjectUuid()
+
+	/**
+	 * The live subject object, or null when the descriptor has no uuid or it does not resolve.
+	 *
+	 * @param array $subject The subject descriptor.
+	 *
+	 * @return object|null
+	 */
+	private function subjectObject(array $subject): ?object {
+		$uuid = $this->subjectUuid(subject: $subject);
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $this->resolvers->resolveObject(
+			ref: new ObjectRef(register: (string)($subject['register'] ?? ''), schema: (string)($subject['schema'] ?? ''), id: $uuid)
+		);
+
+	}//end subjectObject()
+
+	/**
+	 * The seed items for a subjectless run: its trigger's recorded payload; null for a resolved subject or no payload.
+	 *
+	 * @param FlowRun     $run    The run.
+	 * @param object|null $object The resolved subject, null when there is none.
+	 *
+	 * @return array|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function payloadSeed(FlowRun $run, ?object $object): ?array {
+		if ($object !== null) {
+			return null;
+		}
+
+		$payload = (array)(($run->getContext() ?? [])['payload'] ?? []);
+		if ($payload === []) {
+			return null;
+		}
+
+		return [FlowItems::item(json: $payload)];
+
+	}//end payloadSeed()
 
 	/**
 	 * Whether the flow's published object triggers accept this firing's context.
