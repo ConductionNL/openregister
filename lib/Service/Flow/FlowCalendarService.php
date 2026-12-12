@@ -116,22 +116,33 @@ class FlowCalendarService {
 			return [];
 		}
 
-		$clock = DateTime::createFromInterface($now);
+		return $this->fireMoments(enabled: $enabled, now: DateTime::createFromInterface($now));
+	}//end fireDue()
+
+	/**
+	 * Fire or skip the due moments of the enabled triggers, one batch.
+	 *
+	 * @param array<string, array{flow: Flow, node: array<string, mixed>, enabledAt: int}> $enabled The enabled triggers by key.
+	 * @param DateTime                                                                       $now     The clock.
+	 *
+	 * @return list<string> The runs queued.
+	 */
+	private function fireMoments(array $enabled, DateTime $now): array {
 		$queued = [];
-		foreach ($this->moments->findDue(now: $clock, limit: self::BATCH) as $moment) {
+		foreach ($this->moments->findDue(now: $now, limit: self::BATCH) as $moment) {
 			$trigger = ($enabled[self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId())] ?? null);
 			if ($trigger === null) {
 				continue;
 			}
 
-			$run = $this->fire(moment: $moment, trigger: $trigger, now: $clock);
+			$run = $this->fire(moment: $moment, trigger: $trigger, now: $now);
 			if ($run !== null) {
 				$queued[] = $run;
 			}
 		}
 
 		return $queued;
-	}//end fireDue()
+	}//end fireMoments()
 
 	/**
 	 * How many moments were skipped because they lay before the trigger was enabled.
@@ -163,19 +174,34 @@ class FlowCalendarService {
 				continue;
 			}
 
-			$enabledAt = (int)$this->appConfig->getValueString(self::APP_ID, self::ENABLED_KEY . $key, '0');
-			if ($enabledAt === 0) {
-				$enabledAt = self::enablingOf(flow: $trigger['flow'], now: $now);
-				$this->appConfig->setValueString(self::APP_ID, self::ENABLED_KEY . $key, (string)$enabledAt);
-				$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, '0');
-				$this->placeExisting(trigger: $trigger);
-			}
-
-			$enabled[$key] = $trigger + ['enabledAt' => $enabledAt];
+			$enabled[$key] = $trigger + ['enabledAt' => $this->enabledAt(trigger: $trigger, key: $key, now: $now)];
 		}
 
 		return $enabled;
 	}//end noteEnabling()
+
+	/**
+	 * When a dispatchable trigger was enabled; a newly seen one is recorded and its existing records placed.
+	 *
+	 * @param array{flow: Flow, node: array<string, mixed>} $trigger The trigger.
+	 * @param string                                        $key     The trigger's key.
+	 * @param DateTimeInterface                             $now     The clock.
+	 *
+	 * @return int A Unix timestamp.
+	 */
+	private function enabledAt(array $trigger, string $key, DateTimeInterface $now): int {
+		$enabledAt = (int)$this->appConfig->getValueString(self::APP_ID, self::ENABLED_KEY . $key, '0');
+		if ($enabledAt !== 0) {
+			return $enabledAt;
+		}
+
+		$enabledAt = self::enablingOf(flow: $trigger['flow'], now: $now);
+		$this->appConfig->setValueString(self::APP_ID, self::ENABLED_KEY . $key, (string)$enabledAt);
+		$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, '0');
+		$this->placeExisting(trigger: $trigger);
+
+		return $enabledAt;
+	}//end enabledAt()
 
 	/**
 	 * When a newly seen trigger was enabled: the save that enabled its flow, never later than now.
@@ -226,13 +252,8 @@ class FlowCalendarService {
 	 * @return string|null The run queued.
 	 */
 	private function fire(FlowMoment $moment, array $trigger, DateTime $now): ?string {
-		$key = self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
 		if ($moment->getDueAt()->getTimestamp() < $trigger['enabledAt']) {
-			if ($this->moments->claimSkipped(moment: $moment, now: $now) === true) {
-				$skipped = ($this->skippedBeforeEnabling(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId()) + 1);
-				$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, (string)$skipped);
-			}
-
+			$this->skip(moment: $moment, now: $now);
 			return null;
 		}
 
@@ -240,24 +261,38 @@ class FlowCalendarService {
 			return null;
 		}
 
-		$config = (array)($trigger['node']['config'] ?? []);
+		return $this->queue(moment: $moment, config: (array)($trigger['node']['config'] ?? []));
+	}//end fire()
+
+	/**
+	 * Skip a moment that lay before its trigger was enabled, counting it once.
+	 *
+	 * @param FlowMoment $moment The moment.
+	 * @param DateTime   $now    The clock.
+	 *
+	 * @return void
+	 */
+	private function skip(FlowMoment $moment, DateTime $now): void {
+		if ($this->moments->claimSkipped(moment: $moment, now: $now) === false) {
+			return;
+		}
+
+		$key     = self::key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());
+		$skipped = ($this->skippedBeforeEnabling(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId()) + 1);
+		$this->appConfig->setValueString(self::APP_ID, self::SKIPPED_KEY . $key, (string)$skipped);
+	}//end skip()
+
+	/**
+	 * Queue the run of a claimed moment and record it on the moment.
+	 *
+	 * @param FlowMoment           $moment The claimed moment.
+	 * @param array<string, mixed> $config The trigger node's config.
+	 *
+	 * @return string|null The run queued, or null when the run service refused it.
+	 */
+	private function queue(FlowMoment $moment, array $config): ?string {
 		try {
-			$run = $this->runs->queueRun(
-				flowId: $moment->getFlowUuid(),
-				options: new FlowRunQueueOptions(
-					subject: ['uuid' => $moment->getObjectUuid(), 'register' => (string)($config['register'] ?? ''), 'schema' => (string)($config['schema'] ?? '')],
-					trigger: self::TRIGGER,
-					context: [
-						'payload' => [
-							'flowId' => $moment->getFlowUuid(),
-							'nodeId' => $moment->getNodeId(),
-							'objectUuid' => $moment->getObjectUuid(),
-							'dateValue' => $moment->getDateValue(),
-							'dueAt' => $moment->getDueAt()->format(DATE_ATOM),
-						],
-					]
-				)
-			);
+			$run = $this->runs->queueRun(flowId: $moment->getFlowUuid(), options: self::runOptions(moment: $moment, config: $config));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowCalendarService] A due calendar moment was not run: ' . $e->getMessage(),
@@ -270,7 +305,31 @@ class FlowCalendarService {
 		$this->moments->recordRun(moment: $moment, runUuid: $runUuid);
 
 		return $runUuid;
-	}//end fire()
+	}//end queue()
+
+	/**
+	 * The run of a moment: its record as subject, and the moment as payload.
+	 *
+	 * @param FlowMoment           $moment The moment.
+	 * @param array<string, mixed> $config The trigger node's config.
+	 *
+	 * @return FlowRunQueueOptions The options.
+	 */
+	private static function runOptions(FlowMoment $moment, array $config): FlowRunQueueOptions {
+		$payload = [
+			'flowId' => $moment->getFlowUuid(),
+			'nodeId' => $moment->getNodeId(),
+			'objectUuid' => $moment->getObjectUuid(),
+			'dateValue' => $moment->getDateValue(),
+			'dueAt' => $moment->getDueAt()->format(DATE_ATOM),
+		];
+
+		return new FlowRunQueueOptions(
+			subject: ['uuid' => $moment->getObjectUuid(), 'register' => (string)($config['register'] ?? ''), 'schema' => (string)($config['schema'] ?? '')],
+			trigger: self::TRIGGER,
+			context: ['payload' => $payload]
+		);
+	}//end runOptions()
 
 	/**
 	 * The key of one trigger: a digest, so the app config key stays under its 64-character limit.
