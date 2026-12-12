@@ -1,1 +1,2 @@
 - 2026-12-12T19:58:56Z START portaliq-cms (portaliq, AXIS=playwright) branch app-lane/cov-pw-d5/portaliq-cms-e2e; before: gate-19 portaliq 685/2993 covered, portaliq-cms 127 uncovered
+- 2026-12-12T20:09:21Z MERGED portaliq#4353 portaliq-cms: +11 scenarios (5 anchors on site-theme, 6 new browser tests), gate-19 portaliq 685->696/2993, portaliq-cms uncovered 127->116; verified on local NC34+OR main+thematiq, 10/10 green
