@@ -91,6 +91,26 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 	}//end testFailureIsSwallowed()
 
 	/**
+	 * On the lean entry point itself nothing is read or recorded: its listeners are not the full stack's.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testDoesNothingOnTheLeanEntryPoint(): void {
+		define('OPENREGISTER_LEAN', true);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('getValueString');
+
+		$middleware = new LeanListenerManifestMiddleware(
+			appConfig: $appConfig,
+			container: $this->services(appManager: $this->createMock(IAppManager::class), dispatcher: $this->createMock(IEventDispatcher::class), cacheFactory: $this->createMock(ICacheFactory::class))
+		);
+		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
+	}//end testDoesNothingOnTheLeanEntryPoint()
+
+	/**
 	 * Flag on with a listing dispatcher: the counts land in the distributed cache under the key of the
 	 * installed app versions, and the OpenRegister events another app listens to under the foreign key.
 	 *

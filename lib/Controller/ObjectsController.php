@@ -5918,6 +5918,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse 200 when a lock was broken, 404 when there was none, 403 for a non-administrator
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function breakLock(string $register, string $schema, string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
