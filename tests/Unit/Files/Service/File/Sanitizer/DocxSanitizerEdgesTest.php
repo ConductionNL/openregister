@@ -180,4 +180,61 @@ final class DocxSanitizerEdgesTest extends TestCase {
 		$this->assertStringNotContainsString('gone', $document);
 		$this->assertStringContainsString('Inhoud', $document);
 	}//end testADataBoundControlWithoutContentIsRemoved()
+	/**
+	 * A complex field without a matching end is judged on the instruction text of every
+	 * run after its begin, and only its begin run is removed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnterminatedComplexFieldLosesOnlyItsBeginRun(): void {
+		$paragraph = '<w:p>'
+			. '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+			. '<w:r><w:instrText> AUTHOR </w:instrText></w:r>'
+			. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+			. '<w:r><w:t>CACHED-AUTHOR</w:t></w:r>'
+			. '</w:p>';
+		$path = $this->package(
+			[
+				'[Content_Types].xml' => self::CONTENT_TYPES,
+				'word/document.xml' => self::document($paragraph),
+			]
+		);
+
+		$report = (new DocxSanitizer())->sanitize($path, $path);
+
+		$document = (string) self::part($path, 'word/document.xml');
+		$this->assertSame(1, $report->fieldCodesStripped);
+		$this->assertStringNotContainsString('fldCharType="begin"', $document);
+		$this->assertStringContainsString('fldCharType="separate"', $document);
+		$this->assertStringContainsString('AUTHOR </w:instrText>', $document);
+		$this->assertStringContainsString('CACHED-AUTHOR', $document);
+	}//end testAnUnterminatedComplexFieldLosesOnlyItsBeginRun()
+
+	/**
+	 * A complex field outside the strip list stays, and a matching field after it on the
+	 * same paragraph is still removed from begin to end.
+	 *
+	 * @return void
+	 */
+	public function testAKeptComplexFieldDoesNotHideTheNextOne(): void {
+		$field = static fn (string $instr, string $cached): string => '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+			. '<w:r><w:instrText> ' . $instr . ' </w:instrText></w:r>'
+			. '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+			. '<w:r><w:t>' . $cached . '</w:t></w:r>'
+			. '<w:r><w:fldChar w:fldCharType="end"/></w:r>';
+		$path = $this->package(
+			[
+				'[Content_Types].xml' => self::CONTENT_TYPES,
+				'word/document.xml' => self::document('<w:p>' . $field('DATE', 'CACHED-DATE') . $field('LASTSAVEDBY', 'CACHED-SAVER') . '</w:p>'),
+			]
+		);
+
+		$report = (new DocxSanitizer())->sanitize($path, $path);
+
+		$document = (string) self::part($path, 'word/document.xml');
+		$this->assertSame(1, $report->fieldCodesStripped);
+		$this->assertStringContainsString('CACHED-DATE', $document);
+		$this->assertStringNotContainsString('CACHED-SAVER', $document);
+		$this->assertSame(3, substr_count($document, 'w:fldChar '));
+	}//end testAKeptComplexFieldDoesNotHideTheNextOne()
 }//end class
