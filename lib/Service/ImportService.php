@@ -187,27 +187,40 @@ class ImportService implements ObjectImporterInterface {
 				continue;
 			}
 
-			try {
-				$this->stores->objectService->deleteObject(deletion: new ObjectDeletion(uuid: $objectUuid));
+			$error = $this->softDeleteImported(importJobId: $importJobId, objectUuid: $objectUuid);
+			if ($error === null) {
 				$report['softDeleted'][] = $objectUuid;
-			} catch (\Throwable $e) {
-				$report['errors'][] = [
-					'uuid' => $objectUuid,
-					'error' => $e->getMessage(),
-				];
-				$this->runtime->logger->warning(
-					message: '[ImportService] Failed to soft-delete object during import rollback',
-					context: [
-						'importJobId' => $importJobId,
-						'objectUuid' => $objectUuid,
-						'error' => $e->getMessage(),
-					]
-				);
+				continue;
 			}
-		}//end foreach
+
+			$report['errors'][] = $error;
+		}
 
 		return $report;
 	}//end softDeleteByImportJobId()
+
+	/**
+	 * Soft-delete one object an import created, logging a failure instead of throwing.
+	 *
+	 * @param string $importJobId The import job being rolled back.
+	 * @param string $objectUuid  The object to soft-delete.
+	 *
+	 * @return array{uuid: string, error: string}|null Null when deleted, else the rollback error entry.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#import-must-support-rollback-on-critical-failure
+	 */
+	private function softDeleteImported(string $importJobId, string $objectUuid): ?array {
+		try {
+			$this->stores->objectService->deleteObject(deletion: new ObjectDeletion(uuid: $objectUuid));
+			return null;
+		} catch (\Throwable $e) {
+			$this->runtime->logger->warning(
+				message: '[ImportService] Failed to soft-delete object during import rollback',
+				context: ['importJobId' => $importJobId, 'objectUuid' => $objectUuid, 'error' => $e->getMessage()]
+			);
+			return ['uuid' => $objectUuid, 'error' => $e->getMessage()];
+		}
+	}//end softDeleteImported()
 
 	/**
 	 * Check if the given user is in the admin group
@@ -1056,59 +1069,66 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-
 			// Initialize sheet summary even if no schema found.
-			$summary[$schemaSlug] = [
-				'found' => 0,
-				'created' => [],
-				'updated' => [],
-				// TODO: Renamed from 'skipped' - more descriptive (objects skipped because content was unchanged).
-				'errors' => [],
-				'schema' => null,
-				'debug' => [
-					'headers' => [],
-					'schemaProperties' => [],
-					'processableHeaders' => [],
-				],
-			];
+			$summary[$schemaSlug] = self::emptySheetSummary();
 
-			// Skip sheets that don't correspond to a valid schema.
-			// Note: getSchemaBySlug() returns Schema (non-nullable) or throws exception.
+			// Skip sheets that don't correspond to a valid schema: getSchemaBySlug() throws for those.
 			try {
 				$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
-				// Schema is guaranteed to be non-null if we reach here (exception thrown otherwise).
-				// Add schema information to the summary.
-				$summary[$schemaSlug]['schema'] = self::schemaSummary(schema: $schema);
 			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				$summary[$schemaSlug]['errors'][] = [
-					'sheet' => $schemaSlug,
-					'register' => [
-						'id' => $register->getId(),
-						'name' => $register->getTitle(),
-					],
-					'schema' => null,
-					'error' => 'No matching schema found for sheet: ' . $schemaSlug,
-					'type' => 'SchemaNotFoundException',
-				];
+				$summary[$schemaSlug]['errors'][] = self::missingSchemaError(schemaSlug: $schemaSlug, register: $register);
 				continue;
-			}//end try
+			}
 
-			// Update debug information with schema properties.
-			$schemaProperties = $schema->getProperties();
-			$propertyKeys = array_keys($schemaProperties);
-			$summary[$schemaSlug]['debug']['schemaProperties'] = $propertyKeys;
+			$summary[$schemaSlug]['schema'] = self::schemaSummary(schema: $schema);
+			$summary[$schemaSlug]['debug']['schemaProperties'] = array_keys($schema->getProperties());
 
-			// Set the worksheet as active and process using batch saving for better performance.
+			// Set the worksheet as active and process using batch saving; the merge keeps the debug info.
 			$spreadsheet->setActiveSheetIndex($spreadsheet->getIndex($worksheet));
 			$import['schema'] = $schema;
-			$sheetSummary = $this->processSpreadsheetBatch(spreadsheet: $spreadsheet, import: $import);
-
-			// Merge the sheet summary with the existing summary (preserve debug info).
-			$summary[$schemaSlug] = array_merge($summary[$schemaSlug], $sheetSummary);
+			$summary[$schemaSlug] = array_merge($summary[$schemaSlug], $this->processSpreadsheetBatch(spreadsheet: $spreadsheet, import: $import));
 		}//end foreach
 
 		return $summary;
 	}//end processMultiSchemaSpreadsheetAsync()
+
+	/**
+	 * The summary a sheet of a multi-schema spreadsheet starts with, before its schema is known.
+	 *
+	 * @return array<string, mixed> Nothing found, no schema, empty debug lists.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function emptySheetSummary(): array {
+		return [
+			'found' => 0,
+			'created' => [],
+			'updated' => [],
+			'errors' => [],
+			'schema' => null,
+			'debug' => ['headers' => [], 'schemaProperties' => [], 'processableHeaders' => []],
+		];
+	}//end emptySheetSummary()
+
+	/**
+	 * The error entry for a sheet whose title names no schema in the register.
+	 *
+	 * @param string   $schemaSlug The sheet title, read as a schema slug.
+	 * @param Register $register   The register the import targets.
+	 *
+	 * @return array<string, mixed> The SchemaNotFoundException error.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function missingSchemaError(string $schemaSlug, Register $register): array {
+		return [
+			'sheet' => $schemaSlug,
+			'register' => ['id' => $register->getId(), 'name' => $register->getTitle()],
+			'schema' => null,
+			'error' => 'No matching schema found for sheet: ' . $schemaSlug,
+			'type' => 'SchemaNotFoundException',
+		];
+	}//end missingSchemaError()
 
 	/**
 	 * Process spreadsheet with single schema using batch saving for better performance
@@ -1312,30 +1332,57 @@ class ImportService implements ObjectImporterInterface {
 			throw new InvalidArgumentException('CSV import requires a register');
 		}
 
-		$summary = [
-			'found' => 0,
-			'created' => [],
-			'updated' => [],
-			'unchanged' => [],
-			'errors' => [],
-		];
+		$summary = ['found' => 0, 'created' => [], 'updated' => [], 'unchanged' => [], 'errors' => []];
 		$startTime = microtime(true);
 
 		$mapped = new MappedSheet(sheet: $sheet, columnMapping: $this->buildColumnMapping(sheet: $sheet));
-		if (empty($mapped->columnMapping) === true) {
-			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => 'No valid headers found in CSV file'];
-			return $summary;
-		}
-
-		if ($sheet->getHighestRow() <= 1) {
-			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => 'No data rows found in CSV file'];
+		$refusal = self::csvSheetRefusal(mapped: $mapped);
+		if ($refusal !== null) {
+			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => $refusal];
 			return $summary;
 		}
 
 		$parsed = $this->parseCsvRows(sheet: $mapped, parse: $import);
 		$summary['errors'] = $parsed['errors'];
 		$summary['found'] = count($parsed['objects']);
+		return $this->csvSheetOutcome(parsed: $parsed, import: $import + ['summary' => $summary, 'startTime' => $startTime]);
+	}//end processCsvSheet()
 
+	/**
+	 * Why a CSV sheet cannot be imported at all: no header maps to a property, or no row under the header.
+	 *
+	 * @param MappedSheet $mapped The sheet with its column mapping.
+	 *
+	 * @return string|null The error message, or null when the sheet has rows to import.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function csvSheetRefusal(MappedSheet $mapped): ?string {
+		if (empty($mapped->columnMapping) === true) {
+			return 'No valid headers found in CSV file';
+		}
+
+		if ($mapped->sheet->getHighestRow() <= 1) {
+			return 'No data rows found in CSV file';
+		}
+
+		return null;
+	}//end csvSheetRefusal()
+
+	/**
+	 * Validate (dry run) or save the parsed rows of a CSV sheet and add the timing.
+	 *
+	 * @param array{objects: array, errors: array, rows: array} $parsed The parsed rows.
+	 * @param array                                             $import The import options, with `summary` and `startTime`.
+	 *
+	 * @return array The sheet summary.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 */
+	private function csvSheetOutcome(array $parsed, array $import): array {
+		$summary   = $import['summary'];
+		$startTime = $import['startTime'];
 		// Dry-run: map + validate every row, save NOTHING, so an operator can see
 		// exactly what would happen before committing to a real import.
 		// ValidateObject::validateObject() only issues read-only lookups, and no
@@ -1348,12 +1395,12 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		if (empty($parsed['objects']) === false) {
-			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: $import + ['summary' => $summary]);
+			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: $import);
 		}
 
 		$summary['performance'] = $this->importPerformance(summary: $summary, startTime: $startTime);
 		return $summary;
-	}//end processCsvSheet()
+	}//end csvSheetOutcome()
 
 	/**
 	 * Parse every data row of a CSV sheet into an object, through the migration pack when one is given.
@@ -1659,32 +1706,19 @@ class ImportService implements ObjectImporterInterface {
 		$summary['validRows'] = 0;
 		$summary['invalidRows'] = 0;
 
-		foreach ($batch->objects as $index => $object) {
-			$result = $this->stores->validator->validate(object: $object, schema: $batch->schema);
-			$isValid = $result->isValid();
-
-			$tally = 'invalidRows';
-			if ($isValid === true) {
-				$tally = 'validRows';
+		foreach (array_keys($batch->objects) as $index) {
+			$row = $this->dryRunRow(batch: $batch, index: $index);
+			$summary['rows'][] = $row;
+			if ($row['valid'] === true) {
+				$summary['validRows']++;
+				continue;
 			}
 
-			$summary[$tally]++;
-
-			$rowErrors = [];
-			if ($isValid === false) {
-				$rowErrors = [$this->stores->validator->generateErrorMessage(result: $result)];
-				// A row that would be refused is an error of the check too, so the
-				// import dialog's Errors column counts it and names its row.
-				$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $rowErrors[0]);
-			}
-
-			$summary['rows'][] = [
-				'index' => $index,
-				'valid' => $isValid,
-				'errors' => $rowErrors,
-				'preview' => $object,
-			];
-		}//end foreach
+			$summary['invalidRows']++;
+			// A row that would be refused is an error of the check too, so the
+			// import dialog's Errors column counts it and names its row.
+			$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $row['errors'][0]);
+		}
 
 		$totalTime = microtime(true) - $batch->startTime;
 		$summary['performance'] = [
@@ -1696,6 +1730,28 @@ class ImportService implements ObjectImporterInterface {
 
 		return $summary;
 	}//end buildDryRunSummary()
+
+	/**
+	 * Validate one row of a dry run against the target schema, read-only.
+	 *
+	 * @param DryRunBatch $batch The batch the row is in.
+	 * @param int         $index The row's index in the batch.
+	 *
+	 * @return array{index: int, valid: bool, errors: list<string>, preview: mixed} The row verdict.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
+	 */
+	private function dryRunRow(DryRunBatch $batch, int $index): array {
+		$object  = $batch->objects[$index];
+		$result  = $this->stores->validator->validate(object: $object, schema: $batch->schema);
+		$isValid = $result->isValid();
+		$errors  = [];
+		if ($isValid === false) {
+			$errors = [$this->stores->validator->generateErrorMessage(result: $result)];
+		}
+
+		return ['index' => $index, 'valid' => $isValid, 'errors' => $errors, 'preview' => $object];
+	}//end dryRunRow()
 
 	/**
 	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.
