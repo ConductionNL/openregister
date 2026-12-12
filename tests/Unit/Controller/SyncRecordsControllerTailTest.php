@@ -24,6 +24,7 @@ use OCA\OpenRegister\Controller\SyncRecordsController;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -51,7 +52,7 @@ final class SyncRecordsControllerTailTest extends TestCase {
 		$request->method('getParam')->willReturn('');
 
 		$resolver = $this->createMock(SyncRecordResolver::class);
-		$resolver->expects($this->once())->method('queue')->with($source, null, false)->willReturn([['id' => 5]]);
+		$resolver->expects($this->once())->method('queue')->with($source, new SyncQueueFilter(status: null, isAdmin: false))->willReturn([['id' => 5]]);
 
 		$controller = new SyncRecordsController(
 			request: $request,

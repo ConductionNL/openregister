@@ -5711,3 +5711,9 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Search/Controller/Support/DashboardPanelRequest.php,,Search,,,,,Search
+Service/Sync/ConflictCase.php,,Service,,,,,Integrations
+Service/Sync/ResolutionAsk.php,,Service,,,,,Integrations
+Service/Sync/ResolutionStep.php,,Service,,,,,Integrations
+Service/Sync/SyncObjectRights.php,,Service,,,,,Integrations
+Service/Sync/SyncQueueFilter.php,,Service,,,,,Integrations

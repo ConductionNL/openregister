@@ -30,7 +30,10 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Sync\ConflictCase;
+use OCA\OpenRegister\Service\Sync\ResolutionAsk;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
+use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -105,7 +108,7 @@ class SyncRecordsController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: ['results' => $this->resolver->queue(source: $source, status: $status, isAdmin: $this->isAdmin())]
+			data: ['results' => $this->resolver->queue(source: $source, filter: new SyncQueueFilter(status: $status, isAdmin: $this->isAdmin()))]
 		);
 	}//end index()
 
@@ -191,11 +194,8 @@ class SyncRecordsController extends Controller {
 
 		try {
 			$settled = $this->resolver->resolve(
-				source: $source,
-				record: $record,
-				request: $request,
-				userId: (string)$this->userSession->getUser()?->getUID(),
-				bulk: $bulk
+				conflict: new ConflictCase(source: $source, record: $record),
+				ask: new ResolutionAsk(request: $request, userId: (string)$this->userSession->getUser()?->getUID(), bulk: $bulk)
 			);
 		} catch (ResolutionRefused $refused) {
 			return ['status' => $refused->status, 'error' => $refused->getMessage()];
