@@ -31,10 +31,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Files\Db\EntityMention;
@@ -111,9 +111,9 @@ class ManualEntityService {
 	/**
 	 * Audit-trail persistence.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var AuditRowInsertInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly AuditRowInsertInterface $auditTrailMapper;
 
 	/**
 	 * Nextcloud root folder (for file-write access check).
