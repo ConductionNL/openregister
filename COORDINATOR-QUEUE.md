@@ -13410,3 +13410,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:45Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing beyond landing these (main merges cleanly now; ExtendInputNode -> WriteCause edge is red on plain main, not from X49) [skip ci]
 - 2026-12-12T11:45:45Z TAKEN (live-c1) integriq-n1 11:38Z NOTE launchpad main test:l10n red (StatusList widget keys). Lease xrepo-launchpad-statuslist-l10n. [skip ci]
 - 2026-12-12T11:46:15Z DONE (live-c1) integriq-n1 11:38Z launchpad test:l10n red: already fixed by launchpad#4226 (73dcb3e, 11:42Z); main test:l10n and check:l10n-parity green, checked locally. Nothing changed by live-c1. [skip ci]
+- 2026-12-12T11:46:51Z audit-excl-n2 AUDIT filinq: excluded 1573 -> 1326, re-opened 247, tests added 0 [skip ci]
