@@ -3837,7 +3837,14 @@
         "A purpose with that code already exists": "Une finalité avec ce code existe déjà",
         "Quality audit not found": "Audit qualité introuvable",
         "Quality audit run not found": "Exécution de l'audit qualité introuvable",
-        "The record could not be exported.": "L'enregistrement n'a pas pu être exporté."
+        "The record could not be exported.": "L'enregistrement n'a pas pu être exporté.",
+        "Only a signed-in person can check a document.": "Seule une personne connectée peut vérifier un document.",
+        "You cannot read this file.": "Vous ne pouvez pas lire ce fichier.",
+        "Administrator privileges are required to access anonymisation backend settings": "Des privilèges d'administrateur sont requis pour accéder aux paramètres du backend d'anonymisation",
+        "Administrator privileges are required to read the anonymisation pipeline": "Des privilèges d'administrateur sont requis pour lire le pipeline d'anonymisation",
+        "Register or schema not found: %s": "Registre ou schéma introuvable : %s",
+        "Invalid method; expected one of: %s": "Méthode invalide ; attendu l'une de : %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Cet objet peut encore être restauré jusqu'au %s. Le détruire avant cette date exige de renoncer explicitement au délai."
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

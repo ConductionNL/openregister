@@ -3840,7 +3840,14 @@
         "A purpose with that code already exists": "Účel s týmto kódom už existuje",
         "Quality audit not found": "Audit kvality sa nenašiel",
         "Quality audit run not found": "Beh auditu kvality sa nenašiel",
-        "The record could not be exported.": "Záznam sa nepodarilo exportovať."
+        "The record could not be exported.": "Záznam sa nepodarilo exportovať.",
+        "Only a signed-in person can check a document.": "Dokument môže skontrolovať iba prihlásená osoba.",
+        "You cannot read this file.": "Tento súbor nemôžete čítať.",
+        "Administrator privileges are required to access anonymisation backend settings": "Na prístup k nastaveniam backendu anonymizácie sú potrebné oprávnenia správcu",
+        "Administrator privileges are required to read the anonymisation pipeline": "Na čítanie anonymizačnej pipeline sú potrebné oprávnenia správcu",
+        "Register or schema not found: %s": "Register alebo schéma sa nenašli: %s",
+        "Invalid method; expected one of: %s": "Neplatná metóda; očakávala sa jedna z: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tento objekt sa dá ešte obnoviť do %s. Zničiť ho skôr možno len výslovným vzdaním sa lehoty."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

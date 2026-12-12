@@ -4114,7 +4114,14 @@
         "A purpose with that code already exists": "Er bestaat al een doel met die code",
         "Quality audit not found": "Kwaliteitsaudit niet gevonden",
         "Quality audit run not found": "Kwaliteitsauditrun niet gevonden",
-        "The record could not be exported.": "Het record kon niet worden geëxporteerd."
+        "The record could not be exported.": "Het record kon niet worden geëxporteerd.",
+        "Only a signed-in person can check a document.": "Alleen een ingelogde persoon kan een document controleren.",
+        "You cannot read this file.": "Je kunt dit bestand niet lezen.",
+        "Administrator privileges are required to access anonymisation backend settings": "Voor de instellingen van de anonimiseringsbackend zijn beheerdersrechten nodig",
+        "Administrator privileges are required to read the anonymisation pipeline": "Voor het lezen van de anonimiseringspijplijn zijn beheerdersrechten nodig",
+        "Register or schema not found: %s": "Register of schema niet gevonden: %s",
+        "Invalid method; expected one of: %s": "Ongeldige methode; verwacht een van: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dit object kan nog worden hersteld tot %s. Wie het eerder wil vernietigen, moet de termijn uitdrukkelijk laten vervallen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

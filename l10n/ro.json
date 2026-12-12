@@ -3837,7 +3837,14 @@
         "A purpose with that code already exists": "Există deja un scop cu acest cod",
         "Quality audit not found": "Auditul de calitate nu a fost găsit",
         "Quality audit run not found": "Rularea auditului de calitate nu a fost găsită",
-        "The record could not be exported.": "Înregistrarea nu a putut fi exportată."
+        "The record could not be exported.": "Înregistrarea nu a putut fi exportată.",
+        "Only a signed-in person can check a document.": "Doar o persoană autentificată poate verifica un document.",
+        "You cannot read this file.": "Nu poți citi acest fișier.",
+        "Administrator privileges are required to access anonymisation backend settings": "Sunt necesare privilegii de administrator pentru a accesa setările backendului de anonimizare",
+        "Administrator privileges are required to read the anonymisation pipeline": "Sunt necesare privilegii de administrator pentru a citi fluxul de anonimizare",
+        "Register or schema not found: %s": "Registrul sau schema nu a fost găsită: %s",
+        "Invalid method; expected one of: %s": "Metodă nevalidă; se aștepta una dintre: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Acest obiect mai poate fi restaurat până la %s. Distrugerea lui înainte de această dată necesită renunțarea expresă la termen."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Tilgangur með þessum kóða er þegar til",
         "Quality audit not found": "Gæðaúttekt fannst ekki",
         "Quality audit run not found": "Keyrsla gæðaúttektar fannst ekki",
-        "The record could not be exported.": "Ekki tókst að flytja færsluna út."
+        "The record could not be exported.": "Ekki tókst að flytja færsluna út.",
+        "Only a signed-in person can check a document.": "Aðeins innskráður einstaklingur getur yfirfarið skjal.",
+        "You cannot read this file.": "Þú getur ekki lesið þessa skrá.",
+        "Administrator privileges are required to access anonymisation backend settings": "Stjórnandaréttindi þarf til að fá aðgang að stillingum nafnleyndarkerfisins",
+        "Administrator privileges are required to read the anonymisation pipeline": "Stjórnandaréttindi þarf til að lesa nafnleyndarferlið",
+        "Register or schema not found: %s": "Skrá eða skema fannst ekki: %s",
+        "Invalid method; expected one of: %s": "Ógild aðferð; búist var við einni af: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Enn er hægt að endurheimta þennan hlut til %s. Til að eyða honum fyrr þarf að falla sérstaklega frá frestinum."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

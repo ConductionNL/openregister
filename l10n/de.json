@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Ein Zweck mit diesem Code existiert bereits",
         "Quality audit not found": "Qualitätsprüfung nicht gefunden",
         "Quality audit run not found": "Lauf der Qualitätsprüfung nicht gefunden",
-        "The record could not be exported.": "Der Datensatz konnte nicht exportiert werden."
+        "The record could not be exported.": "Der Datensatz konnte nicht exportiert werden.",
+        "Only a signed-in person can check a document.": "Nur eine angemeldete Person kann ein Dokument prüfen.",
+        "You cannot read this file.": "Sie können diese Datei nicht lesen.",
+        "Administrator privileges are required to access anonymisation backend settings": "Für die Einstellungen des Anonymisierungs-Backends sind Administratorrechte erforderlich",
+        "Administrator privileges are required to read the anonymisation pipeline": "Zum Lesen der Anonymisierungs-Pipeline sind Administratorrechte erforderlich",
+        "Register or schema not found: %s": "Register oder Schema nicht gefunden: %s",
+        "Invalid method; expected one of: %s": "Ungültige Methode; erwartet wird eine von: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dieses Objekt kann noch bis %s wiederhergestellt werden. Wer es vorher vernichten will, muss ausdrücklich auf die Frist verzichten."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Ezzel a kóddal már létezik cél",
         "Quality audit not found": "A minőségi audit nem található",
         "Quality audit run not found": "A minőségi audit futása nem található",
-        "The record could not be exported.": "A rekordot nem sikerült exportálni."
+        "The record could not be exported.": "A rekordot nem sikerült exportálni.",
+        "Only a signed-in person can check a document.": "Dokumentumot csak bejelentkezett személy ellenőrizhet.",
+        "You cannot read this file.": "Ezt a fájlt nem olvashatja.",
+        "Administrator privileges are required to access anonymisation backend settings": "Az anonimizálási háttérrendszer beállításainak eléréséhez rendszergazdai jogosultság szükséges",
+        "Administrator privileges are required to read the anonymisation pipeline": "Az anonimizálási folyamat olvasásához rendszergazdai jogosultság szükséges",
+        "Register or schema not found: %s": "A regiszter vagy a séma nem található: %s",
+        "Invalid method; expected one of: %s": "Érvénytelen módszer; a következők egyike várható: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ez az objektum még %s-ig visszaállítható. Ha előbb meg akarja semmisíteni, kifejezetten le kell mondani a határidőről."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3840,7 +3840,14 @@
         "A purpose with that code already exists": "Diġà jeżisti skop b'dak il-kodiċi",
         "Quality audit not found": "Il-verifika tal-kwalità ma nstabitx",
         "Quality audit run not found": "It-tħaddim tal-verifika tal-kwalità ma nstabx",
-        "The record could not be exported.": "Ir-rekord ma setax jiġi esportat."
+        "The record could not be exported.": "Ir-rekord ma setax jiġi esportat.",
+        "Only a signed-in person can check a document.": "Persuna li tkun dħalt biss tista' tiċċekkja dokument.",
+        "You cannot read this file.": "Ma tistax taqra dan il-fajl.",
+        "Administrator privileges are required to access anonymisation backend settings": "Hemm bżonn privileġġi ta' amministratur biex taċċessa s-settings tas-sistema tal-anonimizzazzjoni",
+        "Administrator privileges are required to read the anonymisation pipeline": "Hemm bżonn privileġġi ta' amministratur biex taqra l-proċess tal-anonimizzazzjoni",
+        "Register or schema not found: %s": "Ir-reġistru jew l-iskema ma nstabux: %s",
+        "Invalid method; expected one of: %s": "Metodu invalidu; mistenni wieħed minn: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Dan l-oġġett għadu jista' jiġi rrestawrat sa %s. Biex jinqered qabel, il-perjodu jrid jiġi rinunzjat espliċitament."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

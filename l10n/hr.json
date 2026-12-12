@@ -3837,7 +3837,14 @@
         "A purpose with that code already exists": "Svrha s tim kodom već postoji",
         "Quality audit not found": "Revizija kvalitete nije pronađena",
         "Quality audit run not found": "Izvođenje revizije kvalitete nije pronađeno",
-        "The record could not be exported.": "Zapis nije moguće izvesti."
+        "The record could not be exported.": "Zapis nije moguće izvesti.",
+        "Only a signed-in person can check a document.": "Dokument može provjeriti samo prijavljena osoba.",
+        "You cannot read this file.": "Ne možete čitati ovu datoteku.",
+        "Administrator privileges are required to access anonymisation backend settings": "Za pristup postavkama pozadinskog sustava za anonimizaciju potrebna su administratorska prava",
+        "Administrator privileges are required to read the anonymisation pipeline": "Za čitanje cjevovoda anonimizacije potrebna su administratorska prava",
+        "Register or schema not found: %s": "Registar ili shema nisu pronađeni: %s",
+        "Invalid method; expected one of: %s": "Neispravna metoda; očekivana je jedna od: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ovaj se objekt još može vratiti do %s. Za uništenje prije toga potrebno je izričito se odreći roka."
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

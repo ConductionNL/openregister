@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Selle koodiga eesmärk on juba olemas",
         "Quality audit not found": "Kvaliteediauditit ei leitud",
         "Quality audit run not found": "Kvaliteediauditi käivitust ei leitud",
-        "The record could not be exported.": "Kirjet ei õnnestunud eksportida."
+        "The record could not be exported.": "Kirjet ei õnnestunud eksportida.",
+        "Only a signed-in person can check a document.": "Dokumenti saab kontrollida ainult sisse loginud isik.",
+        "You cannot read this file.": "Sa ei saa seda faili lugeda.",
+        "Administrator privileges are required to access anonymisation backend settings": "Anonüümimise taustsüsteemi seadetele juurdepääsuks on vaja administraatori õigusi",
+        "Administrator privileges are required to read the anonymisation pipeline": "Anonüümimise töövoo lugemiseks on vaja administraatori õigusi",
+        "Register or schema not found: %s": "Registrit või skeemi ei leitud: %s",
+        "Invalid method; expected one of: %s": "Vigane meetod; oodati üht järgmistest: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Selle objekti saab taastada kuni %s. Enne seda hävitamiseks tuleb tähtajast sõnaselgelt loobuda."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
