@@ -49,9 +49,9 @@
 								<label v-for="action in grid.actions" :key="action" class="actionCheck">
 									<input
 										type="checkbox"
-										:checked="isGranted(value, group, action)"
+										:checked="isGranted(cellKey(value, group), action)"
 										:aria-label="value + ' / ' + group + ' / ' + actionLabel(action)"
-										@change="toggle(value, group, action, $event.target.checked)">
+										@change="toggle({ key: cellKey(value, group), action }, $event.target.checked)">
 									{{ actionLabel(action) }}
 								</label>
 								<p
@@ -155,6 +155,64 @@ import {
 import { schemaStore } from '../../store/store.js'
 
 /**
+ * The state of the grid editor and its save, before anything is edited.
+ *
+ * @return {object} The editor state.
+ */
+function editorState() {
+	return {
+		groupPrefix: 'dept:',
+		newValue: '',
+		newGroup: '',
+		saving: false,
+		generalFindings: [],
+		cellFindings: {},
+	}
+}
+
+/**
+ * The state of the per-user preview, before a user is chosen.
+ *
+ * @return {object} The preview state.
+ */
+function previewState() {
+	return {
+		previewUser: null,
+		userOptions: [],
+		searching: false,
+		preview: null,
+		previewLoading: false,
+		previewError: '',
+	}
+}
+
+/**
+ * One preview line: an action, the group it is granted to and its condition.
+ *
+ * @param {string} action The action.
+ * @param {object} scope The compiled scope.
+ * @return {{action: string, group: string, condition: string}} The line.
+ */
+function scopeLine(action, scope) {
+	return {
+		action,
+		group: scope.group ?? '',
+		condition: JSON.stringify(scope.match ?? scope.where ?? {}),
+	}
+}
+
+/**
+ * The preview lines of the scopes of one action; anything but a list grants nothing.
+ *
+ * @param {string} action The action.
+ * @param {unknown} scopes The compiled scopes of that action.
+ * @return {Array<{action: string, group: string, condition: string}>} The lines.
+ */
+function scopeLinesOf(action, scopes) {
+	return Array.isArray(scopes) ? scopes.map((scope) => scopeLine(action, scope)) : []
+}
+
+/**
  * The department by role matrix of a schema as a grid: one row per value of
  * the matrix field, one column per role group, a checkbox per action. A save
  * writes `authorization.matrix` and nothing else; the save-time validation
@@ -183,18 +241,8 @@ export default {
 	data() {
 		return {
 			grid: gridFromSchema(this.schema),
-			groupPrefix: 'dept:',
-			newValue: '',
-			newGroup: '',
-			saving: false,
-			generalFindings: [],
-			cellFindings: {},
-			previewUser: null,
-			userOptions: [],
-			searching: false,
-			preview: null,
-			previewLoading: false,
-			previewError: '',
+			...editorState(),
+			...previewState(),
 		}
 	},
 
@@ -237,17 +285,8 @@ export default {
 		 * @return {Array<{action: string, group: string, condition: string}>}
 		 */
 		previewScopes() {
-			const lines = []
-			for (const [action, scopes] of Object.entries(this.preview?.scopes ?? {})) {
-				for (const scope of Array.isArray(scopes) ? scopes : []) {
-					lines.push({
-						action,
-						group: scope.group ?? '',
-						condition: JSON.stringify(scope.match ?? scope.where ?? {}),
-					})
-				}
-			}
-			return lines
+			return Object.entries(this.preview?.scopes ?? {})
+				.flatMap(([action, scopes]) => scopeLinesOf(action, scopes))
 		},
 	},
 
@@ -281,27 +320,23 @@ export default {
 		/**
 		 * Whether a cell grants an action.
 		 *
-		 * @param {string} value The field value.
-		 * @param {string} group The role group.
+		 * @param {string} key The cell key, from `cellKey(value, group)`.
 		 * @param {string} action The action.
 		 * @return {boolean}
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
-		isGranted(value, group, action) {
-			return (this.grid.cells[cellKey(value, group)] ?? []).includes(action)
+		isGranted(key, action) {
+			return (this.grid.cells[key] ?? []).includes(action)
 		},
 
 		/**
 		 * Grant or withdraw one action in one cell.
 		 *
-		 * @param {string} value The field value.
-		 * @param {string} group The role group.
-		 * @param {string} action The action.
+		 * @param {{key: string, action: string}} target The cell key, from `cellKey(value, group)`, and the action.
 		 * @param {boolean} granted Whether it is granted now.
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
-		toggle(value, group, action, granted) {
-			const key = cellKey(value, group)
+		toggle({ key, action }, granted) {
 			const cell = (this.grid.cells[key] ?? []).filter((name) => name !== action)
 			if (granted) {
 				cell.push(action)
@@ -342,9 +377,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async save() {
-			if (!this.declared && this.grid.userSource === null && this.groupPrefix.trim() !== '') {
-				this.grid.userSource = { groupPrefix: this.groupPrefix.trim() }
-			}
+			this.applyGroupPrefix()
 			const { cellsByRow } = rowsFromGrid(this.grid)
 			this.saving = true
 			this.generalFindings = []
@@ -352,17 +385,39 @@ export default {
 			try {
 				await schemaStore.saveSchema(schemaWithMatrix(this.schema, this.grid))
 			} catch (error) {
-				const text = refusalText(error)
-				if (text === '') {
-					this.generalFindings = [t('openregister', 'The rights could not be saved.')]
-				} else {
-					const findings = findingsByCell(text, cellsByRow)
-					this.generalFindings = findings.general
-					this.cellFindings = findings.cells
-				}
+				this.showRefusal(refusalText(error), cellsByRow)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Give a matrix that is new and has no user source yet the group prefix as its user source.
+		 *
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 */
+		applyGroupPrefix() {
+			const prefix = this.groupPrefix.trim()
+			if (!this.declared && this.grid.userSource === null && prefix !== '') {
+				this.grid.userSource = { groupPrefix: prefix }
+			}
+		},
+
+		/**
+		 * Show a refused save: next to the cells it names, or as one general finding.
+		 *
+		 * @param {string} text The refusal text; empty when the refusal said nothing.
+		 * @param {Array<string|null>} cellsByRow The cell key per saved row.
+		 * @spec openspec/specs/rbac-scopes/spec.md
+		 */
+		showRefusal(text, cellsByRow) {
+			if (text === '') {
+				this.generalFindings = [t('openregister', 'The rights could not be saved.')]
+				return
+			}
+			const findings = findingsByCell(text, cellsByRow)
+			this.generalFindings = findings.general
+			this.cellFindings = findings.cells
 		},
 
 		/**
