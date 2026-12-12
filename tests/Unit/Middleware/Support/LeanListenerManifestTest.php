@@ -164,6 +164,35 @@ class LeanListenerManifestTest extends TestCase {
 	}//end testOwnerNamesTheListenerClass()
 
 	/**
+	 * A wrapped listener whose class property is not a string names no owner.
+	 *
+	 * @return void
+	 */
+	public function testAWrappedListenerWithoutAClassNameHasNoOwner(): void {
+		$wrapped = new class (42) {
+			/**
+			 * @param int $class Not a class name.
+			 */
+			public function __construct(public int $class) {
+			}
+		};
+		$this->assertSame('', LeanListenerManifest::owner(listener: $wrapped));
+	}//end testAWrappedListenerWithoutAClassNameHasNoOwner()
+
+	/**
+	 * Recording the same foreign events again writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testRecordForeignSkipsAnUnchangedList(): void {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturn(['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
+		$cache->expects($this->never())->method('set');
+
+		(new LeanListenerManifest(cache: $cache))->recordForeign(key: 'f', events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
+	}//end testRecordForeignSkipsAnUnchangedList()
+
+	/**
 	 * Only OpenRegister events with a listener from outside OpenRegister are reported.
 	 *
 	 * @return void
