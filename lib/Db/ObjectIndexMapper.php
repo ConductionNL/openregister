@@ -89,6 +89,13 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	private const IN_CHUNK = 500;
 
 	/**
+	 * The `_deleted` values that mean the row is not deleted.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private const NOT_DELETED = [null, '', 'null', [], '[]'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection   $db        The database.
@@ -205,20 +212,41 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			return;
 		}
 
-		$this->guarded(
-			what: 'record',
-			work: function () use ($ids, $rows): void {
-				foreach ($rows as $row) {
-					$uuid = $row['_uuid'] ?? null;
-					if (is_scalar($uuid) === false || (string)$uuid === '') {
-						continue;
-					}
-
-					$this->upsert(ids: $ids, uuid: (string)$uuid, row: $row);
-				}
-			}
-		);
+		$this->guarded(what: 'record', work: fn () => $this->upsertRows(ids: $ids, rows: $rows));
 	}//end recordMany()
+
+	/**
+	 * Upsert the index entry of every row that carries a uuid.
+	 *
+	 * @param array{0: int, 1: int}            $ids  The register and schema ids.
+	 * @param array<int, array<string, mixed>> $rows The rows as written.
+	 *
+	 * @return void
+	 */
+	private function upsertRows(array $ids, array $rows): void {
+		foreach ($rows as $row) {
+			$uuid = self::rowUuid(row: $row);
+			if ($uuid !== null) {
+				$this->upsert(ids: $ids, uuid: $uuid, row: $row);
+			}
+		}
+	}//end upsertRows()
+
+	/**
+	 * A written row's uuid, or null when it has none usable.
+	 *
+	 * @param array<string, mixed> $row The row as written.
+	 *
+	 * @return string|null
+	 */
+	private static function rowUuid(array $row): ?string {
+		$uuid = $row['_uuid'] ?? null;
+		if (is_scalar($uuid) === false || (string)$uuid === '') {
+			return null;
+		}
+
+		return (string)$uuid;
+	}//end rowUuid()
 
 	/**
 	 * Forget rows that were removed from a magic table.
@@ -460,24 +488,16 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			$qb = $this->db->getQueryBuilder();
 			$qb->select('uuid', 'register_id', 'schema_id')->from(self::TABLE)
 				->where($qb->expr()->in('uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			if ($includeDeleted === false) {
-				$qb->andWhere($qb->expr()->isNull('deleted_at'));
-			}
-
-			if ($registerIdScope !== null) {
-				$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
-			}
-
-			if ($schemaIdScope !== null) {
-				$qb->andWhere($qb->expr()->in('schema_id', $qb->createNamedParameter(array_map('intval', $schemaIdScope), IQueryBuilder::PARAM_INT_ARRAY)));
-			}
+			self::andWhereLive(qb: $qb, includeDeleted: $includeDeleted);
+			self::andWhereRegister(qb: $qb, registerIdScope: $registerIdScope);
+			self::andWhereSchemas(qb: $qb, schemaIdScope: $schemaIdScope);
 
 			$result = $qb->executeQuery();
 			$rows   = $result->fetchAll();
 			$result->closeCursor();
 
 			foreach ($rows as $row) {
-				$byTable['openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id']][] = (string)$row['uuid'];
+				$byTable[self::tableOf(row: $row)][] = (string)$row['uuid'];
 			}
 		}
 
@@ -504,13 +524,8 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 		}
 
 		$qb->where($qb->expr()->orX(...$match));
-		if ($includeDeleted === false) {
-			$qb->andWhere($qb->expr()->isNull('deleted_at'));
-		}
-
-		if ($registerIdScope !== null) {
-			$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
-		}
+		self::andWhereLive(qb: $qb, includeDeleted: $includeDeleted);
+		self::andWhereRegister(qb: $qb, registerIdScope: $registerIdScope);
 
 		$qb->orderBy('register_id')->addOrderBy('schema_id')->setMaxResults(50);
 
@@ -520,11 +535,64 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 
 		$tables = [];
 		foreach ($rows as $row) {
-			$tables['openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id']] = true;
+			$tables[self::tableOf(row: $row)] = true;
 		}
 
 		return array_keys($tables);
 	}//end locateIn()
+
+	/**
+	 * Leave soft-deleted index rows out, unless they count.
+	 *
+	 * @param IQueryBuilder $qb             The query.
+	 * @param bool          $includeDeleted Whether a soft-deleted row counts.
+	 *
+	 * @return void
+	 */
+	private static function andWhereLive(IQueryBuilder $qb, bool $includeDeleted): void {
+		if ($includeDeleted === false) {
+			$qb->andWhere($qb->expr()->isNull('deleted_at'));
+		}
+	}//end andWhereLive()
+
+	/**
+	 * Keep the query inside one register, when a register scope is given.
+	 *
+	 * @param IQueryBuilder $qb              The query.
+	 * @param int|null      $registerIdScope The register to stay inside, or null for every register.
+	 *
+	 * @return void
+	 */
+	private static function andWhereRegister(IQueryBuilder $qb, ?int $registerIdScope): void {
+		if ($registerIdScope !== null) {
+			$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
+		}
+	}//end andWhereRegister()
+
+	/**
+	 * Keep the query inside the given schemas, when a schema scope is given.
+	 *
+	 * @param IQueryBuilder  $qb            The query.
+	 * @param list<int>|null $schemaIdScope The schemas to stay inside, or null for every schema.
+	 *
+	 * @return void
+	 */
+	private static function andWhereSchemas(IQueryBuilder $qb, ?array $schemaIdScope): void {
+		if ($schemaIdScope !== null) {
+			$qb->andWhere($qb->expr()->in('schema_id', $qb->createNamedParameter(array_map('intval', $schemaIdScope), IQueryBuilder::PARAM_INT_ARRAY)));
+		}
+	}//end andWhereSchemas()
+
+	/**
+	 * The unprefixed magic table name an index row places its object in.
+	 *
+	 * @param array<string, mixed> $row The index row.
+	 *
+	 * @return string
+	 */
+	private static function tableOf(array $row): string {
+		return 'openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id'];
+	}//end tableOf()
 
 	/**
 	 * Update the row's index entry, or insert it when there is none.
@@ -606,17 +674,26 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			}
 		} catch (Throwable $e) {
 			if ($savepoint === true) {
-				try {
-					$this->db->rollBack();
-				} catch (Throwable $rollbackError) {
-					$this->logger->error('[ObjectIndex] savepoint rollback failed: ' . $rollbackError->getMessage());
-				}
+				$this->rollBackSavepoint();
 			}
 
 			$this->logger->error('[ObjectIndex] ' . $what . ' failed: ' . $e->getMessage());
 			$this->markIncomplete(reason: $what . ' failed');
 		}//end try
 	}//end guarded()
+
+	/**
+	 * Roll back a maintenance savepoint; a failing rollback is logged, never thrown.
+	 *
+	 * @return void
+	 */
+	private function rollBackSavepoint(): void {
+		try {
+			$this->db->rollBack();
+		} catch (Throwable $rollbackError) {
+			$this->logger->error('[ObjectIndex] savepoint rollback failed: ' . $rollbackError->getMessage());
+		}
+	}//end rollBackSavepoint()
 
 	/**
 	 * Whether a `_deleted` value marks the row deleted.
@@ -626,11 +703,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return bool
 	 */
 	private static function isDeleted(mixed $value): bool {
-		if ($value === null || $value === '' || $value === 'null' || $value === [] || $value === '[]') {
-			return false;
-		}
-
-		return true;
+		return in_array($value, self::NOT_DELETED, true) === false;
 	}//end isDeleted()
 
 	/**
