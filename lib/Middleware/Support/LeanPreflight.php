@@ -47,6 +47,11 @@ final class LeanPreflight {
 	public const INIT_CALL = 'OC::init();';
 
 	/**
+	 * Set in the merged config when a config file could not be read without Nextcloud loaded.
+	 */
+	public const CONFIG_UNREADABLE = 'openregister.lean_config_unreadable';
+
+	/**
 	 * Why the minimal boot cannot serve this request, decided from config.php and the version file alone.
 	 *
 	 * @param array<string, mixed> $request `config` (the merged system config, config.php and *.config.php),
@@ -78,6 +83,7 @@ final class LeanPreflight {
 	private static function checks(array $request): array {
 		return [
 			'flag off'                        => self::flagOn(request: $request),
+			'config needs Nextcloud loaded'   => isset(($request['config'] ?? [])[self::CONFIG_UNREADABLE]) === false,
 			'not installed or in maintenance' => self::installed(request: $request),
 			'unsupported Nextcloud version'   => self::supportedMajor(request: $request),
 			'core upgrade pending'            => self::coreCurrent(request: $request),
@@ -214,6 +220,10 @@ final class LeanPreflight {
 	 *
 	 * @param string $configDir The config directory, with a trailing slash.
 	 *
+	 * A config file that needs Nextcloud's classes (the official image's `apps.config.php` uses
+	 * `OC::$SERVERROOT`) cannot be read before boot; the result then carries {@see self::CONFIG_UNREADABLE}
+	 * and the request boots normally.
+	 *
 	 * @return array<string, mixed> The merged config, empty when config.php is missing.
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
@@ -226,7 +236,11 @@ final class LeanPreflight {
 
 		$merged = [];
 		foreach ([$configDir . 'config.php', ...$files] as $file) {
-			$merged = array_merge($merged, self::readConfigFile(file: $file));
+			try {
+				$merged = array_merge($merged, self::readConfigFile(file: $file));
+			} catch (\Throwable $exception) {
+				$merged[self::CONFIG_UNREADABLE] = basename($file);
+			}
 		}
 
 		return $merged;

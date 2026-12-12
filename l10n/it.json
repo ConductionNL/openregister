@@ -4289,7 +4289,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" deve essere un array di interi 0-6.",
         "\"days\" entries must be integers 0-6.": "Le voci di \"days\" devono essere interi 0-6.",
         "A feed token must name the schema or view it covers.": "Un token di feed deve indicare lo schema o la vista che copre.",
-        "A logged-in user is required to mint a calendar feed token.": "Per creare un token di feed del calendario è necessario un utente connesso."
+        "A logged-in user is required to mint a calendar feed token.": "Per creare un token di feed del calendario è necessario un utente connesso.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" deve essere un oggetto da tipo di nodo a diritto.",
+        "Each address allowlist must be a list of addresses and ranges.": "Ogni elenco di indirizzi consentiti deve essere un elenco di indirizzi e intervalli.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor deve essere vuoto per la prima pagina oppure essere il _nextCursor della pagina precedente",
+        "A logged-in user is required to register a series": "Per registrare una serie è necessario un utente connesso",
+        "seriesKey is required to register a series": "seriesKey è obbligatorio per registrare una serie",
+        "A query-backed schema may contain only one statement.": "Uno schema basato su query può contenere una sola istruzione.",
+        "A query-backed schema must begin with SELECT or WITH.": "Uno schema basato su query deve iniziare con SELECT o WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Uno schema basato su query non può associare segnaposto; viene eseguito come tabella derivata.",
+        "A query is required.": "È necessaria una query."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

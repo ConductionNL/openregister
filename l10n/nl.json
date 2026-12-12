@@ -4566,7 +4566,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" moet een array van gehele getallen 0-6 zijn.",
         "\"days\" entries must be integers 0-6.": "De waarden in \"days\" moeten gehele getallen 0-6 zijn.",
         "A feed token must name the schema or view it covers.": "Een feedtoken moet het schema of de weergave noemen die hij dekt.",
-        "A logged-in user is required to mint a calendar feed token.": "Voor het aanmaken van een agendafeedtoken is een ingelogde gebruiker nodig."
+        "A logged-in user is required to mint a calendar feed token.": "Voor het aanmaken van een agendafeedtoken is een ingelogde gebruiker nodig.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" moet een object van knooptype naar recht zijn.",
+        "Each address allowlist must be a list of addresses and ranges.": "Elke adressen-toestaanlijst moet een lijst van adressen en bereiken zijn.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor moet leeg zijn voor de eerste pagina of de _nextCursor van de vorige pagina zijn",
+        "A logged-in user is required to register a series": "Een ingelogde gebruiker is vereist om een reeks te registreren",
+        "seriesKey is required to register a series": "seriesKey is vereist om een reeks te registreren",
+        "A query-backed schema may contain only one statement.": "Een schema op basis van een query mag maar één statement bevatten.",
+        "A query-backed schema must begin with SELECT or WITH.": "Een schema op basis van een query moet met SELECT of WITH beginnen.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Een schema op basis van een query mag geen placeholders binden; het draait als afgeleide tabel.",
+        "A query is required.": "Een query is vereist."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

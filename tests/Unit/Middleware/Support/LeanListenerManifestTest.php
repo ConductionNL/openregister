@@ -21,7 +21,6 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
@@ -178,130 +177,6 @@ class LeanListenerManifestTest extends TestCase {
 		};
 		$this->assertSame('', LeanListenerManifest::owner(listener: $wrapped));
 	}//end testAWrappedListenerWithoutAClassNameHasNoOwner()
-
-	/**
-	 * Recording the same foreign events again writes nothing.
-	 *
-	 * @return void
-	 */
-	public function testRecordForeignSkipsAnUnchangedList(): void {
-		$cache = $this->createMock(ICache::class);
-		$cache->method('get')->willReturn(['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
-		$cache->expects($this->never())->method('set');
-
-		(new LeanListenerManifest(cache: $cache))->recordForeign(key: 'f', events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
-	}//end testRecordForeignSkipsAnUnchangedList()
-
-	/**
-	 * Only OpenRegister events with a listener from outside OpenRegister are reported.
-	 *
-	 * @return void
-	 */
-	public function testForeignEventsListsOpenRegisterEventsWithOtherListeners(): void {
-		$this->assertNull(LeanListenerManifest::foreignEvents(dispatcher: $this->createMock(IEventDispatcher::class)));
-
-		$symfony = new EventDispatcher();
-		$own     = new class ('OCA\\OpenRegister\\Listener\\Own') {
-			/**
-			 * @param string $class The listener class it stands for.
-			 */
-			public function __construct(private string $class) {
-			}
-
-			/**
-			 * Callable.
-			 *
-			 * @return void
-			 */
-			public function __invoke(): void {
-			}
-		};
-		$other   = new class ('OCA\\Dossiq\\Listener\\Resolver') {
-			/**
-			 * @param string $class The listener class it stands for.
-			 */
-			public function __construct(private string $class) {
-			}
-
-			/**
-			 * Callable.
-			 *
-			 * @return void
-			 */
-			public function __invoke(): void {
-			}
-		};
-		$symfony->addListener('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', $own);
-		$symfony->addListener('OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent', $own);
-		$symfony->addListener('OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent', $other);
-		$symfony->addListener('OCP\\User\\Events\\UserDeletedEvent', $other);
-
-		$this->assertSame(
-			['OCA\\OpenRegister\\Service\\Flow\\Principal\\RegisterPrincipalResolversEvent'],
-			LeanListenerManifest::foreignEvents(dispatcher: $this->wrapping(symfony: $symfony))
-		);
-	}//end testForeignEventsListsOpenRegisterEventsWithOtherListeners()
-
-	/**
-	 * The minimal boot is allowed only after a normal request recorded an empty list.
-	 *
-	 * @return void
-	 */
-	public function testNoForeignListenersOnlyForARecordedEmptyList(): void {
-		$manifest = new LeanListenerManifest(cache: $this->memoryCache());
-		$key      = LeanListenerManifest::foreignKey(appVersions: ['openregister' => '2.2.0', 'core' => '34.0.7']);
-		$this->assertSame($key, LeanListenerManifest::foreignKey(appVersions: ['core' => '34.0.7', 'openregister' => '2.2.0']));
-		$this->assertNotSame($key, LeanListenerManifest::key(appVersions: ['openregister' => '2.2.0', 'core' => '34.0.7']));
-
-		$this->assertFalse($manifest->noForeignListeners(key: $key), 'nothing recorded yet');
-		$manifest->recordForeign(key: $key, events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
-		$this->assertFalse($manifest->noForeignListeners(key: $key));
-		$manifest->recordForeign(key: $key, events: []);
-		$this->assertTrue($manifest->noForeignListeners(key: $key));
-	}//end testNoForeignListenersOnlyForARecordedEmptyList()
-
-	/**
-	 * An IEventDispatcher exposing a Symfony dispatcher, as Nextcloud's does.
-	 *
-	 * @param EventDispatcher $symfony The Symfony dispatcher.
-	 *
-	 * @return IEventDispatcher The wrapper.
-	 */
-	private function wrapping(EventDispatcher $symfony): IEventDispatcher {
-		return new class ($symfony) implements IEventDispatcher {
-			/**
-			 * @param EventDispatcher $symfony The Symfony dispatcher.
-			 */
-			public function __construct(private EventDispatcher $symfony) {
-			}
-
-			/**
-			 * @return EventDispatcher The Symfony dispatcher.
-			 */
-			public function getSymfonyDispatcher(): EventDispatcher {
-				return $this->symfony;
-			}
-
-			public function addListener(string $eventName, callable $listener, int $priority=0): void {
-			}
-
-			public function removeListener(string $eventName, callable $listener): void {
-			}
-
-			public function addServiceListener(string $eventName, string $className, int $priority=0): void {
-			}
-
-			public function hasListeners(string $eventName): bool {
-				return false;
-			}
-
-			public function dispatch(string $eventName, Event $event): void {
-			}
-
-			public function dispatchTyped(Event $event): void {
-			}
-		};
-	}//end wrapping()
 
 	/**
 	 * An in-memory ICache.

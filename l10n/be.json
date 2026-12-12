@@ -4292,7 +4292,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" павінен быць масівам цэлых лікаў 0-6.",
         "\"days\" entries must be integers 0-6.": "Элементы \"days\" павінны быць цэлымі лікамі 0-6.",
         "A feed token must name the schema or view it covers.": "Токен стужкі павінен называць схему або выгляд, які ён ахоплівае.",
-        "A logged-in user is required to mint a calendar feed token.": "Каб стварыць токен календарнай стужкі, патрэбны карыстальнік, які ўвайшоў у сістэму."
+        "A logged-in user is required to mint a calendar feed token.": "Каб стварыць токен календарнай стужкі, патрэбны карыстальнік, які ўвайшоў у сістэму.",
+        "\"nodeRights\" must be an object of node type to right.": "«nodeRights» павінен быць аб’ектам, які супастаўляе тып вузла з правам.",
+        "Each address allowlist must be a list of addresses and ranges.": "Кожны спіс дазволеных адрасоў павінен быць спісам адрасоў і дыяпазонаў.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor павінен быць пустым для першай старонкі або быць _nextCursor папярэдняй старонкі",
+        "A logged-in user is required to register a series": "Для рэгістрацыі шэрагу патрэбны карыстальнік, які ўвайшоў у сістэму",
+        "seriesKey is required to register a series": "seriesKey абавязковы для рэгістрацыі шэрагу",
+        "A query-backed schema may contain only one statement.": "Схема на аснове запыту можа ўтрымліваць толькі адну інструкцыю.",
+        "A query-backed schema must begin with SELECT or WITH.": "Схема на аснове запыту павінна пачынацца з SELECT або WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Схема на аснове запыту не можа звязваць запаўняльнікі; яна выконваецца як вытворная табліца.",
+        "A query is required.": "Патрабуецца запыт."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

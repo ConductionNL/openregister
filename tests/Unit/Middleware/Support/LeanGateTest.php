@@ -121,4 +121,35 @@ class LeanGateTest extends TestCase {
 			],
 		);
 	}//end decide()
+	/**
+	 * Where the Authorization header is found: $_SERVER first, then the SAPI's request headers (mod_php,
+	 * where a rule that ends rewriting skips the copy Nextcloud's .htaccess makes).
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, string>, 2: string}>
+	 */
+	public static function authorizationSources(): array {
+		return [
+			'server'            => [['HTTP_AUTHORIZATION' => self::JWT], [], self::JWT],
+			'redirect'          => [['REDIRECT_HTTP_AUTHORIZATION' => self::JWT], [], self::JWT],
+			'apache only'       => [[], ['Authorization' => self::JWT], self::JWT],
+			'apache lower case' => [[], ['authorization' => self::JWT], self::JWT],
+			'server wins'       => [['HTTP_AUTHORIZATION' => 'Basic eA=='], ['Authorization' => self::JWT], 'Basic eA=='],
+			'empty server'      => [['HTTP_AUTHORIZATION' => ''], ['Authorization' => self::JWT], self::JWT],
+			'none'              => [[], ['Accept' => 'application/json'], ''],
+		];
+	}//end authorizationSources()
+
+	/**
+	 * A consumer JWT is found wherever the web server put it, so the lean path does not answer as anonymous.
+	 *
+	 * @param array<string, mixed>  $server   The $_SERVER values.
+	 * @param array<string, string> $headers  The SAPI request headers.
+	 * @param string                $expected The header found.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('authorizationSources')]
+	public function testAuthorizationIsFoundWhereverTheServerPutIt(array $server, array $headers, string $expected): void {
+		$this->assertSame($expected, LeanGate::authorization(server: $server, headers: $headers));
+	}//end testAuthorizationIsFoundWhereverTheServerPutIt()
 }//end class
