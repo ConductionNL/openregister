@@ -44,12 +44,14 @@ final class MagicNumberColumnSizes {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db          The database.
-	 * @param string        $tablePrefix The Nextcloud table prefix.
+	 * @param IDBConnection            $db          The database.
+	 * @param string                   $tablePrefix The Nextcloud table prefix.
+	 * @param MagicCatalogueCache|null $catalogue   Sizes shared across requests, null to always read the catalogue.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly string $tablePrefix,
+		private readonly ?MagicCatalogueCache $catalogue=null,
 	) {
 	}//end __construct()
 
@@ -68,7 +70,14 @@ final class MagicNumberColumnSizes {
 			return self::$cache[$key];
 		}
 
+		$shared = $this->catalogue?->get(kind: 'sizes', table: $key);
+		if (is_array($shared) === true) {
+			self::$cache[$key] = $shared;
+			return $shared;
+		}
+
 		self::$cache[$key] = $this->read(key: $key);
+		$this->catalogue?->set(kind: 'sizes', table: $key, value: self::$cache[$key]);
 
 		return self::$cache[$key];
 	}//end sizes()

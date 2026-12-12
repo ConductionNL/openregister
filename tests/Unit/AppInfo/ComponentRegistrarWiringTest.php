@@ -113,6 +113,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  * @uses \OCA\OpenRegister\AppInfo\RegisteredRelease
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
+ * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
  */
 class ComponentRegistrarWiringTest extends TestCase
 {

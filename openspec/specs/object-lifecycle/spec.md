@@ -16,7 +16,6 @@ retrofit: true
 
 ## Purpose
 
-@e2e exclude internal object pipeline backend — covered by PHPUnit
 
 Describes the internal pipeline that governs how OpenRegister objects are created, read, updated, and deleted. This capability covers the layered handler pattern used to decompose the save, validate, cache, metadata-hydration, and bulk processing concerns, and is the foundation on which all higher-level capabilities (schema hooks, RBAC, retention, audit trail) attach their side effects.
 
@@ -27,12 +26,14 @@ Describes the internal pipeline that governs how OpenRegister objects are create
 Every create or update operation on an object MUST be processed through a layered handler pipeline before persisting. For a single object the entry point is `SaveObject::saveObject()`, which invokes validation, metadata hydration, computed field resolution, and relation cascade handlers in sequence before calling the mapper's insert/update. For bulk operations the entry point is `SaveObjects::saveObjects()`, which delegates to `SaveObject::saveObject()` per item after preparation and chunking. The pipeline MUST be deterministic: the same input object with the same schema MUST always produce the same persisted state and version increment.
 
 #### Scenario: Single object create flows through full pipeline
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a valid object payload for schema `meldingen` in register `gemeente`
 - **WHEN** `SaveObject::saveObject()` is invoked
 - **THEN** the pipeline MUST invoke validation, metadata hydration, computed field resolution, and relation cascade handlers in order before calling the mapper's insert/update
 - **AND** the resulting entity MUST have a non-null `uuid`, `version`, and `created` timestamp
 
 #### Scenario: Pipeline short-circuits on validation failure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object payload that fails schema validation (missing required field)
 - **WHEN** the save pipeline is invoked
 - **THEN** the pipeline MUST return a validation error response before reaching the persistence step
@@ -43,11 +44,13 @@ Every create or update operation on an object MUST be processed through a layere
 The `ValidateObject` and `ValidationHandler` MUST check all object field values against the schema's property definitions (type, format, required, enum, pattern) before the object is persisted. Validation errors MUST be collected and returned as a structured array, not as exceptions.
 
 #### Scenario: Required field missing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has a required property `omschrijving`
 - **WHEN** an object without `omschrijving` is validated
 - **THEN** `ValidationHandler` MUST return `["omschrijving" => "Field is required"]`
 
 #### Scenario: Bulk validation collects all errors
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bulk import payload of 50 objects, 5 of which have type mismatches
 - **WHEN** `BulkValidationHandler` validates the batch
 - **THEN** the 45 valid objects MUST proceed and the 5 invalid ones MUST be returned as failed with per-field error details
@@ -58,11 +61,13 @@ The `ValidateObject` and `ValidationHandler` MUST check all object field values 
 `CacheHandler` MUST cache retrieved objects by their UUID key. A cache hit MUST bypass the database query entirely. Cache MUST be invalidated on any successful save or delete of the same UUID. The cache strategy MUST be transparent to callers of the object service layer.
 
 #### Scenario: Cache hit bypasses database
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` was previously fetched and cached
 - **WHEN** a second request for `abc-123` arrives within the cache TTL
 - **THEN** the response MUST be served from cache without a database query
 
 #### Scenario: Save invalidates cache
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `abc-123` is in cache
 - **WHEN** `CrudHandler` persists an update to `abc-123`
 - **THEN** the cache entry for `abc-123` MUST be evicted before the updated object is returned
@@ -72,6 +77,7 @@ The `ValidateObject` and `ValidationHandler` MUST check all object field values 
 When handling batches of objects, `SaveObjects` (assisted by its sub-handler `PreparationHandler`) MUST split the batch into configurable chunks to limit memory consumption and enable partial-success reporting. Chunk processing is implemented by `SaveObjects`' internal `processObjectsChunk()` — the former standalone `ChunkProcessingHandler` was an uncalled duplicate and has been removed. Each chunk MUST be processed independently so that a failure in one chunk does not roll back already-persisted chunks.
 
 #### Scenario: Large import is chunked
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a bulk import of 5000 objects with chunk size 100
 - **WHEN** `SaveObjects` processes the import
 - **THEN** objects MUST be processed in groups of 100
@@ -83,12 +89,14 @@ When handling batches of objects, `SaveObjects` (assisted by its sub-handler `Pr
 `MetadataHydrationHandler` MUST populate system-managed fields (uuid, created, updated, version, organisationId, application) on every object before it is inserted or updated. Computed fields MUST be evaluated after user-provided data is set, so computations can reference other field values.
 
 #### Scenario: UUID assigned on first save
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a new object is submitted without a uuid
 - **WHEN** `MetadataHydrationHandler` processes it
 - **THEN** a UUIDv4 MUST be assigned to the `uuid` field
 - **AND** `created` and `updated` MUST both be set to the current UTC timestamp
 
 #### Scenario: Computed field references sibling field
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has a computed field `volledigeNaam` that concatenates `voornaam` and `achternaam`
 - **WHEN** an object with `voornaam: "Jan"` and `achternaam: "Janssen"` is saved
 - **THEN** `ComputedFieldHandler` MUST set `volledigeNaam: "Jan Janssen"` after hydration
@@ -100,22 +108,26 @@ When handling batches of objects, `SaveObjects` (assisted by its sub-handler `Pr
 Apps therefore never need to know the starting state — lifecycle is a declarative property of the schema.
 
 #### Scenario: Initial state applied when caller omits it
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema declaring `x-openregister-lifecycle` with `field: "status"` and `initial: "draft"`
 - **AND** an object being created whose `status` field is absent
 - **WHEN** `ObjectCreatingEvent` fires and `LifecycleInitialStateListener::handle()` runs
 - **THEN** the object payload MUST have `status` set to `"draft"` before persistence
 
 #### Scenario: Caller-supplied value is preserved
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the same schema and an object being created with `status: "open"`
 - **WHEN** the listener runs
 - **THEN** the `status` value MUST remain `"open"` (the listener MUST NOT overwrite it)
 
 #### Scenario: Empty string is treated as missing
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the same schema and an object being created with `status: ""`
 - **WHEN** the listener runs
 - **THEN** `status` MUST be set to the declared `initial` value `"draft"`
 
 #### Scenario: No-op without a lifecycle annotation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with no `x-openregister-lifecycle` annotation
 - **WHEN** the listener runs on an object of that schema
 - **THEN** the payload MUST be left unchanged
@@ -135,30 +147,35 @@ Apps therefore never need to know the starting state — lifecycle is a declarat
 Each rejection MUST stamp a structured error onto the event and stop propagation, so the controller surfaces it (HTTP 422 for invalid value/transition, 403 for guard denial). The listener MUST be a no-op when the event is not an `ObjectUpdatingEvent`, when there is no prior object state (initial state is REQ-010's concern), when the schema or its lifecycle annotation is absent, or when the lifecycle field value is unchanged.
 
 #### Scenario: Allowed transition passes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema declaring a transition `open` with `from: ["draft"], to: "open"`
 - **AND** an object whose `status` changes from `"draft"` to `"open"`
 - **WHEN** `ObjectUpdatingEvent` fires and the listener runs
 - **THEN** propagation MUST continue and no error MUST be stamped on the event
 
 #### Scenario: Disallowed transition is rejected
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the same schema and an object whose `status` changes from `"closed"` to `"open"` (no transition allows that pair)
 - **WHEN** the listener runs
 - **THEN** the event MUST carry a structured error with code `lifecycle-invalid-transition` naming the from/attempted values
 - **AND** propagation MUST be stopped
 
 #### Scenario: Non-string lifecycle value is rejected
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object whose lifecycle field is changed to a null or empty value
 - **WHEN** the listener runs
 - **THEN** the event MUST carry an error with code `lifecycle-invalid-value`
 - **AND** propagation MUST be stopped
 
 #### Scenario: Guard denial maps to 403
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a matched transition declaring `requires: "decidesk.meeting.openGuard"` whose guard returns a deny verdict
 - **WHEN** the listener runs
 - **THEN** the event MUST carry an error with code `lifecycle-guard-denied` and the guard's message
 - **AND** propagation MUST be stopped
 
 #### Scenario: Unchanged lifecycle value is a no-op
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object update where the lifecycle field value is identical between old and new
 - **WHEN** the listener runs
 - **THEN** no validation MUST be performed and propagation MUST continue
@@ -173,17 +190,20 @@ MUST report whether an object is currently locked, treating an expired lock as u
 `LockHandler::isLocked()` MUST resolve the object by id or UUID, read its `locked` metadata, and return `false` when no lock metadata is present. When lock metadata carries an `expiresAt` timestamp that is in the past, `isLocked()` MUST treat the lock as expired and return `false`. `getLockInfo()` MUST return `null` when the object is not locked and otherwise MUST return a normalized array exposing `locked_at`, `locked_by`, `process`, and `expires_at`. Both reads MUST be defensive: a lookup failure MUST be logged and degrade to "not locked" (`false` / `null`) rather than propagating an exception, so a read-side lock probe never breaks the calling flow.
 
 #### Scenario: Active lock is reported as locked
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose `locked` metadata has no `expiresAt` or an `expiresAt` in the future
 - **WHEN** `isLocked()` is called with its identifier
 - **THEN** it MUST return `true`
 - **AND** `getLockInfo()` MUST return an array with `locked_by`, `locked_at`, `process`, and `expires_at` keys sourced from the metadata
 
 #### Scenario: Expired lock is reported as unlocked
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose `locked.expiresAt` is in the past
 - **WHEN** `isLocked()` is called
 - **THEN** it MUST return `false`
 
 #### Scenario: Lookup failure degrades to not-locked
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the object cannot be resolved (lookup throws)
 - **WHEN** `isLocked()` or `getLockInfo()` is called
 - **THEN** the failure MUST be logged
@@ -195,16 +215,19 @@ MUST merge a source object into a target object — applying property overrides,
 `MergeHandler::mergeObjects()` MUST require a non-empty target identifier and MUST throw an `InvalidArgumentException` when it is missing. It MUST resolve both source and target across all magic-table sources, throwing a not-found exception when either cannot be located. It MUST reject the merge with an `InvalidArgumentException` when the source and target belong to a different register or a different schema. Merge behavior MUST be configurable per call: `fileAction` of `transfer` (default) or `delete`, `relationAction` of `transfer` (default) or `drop`, and a reference action governing how inbound references to the source are rewritten to the target. After applying property overrides and the configured file/relation/reference handling, the source object MUST be soft-deleted. The method MUST return a merge report containing the original source and target, the merged result, the per-category actions taken, aggregate statistics (properties changed, files transferred/deleted, relations transferred/dropped, references updated), and any warnings or errors — rather than throwing on partial, recoverable problems.
 
 #### Scenario: Merge requires a target
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a merge request with no `target`
 - **WHEN** `mergeObjects()` is called
 - **THEN** it MUST throw an `InvalidArgumentException` before resolving any object
 
 #### Scenario: Cross-register or cross-schema merge is rejected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source and target object that belong to different registers (or different schemas)
 - **WHEN** `mergeObjects()` is called
 - **THEN** it MUST throw an `InvalidArgumentException` and MUST NOT soft-delete the source
 
 #### Scenario: Successful merge transfers and soft-deletes the source
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source and target in the same register and schema, with `fileAction: transfer` and `relationAction: transfer`
 - **WHEN** `mergeObjects()` is called with property overrides
 - **THEN** the target MUST receive the property overrides, the source's files and relations MUST be transferred, inbound references MUST be rewritten to the target, and the source MUST be soft-deleted
@@ -227,11 +250,13 @@ register+schema, or `ObjectService::searchObjectsPaginated()` otherwise. Unless
 - **AND** empty values in each result row MUST be stripped unless `_empty=true` was supplied
 
 #### Scenario: Multiple schemas trigger cross-table search
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a request supplying a `schemas` parameter with more than one schema
 - **WHEN** `objects()` parses the multi-value parameter
 - **THEN** the request MUST be delegated to `crossTableSearch()`
 
 #### Scenario: Unresolvable register or schema returns 404
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a request whose `register` or `schema` cannot be resolved
 - **WHEN** `objects()` calls `resolveRegisterSchemaIds()`
 - **THEN** the response MUST be HTTP 404 with a `message` body
@@ -248,17 +273,20 @@ with a JSON body naming the identifier as ambiguous, and neither object MUST be
 returned.
 
 #### Scenario: Show resolves slugs and returns the object
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an existing object addressed by `{register}/{schema}/{id}` using slugs
 - **WHEN** `show()` is called
 - **THEN** the register and schema slugs MUST be resolved to entities before the read
 - **AND** the response MUST be the rendered object honoring any `_extend` / field-filter parameters
 
 #### Scenario: Show on unknown register/schema returns 404
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a request whose register or schema does not exist
 - **WHEN** `resolveRegisterSchemaIds()` throws `RegisterNotFoundException` or `SchemaNotFoundException`
 - **THEN** the response MUST be HTTP 404 with a `message` body
 
 #### Scenario: Show on an ambiguous object slug returns 409
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** two objects in the resolved register and schema that both hold the requested slug
 - **WHEN** `show()` is called with that slug as `{id}`
 - **THEN** the response MUST be HTTP 409 with a JSON body naming the identifier as ambiguous
@@ -276,22 +304,26 @@ after a successful save. Domain errors MUST map to: append-only → HTTP 405,
 validation → HTTP 422, missing object → HTTP 404, other → HTTP 500.
 
 #### Scenario: Patch merges over existing data
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an existing object and a patch payload containing a subset of fields
 - **WHEN** `patch()` processes the request
 - **THEN** the patch MUST be merged over the stored object data (`array_merge(existing, patch)`) before `saveObject()`
 - **AND** reserved keys (underscore- and `@`-prefixed except `@self`, plus `uuid`/`register`/`schema`) MUST be filtered out of the payload
 
 #### Scenario: Append-only schema rejects patch with 405
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the target schema is append-only
 - **WHEN** the save raises `AppendOnlyException`
 - **THEN** the response MUST be HTTP 405 with the exception's response body
 
 #### Scenario: Validation failure returns 422
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a patch that fails schema validation
 - **WHEN** `saveObject()` raises `ValidationException` or `CustomValidationException`
 - **THEN** the response MUST be the validation-exception envelope (HTTP 422)
 
 #### Scenario: Missing object returns 404
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a patch addressed to a non-existent object id
 - **WHEN** `findSilent` cannot locate the object
 - **THEN** the response MUST be HTTP 404 with `error: "Object not found"`
@@ -305,16 +337,19 @@ and other failures HTTP 500. `ObjectsController::unlock()` MUST delegate to
 `ObjectService::unlockObject()` and return `{message, locked: false, uuid}`.
 
 #### Scenario: Lock returns the locked status
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an existing object and an optional `duration`
 - **WHEN** `lock()` is called
 - **THEN** the response MUST be the lock result merged with `locked: true`
 
 #### Scenario: Lock on missing object returns 404
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a lock request for a non-existent object
 - **WHEN** `lockObject()` raises `DoesNotExistException`
 - **THEN** the response MUST be HTTP 404 with `error: "Object not found"`
 
 #### Scenario: Unlock clears the lock
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a locked object
 - **WHEN** `unlock()` is called
 - **THEN** the response MUST be `{message: "Object unlocked successfully", locked: false, uuid}`
@@ -329,11 +364,13 @@ The execution time limit MUST be disabled (`set_time_limit(0)`) because merging
 objects with many references can be long-running.
 
 #### Scenario: Merge requires target and object payload
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a merge request missing the `target` id or with an empty `object` payload
 - **WHEN** `merge()` validates the request
 - **THEN** the response MUST be HTTP 400 with a descriptive `error`
 
 #### Scenario: Merge of a non-existent source returns 404
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a merge whose source object id does not exist
 - **WHEN** `mergeObjects()` raises `DoesNotExistException`
 - **THEN** the response MUST be HTTP 404 with `error: "Object not found"`
@@ -348,17 +385,20 @@ the addressed object. `uses()` MUST return objects this object references
 and multitenancy MUST be enforced on `uses()` and `used()`.
 
 #### Scenario: uses returns forward references
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object A that references objects B and C
 - **WHEN** `uses()` is called for A
 - **THEN** the response MUST contain B and C (the objects A uses)
 - **AND** RBAC and multitenancy MUST be enforced
 
 #### Scenario: used returns inverse references
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** objects B and C that reference object A
 - **WHEN** `used()` is called for A
 - **THEN** the response MUST contain B and C (the objects that use A)
 
 #### Scenario: contracts returns a paginated envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object with contracts and `limit`/`offset` query parameters
 - **WHEN** `contracts()` is called
 - **THEN** the response MUST be a paginated envelope (`results`, `total`, `limit`, `offset`, `page`)
@@ -372,16 +412,19 @@ not found, and verify that the object's register AND schema match the addressed
 match the audit logs MUST be returned as a paginated envelope.
 
 #### Scenario: Logs returned for a matching object
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose register and schema match the addressed path
 - **WHEN** `logs()` is called
 - **THEN** the response MUST be a paginated envelope of the object's audit logs
 
 #### Scenario: Mismatched register/schema returns 404
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an existing object addressed under the wrong register or schema
 - **WHEN** `logs()` compares the object's register/schema to the path
 - **THEN** the response MUST be HTTP 404 with `message: "Object does not belong to specified register/schema"`
 
 #### Scenario: Unknown object id returns 404
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a logs request for a non-existent object id
 - **WHEN** the object cannot be found
 - **THEN** the response MUST be HTTP 404 with `message: "Object not found"`
@@ -397,16 +440,19 @@ retired endpoint that MUST return a static success envelope reporting zero
 deletions and that blob storage has been retired in favor of magic tables.
 
 #### Scenario: Bulk validation requires register and schema
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a validate request missing `register` or `schema`
 - **WHEN** `validate()` checks the parameters
 - **THEN** the response MUST be HTTP 400 with `success: false`
 
 #### Scenario: Bulk validation returns a statistics envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a valid `register`/`schema` with optional `limit`/`offset`
 - **WHEN** `validate()` completes
 - **THEN** the response MUST include `success: true`, a `statistics` object (`processed`, `updated`, `failed`, `total`), `pagination`, and an `errors` array
 
 #### Scenario: clearBlob returns the retired-endpoint envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any call to the blob-clear endpoint
 - **WHEN** `clearBlob()` runs
 - **THEN** the response MUST be `{success: true, deleted: 0, message: "Blob storage has been retired. All objects now use magic tables."}`
@@ -417,17 +463,20 @@ MUST resolve register, schema, and object context from an entity, numeric ID, UU
 `ObjectService::setRegister()`, `setSchema()`, and `setObject()` MUST accept an entity, a numeric ID, a UUID, or a slug and resolve it to the corresponding entity stored as request-scoped context. Numeric-ID lookups MUST go through the cached-entity path with a direct mapper `find()` fallback when the cache misses. When context is being derived from an already-accessible object, resolution MUST bypass RBAC and multi-tenancy checks (`_rbac: false`, `_multitenancy: false`), because access to the object already implies access to its register and schema. A `setSchema()` lookup that fails MUST propagate the `DoesNotExistException` unwrapped so the framework returns a 404 rather than a generic 500. `setObject()` MUST route through the magic-table mapper when register and schema context are already set.
 
 #### Scenario: Numeric register ID resolved via cache
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `setRegister(42)` is called with a numeric ID
 - **WHEN** the register is resolved
 - **THEN** resolution MUST use the cached-entity lookup with `_rbac: false` and `_multitenancy: false`
 - **AND** the resolved `Register` entity MUST be stored as the current register context
 
 #### Scenario: Slug resolution falls through to mapper
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `setSchema("gemeente-meldingen")` is called with a slug string
 - **WHEN** the schema is resolved
 - **THEN** the mapper `find()` MUST be invoked (which supports id/uuid/slug) to load the schema
 
 #### Scenario: Missing schema propagates 404
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `setSchema()` is called with an identifier that does not exist
 - **WHEN** the mapper throws `DoesNotExistException`
 - **THEN** the facade MUST rethrow it unwrapped so the framework dispatcher returns a 404
@@ -438,12 +487,14 @@ MUST collect every related-object UUID referenced by a result set (relations, ow
 `ObjectService::collectNamesForResults()` MUST walk each result (whether an `ObjectEntity` or an already-serialized array), collect every UUID referenced by its relations, its `organisation` and `owner` metadata fields, and its object-data properties, de-duplicate them, and resolve them to display names via the cache handler. UUID collection MUST NOT trigger full object serialization or render operations. Only values matching the UUID format MUST be treated as references. When no UUIDs are found the result MUST be an empty array.
 
 #### Scenario: Names collected from entity relations and metadata
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a result set of `ObjectEntity` instances with relations and `owner`/`organisation` UUID references
 - **WHEN** `collectNamesForResults()` runs
 - **THEN** all referenced UUIDs MUST be collected without full serialization
 - **AND** the collected UUIDs MUST be resolved to names via the cache handler in a single batch lookup
 
 #### Scenario: Non-UUID values ignored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object field holds the string `"Jan Janssen"` and another holds a valid UUID
 - **WHEN** UUIDs are collected
 - **THEN** only the UUID-formatted value MUST be added to the lookup set
@@ -454,12 +505,14 @@ MUST perform facade-level save orchestration in a fixed order — context, norma
 `ObjectService::saveObject()` MUST perform facade-level orchestration in a fixed order before delegating to the `SaveObject` handler: (1) set register/schema context from parameters, (2) extract the UUID and normalize the payload to an array, (3) check create/update permissions, (4) reject transferred and append-only updates, (5) handle cascading relations while preserving context, (6) apply "always" schema defaults, (7) normalize date values, (8) validate when hard validation is enabled. Steps 6 and 7 MUST run before validation so computed/derived defaults and date coercion can satisfy schema constraints. After the `SaveObject` handler persists, the facade MUST render the saved entity before returning it. When a UUID is auto-generated by the cascade step (rather than user-provided), the facade MUST mark the payload as a CREATE operation in `@self`.
 
 #### Scenario: Always-defaults and date normalization precede validation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose computed `dienstType` is derived from `type` and whose date field carries a datetime value
 - **WHEN** `saveObject()` runs
 - **THEN** "always" defaults MUST be applied and date values normalized before validation executes
 - **AND** validation MUST see the corrected values
 
 #### Scenario: A write is a create only when no stored row answers to its UUID
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a save with a UUID, given by the caller or assigned by the cascade step
 - **WHEN** the save handler decides between create and update
 - **THEN** it MUST look the UUID up, and take the update path when a stored row answers to it
@@ -471,11 +524,13 @@ MUST reject updates to objects whose retention archiefstatus is `overgebracht` (
 Before persisting an update, `ObjectService` MUST reject the operation when the target object is in a protected state. `rejectIfTransferred()` MUST load the object (including deleted) and throw a `DoesNotExistException` carrying the `OBJECT_TRANSFERRED:` prefix when its retention `archiefstatus` equals `overgebracht`. An update to an object whose schema is append-only MUST throw an `AppendOnlyException`; inserts on append-only schemas MUST still be allowed. A not-found lookup during the transferred check MUST be treated as a new object and MUST NOT block the save.
 
 #### Scenario: Transferred object is read-only
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object whose retention `archiefstatus` is `overgebracht`
 - **WHEN** an update is attempted
 - **THEN** the facade MUST throw a `DoesNotExistException` with the `OBJECT_TRANSFERRED:` message prefix
 
 #### Scenario: Append-only schema rejects update but allows insert
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema marked append-only
 - **WHEN** an update (UUID present) is attempted
 - **THEN** the facade MUST throw `AppendOnlyException`
@@ -487,12 +542,14 @@ MUST serve schemas from a two-tier (in-memory then persistent) cache with warm-o
 `SchemaCacheHandler` MUST serve schemas from a two-tier cache: a static in-memory cache checked first, then a persistent cache table, falling back to a mapper load that warms both tiers on miss. `RegisterCacheHandler` and `SchemaCacheHandler::invalidate()` MUST provide canonical invalidation entry points called by the runtime-schema-api CRUD controllers after a successful mapper round-trip; after invalidation the next read in the same PHP worker MUST observe a fresh database load, with both the in-memory tier and the mapper's request-scoped find-cache dropped. Cache failures MUST be logged and MUST NOT abort the surrounding operation.
 
 #### Scenario: Schema warm-on-miss populates both tiers
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema 7 is in neither the memory nor the persistent cache
 - **WHEN** `getSchema(7)` is called
 - **THEN** the schema MUST be loaded from the mapper and written to both the persistent cache and the in-memory cache
 - **AND** a subsequent `getSchema(7)` in the same worker MUST be served from the memory tier
 
 #### Scenario: Invalidation forces a fresh read
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema 7 is cached and the runtime-schema-api updates it
 - **WHEN** `SchemaCacheHandler::invalidate(7)` is called
 - **THEN** the persistent cache row, the in-memory entry, and the mapper find-cache for schema 7 MUST all be dropped
@@ -519,17 +576,20 @@ enforce:
   (DI-tag shape only — the validator does NOT attempt to resolve the tag).
 
 #### Scenario: Annotation absent — no errors
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema definition without an `x-openregister-lifecycle` key
 - **WHEN** `LifecycleAnnotationValidator::validate()` is invoked
 - **THEN** the method MUST return an empty array
 
 #### Scenario: Missing required top-level key
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation `{"field": "status", "initial": "draft"}` (no `transitions`)
 - **WHEN** the annotation is validated
 - **THEN** the result MUST contain an entry with code `lifecycle-missing-key`
   and a message naming `transitions` as the missing key
 
 #### Scenario: Initial state not in field enum
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `properties.status.enum = ["draft", "open"]` and an
   annotation whose `initial` is `"closed"`
 - **WHEN** the annotation is validated
@@ -537,6 +597,7 @@ enforce:
   `lifecycle-initial-not-in-enum` referencing the offending value
 
 #### Scenario: Transition `to` not in enum
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `properties.status.enum = ["draft", "open"]` and a
   transition `{"open": {"from": ["draft"], "to": "closed"}}`
 - **WHEN** the annotation is validated
@@ -544,6 +605,7 @@ enforce:
   `lifecycle-to-not-in-enum`
 
 #### Scenario: `requires` shape check only
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `"requires": "decidesk.meeting.openGuard"`
 - **WHEN** the annotation is validated
 - **THEN** the result MUST NOT contain a tag-resolution error — the validator
@@ -574,6 +636,7 @@ The engine MUST NOT bypass the standard save pipeline; transitions inherit
 validation, audit, and event behaviour from REQ-001..005.
 
 #### Scenario: Successful transition
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object in state `"draft"` and a transition `open` with
   `from: ["draft"], to: "open"`
 - **AND** the caller has `update` permission on the object
@@ -583,6 +646,7 @@ validation, audit, and event behaviour from REQ-001..005.
   MUST be dispatched
 
 #### Scenario: Transition rejected when current state not in `from`
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object in state `"closed"` and a transition `open` declaring
   `from: ["draft"]`
 - **WHEN** `TransitionEngine::transition($objectId, "open")` is invoked
@@ -591,12 +655,14 @@ validation, audit, and event behaviour from REQ-001..005.
 - **AND** no save MUST occur and no `ObjectTransitionedEvent` MUST be dispatched
 
 #### Scenario: Transition denied by RBAC
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller without `update` permission on the target object
 - **WHEN** `TransitionEngine::transition()` is invoked
 - **THEN** a `NotAuthorizedException` MUST be thrown before the annotation is
   read or the object is saved
 
 #### Scenario: Schema does not declare lifecycle
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose schema has no `x-openregister-lifecycle` annotation
 - **WHEN** `TransitionEngine::transition()` is invoked
 - **THEN** a `RuntimeException` MUST be thrown naming the schema slug
@@ -623,12 +689,14 @@ injected via constructor (`IServerContainer`) to keep `lib/` free of static
 server accessors.
 
 #### Scenario: Tag resolves from OR app container
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a guard service `my.guard` registered in the OR app container
 - **WHEN** `LifecycleGuardRegistry::resolve("my.guard")` is invoked
 - **THEN** the registered `LifecycleGuardInterface` instance MUST be returned
 - **AND** a second invocation with the same tag MUST return the cached instance
 
 #### Scenario: Tag falls back to server container
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a guard FQCN `Acme\\Guard\\OpenGuard` autowirable by Nextcloud
   but not registered in the OR app container
 - **WHEN** `LifecycleGuardRegistry::resolve("Acme\\\\Guard\\\\OpenGuard")` is invoked
@@ -636,6 +704,7 @@ server accessors.
   returned
 
 #### Scenario: Unresolvable tag fails closed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a tag that neither container can resolve
 - **WHEN** `resolve()` is invoked
 - **THEN** a `RuntimeException` MUST be thrown whose message names the tag
@@ -643,6 +712,7 @@ server accessors.
   resolution errors from each container
 
 #### Scenario: Resolved service does not implement the interface
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a service registered under a tag that does NOT implement
   `LifecycleGuardInterface`
 - **WHEN** `resolve()` is invoked with that tag
@@ -662,15 +732,18 @@ the inbound `$object` payload; side effects (notifications, cascades,
 derived-field maintenance) belong on `ObjectTransitionedEvent` listeners.
 
 #### Scenario: Allow factory
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **WHEN** `GuardResult::allow()` is called
 - **THEN** the returned instance MUST report `isAllowed() === true`
 
 #### Scenario: Deny factory carries message
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **WHEN** `GuardResult::deny("Meeting is not in draft state")` is called
 - **THEN** the returned instance MUST report `isAllowed() === false`
 - **AND** the deny message MUST be retrievable for surfacing in the response
 
 #### Scenario: Guard contract receives loaded object, action, and userId
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a guard implementing `LifecycleGuardInterface::check()`
 - **WHEN** invoked from a transition flow
 - **THEN** the guard MUST receive the loaded object payload, the action name,
@@ -689,6 +762,7 @@ When the caller omits one or both of `$register` / `$schema`, the legacy unscope
 The audit-trail row recorded by the scoped delete MUST capture both the `register` and `schema` of the deleted object, so the audit log distinguishes "deleted UUID X from `gemeente`/`meldingen`" from "deleted UUID X from `landelijk`/`meldingen`" even when the UUID is identical.
 
 #### Scenario: Scoped delete refuses cross-scope UUID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with UUID `abc-123` exists in magic table `oc_openregister_table_1_5` (register `openconnector`, schema `source`)
 - **AND** no object with UUID `abc-123` exists in register `softwarecatalogus` / schema `application`
 - **WHEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123', register: 'softwarecatalogus', schema: 'application')`
@@ -697,6 +771,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 - **AND** no audit-trail row MUST be recorded
 
 #### Scenario: Scoped delete succeeds when UUID is in the requested scope
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with UUID `abc-123` exists in magic table for register `openconnector` / schema `source`
 - **WHEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123', register: 'openconnector', schema: 'source')`
 - **THEN** the pipeline MUST locate the object via the scoped `MagicMapper::find()` path (no cross-table scan)
@@ -704,6 +779,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 - **AND** an audit-trail row MUST be recorded with `register=openconnector` and `schema=source`
 
 #### Scenario: Cross-magic-table UUID collision touches only the matching scope
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** two distinct objects share UUID `dup-uuid`: one in register `A` / schema `X`, another in register `B` / schema `Y`
 - **WHEN** a caller invokes `ObjectService::deleteObject(uuid: 'dup-uuid', register: 'B', schema: 'Y')`
 - **THEN** only the row in the `(B, Y)` magic table MUST be deleted
@@ -717,6 +793,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 - **AND** the docblock `@deprecated` notice MUST point callers at the scoped form
 
 #### Scenario: Adapter forwards bound scope to the service
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `ObjectServiceMapperAdapter` bound to register `openconnector` / schema `source`
 - **AND** an object with UUID `abc-123` in a different scope (register `softwarecatalogus` / schema `application`)
 - **WHEN** the adapter's `delete(['id' => 'abc-123'])` is called
@@ -744,12 +821,14 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 (additive); the gate SHALL only be evaluated when the key is present.
 
 #### Scenario: Member of an authorized group may perform the transition
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a transition declaring `"authorization": ["vergunningverleners"]`
 - **AND** the caller belongs to the `vergunningverleners` Nextcloud group
 - **WHEN** the caller saves the object with the transition's target lifecycle value
 - **THEN** the transition is applied and no authorization error is raised
 
 #### Scenario: Non-member is rejected fail-closed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a transition declaring `"authorization": ["vergunningverleners"]`
 - **AND** the caller does NOT belong to that group and is not `admin`
 - **WHEN** the caller attempts the transition via saveObject
@@ -757,12 +836,14 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 - **AND** the lifecycle field is not changed
 
 #### Scenario: Anonymous caller is denied
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a non-empty `authorization` list
 - **AND** there is no authenticated user
 - **WHEN** the transition is attempted
 - **THEN** the update is rejected with code `lifecycle-transition-unauthorized`
 
 #### Scenario: Named role expands to assigned groups
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `"authorization": [{ "role": "handler" }]`
 - **AND** the schema's `authorization.roles.handler` lists `["vergunningverleners"]`
 - **AND** the caller belongs to `vergunningverleners`
@@ -770,6 +851,7 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 - **THEN** the transition is applied
 
 #### Scenario: A transition without authorization is unaffected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with no `authorization` key
 - **WHEN** an otherwise-valid transition is attempted by any authenticated caller
 - **THEN** no authorization gate is evaluated and the transition proceeds
@@ -784,11 +866,13 @@ runtime transition enforcement, and SHALL NOT change behavior for schemas alread
 authored with `field` and array `from`.
 
 #### Scenario: property alias drives enforcement
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation authored with `"property": "lifecycle"` and no `field`
 - **WHEN** an illegal transition is attempted on save
 - **THEN** it is rejected with code `lifecycle-invalid-transition`
 
 #### Scenario: string from is honored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `"from": "concept"` (a string, not an array)
 - **WHEN** an object in state `concept` transitions to that transition's target
 - **THEN** the transition is accepted as a valid `from` match
@@ -821,33 +905,39 @@ SHALL be the SAME code path, so a client can only apply a `move-to-<uuid>` actio
 the current graph state offers.
 
 #### Scenario: Forward move offers only the next status
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `case` object whose `status` is `Ontvangen` (order 1) and whose graph declares `allowedMoves: forward`
 - **AND** sibling `statusType` objects `Ontvangen` (1), `In behandeling` (2), `Afgehandeld` (3) all scoped to the case's `caseType`
 - **WHEN** `availableActions()` is called for the object
 - **THEN** the result MUST contain exactly one action `move-to-<InBehandelingUuid>` targeting `In behandeling`
 
 #### Scenario: Adjacent move offers previous and next status
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same object at `status` `In behandeling` (order 2) with `allowedMoves: adjacent`
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST contain exactly two actions targeting `Ontvangen` (order 1) and `Afgehandeld` (order 3)
 
 #### Scenario: Any move offers every other sibling
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same object at `status` `In behandeling` with `allowedMoves: any`
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST contain one action per sibling except the current one
 
 #### Scenario: Applying a derived transition mutates and saves the object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `case` object at `status` `Ontvangen` with `allowedMoves: forward`
 - **WHEN** `transition()` is called with action `move-to-<InBehandelingUuid>`
 - **THEN** the object's `status` MUST be saved as the `In behandeling` UUID through the standard object save path
 - **AND** an `ObjectTransitionedEvent` MUST be dispatched with `from` = the `Ontvangen` UUID and `to` = the `In behandeling` UUID
 
 #### Scenario: A target the graph does not allow is rejected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `case` object at `status` `Ontvangen` with `allowedMoves: forward`
 - **WHEN** `transition()` is called with action `move-to-<AfgehandeldUuid>` (order 3, not adjacent)
 - **THEN** the transition MUST be rejected and the object's `status` MUST NOT change
 
 #### Scenario: Object without a parent reference yields no actions
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `case` object whose `parentFrom` property is empty
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST be an empty list
@@ -861,11 +951,13 @@ Under `allowedMoves` `any`, terminality SHALL be advisory and the engine SHALL s
 offer moves to the other siblings.
 
 #### Scenario: Final state blocks forward and adjacent moves
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `case` object at `status` `Afgehandeld` whose `statusType.isFinal` is true, with `allowedMoves: forward`
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST be an empty list
 
 #### Scenario: Any mode overrides terminal lockout
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same final-state object but with `allowedMoves: any`
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST contain actions targeting the non-final siblings
@@ -879,6 +971,7 @@ both `availableActions()` and `transition()`. Schemas declaring only
 `transitions` SHALL behave exactly as before this change (no regression).
 
 #### Scenario: Both declared uses static path
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema declaring both a non-empty `transitions` map and a `graph` block
 - **WHEN** `availableActions()` is called for an object of that schema
 - **THEN** the actions MUST be derived from the static `transitions` map only
@@ -904,11 +997,13 @@ objects — existence is a runtime concern. Validation errors SHALL use the exis
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
 
 #### Scenario: Invalid allowedMoves is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `graph` block whose `allowedMoves` is `sideways`
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return an error identifying the invalid `allowedMoves` value
 
 #### Scenario: Missing graph key is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `graph` block missing `parentField`
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return an error identifying the missing key
@@ -932,6 +1027,7 @@ transition), and the legacy literal-string `initial` form SHALL keep its existin
 static-mode semantics unchanged (no auto-seed behaviour change for static schemas).
 
 #### Scenario: Empty lifecycle field is seeded from the parent on create
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `case` schema declaring `initial: { "from": "caseType", "field": "initialStatus" }`
 - **AND** a create payload whose `caseType` references an `Omgevingsvergunning` case type with `initialStatus` = the `Ontvangen` UUID and whose `status` is empty
 - **WHEN** the object is created
@@ -939,17 +1035,20 @@ static-mode semantics unchanged (no auto-seed behaviour change for static schema
 - **AND** no `ObjectTransitionedEvent` MUST be dispatched for the seed
 
 #### Scenario: Explicitly provided value is not overwritten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same schema and a create payload whose `status` is explicitly set to the `In behandeling` UUID
 - **WHEN** the object is created
 - **THEN** the persisted object's `status` MUST equal the `In behandeling` UUID (the client-supplied value wins)
 
 #### Scenario: Missing parent reference makes the seed a no-op
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same schema and a create payload with an empty `caseType` and an empty `status`
 - **WHEN** the object is created
 - **THEN** the seed step MUST be a no-op and the `status` field MUST remain unset
 - **AND** normal schema validation MUST still apply to the unset field
 
 #### Scenario: Parent without an initial status makes the seed a no-op
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same schema and a create payload whose `caseType` references a parent whose `initialStatus` is empty
 - **WHEN** the object is created
 - **THEN** the seed step MUST be a no-op and the `status` field MUST remain unset
@@ -978,17 +1077,20 @@ normalised through the same code that normalises a static transition's declared
 path will accept.
 
 #### Scenario: Provider answer is published
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a `provider` tag and no static `transitions`
 - **WHEN** `availableActions()` is called for an object of that schema
 - **THEN** the response MUST contain the actions the registered provider answered, in the order it answered them
 
 #### Scenario: Static transitions take precedence over a provider
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema declaring both a non-empty `transitions` map and a `provider` tag
 - **WHEN** `availableActions()` is called for an object of that schema
 - **THEN** the actions MUST be derived from the static `transitions` map only
 - **AND** the provider MUST NOT be resolved
 
 #### Scenario: Provider inputs are normalised onto the published contract
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a provider that answers an action whose `inputs` list contains an entry naming no field
 - **WHEN** `availableActions()` is called
 - **THEN** that entry MUST be dropped and the remaining entries MUST be published as `{field, required}` pairs
@@ -1050,6 +1152,7 @@ graph mode is documented as unenforced and this is not.
 this one is still drained and still wins the entity that is answered.
 
 #### Scenario: A provider-mode schema takes the move it offered
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a `provider` tag and no static `transitions`
 - **AND** a registered provider that published an action for the object's current state
 - **WHEN** a client posts that action to the transition endpoint
@@ -1058,12 +1161,14 @@ this one is still drained and still wins the entity that is answered.
 - **AND** the response MUST be the object as re-read after the provider's write
 
 #### Scenario: Static transitions take precedence over a provider on the write path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema declaring both a non-empty `transitions` map and a `provider` tag
 - **WHEN** a declared static action is posted to the transition endpoint
 - **THEN** the static transition MUST be applied through `ObjectService::saveObject()`
 - **AND** the provider MUST NOT be resolved
 
 #### Scenario: The transitioned event names the state the object actually reached
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a provider whose report does not name a target state
 - **WHEN** its move is applied
 - **THEN** the dispatched `ObjectTransitionedEvent` MUST carry the lifecycle field of the re-read object as `to`
@@ -1112,29 +1217,34 @@ provider is reported to someone, and a missing object is not retried at all.
 collapses one status into another.
 
 #### Scenario: A refused move answers 422 with the provider's sentence
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a registered provider whose `execute()` throws a `RuntimeException` explaining why the move is refused
 - **WHEN** a client posts that action to the transition endpoint
 - **THEN** the response status MUST be 422 and the body MUST carry the provider's message
 - **AND** no `ObjectTransitionedEvent` MUST be dispatched
 
 #### Scenario: A broken provider answers 502 on the write path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a registered provider whose `execute()` throws a `TypeError`
 - **WHEN** a client posts an action to the transition endpoint
 - **THEN** the failure MUST be logged and raised as `LifecycleProviderException`
 - **AND** the response status MUST be 502, never 422
 
 #### Scenario: A missing object answers 404 on the write path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object id that resolves to nothing
 - **WHEN** a client posts an action to the transition endpoint
 - **THEN** the response status MUST be 404, distinct from the 422 a refused move answers
 
 #### Scenario: Unresolvable provider answers 502
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema declaring a `provider` tag that no app has registered
 - **WHEN** a client calls the available-actions endpoint for an object of that schema
 - **THEN** the response status MUST be 502
 - **AND** the response MUST NOT contain an empty `actions` list
 
 #### Scenario: Provider with no moves answers an empty list
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a registered provider that answers an empty list for the object's current state
 - **WHEN** a client calls the available-actions endpoint
 - **THEN** the response status MUST be 200 and `actions` MUST be an empty list
@@ -1161,11 +1271,13 @@ second mode and SHALL NOT be refused.
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
 
 #### Scenario: Empty provider is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation whose `provider` is an empty string
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return `lifecycle-provider-invalid`
 
 #### Scenario: Two modes on one field are rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation declaring both `provider` and a non-empty `transitions` map
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return `lifecycle-provider-mode-conflict`
@@ -1216,23 +1328,27 @@ NOT be silently dropped — silent no-op is the exact defect this requirement
 eliminates.
 
 #### Scenario: A declared action runs on a list-form transition
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema whose `activate` transition (draft → active) declares `actions: [{ "action": "set-fields", "actionParameters": { "activatedAt": "@now" } }]`
 - **AND** an object whose lifecycle field is edited from `draft` to `active` through an ordinary `saveObject()` (no `TransitionEngine` call)
 - **WHEN** the `ObjectUpdatingEvent` fires
 - **THEN** the `set-fields` action MUST run and `activatedAt` MUST be stamped onto the object payload that is persisted
 
 #### Scenario: A declared action naming a missing handler fails loudly
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a transition that declares `actions: [{ "action": "phantom-materialiser" }]` with no service registered under `phantom-materialiser`
 - **WHEN** that transition is attempted
 - **THEN** `LifecycleActionRegistry::resolve()` MUST throw a `RuntimeException` naming the unregistered action
 - **AND** the exception MUST propagate out of `LifecycleActionListener` (aborting the save), never a silent no-op
 
 #### Scenario: A blocked transition runs no actions
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a transition whose `ObjectUpdatingEvent` has already been rejected or blocked by a prior listener (propagation stopped)
 - **WHEN** `LifecycleActionListener::handle()` runs
 - **THEN** it MUST return without resolving or running any action
 
 #### Scenario: An action condition that does not hold is skipped
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an action declaring `condition: "@self.settlementMode == 'reimbursable'"` on a transition
 - **AND** the transitioning object's `settlementMode` is `passthrough`
 - **WHEN** the executor runs the transition's actions
@@ -1242,21 +1358,25 @@ eliminates.
 An app that lets a person author a state machine as an object (a process template, not a schema annotation) MUST be able to validate that graph through `LifecycleTransitionsValidator::validate(states, initial, transitions, knownGuards)` without wrapping it in a schema. The method MUST return a list of `{code, message}` errors, empty when the graph is valid, and MUST refuse: no named state (`lifecycle-states-empty`), a missing or undeclared initial state (`lifecycle-initial-missing`, `lifecycle-initial-not-declared`), a transition that is not an object or lacks `from` or `to` (`lifecycle-transition-malformed`, `lifecycle-from-missing`, `lifecycle-to-missing`), an endpoint that is not a declared state (`lifecycle-from-not-declared`, `lifecycle-to-not-declared`), a declared state no transition starts or ends in that is not the initial state (`lifecycle-state-unreachable`), and, when the app passes its guard catalogue, a guard token outside it (`lifecycle-guard-unknown`). The unreachable rule MUST NOT be applied to `x-openregister-lifecycle` schema annotations, where an enum value nothing moves to is a legitimate legacy value and refusing it would stop shipped schemas from importing.
 
 #### Scenario: A state no transition touches is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** states `draft`, `decided` and `orphan`, initial state `draft`, and one transition from `draft` to `decided`
 - **WHEN** the app validates the graph
 - **THEN** the result MUST hold exactly one error, code `lifecycle-state-unreachable`, whose message names `orphan`
 
 #### Scenario: A dangling transition is refused by name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** states `draft` and `decided` and a transition from `decided` to `ghost`
 - **WHEN** the app validates the graph
 - **THEN** the result MUST hold `lifecycle-to-not-declared` with a message naming `ghost`
 
 #### Scenario: A guard token outside the catalogue is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring guards `quorum_met` and `made_up_token`, and the catalogue `quorum_met`
 - **WHEN** the app validates the graph with that catalogue
 - **THEN** the result MUST hold `lifecycle-guard-unknown` naming `made_up_token`, so a typo never disables a guard
 
 #### Scenario: Without a catalogue guards are only shape-checked
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition whose `guards` is a list of non-empty strings
 - **WHEN** the app validates the graph without a catalogue
 - **THEN** the guards MUST be accepted, and a `guards` value that is not a list MUST be refused with `lifecycle-guards-malformed`
@@ -1270,6 +1390,7 @@ lifecycle does not declare, and a transition `inputs` entry naming a field
 `hidden` in the target state.
 
 #### Scenario: an unknown field is refused at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a lifecycle whose state `open` requires field `outcome` and a schema without `outcome`
 - **WHEN** the schema is saved
@@ -1286,18 +1407,21 @@ message where one is given. Schema-save validation SHALL refuse a
 condition naming a property the schema does not declare.
 
 #### Scenario: one rule guards every path into a state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a state `besloten` whose entry condition requires `besluit` to be present, reachable by three transitions
 - **WHEN** an object without `besluit` is moved into it by any of the three
 - **THEN** the move is refused and the refusal names `besluit`
 
 #### Scenario: the failing clause is named
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an entry condition grouping two clauses with and
 - **WHEN** the second clause is false
 - **THEN** the refusal names the second clause
 
 #### Scenario: a condition on an undeclared property is refused at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an exit condition naming a property the schema does not declare
 - **WHEN** the schema is saved
@@ -1325,6 +1449,7 @@ handling and the SET_NULL → SET_DEFAULT → CASCADE (deepest first) execution
 order are unchanged.
 
 #### Scenario: CASCADE targets are soft-deleted with batched statements
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a deletion analysis with N CASCADE targets stored in one magic table
 - **WHEN** `applyDeletionActions()` runs
 - **THEN** the targets are resolved with one batched cross-table lookup
@@ -1334,6 +1459,7 @@ order are unchanged.
 - **AND** N audit rows are persisted with one multi-row INSERT
 
 #### Scenario: Batch misses keep the per-object pipeline
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a deletion analysis where one CASCADE target UUID is not found by the
   batched lookup
 - **WHEN** `applyDeletionActions()` runs
@@ -1342,12 +1468,14 @@ order are unchanged.
 - **AND** the resolved targets are still handled by the batched statements
 
 #### Scenario: Batch failure falls back to the per-object pipeline
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the batched lookup or the batched soft-delete write fails
 - **WHEN** `applyDeletionActions()` continues
 - **THEN** every CASCADE target is retried through the legacy per-object
   pipeline and no exception escapes
 
 #### Scenario: Non-CASCADE actions are untouched
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a deletion analysis with SET_NULL and SET_DEFAULT targets
 - **WHEN** `applyDeletionActions()` runs
 - **THEN** those targets are processed per object exactly as before, before any
@@ -1364,6 +1492,7 @@ subject, its `update` check on the subject, and RBAC and the organisation
 filter on the lifecycle save, and nothing else.
 
 #### Scenario: the normal path still refuses a caller without rights
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a draft object the session user may not read or update
 - **WHEN** the user's request runs the transition through `transition()`
@@ -1378,6 +1507,7 @@ filter on the lifecycle save, and nothing else.
 - @e2e exclude {server-side entry point with no HTTP route, covered by TransitionEngineAsSystemTest}
 
 #### Scenario: an app must name itself
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `transitionAsSystem()` is called with an empty app id
 - **THEN** it is refused before the object is read
@@ -1415,12 +1545,14 @@ such mark. Each system transition SHALL also be logged at info level with
 the app, the caller, the object and the action.
 
 #### Scenario: the audit row names both
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an app runs a transition through `transitionAsSystem()` for user `learner-1`
 - **WHEN** the audit row of that write is built
 - **THEN** its user is `learner-1` and its change set carries `transitionAsSystem` with the app id
 
 #### Scenario: the mark does not outlive the write
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a system transition that finished, or was refused
 - **WHEN** the same object is saved again in the same request
@@ -1432,12 +1564,14 @@ No controller SHALL call `transitionAsSystem()`, and nothing in the
 transition payload SHALL select the system path.
 
 #### Scenario: the payload cannot ask for it
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a caller without rights on the object
 - **WHEN** the transition endpoint is called with `_rbac`, `asSystem` or `app` in the payload
 - **THEN** the transition is refused as for any caller without rights
 
 #### Scenario: no controller calls it
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the source under `lib/` is searched for calls to `transitionAsSystem()`
 - **THEN** none is found under `lib/Controller`
@@ -1479,18 +1613,21 @@ take them, or what any existing declared guard, authorization gate or
 `actions[]` entry does.
 
 #### Scenario: A transition with no declared inputs rejects a payload
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `approve` transition declares no `inputs`
 - **WHEN** the transition is applied with a payload containing one field
 - **THEN** the call MUST be rejected naming that field as undeclared
 - **AND** the object's lifecycle field MUST be unchanged
 
 #### Scenario: A declared required input is enforced
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `reject` transition declaring `inputs: [{"field": "reason", "required": true}]`
 - **WHEN** the transition is applied with an empty payload
 - **THEN** the call MUST be rejected naming `reason` as a missing required input
 - **AND** the response MUST carry that field name machine-readably
 
 #### Scenario: An accepted value is still validated by the schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `reject` transition declaring `reason` as an input, where the
   schema constrains `reason` to an enumerated set
 - **WHEN** the transition is applied with a `reason` outside that set
@@ -1498,6 +1635,7 @@ take them, or what any existing declared guard, authorization gate or
 - **AND** the object's lifecycle field MUST be unchanged
 
 #### Scenario: An accepted value cannot overwrite a read-only property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring an input naming a property the schema marks
   read-only
 - **WHEN** the transition is applied supplying that property
@@ -1527,18 +1665,21 @@ what a transition accepts MUST NOT be reachable by a caller who may not read
 the object.
 
 #### Scenario: A declaring transition publishes its fields
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema whose `reject` transition declares two inputs, one required
 - **AND** an object in a state from which `reject` is available
 - **WHEN** the available-actions endpoint is called for that object
 - **THEN** the `reject` action MUST carry both field names with their required flags
 
 #### Scenario: A non-declaring transition publishes an empty list
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a transition declaring no `inputs`
 - **WHEN** the available-actions endpoint is called
 - **THEN** that action MUST carry an empty inputs list
 - **AND** the key MUST be present
 
 #### Scenario: A caller without read permission still learns nothing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user without read permission on an object
 - **WHEN** they call the available-actions endpoint for it
 - **THEN** the call MUST be refused
@@ -1564,6 +1705,7 @@ object events, and SHALL therefore fire no automatic transition. Seeding is not 
 automatic move on seed data has no one to act as.
 
 #### Scenario: An automatic transition fires after an update and the response carries the new state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition `beslissen` with `from: ["in-behandeling"]`, `to: "besloten"` and `autoWhen: { "!!": { "var": "object.motivering" } }`
 - **AND** an object in state `in-behandeling` without a `motivering`
 - **WHEN** the object is updated through an ordinary object save that sets a non-empty `motivering`
@@ -1571,17 +1713,20 @@ automatic move on seed data has no one to act as.
 - **AND** a fresh read of the object MUST return `besloten`
 
 #### Scenario: An automatic transition fires after a create
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same transition and a schema whose declared `initial` state is `in-behandeling`
 - **WHEN** an object is created carrying a non-empty `motivering`
 - **THEN** the response to the create MUST carry the lifecycle value `besloten`
 
 #### Scenario: An automatic transition does not fire while its rule does not hold
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same transition
 - **WHEN** an object in state `in-behandeling` is updated without a `motivering`
 - **THEN** the response MUST carry the lifecycle value `in-behandeling`
 - **AND** no transition MUST be applied
 
 #### Scenario: A transition without autoWhen never fires automatically
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring no `autoWhen`
 - **WHEN** an object in its `from` state is saved
 - **THEN** no transition MUST be applied and the lifecycle value MUST be unchanged
@@ -1593,6 +1738,7 @@ automatic move on seed data has no one to act as.
 - **THEN** that transition MUST NOT fire
 
 #### Scenario: A write inside a system operation fires no automatic transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition whose `autoWhen` holds
 - **WHEN** the object is written inside a system operation
 - **THEN** no automatic transition MUST be applied
@@ -1615,6 +1761,7 @@ A transition declaring a required input cannot be fired automatically, because a
 carries no payload. That declaration is refused at schema-save time; see the validation requirement.
 
 #### Scenario: An automatic transition refused by its condition leaves the triggering write intact
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds and a `condition` that does not hold
 - **WHEN** an object in its `from` state is saved with other field changes
 - **THEN** the save MUST succeed and its field changes MUST be stored
@@ -1622,17 +1769,20 @@ carries no payload. That declaration is refused at schema-save time; see the val
 - **AND** no transition MUST be applied
 
 #### Scenario: An automatic transition refused by its authorization list is not applied
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds and an `authorization` list naming a group the saving user is not in
 - **WHEN** that user saves the object
 - **THEN** the save MUST succeed and the transition MUST NOT be applied
 - **AND** a warning MUST be logged carrying the code `lifecycle-transition-unauthorized`
 
 #### Scenario: A denying guard stops the automatic transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds and a `requires` guard that denies
 - **WHEN** the object is saved
 - **THEN** the transition MUST NOT be applied and a warning MUST be logged carrying the code `lifecycle-guard-denied`
 
 #### Scenario: An automatic transition runs its declared actions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds and a declared `actions[]` entry
 - **WHEN** the automatic transition is applied
 - **THEN** that action MUST run exactly as it runs for the same transition fired by name
@@ -1655,11 +1805,13 @@ transition SHALL be dispatched before that of the automatic transition, so a lis
 the order they happened.
 
 #### Scenario: The named-transition route returns the state an automatic transition reached
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a manual transition `indienen` from `concept` to `ingediend`, and a transition `beoordelen` from `ingediend` to `in-beoordeling` whose `autoWhen` holds
 - **WHEN** `POST /api/objects/{id}/transition` is called with action `indienen`
 - **THEN** the response MUST carry the lifecycle value `in-beoordeling`
 
 #### Scenario: The triggering write's audit row precedes the automatic one
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a save that makes an automatic transition hold
 - **WHEN** both writes have been applied
 - **THEN** the audit row of the triggering save MUST precede the audit row of the automatic transition
@@ -1671,11 +1823,13 @@ the order they happened.
 - **THEN** the stored lifecycle value MUST be the one the automatic transition reached
 
 #### Scenario: The named transition's event precedes the automatic transition's event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a named transition whose save makes an automatic transition hold
 - **WHEN** both have been applied
 - **THEN** `ObjectTransitionedEvent` for the named transition MUST be dispatched before `ObjectTransitionedEvent` for the automatic one
 
 #### Scenario: An exception while applying an automatic transition does not fail the request
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds, whose application raises an exception
 - **WHEN** the object is saved
 - **THEN** the save MUST answer with the status it would have had without the automatic transition
@@ -1705,28 +1859,33 @@ A move decided outside a request-scoped save SHALL still be queued, because ther
 point for it.
 
 #### Scenario: An absent executionMode runs sync
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `autoWhen` and no `executionMode`
 - **WHEN** its rule holds after a save
 - **THEN** it MUST be applied before the response is produced
 
 #### Scenario: An async automatic transition is applied off-request
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a transition declaring `autoWhen` and `executionMode: "async"` whose rule holds after a save
 - **WHEN** the save's response is produced
 - **THEN** the response MUST carry the unchanged lifecycle value
 - **AND** once the queued move is processed, the object MUST carry the transition's `to` value
 
 #### Scenario: A queued move is dropped when the object changed in between
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a queued `async` automatic transition
 - **AND** a later write to the same object before the queue is processed
 - **WHEN** the queued move is processed
 - **THEN** it MUST NOT be applied
 
 #### Scenario: A write outside a request-scoped save queues its automatic transitions
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `sync` transition whose rule holds after a bulk save
 - **WHEN** the bulk save completes
 - **THEN** the automatic transition MUST be queued and applied off-request
 
 #### Scenario: An unrecognised stored executionMode does not fire
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored transition whose `executionMode` is neither `sync` nor `async`
 - **WHEN** its rule holds after a save
 - **THEN** it MUST NOT fire and a warning MUST be logged naming the transition
@@ -1753,23 +1912,27 @@ the job applying it SHALL continue the same pass rather than start a new one. A 
 the cap by crossing into a background job.
 
 #### Scenario: A chain of automatic transitions continues in the same pass
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** transitions `a` from `stap-1` to `stap-2` and `b` from `stap-2` to `stap-3`, both `sync` with an `autoWhen` that holds
 - **WHEN** an object in `stap-1` is saved
 - **THEN** the response MUST carry the lifecycle value `stap-3`
 
 #### Scenario: A ping-pong between two states stops at the first revisit
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition from `heen` to `terug` and a transition from `terug` to `heen`, both with an `autoWhen` that always holds
 - **WHEN** an object in `heen` is saved
 - **THEN** exactly one automatic transition MUST be applied
 - **AND** the response MUST carry the lifecycle value `terug`
 
 #### Scenario: A chain longer than the ceiling stops at ten moves
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** twelve states `s0` to `s11` and eleven transitions each moving one state forward, all with an `autoWhen` that always holds
 - **WHEN** an object in `s0` is saved
 - **THEN** exactly ten automatic transitions MUST be applied
 - **AND** the response MUST carry the lifecycle value `s10`
 
 #### Scenario: A cut is logged at error level with the chain
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a pass cut by either limit
 - **WHEN** the cut happens
 - **THEN** one error-level log line MUST name the schema, the object, the limit and the transitions applied
@@ -1782,7 +1945,6 @@ the cap by crossing into a background job.
 
 ### Requirement: The `autoWhen` document is the condition document, read when the move is decided
 
-@e2e exclude document construction is internal, covered by PHPUnit
 
 An `autoWhen` SHALL be evaluated against the same four top-level keys a transition `condition` reads,
 and against no others:
@@ -1804,28 +1966,31 @@ A reference to a key the document does not carry SHALL resolve to null. An expre
 evaluated SHALL count as not holding, so an unevaluable rule never moves an object.
 
 #### Scenario: The rule reads the object as stored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an `autoWhen` referencing `object.motivering`
 - **WHEN** it is evaluated after a save that stored a `motivering`
 - **THEN** the reference MUST resolve to the stored value
 
 #### Scenario: The previous state is empty after a create
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an `autoWhen` referencing `previous.status`
 - **WHEN** it is evaluated after the object was created
 - **THEN** the reference MUST resolve to null
 
 #### Scenario: The transition key names the candidate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a candidate transition `beslissen` from `in-behandeling` to `besloten`
 - **WHEN** its `autoWhen` is evaluated
 - **THEN** `transition.action`, `transition.from` and `transition.to` MUST resolve to `beslissen`, `in-behandeling` and `besloten`
 
 #### Scenario: An unevaluable rule does not move the object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored `autoWhen` that cannot be evaluated for the object at hand
 - **WHEN** the object is saved
 - **THEN** the transition MUST NOT fire
 
 ### Requirement: An ambiguous or shadowed automatic transition MUST NOT fire
 
-@e2e exclude candidate selection is internal, covered by PHPUnit
 
 When more than one transition whose `from` contains the current value has an `autoWhen` that holds,
 OpenRegister SHALL fire none of them and SHALL log a warning naming every candidate. Declaration order
@@ -1837,17 +2002,20 @@ values and takes the first match, so it would enforce the earlier transition's g
 actions, not the automatic transition's. OpenRegister SHALL log a warning naming both transitions.
 
 #### Scenario: Two rules that hold at once fire nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** two transitions from `ontvangen`, each with an `autoWhen` that holds
 - **WHEN** an object in `ontvangen` is saved
 - **THEN** neither transition MUST be applied
 - **AND** one warning MUST name both transitions
 
 #### Scenario: One rule that holds beside one that does not fires
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** two transitions from `ontvangen`, of which only one has an `autoWhen` that holds
 - **WHEN** an object in `ontvangen` is saved
 - **THEN** exactly that transition MUST be applied
 
 #### Scenario: A shadowed automatic transition does not fire
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition `toewijzen` from `ontvangen` to `in-behandeling` with an `autoWhen` that holds
 - **AND** an earlier-declared transition `starten` from `ontvangen` to `in-behandeling`
 - **WHEN** an object in `ontvangen` is saved
@@ -1870,21 +2038,25 @@ triggering write had no identity, such as a CLI command without a session, the a
 SHALL act as no one, and any gate that requires an identity SHALL refuse it.
 
 #### Scenario: A sync move is authorized as the saving user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition with an `autoWhen` that holds and an `authorization` list naming group `behandelaars`
 - **WHEN** a member of `behandelaars` saves the object
 - **THEN** the transition MUST be applied and its audit row MUST name that user
 
 #### Scenario: A queued move acts as the captured user
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an `async` automatic transition decided on a save by user `behandelaar-1`
 - **WHEN** the queued move is applied
 - **THEN** it MUST be authorized and audited as `behandelaar-1`
 
 #### Scenario: A queued move for a disabled account is not applied
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an `async` automatic transition decided on a save by a user who is disabled before the move is processed
 - **WHEN** the queued move is processed
 - **THEN** it MUST NOT be applied and a warning MUST be logged
 
 #### Scenario: A session-less write gets no elevated automatic move
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a transition with an `autoWhen` that holds and an `authorization` list
 - **WHEN** the object is saved by a caller with no session
 - **THEN** the automatic transition MUST be refused and MUST NOT be applied
@@ -1902,17 +2074,20 @@ while attributing it to the identity it acted as. An auditor SHALL be able to te
 for from a move a rule made on that user's write.
 
 #### Scenario: The transition event carries the automatic flag
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an automatic transition that is applied
 - **WHEN** its `ObjectTransitionedEvent` is dispatched
 - **THEN** the event MUST report that the transition was automatic
 - **AND** the event for the same transition fired by name MUST report that it was not
 
 #### Scenario: A flow sees the automatic flag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a flow wired to the object state-change trigger
 - **WHEN** an automatic transition fires it
 - **THEN** the run context MUST carry the automatic flag
 
 #### Scenario: The audit row marks the automatic move
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an automatic transition that is applied on a save by user `behandelaar-1`
 - **WHEN** its audit row is read
 - **THEN** the row MUST identify the move as automatic, name the transition, and name `behandelaar-1`
@@ -1947,6 +2122,7 @@ Every test covering this requirement and the loop cap SHALL be proven to fail ag
 broken guard before it is accepted.
 
 #### Scenario: A scalar autoWhen is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `autoWhen: true`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-malformed` naming the transition
@@ -1958,41 +2134,49 @@ broken guard before it is accepted.
 - **AND** the message MUST point the author at the JSONLogic rule-object form
 
 #### Scenario: An unknown operator is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring an `autoWhen` rule object with an operator the expression engine does not know
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-malformed`
 
 #### Scenario: An unknown executionMode is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `executionMode: "background"`, and another declaring `executionMode: "SYNC"`
 - **WHEN** the schema is saved
 - **THEN** each MUST be refused with code `lifecycle-execution-mode-malformed`
 
 #### Scenario: An automatic transition with a required input is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `autoWhen` and `inputs: [{ "field": "motivering", "required": true }]`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-requires-input`
 
 #### Scenario: autoWhen on a graph block is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation declaring a `graph` block that carries `autoWhen`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-graph-unsupported`
 
 #### Scenario: A well-formed declaration passes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `autoWhen: { "!!": { "var": "object.motivering" } }` and `executionMode: "async"`
 - **WHEN** the schema is saved
 - **THEN** no automatic-transition error MUST be returned and the annotation's other rules MUST be unaffected
 
 #### Scenario: A malformed message stays advisory
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a valid `autoWhen` and a malformed `message`
 - **WHEN** the schema is saved
 - **THEN** the save MUST succeed with the existing `lifecycle-message-malformed` warning
 
 #### Scenario: A stored malformed autoWhen does not fire
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored transition whose `autoWhen` is a scalar, written by a path that skipped validation
 - **WHEN** an object in its `from` state is saved
 - **THEN** the transition MUST NOT fire and a warning MUST be logged
 
 #### Scenario: The validation and cap tests are proven to fail first
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the PHPUnit tests for this requirement and for the loop cap
 - **WHEN** the scalar refusal, the revisit rule and the ceiling are each deliberately removed
 - **THEN** the test guarding each MUST fail for that reason before it is restored
@@ -2034,12 +2218,14 @@ transition WITHOUT a `condition` key SHALL behave exactly as before; the key is
 additive and never required.
 
 #### Scenario: A condition that holds lets the transition through
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition `beslissen` with `from: ["in-behandeling"], to: "besloten"` and `condition: { "!!": { "var": "object.motivering" } }`
 - **AND** an object whose `motivering` is a non-empty string
 - **WHEN** the object's lifecycle field is saved as `besloten`
 - **THEN** the transition MUST be applied and no condition error MUST be raised
 
 #### Scenario: A condition that does not hold refuses the save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same transition
 - **AND** an object whose `motivering` is absent or empty
 - **WHEN** the transition is attempted
@@ -2048,12 +2234,14 @@ additive and never required.
 - **AND** no object write MUST occur
 
 #### Scenario: The declared message is what the caller sees
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `message: "Een besluit vereist een motivering."` whose condition does not hold
 - **WHEN** the transition is attempted
 - **THEN** the refusal MUST carry that message verbatim
 - **AND** the refusal MUST NOT contain the JSONLogic expression
 
 #### Scenario: A per-locale message is resolved to the caller's language
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `message: { "nl": "Een besluit vereist een motivering.", "en": "A decision requires a motivation." }` whose condition does not hold
 - **AND** a caller whose language is `nl`
 - **WHEN** the transition is attempted
@@ -2061,18 +2249,21 @@ additive and never required.
 - **AND** the same refusal for a caller whose language is `de`, which the map does not declare, MUST fall back to `defaultLocale` when declared, otherwise to `en`, otherwise to the first declared locale
 
 #### Scenario: A refused condition without a message still names the transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a `condition` and no `message` whose condition does not hold
 - **WHEN** the transition is attempted
 - **THEN** the refusal MUST carry code `lifecycle-condition-unmet` and the engine's generic message naming the transition action and the lifecycle field
 - **AND** that generic message MUST be produced through the app's translation layer, not as an untranslated literal
 
 #### Scenario: The named-action route is gated identically to a direct field edit
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a transition whose condition does not hold
 - **WHEN** the transition is requested through `POST /api/objects/{id}/transition`
 - **THEN** the request MUST be answered with HTTP 422 and the code `lifecycle-condition-unmet`
 - **AND** the same attempt made by editing the lifecycle field through an ordinary object save MUST be refused with the same code
 
 #### Scenario: A transition without a condition is unaffected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring no `condition` key
 - **WHEN** an otherwise valid transition is attempted
 - **THEN** no condition MUST be evaluated and the transition MUST proceed
@@ -2101,16 +2292,19 @@ document does not carry SHALL resolve to null and therefore refuse the
 transition, per the fail-closed rule below.
 
 #### Scenario: A condition reads a field of the object being written
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a condition `{ "!!": { "var": "object.motivering" } }`
 - **WHEN** the transition is evaluated for an object carrying a non-empty `motivering`
 - **THEN** the condition MUST hold
 
 #### Scenario: A condition compares the new value against the previous one
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a condition referencing `previous.bedrag` and `object.bedrag`
 - **WHEN** the transition is evaluated
 - **THEN** `previous.bedrag` MUST resolve to the stored value and `object.bedrag` to the value being written
 
 #### Scenario: A condition reads the caller's group membership
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a condition `{ "in": ["vergunningverleners", { "var": "user.groups" }] }`
 - **AND** a caller belonging to that Nextcloud group
 - **WHEN** the transition is evaluated
@@ -2118,11 +2312,13 @@ transition, per the fail-closed rule below.
 - **AND** for a caller with no session, `user.uid` MUST be an empty string and `user.groups` MUST be an empty list
 
 #### Scenario: A condition reads the matched transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a condition referencing `transition.action`, `transition.from` and `transition.to`
 - **WHEN** the transition `beslissen` moves `in-behandeling` to `besloten`
 - **THEN** those keys MUST resolve to `beslissen`, `in-behandeling` and `besloten` respectively
 
 #### Scenario: A flow-shaped reference does not resolve
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a condition referencing `json.motivering`
 - **WHEN** the transition is evaluated
 - **THEN** the reference MUST resolve to null and the transition MUST be refused with `lifecycle-condition-unmet`
@@ -2142,6 +2338,7 @@ precondition is not met MUST be refused before any such side channel runs, for
 the same reason `authorization` is already evaluated before `requires`.
 
 #### Scenario: An unauthorized caller is refused before the condition runs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring both a non-empty `authorization` list and a `condition`
 - **AND** a caller who satisfies neither
 - **WHEN** the transition is attempted
@@ -2149,12 +2346,14 @@ the same reason `authorization` is already evaluated before `requires`.
 - **AND** the condition MUST NOT be evaluated
 
 #### Scenario: An unmet condition is refused before the guard is resolved
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring both a `condition` that does not hold and a `requires` guard tag
 - **WHEN** the transition is attempted
 - **THEN** the refusal MUST carry code `lifecycle-condition-unmet`
 - **AND** the guard MUST NOT be resolved and its `check()` MUST NOT be invoked
 
 #### Scenario: A met condition still runs the guard
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a `condition` that holds and a `requires` guard that denies
 - **WHEN** the transition is attempted
 - **THEN** the refusal MUST carry code `lifecycle-guard-denied` with the guard's message
@@ -2199,12 +2398,14 @@ the passing case is green whether or not the engine refuses malformed
 expressions, and therefore proves nothing about this requirement.
 
 #### Scenario: A malformed condition is refused when the schema is saved
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a `condition` that is not a well-formed expression, such as an unknown operator
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with an error carrying code `lifecycle-condition-malformed` and naming the transition
 - **AND** the malformed expression MUST NOT be stored
 
 #### Scenario: A well-formed condition passes save-time validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `condition: { "!!": { "var": "object.motivering" } }`
 - **WHEN** the schema is saved
 - **THEN** no condition error MUST be returned
@@ -2218,22 +2419,26 @@ expressions, and therefore proves nothing about this requirement.
 - **AND** the `condition` an entry of `actions[]` declares MUST keep its existing string dialect and its existing behaviour, unchanged
 
 #### Scenario: A malformed message is refused at schema-save time
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring a `message` that is a number, an empty string, an empty map, a map whose only values are empty strings, or a map whose `defaultLocale` names an undeclared locale
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with an error carrying code `lifecycle-message-malformed`
 
 #### Scenario: Both message shapes pass save-time validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** one transition declaring `message: "Een besluit vereist een motivering."` and another declaring `message: { "nl": "…", "en": "…" }`
 - **WHEN** the schema is saved
 - **THEN** neither MUST produce a `lifecycle-message-malformed` error
 
 #### Scenario: A condition that cannot be evaluated at runtime refuses the transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored transition whose condition cannot be evaluated for the object at hand
 - **WHEN** the transition is attempted
 - **THEN** the save MUST be refused with `lifecycle-condition-unmet`
 - **AND** the transition MUST NOT be applied
 
 #### Scenario: The malformed-condition test is proven to fail before it is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the PHPUnit test asserting that a malformed condition is refused at schema-save time
 - **WHEN** the validation of the `condition` key is deliberately removed
 - **THEN** that test MUST fail
@@ -2271,17 +2476,20 @@ moves are validated on the ordinary save path. Until then the refusal keeps the
 gap visible to the author who would otherwise depend on it.
 
 #### Scenario: A condition on a graph block is refused at schema-save time
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation declaring a `graph` block that carries a `condition`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-condition-graph-unsupported`
 - **AND** the message MUST state that graph-mode conditions are not yet enforced
 
 #### Scenario: A graph-mode annotation without a condition is unaffected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an annotation declaring a `graph` block and no `condition`
 - **WHEN** the schema is saved
 - **THEN** it MUST validate exactly as it does today, with no new error
 
 #### Scenario: A static transition condition is unaffected by graph-mode refusal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema declaring both a non-empty `transitions` map with a `condition` and a `graph` block with no `condition`
 - **WHEN** the schema is saved
 - **THEN** no `lifecycle-condition-graph-unsupported` error MUST be raised
@@ -2303,21 +2511,25 @@ the lifecycle field, which names no action, SHALL keep resolving to the first
 declared transition matching the values.
 
 #### Scenario: A named action is gated by its own condition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** transitions `openen` and `beslissen`, both from `in-behandeling` to `besloten`, declared in that order, where only `beslissen` declares a condition
 - **WHEN** `beslissen` is performed by name and its condition does not hold
 - **THEN** the save MUST be refused with `lifecycle-condition-unmet` naming `beslissen`
 
 #### Scenario: A direct edit keeps first-match resolution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same two transitions
 - **WHEN** the lifecycle field is edited directly from `in-behandeling` to `besloten`
 - **THEN** the edit MUST be resolved as `openen` and pass
 
 #### Scenario: A declared action cannot legalise a move
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a declared action whose `to` differs from the attempted new value
 - **WHEN** the change is resolved
 - **THEN** the declaration MUST be ignored and resolution MUST fall back to matching by value
 
 #### Scenario: The declaration does not outlive the save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a named transition whose save throws
 - **WHEN** the exception leaves `TransitionEngine`
 - **THEN** no action MUST remain declared for that object
@@ -2337,6 +2549,7 @@ invalidation and skip-on-error semantics. Referential-integrity enforcement
 (RESTRICT, CASCADE, SET_NULL, SET_DEFAULT) remains per object.
 
 #### Scenario: Batch-resolved UUIDs skip the per-object lookup
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bulk delete of N objects whose UUIDs all resolve in the batched lookup
 - **WHEN** `deleteObjects()` runs
 - **THEN** exactly one cross-magic-table lookup is issued for all N UUIDs
@@ -2345,6 +2558,7 @@ invalidation and skip-on-error semantics. Referential-integrity enforcement
 - **AND** each distinct (register, schema) pair is materialised as entities at most once
 
 #### Scenario: Batch misses keep the legacy pipeline
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bulk delete where one identifier is a slug the uuid-based batch cannot match
 - **WHEN** `deleteObjects()` runs
 - **THEN** that identifier is resolved and deleted through the unchanged legacy
@@ -2370,6 +2584,7 @@ cascade further. Unresolved ids and total batch-write failures fall back to the
 legacy per-id pipeline. Soft delete remains the only cascade disposition.
 
 #### Scenario: Cascade children are soft-deleted with batched statements
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a root object whose schema has a `cascade: true` array property
   referencing M children stored in one magic table
 - **WHEN** the root object is deleted
@@ -2379,12 +2594,14 @@ legacy per-id pipeline. Soft delete remains the only cascade disposition.
 - **AND** M audit rows are persisted with one multi-row INSERT
 
 #### Scenario: Hook rejection skips only the rejected child
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a cascade where a pre-update hook stops propagation for one child
 - **WHEN** the batched soft delete runs
 - **THEN** that child is not soft-deleted and receives no updated event
 - **AND** the remaining children are soft-deleted normally
 
 #### Scenario: Batch failure falls back to the per-id pipeline
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the batched soft-delete write fails entirely
 - **WHEN** the cascade continues
 - **THEN** every collected id is retried through the legacy per-id delete pipeline
@@ -2411,38 +2628,46 @@ properties exist, the save pipeline ordering, aggregation, lifecycle transitions
 declarations.
 
 #### Scenario: Canonical UUID value is recorded as a relation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object property holds the string `00000000-0000-0000-0000-000000000000`
 - **THEN** the pipeline MUST record that property path in `@self.relations` with the UUID value
 
 #### Scenario: Prefixed-UUID value is recorded as a relation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object property holds the string `id-00000000-0000-0000-0000-000000000000`
 - **THEN** the pipeline MUST record that property path in `@self.relations`
 
 #### Scenario: URL value is recorded as a relation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an object property holds the string `https://example.com/api/objects/00000000-0000-0000-0000-000000000000`
 - **THEN** the pipeline MUST record that property path in `@self.relations`
 
 #### Scenario: Schema-declared reference property records its value even without a UUID pattern
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property declared with `type: object` (or `format: uuid`/`uri`/`url`, or a `$ref`/`inversedBy`)
 - **WHEN** an object holds a string value for that property
 - **THEN** the pipeline MUST record that property path in `@self.relations`
 
 #### Scenario: Date scalar is NOT recorded as a relation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property NOT declared as a reference
 - **WHEN** the property holds the string `2026-05-20`
 - **THEN** the pipeline MUST NOT record that property path in `@self.relations`
 
 #### Scenario: Enum/code value is NOT recorded as a relation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property NOT declared as a reference
 - **WHEN** the property holds the string `bank_transfer`
 - **THEN** the pipeline MUST NOT record that property path in `@self.relations`
 
 #### Scenario: Business identifier is NOT recorded as a relation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property NOT declared as a reference
 - **WHEN** the property holds a hyphenated business identifier such as `DEMO-F-2026-04-02` or `demo-administration`
 - **THEN** the pipeline MUST NOT record that property path in `@self.relations`
 
 #### Scenario: Detection rule is consistent across single, bulk, and cascade paths
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same object payload saved through the single-object path, the bulk path, and the relation-cascade path
 - **WHEN** relation scanning runs in each path
 - **THEN** every path MUST produce the same `@self.relations` set for that payload
@@ -2460,6 +2685,7 @@ no schema query per request. Two requests adding the same column at once
 SHALL both succeed.
 
 #### Scenario: a list of a table without `_archived` succeeds
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a magic table that has every metadata column except `_archived`, `_frozen` and `_status`
 - **WHEN** a user lists the objects of its schema
@@ -2490,6 +2716,7 @@ out of the archive and draft predicates for that table. A table without
 rows and the archived-only lens SHALL show none.
 
 #### Scenario: no permission to alter
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a table without `_archived` and a database user that may not alter it
 - **WHEN** its objects are listed three times
@@ -2542,17 +2769,20 @@ Both keys are presentation only. They MUST NOT change which keys the transition
 accepts, and the posted value SHALL be validated by whoever writes it.
 
 #### Scenario: A provider publishes the choices for this record
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a provider that answers an action whose input declares `label` and two `options`
 - **WHEN** the available-actions endpoint is called
 - **THEN** that input MUST carry the `label` and both options as `{value, label}`
 
 #### Scenario: Malformed options are dropped
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an input whose `options` include an entry without a value
 - **WHEN** the available-actions endpoint is called
 - **THEN** that entry MUST NOT be published
 - **AND** an option without a label MUST be labelled by its value
 
 #### Scenario: An input declaring neither key is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an input declaring only `field` and `required`
 - **WHEN** the available-actions endpoint is called
 - **THEN** that input MUST be published as `{field, required}` with no other key
@@ -2564,11 +2794,13 @@ the caller may not write SHALL be refused, naming the properties; on an update, 
 the caller may not read or update SHALL be carried forward. Unchanged values SHALL pass.
 
 #### Scenario: A bulk row writes a protected property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `restricted` is writable only by group `service`, and a member of `staff` may update the object
 - **WHEN** the staff member bulk-saves a row setting `restricted: false`
 - **THEN** the row is refused into `invalid`, naming `restricted`, and is not written
 
 #### Scenario: A bulk row omits a protected property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the staff member bulk-saves the row without `restricted`
 - **THEN** the stored `restricted` is kept
 
@@ -2578,6 +2810,7 @@ the caller may not read or update SHALL be carried forward. Unchanged values SHA
 or a schema that cannot be resolved.
 
 #### Scenario: A row names a schema the caller may not manage
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a non-admin posts a mixed-schema batch whose row names schema `document` without a manage rule for them
 - **THEN** the answer is 403 naming `document` and nothing is saved
 
@@ -2587,11 +2820,13 @@ On update, a changed value of a `readOnly: true` property SHALL be refused, exce
 `immutable: true` SHALL be enforced inside a `SystemOperationContext` too.
 
 #### Scenario: A client update to a readOnly property is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a case whose `paymentState` is `readOnly: true` and stored as null
 - **WHEN** a user updates the case with `paymentState: "paid"`
 - **THEN** the update is refused with a validation error naming `paymentState`
 
 #### Scenario: A system operation stamps it
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **WHEN** the same update runs inside `SystemOperationContext::run()`
 - **THEN** the update is not refused
 
@@ -2604,15 +2839,18 @@ RBAC, multitenancy, `immutable` and every other readOnly field of the same write
 The exemption SHALL be entered from PHP code only, never from request data.
 
 #### Scenario: A merge stamps a readOnly merge status
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a case schema whose merge `statusField` `mergeState` is `readOnly: true`
 - **WHEN** a user who may update both cases merges one into the other
 - **THEN** the losing case is stored with the merged status and the survivor with the survivor status, and the merge is not refused
 
 #### Scenario: Another readOnly field in the same write is still refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the same engine write also changes a different `readOnly: true` field
 - **THEN** the write is refused with a validation error naming that field
 
 #### Scenario: A client cannot stamp the field
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a user updates the case with a new `mergeState` outside a merge
 - **THEN** the update is refused with a validation error naming `mergeState`
 
@@ -2625,6 +2863,7 @@ paths and asserting that each one reaches the evaluator, so that a write
 path added later without an entry fails.
 
 #### Scenario: an imported object is subject to the same rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose state `closed` requires `outcome`
 - **WHEN** an import creates an object in state `closed` without `outcome`
@@ -2632,6 +2871,7 @@ path added later without an entry fails.
 - **AND** the object is not created
 
 #### Scenario: a new write path without an entry fails the test
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the enumerated write paths and their assertions
 - **WHEN** a write path is added that bypasses the save pipeline
@@ -2647,12 +2887,14 @@ cannot take. On object save a value outside the pairs allowed by the
 controlling value SHALL be refused with 422, naming both properties.
 
 #### Scenario: a dependent value outside the table is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `resultaat` whose allowed values follow `zaaktype`, and a table pairing `bezwaar` with `gegrond` and `ongegrond`
 - **WHEN** an object with `zaaktype: bezwaar` is saved with `resultaat: verleend`
 - **THEN** the save fails with 422 naming `resultaat` and `zaaktype`
 
 #### Scenario: a table naming an unknown property is refused at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a table whose controlling property is not declared by the schema
 - **WHEN** the schema is saved
@@ -2666,12 +2908,14 @@ expression that cannot be evaluated SHALL refuse the create and name the
 property, never fall back to an empty value.
 
 #### Scenario: a default is derived on create
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a property `uiterlijkeDatum` whose default adds six weeks to `ontvangstdatum`
 - **WHEN** an object is created with `ontvangstdatum` set and no `uiterlijkeDatum`
 - **THEN** `uiterlijkeDatum` is six weeks later
 
 #### Scenario: an unevaluable default refuses the create
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same property and a create without `ontvangstdatum`
 - **WHEN** the object is created
@@ -2690,23 +2934,27 @@ per-key isolation that already applies to every configuration key. Both keys are
 optional, and an absent `objectSlugSuffix` MUST behave as `false`.
 
 #### Scenario: Schema save keeps objectSlugField and objectSlugSuffix
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema save payload whose `configuration` holds `objectSlugField: "title"` and `objectSlugSuffix: true`
 - **WHEN** the schema is saved through the schemas API
 - **THEN** the stored configuration MUST contain `objectSlugField: "title"` and `objectSlugSuffix: true`
 - **AND** a subsequent GET of the schema MUST return both keys
 
 #### Scenario: Configuration import keeps objectSlugField
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a configuration file whose schema declares `configuration.objectSlugField: "title"`
 - **WHEN** the configuration is imported
 - **THEN** the imported schema MUST carry `objectSlugField: "title"`
 
 #### Scenario: An invalid objectSlugSuffix drops only that key
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema save payload with `objectSlugField: "title"` and `objectSlugSuffix: "yes"`
 - **WHEN** the schema is saved
 - **THEN** `objectSlugSuffix` MUST be dropped
 - **AND** `objectSlugField` and every other configuration key MUST be kept
 
 #### Scenario: An empty objectSlugField switches slugs off
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema save payload with `objectSlugField: ""`
 - **WHEN** the schema is saved
 - **THEN** the stored `objectSlugField` MUST be `null`
@@ -2731,11 +2979,13 @@ data. The slug is entity metadata only, so it never appears in `@self.relations`
 never causes a magic-mapper "Discarding … slug" warning.
 
 #### Scenario: Slug derived from the configured field
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and no object holding slug `hello-world` in its register and schema
 - **WHEN** an object with `title: "Hello World"` is created
 - **THEN** the object's `@self.slug` MUST be `hello-world`
 
 #### Scenario: The schema-name source builds the slug from schema slug and object name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with slug `convenanten`, `objectSlugField: "@schema.name"` and `objectNameField: "title"`
 - **WHEN** an object with `title: "Hello World"` is created
 - **THEN** the object's `@self.slug` MUST be `convenanten-hello-world`
@@ -2743,12 +2993,14 @@ never causes a magic-mapper "Discarding … slug" warning.
 - **AND** an object whose `title` is `"!!!"` MUST get no slug, not `convenanten`
 
 #### Scenario: Empty source field gives no slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"`
 - **WHEN** an object without a `title` value is created
 - **THEN** the object's `@self.slug` MUST be `null`
 - **AND** no fallback field or schema title MUST be used
 
 #### Scenario: The slug is not stored as object data
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` that does not declare a `slug` property
 - **WHEN** an object with `title: "Hello World"` is created and then updated
 - **THEN** the object data MUST NOT contain a `slug` key
@@ -2777,6 +3029,7 @@ client slug is its explicit `slug` only; its title MUST NOT be used as one, so a
 without a `slug` gets the slug of the schema's configured source, as through the API.
 
 #### Scenario: Second object with the same source value is saved without a slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and `objectSlugSuffix` absent
 - **AND** object A with `title: "Hello World"` holds slug `hello-world`
 - **WHEN** object B with `title: "Hello World"` is created in the same register and schema
@@ -2786,17 +3039,20 @@ without a `slug` gets the slug of the schema's configured source, as through the
 - **AND** one warning MUST be logged naming the register, the schema, slug `hello-world`, B's uuid and A's uuid
 
 #### Scenario: The same slug in another schema is not a collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `hello-world` in register R and schema S1
 - **WHEN** an object with `title: "Hello World"` is created in register R and schema S2, which also sets `objectSlugField: "title"`
 - **THEN** the new object's `@self.slug` MUST be `hello-world`
 - **AND** no collision warning MUST be logged
 
 #### Scenario: A soft-deleted holder does not block the slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holding slug `hello-world` has been soft-deleted
 - **WHEN** object B with `title: "Hello World"` is created in the same register and schema
 - **THEN** B's `@self.slug` MUST be `hello-world`
 
 #### Scenario: Restoring an object whose slug was handed on
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A held slug `hello-world` and was soft-deleted
 - **AND** object B with `title: "Hello World"` was then saved and took `hello-world`
 - **WHEN** A is restored
@@ -2815,18 +3071,21 @@ slug MUST be truncated so the suffixed value fits the 255-character slug column.
 Without `objectSlugSuffix: true` no suffix is ever appended, so slugs are reproducible.
 
 #### Scenario: Suffix on collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and `objectSlugSuffix: true`
 - **AND** object A holds slug `hello-world`
 - **WHEN** object B with `title: "Hello World"` is created at the UTC time 2026-01-02 03:04:05
 - **THEN** B's `@self.slug` MUST be `hello-world-20260102030405`
 
 #### Scenario: No suffix without a collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and `objectSlugSuffix: true`
 - **AND** no object holds slug `hello-world`
 - **WHEN** an object with `title: "Hello World"` is created
 - **THEN** its `@self.slug` MUST be `hello-world`
 
 #### Scenario: Default off gives reproducible slugs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and no `objectSlugSuffix` key
 - **WHEN** an object with `title: "Hello World"` is created and no other object holds `hello-world`
 - **THEN** its `@self.slug` MUST be exactly `hello-world`, with no suffix
@@ -2841,16 +3100,19 @@ slug gets one at save time. A set slug never changes afterwards, also not when
 the backfill command has no rewrite mode (Robert Zondervan, 2026-10-23).
 
 #### Scenario: Renaming the source field keeps the slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and object A holding slug `hello-world`
 - **WHEN** A is updated with `title: "Hello World Renamed"`
 - **THEN** A's `@self.slug` MUST still be `hello-world`
 
 #### Scenario: Updating another field keeps the slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holding slug `hello-world`
 - **WHEN** A is updated with a change to a field other than the slug field
 - **THEN** A's `@self.slug` MUST still be `hello-world`
 
 #### Scenario: An object without a slug gets one at its next save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and object A whose `@self.slug` is `null` while its `title` is `"Hello World"`
 - **AND** no live object in the register and schema holds `hello-world`
 - **WHEN** A is saved
@@ -2864,12 +3126,14 @@ object holding that slug is deleted (soft or hard), through the ordinary
 other object.
 
 #### Scenario: The waiting object takes the freed slug on its next save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `hello-world` and object B with `title: "Hello World"` was saved without a slug
 - **WHEN** A is deleted
 - **AND** B is saved again
 - **THEN** B's `@self.slug` MUST be `hello-world`
 
 #### Scenario: The delete itself changes no other object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `hello-world` and object B was saved without a slug
 - **WHEN** A is deleted
 - **THEN** B's `@self.slug` MUST still be `null` until B is saved
@@ -2886,22 +3150,26 @@ an existing frozen slug MUST be ignored and logged as a warning; the save MUST N
 The value MUST be normalised exactly like a generated slug (lower case, spaces and `_` become `-`, every other character outside `a-z0-9` and `-` is dropped without transliteration, at most 255 characters), so `Hello` and `hello` are one slug and `Zaak_2026-0042` is stored as `zaak-2026-0042`; a client slug that normalises to nothing MUST be treated as not sent and the slug then comes from `objectSlugField`. A frozen object MUST compare the normalised client slug with its stored slug, so re-sending the same slug in another case or format is not logged as ignored. Single and bulk save MUST compare slugs case-insensitively, so a collation that matches `Hello` to a stored `hello` cannot let both be written.
 
 #### Scenario: A client slug that differs only in case collides in a bulk save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and object A holding `hello`
 - **WHEN** a bulk save contains a new object with `@self.slug: "Hello"`
 - **THEN** the new object MUST be saved without a slug and the collision warning MUST name A
 
 #### Scenario: A free client slug is accepted on a new object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and no object holding `my-own-slug`
 - **WHEN** an object is created with `@self.slug: "my-own-slug"` and `title: "Hello World"`
 - **THEN** its `@self.slug` MUST be `my-own-slug`
 
 #### Scenario: A colliding client slug is not written
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `my-own-slug`
 - **WHEN** object B is created in the same register and schema with `@self.slug: "my-own-slug"`
 - **THEN** the save of B MUST succeed with `@self.slug` `null`
 - **AND** the collision warning MUST name both uuids
 
 #### Scenario: A client slug cannot overwrite a frozen slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `hello-world`
 - **WHEN** A is updated with `@self.slug: "something-else"`
 - **THEN** A's `@self.slug` MUST still be `hello-world`
@@ -2919,6 +3187,7 @@ keeps it. The existence check MUST be batched per register and schema, not run o
 object (ADR-009).
 
 #### Scenario: Two objects with the same title in one batch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and no object holding `bulk-item`
 - **WHEN** a bulk save creates two objects with `title: "Bulk Item"`
 - **THEN** the first object in batch order MUST get slug `bulk-item`
@@ -2926,12 +3195,14 @@ object (ADR-009).
 - **AND** one collision warning MUST name both uuids
 
 #### Scenario: Bulk create against an existing holder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `bulk-item`
 - **WHEN** a bulk save creates an object with `title: "Bulk Item"` in the same register and schema
 - **THEN** the new object MUST be saved without a slug
 - **AND** A MUST keep `bulk-item`
 
 #### Scenario: Bulk update keeps a frozen slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A holds slug `bulk-item`
 - **WHEN** a bulk save updates A with `title: "Renamed Item"`
 - **THEN** A's `@self.slug` MUST still be `bulk-item`
@@ -2961,12 +3232,14 @@ slug held by two objects answers 404 there, the answer that route gives every re
 (file-actions REQ-OFOA-002), and it MUST NOT list either object's files.
 
 #### Scenario: The history route is scoped to the register and schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object A with slug `hello-world` in register 28 / schema 68 and an older object with slug `hello-world` in schema 63
 - **WHEN** `GET /api/objects/28/68/hello-world/audit-trails` is requested by an administrator
 - **THEN** the response MUST list A's history only
 - **AND** `GET /api/objects/28/68/dubbel/audit-trails`, where two objects of 28/68 hold `dubbel`, MUST be HTTP 409 with `"error": "ambiguous-identifier"`
 
 #### Scenario: The files and relations of a slug are those of this schema's object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object A with slug `hello-world` in register 28 / schema 68 holding one file, and objects D and E of 28/68 both holding slug `dubbel`
 - **WHEN** `GET /api/objects/28/68/hello-world/files` is requested by a reader of A
 - **THEN** the response MUST list A's file
@@ -2983,6 +3256,7 @@ most 50 rows, rows matched by id or uuid first and the rest in id order, and a r
 by that limit stays ambiguous.
 
 #### Scenario: Pre-existing duplicate slug answers 409
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** objects A and B in the same register and schema both hold slug `hello-world` from before this change
 - **WHEN** `GET /api/objects/{register}/{schema}/hello-world` is requested
 - **THEN** the response MUST be HTTP 409 with a JSON body naming the identifier as ambiguous
@@ -2990,27 +3264,32 @@ by that limit stays ambiguous.
 - **AND** one warning MUST be logged naming the register, the schema, `hello-world` and the uuids of A and B
 
 #### Scenario: A numeric slug does not mask the object with that id
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object A holds slug `2024` and object B has numeric id 2024
 - **WHEN** `GET /api/objects/{register}/{schema}/2024` is requested
 - **THEN** the response MUST be HTTP 200 with object B
 
 #### Scenario: A uuid-shaped slug does not mask the object with that uuid
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object A holds a slug equal to the uuid of object B
 - **WHEN** `GET /api/objects/{register}/{schema}/<that uuid>` is requested
 - **THEN** the response MUST be HTTP 200 with object B
 
 #### Scenario: A zero-padded number is a slug, not an id
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object A holds slug `007` and object B has numeric id 7
 - **WHEN** `GET /api/objects/{register}/{schema}/007` is requested
 - **THEN** the response MUST be HTTP 200 with object A
 - **AND** `GET .../7` MUST return object B
 
 #### Scenario: Several slug holders stay ambiguous, also beyond the row limit
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 60 objects hold slug `hello-world` and none has that id or uuid
 - **WHEN** the slug is requested on any route that resolves an identifier, such as `GET .../hello-world/files/download` or `POST .../hello-world/move`
 - **THEN** the response MUST be HTTP 409 and MUST NOT name any uuid
 
 #### Scenario: A unique slug still resolves
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** only object A holds slug `hello-world` in its register and schema
 - **WHEN** `GET /api/objects/{register}/{schema}/hello-world` is requested
 - **THEN** the response MUST be HTTP 200 with object A
@@ -3042,23 +3321,27 @@ slug and new slug. A run that changes nothing, and a dry run, MUST NOT write an 
 an error line with the changes instead, and the slugs already written stay.
 
 #### Scenario: The backfill fills only empty slugs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` holding object A with slug `a-title` and object B without a slug and `title: "B Title"`
 - **WHEN** `occ openregister:backfill-slugs <register> <schema>` runs
 - **THEN** B's slug MUST be `b-title`
 - **AND** A's slug MUST still be `a-title`
 
 #### Scenario: Second run changes nothing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the backfill has run once on a register and schema
 - **WHEN** it runs again
 - **THEN** it MUST report zero assigned objects
 
 #### Scenario: Existing duplicates are logged, not changed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** objects A and B in the same register and schema both hold slug `hello-world`
 - **WHEN** the backfill runs
 - **THEN** both MUST still hold `hello-world`
 - **AND** the output and the log MUST name `hello-world` with the uuids of A and B
 
 #### Scenario: A switched slug field leaves set slugs alone
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `objectSlugField` was switched from `kenmerk` to `title`
 - **AND** object A with `kenmerk: "K-1"`, `title: "Hello World"` and slug `k-1`, and object B with `title: "Second"` and no slug
 - **WHEN** `occ openregister:backfill-slugs <register> <schema>` runs
@@ -3067,6 +3350,7 @@ an error line with the changes instead, and the slugs already written stay.
 - **AND** the command MUST NOT offer an option that rewrites A's slug
 
 #### Scenario: A run leaves one audit-trail entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a run that gives objects A and B their first slug
 - **WHEN** the run finishes
 - **THEN** exactly one audit-trail entry MUST exist for it, listing A and B with old and new slug
@@ -3074,23 +3358,27 @@ an error line with the changes instead, and the slugs already written stay.
 - **AND** a `--dry-run` MUST write no entry
 
 #### Scenario: A large run keeps the entry bounded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a run that assigns 2,500 slugs
 - **WHEN** the run finishes
 - **THEN** the audit-trail entry MUST list 1,000 changes, carry `changesTotal` 2500 and `truncated` true
 - **AND** the full list MUST be in the log, in parts of at most 1,000
 
 #### Scenario: A run that changes nothing writes no audit-trail entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a run in which every object without a slug wants a slug that is taken
 - **WHEN** the run finishes
 - **THEN** no audit-trail entry MUST be written
 
 #### Scenario: Dry run writes nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object without a slug in a schema with `objectSlugField`
 - **WHEN** the backfill runs with `--dry-run`
 - **THEN** the output MUST list the slug it would assign
 - **AND** the object MUST still have no slug
 
 #### Scenario: A schema without objectSlugField is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema without `objectSlugField`
 - **WHEN** the backfill runs for it
 - **THEN** the command MUST exit non-zero with a message naming the missing configuration
@@ -3107,6 +3395,7 @@ new user-visible string MUST be wrapped for translation and present in the trans
 catalogue of the app that renders it.
 
 #### Scenario: Choosing a slug field persists it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with properties `title` and `kenmerk`
 - **WHEN** an administrator picks `kenmerk` in "Object slug field" and saves the schema
 - **THEN** the stored configuration MUST contain `objectSlugField: "kenmerk"`
@@ -3135,38 +3424,45 @@ following behaviour. Each item MUST have its own automated test.
 - BC6: bulk and single save give the same result for the same input.
 
 #### Scenario: BC1 — a schema without objectSlugField stays slugless
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema without `objectSlugField`
 - **WHEN** two objects with `title: "Hello World"` are created and one is renamed
 - **THEN** both MUST have `@self.slug` `null`
 - **AND** no slug collision or freeze warning MUST be logged
 
 #### Scenario: BC1 — a client slug on a schema without objectSlugField is stored as before
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema without `objectSlugField` and object A created with `@self.slug: "first"`
 - **WHEN** A is updated with `@self.slug: "second"`
 - **THEN** A's `@self.slug` MUST be `second`, as before this change
 
 #### Scenario: BC2 — existing duplicate and timestamp slugs survive a save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** objects A and B both holding slug `hello-world` and object C holding `hello-world-renamed-1700000000`, all saved before this change
 - **WHEN** each of A, B and C is saved again without other changes
 - **THEN** A and B MUST still hold `hello-world` and C MUST still hold `hello-world-renamed-1700000000`
 
 #### Scenario: BC3 — uuid and numeric id lookups are unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** objects A and B both holding slug `hello-world`
 - **WHEN** A is requested by its uuid and B by its numeric id
 - **THEN** each request MUST return that object with HTTP 200
 
 #### Scenario: BC4 — a schema export without the new keys imports unchanged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema export whose configuration has `objectNameField` but neither `objectSlugField` nor `objectSlugSuffix`
 - **WHEN** it is imported
 - **THEN** the imported configuration MUST equal the exported one
 - **AND** objects saved in it MUST behave as before this change
 
 #### Scenario: BC5 — integrations can still send a slug
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `objectSlugField: "title"` and no object holding `integration-slug`
 - **WHEN** an integration creates an object with top-level `slug: "integration-slug"`
 - **THEN** its `@self.slug` MUST be `integration-slug`
 
 #### Scenario: BC6 — bulk and single give the same slugs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** two identical, empty registers with the same schema setting `objectSlugField: "title"`
 - **WHEN** the same three objects, two of them titled `"Same"`, are saved one by one in the first and in one bulk save in the second
 - **THEN** the resulting slug of each object MUST be the same in both registers
@@ -3203,6 +3499,7 @@ its configuration.
 - @e2e exclude {server-side policy with no screen; covered by `BulkWriteEventsTest::testTheSchemaValueWins` and its register and instance siblings}
 
 #### Scenario: the setting survives a schema save
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a schema is saved with `configuration.fireEventsOnBulkWrites: true`
 - **THEN** reading the schema back returns `fireEventsOnBulkWrites: true`
@@ -3237,6 +3534,7 @@ preview and the flow `ObjectWriteNode`.
 - @e2e exclude {needs a test listener; covered by `BulkWriteEventsTest::testACreatingHookValueIsWritten`}
 
 #### Scenario: events off writes as before
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema with `fireEventsOnBulkWrites: false` and the same stopping listener
 - **WHEN** the caller sends the same batch
@@ -3261,6 +3559,7 @@ written to.
 - @e2e exclude {needs an app guard listener; covered by `BulkWriteEventsTest::testARowNamingAnotherRegisterIsScreenedAgainstTheRoute` and `testAnotherRegistersSettingDoesNotDecide`}
 
 #### Scenario: a row names its own schema in a call that names another
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a call naming schema 7, and a caller who may not create in schema 7
 - **WHEN** a row carries `@self.schema: 8`
@@ -3344,6 +3643,7 @@ row). A uuid that is not stored SHALL be judged by the create rule alone.
 With RBAC off the stored row SHALL NOT be looked up.
 
 #### Scenario: a caller writes over a row they cannot read
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object owned by `agent` that `mallory` cannot read
 - **WHEN** `mallory` saves to its uuid
@@ -3411,6 +3711,7 @@ see: by the create rule on the incoming data and by the update rule against
 the stored object.
 
 #### Scenario: a caller saves over a soft-deleted object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a soft-deleted object owned by `agent`
 - **WHEN** `mallory` saves to its uuid
@@ -3432,17 +3733,20 @@ the property `child` inside the object property `parent`.
 - A parent that is itself declared keeps accepting its whole value.
 
 #### Scenario: The dialog's nested payload is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a transition declaring `inputs: [{"field": "feedback.route", "required": true}, {"field": "feedback.note"}]`
 - **WHEN** it is applied with `{"feedback": {"route": "mas", "note": "n"}}`
 - **THEN** the write MUST carry `feedback.route` and `feedback.note` with the state change
 - **AND** fields already stored under `feedback` MUST be kept
 
 #### Scenario: A required child is checked inside its parent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same transition
 - **WHEN** it is applied with `{"feedback": {}}`
 - **THEN** the call MUST be refused naming `feedback.route` as missing
 
 #### Scenario: An undeclared child is refused by its path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same transition
 - **WHEN** it is applied with `{"feedback": {"other": "x"}}`
 - **THEN** the call MUST be refused naming `feedback.other` as undeclared
@@ -3479,6 +3783,7 @@ table without an unexpired entry SHALL be answered from its own keys as before.
 - @e2e exclude {cache reads have no screen; covered by MagicMetadataColumnHealerMapTest and the live timing}
 
 #### Scenario: a dropped table
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a table in the healthy entry
 - **WHEN** the table is forgotten
 - **THEN** it SHALL be taken out of the entry as stored at that moment, and the next request SHALL inspect it again
@@ -3500,6 +3805,7 @@ field, and the transition's audit entry SHALL list them.
 - @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
 
 #### Scenario: a required form value missing is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same case
 - **WHEN** the handler applies the move without `result`
@@ -3536,6 +3842,7 @@ before.
 - @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
 
 #### Scenario: a handler without manage is not offered reopen
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same closed case and a user with `update` only
 - **WHEN** they list available actions
@@ -3558,15 +3865,17 @@ schema does not declare.
 - **WHEN** a client that skips the form calls `POST /api/objects/{register}/verzoek` with `requestType: "Klacht"` and no `complaintCategory`
 - **THEN** the answer is 422 naming `complaintCategory` and the condition on `requestType`
 - **AND** the same payload with a `complaintCategory` is created
-- @e2e exclude {specified only; task 2.2 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: the rule does not apply when its condition does not hold
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same schema
 - **WHEN** the client creates a `verzoek` with `requestType: "Vraag"` and no `complaintCategory`
 - **THEN** the object is created
 
 #### Scenario: a condition on an undeclared field is refused at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administrator editing schema `verzoek`
 - **WHEN** the administrator saves a property with `x-openregister-required-when: { "field": "soort", "op": "eq", "value": "x" }` while the schema has no `soort`
@@ -3577,6 +3886,7 @@ schema does not declare.
 The object list, its count and its facets SHALL read `_deleted`: absent or false lists the working set (soft-deleted rows left out), `true` lists the soft-deleted rows alone, and `any` lists both. `_includeDeleted=true` SHALL keep meaning both. A value that is neither a spelling of true nor `any` SHALL list the working set. The lens SHALL NOT change who may read a row.
 
 #### Scenario: A consumer lists the deleted rows of one schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema with 300 live objects and 10 soft-deleted ones
 - **WHEN** `GET /api/objects/{register}/{schema}?_deleted=true` is called by a user who could read them
@@ -3584,12 +3894,14 @@ The object list, its count and its facets SHALL read `_deleted`: absent or false
 - **AND** the total is 10
 
 #### Scenario: Nobody asks
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same schema
 - **WHEN** the list is called without `_deleted`
 - **THEN** the 300 live objects are listed and no soft-deleted one
 
 #### Scenario: A typo
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the list is called with `_deleted=yes please`
 - **THEN** the working set is listed
@@ -3610,6 +3922,7 @@ A declared lifecycle action MAY carry a `key`. For every declared action the exe
 Lifecycle action records SHALL be readable through `GET /api/automation-records` with `kind=lifecycle-action`, under the same filters and access rule as notification records.
 
 #### Scenario: an app reads its lifecycle runs by key
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a `succeeded` record of a `set-fields` action declared with `key` `aut-91c0`
 - **WHEN** the caller, who may read the object, reads `GET /api/automation-records?kind=lifecycle-action&key=aut-9`
@@ -3620,6 +3933,7 @@ Lifecycle action records SHALL be readable through `GET /api/automation-records`
 A handler that throws SHALL record `failed` with its message, and the executor SHALL still fail the transition. A transition that rolls back SHALL NOT leave a `succeeded` record for any of its actions.
 
 #### Scenario: a failing action is recorded and still fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a transition whose second action throws
 - **WHEN** an object attempts the transition
@@ -3637,12 +3951,14 @@ state, the preservation state, both or neither, and the two SHALL be
 reported separately wherever a state is shown.
 
 #### Scenario: a closed dossier and a static dossier are not the same thing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** one object in the archive state and one in the preservation state
 - **WHEN** both are read
 - **THEN** each reports its own state and they are distinguishable
 
 #### Scenario: a preserved object refuses a content write and still resolves
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object in the preservation state that another object references
 - **WHEN** a write to its content is attempted and the reference is resolved
@@ -3673,18 +3989,21 @@ closes with no archival future and no error. That silence is what this
 requirement ends.
 
 #### Scenario: a case closes because its status row says the case is over
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose lifecycle field references a status schema, declaring `final` as `{ from: statusType, field: isFinal }`
 - **WHEN** an object reaches a status whose row carries `isFinal: true`
 - **THEN** the state is terminal and the object is nominated
 
 #### Scenario: a status row that is not an end leaves the case open
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same schema
 - **WHEN** an object reaches a status whose row carries `isFinal: false`
 - **THEN** the state is not terminal and nothing is nominated
 
 #### Scenario: a state nobody can resolve is reported, not treated as an end
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same schema
 - **WHEN** an object reaches a value that resolves to no row, or to a row in another schema
@@ -3699,12 +4018,14 @@ requirement ends.
 - **AND** the message names the two keys the reference form needs
 
 #### Scenario: a graph block already names the end and is read there
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose lifecycle declares `graph.schema` and `graph.finalField` and no `final`
 - **WHEN** an object reaches a state whose row carries that property as true
 - **THEN** the state is terminal, without the schema declaring the same thing twice
 
 #### Scenario: a static list of states still decides
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema declaring `final` as a list of state values
 - **WHEN** an object reaches one of them
@@ -3722,6 +4043,7 @@ property the schema does not declare, or carrying no message, SHALL be
 refused at schema save.
 
 #### Scenario: the handler reads the sentence somebody wrote
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a validation refusing a save when `bedrag` is above 50000 and `mandaat` is empty, with the message "Boven 50.000 euro is een mandaat verplicht"
 - **WHEN** such an object is saved
@@ -3729,18 +4051,21 @@ refused at schema save.
 - **AND** the response carries that message and names `mandaat`
 
 #### Scenario: a warning does not block the work
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same condition declared with severity `warn`
 - **WHEN** such an object is saved
 - **THEN** the save succeeds and the response carries the message
 
 #### Scenario: a validation without a message is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a validation declaring a condition and no message
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the validation
 
 #### Scenario: the message is translatable content
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a validation whose message is declared in Dutch and English
 - **WHEN** a save is refused for a caller whose language is English
@@ -3755,12 +4080,14 @@ enumeration test SHALL cover the validations, so a path added later that
 skips them fails.
 
 #### Scenario: an import meets the same check
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema with a refusing validation
 - **WHEN** an import row would violate it
 - **THEN** the row is refused with the administrator's message and no object is created
 
 #### Scenario: a new write path that skips validations fails the test
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the enumerated write paths
 - **WHEN** a write path is added that bypasses the save pipeline
@@ -3775,6 +4102,7 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 `failed` with the message a single move would answer.
 
 #### Scenario: a case handler starts forty requests at once
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a case handler with `update` rights on schema `aanvraag`, and forty `aanvraag` records in state `ontvangen`, two of them already `in behandeling`
 - **WHEN** the handler creates a bulk job through `POST /api/bulk-jobs` with action `openregister:transition`, `action: "start"`, over all forty
@@ -3783,12 +4111,14 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - @e2e tests/e2e/ci/bulk-transition.spec.ts — three records selected on the tables page, previewed (two move, one already there) and committed through the Change status dialog
 
 #### Scenario: a move the lifecycle refuses is reported, not forced
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
 - **WHEN** the job runs
 - **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
 
 #### Scenario: the preview shows what would move
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same selection
 - **WHEN** the handler previews the job before committing
@@ -3879,12 +4209,14 @@ administrator, the import SHALL be refused with 403 before any row is read.
 Without the flag, every row SHALL be checked as an ordinary create.
 
 #### Scenario: an administrator imports closed cases
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administrator and a CSV whose rows are in later states
 - **WHEN** the administrator imports it with `historic=true`
 - **THEN** the rows keep their states, and the import does not run inside `SystemOperationContext`
 
 #### Scenario: a register manager asks for a historic import
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user who may manage the register but is not an administrator
 - **WHEN** the user imports with `historic=true`
@@ -3895,6 +4227,7 @@ Without the flag, every row SHALL be checked as an ordinary create.
 OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId)` as a kernel contract, answered by the engine behind the transitions endpoint, so an app can refuse a move by the schema's declared lifecycle before a side effect it cannot take back, without a copy of the transition table.
 
 #### Scenario: An app reads the moves of a declared lifecycle
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
 - **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
@@ -3905,6 +4238,7 @@ OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId
 An update refused because it changes a `readOnly` or an `immutable` property SHALL be raised as a `WriteRuleRefusedException`, a `ValidationException` that carries, per offending property, the property name, the rule it broke (`readOnly` or `immutable`) and the message, so an app can answer the refusal without parsing text. The object API's answer SHALL be unchanged.
 
 #### Scenario: An app reads which property broke which rule
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
 - **WHEN** an update changes `caseNumber`
@@ -3915,6 +4249,7 @@ An update refused because it changes a `readOnly` or an `immutable` property SHA
 `x-openregister-lifecycle.states.<state>` MAY declare `refusesDelete: true` and an optional `refusesDeleteMessage`. Deleting an object whose lifecycle field holds that state SHALL be refused with 409 and code `state-refuses-delete`, for every caller including a system operation, whether the delete is permanent or soft, and a move of the object out of its schema SHALL be refused the same way. Only the retention machinery's destruction at the end of the record's term SHALL go through. A block with `enabled: false` SHALL declare nothing. Schema validation SHALL refuse a `refusesDelete` that is not a boolean and a `refusesDeleteMessage` that is not text.
 
 #### Scenario: A signed decision cannot be deleted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
 - **WHEN** an administrator deletes an object in state `signed`, soft or permanently
@@ -3938,6 +4273,7 @@ audit entry. A schema that does not declare the annotation SHALL refuse
 both with HTTP 422.
 
 #### Scenario: archiving leaves the data alone
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object with four audit entries and two versions
 - **WHEN** a user with `update` archives it with the reason "afgehandeld"
@@ -3946,6 +4282,7 @@ both with HTTP 422.
 - **AND** it has five audit entries
 
 #### Scenario: restoring brings it back into the working set
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an archived object
 - **WHEN** a user with `update` restores it
@@ -3953,12 +4290,14 @@ both with HTTP 422.
 - **AND** the audit trail holds both the archive and the restore entry
 
 #### Scenario: a schema that does not offer archiving refuses
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema without `x-openregister-archive`
 - **WHEN** the archive endpoint is called on one of its objects
 - **THEN** the response is HTTP 422 and nothing is written
 
 #### Scenario: a caller with read only cannot archive
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a user who may read but not update the object
 - **WHEN** they call the archive endpoint
@@ -3974,6 +4313,7 @@ object: setting a destruction date, placing a legal hold and destroying on
 the date SHALL behave exactly as on an open object.
 
 #### Scenario: an edit is refused and says why
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object archived by Anna on 12 September
 - **WHEN** a user saves a change to one of its fields
@@ -3988,12 +4328,14 @@ the date SHALL behave exactly as on an open object.
 - @e2e exclude {guard-internal, covered by ObjectStateDeleteGuardListenerTest}
 
 #### Scenario: a flow writing to an object archived under it is refused the same way
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a running flow that writes to an object archived after the run started
 - **WHEN** the write step executes
 - **THEN** it is refused with the same message and the run records it
 
 #### Scenario: retention still reaches an archived object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an archived object with an `archiefactiedatum` in the past
 - **WHEN** the destruction job runs
@@ -4009,30 +4351,35 @@ them. `_archived=true` SHALL return only archived objects and
 when another object points at it.
 
 #### Scenario: the default list hides them
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** ten objects of which three are archived
 - **WHEN** the object list is read without an `_archived` parameter
 - **THEN** seven objects are returned
 
 #### Scenario: the archived lens shows them
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same ten objects
 - **WHEN** the list is read with `_archived=true`
 - **THEN** the three archived objects are returned and the other seven are not
 
 #### Scenario: a tile and its list agree
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same ten objects
 - **WHEN** the aggregation endpoint counts them without an `_archived` parameter
 - **THEN** the count is seven
 
 #### Scenario: search does not find an archived object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an archived object whose title contains "Bouwvergunning"
 - **WHEN** a user searches for that word
 - **THEN** the archived object is not in the results
 
 #### Scenario: a reference into an archived object still resolves
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an open object whose `contact` property points at an archived contact
 - **WHEN** the open object is read with its references expanded
@@ -4047,18 +4394,21 @@ audit facts. A lifecycle state MAY declare that entering it freezes the
 object.
 
 #### Scenario: a zaak in bezwaar is findable and unchangeable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object that is frozen
 - **WHEN** a user lists and searches the register
 - **THEN** the object appears, and a write to it is refused naming the frozen state
 
 #### Scenario: closing a phase freezes its registration data
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a lifecycle state declaring that entering it freezes the object
 - **WHEN** the object enters that state
 - **THEN** the object is frozen, with an audit entry naming the state
 
 #### Scenario: frozen is not archived
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** one frozen object and one archived object
 - **WHEN** the working list is read
@@ -4072,12 +4422,14 @@ state and whoever the actor is. A property that has no value yet SHALL
 still be settable.
 
 #### Scenario: a vastgesteld besluit keeps its date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an immutable date property carrying a value
 - **WHEN** an update sends a different value
 - **THEN** the write is refused, naming the property
 
 #### Scenario: an unset immutable property can still be set once
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same property with no value
 - **WHEN** a value is written
@@ -4093,18 +4445,21 @@ A note MAY be locked, after which edits to it are refused. Closing,
 withdrawing and locking SHALL be audit facts.
 
 #### Scenario: a dossier under beroep stops accepting correspondence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object closed to new entries
 - **WHEN** a new entry is written
 - **THEN** it is refused, and the existing entries are unchanged
 
 #### Scenario: a wrongly filed stuk goes without its arrival going
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an entry that is withdrawn
 - **WHEN** the working timeline is read
 - **THEN** it is absent, and an authorised reader still sees it with the withdrawal and its actor
 
 #### Scenario: a locked note is evidence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a locked note
 - **WHEN** an edit is attempted
@@ -4121,6 +4476,7 @@ Every write to a file attached to a frozen or archived object SHALL be refused: 
 - **AND** the attachment can still be downloaded
 
 #### Scenario: the object-folder endpoints refuse a frozen object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a frozen or archived object and a person who may update it
 - **WHEN** they create a folder, upload, rename or delete in its object folder through the folder endpoints
@@ -4135,6 +4491,7 @@ Every write to a file attached to a frozen or archived object SHALL be refused: 
 - **THEN** the request fails and the file's bytes are unchanged
 
 #### Scenario: unfreezing lifts the refusal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a frozen object that is then unfrozen
 - **WHEN** a file is uploaded to it
@@ -4158,6 +4515,7 @@ by the same code as a static transition on both the named-action route and the
 ordinary save path.
 
 #### Scenario: Only the declared edges are offered
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `case` schema whose `status` lifecycle declares `edges` over `workflowTemplate`, matching `caseType` to the case's `caseType` where `lifecycleStatus` is `published`
 - **AND** the one published template of the case's case type lists edges `Ontvangen -> In behandeling` and `Ontvangen -> Buiten behandeling`
 - **AND** the case's `status` is `Ontvangen`
@@ -4166,23 +4524,27 @@ ordinary save path.
 - **AND** no action to `Afgehandeld`
 
 #### Scenario: A direct write outside the edges is refused on the save path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the same case at `Ontvangen`
 - **WHEN** a caller saves the case through `ObjectService::saveObject()` with `status` `Afgehandeld`
 - **THEN** the update MUST be rejected with the code a static map refuses an undeclared move with
 - **AND** the stored `status` MUST stay `Ontvangen`
 
 #### Scenario: An edge's authorization and guard run as a static transition's would
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an edge `In behandeling -> Afgehandeld` whose `authorization` is `["behandelaars"]` and whose `requires` names a registered guard that denies
 - **WHEN** a member of `behandelaars` applies that edge
 - **THEN** the move MUST be refused with `lifecycle-guard-denied`
 - **AND** a caller outside `behandelaars` MUST be refused with `lifecycle-transition-unauthorized` before the guard runs
 
 #### Scenario: An edge's actions run on either transition form
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an edge declaring `actions` with one registered action
 - **WHEN** the case moves along that edge through `transition()` or through a plain save of the lifecycle field
 - **THEN** the action MUST run once
 
 #### Scenario: A JSON-encoded edge list is read
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a definition whose `list` property holds the edges as a JSON-encoded string
 - **WHEN** the edges are resolved
 - **THEN** they MUST be read as if the property held the decoded array
@@ -4196,17 +4558,20 @@ NOT pick one. A malformed edge SHALL be skipped and logged; a list with no usabl
 edge SHALL count as no definition.
 
 #### Scenario: Two published templates for one case type
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** two definitions that both match the case
 - **WHEN** a caller saves a new `status`
 - **THEN** the update MUST be rejected with `lifecycle-edges-ambiguous-definition`
 
 #### Scenario: No published template
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** no definition matches the case
 - **WHEN** `availableActions()` is called
 - **THEN** the result MUST be empty
 - **AND** a save of a new `status` MUST be rejected with `lifecycle-edges-no-definition`
 
 #### Scenario: A broken edge does not hide the good ones
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a list with one edge lacking `to` and one complete edge
 - **WHEN** the edges are resolved
 - **THEN** exactly the complete edge MUST be offered
@@ -4223,11 +4588,13 @@ and `edges` beside a non-empty `transitions`, `graph` or `provider` with
 a runtime concern.
 
 #### Scenario: Edges beside a static map
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a lifecycle declaring both `edges` and a non-empty `transitions` map
 - **WHEN** the schema is saved
 - **THEN** validation MUST fail with `lifecycle-edges-mode-conflict`
 
 #### Scenario: Edges without a list property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an `edges` block without `list`
 - **WHEN** the schema is saved
 - **THEN** validation MUST fail with `lifecycle-edges-missing-key` naming `list`
@@ -4240,6 +4607,7 @@ the edges schema and MUST NOT select by `match` or `where`. A pin that names no
 readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
 
 #### Scenario: a pinned object keeps its version's edges
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN definitions v3 (inactive, edge a to b) and v4 (active, edge a to c) for the same case type
 - AND an object in state a that pins v3
@@ -4247,12 +4615,14 @@ readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
 - THEN they are v3's edge a to b only
 
 #### Scenario: an unreadable pin refuses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an object that pins a definition id that does not exist
 - WHEN the object's lifecycle field is written
 - THEN the write is refused with `lifecycle-edges-no-definition`
 
 #### Scenario: an empty pin selects by match
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an object whose pin property is empty
 - WHEN its edges are resolved
@@ -4267,6 +4637,7 @@ the default; an edge's own value MUST win. Schema validation MUST report
 `lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
 
 #### Scenario: one guard on every edge
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN `defaults.requires` names an app guard
 - AND a definition whose edges name no guard
@@ -4274,6 +4645,7 @@ the default; an edge's own value MUST win. Schema validation MUST report
 - THEN the app guard is called for that edge
 
 #### Scenario: an edge's own guard wins
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN `defaults.requires` names guard g1
 - AND an edge that names guard g2
@@ -4281,6 +4653,7 @@ the default; an edge's own value MUST win. Schema validation MUST report
 - THEN g2 is called and g1 is not
 
 #### Scenario: defaults for an unknown key are reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema whose `edges.defaults` names `from`
 - WHEN the schema is saved
@@ -4297,6 +4670,7 @@ transition's action, the from and to states and the acting user. A move made by
 undo the committed save.
 
 #### Scenario: a plain save along an edge fires the event
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an object in state a whose lifecycle lists an edge `start` from a to b
 - WHEN a client saves the object with its lifecycle field set to b, without calling `transition()`
@@ -4304,18 +4678,21 @@ undo the committed save.
 - AND one `ObjectTransitionedEvent` is dispatched with action `start`, from a and to b
 
 #### Scenario: a move through transition() fires the event once
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN the same object in state a
 - WHEN `transition()` is called with action `start`
 - THEN exactly one `ObjectTransitionedEvent` is dispatched for that move
 
 #### Scenario: a save that does not move the state fires nothing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN the same object in state a
 - WHEN a client saves it with another property changed and the lifecycle field still a
 - THEN no `ObjectTransitionedEvent` is dispatched
 
 #### Scenario: a listener that throws does not undo the move
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN a listener on `ObjectTransitionedEvent` that throws
 - WHEN a client saves the object from a to b along `start`
@@ -4333,6 +4710,7 @@ that is not a list as `lifecycle-edges-malformed`, advisory like the other
 `lifecycle-edges-*` codes.
 
 #### Scenario: a default input on every edge
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN `edges.defaults.inputs` declares an optional `comment`
 - AND a definition whose edges declare no inputs
@@ -4341,6 +4719,7 @@ that is not a list as `lifecycle-edges-malformed`, advisory like the other
 - AND a move along an edge that carries a `comment` is accepted
 
 #### Scenario: an edge's own inputs win
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN `edges.defaults.inputs` declares `comment`
 - AND an edge that declares a required `reason`
@@ -4348,6 +4727,7 @@ that is not a list as `lifecycle-edges-malformed`, advisory like the other
 - THEN it publishes `reason` and not `comment`
 
 #### Scenario: defaults inputs that are not a list are reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema whose `edges.defaults.inputs` is a map
 - WHEN the schema is saved
@@ -4361,6 +4741,7 @@ that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
 is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
 
 #### Scenario: an object without a route uses the default route's definition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN `match` pairs the definition's `variant` with the object's `variant`
 - AND `matchIfEmpty` names `variant: standaard`
@@ -4369,12 +4750,14 @@ is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
 - THEN it gets the edges of that definition
 
 #### Scenario: a set value is matched as it is
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same block
 - WHEN an object with `variant: spoed` asks for its edges
 - THEN it gets the edges of the `spoed` definition
 
 #### Scenario: a malformed value is reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema whose `edges.matchIfEmpty` is a list
 - WHEN the schema is saved
@@ -4390,6 +4773,7 @@ without a lifecycle, and an empty app or reason. No guard, action or
 `ObjectTransitionedEvent` runs. The audit row MUST name the app and the reason.
 
 #### Scenario: a stuck object is moved to a state no edge reaches
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - GIVEN an object in the edges mode in state a, and a known state c no edge from a reaches
 - WHEN an app calls `moveOffTheEdges(object, c, app, reason)`
@@ -4397,6 +4781,7 @@ without a lifecycle, and an empty app or reason. No guard, action or
 - AND the audit row says it was moved off the transitions for that app, with the reason
 
 #### Scenario: an unknown state is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same object
 - WHEN an app asks to move it to a state the lifecycle does not know
@@ -4404,6 +4789,7 @@ without a lifecycle, and an empty app or reason. No guard, action or
 - AND the object stays in state a
 
 #### Scenario: an ordinary save of the same move is still refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN the same object
 - WHEN a client saves state c without the contract
@@ -4419,6 +4805,7 @@ guard that cannot be resolved or throws MUST leave the edge as listed and be
 logged; taking the move is still checked on the save path.
 
 #### Scenario: a refused edge is listed blocked with the reason
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an object in the edges mode whose edge out of its state names a guard
 - AND the guard refuses the reader with "This case is handled elsewhere."
@@ -4427,12 +4814,14 @@ logged; taking the move is still checked on the save path.
 - AND its `description` is "This case is handled elsewhere."
 
 #### Scenario: an allowed edge is listed as before
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same object and a guard that allows the reader
 - WHEN the reader asks for the available actions
 - THEN the edge is listed without `blocked`
 
 #### Scenario: a broken guard does not hide or block the edge
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an edge whose guard cannot be resolved
 - WHEN the reader asks for the available actions
@@ -4445,6 +4834,7 @@ any declared input; the available actions MUST NOT list it. Without `offer`, or
 with `offer: true`, the input MUST be listed as before.
 
 #### Scenario: an unoffered input is accepted but not listed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a transition declaring `hours` and `note` with `offer: false`
 - WHEN a reader asks for the available actions
@@ -4461,6 +4851,7 @@ declare MUST be dropped and logged. A guard that throws while answering MUST
 leave the declared inputs.
 
 #### Scenario: a closing edge asks for a result with the object's own options
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an object in the edges mode whose edge declares the input `resultType` with `offer: false`
 - AND the edge's guard answers `resultType` required with two options
@@ -4468,6 +4859,7 @@ leave the declared inputs.
 - THEN the edge lists `resultType` as required with those two options
 
 #### Scenario: a field the edge does not declare is not offered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the guard answers a field `secret` the edge does not declare
 - WHEN a reader asks for the available actions
@@ -4493,16 +4885,19 @@ instance that never set the key, saying in the upgrade output how to opt out,
 and SHALL leave a set value unchanged (Ruben, 8 Dec 2026, #4075).
 
 #### Scenario: An instance that never chose gets slugs
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an instance without `transition_event_slug_contract`
 - **WHEN** an object of register `zaken`, schema `zaak` transitions
 - **THEN** the event carries `zaken` and `zaak`
 
 #### Scenario: An instance that opted out keeps the ids
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `transition_event_slug_contract` is `no`
 - **WHEN** an object transitions
 - **THEN** the event carries the numeric register and schema ids
 
 #### Scenario: The upgrade writes the default down once
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an instance without the key
 - **WHEN** the repair step runs
 - **THEN** the key is `yes` and the output names the opt-out command
@@ -4524,14 +4919,17 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 (#2644/#3596, 8 Dec 2026): new keyword `x-openregister-system-owned`.
 
 #### Scenario: A client cannot publish a decision by writing the field
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `isPublished` is system-owned and a stored decision with `isPublished: false`
 - **WHEN** an administrator updates the decision through the object API with `isPublished: true`
 - **THEN** the write MUST be refused with 400 and a `systemOwned` violation on `isPublished`
 
 #### Scenario: A client sends the object back unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a client updates the title and sends `isPublished` with its stored value
 - **THEN** the write MUST succeed
 
 #### Scenario: A flow publishes the decision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
