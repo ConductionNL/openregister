@@ -3548,7 +3548,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Navedite, zakaj se ti zagoni premikajo. Razlog se shrani pri vsakem od njih.",
         "You do not have the \"flow.update\" right.": "Nimate pravice \"flow.update\".",
         "Sign in to try a code step.": "Prijavite se, da preizkusite korak s kodo.",
-        "Name the object: register, schema and objectId.": "Navedite predmet: register, schema in objectId."
+        "Name the object: register, schema and objectId.": "Navedite predmet: register, schema in objectId.",
+        "Objects of this schema do not join collections": "Predmeti te sheme se ne pridružujejo zbirkam",
+        "Changing the collections of this object needs the right to update it": "Za spreminjanje zbirk tega predmeta potrebujete pravico, da ga posodobite",
+        "Collection not found": "Zbirke ni mogoče najti",
+        "No such schema": "Ta shema ne obstaja",
+        "No such object": "Ta predmet ne obstaja",
+        "Only an administrator declares what the timeline can carry": "Samo skrbnik določi, kaj lahko vsebuje časovnica",
+        "Only someone who may manage this object can restrict an entry to groups": "Samo kdor sme upravljati ta predmet, lahko omeji vnos na skupine",
+        "This entry was not made from an inbound message": "Ta vnos ni bil ustvarjen iz prejetega sporočila",
+        "A dismissal needs two different objects.": "Zavrnitev potrebuje dva različna predmeta.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Niste v skupini, ki ji ta shema dovoli zavračati podvojene pare.",
+        "One of the objects could not be read.": "Enega od predmetov ni bilo mogoče prebrati.",
+        "This pair has no dismissal to undo.": "Ta par nima zavrnitve, ki bi jo lahko razveljavili."
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

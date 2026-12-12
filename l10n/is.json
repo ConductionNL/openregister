@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Segðu hvers vegna verið er að færa þessar keyrslur. Ástæðan er geymd á hverri þeirra.",
         "You do not have the \"flow.update\" right.": "Þú hefur ekki réttindin \"flow.update\".",
         "Sign in to try a code step.": "Skráðu þig inn til að prófa kóðaskref.",
-        "Name the object: register, schema and objectId.": "Tilgreindu hlutinn: register, schema og objectId."
+        "Name the object: register, schema and objectId.": "Tilgreindu hlutinn: register, schema og objectId.",
+        "Objects of this schema do not join collections": "Hlutir í þessu skema ganga ekki í söfn",
+        "Changing the collections of this object needs the right to update it": "Til að breyta söfnum þessa hlutar þarftu réttindi til að uppfæra hann",
+        "Collection not found": "Safn fannst ekki",
+        "No such schema": "Þetta skema er ekki til",
+        "No such object": "Þessi hlutur er ekki til",
+        "Only an administrator declares what the timeline can carry": "Aðeins stjórnandi ákveður hvað tímalínan getur innihaldið",
+        "Only someone who may manage this object can restrict an entry to groups": "Aðeins sá sem má stjórna þessum hlut getur takmarkað færslu við hópa",
+        "This entry was not made from an inbound message": "Þessi færsla var ekki búin til úr móttekinni skilaboðum",
+        "A dismissal needs two different objects.": "Höfnun þarf tvo ólíka hluti.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Þú ert ekki í hópi sem þetta skema leyfir að hafna tvíteknum pörum.",
+        "One of the objects could not be read.": "Ekki tókst að lesa einn hlutanna.",
+        "This pair has no dismissal to undo.": "Þetta par hefur enga höfnun til að afturkalla."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

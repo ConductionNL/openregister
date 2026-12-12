@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Ütle, miks need käivitused teisaldatakse. Põhjus salvestatakse igaühe juurde.",
         "You do not have the \"flow.update\" right.": "Sul pole õigust \"flow.update\".",
         "Sign in to try a code step.": "Koodisammu proovimiseks logi sisse.",
-        "Name the object: register, schema and objectId.": "Nimeta objekt: register, schema ja objectId."
+        "Name the object: register, schema and objectId.": "Nimeta objekt: register, schema ja objectId.",
+        "Objects of this schema do not join collections": "Selle skeemi objektid ei liitu kogumitega",
+        "Changing the collections of this object needs the right to update it": "Selle objekti kogumite muutmiseks on vaja õigust seda uuendada",
+        "Collection not found": "Kogumit ei leitud",
+        "No such schema": "Sellist skeemi pole",
+        "No such object": "Sellist objekti pole",
+        "Only an administrator declares what the timeline can carry": "Ainult administraator määrab, mida ajajoon võib sisaldada",
+        "Only someone who may manage this object can restrict an entry to groups": "Ainult see, kes tohib seda objekti hallata, saab kirje gruppidele piirata",
+        "This entry was not made from an inbound message": "See kirje ei ole loodud sissetulnud sõnumist",
+        "A dismissal needs two different objects.": "Tagasilükkamiseks on vaja kahte erinevat objekti.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Sa ei ole üheski grupis, mida see skeem lubab topeltpaare tagasi lükata.",
+        "One of the objects could not be read.": "Ühte objektidest ei õnnestunud lugeda.",
+        "This pair has no dismissal to undo.": "Sellel paaril pole tagasivõetavat tagasilükkamist."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

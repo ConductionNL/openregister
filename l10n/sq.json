@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Thoni pse po zhvendosen këto ekzekutime. Arsyeja ruhet te secili prej tyre.",
         "You do not have the \"flow.update\" right.": "Nuk e keni të drejtën \"flow.update\".",
         "Sign in to try a code step.": "Hyni për të provuar një hap kodi.",
-        "Name the object: register, schema and objectId.": "Emërtoni objektin: register, schema dhe objectId."
+        "Name the object: register, schema and objectId.": "Emërtoni objektin: register, schema dhe objectId.",
+        "Objects of this schema do not join collections": "Objektet e kësaj skeme nuk bashkohen me koleksione",
+        "Changing the collections of this object needs the right to update it": "Ndryshimi i koleksioneve të këtij objekti kërkon të drejtën për ta përditësuar",
+        "Collection not found": "Koleksioni nuk u gjet",
+        "No such schema": "Kjo skemë nuk ekziston",
+        "No such object": "Ky objekt nuk ekziston",
+        "Only an administrator declares what the timeline can carry": "Vetëm një administrator përcakton çfarë mund të mbajë kronologjia",
+        "Only someone who may manage this object can restrict an entry to groups": "Vetëm kush mund ta menaxhojë këtë objekt mund ta kufizojë një hyrje te grupe",
+        "This entry was not made from an inbound message": "Kjo hyrje nuk u krijua nga një mesazh hyrës",
+        "A dismissal needs two different objects.": "Një refuzim ka nevojë për dy objekte të ndryshme.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Nuk jeni në një grup që kjo skemë lejon të refuzojë çifte dublikatë.",
+        "One of the objects could not be read.": "Një nga objektet nuk mund të lexohej.",
+        "This pair has no dismissal to undo.": "Ky çift nuk ka refuzim për t'u zhbërë."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

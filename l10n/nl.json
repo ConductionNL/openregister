@@ -3822,7 +3822,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Zeg waarom deze runs worden verplaatst. De reden wordt bij elk ervan bewaard.",
         "You do not have the \"flow.update\" right.": "Je hebt het recht \"flow.update\" niet.",
         "Sign in to try a code step.": "Meld je aan om een codestap te proberen.",
-        "Name the object: register, schema and objectId.": "Noem het object: register, schema en objectId."
+        "Name the object: register, schema and objectId.": "Noem het object: register, schema en objectId.",
+        "Objects of this schema do not join collections": "Objecten van dit schema kunnen niet in collecties",
+        "Changing the collections of this object needs the right to update it": "Om de collecties van dit object te wijzigen heb je het recht nodig om het bij te werken",
+        "Collection not found": "Collectie niet gevonden",
+        "No such schema": "Dit schema bestaat niet",
+        "No such object": "Dit object bestaat niet",
+        "Only an administrator declares what the timeline can carry": "Alleen een beheerder legt vast wat de tijdlijn kan bevatten",
+        "Only someone who may manage this object can restrict an entry to groups": "Alleen wie dit object mag beheren, kan een item tot groepen beperken",
+        "This entry was not made from an inbound message": "Dit item is niet uit een binnengekomen bericht gemaakt",
+        "A dismissal needs two different objects.": "Een afwijzing heeft twee verschillende objecten nodig.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Je zit niet in een groep die dit schema toestaat om dubbele paren af te wijzen.",
+        "One of the objects could not be read.": "Een van de objecten kon niet worden gelezen.",
+        "This pair has no dismissal to undo.": "Dit paar heeft geen afwijzing om ongedaan te maken."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

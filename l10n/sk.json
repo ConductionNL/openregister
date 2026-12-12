@@ -3548,7 +3548,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Uveďte, prečo sa tieto spustenia presúvajú. Dôvod sa uloží pri každom z nich.",
         "You do not have the \"flow.update\" right.": "Nemáte právo \"flow.update\".",
         "Sign in to try a code step.": "Prihláste sa, aby ste vyskúšali krok s kódom.",
-        "Name the object: register, schema and objectId.": "Uveďte objekt: register, schema a objectId."
+        "Name the object: register, schema and objectId.": "Uveďte objekt: register, schema a objectId.",
+        "Objects of this schema do not join collections": "Objekty tejto schémy sa nepripájajú ku kolekciám",
+        "Changing the collections of this object needs the right to update it": "Zmena kolekcií tohto objektu vyžaduje právo ho aktualizovať",
+        "Collection not found": "Kolekcia sa nenašla",
+        "No such schema": "Taká schéma neexistuje",
+        "No such object": "Taký objekt neexistuje",
+        "Only an administrator declares what the timeline can carry": "Iba správca určuje, čo môže časová os obsahovať",
+        "Only someone who may manage this object can restrict an entry to groups": "Iba ten, kto smie spravovať tento objekt, môže obmedziť záznam na skupiny",
+        "This entry was not made from an inbound message": "Tento záznam nevznikol z prichádzajúcej správy",
+        "A dismissal needs two different objects.": "Zamietnutie potrebuje dva rôzne objekty.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Nie ste v skupine, ktorej táto schéma dovoľuje zamietať duplicitné páry.",
+        "One of the objects could not be read.": "Jeden z objektov sa nepodarilo prečítať.",
+        "This pair has no dismissal to undo.": "Tento pár nemá žiadne zamietnutie na vrátenie."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

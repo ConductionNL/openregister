@@ -3545,7 +3545,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Norādiet, kāpēc šīs izpildes tiek pārvietotas. Iemesls tiek saglabāts katrā no tām.",
         "You do not have the \"flow.update\" right.": "Jums nav tiesību \"flow.update\".",
         "Sign in to try a code step.": "Piesakieties, lai izmēģinātu koda soli.",
-        "Name the object: register, schema and objectId.": "Norādiet objektu: register, schema un objectId."
+        "Name the object: register, schema and objectId.": "Norādiet objektu: register, schema un objectId.",
+        "Objects of this schema do not join collections": "Šīs shēmas objekti nepievienojas kolekcijām",
+        "Changing the collections of this object needs the right to update it": "Lai mainītu šī objekta kolekcijas, ir vajadzīgas tiesības to atjaunināt",
+        "Collection not found": "Kolekcija nav atrasta",
+        "No such schema": "Šādas shēmas nav",
+        "No such object": "Šāda objekta nav",
+        "Only an administrator declares what the timeline can carry": "Tikai administrators nosaka, ko laika josla var saturēt",
+        "Only someone who may manage this object can restrict an entry to groups": "Tikai tas, kurš drīkst pārvaldīt šo objektu, var ierobežot ierakstu līdz grupām",
+        "This entry was not made from an inbound message": "Šis ieraksts nav izveidots no ienākoša ziņojuma",
+        "A dismissal needs two different objects.": "Noraidīšanai vajadzīgi divi dažādi objekti.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Jūs neesat grupā, kurai šī shēma ļauj noraidīt dublikātu pārus.",
+        "One of the objects could not be read.": "Vienu no objektiem nevarēja nolasīt.",
+        "This pair has no dismissal to undo.": "Šim pārim nav noraidījuma, ko atsaukt."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

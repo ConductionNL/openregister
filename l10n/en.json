@@ -3541,7 +3541,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Say why these runs are being moved. The reason is kept on each of them.",
         "You do not have the \"flow.update\" right.": "You do not have the \"flow.update\" right.",
         "Sign in to try a code step.": "Sign in to try a code step.",
-        "Name the object: register, schema and objectId.": "Name the object: register, schema and objectId."
+        "Name the object: register, schema and objectId.": "Name the object: register, schema and objectId.",
+        "Objects of this schema do not join collections": "Objects of this schema do not join collections",
+        "Changing the collections of this object needs the right to update it": "Changing the collections of this object needs the right to update it",
+        "Collection not found": "Collection not found",
+        "No such schema": "No such schema",
+        "No such object": "No such object",
+        "Only an administrator declares what the timeline can carry": "Only an administrator declares what the timeline can carry",
+        "Only someone who may manage this object can restrict an entry to groups": "Only someone who may manage this object can restrict an entry to groups",
+        "This entry was not made from an inbound message": "This entry was not made from an inbound message",
+        "A dismissal needs two different objects.": "A dismissal needs two different objects.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "You are not in a group this schema allows to dismiss duplicate pairs.",
+        "One of the objects could not be read.": "One of the objects could not be read.",
+        "This pair has no dismissal to undo.": "This pair has no dismissal to undo."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
