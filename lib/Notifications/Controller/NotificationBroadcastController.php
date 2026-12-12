@@ -123,6 +123,9 @@ class NotificationBroadcastController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-broadcast-reaches-every-user-once-recorded-req-nrg-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		$refusal = $this->requireAdmin();
@@ -207,6 +210,9 @@ class NotificationBroadcastController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-broadcast-reaches-every-user-once-recorded-req-nrg-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroy(string $uuid): JSONResponse {
 		$refusal = $this->requireAdmin();

@@ -206,7 +206,8 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->method('get')
 			->willReturnMap([
 				['openregister_active_organisation_bob', null, null],
-				['openregister_active_organisation_timestamp_bob', null, null]
+				['openregister_active_organisation_timestamp_bob', null, null],
+				['user_id', 'bob'],
 			]);
 
 		// Mock: Active organisation UUID from config.
@@ -270,7 +271,8 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->method('get')
 			->willReturnMap([
 				['openregister_active_organisation_charlie', null, $expiredCacheData],
-				['openregister_active_organisation_timestamp_charlie', null, $expiredTime]
+				['openregister_active_organisation_timestamp_charlie', null, $expiredTime],
+				['user_id', 'charlie'],
 			]);
 
 		// Mock: Fresh organisation from config and database.
@@ -478,6 +480,9 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->expects($this->once())
 			->method('setUserValue');
 
+		// Mock: Diana's own login session.
+		$this->session->method('get')->willReturnMap([['user_id', 'diana']]);
+
 		// Mock: Cache invalidation and new cache storage.
 		$this->session
 			->expects($this->atLeastOnce())
@@ -492,5 +497,77 @@ class ActiveOrganisationCachingTest extends TestCase {
 
 		// Assert: Operation succeeds.
 		$this->assertTrue($result);
+	}
+	/**
+	 * Repeated asks in one request read the session once and return the same organisation.
+	 *
+	 * @return void
+	 */
+	public function testRepeatedAsksInOneRequestReadTheSessionOnce(): void {
+		$this->mockUser->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($this->mockUser);
+
+		$cachedOrgData = ['id' => 1, 'uuid' => 'memo-org', 'name' => 'Memo', 'owner' => 'alice', 'users' => ['alice']];
+		$this->session->expects($this->exactly(count: 2))
+			->method('get')
+			->willReturnMap([
+				['openregister_active_organisation_alice', $cachedOrgData],
+				['openregister_active_organisation_timestamp_alice', time()],
+			]);
+		$this->organisationMapper->expects($this->never())->method('findByUuid');
+
+		$first = $this->organisationService->getActiveOrganisation();
+		for ($i = 0; $i < 20; $i++) {
+			$this->assertSame(expected: $first, actual: $this->organisationService->getActiveOrganisation());
+		}
+
+		$this->assertSame(expected: 'memo-org', actual: $first?->getUuid());
+	}
+
+	/**
+	 * Clearing the cache drops the in-request organisation too.
+	 *
+	 * @return void
+	 */
+	public function testClearingTheCacheDropsTheInRequestOrganisation(): void {
+		$this->mockUser->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($this->mockUser);
+
+		$reads = 0;
+		$this->session->method('get')->willReturnCallback(
+			function (string $key) use (&$reads): mixed {
+				if ($key === 'openregister_active_organisation_alice') {
+					$reads++;
+					return ['id' => $reads, 'uuid' => 'org-' . $reads, 'name' => 'Org', 'users' => ['alice']];
+				}
+
+				return time();
+			}
+		);
+
+		$this->assertSame(expected: 'org-1', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'org-1', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->organisationService->clearCache();
+		$this->assertSame(expected: 'org-2', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+	}
+	/**
+	 * A request acting for a user without their login (an API token) writes nothing to the session.
+	 *
+	 * @return void
+	 */
+	public function testATokenRequestWritesNothingToTheSession(): void {
+		$this->mockUser->method('getUID')->willReturn('erin');
+		$this->userSession->method('getUser')->willReturn($this->mockUser);
+
+		$organisation = new Organisation();
+		$organisation->setUuid('token-org');
+		$organisation->setUsers(['erin']);
+		$this->config->method('getUserValue')->willReturn('token-org');
+		$this->organisationMapper->expects($this->once())->method('findByUuid')->willReturn($organisation);
+		$this->session->method('get')->willReturn(null);
+		$this->session->expects($this->never())->method('set');
+
+		$this->assertSame(expected: 'token-org', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'token-org', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
 	}
 }

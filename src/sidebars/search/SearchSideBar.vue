@@ -591,6 +591,21 @@ function pickerOptions(options) {
 }
 
 /**
+ * The schema properties marked `facetable`, which the sidebar's Filters
+ * section shows as one select each. The list request asks their facets
+ * (`_facets=a,b`) so each select offers the values present, with counts.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-faceted-search-with-configurable-facets
+ * @param {object|undefined} schema The selected schema
+ * @return {string[]} The facetable property names
+ */
+function facetableNames(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.facetable === true)
+		.map(([name]) => name)
+}
+
+/**
  * The checkboxes of one facet group, in the order the schema lists the fields.
  *
  * @param {object|undefined} fields The group's facetable fields, by name
@@ -1351,9 +1366,11 @@ export default {
 			} else {
 				registerStore.setRegisterItem(null)
 			}
+			let facets = []
 			if (schemaId) {
 				const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
 				if (schema) schemaStore.setSchemaItem(schema)
+				facets = facetableNames(schema)
 			} else {
 				schemaStore.setSchemaItem(null)
 			}
@@ -1371,6 +1388,9 @@ export default {
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
 				_extend: ['@self.can'],
+				// The Filters section asks one question per facetable property and
+				// draws its options from the facets of this same list request.
+				...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
 			})
 			objectStore.refetchSearchCollection()
 		},
