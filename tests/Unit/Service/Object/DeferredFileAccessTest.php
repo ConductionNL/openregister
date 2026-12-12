@@ -31,6 +31,9 @@ use Psr\Container\ContainerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Object\DeferredFileAccess
  * @covers \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
+ * @uses \OCA\OpenRegister\Service\Object\RenderFileSources
  */
 class DeferredFileAccessTest extends TestCase {
 

@@ -43,6 +43,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\OrganisationMapper
  * @uses \OCA\OpenRegister\Db\Support\ConfigServices
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
  */
 final class OrganisationReadCacheTest extends TestCase {
 	use RecordsQueries;

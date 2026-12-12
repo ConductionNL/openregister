@@ -22,6 +22,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  */
 final class ReadRuleResolverRuleEntriesTest extends TestCase {
 
