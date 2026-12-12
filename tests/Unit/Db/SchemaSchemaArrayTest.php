@@ -55,7 +55,7 @@ class SchemaSchemaArrayTest extends TestCase {
 			[
 				'naam' => ['type' => 'string', 'title' => 'Naam'],
 				'actief' => ['type' => 'boolean', 'default' => false],
-				'adres' => ['type' => 'object', 'properties' => ['straat' => ['type' => 'string']]],
+				'adres' => ['type' => 'object', 'title' => 'Adres', 'properties' => ['straat' => ['type' => 'string']]],
 			]
 		);
 		$schema->setRequired(['naam']);
