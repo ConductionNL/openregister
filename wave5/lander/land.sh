@@ -16,8 +16,9 @@
 # main in a local integration chain (each step passes the per-PR checks above), and the chain's tip is
 # verified once: php -l, phpstan against main, the touched tests, the architecture tests, modularity and
 # unit checks. A red tip is split in halves until the failing PRs are found and skipped. Each verified PR
-# then lands only if its branch, merged with main, has exactly the tree of its step in the verified chain;
-# otherwise it goes through the single-PR path. Every landing is a squash-merge at the pushed head, [skip ci].
+# then lands only if its branch merges with main without a code conflict and, with the generated files
+# regenerated on that merge, has byte for byte the tree of its step in the verified chain; otherwise it
+# goes through the single-PR path. Every landing is a squash-merge at the pushed head, [skip ci].
 set -u
 REPO=ConductionNL/openregister
 GEN="scripts/component-map.csv sigrid.components.yaml sigrid.yaml tools/sig/deptrac/areas.yaml tools/sig/modularity-baseline.json tests/Unit/Architecture/component-dependency-baseline.json tools/sig/unit-baseline.json"
@@ -100,6 +101,15 @@ gates() {
 	python3 tools/sig/unit_ratchet.py --write-baseline --reset >/dev/null 2>&1
 	if ! git diff --quiet -- $GEN; then git add $GEN; who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "$TRAILER"; fi
 	return 0
+}
+
+# regen: regenerate the maps and re-record the baselines on HEAD's tree, the same writes gates makes,
+# in the same order, without its refusals (the tree is compared with a step gates already accepted).
+regen() {
+	python3 scripts/component-patterns.py >/dev/null 2>&1; python3 tools/sig/deptrac_areas.py >/dev/null 2>&1
+	python3 scripts/component-deps.py --write-baseline >/dev/null 2>&1
+	python3 tools/sig/modularity_check.py --write-baseline >/dev/null 2>&1
+	python3 tools/sig/unit_ratchet.py --write-baseline --reset >/dev/null 2>&1
 }
 
 # verify BEFORE: full verification of HEAD against main; BEFORE is phpstan's output on main for the
@@ -251,10 +261,12 @@ else
 			step=${chain[$i]}; i=$((i + 1)); br=${BR[$p]}
 			git checkout -q -B "$br" "origin/$br"
 			if merge_in "$MAIN" theirs "Merge origin/main into $br"; then
-				git checkout -q "$step" -- $GEN
-				git diff --cached --quiet || who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "$TRAILER"
-				if git diff --quiet HEAD "$step"; then land "$p" "$br"; continue; fi
-				say "$p: merged branch differs from its verified step, single-PR path"
+				regen
+				if git diff --quiet "$step" -- .; then
+					if ! git diff --quiet HEAD -- $GEN; then git add $GEN; who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "$TRAILER"; fi
+					if git diff --quiet HEAD "$step"; then land "$p" "$br"; continue; fi
+				fi
+				say "$p: merged branch differs from its verified step ($(git diff --name-only "$step" -- . | head -3 | tr '\n' ' ')), single-PR path"
 			fi
 			git reset -q --hard; single "$p"
 		done
