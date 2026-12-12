@@ -143,6 +143,29 @@ final class PromotionPackageReaderTest extends TestCase {
 		);
 	}
 
+	public function testAnExportEntryThatIsNoDefinitionIsLeftOut(): void {
+		$cases = $this->register('reg-cases', 'cases');
+		$this->registers->method('findAll')->willReturn([$cases]);
+		$this->schemas->method('findAll')->willReturn([$this->schema('sch-case', 'case')]);
+		$this->landing->method('exportRegister')->willReturn(
+			[
+				'components' => [
+					'registers' => ['cases' => ['slug' => 'cases'], 'broken' => 'not-a-definition'],
+					'schemas' => ['case' => null],
+				],
+			]
+		);
+		$this->sources->method('findAll')->willReturn([]);
+		$this->integrations->method('rowsOf')->willReturn([]);
+
+		$components = $this->reader()->componentsOf(self::ORG);
+
+		$this->assertSame(
+			[['register', 'reg-cases', ['slug' => 'cases']]],
+			array_map(static fn (PromotionComponent $c): array => [$c->type, $c->sourceUuid, $c->definition], $components)
+		);
+	}
+
 	public function testAnOrganisationWithoutRegistersIsNotExported(): void {
 		$this->registers->method('findAll')->willReturn([]);
 		$this->schemas->expects($this->never())->method('findAll');
