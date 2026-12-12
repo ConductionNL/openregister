@@ -33,6 +33,7 @@
         "OCP\\EventDispatcher\\IEventDispatcher",
         "Psr\\Log\\LoggerInterface",
         "OCP\\ICacheFactory",
+        "OCP\\ICacheFactory",
         "OCA\\OpenRegister\\Service\\ConditionMatcher",
         "OCA\\OpenRegister\\Service\\Rbac\\TokenGrantSource",
         "OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface",
