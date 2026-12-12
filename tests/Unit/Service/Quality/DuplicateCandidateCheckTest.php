@@ -91,12 +91,8 @@ class DuplicateCandidateCheckTest extends TestCase {
 		$this->dismissals = $this->createMock(DismissedPairStore::class);
 		$this->dismissals->method('activeFor')->willReturn([]);
 		$this->service = new DuplicateDetectionService(
-			$this->objectService,
-			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
-			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper),
-			$this->dismissals,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)
+			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($this->objectService, $this->dismissals, $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class), $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper), new SimilarityCalculator())
 		);
 	}//end setUp()
 

@@ -5715,6 +5715,8 @@ Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Search/Service/Quality/DuplicateDetectionServices.php,,Search,,,,,Search
+BackgroundJob/TokenGrantLapseSources.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core

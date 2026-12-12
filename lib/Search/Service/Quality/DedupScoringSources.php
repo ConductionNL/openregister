@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Quality;
 
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 
 /**
  * What the duplicate scorer builds its rule resolver and payload comparator from.
@@ -33,32 +31,18 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  */
 final class DedupScoringSources {
 	/**
-	 * Schema lookup for the dedup annotation.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	public readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Register lookup, the boundary the schema resolves inside.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	public readonly RegisterMapperInterface $registerMapper;
-
-	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog    The register and schema mappers.
-	 * @param SimilarityCalculator   $similarity Pure field-similarity primitives, for the comparator.
+	 * @param SchemaLookupInterface     $schemaLookup Resolves a schema inside its register (Core port), for the dedup annotation.
+	 * @param SimilarityCalculator      $similarity   Pure field-similarity primitives, for the comparator.
+	 * @param ObjectTextSimilarity|null $objectTexts  Scores the `text` match rule; without it a text rule counts for nothing.
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-6
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		public readonly SchemaLookupInterface $schemaLookup,
 		public readonly SimilarityCalculator $similarity,
+		public readonly ?ObjectTextSimilarity $objectTexts = null,
 	) {
-		$this->schemaMapper   = $catalog->schemas();
-		$this->registerMapper = $catalog->registers();
 	}//end __construct()
 }//end class

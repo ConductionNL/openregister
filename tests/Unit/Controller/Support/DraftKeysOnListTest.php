@@ -106,8 +106,7 @@ final class DraftKeysOnListTest extends TestCase {
 			)
 			->willReturn(false);
 
-		$out = DraftKeysOnList::annotate(
-			results: self::rows(),
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'kees',
@@ -115,7 +114,7 @@ final class DraftKeysOnListTest extends TestCase {
 				$loaded[] = $uuid;
 				return $live;
 			}
-		);
+		))->annotate(results: self::rows());
 
 		self::assertSame(['uuid-c'], $loaded, 'Only an object with someone else\'s draft is loaded.');
 		self::assertSame(['A', 'B', 'C'], array_column($out, 'title'));
@@ -131,13 +130,12 @@ final class DraftKeysOnListTest extends TestCase {
 		);
 		$this->permissions->method('hasPermission')->willReturn(true);
 
-		$out = DraftKeysOnList::annotate(
-			results: self::rows(),
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'wendy',
 			load: static fn (string $uuid): ObjectEntity => new ObjectEntity()
-		);
+		))->annotate(results: self::rows());
 
 		self::assertSame(['van-piet', 'van-kees'], $out[2]['@self']['drafts']);
 	}
@@ -146,15 +144,14 @@ final class DraftKeysOnListTest extends TestCase {
 		$this->mapper->method('findForObjects')->willReturn([self::draft(object: 'uuid-b', key: 'van-piet', creator: 'piet')]);
 		$this->permissions->expects(self::never())->method('hasPermission');
 
-		$out = DraftKeysOnList::annotate(
-			results: self::rows(),
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'kees',
 			load: static function (string $uuid): never {
 				throw new RuntimeException('gone');
 			}
-		);
+		))->annotate(results: self::rows());
 
 		self::assertSame([], $out[1]['@self']['drafts']);
 	}
@@ -163,13 +160,12 @@ final class DraftKeysOnListTest extends TestCase {
 		$this->mapper->method('findForObjects')->willReturn([self::draft(object: 'uuid-b', key: 'van-piet', creator: 'piet')]);
 		$this->permissions->expects(self::never())->method('hasPermission');
 
-		$out = DraftKeysOnList::annotate(
-			results: self::rows(),
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'kees',
 			load: static fn (string $uuid): ?ObjectEntity => null
-		);
+		))->annotate(results: self::rows());
 
 		self::assertSame([], $out[1]['@self']['drafts']);
 	}
@@ -177,13 +173,12 @@ final class DraftKeysOnListTest extends TestCase {
 	public function testANonArraySelfIsReplacedByTheDraftKeys(): void {
 		$this->mapper->method('findForObjects')->willReturn([self::draft(object: 'uuid-y', key: 'eigen', creator: 'kees')]);
 
-		$out = DraftKeysOnList::annotate(
-			results: [['id' => 'uuid-y', '@self' => 'legacy']],
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'kees',
 			load: static fn (string $uuid): ?ObjectEntity => null
-		);
+		))->annotate(results: [['id' => 'uuid-y', '@self' => 'legacy']]);
 
 		self::assertSame([['id' => 'uuid-y', '@self' => ['drafts' => ['eigen']]]], $out);
 	}
@@ -191,13 +186,12 @@ final class DraftKeysOnListTest extends TestCase {
 	public function testAnAnonymousCallerSeesNoKeysAndNothingIsRead(): void {
 		$this->mapper->expects(self::never())->method('findForObjects');
 
-		$out = DraftKeysOnList::annotate(
-			results: self::rows(),
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: null,
 			load: static fn (string $uuid): ?ObjectEntity => null
-		);
+		))->annotate(results: self::rows());
 
 		self::assertSame([[], [], []], array_map(static fn (array $row): array => $row['@self']['drafts'], $out));
 	}
@@ -205,13 +199,12 @@ final class DraftKeysOnListTest extends TestCase {
 	public function testRowsThatAreNotObjectsAreLeftAlone(): void {
 		$this->mapper->method('findForObjects')->willReturn([]);
 
-		$out = DraftKeysOnList::annotate(
-			results: ['plain', ['title' => 'geen id'], ['id' => 'uuid-x']],
+		$out = (new DraftKeysOnList(
 			drafts: $this->drafts,
 			schema: $this->schema,
 			caller: 'kees',
 			load: static fn (string $uuid): ?ObjectEntity => null
-		);
+		))->annotate(results: ['plain', ['title' => 'geen id'], ['id' => 'uuid-x']]);
 
 		self::assertSame('plain', $out[0]);
 		self::assertSame(['title' => 'geen id'], $out[1]);

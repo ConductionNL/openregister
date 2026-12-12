@@ -48,7 +48,6 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -58,6 +57,7 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRun
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices
  * @uses \OCA\OpenRegister\Search\Service\Quality\DismissedPairStore
  * @uses \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @uses \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
@@ -281,7 +281,10 @@ class DuplicateDetectionServiceGoldenTest extends TestCase {
 			$this->log[] = ['log' => ['warning', (string) $message]];
 		});
 
-		$this->service = new DuplicateDetectionService($objectService, new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()), \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), $store, $logger, $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class));
+		$this->service = new DuplicateDetectionService(
+			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($objectService, $store, $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class), $logger),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), new SimilarityCalculator())
+		);
 		return $this->service;
 	}
 
