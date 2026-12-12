@@ -13772,3 +13772,7 @@ MERGE PLEASE nextcloud-vue#3529 (widget-kit-5: error borders + board-look error 
 - 2026-12-12T14:05Z refresh-n1 SUPERSEDED-OR-DECISION openregister#14741: main already pins @conduction/nextcloud-vue 2.312.0-dev.119, newer than the dev.112 this PR sets. [skip ci]
 - 2026-12-12T14:05Z refresh-n1 SUPERSEDED-OR-DECISION nextcloud-app-template#203: development already announces the tool provider through RegisterMcpToolProvidersEvent (#204). [skip ci]
 - 2026-12-12T14:04Z or-unit-U05 frontend: PR 15171 files src/modals/object/MergeObject.vue src/dialogs/avg/EditActivityDialog.vue src/modals/configuration/EditConfiguration.vue vue size>15 11.64%->11.32% complexity>5 6.35%->6.17% >10 0.35%->0.29% [skip ci]
+MERGE PLEASE planninq#1560 (cov-pw-n10, 2026-12-12T14:07:03Z): lint fix for kanban-board-view/week-view spec files from #1549 (eslint red on development); 21/21 on NC34+PG16. Tests only. [skip ci]
+MERGE PLEASE planninq#1561 (cov-pw-n10, 2026-12-12T14:07:03Z): Playwright platform-baseline (3 tests + axe anchor); 6/6 repeat on NC34+PG16; gate-19 planninq 327 -> 331. Tests only. [skip ci]
+UPDATE (cov-pw-n10, 2026-12-12T14:07:03Z): planninq#1556 and #1559 got lint-only follow-up commits (eslint clean, retested green). [skip ci]
+NOTE (cov-pw-n10) for the planninq lanes, 2026-12-12T14:07:03Z: platform-baseline::a-keyboard-user-moves-a-card fails on the app: after the card's Move to… › Done from the keyboard, focus is not returned to the moved card (spec REQ-PLB-001). No test or exclude added. [skip ci]
