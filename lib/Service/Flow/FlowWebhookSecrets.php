@@ -96,42 +96,10 @@ class FlowWebhookSecrets {
 	 */
 	public function stamp(Flow $flow): array {
 		$nodes = ($flow->getNodes() ?? []);
-		$rotate = [];
-		$changed = false;
-		$seen = [];
-		foreach ($nodes as $index => $node) {
-			if (self::isWebhookNode(node: $node) === false) {
-				continue;
-			}
-
-			$config = (array)($node['config'] ?? []);
-			if (($config['rotateSecret'] ?? false) === true) {
-				$rotate[] = (string)$node['id'];
-			}
-
-			unset($config['rotateSecret'], $config['secret'], $config['secretEncrypted']);
-			// A token already held by another trigger (a node copied from another
-			// flow, or duplicated within this one) gets a fresh one: the address
-			// belongs to the trigger it was issued to, and taking it over would
-			// silently break that trigger.
-			$token = (string)($config['token'] ?? '');
-			if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1
-				|| isset($seen[$token]) === true
-				|| $this->heldElsewhere(token: $token, flowId: (string)$flow->getUuid(), nodeId: (string)$node['id']) === true
-			) {
-				$config['token'] = $this->random->generate(self::TOKEN_LENGTH, self::HEX);
-			}
-
-			$seen[(string)$config['token']] = true;
-
-			if ($config !== ($node['config'] ?? null)) {
-				$nodes[$index]['config'] = $config;
-				$changed = true;
-			}
-		}
-
-		if ($changed === true) {
-			$flow->setNodes($nodes);
+		$rotate = self::rotationAsks(nodes: $nodes);
+		$stamped = $this->stampedNodes(nodes: $nodes, flowId: (string)$flow->getUuid());
+		if ($stamped !== $nodes) {
+			$flow->setNodes($stamped);
 		}
 
 		return $rotate;
@@ -150,34 +118,16 @@ class FlowWebhookSecrets {
 	 */
 	public function provision(Flow $flow, array $rotate=[]): array {
 		$issued = [];
-		foreach (($flow->getNodes() ?? []) as $node) {
-			if (self::isWebhookNode(node: $node) === false) {
-				continue;
-			}
-
-			$nodeId = (string)$node['id'];
-			$token = (string)($node['config']['token'] ?? '');
-			if ($token === '') {
-				continue;
-			}
-
+		foreach (self::webhookTokens(flow: $flow) as $nodeId => $token) {
+			$owner = ['flow' => (string)$flow->getUuid(), 'node' => $nodeId];
 			// Never overwrite the record of another trigger: its address and
 			// secret stay its own. stamp() re-issues such a token before the
 			// save, so this only guards a save that skipped it.
-			if ($this->heldElsewhere(token: $token, flowId: (string)$flow->getUuid(), nodeId: $nodeId) === true) {
-				continue;
+			if ($this->heldElsewhere(token: $token, owner: $owner) === false
+				&& (in_array($nodeId, $rotate, true) === true || $this->holdsOwnSecret(token: $token, owner: $owner) === false)
+			) {
+				$issued[$nodeId] = $this->issue(token: $token, owner: $owner);
 			}
-
-			$known = $this->find(token: $token);
-			$ours = ($known !== null && $known['flow'] === (string)$flow->getUuid() && $known['node'] === $nodeId);
-			if ($ours === true && in_array($nodeId, $rotate, true) === false) {
-				continue;
-			}
-
-			$secret = $this->random->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
-			$record = ['flow' => (string)$flow->getUuid(), 'node' => $nodeId, 'secret' => $this->crypto->encrypt($secret)];
-			$this->appConfig->setValueString(self::APP_ID, self::KEY . $token, (string)json_encode($record), sensitive: true);
-			$issued[$nodeId] = ['address' => self::address(token: $token), 'secret' => $secret];
 		}
 
 		return $issued;
@@ -193,18 +143,13 @@ class FlowWebhookSecrets {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function find(string $token): ?array {
-		if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1) {
+		if (self::isToken(token: $token) === false) {
 			return null;
 		}
 
-		$record = json_decode($this->appConfig->getValueString(self::APP_ID, self::KEY . $token, ''), true);
-		if (is_array($record) === false || is_string($record['secret'] ?? null) === false) {
-			return null;
-		}
-
-		try {
-			$secret = $this->crypto->decrypt($record['secret']);
-		} catch (\Throwable $e) {
+		$record = ($this->storedRecord(token: $token) ?? []);
+		$secret = $this->decryptedSecret(sealed: ($record['secret'] ?? null));
+		if ($secret === null) {
 			return null;
 		}
 
@@ -226,24 +171,202 @@ class FlowWebhookSecrets {
 	}//end address()
 
 	/**
+	 * The ids of the webhook nodes whose save asks for a new secret.
+	 *
+	 * @param array<int|string, mixed> $nodes The nodes of the flow.
+	 *
+	 * @return list<string>
+	 */
+	private static function rotationAsks(array $nodes): array {
+		$rotate = [];
+		foreach ($nodes as $node) {
+			if (self::isWebhookNode(node: $node) === true && (((array)($node['config'] ?? []))['rotateSecret'] ?? false) === true) {
+				$rotate[] = (string)$node['id'];
+			}
+		}
+
+		return $rotate;
+	}//end rotationAsks()
+
+	/**
+	 * The nodes with every webhook node's config stamped, each token unique.
+	 *
+	 * A token already held by another trigger (a node copied from another
+	 * flow, or duplicated within this one) gets a fresh one: the address
+	 * belongs to the trigger it was issued to, and taking it over would
+	 * silently break that trigger.
+	 *
+	 * @param array<int|string, mixed> $nodes  The nodes of the flow.
+	 * @param string                   $flowId The uuid of the flow being saved.
+	 *
+	 * @return array<int|string, mixed> The nodes, a config replaced only where it changed.
+	 */
+	private function stampedNodes(array $nodes, string $flowId): array {
+		$seen = [];
+		foreach ($nodes as $index => $node) {
+			if (self::isWebhookNode(node: $node) === false) {
+				continue;
+			}
+
+			$config = $this->stampedConfig(node: $node, flowId: $flowId);
+			if (isset($seen[$config['token']]) === true) {
+				$config['token'] = $this->newToken();
+			}
+
+			$seen[$config['token']] = true;
+			if ($config !== ($node['config'] ?? null)) {
+				$nodes[$index]['config'] = $config;
+			}
+		}
+
+		return $nodes;
+	}//end stampedNodes()
+
+	/**
+	 * A webhook node's config without anything secret-shaped or a rotation ask,
+	 * with a token that is well-formed and not held by another trigger.
+	 *
+	 * @param array<string, mixed> $node   The webhook node.
+	 * @param string               $flowId The uuid of the flow being saved.
+	 *
+	 * @return array<string, mixed> The config, `token` always set.
+	 */
+	private function stampedConfig(array $node, string $flowId): array {
+		$config = (array)($node['config'] ?? []);
+		unset($config['rotateSecret'], $config['secret'], $config['secretEncrypted']);
+		$token = (string)($config['token'] ?? '');
+		$owner = ['flow' => $flowId, 'node' => (string)$node['id']];
+		if (self::isToken(token: $token) === false || $this->heldElsewhere(token: $token, owner: $owner) === true) {
+			$config['token'] = $this->newToken();
+		}
+
+		return $config;
+	}//end stampedConfig()
+
+	/**
+	 * A fresh random token.
+	 *
+	 * @return string
+	 */
+	private function newToken(): string {
+		return $this->random->generate(self::TOKEN_LENGTH, self::HEX);
+	}//end newToken()
+
+	/**
+	 * Whether a text has the shape of a token.
+	 *
+	 * @param string $token The text.
+	 *
+	 * @return bool
+	 */
+	private static function isToken(string $token): bool {
+		return preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) === 1;
+	}//end isToken()
+
+	/**
+	 * The node id and token of every webhook node that carries a token.
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return \Generator<string, string> Token by node id.
+	 */
+	private static function webhookTokens(Flow $flow): \Generator {
+		foreach (($flow->getNodes() ?? []) as $node) {
+			if (self::isWebhookNode(node: $node) === false) {
+				continue;
+			}
+
+			$token = (string)($node['config']['token'] ?? '');
+			if ($token !== '') {
+				yield (string)$node['id'] => $token;
+			}
+		}
+	}//end webhookTokens()
+
+	/**
+	 * Whether the token's stored record is this trigger's own, with a readable secret.
+	 *
+	 * @param string                           $token The address token.
+	 * @param array{flow: string, node: string} $owner The flow and node carrying the token.
+	 *
+	 * @return bool
+	 */
+	private function holdsOwnSecret(string $token, array $owner): bool {
+		$known = $this->find(token: $token);
+
+		return ($known !== null && $known['flow'] === $owner['flow'] && $known['node'] === $owner['node']);
+	}//end holdsOwnSecret()
+
+	/**
+	 * Draw a secret, store it encrypted under the token and hand it back with its address.
+	 *
+	 * @param string                           $token The address token.
+	 * @param array{flow: string, node: string} $owner The flow and node carrying the token.
+	 *
+	 * @return array{address: string, secret: string}
+	 */
+	private function issue(string $token, array $owner): array {
+		$secret = $this->random->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
+		$record = ($owner + ['secret' => $this->crypto->encrypt($secret)]);
+		$this->appConfig->setValueString(self::APP_ID, self::KEY . $token, (string)json_encode($record), sensitive: true);
+
+		return ['address' => self::address(token: $token), 'secret' => $secret];
+	}//end issue()
+
+	/**
+	 * The record stored under a token, or null when there is none.
+	 *
+	 * @param string $token The address token.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function storedRecord(string $token): ?array {
+		$record = json_decode($this->appConfig->getValueString(self::APP_ID, self::KEY . $token, ''), true);
+
+		if (is_array($record) === false) {
+			return null;
+		}
+
+		return $record;
+	}//end storedRecord()
+
+	/**
+	 * A stored secret in clear, or null when it is missing or cannot be decrypted.
+	 *
+	 * @param mixed $sealed The encrypted secret of a record.
+	 *
+	 * @return string|null
+	 */
+	private function decryptedSecret(mixed $sealed): ?string {
+		if (is_string($sealed) === false) {
+			return null;
+		}
+
+		try {
+			return $this->crypto->decrypt($sealed);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end decryptedSecret()
+
+	/**
 	 * Whether a token is stored for a trigger other than this flow's node.
 	 *
 	 * Reads the record's owner without decrypting its secret, so a record whose
 	 * secret cannot be read still counts as held.
 	 *
-	 * @param string $token  The address token.
-	 * @param string $flowId The uuid of the flow being saved.
-	 * @param string $nodeId The id of the node carrying the token.
+	 * @param string                           $token The address token.
+	 * @param array{flow: string, node: string} $owner The flow and node carrying the token.
 	 *
 	 * @return bool
 	 */
-	private function heldElsewhere(string $token, string $flowId, string $nodeId): bool {
-		$record = json_decode($this->appConfig->getValueString(self::APP_ID, self::KEY . $token, ''), true);
-		if (is_array($record) === false) {
+	private function heldElsewhere(string $token, array $owner): bool {
+		$record = $this->storedRecord(token: $token);
+		if ($record === null) {
 			return false;
 		}
 
-		return (string)($record['flow'] ?? '') !== $flowId || (string)($record['node'] ?? '') !== $nodeId;
+		return (string)($record['flow'] ?? '') !== $owner['flow'] || (string)($record['node'] ?? '') !== $owner['node'];
 	}//end heldElsewhere()
 
 	/**
