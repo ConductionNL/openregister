@@ -3422,16 +3422,30 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$uuid          = (string) $entity->getUuid();
-		$primed        = ($this->memo()->registryStates ?? []);
-		$registryState = match (array_key_exists($uuid, $primed)) {
-			true => $primed[$uuid],
-			default => $registrySubscriptions->stateFor($uuid),
-		};
+		$registryState = $this->registryStateOf(registrySubscriptions: $registrySubscriptions, uuid: (string) $entity->getUuid());
 		if ($registryState !== null) {
 			$entity->setRegistryState($registryState);
 		}
 	}//end setRegistryState()
+
+	/**
+	 * The subscription state of one object: from the page memo when the page asked it, else on its own.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param string                      $uuid                  The object uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function registryStateOf(RegistrySubscriptionService $registrySubscriptions, string $uuid): ?array {
+		$primed = ($this->memo()->registryStates ?? []);
+		if (array_key_exists($uuid, $primed) === true) {
+			return $primed[$uuid];
+		}
+
+		return $registrySubscriptions->stateFor($uuid);
+	}//end registryStateOf()
 
 	/**
 	 * Log a render step that failed without failing the render.
@@ -5347,25 +5361,36 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		try {
-			$registrySubscriptions = $this->runtime->container->get(RegistrySubscriptionService::class);
-			$uuids = $this->registryRowUuids(registrySubscriptions: $registrySubscriptions, entities: $entities);
-			if ($uuids === []) {
-				return;
-			}
-
-			$states = $registrySubscriptions->statesFor($uuids);
+			$this->primeRegistryStates(registrySubscriptions: $this->runtime->container->get(RegistrySubscriptionService::class), entities: $entities);
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'page registry subscription state lookup failed; rows ask one by one', error: $e);
+		}
+	}//end prefetchPageRegistryStates()
+
+	/**
+	 * Ask the state of the page's registry rows in one query and keep it in the page memo.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param array                       $entities              The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function primeRegistryStates(RegistrySubscriptionService $registrySubscriptions, array $entities): void {
+		$uuids = $this->registryRowUuids(registrySubscriptions: $registrySubscriptions, entities: $entities);
+		if ($uuids === []) {
 			return;
 		}
 
+		$states = $registrySubscriptions->statesFor($uuids);
 		$primed = [];
 		foreach ($uuids as $uuid) {
 			$primed[$uuid] = ($states[$uuid] ?? null);
 		}
 
 		$this->memo()->registryStates = $primed;
-	}//end prefetchPageRegistryStates()
+	}//end primeRegistryStates()
 
 	/**
 	 * The uuids of a page's rows whose schema declares a registry.
@@ -5386,11 +5411,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			}
 
 			$schemaId = (string) $entity->getSchema();
-			if (array_key_exists($schemaId, $declares) === false) {
-				$schema = $this->getSchema(id: $schemaId);
-				$declares[$schemaId] = ($schema !== null && $registrySubscriptions->annotationFor(schema: $schema) !== null);
-			}
-
+			$declares[$schemaId] ??= $this->declaresRegistry(registrySubscriptions: $registrySubscriptions, schemaId: $schemaId);
 			if ($declares[$schemaId] === true) {
 				$uuids[] = (string) $entity->getUuid();
 			}
@@ -5398,6 +5419,21 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return array_values(array_unique($uuids));
 	}//end registryRowUuids()
+
+	/**
+	 * Whether a schema declares a registry.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param string                      $schemaId              The schema id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function declaresRegistry(RegistrySubscriptionService $registrySubscriptions, string $schemaId): bool {
+		$schema = $this->getSchema(id: $schemaId);
+		return ($schema !== null && $registrySubscriptions->annotationFor(schema: $schema) !== null);
+	}//end declaresRegistry()
 
 	/**
 	 * Ask the translation completeness of a page's rows once per schema, when the completeness service can.
