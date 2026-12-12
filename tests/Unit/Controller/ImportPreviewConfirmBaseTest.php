@@ -145,13 +145,8 @@ final class ImportPreviewConfirmBaseTest extends TestCase {
 
 		$runner = new ImportPreviewRunner(
 			$this->createMock(ITimeFactory::class),
-			$finder,
-			$service,
-			$this->createMock(LoggerInterface::class),
-			null,
-			$this->baseRun,
-			$users,
-			$session
+			new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($finder, $service, $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices($this->baseRun, $users, $session)
 		);
 		(new ReflectionMethod(ImportPreviewRunner::class, 'run'))->invoke($runner, ['phase' => ImportPreviewRunner::PHASE_BASE, 'job_id' => 4]);
 

@@ -5715,3 +5715,6 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+BackgroundJob/Support/ImportPreviewJobServices.php,,BackgroundJob,,,,,Configuration
+BackgroundJob/Support/BaseImportJobServices.php,,BackgroundJob,,,,,Configuration
+Service/Import/BaseHistoryWrite.php,,Service,,,,,Configuration
