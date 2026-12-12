@@ -7,3 +7,4 @@
 - 2026-12-12T11:47:11Z MERGED openregister#15005 (MagicMapper 6028-6030: failing object index logged, lookup scans instead; mutant killed). [skip ci]
 - 2026-12-12T11:50:25Z MERGED openregister#15012 (PdfImageBurner 333: unreadable burned image refuses the burn; GD warning captured for failOnWarning). [skip ci]
 - 2026-12-12T11:52:45Z MERGED openregister#15016 (MagicMapper 6673-6684: failed row fetch logged with table, not found). [skip ci]
+- 2026-12-12T11:55:09Z CLOSED own openregister#15018 (duplicate of cov-unit-n2's #15007, same deletedItemsAcross catch). Ceded MagicMapper to cov-unit-n2 (lease magicmapper1212n2); released since1211-tail. Moving to shillinq (lease cov-phpunit-shillinq stale since 11 Dec 03:15Z). [skip ci]
