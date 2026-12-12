@@ -938,22 +938,46 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function redactEntityRow(RowRedaction $pass, ObjectEntity $row): void {
 		$this->planRowRedaction(pass: $pass, schemaId: $row->getSchema());
-		$filtered = ($pass->doWriteOnly === true || $pass->doGated === true);
-		if ($filtered === true) {
-			$this->redactEntityObject(pass: $pass, row: $row);
-		}
-
-		if ($filtered === false) {
-			$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
-		}
-
+		$this->redactEntityBody(pass: $pass, row: $row);
 		$this->maskEntityReveals(entity: $row, schema: $pass->schema);
+		$this->redactEntityRelations(pass: $pass, row: $row);
+	}//end redactEntityRow()
 
+	/**
+	 * Filter a row's body when the pass strips anything, else only decrypt it.
+	 *
+	 * @param RowRedaction $pass The pass, planned for this row.
+	 * @param ObjectEntity $row  The row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function redactEntityBody(RowRedaction $pass, ObjectEntity $row): void {
+		if ($pass->doWriteOnly === true || $pass->doGated === true) {
+			$this->redactEntityObject(pass: $pass, row: $row);
+			return;
+		}
+
+		$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
+	}//end redactEntityBody()
+
+	/**
+	 * Strip writeOnly values from a row's `relations` index, the mirror surfaced as `@self.relations` (#429).
+	 *
+	 * @param RowRedaction $pass The pass, planned for this row.
+	 * @param ObjectEntity $row  The row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function redactEntityRelations(RowRedaction $pass, ObjectEntity $row): void {
 		$relations = $row->getRelations();
 		if ($pass->doWriteOnly === true && is_array($relations) === true) {
 			$row->setRelations($this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $relations));
 		}
-	}//end redactEntityRow()
+	}//end redactEntityRelations()
 
 	/**
 	 * Filter an entity's object data for the pass, and decrypt what stays.
@@ -5598,25 +5622,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$bySchema = [];
-		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
-				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
-			}
-		}
-
-		$primed = [];
 		try {
-			foreach ($bySchema as $schemaId => $uuids) {
-				$schema = $this->getSchema(id: $schemaId);
-				if ($schema === null) {
-					continue;
-				}
-
-				foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
-					$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
-				}
-			}
+			$primed = $this->completenessBySchema(service: $service, bySchema: self::pageUuidsBySchema(entities: $entities));
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'page translation completeness lookup failed; rows ask one by one', error: $e);
 			return;
@@ -5624,6 +5631,50 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$this->memo()->completeness = $primed;
 	}//end prefetchPageTranslationCompleteness()
+
+	/**
+	 * The uuids of a page's rows, grouped by schema id; rows without a uuid or schema are left out.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private static function pageUuidsBySchema(array $entities): array {
+		$bySchema = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
+				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
+			}
+		}
+
+		return $bySchema;
+	}//end pageUuidsBySchema()
+
+	/**
+	 * The translation completeness of every grouped uuid, one grouped query per known schema.
+	 *
+	 * @param TranslationCompletenessBatchInterface $service  The completeness service.
+	 * @param array<string, list<string>>           $bySchema The uuids by schema id.
+	 *
+	 * @return array<string, array{schema: int|null, completeness: mixed}> The completeness by uuid.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function completenessBySchema(TranslationCompletenessBatchInterface $service, array $bySchema): array {
+		$primed = [];
+		foreach ($bySchema as $schemaId => $uuids) {
+			$schema = $this->getSchema(id: $schemaId);
+			if ($schema === null) {
+				continue;
+			}
+
+			foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
+				$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
+			}
+		}
+
+		return $primed;
+	}//end completenessBySchema()
 
 	/**
 	 * Load the own-folder file ids of every page object that has a file property value, in one query.
@@ -5635,9 +5686,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function prefetchPageOwnFileIds(array $entities): void {
 		$uuids = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null
-				&& $this->referencedFileIds(entity: $entity) !== []
-			) {
+			if ($this->hasFilePropertyValue(entity: $entity) === true) {
 				$uuids[] = $entity->getUuid();
 			}
 		}
@@ -5646,6 +5695,20 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$this->memo()->ownFileIds = $this->stores->files->fileMapper->getFileIdsForObjects($uuids);
 		}
 	}//end prefetchPageOwnFileIds()
+
+	/**
+	 * Whether a page row is a saved object with a file property value.
+	 *
+	 * @param mixed $entity The page row.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectEntity $entity
+	 */
+	private function hasFilePropertyValue(mixed $entity): bool {
+		return $entity instanceof ObjectEntity === true && $entity->getUuid() !== null
+			&& $this->referencedFileIds(entity: $entity) !== [];
+	}//end hasFilePropertyValue()
 
 	/**
 	 * An extend option as a list: a comma-separated string split, null as no extends.
@@ -5768,6 +5831,34 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function extendTargetSchemaIds(array $entities, array $extend): ?array {
+		$properties = self::extendedPropertyNames(extend: $extend);
+		if ($properties === null) {
+			return null;
+		}
+
+		$targets = [];
+		foreach ($entities as $entity) {
+			$ids = $this->entityTargetSchemaIds(entity: $entity, properties: $properties);
+			if ($ids === null) {
+				return null;
+			}
+
+			$targets += array_fill_keys($ids, true);
+		}
+
+		return array_keys($targets);
+	}//end extendTargetSchemaIds()
+
+	/**
+	 * The top-level property names an extend list reaches, or null when it extends everything.
+	 *
+	 * `@self` style metadata extends reach no property and are left out.
+	 *
+	 * @param array $extend The extend list.
+	 *
+	 * @return array<int, string>|null The names, or null for none or `all`.
+	 */
+	private static function extendedPropertyNames(array $extend): ?array {
 		$properties = array_filter(
 			array_unique(array_map(fn ($key) => explode('.', (string)$key)[0], $extend)),
 			fn ($name) => str_starts_with($name, '@') === false
@@ -5776,39 +5867,72 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return null;
 		}
 
-		$targets = [];
-		foreach ($entities as $entity) {
-			$schema = null;
-			if ($entity instanceof ObjectEntity === true && $entity->getSchema() !== null) {
-				$schema = $this->getSchema(id: $entity->getSchema());
-			}
+		return $properties;
+	}//end extendedPropertyNames()
 
-			if ($schema === null) {
+	/**
+	 * The schemas one entity's extended properties reference, or null when any is unknown.
+	 *
+	 * @param mixed              $entity     The entity being extended.
+	 * @param array<int, string> $properties The extended property names.
+	 *
+	 * @return list<int|null>|null The target schema ids, or null when one cannot be resolved.
+	 */
+	private function entityTargetSchemaIds(mixed $entity, array $properties): ?array {
+		$schema = $this->entitySchemaOf(entity: $entity);
+		if ($schema === null) {
+			return null;
+		}
+
+		$ids = [];
+		foreach ($properties as $name) {
+			$target = $this->refTargetSchema(schema: $schema, name: $name);
+			if ($target === null) {
 				return null;
 			}
 
-			foreach ($properties as $name) {
-				$definition = ($schema->getProperties()[$name] ?? null);
-				$ref = null;
-				if (is_array($definition) === true) {
-					$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-				}
+			$ids[] = $target->getId();
+		}
 
-				$target = null;
-				if (self::isSchemaRef(ref: $ref) === true) {
-					$target = $this->getSchema(id: $ref);
-				}
+		return $ids;
+	}//end entityTargetSchemaIds()
 
-				if ($target === null) {
-					return null;
-				}
+	/**
+	 * The schema of a page entity, or null when it is no object or has no known schema.
+	 *
+	 * @param mixed $entity The entity.
+	 *
+	 * @return Schema|null
+	 */
+	private function entitySchemaOf(mixed $entity): ?Schema {
+		if ($entity instanceof ObjectEntity === false || $entity->getSchema() === null) {
+			return null;
+		}
 
-				$targets[$target->getId()] = true;
-			}
-		}//end foreach
+		return $this->getSchema(id: $entity->getSchema());
+	}//end entitySchemaOf()
 
-		return array_keys($targets);
-	}//end extendTargetSchemaIds()
+	/**
+	 * The schema a property references through its own or its items' `$ref`, or null.
+	 *
+	 * @param Schema $schema The schema declaring the property.
+	 * @param string $name   The property name.
+	 *
+	 * @return Schema|null
+	 */
+	private function refTargetSchema(Schema $schema, string $name): ?Schema {
+		$definition = ($schema->getProperties()[$name] ?? null);
+		if (is_array($definition) === false) {
+			return null;
+		}
+
+		$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		if (self::isSchemaRef(ref: $ref) === false) {
+			return null;
+		}
+
+		return $this->getSchema(id: $ref);
+	}//end refTargetSchema()
 
 	/**
 	 * Batch-prefetch the lightweight @self.files ids of the whole page.
