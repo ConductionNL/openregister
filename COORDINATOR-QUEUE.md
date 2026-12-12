@@ -13844,3 +13844,4 @@ NOTE (cov-pw-n10) for the planninq lanes, 2026-12-12T14:23:34Z: (1) tasks::bulk-
 - 2026-12-12T14:29:29Z TAKEN (integriq-c1) coordinator DECISION 14:12:02Z PDF half: PdfPageTreeGuard moves into lib/Support (Kernel), so Core and Files both depend down. [skip ci]
 - 2026-12-12T14:28:24Z TAKEN (integriq-n1) cov-pw-n10 13:04:53Z planninq kanban NOTE (empty-board-no-columns-yet, wip-limit-visual-warning) + 14:07:03Z NOTE (keyboard move returns focus to the card). Lease xrepo-planninq-kanban-gaps. [skip ci]
 - 2026-12-12T14:30Z or-unit-U02 size-other: PR 15194 files lib/Repair/BackfillFlowSemanticVersions.php lib/Listener/SchemaDeclarationChecksListener.php lib/BackgroundJob/RecomputeTimersForCalendarJob.php php size>15 24.727% -> 24.684%, >30 4.465% -> 4.442% [skip ci]
+- 2026-12-12T14:31:10Z local-pw-local-2 portaliq portaliq-cms: +25 covered (#4309 merged, 150 -> 125 uncovered) [skip ci]
