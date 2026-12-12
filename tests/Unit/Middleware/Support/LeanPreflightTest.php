@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\LeanPreflight
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LeanPreflightTest extends TestCase {
 

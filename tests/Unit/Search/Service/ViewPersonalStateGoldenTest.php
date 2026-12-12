@@ -53,6 +53,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
