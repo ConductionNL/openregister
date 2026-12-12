@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
+use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Exception\NoTabularResultException;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
@@ -81,31 +82,17 @@ class OperationsQueryController extends Controller {
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function run(): JSONResponse {
-		$query = (string) $this->request->getParam('query', '');
-		$variables = $this->variables();
-		$operationName = $this->operationName();
+		$input = $this->queryInput(action: AdminQueryAudit::ACTION_RUN);
 
 		try {
-			$result = $this->runner->run(query: $query, variables: $variables, operationName: $operationName);
+			$result = $this->runQuery(input: $input);
 		} catch (ReadOnlyQueryException $refusal) {
-			$this->audit->record(
-				action: AdminQueryAudit::ACTION_RUN,
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
-				outcome: ['rows' => 0, 'truncated' => false, 'durationMs' => 0, 'outcome' => 'read-only-refused']
-			);
+			$this->auditOf(input: $input, outcome: $this->refusedOutcome(outcome: 'read-only-refused'));
 
-			return new JSONResponse(['error' => 'READ_ONLY', 'message' => $refusal->getMessage()], Http::STATUS_BAD_REQUEST);
+			return $this->refusal(error: 'READ_ONLY', refusal: $refusal);
 		}
 
-		$this->audit->record(
-			action: AdminQueryAudit::ACTION_RUN,
-			query: $query,
-			variables: $variables,
-			operation: $operationName,
-			outcome: $this->outcomeOf(result: $result)
-		);
+		$this->auditOf(input: $input, outcome: $this->outcomeOf(result: $result));
 
 		return new JSONResponse($result);
 	}//end run()
@@ -118,49 +105,114 @@ class OperationsQueryController extends Controller {
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
-		$query = (string) $this->request->getParam('query', '');
-		$variables = $this->variables();
-		$operationName = $this->operationName();
-		$format = 'csv';
-		if (strtolower((string) $this->request->getParam('format', 'csv')) === 'json') {
-			$format = 'json';
-		}
-
+		$input = $this->queryInput(action: AdminQueryAudit::ACTION_EXPORT);
+		$format = $this->exportFormat();
 
 		try {
-			$result = $this->runner->run(query: $query, variables: $variables, operationName: $operationName);
+			$result = $this->runQuery(input: $input);
 			$table = $this->export->tableOf(result: $result);
-		} catch (ReadOnlyQueryException $refusal) {
-			$this->auditExport(
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
-				outcome: $this->refusedOutcome(format: $format, outcome: 'read-only-refused')
-			);
+		} catch (ReadOnlyQueryException | NoTabularResultException $refusal) {
+			[$outcome, $error] = $this->exportRefusal(refusal: $refusal);
+			$this->auditOf(input: $input, outcome: [...$this->refusedOutcome(outcome: $outcome), 'format' => $format]);
 
-			return new JSONResponse(['error' => 'READ_ONLY', 'message' => $refusal->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (NoTabularResultException $empty) {
-			$this->auditExport(
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
-				outcome: $this->refusedOutcome(format: $format, outcome: 'no-list')
-			);
-
-			return new JSONResponse(['error' => 'NO_LIST', 'message' => $empty->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-		}//end try
-
-		$outcome = $this->outcomeOf(result: $result);
-		$outcome['format'] = $format;
-		$this->auditExport(query: $query, variables: $variables, operation: $operationName, outcome: $outcome);
-
-		$stamp = (new DateTime())->format('Ymd-Hi');
-		if ($format === 'json') {
-			return new DataDownloadResponse($this->export->toJson(table: $table), 'query-' . $stamp . '.json', 'application/json');
+			return $this->refusal(error: $error, refusal: $refusal);
 		}
 
-		return new DataDownloadResponse($this->export->toCsv(table: $table), 'query-' . $stamp . '.csv', 'text/csv');
+		$this->auditOf(input: $input, outcome: [...$this->outcomeOf(result: $result), 'format' => $format]);
+
+		return $this->download(table: $table, format: $format);
 	}//end export()
+
+	/**
+	 * The query, variables and operation name of the request, with the audit action they are recorded under.
+	 *
+	 * @param string $action The audit action (`query.run` or `query.export`).
+	 *
+	 * @return array{action: string, query: string, variables: array<string, mixed>, operation: string|null} The input.
+	 */
+	private function queryInput(string $action): array {
+		return [
+			'action' => $action,
+			'query' => (string) $this->request->getParam('query', ''),
+			'variables' => $this->variables(),
+			'operation' => $this->operationName(),
+		];
+	}//end queryInput()
+
+	/**
+	 * Run the request's query through the read-only, bounded runner.
+	 *
+	 * @param array{action: string, query: string, variables: array<string, mixed>, operation: string|null} $input The input.
+	 *
+	 * @return array<string, mixed> The GraphQL result.
+	 *
+	 * @throws ReadOnlyQueryException When the query writes.
+	 */
+	private function runQuery(array $input): array {
+		return $this->runner->run(query: $input['query'], variables: $input['variables'], operationName: $input['operation']);
+	}//end runQuery()
+
+	/**
+	 * The requested download format: `json` when asked for (in any case), `csv` otherwise.
+	 *
+	 * @return string `csv` or `json`.
+	 */
+	private function exportFormat(): string {
+		if (strtolower((string) $this->request->getParam('format', 'csv')) === 'json') {
+			return 'json';
+		}
+
+		return 'csv';
+	}//end exportFormat()
+
+	/**
+	 * The download of a flattened first list, named after the current minute.
+	 *
+	 * @param array<mixed> $table  The flattened first list.
+	 * @param string       $format `csv` or `json`.
+	 *
+	 * @return DataDownloadResponse The file.
+	 */
+	private function download(array $table, string $format): DataDownloadResponse {
+		$name = 'query-' . (new DateTime())->format('Ymd-Hi') . '.' . $format;
+		if ($format === 'json') {
+			return new DataDownloadResponse($this->export->toJson(table: $table), $name, 'application/json');
+		}
+
+		return new DataDownloadResponse($this->export->toCsv(table: $table), $name, 'text/csv');
+	}//end download()
+
+	/**
+	 * The audit outcome word and error code of a refused download.
+	 *
+	 * @param Exception $refusal The refusal: a writing query or a result with no list.
+	 *
+	 * @return array{0: string, 1: string} The outcome word and the error code.
+	 */
+	private function exportRefusal(Exception $refusal): array {
+		if ($refusal instanceof NoTabularResultException) {
+			return ['no-list', 'NO_LIST'];
+		}
+
+		return ['read-only-refused', 'READ_ONLY'];
+	}//end exportRefusal()
+
+	/**
+	 * The error answer of a refused query.
+	 *
+	 * @param string    $error   The error code (`READ_ONLY` or `NO_LIST`).
+	 * @param Exception $refusal The refusal.
+	 *
+	 * @return JSONResponse 400 for `READ_ONLY`, 422 for `NO_LIST`.
+	 */
+	private function refusal(string $error, Exception $refusal): JSONResponse {
+		$status = Http::STATUS_BAD_REQUEST;
+		if ($error === 'NO_LIST') {
+			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
+		}
+
+		return new JSONResponse(['error' => $error, 'message' => $refusal->getMessage()], $status);
+	}//end refusal()
 
 	/**
 	 * The request's variables, an object or none.
@@ -231,34 +283,25 @@ class OperationsQueryController extends Controller {
 	}//end classify()
 
 	/**
-	 * The outcome shape of a refused export.
+	 * The outcome shape of a refused query.
 	 *
-	 * @param string $format  The requested format.
 	 * @param string $outcome The outcome word.
 	 *
-	 * @return array{rows: int, truncated: bool, durationMs: int, outcome: string, format: string} The outcome.
+	 * @return array{rows: int, truncated: bool, durationMs: int, outcome: string} The outcome.
 	 */
-	private function refusedOutcome(string $format, string $outcome): array {
-		return ['rows' => 0, 'truncated' => false, 'durationMs' => 0, 'outcome' => $outcome, 'format' => $format];
+	private function refusedOutcome(string $outcome): array {
+		return ['rows' => 0, 'truncated' => false, 'durationMs' => 0, 'outcome' => $outcome];
 	}//end refusedOutcome()
 
 	/**
-	 * Write a `query.export` audit row.
+	 * Write the audit row of a run or a download.
 	 *
-	 * @param string               $query     The query text.
-	 * @param array<string, mixed> $variables The variables, named only.
-	 * @param string|null          $operation The operation name.
-	 * @param array<string, mixed> $outcome   The run outcome, including the requested format.
+	 * @param array{action: string, query: string, variables: array<string, mixed>, operation: string|null} $input   The input.
+	 * @param array<string, mixed>                                                                         $outcome The outcome.
 	 *
 	 * @return void
 	 */
-	private function auditExport(string $query, array $variables, ?string $operation, array $outcome): void {
-		$this->audit->record(
-			action: AdminQueryAudit::ACTION_EXPORT,
-			query: $query,
-			variables: $variables,
-			operation: $operation,
-			outcome: $outcome
-		);
-	}//end auditExport()
+	private function auditOf(array $input, array $outcome): void {
+		$this->audit->record(...$input, outcome: $outcome);
+	}//end auditOf()
 }//end class
