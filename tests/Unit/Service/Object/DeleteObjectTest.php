@@ -694,7 +694,7 @@ class DeleteObjectTest extends TestCase {
 			->expects($this->once())
 			->method('recordChange')
 			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
-				$marks = $change->marks;
+				$marks = $change->details->marks;
 				return new \OCA\OpenRegister\Db\AuditTrail();
 			});
 
@@ -720,7 +720,7 @@ class DeleteObjectTest extends TestCase {
 		$this->auditTrailMapper
 			->method('recordChange')
 			->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change) use (&$marks) {
-				$marks = $change->marks;
+				$marks = $change->details->marks;
 				return new \OCA\OpenRegister\Db\AuditTrail();
 			});
 

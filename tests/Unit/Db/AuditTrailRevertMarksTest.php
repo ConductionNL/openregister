@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -100,7 +101,7 @@ final class AuditTrailRevertMarksTest extends TestCase {
 				old: $this->object(title: 'third', version: '1.0.3'),
 				new: $this->object(title: 'first', version: '1.0.4'),
 				action: 'revert',
-				marks: ['revertedTo' => '1.0.1', 'revertedToVersion' => '1.0.1']
+				details: new AuditedChangeDetails(marks: ['revertedTo' => '1.0.1', 'revertedToVersion' => '1.0.1'])
 			)
 		);
 

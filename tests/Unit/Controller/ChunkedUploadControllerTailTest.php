@@ -23,7 +23,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ChunkedUploadController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\UploadSession;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices;
 use OCA\OpenRegister\Files\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -43,6 +45,8 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(ChunkedUploadController::class)]
 #[UsesClass(ChunkedUploadControllerServices::class)]
+#[UsesClass(ChunkedUploadAccessServices::class)]
+#[UsesClass(ChunkedUploadIoServices::class)]
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(UploadScanUnavailable::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -74,11 +78,12 @@ final class ChunkedUploadControllerTailTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			services: new ChunkedUploadControllerServices(
 				uploads: $this->uploads,
-				access: $access,
-				writeGuard: $this->createMock(FileWriteGuardInterface::class),
-				userSession: $session,
-				fileReader: $this->reader,
-				body: $this->createMock(RawRequestBody::class),
+				guards: new ChunkedUploadAccessServices(
+					access: $access,
+					writeGuard: $this->createMock(FileWriteGuardInterface::class),
+					userSession: $session
+				),
+				io: new ChunkedUploadIoServices(body: $this->createMock(RawRequestBody::class), fileReader: $this->reader),
 				logger: new NullLogger()
 			)
 		);
