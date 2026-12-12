@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -413,8 +414,7 @@ class DeleteObject {
 					old: $objectEntity,
 					new: null,
 					action: $auditAction,
-					cascadeContext: $cascadeContext,
-					marks: $marks
+					details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks)
 				)
 			);
 		}

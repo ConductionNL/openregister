@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -66,7 +67,7 @@ final class AuditTrailReadRuleEntryTest extends TestCase {
 	public function testABuiltReadEntryCarriesTheRuleDigestAndVersion(): void {
 		$mapper = new AuditTrailMapper($this->createMock(IDBConnection::class), $this->services());
 
-		$trail = $mapper->buildEntry(change: new AuditedChange(new: $this->object(), action: 'read', ruleDigest: str_repeat('a', 64), ruleVersion: '1.4.0'));
+		$trail = $mapper->buildEntry(change: new AuditedChange(new: $this->object(), action: 'read', details: new AuditedChangeDetails(ruleDigest: str_repeat('a', 64), ruleVersion: '1.4.0')));
 
 		$this->assertSame('read', $trail->getAction());
 		$this->assertSame(str_repeat('a', 64), $trail->getRuleDigest());
@@ -92,7 +93,7 @@ final class AuditTrailReadRuleEntryTest extends TestCase {
 			->onlyMethods(['recordChange'])
 			->getMock();
 		$mapper->expects($this->once())->method('recordChange')
-			->with(new AuditedChange(new: $object, action: 'read', ruleDigest: str_repeat('b', 64), ruleVersion: '2.0.0'))
+			->with(new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: str_repeat('b', 64), ruleVersion: '2.0.0')))
 			->willReturn($row);
 
 		$this->assertSame($row, $mapper->recordRead(object: $object, ruleDigest: str_repeat('b', 64), ruleVersion: '2.0.0'));

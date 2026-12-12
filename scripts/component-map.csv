@@ -4871,7 +4871,9 @@ Exception/UploadPartSizeOutOfRangeException.php,,Exception,,,,,Kernel
 Service/File/ChunkedUploadService.php,,Service,,,,,Files
 BackgroundJob/UploadSessionCleanupJob.php,,BackgroundJob,,,,,Files
 Controller/ChunkedUploadController.php,,Controller,,,,,Files
+Files/Controller/Support/ChunkedUploadAccessServices.php,,Files,,,,,Files
 Files/Controller/Support/ChunkedUploadControllerServices.php,,Files,,,,,Files
+Files/Controller/Support/ChunkedUploadIoServices.php,,Files,,,,,Files
 Files/Controller/Support/RawRequestBody.php,,Files,,,,,Files
 Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
 Service/Webhook/OwnedWebhookValidator.php,,Service,,,,,Integrations
@@ -5196,6 +5198,7 @@ BackgroundJob/Support/ViewAlertSweepSources.php,,BackgroundJob,,,,,Search
 BackgroundJob/Support/ViewAlertSweepPlatform.php,,BackgroundJob,,,,,Search
 Controller/Support/ProcessingLogControllerServices.php,,Controller,,,,,Compliance
 Db/AuditTrail/AuditedChange.php,,Db,,,,,Core
+Db/AuditTrail/AuditedChangeDetails.php,,Db,,,,,Kernel
 Db/AuditTrail/HardeningChange.php,,Db,,,,,Core
 Db/AuditTrail/RegisterAuditEvent.php,,Db,,,,,Core
 Db/AuditTrail/SlugBackfill.php,,Db,,,,,Core

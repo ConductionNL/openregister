@@ -111,7 +111,7 @@ class ChunkedUploadController extends Controller {
 		try {
 			$object  = $this->ensureObjectAccess(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, userId: $this->userId(), object: $object);
-			$bytes   = $this->services->body->read(maxBytes: max(UploadSettingsReaderInterface::MAX_PART_SIZE, $session->getPartSize()));
+			$bytes   = $this->services->io->body->read(maxBytes: max(UploadSettingsReaderInterface::MAX_PART_SIZE, $session->getPartSize()));
 
 			return new JSONResponse(data: $this->services->uploads->storePart(session: $session, n: $n, bytes: $bytes));
 		} catch (Exception $e) {
@@ -166,7 +166,7 @@ class ChunkedUploadController extends Controller {
 			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, userId: $this->userId(), object: $object);
 			$file    = $this->services->uploads->complete(session: $session, object: $object);
 
-			return new JSONResponse(data: $this->services->fileReader->formatFile($file), statusCode: 201);
+			return new JSONResponse(data: $this->services->io->fileReader->formatFile($file), statusCode: 201);
 		} catch (Exception $e) {
 			return $this->failed(e: $e);
 		}
@@ -183,8 +183,8 @@ class ChunkedUploadController extends Controller {
 	 * @throws ObjectStateWriteException       When the object is frozen or archived.
 	 */
 	private function ensureObjectAccess(ObjectRef $ref): ObjectEntity {
-		$object = $this->services->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES);
-		$this->services->writeGuard->assertWritable(object: $object);
+		$object = $this->services->guards->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES);
+		$this->services->guards->writeGuard->assertWritable(object: $object);
 
 		return $object;
 	}//end ensureObjectAccess()
@@ -197,7 +197,7 @@ class ChunkedUploadController extends Controller {
 	 * @throws NotAuthorizedException When nobody is signed in.
 	 */
 	private function userId(): string {
-		$user = $this->services->userSession->getUser();
+		$user = $this->services->guards->userSession->getUser();
 		if ($user === null) {
 			throw new NotAuthorizedException(message: 'Authentication is required for this object action');
 		}
