@@ -4441,7 +4441,7 @@ Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
-Service/ShippedRegister.php,,Service,,,,,Core
+Service/ShippedRegister.php,,Service,,,,,Kernel
 Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
 Service/StoredEvent.php,,Service,,,,,Integrations

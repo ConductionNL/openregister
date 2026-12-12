@@ -392,6 +392,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),
 			ObjectReadStateMapperInterface::class => $this->readStateMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => $this->readStateReader(),
 			FlowMapper::class         => $this->flowMapper(),
 			FlowVersionService::class => $this->flowVersions(),
 			FlowService::class        => $this->flowService(),
@@ -418,6 +419,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			ExampleSetTalkStore::class => $this->talkStore(),
 			TalkLinkMapperInterface::class => $this->talkLinkMapper(),
 			AuditTrailMapperInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->auditTrailMapper()),
 			TimelineEntryMapper::class => $this->timelineEntryMapper(),
 			TimelineKindService::class => $this->timelineKindService(),
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
@@ -435,6 +437,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
 			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
 			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
@@ -1461,6 +1464,28 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $mapper;
+	}
+
+	/**
+	 * The Core object reader port's read states over $readStates, keyed `<user> <object uuid>`.
+	 *
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface
+	 */
+	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
+		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
+		$reader->method('markSeen')->willReturnCallback(
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
+			}
+		);
+		$reader->method('readState')->willReturnCallback(fn (string $userId, string $objectUuid): ?ObjectReadState => (isset($this->readStates[$userId.' '.$objectUuid]) === true ? new ObjectReadState() : null));
+		$reader->method('markUnread')->willReturnCallback(function (string $userId, string $objectUuid): bool {
+			$had = isset($this->readStates[$userId.' '.$objectUuid]);
+			unset($this->readStates[$userId.' '.$objectUuid]);
+			return $had;
+		});
+
+		return $reader;
 	}
 
 	/**
