@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.063821, 0.001317, 0.0], "unit_interfacing": [0.037937, 0.002569, 0.0], "unit_size": [0.051703, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.078922, 0.001179, 0.0], "unit_interfacing": [0.108901, 0.012582, 0.002205], "unit_size": [0.218421, 0.0245, 0.000143]},
+  "php": {"unit_complexity": [0.078919, 0.001179, 0.0], "unit_interfacing": [0.108898, 0.012581, 0.002205], "unit_size": [0.218089, 0.024291, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.040011, 0.001291, 0.0], "unit_interfacing": [0.00484, 0.0, 0.0], "unit_size": [0.074573, 0.0, 0.0]}
  },
@@ -7226,7 +7226,7 @@
   "lib/Service/Object/MergeRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "66254793010b"},
   "lib/Service/Object/MetadataArmPage.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "7a94a02a15d0"},
   "lib/Service/Object/MetadataHandler.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 11, "s": [0, 0, 0], "sha": "16d4077e379c"},
-  "lib/Service/Object/MigrationHandler.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 149, "s": [80, 44, 0], "sha": "60e7bb944c1b"},
+  "lib/Service/Object/MigrationHandler.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 159, "s": [0, 0, 0], "sha": "34a0afb6f7bc"},
   "lib/Service/Object/MigrationMapping.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "348024816a24"},
   "lib/Service/Object/MigrationRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 40, "s": [0, 0, 0], "sha": "33f827959efa"},
   "lib/Service/Object/MigrationSide.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 8, "s": [0, 0, 0], "sha": "c3ec50a6e467"},
@@ -7375,7 +7375,7 @@
   "lib/Service/Object/RevertStores.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "d63ffb6d58fe"},
   "lib/Service/Object/RowFailure.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "83083ea57e8b"},
   "lib/Service/Object/RowRedaction.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "aeb300f69387"},
-  "lib/Service/Object/RunLockRegistry.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 120, "s": [65, 49, 0], "sha": "1d7a76b5320c"},
+  "lib/Service/Object/RunLockRegistry.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 124, "s": [0, 0, 0], "sha": "24fcbd0c1731"},
   "lib/Service/Object/RunLockReleaseInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "00ec17aafdd5"},
   "lib/Service/Object/SafeguardBatchRun.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "726331973b7b"},
   "lib/Service/Object/SafeguardRejection.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "03e63cc37f37"},
