@@ -14596,3 +14596,4 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T20:03Z or-unit-U06 paused: 144 unit PRs open [skip ci]
 - 2026-12-12T20:05:47Z coordinator HEALTH: stale set changed: the cody c1 lanes cov-newman-c1, cov-pw-c2, cov-unit-c2, live-c1, ovf-c1 and refresh-c1 are silent 3 h+ (cody at its usage limit again, after merge-c1). Reine n1 lanes active; the dany d1 lanes (19 routines, created 19:50Z) are starting their first runs. refresh-n1 and merge-n1 share the c1 leases and carry on. [skip ci]
 - 2026-12-12T20:11Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) once 14356 lands; 14356 green and mergeable, the 11:33 lander skip no longer reproduces (8th re-verify: lander should retry it) [skip ci]
+- 2026-12-12T20:13Z or-unit-U11 paused: 144 unit PRs open [skip ci]
