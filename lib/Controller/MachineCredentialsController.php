@@ -33,8 +33,10 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Service\Authorization\ServiceAccountRequest;
 use OCA\OpenRegister\Service\Rbac\AuditEntryRecorder;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -161,12 +163,8 @@ class MachineCredentialsController extends Controller {
 
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
 		$this->services->grants->write(
-			uid: $account['uid'],
-			tokenId: $issued['tokenId'],
-			grant: $grant,
-			actor: $admin,
-			now: $now,
-			label: $account['name']
+			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
+			issue: new TokenGrantWrite(grant: $grant, actor: $admin, now: $now, label: $account['name'])
 		);
 		$this->audit(
 			action: self::ACTION_ISSUED,

@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTest extends TestCase {
@@ -280,4 +282,35 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertStringContainsString('corrupt or encrypted', self::refusal('not a pdf', [self::region()]));
 		$this->assertStringContainsString('corrupt or encrypted', self::refusal('', [self::region()]));
 	}//end testACorruptPdfIsRefused()
+
+	public function testARefusalNamesTheFileAndTheRegionToBlame(): void {
+		$stencil = PdfImageFixture::onePage(PdfImageFixture::rawImage(more: ' /ImageMask true'));
+		$this->assertSame(
+			'scan.pdf could not be redacted (region PERSON on page 1 at x=0.0000 y=0.0000 w=0.2500 h=0.2500): '
+			. 'the image is a stencil mask. No anonymised copy was written.',
+			self::refusal($stencil, [self::region()])
+		);
+
+		$noImage = PdfImageFixture::pdf([
+			'<< /Type /Catalog /Pages 2 0 R >>',
+			'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+			'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>',
+			PdfImageFixture::stream('', 'BT ET'),
+		]);
+		$this->assertSame(
+			'scan.pdf could not be redacted (region PERSON on page 1 at x=0.0000 y=0.0000 w=0.2500 h=0.2500): '
+			. 'page 1 holds 0 images, so the region\'s box addresses no single image. No anonymised copy was written.',
+			self::refusal($noImage, [self::region()])
+		);
+	}//end testARefusalNamesTheFileAndTheRegionToBlame()
+
+	public function testAPageImagesSkipKeepsTheBareReason(): void {
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages(
+			PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceCMYK', 4)),
+			'scan.pdf'
+		);
+
+		$this->assertSame([], $pages['images']);
+		$this->assertSame([1 => 'the image\'s colour space /DeviceCMYK at 8 bits per component cannot be burned.'], $pages['skipped']);
+	}//end testAPageImagesSkipKeepsTheBareReason()
 }//end class

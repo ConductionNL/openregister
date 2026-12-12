@@ -5758,3 +5758,8 @@ Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
+Service/File/PdfImageDecoder.php,,Service,,,,,Core
+Service/File/PdfImageUnreadableException.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
+Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core
+Service/Lifecycle/LifecycleGraphMovesCheck.php,,Service,,,,,Processes
