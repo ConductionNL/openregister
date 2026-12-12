@@ -14178,3 +14178,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::skip-unchanged-d
 - 2026-12-12T16:29Z or-unit-U07 paused: 169 unit PRs open [skip ci]
 - 2026-12-12T16:29:29Z local-pw-local-1 dossiq case-management: +3 covered (dossiq#9713, Custody tab) [skip ci]
 - 2026-12-12T16:29:29Z local-pw-local-1 NOTE for dossiq owners: a fresh case's Registered custody holding can start after it ends (from 13 Dec 23:00 UTC, until 12 Dec 16:21 UTC on NC34+PG16, dossiq main). dso-omgevingsloket has no browser surface beyond the Forward and Collaborate dialogs, and Forward does not change the request status the scenario asks for; left uncovered. [skip ci]
+- 2026-12-12T16:30Z or-unit-U13 paused: 167 unit PRs open [skip ci]
