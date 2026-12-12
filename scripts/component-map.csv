@@ -5720,3 +5720,9 @@ Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Db/AutomationRecordScope.php,,Db,,,,,Processes
+Db/AutomationRecordWindow.php,,Db,,,,,Processes
+Db/AutomationRecordPage.php,,Db,,,,,Processes
+Controller/Support/RedactionReviewCaller.php,,Controller,,,,,Files
+Controller/Support/RedactionReviewMarkServices.php,,Controller,,,,,Files
+Service/Archival/TrailRedactionRequest.php,,Service,,,,,Compliance

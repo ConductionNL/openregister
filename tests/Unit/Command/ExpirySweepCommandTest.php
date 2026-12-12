@@ -42,6 +42,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  *
  * @covers \OCA\OpenRegister\Command\ExpirySweepCommand
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
+ * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
