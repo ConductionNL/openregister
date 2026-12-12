@@ -2114,7 +2114,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'userSettings#setGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'POST'],
         ['name' => 'userSettings#removeGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'DELETE'],
         // Applications.
-        ['name' => 'applications#page', 'url' => '/applications', 'verb' => 'GET'],
+        // SPA page, served by UiController so it carries the shell's boot reads.
+        ['name' => 'ui#applications', 'url' => '/applications', 'verb' => 'GET'],
         // SPA detail route — see ConductionNL/openregister#1962.
         ['name' => 'ui#applicationDetails', 'url' => '/applications/{id}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         // Agents. The SPA page moved to hermiq (or-chat-engine-decommission);
@@ -2289,7 +2290,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'ui#featuresRoadmap', 'url' => '/features-roadmap', 'verb' => 'GET'],
 		// SPA my-account route — see ConductionNL/openregister#1962.
 		['name' => 'ui#myAccount', 'url' => '/mijn-account', 'verb' => 'GET'],
-		['name' => 'files#page', 'url' => '/files', 'verb' => 'GET'],
+		// SPA page, served by UiController so it carries the shell's boot reads.
+		['name' => 'ui#files', 'url' => '/files', 'verb' => 'GET'],
 
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],

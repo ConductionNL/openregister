@@ -48,7 +48,6 @@ final class B15SettingsRegistryControllersGoldenTest extends TestCase {
 				'clearAppStoreCache' => [],
 			],
 			ApplicationsController::class => [
-				'page' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'index' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'show' => ['@NoAdminRequired', '@NoCSRFRequired'],
 				'create' => ['@NoAdminRequired'],
