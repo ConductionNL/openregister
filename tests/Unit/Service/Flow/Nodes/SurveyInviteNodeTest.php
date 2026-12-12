@@ -264,4 +264,55 @@ class SurveyInviteNodeTest extends TestCase {
 
 		$this->assertSame('sent', $out[0][FlowItems::JSON][SurveyInviteNode::OUTPUT_KEY]['state']);
 	}//end testAnUnreadableTemplatedDelayInvitesAtOnce()
+	/**
+	 * A configured subject wins over the record's id, and a configured expiry is used as given.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredSubjectAndExpiryAreUsed(): void {
+		$requests = [];
+		$this->invitations->method('invite')->willReturnCallback(
+			function (SurveyInvitationRequest $request) use (&$requests): array {
+				$requests[] = $request;
+				return ['invitation' => [], 'blocked' => false, 'reason' => '', 'anchor' => ''];
+			}
+		);
+
+		$out = $this->node->execute(
+			call: new FlowNodeCall(
+				items: [['id' => 'case-1', 'email' => 'jan@example.org']],
+				config: $this->config + ['subject' => 'case-{{ id }}-x', 'expiresIn' => '2 days']
+			)
+		);
+
+		$this->assertSame('case-case-1-x', $requests[0]->subjectObject);
+		$this->assertSame(date('Y-m-d', strtotime('+2 days')), substr($requests[0]->expiresAt, 0, 10));
+		$this->assertSame('', $requests[0]->minter, 'a run without an owner mints for nobody');
+		$this->assertSame(['id' => '', 'state' => '', 'blocked' => false, 'reason' => ''], $out[0][SurveyInviteNode::OUTPUT_KEY], 'an empty anchor gives no url');
+	}//end testAConfiguredSubjectAndExpiryAreUsed()
+
+	/**
+	 * Without an id or uuid the subject is the record's @self id; an expiry that does not read is sent empty.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectFallsBackToSelfAndAnUnreadableExpiryIsEmpty(): void {
+		$requests = [];
+		$this->invitations->method('invite')->willReturnCallback(
+			function (SurveyInvitationRequest $request) use (&$requests): array {
+				$requests[] = $request;
+				return ['invitation' => ['id' => 'inv-3', 'state' => 'sent'], 'blocked' => false, 'reason' => '', 'anchor' => null];
+			}
+		);
+
+		$this->node->execute(
+			call: new FlowNodeCall(
+				items: [['@self' => ['id' => 'case-self'], 'email' => 'jan@example.org', 'ttl' => 'never']],
+				config: $this->config + ['expiresIn' => '{{ ttl }}']
+			)
+		);
+
+		$this->assertSame('case-self', $requests[0]->subjectObject);
+		$this->assertSame('', $requests[0]->expiresAt);
+	}//end testTheSubjectFallsBackToSelfAndAnUnreadableExpiryIsEmpty()
 }//end class

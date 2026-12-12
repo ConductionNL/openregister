@@ -91,32 +91,13 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 		$principal = trim($principal);
 		$listing = $this->reach->listFor(principal: $principal);
 
-		$record = [
-			'principal' => $principal,
-			'rule' => self::RULE,
-			'reason' => $reason,
-			'revokedBy' => ($this->userSession->getUser()?->getUID() ?? 'system'),
-			'revokedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-			'listedTotal' => $listing['total'],
-			'removed' => [],
-			'retained' => [],
-			'failed' => [],
-		];
+		$record = $this->openRecord(principal: $principal, reason: $reason);
+		$record['listedTotal'] = $listing['total'];
 
 		$this->removeAuthorizationEntries(principal: $principal, record: $record);
 		$this->removeDerived(principal: $principal, record: $record);
 		$this->removeDelegations(principal: $principal, record: $record);
-
-		foreach ($listing['entries'] as $entry) {
-			if ($entry['source'] === PrincipalReach::SOURCE_GROUP) {
-				$record['retained'][] = [
-					'source' => PrincipalReach::SOURCE_GROUP,
-					'group' => ($entry['group'] ?? ''),
-					'why' => 'A revocation does not edit groups (ADR-010). Remove the membership '
-						. 'separately if the account should lose what the group carries.',
-				];
-			}
-		}
+		$this->retainGroups(entries: $listing['entries'], record: $record);
 
 		foreach (['removed', 'retained', 'failed'] as $bucket) {
 			$record[$bucket . 'Count'] = count($record[$bucket]);
@@ -134,6 +115,53 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 	}//end revokeAll()
 
 	/**
+	 * The record of one revocation before anything is removed.
+	 *
+	 * `listedTotal` holds its place in the record; the caller fills it from the listing.
+	 *
+	 * @param string $principal The account.
+	 * @param string $reason    Why the reach is revoked.
+	 *
+	 * @return array<string, mixed> The record with empty buckets.
+	 */
+	private function openRecord(string $principal, string $reason): array {
+		return [
+			'principal' => $principal,
+			'rule' => self::RULE,
+			'reason' => $reason,
+			'revokedBy' => ($this->userSession->getUser()?->getUID() ?? 'system'),
+			'revokedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'listedTotal' => 0,
+			'removed' => [],
+			'retained' => [],
+			'failed' => [],
+		];
+	}//end openRecord()
+
+	/**
+	 * Name every group membership in the listing as retained: groups are not edited here.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The reach listing's entries.
+	 * @param array<string, mixed>             $record  The record (mutated by reference).
+	 *
+	 * @return void
+	 */
+	private function retainGroups(array $entries, array &$record): void {
+		foreach ($entries as $entry) {
+			if ($entry['source'] !== PrincipalReach::SOURCE_GROUP) {
+				continue;
+			}
+
+			$record['retained'][] = [
+				'source' => PrincipalReach::SOURCE_GROUP,
+				'group' => ($entry['group'] ?? ''),
+				'why' => 'A revocation does not edit groups (ADR-010). Remove the membership '
+					. 'separately if the account should lose what the group carries.',
+			];
+		}
+	}//end retainGroups()
+
+	/**
 	 * Drop every schema authorization entry that names this principal directly.
 	 *
 	 * Only entries naming the ACCOUNT are removed. An entry naming a group is
@@ -147,42 +175,61 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 	 */
 	private function removeAuthorizationEntries(string $principal, array &$record): void {
 		foreach ($this->schemas() as $schema) {
-			$before = ($schema->getAuthorization() ?? []);
-			if ($before === []) {
+			$change = $this->narrowedAuthorization(schema: $schema, principal: $principal);
+			if ($change === null) {
 				continue;
 			}
 
-			$after = $this->withoutPrincipal(block: $before, principal: $principal);
-			if ($after === $before) {
-				continue;
-			}
-
+			$entry = ['source' => PrincipalReach::SOURCE_AUTHORIZATION, 'schema' => $schema->getId()];
 			try {
-				$schema->setAuthorization($after);
-				$this->sources->schemaMapper->update($schema);
-				$this->log->audit->recordSchemaChange(
-					change: new AuthorizationChange(
-						entityId: (int)$schema->getId(),
-						entityTitle: (string)$schema->getTitle(),
-						before: $before,
-						after: $after
-					)
-				);
-
-				$record['removed'][] = [
-					'source' => PrincipalReach::SOURCE_AUTHORIZATION,
-					'schema' => $schema->getId(),
-					'schemaTitle' => $schema->getTitle(),
-				];
+				$this->rewriteAuthorization(schema: $schema, change: $change);
+				$record['removed'][] = $entry + ['schemaTitle' => $schema->getTitle()];
 			} catch (Throwable $e) {
-				$record['failed'][] = [
-					'source' => PrincipalReach::SOURCE_AUTHORIZATION,
-					'schema' => $schema->getId(),
-					'error' => $e->getMessage(),
-				];
-			}//end try
-		}//end foreach
+				$record['failed'][] = $entry + ['error' => $e->getMessage()];
+			}
+		}
 	}//end removeAuthorizationEntries()
+
+	/**
+	 * The change that drops this principal from a schema's authorization block.
+	 *
+	 * @param Schema $schema    The schema.
+	 * @param string $principal The account.
+	 *
+	 * @return AuthorizationChange|null Null when the block is empty or does not name the account.
+	 */
+	private function narrowedAuthorization(Schema $schema, string $principal): ?AuthorizationChange {
+		$before = ($schema->getAuthorization() ?? []);
+		if ($before === []) {
+			return null;
+		}
+
+		$after = $this->withoutPrincipal(block: $before, principal: $principal);
+		if ($after === $before) {
+			return null;
+		}
+
+		return new AuthorizationChange(
+			entityId: (int)$schema->getId(),
+			entityTitle: (string)$schema->getTitle(),
+			before: $before,
+			after: $after
+		);
+	}//end narrowedAuthorization()
+
+	/**
+	 * Store a schema's narrowed authorization block and audit the change.
+	 *
+	 * @param Schema              $schema The schema.
+	 * @param AuthorizationChange $change The block before and after.
+	 *
+	 * @return void
+	 */
+	private function rewriteAuthorization(Schema $schema, AuthorizationChange $change): void {
+		$schema->setAuthorization($change->after);
+		$this->sources->schemaMapper->update($schema);
+		$this->log->audit->recordSchemaChange(change: $change);
+	}//end rewriteAuthorization()
 
 	/**
 	 * One authorization block with every entry naming this principal removed.
@@ -200,21 +247,33 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 				continue;
 			}
 
-			$kept = [];
-			foreach ($value as $entry) {
-				if ($this->namesPrincipal(entry: $entry, principal: $principal) === false) {
-					$kept[] = $entry;
-				}
-			}
-
-			// `$kept` is only ever appended to, so it is already a list.
-			// array_values() here would be a no-op that reads as a reindex
-			// somebody needed.
-			$out[$key] = $kept;
+			$out[$key] = $this->entriesWithout(entries: $value, principal: $principal);
 		}
 
 		return $out;
 	}//end withoutPrincipal()
+
+	/**
+	 * One list of authorization entries without those naming this principal.
+	 *
+	 * @param array<mixed> $entries   The entries as written.
+	 * @param string       $principal The account.
+	 *
+	 * @return array<int, mixed> The entries kept, as a list.
+	 */
+	private function entriesWithout(array $entries, string $principal): array {
+		$kept = [];
+		foreach ($entries as $entry) {
+			if ($this->namesPrincipal(entry: $entry, principal: $principal) === false) {
+				$kept[] = $entry;
+			}
+		}
+
+		// `$kept` is only ever appended to, so it is already a list.
+		// array_values() here would be a no-op that reads as a reindex
+		// somebody needed.
+		return $kept;
+	}//end entriesWithout()
 
 	/**
 	 * Whether one authorization entry names this account.
@@ -266,23 +325,15 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 	 * @return void
 	 */
 	private function removeDerived(string $principal, array &$record): void {
+		// Reading and forgetting fail the same way: either names the source and the error.
 		try {
 			$held = $this->sources->derived->grantsFor(userId: $principal);
-		} catch (Throwable $e) {
-			$record['failed'][] = ['source' => PrincipalReach::SOURCE_DERIVED, 'error' => $e->getMessage()];
-			return;
-		}
+			if ($held === []) {
+				return;
+			}
 
-		if ($held === []) {
-			return;
-		}
-
-		try {
 			$this->sources->derived->forget(userId: $principal);
-			$record['removed'][] = [
-				'source' => PrincipalReach::SOURCE_DERIVED,
-				'grants' => $held,
-			];
+			$record['removed'][] = ['source' => PrincipalReach::SOURCE_DERIVED, 'grants' => $held];
 		} catch (Throwable $e) {
 			$record['failed'][] = ['source' => PrincipalReach::SOURCE_DERIVED, 'error' => $e->getMessage()];
 		}
@@ -307,29 +358,31 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 		}
 
 		foreach ($held as $grant) {
-			if ($grant->isLiveAt($now) === false) {
-				continue;
+			if ($grant->isLiveAt($now) === true) {
+				$this->revokeDelegation(grant: $grant, record: $record);
 			}
-
-			try {
-				$grant->setStatus(DelegationGrant::STATUS_REVOKED);
-				$grant->setRevokedAt(new DateTime());
-				$this->sources->delegations->update($grant);
-
-				$record['removed'][] = [
-					'source' => PrincipalReach::SOURCE_DELEGATION,
-					'uuid' => $grant->getUuid(),
-					'actingAs' => $grant->getActingAs(),
-				];
-			} catch (Throwable $e) {
-				$record['failed'][] = [
-					'source' => PrincipalReach::SOURCE_DELEGATION,
-					'uuid' => $grant->getUuid(),
-					'error' => $e->getMessage(),
-				];
-			}//end try
-		}//end foreach
+		}
 	}//end removeDelegations()
+
+	/**
+	 * Revoke one live delegation and name it in the record.
+	 *
+	 * @param DelegationGrant      $grant  The delegation.
+	 * @param array<string, mixed> $record The record (mutated by reference).
+	 *
+	 * @return void
+	 */
+	private function revokeDelegation(DelegationGrant $grant, array &$record): void {
+		$entry = ['source' => PrincipalReach::SOURCE_DELEGATION, 'uuid' => $grant->getUuid()];
+		try {
+			$grant->setStatus(DelegationGrant::STATUS_REVOKED);
+			$grant->setRevokedAt(new DateTime());
+			$this->sources->delegations->update($grant);
+			$record['removed'][] = $entry + ['actingAs' => $grant->getActingAs()];
+		} catch (Throwable $e) {
+			$record['failed'][] = $entry + ['error' => $e->getMessage()];
+		}
+	}//end revokeDelegation()
 
 	/**
 	 * Every schema whose authorization block may name this principal.
