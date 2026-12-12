@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "76d78f97cbfd",
+ "generated_on": "845761e0e4ec",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -256,7 +256,6 @@
   "lib/Command/DescriptorListCommand.php -> lib/Service/ShippedRegister.php",
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareGrantorInterface.php",
-  "lib/Command/FederationSharesExpiringCommand.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Command/ReconcileMagicTablesCommand.php -> lib/Db/MagicMapperInterface.php",
   "lib/Command/RotateTenantKeyCommand.php -> lib/Service/TenantKeyRotationInterface.php",
   "lib/Command/Support/RematerialiseStorage.php -> lib/Db/MagicMapperInterface.php",
@@ -311,9 +310,6 @@
   "lib/Controller/CospendLinksController.php -> lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/CospendLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/CospendLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
-  "lib/Controller/CredentialController.php -> lib/Service/Sharing/ShareGrantee.php",
-  "lib/Controller/CredentialController.php -> lib/Service/Sharing/ShareListCheck.php",
-  "lib/Controller/CredentialController.php -> lib/Service/Sharing/SharePrincipalDeriverInterface.php",
   "lib/Controller/CredentialController.php -> lib/Service/WriteCause.php",
   "lib/Controller/DeckController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/DeckLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
