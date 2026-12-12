@@ -37,6 +37,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\FlowReadCache
  * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
  * @covers \OCA\OpenRegister\Db\FlowMapper
+ * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Db\Flow
  */
 final class FlowReadCacheTest extends TestCase {
 	use RecordsQueries;
