@@ -255,4 +255,96 @@ class ShareLinkServiceEdgeTest extends TestCase {
 
 		$service->revokeShare('uuid-1', 's1');
 	}//end testAFailedRevokeAuditIsLoggedAndTheShareIsGone()
+
+	public function testAShareManagerFailureOnCreateIsLoggedAndBecomes400(): void {
+		$newShare = $this->createMock(IShare::class);
+		$manager = $this->createMock(IManager::class);
+		$manager->method('newShare')->willReturn($newShare);
+		$manager->method('createShare')->willThrowException(new RuntimeException('recipient unknown'));
+		$auditor = $this->createMock(GrantChangeAuditor::class);
+		$auditor->expects($this->never())->method('recordGrant');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'ShareLinkService::createShare failed: recipient unknown',
+			['app' => 'openregister']
+		);
+		$services = ['OCP\\Share\\IManager' => $manager] + $this->managed($this->folder([$this->node(10)]), $auditor);
+		$service = new ShareLinkService($logger, $this->container($services));
+
+		$this->expectException(\Exception::class);
+		$this->expectExceptionCode(400);
+		$this->expectExceptionMessage('recipient unknown');
+		$service->createShare('uuid-1', (new ShareDraft(10, IShare::TYPE_USER))->withRecipient('bob', 1));
+	}//end testAShareManagerFailureOnCreateIsLoggedAndBecomes400()
+
+	public function testListedRowsSkipAFailingTypeAShareWithoutANodeAndARepeat(): void {
+		$node = $this->node(10);
+		$share = $this->createMock(IShare::class);
+		$share->method('getId')->willReturn('s1');
+		$share->method('getShareType')->willReturn(IShare::TYPE_LINK);
+		$share->method('getSharedWith')->willReturn(null);
+		$share->method('getSharedWithDisplayName')->willReturn(null);
+		$share->method('getPermissions')->willReturn(1);
+		$share->method('getPassword')->willReturn('secret');
+		$share->method('getExpirationDate')->willReturn(new \DateTime('2027-01-02T03:04:05+00:00'));
+		$share->method('getShareTime')->willReturn(null);
+		$share->method('getSharedBy')->willReturn('alice');
+		$share->method('getNode')->willReturn($node);
+		$gone = $this->createMock(IShare::class);
+		$gone->method('getId')->willReturn('s2');
+		$gone->method('getNode')->willThrowException(new RuntimeException('node gone'));
+		$manager = $this->createMock(IManager::class);
+		$manager->method('getSharesBy')->willReturnCallback(
+			static function (string $sharer, int $type) use ($share, $gone): array {
+				if ($type === IShare::TYPE_USER) {
+					throw new RuntimeException('type not supported');
+				}
+
+				return $type === IShare::TYPE_LINK ? [$share, $gone, $share] : [];
+			}
+		);
+		$services = ['OCP\\Share\\IManager' => $manager] + $this->managed($this->folder([$node]), $this->createMock(GrantChangeAuditor::class));
+		$service = new ShareLinkService($this->createMock(LoggerInterface::class), $this->container($services));
+
+		$this->assertSame(
+			[
+				[
+					'shareId' => 's1',
+					'shareType' => IShare::TYPE_LINK,
+					'shareWith' => '',
+					'shareWithDisplayName' => '',
+					'permissions' => 1,
+					'passwordProtected' => true,
+					'expiration' => '2027-01-02T03:04:05+00:00',
+					'createdAt' => null,
+					'fileId' => 10,
+					'fileName' => 'f10.txt',
+					'canRevoke' => true,
+				],
+			],
+			$service->getLinkedShares('uuid-1')
+		);
+	}//end testListedRowsSkipAFailingTypeAShareWithoutANodeAndARepeat()
+
+	public function testWithoutAUserEveryShareChangeIs401(): void {
+		$services = $this->managed($this->folder([$this->node(10)]), $this->createMock(GrantChangeAuditor::class));
+		$services['OCP\\IUserSession'] = $this->createMock(IUserSession::class);
+		$services['OCP\\Share\\IManager'] = $this->createMock(IManager::class);
+		$service = new ShareLinkService($this->createMock(LoggerInterface::class), $this->container($services));
+
+		$calls = [
+			static fn () => $service->getLinkedShares('uuid-1'),
+			static fn () => $service->createShare('uuid-1', (new ShareDraft(10, IShare::TYPE_USER))->withRecipient('bob', 1)),
+			static fn () => $service->revokeShare('uuid-1', 's1'),
+		];
+		foreach ($calls as $call) {
+			try {
+				$call();
+				$this->fail('Expected a 401.');
+			} catch (\Exception $e) {
+				$this->assertSame(401, $e->getCode());
+				$this->assertSame('No user logged in', $e->getMessage());
+			}
+		}
+	}//end testWithoutAUserEveryShareChangeIs401()
 }//end class

@@ -87,6 +87,81 @@ class PropertyReadGuard {
 	}//end mayRead()
 
 	/**
+	 * Whether the caller may filter a property on one exact value it would be shown on every matching row.
+	 *
+	 * A read rule such as `{group: larpers, match: {ownerUid: $userId}}` withholds
+	 * the property in general (mayRead() asks with an empty object), yet a filter
+	 * `ownerUid = <the caller>` only returns rows on which the rule shows the
+	 * caller that very value, so the match answers nothing the rows do not.
+	 * Admitted only when every conditional read rule matches on this property
+	 * alone: a rule that also looks at another field cannot be decided from the
+	 * filter value, and is refused as before.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 * @param mixed  $value    The filter value; only a single string or integer can qualify.
+	 *
+	 * @return bool True when the read rule admits the caller on rows holding exactly this value.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
+	 */
+	public function mayFilterOnValue(Schema $schema, string $property, mixed $value): bool {
+		if ((is_string($value) === false && is_int($value) === false) || $this->container === null) {
+			return false;
+		}
+
+		$rules = ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property)['read'] ?? []);
+		if (self::matchesOnlyOn(rules: $rules, property: $property) === false) {
+			return false;
+		}
+
+		try {
+			return $this->container->get(PropertyRbacHandler::class)->canReadProperty(
+				property: new SchemaProperty(schema: $schema, name: $property),
+				request: new PropertyAccessRequest(object: [$property => $value])
+			);
+		} catch (Throwable $e) {
+			return $this->refuseUncheckable(property: $property, error: $e);
+		}
+	}//end mayFilterOnValue()
+
+	/**
+	 * Whether a read rule list has a conditional rule, and every conditional rule matches on the property alone.
+	 *
+	 * A plain group rule is left out: mayRead() already asked it, and it did not admit the caller.
+	 *
+	 * @param mixed  $rules    The property's read rules.
+	 * @param string $property The property name.
+	 *
+	 * @return bool
+	 */
+	private static function matchesOnlyOn(mixed $rules, string $property): bool {
+		if (is_array($rules) === false) {
+			return false;
+		}
+
+		$conditional = 0;
+		foreach ($rules as $rule) {
+			$match = null;
+			if (is_array($rule) === true) {
+				$match = ($rule['match'] ?? null);
+			}
+
+			if (empty($match) === true) {
+				continue;
+			}
+
+			if (is_array($match) === false || array_keys($match) !== [$property]) {
+				return false;
+			}
+
+			$conditional++;
+		}
+
+		return $conditional > 0;
+	}//end matchesOnlyOn()
+
+	/**
 	 * Refuse a governed property when there is no container to resolve its read rule.
 	 *
 	 * @param string $property The property name.

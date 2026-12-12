@@ -4320,7 +4320,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Ienākošā tīmekļa āķa aktivizētāja \"runAs\" norāda \"%s\", kas nav esošs lietotāja konts.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Grafika aktivizētāja \"runAs\" norāda \"%s\", kas nav esošs lietotāja konts. Izpilde, kas nevar noteikt identitāti, kuras vārdā tā darbojas, tiek noraidīta, nevis palaista.",
         "The schema \"%s\" has no property \"%s\".": "Shēmai \"%s\" nav rekvizīta \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Tīmekļa āķa aktivizētājs \"%s\" deklarē atbildi, bet plūsma tiek izpildīta asinhroni, tāpēc izsaucējs to nekad nesaņemtu. Iestatiet plūsmas izpildes režīmu uz \"sync\" vai noņemiet atbildi."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Tīmekļa āķa aktivizētājs \"%s\" deklarē atbildi, bet plūsma tiek izpildīta asinhroni, tāpēc izsaucējs to nekad nesaņemtu. Iestatiet plūsmas izpildes režīmu uz \"sync\" vai noņemiet atbildi.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Objekta aktivizētājam jānorāda tieši viens \"%s\". Aktivizētājs bez %s vai nu neatbilst nekam un nekad neiedarbojas, vai atbilst visam — un abi gadījumi paliek nepamanīti.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "\"transition\" filtrs ir sarakstu objekts: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tukšs objekts palaiž plūsmu pie katras pārejas.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "\"transition\" filtram nav saraksta \"%s\"; tas satur: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrē tikai %s; šis aktivizētājs norāda \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" jābūt netukšam nosaukumu sarakstam. Izlaidiet to, lai atbilstu jebkura vērtība.",
+        "\"%s\" holds only non-blank names.": "\"%s\" drīkst saturēt tikai netukšus nosaukumus.",
+        "An object trigger must name an \"event\" — one of: %s": "Objekta aktivizētājam jānorāda \"event\" — viens no: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Nezināms aktivizētāja notikums \"%s\". Dzinējs izraisa: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objekta aktivizētāja tvērums norāda vienu \"property\" un vienu skalāru \"value\", piemēram, {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Nederīga \"visibility\" vērtība — gaidīja vienu no: %s",
+        "Invalid chartType — expected one of: %s": "Nederīga \"chartType\" vērtība — gaidīja vienu no: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor lapo pēc UUID, un to nevar apvienot ar %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

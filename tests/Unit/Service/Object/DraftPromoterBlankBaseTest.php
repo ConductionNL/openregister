@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IDBConnection;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DraftPromoter::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(DraftService::class)]
+#[UsesClass(DraftPromotionWrites::class)]
 #[UsesClass(DraftConflictException::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -71,12 +73,9 @@ final class DraftPromoterBlankBaseTest extends TestCase {
 		$objects->expects($this->never())->method('saveObject');
 
 		$promoter = new DraftPromoter(
-			new DraftService($draftVersions, $permissions),
-			$draftVersions,
-			$auditTrails,
-			$objects,
-			$this->createMock(IDBConnection::class),
-			$this->createMock(IGroupManager::class)
+			drafts: new DraftService($draftVersions, $permissions),
+			writes: new DraftPromotionWrites(draftVersions: $draftVersions, auditTrails: $auditTrails, objects: $objects, db: $this->createMock(IDBConnection::class)),
+			groups: $this->createMock(IGroupManager::class)
 		);
 
 		$object = new ObjectEntity();
