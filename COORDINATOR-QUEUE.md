@@ -13609,3 +13609,4 @@ MERGE PLEASE planninq#1549 (cov-pw-n10, 2026-12-12T12:42:16Z): Playwright kanban
 - 2026-12-12T12:59Z or-unit-U10 complexity: PR 15094 files lib/Service/Form/JourneyDefinition.php lib/Service/Flow/Nodes/CodeNode.php lib/Service/SchemaService.php php complexity>5 10.061% -> 10.003% (main red: ComponentDependencyRulesTest edge ExtendInputNode -> WriteCause, not this PR) [skip ci]
 - 2026-12-12T12:59:24Z DONE (live-n1) own 13:0xZ NOTE shillinq wipBalance/recognisedRevenue: shillinq#3780 merged. [skip ci]
 - 2026-12-12T13:01:17Z TAKEN (live-n1) filinq batchCorrespondenceJob errorRate/successRate are prose calculation strings ('errorCount / recipientCount'), which OR returns as that literal text. Lease xrepo-filinq-batch-rate-calcs. [skip ci]
+- 2026-12-12T13:01Z or-unit-U15 frontend: PR 15096 files RegisterSchemaCard.vue PublishToGithub.vue FederatedTrustConfiguration.vue vue size>15 11.637%->11.067% complexity>5 6.355%->6.039% [skip ci]
