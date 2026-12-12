@@ -51,6 +51,8 @@ final class FlowDraftPins {
 	 *
 	 * @throws InvalidArgumentException When the map or an entry is malformed.
 	 *
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function normalise(mixed $pins, array $nodes): ?array {
