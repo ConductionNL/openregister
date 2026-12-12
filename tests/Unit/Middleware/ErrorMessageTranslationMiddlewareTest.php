@@ -380,6 +380,39 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The flow builder's and flow runs' refusals (a nameless flow, a missing version or
+	 * object, an assigned step, a run move without a reason, a missing flow right) are
+	 * keys in every backend locale, translated everywhere but English (#1904 flow area).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A flow needs a name.',
+			'No such version',
+			'No such object.',
+			'You do not have permission to act on this object.',
+			'This step is assigned; sign in as the assignee to answer it.',
+			'This step is assigned to someone else.',
+			'Say why these runs are being moved. The reason is kept on each of them.',
+			'You do not have the "flow.update" right.',
+			'Sign in to try a code step.',
+			'Name the object: register, schema and objectId.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
 	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
 	 *

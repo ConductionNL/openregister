@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Nuk keni të drejtën e veçantë %s në këtë organizatë",
         "The schedule of %s was switched off": "Planifikimi i %s u çaktivizua",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Planifikimi i rrjedhës %1$s u çaktivizua sepse ekzekutimet e saj nuk mund t’i atribuohen asnjë llogarie: %2$s",
-        "Open flow": "Hap rrjedhën"
+        "Open flow": "Hap rrjedhën",
+        "A flow needs a name.": "Një rrjedhë ka nevojë për një emër.",
+        "No such version": "Ky version nuk ekziston",
+        "No such object.": "Ky objekt nuk ekziston.",
+        "You do not have permission to act on this object.": "Nuk keni leje të veproni mbi këtë objekt.",
+        "This step is assigned; sign in as the assignee to answer it.": "Ky hap është caktuar; hyni si personi i caktuar për t'iu përgjigjur.",
+        "This step is assigned to someone else.": "Ky hap i është caktuar dikujt tjetër.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Thoni pse po zhvendosen këto ekzekutime. Arsyeja ruhet te secili prej tyre.",
+        "You do not have the \"flow.update\" right.": "Nuk e keni të drejtën \"flow.update\".",
+        "Sign in to try a code step.": "Hyni për të provuar një hap kodi.",
+        "Name the object: register, schema and objectId.": "Emërtoni objektin: register, schema dhe objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

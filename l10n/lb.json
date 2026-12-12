@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Dir hutt d'Spezialrecht %s an dëser Organisatioun net",
         "The schedule of %s was switched off": "De Zäitplang vun %s gouf ausgeschalt",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "De Zäitplang vum Flow %1$s gouf ausgeschalt, well seng Leef kengem Kont zougeuerdent kënne ginn: %2$s",
-        "Open flow": "Flow opmaachen"
+        "Open flow": "Flow opmaachen",
+        "A flow needs a name.": "E Flow brauch en Numm.",
+        "No such version": "Esou eng Versioun gëtt et net",
+        "No such object.": "Esou en Objet gëtt et net.",
+        "You do not have permission to act on this object.": "Du däerfs net mat dësem Objet schaffen.",
+        "This step is assigned; sign in as the assignee to answer it.": "Dëse Schrëtt ass zougewisen; mell dech als zougewise Persoun un, fir drop z'äntweren.",
+        "This step is assigned to someone else.": "Dëse Schrëtt ass engem aneren zougewisen.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "So, firwat dës Ausféierunge geréckelt ginn. De Grond gëtt bei all eenzelner gespäichert.",
+        "You do not have the \"flow.update\" right.": "Du hues d'Recht \"flow.update\" net.",
+        "Sign in to try a code step.": "Mell dech un, fir e Code-Schrëtt auszeprobéieren.",
+        "Name the object: register, schema and objectId.": "Nenn den Objet: register, schema an objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

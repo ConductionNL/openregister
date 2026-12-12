@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "No teniu el dret especial %s en aquesta organització",
         "The schedule of %s was switched off": "La planificació de %s s’ha desactivat",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "La planificació del flux %1$s s’ha desactivat perquè les seves execucions no es poden atribuir a cap compte: %2$s",
-        "Open flow": "Obre el flux"
+        "Open flow": "Obre el flux",
+        "A flow needs a name.": "Un flux necessita un nom.",
+        "No such version": "Aquesta versió no existeix",
+        "No such object.": "Aquest objecte no existeix.",
+        "You do not have permission to act on this object.": "No tens permís per actuar sobre aquest objecte.",
+        "This step is assigned; sign in as the assignee to answer it.": "Aquest pas està assignat; inicia la sessió com a persona assignada per respondre'l.",
+        "This step is assigned to someone else.": "Aquest pas està assignat a una altra persona.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Digues per què es mouen aquestes execucions. El motiu es desa a cadascuna.",
+        "You do not have the \"flow.update\" right.": "No tens el dret \"flow.update\".",
+        "Sign in to try a code step.": "Inicia la sessió per provar un pas de codi.",
+        "Name the object: register, schema and objectId.": "Anomena l'objecte: register, schema i objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

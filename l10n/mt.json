@@ -3538,7 +3538,17 @@
         "You do not hold the special right %s in this organisation": "M'għandekx id-dritt speċjali %s f'din l-organizzazzjoni",
         "The schedule of %s was switched off": "L-iskeda ta’ %s intfiet",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "L-iskeda tal-fluss %1$s intfiet għax it-tħaddim tiegħu ma jistax jiġi attribwit lil ebda kont: %2$s",
-        "Open flow": "Iftaħ il-fluss"
+        "Open flow": "Iftaħ il-fluss",
+        "A flow needs a name.": "Fluss jeħtieġ isem.",
+        "No such version": "M'hemmx verżjoni bħal din",
+        "No such object.": "M'hemmx oġġett bħal dan.",
+        "You do not have permission to act on this object.": "M'għandekx permess taġixxi fuq dan l-oġġett.",
+        "This step is assigned; sign in as the assignee to answer it.": "Dan il-pass huwa assenjat; idħol bħala l-persuna assenjata biex twieġbu.",
+        "This step is assigned to someone else.": "Dan il-pass huwa assenjat lil xi ħadd ieħor.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Għid għaliex dawn it-tħaddimiet qed jiġu mċaqilqa. Ir-raġuni tinżamm fuq kull wieħed minnhom.",
+        "You do not have the \"flow.update\" right.": "M'għandekx id-dritt \"flow.update\".",
+        "Sign in to try a code step.": "Idħol biex tipprova pass tal-kodiċi.",
+        "Name the object: register, schema and objectId.": "Semmi l-oġġett: register, schema u objectId."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

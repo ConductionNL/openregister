@@ -3538,7 +3538,17 @@
         "You do not hold the special right %s in this organisation": "V této organizaci nemáte zvláštní právo %s",
         "The schedule of %s was switched off": "Plán %s byl vypnut",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Plán toku %1$s byl vypnut, protože jeho běhy nelze přiřadit žádnému účtu: %2$s",
-        "Open flow": "Otevřít tok"
+        "Open flow": "Otevřít tok",
+        "A flow needs a name.": "Tok potřebuje název.",
+        "No such version": "Taková verze neexistuje",
+        "No such object.": "Takový objekt neexistuje.",
+        "You do not have permission to act on this object.": "Nemáte oprávnění pracovat s tímto objektem.",
+        "This step is assigned; sign in as the assignee to answer it.": "Tento krok je přidělen; přihlaste se jako přidělená osoba, abyste na něj odpověděli.",
+        "This step is assigned to someone else.": "Tento krok je přidělen někomu jinému.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Uveďte, proč se tato spuštění přesouvají. Důvod se uloží u každého z nich.",
+        "You do not have the \"flow.update\" right.": "Nemáte právo \"flow.update\".",
+        "Sign in to try a code step.": "Přihlaste se, abyste vyzkoušeli krok s kódem.",
+        "Name the object: register, schema and objectId.": "Uveďte objekt: register, schema a objectId."
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

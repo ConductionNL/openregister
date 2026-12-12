@@ -3535,7 +3535,17 @@
         "You do not hold the special right %s in this organisation": "Vous ne détenez pas le droit spécial %s dans cette organisation",
         "The schedule of %s was switched off": "La planification de %s a été désactivée",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "La planification du flux %1$s a été désactivée, car ses exécutions ne peuvent être attribuées à aucun compte : %2$s",
-        "Open flow": "Ouvrir le flux"
+        "Open flow": "Ouvrir le flux",
+        "A flow needs a name.": "Un flux a besoin d'un nom.",
+        "No such version": "Cette version n'existe pas",
+        "No such object.": "Cet objet n'existe pas.",
+        "You do not have permission to act on this object.": "Vous n'avez pas le droit d'agir sur cet objet.",
+        "This step is assigned; sign in as the assignee to answer it.": "Cette étape est attribuée ; connectez-vous en tant que personne attribuée pour y répondre.",
+        "This step is assigned to someone else.": "Cette étape est attribuée à quelqu'un d'autre.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Indiquez pourquoi ces exécutions sont déplacées. La raison est conservée sur chacune d'elles.",
+        "You do not have the \"flow.update\" right.": "Vous n'avez pas le droit \"flow.update\".",
+        "Sign in to try a code step.": "Connectez-vous pour essayer une étape de code.",
+        "Name the object: register, schema and objectId.": "Nommez l'objet : register, schema et objectId."
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

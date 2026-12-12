@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Sinulla ei ole erityisoikeutta %s tässä organisaatiossa",
         "The schedule of %s was switched off": "Kohteen %s ajastus on poistettu käytöstä",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Työnkulun %1$s ajastus on poistettu käytöstä, koska sen ajoja ei voida yhdistää mihinkään tiliin: %2$s",
-        "Open flow": "Avaa työnkulku"
+        "Open flow": "Avaa työnkulku",
+        "A flow needs a name.": "Työnkulku tarvitsee nimen.",
+        "No such version": "Tätä versiota ei ole",
+        "No such object.": "Tätä objektia ei ole.",
+        "You do not have permission to act on this object.": "Sinulla ei ole oikeutta käsitellä tätä objektia.",
+        "This step is assigned; sign in as the assignee to answer it.": "Tämä vaihe on osoitettu; kirjaudu sisään osoitettuna henkilönä vastataksesi siihen.",
+        "This step is assigned to someone else.": "Tämä vaihe on osoitettu jollekulle toiselle.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Kerro, miksi nämä ajot siirretään. Syy tallennetaan jokaiseen niistä.",
+        "You do not have the \"flow.update\" right.": "Sinulla ei ole oikeutta \"flow.update\".",
+        "Sign in to try a code step.": "Kirjaudu sisään kokeillaksesi koodivaihetta.",
+        "Name the object: register, schema and objectId.": "Nimeä objekti: register, schema ja objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

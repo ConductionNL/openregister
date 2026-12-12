@@ -3538,7 +3538,17 @@
         "You do not hold the special right %s in this organisation": "У вас няма асаблівага права %s у гэтай арганізацыі",
         "The schedule of %s was switched off": "Расклад %s выключаны",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Расклад патоку %1$s выключаны, бо яго запускі нельга звязаць ні з адным уліковым запісам: %2$s",
-        "Open flow": "Адкрыць паток"
+        "Open flow": "Адкрыць паток",
+        "A flow needs a name.": "Патоку патрэбна назва.",
+        "No such version": "Такой версіі няма",
+        "No such object.": "Такога аб'екта няма.",
+        "You do not have permission to act on this object.": "У вас няма права працаваць з гэтым аб'ектам.",
+        "This step is assigned; sign in as the assignee to answer it.": "Гэты крок прызначаны; увайдзіце як прызначаная асоба, каб адказаць на яго.",
+        "This step is assigned to someone else.": "Гэты крок прызначаны камусьці іншаму.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Укажыце, чаму гэтыя запускі пераносяцца. Прычына захоўваецца ў кожным з іх.",
+        "You do not have the \"flow.update\" right.": "У вас няма права \"flow.update\".",
+        "Sign in to try a code step.": "Увайдзіце, каб паспрабаваць крок з кодам.",
+        "Name the object: register, schema and objectId.": "Укажыце аб'ект: register, schema і objectId."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

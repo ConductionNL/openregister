@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Vus n’avais betg il dretg spezial %s en questa organisaziun",
         "The schedule of %s was switched off": "Il plan dad urari da %s è vegnì deactivà",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Il plan dad urari dal flux %1$s è vegnì deactivà, perquai che ses process na pon betg vegnir attribuids ad in conto: %2$s",
-        "Open flow": "Avrir il flux"
+        "Open flow": "Avrir il flux",
+        "A flow needs a name.": "In flux dovra in num.",
+        "No such version": "Ina tala versiun n'exista betg",
+        "No such object.": "In tal object n'exista betg.",
+        "You do not have permission to act on this object.": "Ti n'has betg il dretg d'agir cun quest object.",
+        "This step is assigned; sign in as the assignee to answer it.": "Quest pass è attribuì; t'annunzia sco persuna attribuida per respunder.",
+        "This step is assigned to someone else.": "Quest pass è attribuì ad insatgi auter.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Di pertge che questas execuziuns vegnan spustadas. Il motiv vegn memorisà tar mintgina.",
+        "You do not have the \"flow.update\" right.": "Ti n'has betg il dretg \"flow.update\".",
+        "Sign in to try a code step.": "T'annunzia per empruvar in pass da code.",
+        "Name the object: register, schema and objectId.": "Numna l'object: register, schema ed objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
