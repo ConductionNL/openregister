@@ -96,6 +96,8 @@ class PreferencesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md#requirement-generic-preferences-controller
+	 *
+	 * @no-admin-idor-exempt Session-scoped: PreferencesUserValues::slotFor writes under the session user's own uid; no caller-supplied user or object id.
 	 */
 	public function setPreference(string $key, string $value = ''): JSONResponse {
 		$slot = $this->values->slotFor(user: $this->services->session->userSession->getUser(), key: $key);
