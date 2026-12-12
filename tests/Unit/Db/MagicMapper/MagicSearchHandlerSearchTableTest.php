@@ -59,6 +59,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Register\RegisterLanguages
  * @uses   \OCA\OpenRegister\Support\OrderParameter
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
+ * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  */
 class MagicSearchHandlerSearchTableTest extends TestCase {
 

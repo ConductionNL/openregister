@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend sync/harvesting service — covered by PHPUnit
 
 A robust, multi-source data synchronization and harvesting pipeline that pulls
 data from external APIs (REST, OData, SOAP), file feeds, other OpenRegister
@@ -28,6 +27,7 @@ exhaustively unit-tested; transport is decoupled behind `SourceFetcherInterface`
 Administrators MUST be able to define external data sources specifying the source type, endpoint URL or file path, authentication credentials, target register and schema, field mapping reference, sync schedule (cron expression or interval), and conflict resolution strategy. The `Source` entity (`lib/Db/Source.php`) MUST be extended with sync-specific fields: `syncEnabled` (boolean), `syncSchedule` (string, cron expression), `syncInterval` (integer, hours), `lastSyncDate` (datetime), `lastSyncStatus` (string: `success|partial|failed|running`), `authType` (string: `none|apikey|basic|oauth2|certificate`), `authConfig` (json, encrypted credentials), `mappingId` (integer, reference to `Mapping` entity), `conflictStrategy` (string: `source-wins|local-wins|newest-wins|manual`), and `deleteStrategy` (string: `soft-delete|hard-delete|ignore`). This mirrors the sync fields already present on the `Configuration` entity (`syncEnabled`, `syncInterval`, `lastSyncDate`).
 
 #### Scenario: Define a REST API sync source for BAG addresses
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the admin navigates to Sources management and creates a new sync source
 - **WHEN** they configure:
   - Name: `BAG Adressen`
@@ -44,6 +44,7 @@ Administrators MUST be able to define external data sources specifying the sourc
 - **AND** the source MUST appear in the Sources list with a "Sync enabled" badge
 
 #### Scenario: Define a CSV file sync source from Nextcloud Files
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin creates a sync source of type `csv-file`
 - **WHEN** they configure:
   - Name: `Productenlijst import`
@@ -56,6 +57,7 @@ Administrators MUST be able to define external data sources specifying the sourc
 - **AND** unmapped required properties MUST generate a warning with option to set default values
 
 #### Scenario: Define an OData sync source
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin creates a sync source of type `odata`
 - **WHEN** they configure:
   - URL: `https://services.odata.org/V4/Northwind/Northwind.svc/Products`
@@ -66,6 +68,7 @@ Administrators MUST be able to define external data sources specifying the sourc
 - **AND** the system MUST auto-generate a field mapping proposal based on the OData entity type
 
 #### Scenario: Define a SOAP/XML sync source
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin creates a sync source of type `soap`
 - **WHEN** they configure:
   - WSDL URL: `https://example.gov.nl/services/brp?wsdl`
@@ -76,6 +79,7 @@ Administrators MUST be able to define external data sources specifying the sourc
 - **AND** the XPath mappings MUST be validated against example response data
 
 #### Scenario: Define a sync source for another OpenRegister instance (federation)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the admin creates a sync source of type `openregister`
 - **WHEN** they configure:
   - URL: `https://other-instance.example.nl/index.php/apps/openregister/api`
@@ -89,6 +93,7 @@ Administrators MUST be able to define external data sources specifying the sourc
 Each sync execution MUST proceed through three sequential stages: (1) **Gather** -- connect to the source and collect a list of record identifiers to process; (2) **Fetch** -- retrieve the full data for each identified record and store raw fetched data; (3) **Import** -- map, validate, and persist each record into the target register/schema. Each record MUST be tracked individually with status: `new`, `changed`, `unchanged`, `error`, `skipped`. The pipeline MUST be implemented as a Nextcloud `QueuedJob` (like `WebhookDeliveryJob` and `HookRetryJob`) to enable background processing and resumability.
 
 #### Scenario: Three-stage sync execution for a REST API source
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source `BAG Adressen` is triggered (manually or by schedule)
 - **WHEN** the sync pipeline starts
 - **THEN** Stage 1 (Gather): the system MUST query `GET /v2/adressen?page=1&pageSize=100` and paginate through all pages
@@ -105,6 +110,7 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
   - Update record status to `imported`, `import_error`, or `unchanged`
 
 #### Scenario: Resume after failure mid-pipeline
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution failed during Stage 2 (Fetch) after fetching 500 of 1,000 records
 - **WHEN** the administrator clicks "Resume" or the retry job fires
 - **THEN** the system MUST resume from record 501 using the persisted `sync_records` tracking data
@@ -112,6 +118,7 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
 - **AND** the sync execution log MUST show the original start time and the resume time
 
 #### Scenario: Pipeline handles paginated API responses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a REST API source returns paginated results with `next` link headers or `_links.next`
 - **WHEN** the Gather stage runs
 - **THEN** the system MUST follow pagination until all pages are exhausted
@@ -119,6 +126,7 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
 - **AND** respect rate limiting headers (`Retry-After`, `X-RateLimit-Remaining`)
 
 #### Scenario: Pipeline processes records in configurable batch sizes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source with `batchSize: 50` configured
 - **WHEN** the Fetch and Import stages process 2,450 records
 - **THEN** records MUST be processed in batches of 50 using ReactPHP concurrent promises (as in `ImportService`)
@@ -129,6 +137,7 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
 The sync system MUST support delta synchronization to avoid re-fetching and re-processing unchanged records. Incremental sync MUST use source-specific mechanisms: `If-Modified-Since` headers (RFC 7232), `lastModified` query parameters, `deltaToken`/`skiptoken` (OData), or source-provided change feeds. The `Source` entity MUST persist the last successful sync checkpoint (timestamp, token, or cursor) for each source.
 
 #### Scenario: Incremental sync with If-Modified-Since header
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source `BAG Adressen` last synced successfully at `2026-03-14T02:00:00Z`
 - **WHEN** a new sync starts
 - **THEN** the Gather stage MUST send `If-Modified-Since: Sat, 14 Mar 2026 02:00:00 GMT` header
@@ -137,12 +146,14 @@ The sync system MUST support delta synchronization to avoid re-fetching and re-p
 - **AND** upon completion, `lastSyncDate` MUST be updated to the current execution timestamp
 
 #### Scenario: Incremental sync with source-side change token
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source supports OData delta tokens
 - **WHEN** the source returns `@odata.deltaLink` with token `abc123` at end of sync
 - **THEN** the system MUST persist `abc123` as `lastSyncToken` on the Source entity
 - **AND** the next Gather stage MUST use `?$deltatoken=abc123` to request only changes since the last sync
 
 #### Scenario: Full resync forced by administrator
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source with incremental sync enabled and a valid `lastSyncDate`
 - **WHEN** the administrator clicks "Full Resync" on the source
 - **THEN** the system MUST ignore `lastSyncDate` and `lastSyncToken` for this execution
@@ -154,6 +165,7 @@ The sync system MUST support delta synchronization to avoid re-fetching and re-p
 Each sync source MUST reference a `Mapping` entity (`lib/Db/Mapping.php`) that defines how source fields map to target schema properties. Mappings MUST support Twig templating for value transformation, `unset` rules for removing unwanted fields, `cast` rules for type conversion, and `passThrough` mode for forwarding unmapped fields. This reuses the existing Twig mapping infrastructure rather than creating a parallel system.
 
 #### Scenario: Direct field mapping with Twig templates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a Mapping entity with rules:
   ```json
   {
@@ -169,6 +181,7 @@ Each sync source MUST reference a `Mapping` entity (`lib/Db/Mapping.php`) that d
 - **THEN** the mapped object MUST be: `{"street": "Kerkstraat", "houseNumber": 42, "postalCode": "1234AB", "city": "Utrecht"}`
 
 #### Scenario: Value transformation with Twig expressions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a Mapping with transformation rules:
   ```json
   {
@@ -182,11 +195,13 @@ Each sync source MUST reference a `Mapping` entity (`lib/Db/Mapping.php`) that d
 - **THEN** `status` MUST be `"actief"` and `fullAddress` MUST be the concatenated address string
 
 #### Scenario: Type casting via Mapping cast rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a Mapping with `"cast": {"price": "float", "quantity": "integer", "isActive": "boolean"}`
 - **WHEN** source data contains `{"price": "19.95", "quantity": "100", "isActive": "true"}`
 - **THEN** the imported object MUST have `price` as float `19.95`, `quantity` as integer `100`, `isActive` as boolean `true`
 
 #### Scenario: Auto-generate mapping proposal from source schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source of type `rest-api` with a discoverable schema (OpenAPI spec, JSON Schema, or OData metadata)
 - **WHEN** the admin creates or edits the sync source
 - **THEN** the system MUST offer to auto-generate a `Mapping` entity by matching source field names to target schema property names
@@ -196,6 +211,7 @@ Each sync source MUST reference a `Mapping` entity (`lib/Db/Mapping.php`) that d
 The import stage MUST determine whether each record is new (create), changed (update), or removed (delete) by comparing source data to existing register objects. Record matching MUST use a configurable identity field (external ID, UUID, or composite key). Delete handling MUST be configurable per source: `soft-delete` (set status to `inactive`), `hard-delete` (remove from register), or `ignore` (leave orphaned records).
 
 #### Scenario: Create new objects from sync
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** 10 source records with external IDs that do not match any existing object's `_sourceId` field
 - **WHEN** the Import stage processes these records
 - **THEN** 10 new `ObjectEntity` instances MUST be created via `ObjectService::saveObject()`
@@ -203,6 +219,7 @@ The import stage MUST determine whether each record is new (create), changed (up
 - **AND** 10 `ObjectCreatedEvent` events MUST be dispatched (per event-driven-architecture spec)
 
 #### Scenario: Update existing objects with change detection
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** source record `addr-1` has field `woonplaatsNaam` changed from `"Utrecht"` to `"Amersfoort"` since last sync
 - **AND** the register has an object with `_sourceId: "addr-1"`
 - **WHEN** the Import stage processes this record
@@ -212,6 +229,7 @@ The import stage MUST determine whether each record is new (create), changed (up
 - **AND** an `ObjectUpdatedEvent` MUST be dispatched with both old and new state
 
 #### Scenario: Detect and handle deleted source records (soft-delete)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `deleteStrategy: "soft-delete"`
 - **AND** source record `addr-5` existed in the previous sync but is absent from the current Gather results
 - **WHEN** the Import stage completes
@@ -220,6 +238,7 @@ The import stage MUST determine whether each record is new (create), changed (up
 - **AND** the sync report MUST list `addr-5` under "Deleted records"
 
 #### Scenario: Skip unchanged records
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** source record `addr-2` has identical content hash to the last synced version
 - **WHEN** the Import stage processes this record
 - **THEN** no update MUST be performed
@@ -231,6 +250,7 @@ The import stage MUST determine whether each record is new (create), changed (up
 When both the source and local register have modified the same record since the last sync, the system MUST detect the conflict and apply the configured resolution strategy. Strategies MUST include: `source-wins` (overwrite local changes), `local-wins` (keep local changes, skip source update), `newest-wins` (compare timestamps, keep the most recent), and `manual` (flag for administrator review).
 
 #### Scenario: Source-wins conflict resolution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `conflictStrategy: "source-wins"`
 - **AND** object `addr-1` was modified locally at `2026-03-18T10:00:00Z` and in the source at `2026-03-18T08:00:00Z`
 - **WHEN** the Import stage detects both sides have changed since last sync
@@ -238,6 +258,7 @@ When both the source and local register have modified the same record since the 
 - **AND** the audit trail MUST record: `"Conflict resolved: source-wins (local changes overwritten)"`
 
 #### Scenario: Manual conflict resolution queue
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `conflictStrategy: "manual"`
 - **AND** 3 records have conflicts detected during import
 - **WHEN** the Import stage encounters these conflicts
@@ -247,6 +268,7 @@ When both the source and local register have modified the same record since the 
 - **AND** the admin MUST be able to choose per-record: accept source, keep local, or manually merge
 
 #### Scenario: Newest-wins with timestamp comparison
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `conflictStrategy: "newest-wins"`
 - **AND** local modification at `2026-03-18T14:00:00Z`, source modification at `2026-03-18T16:00:00Z`
 - **WHEN** the Import stage detects the conflict
@@ -257,6 +279,7 @@ When both the source and local register have modified the same record since the 
 Each sync execution MUST produce a comprehensive execution report and all reports MUST be persisted for historical review. The system MUST expose sync status via the API and the admin UI. This mirrors the pattern already established by `SyncConfigurationsJob` which tracks `synced`, `skipped`, and `failed` counts and updates `lastSyncDate` and status on the `Configuration` entity.
 
 #### Scenario: View sync execution report after completion
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution for source `BAG Adressen` has completed
 - **WHEN** the admin views the execution report
 - **THEN** the report MUST show:
@@ -284,6 +307,7 @@ Each sync execution MUST produce a comprehensive execution report and all report
 - **AND** a "Cancel" button MUST be available to abort the running sync
 
 #### Scenario: API endpoint for sync status
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external monitoring system needs to check sync health
 - **WHEN** it calls `GET /api/sources/{id}/sync-status`
 - **THEN** the API MUST return: `{"status": "success", "lastSyncDate": "2026-03-19T02:15:00Z", "recordsProcessed": 2450, "nextScheduledRun": "2026-03-20T02:00:00Z"}`
@@ -292,6 +316,7 @@ Each sync execution MUST produce a comprehensive execution report and all report
 Individual record failures during any pipeline stage MUST NOT abort the entire sync execution. Failed records MUST be logged with error details and retried according to a configurable retry policy. The retry mechanism MUST follow the pattern established by `HookRetryJob` (`lib/BackgroundJob/HookRetryJob.php`) which uses Nextcloud's `IJobList` for queued retry jobs with exponential backoff.
 
 #### Scenario: Partial failure during import with continuation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 2,450 records are being imported
 - **AND** records at positions 150, 800, and 2,100 fail schema validation
 - **WHEN** the Import stage processes all records
@@ -301,6 +326,7 @@ Individual record failures during any pipeline stage MUST NOT abort the entire s
 - **AND** the sync report MUST list the 3 failed records with actionable error messages
 
 #### Scenario: Automatic retry with exponential backoff
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync source configured with `retryPolicy: {"maxRetries": 3, "backoffMultiplier": 2, "initialDelay": 60}`
 - **AND** a record fails during Fetch due to a transient HTTP 503 error
 - **WHEN** the retry policy is applied
@@ -310,6 +336,7 @@ Individual record failures during any pipeline stage MUST NOT abort the entire s
 - **AND** if all 3 retries fail, the record MUST be marked as `permanent_error`
 
 #### Scenario: Source API completely unavailable
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the source API returns HTTP 500 for all requests during the Gather stage
 - **WHEN** the system attempts to start the sync
 - **THEN** the sync MUST fail immediately with status `failed` and reason `"Source API unavailable: HTTP 500"`
@@ -320,6 +347,7 @@ Individual record failures during any pipeline stage MUST NOT abort the entire s
 Sync source authentication credentials MUST be stored encrypted in the database, never logged in plaintext, and accessible only to administrators. The system MUST support multiple authentication methods: none, API key (header or query parameter), HTTP Basic, OAuth2 (client credentials, authorization code), and mutual TLS (certificate-based).
 
 #### Scenario: Store API key credentials encrypted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin configures a sync source with API key authentication
 - **WHEN** they enter the API key `sk_live_abc123xyz789`
 - **THEN** the key MUST be encrypted using Nextcloud's `ICredentialsManager` or `ICrypto` before database storage
@@ -327,6 +355,7 @@ Sync source authentication credentials MUST be stored encrypted in the database,
 - **AND** server logs MUST never contain the plaintext key
 
 #### Scenario: OAuth2 client credentials flow
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source configured with OAuth2 authentication
 - **WHEN** the sync pipeline starts
 - **THEN** the system MUST first obtain an access token from the configured token endpoint using client credentials
@@ -335,6 +364,7 @@ Sync source authentication credentials MUST be stored encrypted in the database,
 - **AND** automatically refresh the token if a 401 response is received mid-sync
 
 #### Scenario: Credential rotation without sync disruption
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin updates the API key for sync source `BAG Adressen`
 - **WHEN** a sync is currently running with the old key
 - **THEN** the running sync MUST complete with the old key
@@ -345,11 +375,13 @@ Sync source authentication credentials MUST be stored encrypted in the database,
 Every record entering the Import stage MUST be validated against the target schema's JSON Schema definition before being persisted. Validation MUST cover: required properties, type constraints, format validators (email, URI, date), enum restrictions, string length limits, and numeric ranges. This reuses the existing schema validation infrastructure in `ObjectService::saveObject()`.
 
 #### Scenario: Valid record passes schema validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** target schema `nummeraanduiding` requires properties `identificatie` (string, 16 chars), `postcode` (pattern: `^\d{4}[A-Z]{2}$`), and `huisnummer` (integer, min: 1)
 - **WHEN** a mapped record `{"identificatie": "0307200000012345", "postcode": "3511AB", "huisnummer": 42}` is validated
 - **THEN** validation MUST pass and the record MUST be persisted
 
 #### Scenario: Invalid record fails validation with detailed errors
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same schema requirements
 - **WHEN** a mapped record `{"identificatie": "short", "postcode": "invalid", "huisnummer": -1}` is validated
 - **THEN** validation MUST fail with errors:
@@ -359,6 +391,7 @@ Every record entering the Import stage MUST be validated against the target sche
 - **AND** the record MUST be marked as `import_error` with these validation messages
 
 #### Scenario: Validation mode configurable (strict vs. lenient)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source with `validationMode: "lenient"`
 - **WHEN** a record has a non-required property with an invalid format
 - **THEN** the system MUST log a warning but still import the record with the invalid value
@@ -368,6 +401,7 @@ Every record entering the Import stage MUST be validated against the target sche
 All sync operations MUST be recorded in the audit trail with the sync source as the actor. Audit entries MUST distinguish sync-originated changes from user-originated changes. The audit trail MUST support tracing any object back to its sync source and the specific sync execution that created or last modified it.
 
 #### Scenario: Audit trail for sync-created objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution creates 50 new objects
 - **WHEN** an administrator views the audit trail for one of these objects
 - **THEN** the creation entry MUST show:
@@ -378,6 +412,7 @@ All sync operations MUST be recorded in the audit trail with the sync source as 
 - **AND** the object's metadata MUST contain `_syncSourceId`, `_sourceId`, `_lastSyncExecutionId`, and `_lastSyncDate`
 
 #### Scenario: Audit trail distinguishes sync vs. manual changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `addr-1` was created by sync and later manually edited by user `admin`
 - **WHEN** the next sync updates `addr-1` (source-wins conflict resolution)
 - **THEN** the audit trail MUST show three entries:
@@ -386,6 +421,7 @@ All sync operations MUST be recorded in the audit trail with the sync source as 
   3. Updated by `system/sync/bag-adressen` (sync execution #2, conflict: source-wins, local changes overwritten)
 
 #### Scenario: Bulk audit trail query for sync execution
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sync execution #42 processed 2,450 records
 - **WHEN** the admin queries `GET /api/audit-trail?syncExecutionId=42`
 - **THEN** the API MUST return all audit entries created during that execution
@@ -395,6 +431,7 @@ All sync operations MUST be recorded in the audit trail with the sync source as 
 For sync sources of type `openregister` (instance-to-instance federation), the system MUST support pushing local changes back to the source instance. Bi-directional sync MUST implement anti-loop detection (as in OpenCatalogi's `DirectoryService` which uses broadcast headers to prevent infinite sync cycles) and conflict resolution.
 
 #### Scenario: Push local changes to remote OpenRegister instance
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a bi-directional sync source connecting local and remote OpenRegister instances
 - **AND** a local object `pub-1` is modified by a local user
 - **WHEN** the next outbound sync runs
@@ -403,6 +440,7 @@ For sync sources of type `openregister` (instance-to-instance federation), the s
 - **AND** the remote instance MUST recognize this header and skip re-syncing the change back (anti-loop)
 
 #### Scenario: Anti-loop protection prevents infinite sync cycles
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Instance A syncs with Instance B, and Instance B syncs with Instance A
 - **WHEN** a record is modified on Instance A and synced to Instance B
 - **THEN** Instance B MUST detect the `X-OpenRegister-Sync-Origin` header matching Instance A
@@ -410,6 +448,7 @@ For sync sources of type `openregister` (instance-to-instance federation), the s
 - **AND** the sync log on Instance B MUST record: `"Skipped re-sync to origin instance A"`
 
 #### Scenario: Federation with schema version mismatch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** local schema `publicatie` is at version `2.1.0` and remote schema is at version `1.5.0`
 - **WHEN** the sync attempts to pull remote records
 - **THEN** the system MUST detect the schema version mismatch
@@ -420,6 +459,7 @@ For sync sources of type `openregister` (instance-to-instance federation), the s
 Beyond cron-based scheduling, sync MUST be triggerable by inbound webhooks (push-based sync) and by events from the event-driven-architecture. This enables real-time data propagation when sources support webhook notifications. The webhook endpoint MUST validate incoming payloads using HMAC signatures or shared secrets.
 
 #### Scenario: Webhook-triggered sync from external source
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** sync source `BAG Adressen` has a webhook endpoint registered: `POST /api/sources/{id}/webhook`
 - **WHEN** the BAG API sends a webhook notification: `{"event": "record.updated", "id": "0307200000012345"}`
 - **THEN** the system MUST validate the webhook signature using the configured HMAC secret
@@ -427,6 +467,7 @@ Beyond cron-based scheduling, sync MUST be triggerable by inbound webhooks (push
 - **AND** the single record MUST go through the full fetch-and-import pipeline
 
 #### Scenario: Event-triggered sync when related data changes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a workflow is configured to trigger sync source `HR Bedrijven` when a `klant` object's `kvkNummer` is updated
 - **WHEN** the `ObjectUpdatedEvent` fires for the klant object with changed `kvkNummer`
 - **THEN** the system MUST trigger a targeted sync from the KvK API for the specific company
@@ -443,6 +484,7 @@ Beyond cron-based scheduling, sync MUST be triggerable by inbound webhooks (push
 The sync pipeline MUST provide performance controls to prevent overloading source APIs, the local database, or available memory. Controls MUST include: batch size (records per processing chunk), concurrency limit (parallel fetch/import operations), throttle delay (milliseconds between API calls), maximum records per execution, and timeout per record. These settings follow the patterns established in `ImportService` (`DEFAULT_CHUNK_SIZE = 5`, `MINIMAL_CHUNK_SIZE = 2`, `MAX_CONCURRENT_OPERATIONS`).
 
 #### Scenario: Throttled API access to respect rate limits
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `throttleDelay: 200` (milliseconds between API calls)
 - **AND** the source API returns `X-RateLimit-Remaining: 10` and `X-RateLimit-Reset: 1679788800`
 - **WHEN** the Fetch stage makes API calls
@@ -451,6 +493,7 @@ The sync pipeline MUST provide performance controls to prevent overloading sourc
 - **AND** the sync report MUST include total wait time due to throttling
 
 #### Scenario: Memory-bounded batch processing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `batchSize: 25` and `maxConcurrency: 5`
 - **WHEN** processing 2,450 records in the Import stage
 - **THEN** records MUST be processed in batches of 25
@@ -459,6 +502,7 @@ The sync pipeline MUST provide performance controls to prevent overloading sourc
 - **AND** PHP memory usage MUST stay below the configured `memory_limit`
 
 #### Scenario: Maximum records limit prevents runaway syncs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** sync source configured with `maxRecordsPerExecution: 10000`
 - **WHEN** the Gather stage identifies 50,000 records
 - **THEN** the system MUST process only the first 10,000 records in this execution
@@ -476,6 +520,7 @@ In a multi-tenant OpenRegister deployment, sync sources and their imported data 
 - **AND** the sync execution itself MUST be logged under `gemeente-utrecht`
 
 #### Scenario: Organisation admin can only manage their own sync sources
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `admin-utrecht` is an admin of organisation `gemeente-utrecht`
 - **AND** user `admin-amsterdam` is an admin of organisation `gemeente-amsterdam`
 - **WHEN** `admin-utrecht` lists sync sources via `GET /api/sources`
@@ -493,6 +538,7 @@ In a multi-tenant OpenRegister deployment, sync sources and their imported data 
 A source WITHOUT a harvest flow MUST keep being scheduled by the `SyncDataJob` TimedJob (following the pattern of `SyncConfigurationsJob`, which runs hourly and checks each configuration's `syncInterval`), so an upgrade stops no existing harvest. `SyncDataJob` MUST skip every source that has a `flowId`; such a source is scheduled only by its flow's schedule trigger (REQ-HAF-005). The job MUST log one warning per run naming the sources still on it. The scheduler MUST handle overlapping executions by skipping a run if the previous execution is still in progress.
 
 #### Scenario: Cron-based scheduling with interval check
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** sync source `BAG Adressen` configured with `syncInterval: 24` (hours), `syncEnabled: true` and no `flowId`
 - **AND** `lastSyncDate` is `2026-03-18T02:00:00Z`
 - **WHEN** the `SyncDataJob` TimedJob runs at `2026-03-19T02:00:00Z` (24 hours later)
@@ -500,12 +546,14 @@ A source WITHOUT a harvest flow MUST keep being scheduled by the `SyncDataJob` T
 - **AND** queue a sync execution for this source
 
 #### Scenario: Skip execution if previous sync still running
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** sync source `BAG Adressen` has a running sync execution (status: `running`)
 - **WHEN** the scheduler checks if a new sync should start
 - **THEN** the system MUST skip this source with log: `"Skipping BAG Adressen: previous sync still running (started 2026-03-19T02:00:00Z)"`
 - **AND** NOT queue a new execution
 
 #### Scenario: Multiple sources with independent schedules
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** three sync sources:
   - `BAG Adressen`: every 24 hours
   - `KvK Bedrijven`: every 6 hours
@@ -528,6 +576,7 @@ timeout and a read timeout. A slow or unresponsive upstream SHALL fail the fetch
 within the timeout and SHALL NOT stall the harvest job indefinitely.
 
 #### Scenario: Dead upstream fails fast
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a harvest source does not respond
 - **THEN** the request fails within the configured timeout and the job continues
@@ -540,6 +589,7 @@ endpoint already returns them, and SHALL NOT issue a per-id fetch for each such
 record.
 
 #### Scenario: Full-body collection avoids N+1
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** the collection endpoint returns complete item bodies
 - **THEN** no additional per-id request is made for those items
@@ -550,6 +600,7 @@ The harvest pipeline SHALL fetch records with bounded concurrency rather than on
 strictly serial request at a time, while respecting upstream rate limits.
 
 #### Scenario: Many records fetched concurrently within a window
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a source has many records requiring per-id fetches
 - **THEN** requests run with bounded concurrency
@@ -575,48 +626,48 @@ OpenRegister SHALL dispatch `RegisterSourceFetchersEvent` once, when the fetcher
 - @e2e exclude {registry-internal; covered by a unit test}
 
 #### Scenario: a source whose fetcher is gone is kept and refused at run time
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source of type `opencatalogi.dcat-jsonld` and opencatalogi is disabled
 - **WHEN** the source's harvest runs
 - **THEN** the run MUST end `failed` with reason `fetcher-missing`
 - **AND** the source and its sync records MUST remain
-- @e2e exclude {needs an app disabled mid-test; covered by a unit test on the harvest node}
 
 ### Requirement: A fetcher may return whole items from one document (REQ-HAF-002)
 
 A fetcher that implements `IBatchSourceFetcher` SHALL return a batch of external id to raw payload, a `complete` flag, a checkpoint and per-item errors in one call. The pipeline SHALL NOT issue a per-id fetch for items a batch carries. A batch is `complete` only when the fetcher read the whole source without a failed page and without hitting `maxItemsPerRun`.
 
 #### Scenario: a catalogue document is harvested in one fetch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source of a batch fetcher type whose document holds three items
 - **WHEN** the harvest runs
 - **THEN** the pipeline MUST make no per-item request
 - **AND** three sync records MUST be written for this run
-- @e2e exclude {backend pipeline; covered by a unit test with a stub batch fetcher}
 
 ### Requirement: A source carries its app, its config and its acting identity (REQ-HAF-003)
 
 A source SHALL carry `application`, `config`, `runAs`, `schedule`, `flowId` (read only), `identityProperty`, `protectedFields`, `provenance`, `conflictRules` and `maxItemsPerRun` (default 1000, maximum 10000). A source with a `schedule` and no `runAs` SHALL be refused with HTTP 422 naming `runAs`; no identity SHALL be filled in on the caller's behalf. Every new column SHALL be nullable, so an existing source behaves as before until one of them is set.
 
 #### Scenario: a schedule without an acting identity is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administrator edits a source
 - **WHEN** they save it with `schedule: "0 3 * * *"` and no `runAs`
 - **THEN** the save MUST fail with HTTP 422 naming `runAs`
 - **AND** no flow MUST be written
-- @e2e exclude {API validation; covered by a controller test and the Newman collection}
 
 ### Requirement: A harvest runs as a node in a flow (REQ-HAF-004)
 
 OpenRegister SHALL provide the flow node `openregister.harvest-source` with one config field, `sourceId`. One firing SHALL load the source, take a per-source lock, run gather, fetch and import under the run's acting identity, update the source's last-sync fields, and emit one item: the run summary (status `success`, `partial`, `failed` or `skipped`; counts for created, updated, unchanged, conflict, shadowed, rejected, tombstoned and errors; `complete`; at most 100 errors with external id and message). A firing that finds the source disabled, its fetcher missing or its mapping missing SHALL end `failed` with that reason. A firing that finds the lock held SHALL end `skipped` with reason `already-running`.
 
 #### Scenario: a manual run records its summary in the run log
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source of type `rest-api` with a harvest flow
 - **WHEN** an administrator starts the flow's manual trigger
 - **THEN** the run log MUST hold the harvest node's output with the counts per outcome
 - **AND** the source's `lastSyncDate` and `lastSyncStatus` MUST be updated
-- @e2e exclude {flow-engine run; covered by a node unit test and an api-direct flow run test}
 
 #### Scenario: a manual start during a scheduled run is skipped
 
@@ -638,12 +689,12 @@ OpenRegister SHALL provide the flow node `openregister.harvest-source` with one 
 Saving a source with `schedule` and `runAs` SHALL write one flow whose uuid is the source uuid and whose `app` is the source's `application` (or `openregister`). The flow SHALL hold `openregister.trigger-schedule` (cron from `schedule`, `runAs` from `runAs`) and `openregister.trigger-manual`, both into `openregister.harvest-source`, into `end`. A second save SHALL update the same flow. `syncEnabled: false` SHALL disable the flow; deleting the source SHALL delete the flow and keep its sync records. `POST /api/sources/{id}/sync` SHALL start the manual trigger when the source has a flow and return the run id.
 
 #### Scenario: saving twice keeps one flow
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a source saved with a schedule and `runAs`
 - **WHEN** the administrator changes the schedule and saves again
 - **THEN** exactly one flow with the source's uuid MUST exist
 - **AND** its schedule trigger MUST carry the new cron expression
-- @e2e exclude {flow materialisation; covered by a SourceService unit test and the Newman collection}
 
 #### Scenario: sync now starts the flow
 
@@ -658,50 +709,50 @@ Saving a source with `schedule` and `runAs` SHALL write one flow whose uuid is t
 The import stage SHALL treat an item as a collision when no sync record exists and a local object in the target schema already holds the external id in `identityProperty` (reason `pre-existing-claim`), when the linked object's `updated` is later than the record's `lastAppliedAt` (reason `local-edited`), or when the linked object was deleted locally (reason `local-deleted`). Each write the harvest itself makes SHALL set `lastAppliedAt`, so a harvest never collides with itself. The local read SHALL write no audit entry. A record without `lastAppliedAt` SHALL fall back to the content hash comparison once.
 
 #### Scenario: a local edit after the last harvest is a collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an item imported on 1 October and the local object edited on 3 October
 - **WHEN** the harvest runs on 4 October with a changed upstream payload
 - **THEN** the item MUST be a collision with reason `local-edited`
-- @e2e exclude {pipeline decision; covered by a table-driven unit test}
 
 #### Scenario: the harvest's own update is not a collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an item the harvest updated on 2 October and no local edit since
 - **WHEN** the harvest runs on 4 October with a changed upstream payload
 - **THEN** the local object MUST be updated and the record MUST be `imported`
-- @e2e exclude {pipeline decision; covered by a table-driven unit test}
 
 ### Requirement: A collision follows the source's strategy, or a decision table (REQ-HAF-007)
 
 A collision SHALL follow `conflictStrategy`: `manual` leaves the local object untouched, keeps the harvested payload and sets status `conflict`; `source-wins` updates the local object (the previous state stays as a version) and sets `imported`; `local-wins` leaves it untouched, keeps the payload and sets `shadowed`; `reject` leaves it untouched, clears the payload, never links and sets `rejected`; `newest-wins` behaves as today. A collision with reason `local-deleted` SHALL be `conflict` whatever the strategy. When the source carries `conflictRules`, the shared decision-table evaluator SHALL pick the strategy per item from `conflictReason`, `externalId` and the mapped payload's top-level fields, and SHALL fall back to `conflictStrategy` when no row matches. A `conflictRules` table that the decision-table validator refuses SHALL fail the source save with HTTP 422.
 
 #### Scenario: a locally deleted object is never recreated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source with `conflictStrategy: "source-wins"` and an item whose local object was deleted
 - **WHEN** the harvest runs with a changed upstream payload
 - **THEN** the object MUST NOT be recreated
 - **AND** the record MUST be `conflict` with reason `local-deleted`
-- @e2e exclude {pipeline decision; covered by a unit test}
 
 #### Scenario: a decision table picks reject for one reason
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source with `conflictStrategy: "manual"` and `conflictRules` mapping `pre-existing-claim` to `reject`
 - **WHEN** an item collides with reason `pre-existing-claim`
 - **THEN** the record MUST be `rejected` with no payload kept
 - **AND** an item colliding with reason `local-edited` MUST be `conflict`
-- @e2e exclude {decision-table evaluation; covered by a unit test with the real evaluator}
 
 ### Requirement: Protected fields and provenance are never taken from the source (REQ-HAF-008)
 
 After mapping, the pipeline SHALL drop every property named in `protectedFields` from the payload it writes, on create and on update, and SHALL set the properties named in `provenance` (`externalIdProperty` to the external id, `sourceProperty` to the source uuid) so the mapping cannot override them. A resolution SHALL apply the same rule.
 
 #### Scenario: a harvest never publishes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source with `protectedFields: ["publicationDate", "depublicationDate", "status"]` and a mapping that writes `status: "published"`
 - **WHEN** the harvest creates an object
 - **THEN** the object MUST carry no `status` from the harvest
 - **AND** its `dct:source` MUST be the item's external id when `provenance.externalIdProperty` is `dct:source`
-- @e2e exclude {pipeline write; covered by a unit test through the real MappingService}
 
 ### Requirement: A conflict is resolved through the API by the person who may edit the record (REQ-HAF-009)
 
@@ -716,12 +767,12 @@ After mapping, the pipeline SHALL drop every property named in `protectedFields`
 - @e2e exclude {API-only in OpenRegister; the review screen and its e2e belong to the consuming app}
 
 #### Scenario: a reader without update rights is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `conflict` record and a user who may read but not update its object
 - **WHEN** that user resolves it with `use-harvested`
 - **THEN** the response MUST be HTTP 403
 - **AND** the record MUST stay `conflict`
-- @e2e exclude {authorisation check; covered by a controller test with a real RBAC fixture}
 
 ### Requirement: The conflict queue carries the payload after mapping (REQ-HAF-012)
 
@@ -754,9 +805,9 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **WHEN** the run ends
 - **THEN** the run MUST be `partial` with `complete: false`
 - **AND** no record MUST be tombstoned
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: an id the fetcher reports in errors is not tombstoned
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source with sync records for `ds-1`, `ds-2` and `ds-3`
 - **AND** a fetch that returns `ds-1` and `ds-2` in `items`, names `ds-3` in `errors` with message `SHACL: dct:title missing`, and reports `complete: true`
@@ -764,34 +815,33 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **THEN** the run MUST keep `complete: true`
 - **AND** the record for `ds-3` MUST NOT be tombstoned
 - **AND** the run summary MUST count one error, naming `ds-3`
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: an id neither returned nor in errors is tombstoned after a complete fetch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source with sync records for `ds-1`, `ds-2` and `ds-4`
 - **AND** a fetch that returns `ds-1` in `items`, names `ds-2` in `errors`, does not mention `ds-4`, and reports `complete: true`
 - **WHEN** the run ends
 - **THEN** the record for `ds-4` MUST get `tombstoned: true` and `tombstonedAt`
 - **AND** the records for `ds-1` and `ds-2` MUST NOT be tombstoned
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: the sync record of an errored id keeps its last good data and records the error
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a sync record for `ds-3` with status `imported`, an `objectUuid`, a `contentHash` and the `rawData` of its last good import
 - **WHEN** a run's fetch names `ds-3` in `errors` with message `SHACL: dct:title missing`
 - **THEN** the record MUST keep its `rawData`, `contentHash`, `objectUuid` and `lastAppliedAt` unchanged
 - **AND** the record MUST get status `fetch_error` and `errorMessage` `SHACL: dct:title missing`
 - **AND** the linked object MUST NOT be updated or deleted
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 ### Requirement: Harvest HTTP calls pass the outbound guard (REQ-HAF-011)
 
 Every harvest request SHALL go through `HarvestHttpClient`, which applies the shared outbound URL guard (http or https only; no loopback, private, link-local or metadata address, checked on every redirect hop), a 5 s connect and 30 s read timeout, at most 3 attempts with backoff on a 5xx, a 429 (honouring `Retry-After`) or a timeout, and a 50 MB body cap. The guard SHALL be the one `WebhookService` uses, moved to a shared service, with no change to webhook behaviour.
 
 #### Scenario: a redirect to the metadata address is refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a source URL that redirects to `http://169.254.169.254/latest/meta-data`
 - **WHEN** the fetcher requests it through `HarvestHttpClient`
 - **THEN** the request MUST be refused before the redirect is followed
 - **AND** the run MUST record the error for that source
-- @e2e exclude {network guard; covered by a unit test with a mocked resolver}

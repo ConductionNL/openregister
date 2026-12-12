@@ -1,5 +1,8 @@
 {
- "against_order": [],
+ "against_order": [
+  "lib/Service/CoreServiceBindings.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php",
+  "lib/Service/WriteCauseLookup.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php"
+ ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -711,6 +714,7 @@
   "lib/Kernel/Contracts/Processes/ExpressionEvaluationFailureInterface.php",
   "lib/Kernel/Contracts/Processes/FlowDefinitionsInterface.php",
   "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
+  "lib/Kernel/Contracts/Processes/LookupReadInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
   "lib/Kernel/Contracts/Processes/OperationsRunsInterface.php",
@@ -1275,6 +1279,7 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
@@ -1283,13 +1288,13 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24476,
+  "Core": 24583,
   "Files": 279,
   "Integrations": 3124,
-  "Kernel": 11574,
+  "Kernel": 11746,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 687,
+  "Processes": 693,
   "Search": 402
  },
  "kernel_files": [
@@ -1427,6 +1432,7 @@
   "lib/Event/ObjectUnlockedEvent.php",
   "lib/Event/ObjectUpdatedEvent.php",
   "lib/Event/ObjectUpdatingEvent.php",
+  "lib/Event/ObjectWriteRequestEvent.php",
   "lib/Event/ObjectsMergedEvent.php",
   "lib/Event/OrganisationCreatedEvent.php",
   "lib/Event/OrganisationDeletedEvent.php",
@@ -1904,13 +1910,14 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13664,
- "total_loc": 550093,
- "violation_degree": 0.0037
+ "kernel_loc": 13842,
+ "total_loc": 552643,
+ "violation_degree": 0.0039
 }
