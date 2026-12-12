@@ -5110,7 +5110,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$identifier     = $find->identifier;
 		$includeDeleted = $find->includeDeleted;
 
-		$this->ensureTableWhenMagicEnabled(register: $register, schema: $schema);
+		// A schema without a table yet (no object written) holds nothing. Asking PostgreSQL anyway
+		// fails with 42P01, and inside a caller's transaction that aborts every later statement (25P02).
+		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
+			throw new DoesNotExistException('Object not found: the register+schema table does not exist yet');
+		}
 
 		$lookup = (new MagicObjectLookup(register: $register, schema: $schema))->lookingFor(
 			identifier: $identifier,
