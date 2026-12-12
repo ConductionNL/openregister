@@ -1,0 +1,4 @@
+lane: integriq-n1
+what: launchpad #3747 remainder (Label starts 4x4; SudoThijn 7 Dec comment)
+branch: app-lane/integriq-n1/lp-3747-label-size
+since: 2026-12-12T10:28:35Z
