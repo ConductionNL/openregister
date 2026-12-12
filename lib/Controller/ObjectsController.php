@@ -219,6 +219,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	private const RAW_BODY_MAX_BYTES = 16777216;
 
 	/**
+	 * The `_extend` name that asks a single read for `@self.unreadCounts`, the per-tab badge counts.
+	 *
+	 * @var string
+	 */
+	public const UNREAD_COUNTS_EXTEND = '@self.unreadCounts';
+
+	/**
+	 * The `_extend` name that asks a single read for `@self.actions`, the actions the caller may take.
+	 *
+	 * @var string
+	 */
+	public const ACTIONS_EXTEND = '@self.actions';
+
+	/**
 	 * Reads the request body raw; replaced in tests.
 	 *
 	 * @var RawRequestBody|null
@@ -1721,7 +1735,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			query: $query
 		);
 		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
-		$page = $this->paginateMagicResults(listing: $listing);
+		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
 		$page['results'] = $serializedResults;
 
 		$responseData = $this->buildMagicResponse(page: $page, listing: $listing);
@@ -1891,7 +1905,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * query and reports total null, for callers that do not need the grand
 	 * total (e.g. infinite scroll).
 	 *
-	 * @param array $listing The listing scope, with its search query and magic mapper.
+	 * A page with fewer rows than its limit is the last page, so its total is
+	 * its offset plus its rows and the COUNT(*) query is not run. An empty page
+	 * past the first proves nothing (the offset may lie beyond the end), so
+	 * that one is still counted.
+	 *
+	 * @param array $listing    The listing scope, with its search query and magic mapper.
+	 * @param int   $rowsOnPage The number of rows the page query returned.
 	 *
 	 * @psalm-param array<string, mixed> $listing
 	 *
@@ -1899,10 +1919,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	private function paginateMagicResults(array $listing): array {
+	private function paginateMagicResults(array $listing, int $rowsOnPage): array {
 		$query = $listing['query'];
 		$limit = (int)($query['_limit'] ?? 20);
-		$total = $this->countMagicTotal(listing: $listing);
+		$total = $this->totalFromShortPage(query: $query, limit: $limit, rowsOnPage: $rowsOnPage);
+		if ($total === null || $this->wantsListingTotal(params: $listing['params']) === false) {
+			$total = $this->countMagicTotal(listing: $listing);
+		}
 		if ($limit <= 0) {
 			return ['total' => $total, 'pages' => 1, 'page' => 1, 'limit' => $limit];
 		}
@@ -1914,6 +1937,39 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return ['total' => $total, 'pages' => $pages, 'page' => $this->magicPage(query: $query, limit: $limit), 'limit' => $limit];
 	}//end paginateMagicResults()
+
+	/**
+	 * The total a short page proves: its offset plus its rows, or null when the page proves nothing.
+	 *
+	 * A full page may have more rows behind it, and an empty page past the
+	 * first may lie beyond the end, so both are counted by the caller.
+	 *
+	 * @param array $query      The search query.
+	 * @param int   $limit      The page size.
+	 * @param int   $rowsOnPage The number of rows the page query returned.
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function totalFromShortPage(array $query, int $limit, int $rowsOnPage): ?int {
+		if ($limit <= 0 || $rowsOnPage >= $limit) {
+			return null;
+		}
+
+		$offset = (int)($query['_offset'] ?? 0);
+		if (($query['_page'] ?? null) !== null && ($query['_offset'] ?? null) === null) {
+			$offset = (max(1, (int)$query['_page']) - 1) * $limit;
+		}
+
+		if ($rowsOnPage === 0 && $offset > 0) {
+			return null;
+		}
+
+		return $offset + $rowsOnPage;
+	}//end totalFromShortPage()
 
 	/**
 	 * The page of a magic-table query: the one asked for, or the one its offset falls on.
@@ -1973,7 +2029,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function wantsListingTotal(array $params): bool {
-		$countDefault = (($params['_noTotal'] ?? false) !== true);
+		$countDefault = (filter_var($params['_noTotal'] ?? false, FILTER_VALIDATE_BOOLEAN) === false);
 
 		return filter_var($params['_count'] ?? $countDefault, FILTER_VALIDATE_BOOLEAN);
 	}//end wantsListingTotal()
@@ -2325,6 +2381,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array<never, never>>
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 *
+	 * @no-admin-idor-exempt Guarded per read: ObjectReadBatch answers every read through index() as the same caller, so each one carries
+	 *   index()'s RBAC + multitenancy scoping, its middlewares and its rate limit; the batch adds no object access of its own.
 	 */
 	#[Sheddable]
 	public function reads(): JSONResponse {
@@ -3071,6 +3130,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @contract tests/e2e/ci/reference-options.spec.ts
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: the stored record is read with ObjectService::find (read RBAC + multitenancy, as a lookup)
+	 *   and the options come from ObjectService searches in the caller's scope, so the picker lists only what the caller may read.
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 600, period: 60)]
@@ -3876,10 +3938,12 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $rendered;
 		}
 
-		$rendered['@self'] = array_merge(
-			$this->withUnreadCounts(self: $rendered['@self'], object: $shown->entity),
-			$shown->resolvedExtras()
-		);
+		$self = $rendered['@self'];
+		if (in_array(self::UNREAD_COUNTS_EXTEND, $shown->extend, true) === true) {
+			$self = $this->withUnreadCounts(self: $self, object: $shown->entity);
+		}
+
+		$rendered['@self'] = array_merge($self, $shown->resolvedExtras());
 		if (in_array('_names', $shown->extend, true) === true) {
 			$rendered['@self']['names'] = $this->collectNamesForResponse(renderedData: $rendered, cacheHandler: $shown->show->services->names);
 		}
@@ -3983,7 +4047,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function withPermittedActions(array $renderedData, ShownEntity $shown): array {
 		$schema = $shown->show->resolved['schemaEntity'];
-		if ($schema === null || isset($renderedData['@self']) === false) {
+		if ($schema === null || isset($renderedData['@self']) === false
+			|| in_array(self::ACTIONS_EXTEND, $shown->extend, true) === false
+		) {
 			return $renderedData;
 		}
 
@@ -4162,13 +4228,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function interceptedBody(string $register, string $schema): array {
 		$object = $this->request->getParams();
-		if ($this->services->transfer->eventDispatcher === null) {
+		if ($this->services->transfer->get()->eventDispatcher === null) {
 			return $object;
 		}
 
 		try {
 			$event = new ObjectWriteRequestEvent(request: $this->request, eventType: 'object.creating');
-			$this->services->transfer->eventDispatcher->dispatchTyped($event);
+			$this->services->transfer->get()->eventDispatcher->dispatchTyped($event);
 			return $event->getBody();
 		} catch (\Throwable $e) {
 			// A listener failure must not break the API: log it and keep the original request.
@@ -4361,7 +4427,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$create->objectService->clearCreatedSubObjects();
 		$save = $create->saver(body: $this->withClientCauseAttempt(object: $create->object));
 
-		$upsert = $this->services->transfer->upsertOnKeyHandler;
+		$upsert = $this->services->transfer->get()->upsertOnKeyHandler;
 		if ($create->controls->upsertOn === '' || $upsert === null) {
 			return ['object' => $save(null), 'created' => true];
 		}
@@ -4527,7 +4593,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			);
 		}
 
-		if ($this->services->transfer->upsertOnKeyHandler === null
+		if ($this->services->transfer->get()->upsertOnKeyHandler === null
 			|| ($resolved['registerEntity'] instanceof Register) === false
 			|| ($resolved['schemaEntity'] instanceof Schema) === false
 		) {
@@ -5853,6 +5919,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return JSONResponse 200 when a lock was broken, 404 when there was none, 403 for a non-administrator
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function breakLock(string $register, string $schema, string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
@@ -6591,21 +6660,24 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$service = $this->container->get(ObjectPresenceInterface::class);
 		$left = $service->depart(userId: $caller, objectUuid: $id);
 
+		// The departure above is already done and keyed by the identifier as sent, so an
+		// ambiguous identifier only means there is no object to push to: the answer stays 200.
+		try {
+			$object = $this->presenceObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		} catch (MultipleObjectsReturnedException $e) {
+			$object = null;
+		}
+
+		// Who else has an object open is only told to a caller who may read it.
+		if ($object === null) {
+			return new JSONResponse(data: ['present' => []]);
+		}
+
 		// A departure by somebody who was not there pushes nothing: there is no
 		// change to tell anybody about, and a page unmounting twice is ordinary.
 		if ($left === true) {
-			// The departure above is already done and keyed by the identifier as sent, so an
-			// ambiguous identifier only means there is no object to push to: the answer stays 200.
-			try {
-				$object = $this->presenceObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			} catch (MultipleObjectsReturnedException $e) {
-				$object = null;
-			}
-
-			if ($object !== null) {
-				$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
-					->pushPresence(object: $object, present: $service->present(objectUuid: $id));
-			}
+			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
 		}
 
 		return new JSONResponse(data: ['present' => $service->present(objectUuid: $id, exceptUser: $caller)]);
@@ -6632,6 +6704,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-a-closing-tab-can-say-it-left
+	 *
+	 * @no-admin-idor-exempt Guarded in presenceDepart(), which this route only forwards to after the _method=DELETE check:
+	 *   it removes only the caller's own presence entry and names who else is present only when the caller can read
+	 *   the object (presenceObject, read RBAC).
 	 */
 	#[NoAdminRequired]
 	public function presenceDepartByBeacon(string $register, string $schema, string $id): JSONResponse {

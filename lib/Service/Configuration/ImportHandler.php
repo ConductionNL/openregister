@@ -5113,7 +5113,10 @@ class ImportHandler {
 	 * able to install the same app independently.
 	 *
 	 * Skipped silently when `x-openregister.type` is absent or set to
-	 * anything other than `application` (e.g. `library`, the default).
+	 * anything other than `application` (e.g. `library`, the default), and
+	 * when the configuration declares its own `components.registers`: those
+	 * registers already hold their schemas, and a second register listing
+	 * every schema would duplicate them and their magic tables.
 	 * The Configuration row is also updated to reference the resulting
 	 * Register ID so the (Configuration, Schemas, Register) triple stays
 	 * consistent.
@@ -5247,11 +5250,11 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function applicationRegisterDetails(array $data, string $appId): ?array {
-		$xOpenregister = $data['x-openregister'] ?? [];
-		if (($xOpenregister['type'] ?? null) !== 'application') {
+		if ($this->wantsApplicationRegister(data: $data, appId: $appId) === false) {
 			return null;
 		}
 
+		$xOpenregister = $data['x-openregister'] ?? [];
 		$slug = $xOpenregister['app'] ?? $appId;
 		if (is_string($slug) === false || $slug === '') {
 			$this->logger->warning(
@@ -5261,13 +5264,73 @@ class ImportHandler {
 			return null;
 		}
 
+		return ['slug' => $slug] + self::applicationRegisterLabels(data: $data, appId: $appId);
+	}//end applicationRegisterDetails()
+
+	/**
+	 * Whether a configuration asks for an application register: it is of type
+	 * `application` and declares no registers of its own (which is logged).
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier.
+	 *
+	 * @return bool True when the application register is wanted.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function wantsApplicationRegister(array $data, string $appId): bool {
+		if (($data['x-openregister']['type'] ?? null) !== 'application') {
+			return false;
+		}
+
+		if (self::declaresOwnRegisters(data: $data) === true) {
+			$this->logger->debug(
+				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
+			);
+			return false;
+		}
+
+		return true;
+	}//end wantsApplicationRegister()
+
+	/**
+	 * The title and description of the application register: the document's info first, then x-openregister.
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier, the fallback title.
+	 *
+	 * @return array{title: mixed, description: mixed}
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function applicationRegisterLabels(array $data, string $appId): array {
 		$info = $data['info'] ?? [];
+		$xOpenregister = $data['x-openregister'] ?? [];
+
 		return [
-			'slug' => $slug,
 			'title' => $info['title'] ?? $xOpenregister['title'] ?? $appId,
 			'description' => $info['description'] ?? $xOpenregister['description'] ?? null,
 		];
-	}//end applicationRegisterDetails()
+	}//end applicationRegisterLabels()
+
+	/**
+	 * Whether a configuration declares at least one register under `components.registers`.
+	 *
+	 * Such a configuration already says which register holds which schema, so an
+	 * application register listing every imported schema would only duplicate
+	 * those registers (and their magic tables).
+	 *
+	 * @param array $data The full OAS document.
+	 *
+	 * @return bool True when `components.registers` is a non-empty list or map.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function declaresOwnRegisters(array $data): bool {
+		$registers = ($data['components']['registers'] ?? null);
+		return is_array($registers) === true && count($registers) > 0;
+	}//end declaresOwnRegisters()
 
 	/**
 	 * The ids of the imported schemas that have been saved.

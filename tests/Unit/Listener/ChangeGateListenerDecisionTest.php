@@ -32,6 +32,9 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
+use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
+use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -77,6 +80,10 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  * @uses \OCA\OpenRegister\Service\Object\DraftFinder
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
+ * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 
@@ -141,19 +148,22 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$groups->method('getUserGroupIds')->willReturn(['clerks']);
 
 		return new ChangeGateListener(
-			$this->schemas,
-			new DraftFinder(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-				versionRows: $this->draftVersions
+			new ChangeGateRecords(
+				$this->schemas,
+				new DraftFinder(
+					objects: $this->createMock(ObjectOperationsInterface::class),
+					versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+					versionRows: $this->draftVersions
+				)
 			),
-			$session,
-			$groups,
+			new ChangeGateCaller($session, $groups),
 			$this->createMock(LoggerInterface::class),
-			new ApprovalChainSequences(
-				sequenceMapper: $this->createMock(TaskSequenceMapperInterface::class),
-				sequenceService: $this->sequenceService,
-				installer: $this->installer
+			new ChangeGateDecision(
+				sequences: new ApprovalChainSequences(
+					sequenceMapper: $this->createMock(TaskSequenceMapperInterface::class),
+					sequenceService: $this->sequenceService,
+					installer: $this->installer
+				)
 			)
 		);
 	}

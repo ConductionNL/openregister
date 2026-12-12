@@ -248,6 +248,10 @@ class CredentialBrokerShareGuardTest extends TestCase {
 				return 'YOUR_API_KEY_HERE';
 			}
 
+			public function getFieldsForOwner(string $uuid, string $ownerUid): ?array {
+				return null;
+			}
+
 			public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
 			}
 

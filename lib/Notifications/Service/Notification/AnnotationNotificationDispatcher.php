@@ -492,42 +492,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		$this->resolveFiringRecipients(firing: $firing);
 		$this->renderBroadcastSubject(firing: $firing);
 
-		$addressesReached = 0;
-		if ($trigger === self::NOTE_TRIGGER) {
-			// A note reaches only accounts that may read the object, never its author.
-			$this->narrowToNoteReaders(firing: $firing);
-		}
-
-		if ($trigger !== self::NOTE_TRIGGER) {
-			// Parties and referenced addresses are reached before the zero-recipient
-			// bail: a rule addressed only to them resolves no account at all.
-			$addressesReached  = $this->dispatchToParties(firing: $firing);
-			$addressesReached += $this->dispatchToAddresses(firing: $firing);
-		}
-
-		for ($reached = 0; $reached < $addressesReached; $reached++) {
-			$firing->tally->delivery(channel: 'address', delivered: true);
-		}
-
+		$addressesReached = $this->reachAddressees(firing: $firing, trigger: $trigger);
 		if (count($firing->recipients) === 0) {
-			// Only when the parties path reached nobody either: a rule
-			// addressed to parties has no account recipients by design.
-			if ($addressesReached === 0) {
-				$firing->tally->skip(reason: NotificationRunTally::REASON_NO_RECIPIENTS);
-				$this->reachRecorder->reachedNobody(
-					ruleId: $firing->ruleId,
-					objectUuid: (string)($firing->object->getUuid() ?? '')
-				);
-			}
-
-			if ($addressesReached > 0) {
-				$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
-			}
-
-			// A rule with no account recipients still runs the outbound
-			// transports it declares: that is exactly the case where the
-			// integration is the point (#3975 finding 3).
-			$this->runOutboundTransports(firing: $firing);
+			$this->fireWithoutAccounts(firing: $firing, addressesReached: $addressesReached);
 			return;
 		}
 
@@ -543,6 +510,67 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end fireRule()
+
+	/**
+	 * Narrow a note's recipients, or reach the rule's parties and referenced addresses.
+	 *
+	 * Parties and referenced addresses are reached before the zero-recipient
+	 * bail: a rule addressed only to them resolves no account at all. Each
+	 * address reached is tallied as an `address` delivery.
+	 *
+	 * @param RuleFiring $firing  The rule and the event.
+	 * @param string     $trigger The event's trigger.
+	 *
+	 * @return int How many people the party and address paths reached.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 */
+	private function reachAddressees(RuleFiring $firing, string $trigger): int {
+		if ($trigger === self::NOTE_TRIGGER) {
+			// A note reaches only accounts that may read the object, never its author.
+			$this->narrowToNoteReaders(firing: $firing);
+			return 0;
+		}
+
+		$addressesReached  = $this->dispatchToParties(firing: $firing);
+		$addressesReached += $this->dispatchToAddresses(firing: $firing);
+		for ($reached = 0; $reached < $addressesReached; $reached++) {
+			$firing->tally->delivery(channel: 'address', delivered: true);
+		}
+
+		return $addressesReached;
+	}//end reachAddressees()
+
+	/**
+	 * Finish a firing that resolved no account recipient.
+	 *
+	 * Only when the parties path reached nobody either does the rule read as
+	 * reaching nobody: a rule addressed to parties has no account recipients by
+	 * design. The outbound transports it declares still run: that is exactly the
+	 * case where the integration is the point (#3975 finding 3).
+	 *
+	 * @param RuleFiring $firing           The rule and the event.
+	 * @param int        $addressesReached How many people the party and address paths reached.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 */
+	private function fireWithoutAccounts(RuleFiring $firing, int $addressesReached): void {
+		if ($addressesReached === 0) {
+			$firing->tally->skip(reason: NotificationRunTally::REASON_NO_RECIPIENTS);
+			$this->reachRecorder->reachedNobody(
+				ruleId: $firing->ruleId,
+				objectUuid: (string)($firing->object->getUuid() ?? '')
+			);
+		}
+
+		if ($addressesReached > 0) {
+			$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
+		}
+
+		$this->runOutboundTransports(firing: $firing);
+	}//end fireWithoutAccounts()
 
 	/**
 	 * Drop the note's author and every recipient who may not read the object.
@@ -912,24 +940,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			// service invokes; the declarative path stays best-effort, so
 			// their outcomes are not escalated here.
 			$outcome = match ($channel) {
-				'nc-notification' => $this->ncSender()->notify(
-					notice: new InAppNotice(
-						uid: $delivery->uid,
-						object: $firing->object,
-						rule: new NoticeRule(
-							name: $firing->ruleId,
-							originApp: $firing->originApp,
-							actions: $firing->actions,
-							webPushActive: $firing->hasChannel('web-push')
-						),
-						content: new NoticeContent(
-							subjectKey: $firing->subjectKey,
-							subject: $subject,
-							message: $delivery->message,
-							context: $firing->context
-						)
-					)
-				),
+				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
 				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
 				'activity' => $this->emitActivity(origin: $origin, record: $record),
 			};
@@ -940,6 +951,33 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}//end foreach
 
 	}//end emitToRecipient()
+
+	/**
+	 * The in-app notice of one recipient.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The recipient, with the subject and message rendered for them.
+	 *
+	 * @return InAppNotice
+	 */
+	private function inAppNotice(RuleFiring $firing, RecipientDelivery $delivery): InAppNotice {
+		return new InAppNotice(
+			uid: $delivery->uid,
+			object: $firing->object,
+			rule: new NoticeRule(
+				name: $firing->ruleId,
+				originApp: $firing->originApp,
+				actions: $firing->actions,
+				webPushActive: $firing->hasChannel('web-push')
+			),
+			content: new NoticeContent(
+				subjectKey: $firing->subjectKey,
+				subject: (string)$delivery->subject,
+				message: $delivery->message,
+				context: $firing->context
+			)
+		);
+	}//end inAppNotice()
 
 	/**
 	 * Record a delivery that did not go out, once per per-recipient channel,
@@ -1749,29 +1787,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
-		$object = $origin->object;
 		try {
-			$this->ledger->historyMapper->record(
-				entry: new HistoryEntry(
-					delivery: new HistoryDelivery(
-						ruleId: $origin->ruleId,
-						channel: $record->channel,
-						recipient: $record->recipient,
-						status: $record->status
-					),
-					target: new HistoryTarget(
-						schemaId: self::storedId(value: $object->getSchema()),
-						registerId: self::storedId(value: $object->getRegister()),
-						objectUuid: self::storedId(value: $object->getUuid()),
-						eventId: $origin->eventId
-					),
-					notice: new HistoryNotice(
-						subject: $record->detail->subject,
-						errorMessage: $record->detail->errorMessage,
-						locale: $record->detail->locale
-					)
-				)
-			);
+			$this->ledger->historyMapper->record(entry: self::historyEntry(origin: $origin, record: $record));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				sprintf(
@@ -1784,6 +1801,37 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}//end try
 
 	}//end recordHistory()
+
+	/**
+	 * The history row of one delivery.
+	 *
+	 * @param DeliveryOrigin $origin The rule, object and event the row belongs to.
+	 * @param DeliveryRecord $record The channel, recipient, status, subject, locale and failure.
+	 *
+	 * @return HistoryEntry
+	 */
+	private static function historyEntry(DeliveryOrigin $origin, DeliveryRecord $record): HistoryEntry {
+		$object = $origin->object;
+		return new HistoryEntry(
+			delivery: new HistoryDelivery(
+				ruleId: $origin->ruleId,
+				channel: $record->channel,
+				recipient: $record->recipient,
+				status: $record->status
+			),
+			target: new HistoryTarget(
+				schemaId: self::storedId(value: $object->getSchema()),
+				registerId: self::storedId(value: $object->getRegister()),
+				objectUuid: self::storedId(value: $object->getUuid()),
+				eventId: $origin->eventId
+			),
+			notice: new HistoryNotice(
+				subject: $record->detail->subject,
+				errorMessage: $record->detail->errorMessage,
+				locale: $record->detail->locale
+			)
+		);
+	}//end historyEntry()
 
 	/**
 	 * An object identifier as a history column stores it: null when absent or empty.
@@ -2440,27 +2488,14 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			}
 
 			$role = trim((string)($recipient['role'] ?? ''));
-			$onlyRole = null;
-			if ($role !== '') {
-				$onlyRole = $role;
-			}
-
 			$sent = $this->integrations->serverContainer->get(PartyNotificationService::class)->notifyParties(
 				message: new PartyMessage(objectUuid: $objectUuid, subject: $firing->broadcastSubject, body: $firing->addressBody, category: $firing->category),
-				role: $onlyRole
+				role: match ($role) { '' => null, default => $role }
 			);
 
 			foreach ($sent as $outcome) {
 				$reached++;
-				$this->recordHistory(
-					origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
-					record: new DeliveryRecord(
-						channel: 'email',
-						recipient: 'party:' . $outcome['party'],
-						status: $outcome['outcome'],
-						detail: new DeliveryDetail(subject: $firing->broadcastSubject)
-					)
-				);
+				$this->recordEmailOutcome(firing: $firing, outcome: ['recipient' => 'party:' . $outcome['party'], 'outcome' => $outcome['outcome']]);
 			}
 		}//end foreach
 
@@ -2486,15 +2521,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return 0;
 		}
 
-		$hasEntry = false;
-		foreach ($firing->recipientsSpec() as $recipient) {
-			if (is_array($recipient) === true && (string)($recipient['kind'] ?? '') === ReferencedAddressNotifierInterface::KIND) {
-				$hasEntry = true;
-				break;
-			}
-		}
-
-		if ($hasEntry === false) {
+		if ($this->hasAddressEntry(firing: $firing) === false) {
 			return 0;
 		}
 
@@ -2514,19 +2541,50 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				$reached++;
 			}
 
-			$this->recordHistory(
-				origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
-				record: new DeliveryRecord(
-					channel: 'email',
-					recipient: 'field:' . $outcome['field'],
-					status: $outcome['outcome'],
-					detail: new DeliveryDetail(subject: $firing->broadcastSubject)
-				)
-			);
+			$this->recordEmailOutcome(firing: $firing, outcome: ['recipient' => 'field:' . $outcome['field'], 'outcome' => $outcome['outcome']]);
 		}
 
 		return $reached;
 	}//end dispatchToAddresses()
+
+	/**
+	 * Whether the rule addresses a referenced e-mail address.
+	 *
+	 * @param RuleFiring $firing The rule and its recipients.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
+	 */
+	private function hasAddressEntry(RuleFiring $firing): bool {
+		foreach ($firing->recipientsSpec() as $recipient) {
+			if (is_array($recipient) === true && (string)($recipient['kind'] ?? '') === ReferencedAddressNotifierInterface::KIND) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasAddressEntry()
+
+	/**
+	 * Record one e-mail sent to a party or a referenced address in the history.
+	 *
+	 * @param RuleFiring           $firing  The rule, its object and the mail's subject.
+	 * @param array<string, mixed> $outcome The `recipient` as stored (`party:<id>` or `field:<name>`) and the `outcome`.
+	 *
+	 * @return void
+	 */
+	private function recordEmailOutcome(RuleFiring $firing, array $outcome): void {
+		$this->recordHistory(
+			origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
+			record: new DeliveryRecord(
+				channel: 'email',
+				recipient: $outcome['recipient'],
+				status: $outcome['outcome'],
+				detail: new DeliveryDetail(subject: $firing->broadcastSubject)
+			)
+		);
+	}//end recordEmailOutcome()
 
 	/**
 	 * Publish an entry to the Nextcloud Activity stream.

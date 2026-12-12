@@ -118,6 +118,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
  */
 class FlowTimerServiceTest extends TestCase {
 

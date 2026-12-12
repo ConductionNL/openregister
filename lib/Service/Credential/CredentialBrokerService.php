@@ -499,7 +499,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$clientId = trim((string)($run->data['clientId'] ?? ''));
 		$store    = $this->sources->credentialStore;
 		if ($clientId === '' && $store instanceof CredentialFieldReader) {
-			$fields   = ($store->getFields($run->credentialId, $run->scope) ?? []);
+			$fields   = ($this->fieldsOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data) ?? []);
 			$clientId = trim((string)($fields[CredentialFieldReader::FIELD_LOGIN]['value'] ?? ''));
 		}
 
@@ -718,10 +718,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			return null;
 		}
 
-		// answersOneField() answered false, so the store reads fields.
-		$store = $this->sources->credentialStore;
-		assert($store instanceof CredentialFieldReader);
-		$fields = $store->getFields($request->credentialId, $this->scopeOf(data: $data));
+		// AnswersOneField() answered false, so the store reads fields.
+		$fields = $this->fieldsOf(credentialId: $request->credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($fields === null || $fields === []) {
 			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $request->credentialId);
 		}
@@ -832,6 +830,30 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		return $store->get($credentialId, $scope);
 	}//end secretOf()
+
+	/**
+	 * The stored fields of an admitted credential, read like secretOf(): a personal
+	 * credential's from its owner's vault where the store keys by user.
+	 *
+	 * @param string               $credentialId The credential uuid.
+	 * @param string               $scope        The credential scope.
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
+	 */
+	private function fieldsOf(string $credentialId, string $scope, array $data): ?array {
+		$store = $this->sources->credentialStore;
+		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+			return $store->getFieldsForOwner(uuid: $credentialId, ownerUid: $owner);
+		}
+
+		if ($store instanceof CredentialFieldReader === false) {
+			return null;
+		}
+
+		return $store->getFields($credentialId, $scope);
+	}//end fieldsOf()
 
 	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.

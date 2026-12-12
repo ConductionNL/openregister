@@ -81,6 +81,23 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->assertSame('sekret', $this->store->getForOwner('uuid-1', 'bob'));
 	}
 
+	public function testGetFieldsForOwnerWrapsTheOwnersSecretAsTheKeyField(): void {
+		$this->vault->method('retrieve')
+			->with('bob', 'openregister/credential/uuid-1')
+			->willReturn('sekret');
+
+		$this->assertSame(
+			['key' => ['value' => 'sekret', 'secret' => true]],
+			$this->store->getFieldsForOwner('uuid-1', 'bob')
+		);
+	}
+
+	public function testGetFieldsForOwnerIsNullWhenNothingIsStored(): void {
+		$this->vault->method('retrieve')->willReturn(null);
+
+		$this->assertNull($this->store->getFieldsForOwner('uuid-1', 'bob'));
+	}
+
 	public function testGetForOwnerNeverReadsTheSystemIdentity(): void {
 		$this->vault->expects($this->never())->method('retrieve');
 

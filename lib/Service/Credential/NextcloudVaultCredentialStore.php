@@ -149,6 +149,23 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	}//end getForOwner()
 
 	/**
+	 * The fields stored for a personal credential in its owner's vault.
+	 *
+	 * @param string $uuid     The credential object's UUID (the vault key).
+	 * @param string $ownerUid The user id that owns the credential.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
+	 */
+	public function getFieldsForOwner(string $uuid, string $ownerUid): ?array {
+		$value = $this->getForOwner(uuid: $uuid, ownerUid: $ownerUid);
+		if ($value === null) {
+			return null;
+		}
+
+		return [self::FIELD_KEY => ['value' => $value, 'secret' => true]];
+	}//end getFieldsForOwner()
+
+	/**
 	 * The vault holds one opaque string per credential, so its only field is `key`.
 	 *
 	 * @param string $uuid  The owning `credential` object's UUID.

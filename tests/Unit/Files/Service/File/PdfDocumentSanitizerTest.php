@@ -29,12 +29,13 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
+ * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
  * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationReport
@@ -315,10 +316,9 @@ class PdfDocumentSanitizerTest extends TestCase {
 	}//end cyclicPageTrees()
 
 	/**
-	 * @dataProvider cyclicPageTrees
-	 *
 	 * @param array<int, string> $tree The page tree objects.
 	 */
+	#[DataProvider('cyclicPageTrees')]
 	public function testAPageTreeThatCyclesIsRefusedNotAFatal(array $tree): void {
 		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>'] + $tree, '');
 
