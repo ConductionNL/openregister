@@ -5737,12 +5737,6 @@ Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
-Kernel/Contracts/McpEndpoint.php,,Kernel,,,,,Kernel
-Kernel/Contracts/McpToolCall.php,,Kernel,,,,,Kernel
-Service/Integration/McpPost.php,,Service,,,,,Integrations
-Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
-Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
-Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
@@ -5760,6 +5754,12 @@ Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
+Kernel/Contracts/McpEndpoint.php,,Kernel,,,,,Kernel
+Kernel/Contracts/McpToolCall.php,,Kernel,,,,,Kernel
+Service/Integration/McpPost.php,,Service,,,,,Integrations
+Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
+Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
+Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Db/FlowReadCache.php,,Db,,,,,Processes

@@ -649,6 +649,8 @@
   "lib/Kernel/Contracts/MandateEvidenceInterface.php",
   "lib/Kernel/Contracts/MassValidationRequest.php",
   "lib/Kernel/Contracts/McpCatalogueInterface.php",
+  "lib/Kernel/Contracts/McpEndpoint.php",
+  "lib/Kernel/Contracts/McpToolCall.php",
   "lib/Kernel/Contracts/McpToolCallRefused.php",
   "lib/Kernel/Contracts/McpToolCallerInterface.php",
   "lib/Kernel/Contracts/MergeInstruction.php",
@@ -1290,7 +1292,7 @@
   "Core": 24685,
   "Files": 279,
   "Integrations": 3123,
-  "Kernel": 11749,
+  "Kernel": 11765,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1650,6 +1652,8 @@
   "lib/Kernel/Contracts/MandateEvidenceInterface.php",
   "lib/Kernel/Contracts/MassValidationRequest.php",
   "lib/Kernel/Contracts/McpCatalogueInterface.php",
+  "lib/Kernel/Contracts/McpEndpoint.php",
+  "lib/Kernel/Contracts/McpToolCall.php",
   "lib/Kernel/Contracts/McpToolCallRefused.php",
   "lib/Kernel/Contracts/McpToolCallerInterface.php",
   "lib/Kernel/Contracts/MergeInstruction.php",
@@ -1916,7 +1920,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13845,
- "total_loc": 555491,
+ "kernel_loc": 13861,
+ "total_loc": 555558,
  "violation_degree": 0.0039
 }
