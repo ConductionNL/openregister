@@ -64,32 +64,47 @@ final class ScheduledFilterParser {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function parse(array $filter, string $ruleKey = ''): array {
-		$errors  = [];
-		$clauses = [];
-
+		$results = [];
 		foreach ($filter as $key => $spec) {
-			$key      = (string) $key;
-			$position = new ScheduledFilterPosition(ruleKey: $ruleKey, path: $key, depth: 1, key: $key);
+			$position  = new ScheduledFilterPosition(ruleKey: $ruleKey, path: (string) $key, depth: 1, key: (string) $key);
+			$results[] = $this->parseTopLevelEntry(spec: $spec, position: $position);
+		}
 
-			$parsed   = $this->parseTopLevelEntry(spec: $spec, position: $position);
-
-			$errors = array_merge($errors, $parsed['errors']);
-			if ($parsed['node'] !== null) {
-				$clauses[] = $parsed['node'];
-			}
-		}//end foreach
-
-		if (empty($errors) === false) {
-			return ['ast' => null, 'errors' => $errors];
+		$merged = $this->mergeResults(results: $results);
+		if (empty($merged['errors']) === false) {
+			return ['ast' => null, 'errors' => $merged['errors']];
 		}
 
 		// Top-level entries are ANDed, unchanged from the previous grammar.
 		return [
-			'ast'    => ['type' => 'all', 'clauses' => $clauses],
+			'ast'    => ['type' => 'all', 'clauses' => $merged['nodes']],
 			'errors' => [],
 		];
 
 	}//end parse()
+
+	/**
+	 * Merge single-node parse results into one list of nodes and one list of errors.
+	 *
+	 * @param array<int, array{node: ?array<string, mixed>, errors: array<int, array<string, mixed>>}> $results Parse results, in order.
+	 *
+	 * @return array{nodes: array<int, array<string, mixed>>, errors: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function mergeResults(array $results): array {
+		$errors = [];
+		$nodes  = [];
+		foreach ($results as $parsed) {
+			$errors = array_merge($errors, $parsed['errors']);
+			if ($parsed['node'] !== null) {
+				$nodes[] = $parsed['node'];
+			}
+		}
+
+		return ['nodes' => $nodes, 'errors' => $errors];
+
+	}//end mergeResults()
 
 	/**
 	 * Parse one top-level entry: a combinator or a field.
@@ -133,21 +148,33 @@ final class ScheduledFilterParser {
 
 		// Bare list — membership over the list.
 		if ($spec === []) {
-			return $this->reject(
-				error: $position->error(
-					code: 'notification-scheduled-empty-list',
-					issue: [
-						'field'   => $position->path,
-						'value'   => $spec,
-						'message' => $position->message(diagnosis: ' is an empty list; a membership test over no values can never match.'),
-					]
-				)
-			);
+			return $this->reject(error: $this->emptyListError(position: $position));
 		}
 
 		return $this->accept(node: ['type' => 'leaf', 'field' => $position->key, 'operator' => 'in', 'operand' => $spec]);
 
 	}//end parseFieldEntry()
+
+	/**
+	 * The error for a bare empty list, which can never match.
+	 *
+	 * @param ScheduledFilterPosition $position The entry, keyed by its field.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function emptyListError(ScheduledFilterPosition $position): array {
+		return $position->error(
+			code: 'notification-scheduled-empty-list',
+			issue: [
+				'field'   => $position->path,
+				'value'   => [],
+				'message' => $position->message(diagnosis: ' is an empty list; a membership test over no values can never match.'),
+			]
+		);
+
+	}//end emptyListError()
 
 	/**
 	 * Parse an operator object into a leaf node.
@@ -169,17 +196,31 @@ final class ScheduledFilterParser {
 			return ['node' => null, 'errors' => $errors];
 		}
 
-		$operator = (string) $spec['operator'];
-		return $this->accept(
-			node: [
-				'type'     => 'leaf',
-				'field'    => $position->key,
-				'operator' => $operator,
-				'operand'  => $spec[ScheduledFilterGrammar::operandKey($operator)],
-			]
-		);
+		return $this->accept(node: $this->operatorLeaf(spec: $spec, position: $position));
 
 	}//end parseOperatorObject()
+
+	/**
+	 * The leaf node of a valid operator object.
+	 *
+	 * @param array<string, mixed>    $spec     The operator object, already validated.
+	 * @param ScheduledFilterPosition $position The clause, keyed by its field.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function operatorLeaf(array $spec, ScheduledFilterPosition $position): array {
+		$operator = (string) $spec['operator'];
+
+		return [
+			'type'     => 'leaf',
+			'field'    => $position->key,
+			'operator' => $operator,
+			'operand'  => $spec[ScheduledFilterGrammar::operandKey($operator)],
+		];
+
+	}//end operatorLeaf()
 
 	/**
 	 * Check an operator object names a known operator and carries its operand key.
@@ -220,18 +261,14 @@ final class ScheduledFilterParser {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function unknownOperatorError(string $operator, ScheduledFilterPosition $position): array {
-		return $position->error(
+		$allowed = implode(', ', ScheduledFilterGrammar::OPERATORS);
+
+		return $position->failure(
 			code: 'notification-scheduled-bad-filter-operator',
-			issue: [
-				'field'   => $position->field(suffix: '.operator'),
-				'value'   => $operator,
-				'message' => $position->message(
-					diagnosis: sprintf(
-						'.operator must be one of [%s]; got "%s".',
-						implode(', ', ScheduledFilterGrammar::OPERATORS),
-						$operator
-					)
-				),
+			finding: [
+				'suffix'    => '.operator',
+				'value'     => $operator,
+				'diagnosis' => sprintf('.operator must be one of [%s]; got "%s".', $allowed, $operator),
 			]
 		);
 
@@ -250,14 +287,12 @@ final class ScheduledFilterParser {
 	private function missingOperandError(string $operator, ScheduledFilterPosition $position): array {
 		$operandKey = ScheduledFilterGrammar::operandKey($operator);
 
-		return $position->error(
+		return $position->failure(
 			code: 'notification-scheduled-bad-filter-missing-value',
-			issue: [
-				'field'   => $position->field(suffix: '.'.$operandKey),
-				'value'   => null,
-				'message' => $position->message(
-					diagnosis: sprintf(' uses operator "%s" and therefore requires a "%s" key.', $operator, $operandKey)
-				),
+			finding: [
+				'suffix'    => '.'.$operandKey,
+				'value'     => null,
+				'diagnosis' => sprintf(' uses operator "%s" and therefore requires a "%s" key.', $operator, $operandKey),
 			]
 		);
 
@@ -279,33 +314,42 @@ final class ScheduledFilterParser {
 	 */
 	private function missingOperatorError(array $spec, ScheduledFilterPosition $position): array {
 		if (array_key_exists('op', $spec) === true) {
-			return $position->error(
-				code: 'notification-scheduled-bad-filter-operator-key',
-				issue: [
-					'field'   => $position->field(),
-					'value'   => $spec['op'],
-					'message' => $position->message(
-						diagnosis: sprintf(
-							' names the operator under "op"; the expected key is "operator" (got "op": %s).',
-							var_export($spec['op'], true)
-						)
-					),
-				]
-			);
+			return $this->misnamedOperatorError(operator: $spec['op'], position: $position);
 		}
 
-		return $position->error(
+		return $position->failure(
 			code: 'notification-scheduled-bad-filter-shape',
-			issue: [
-				'field'   => $position->field(),
-				'value'   => $spec,
-				'message' => $position->message(
-					diagnosis: ' is a map without an "operator" key; it is neither a scalar, a list, nor an operator object.'
-				),
+			finding: [
+				'value'     => $spec,
+				'diagnosis' => ' is a map without an "operator" key; it is neither a scalar, a list, nor an operator object.',
 			]
 		);
 
 	}//end missingOperatorError()
+
+	/**
+	 * The error for an operator written under "op" instead of "operator".
+	 *
+	 * @param mixed                   $operator The value found under "op".
+	 * @param ScheduledFilterPosition $position The offending entry.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function misnamedOperatorError($operator, ScheduledFilterPosition $position): array {
+		return $position->failure(
+			code: 'notification-scheduled-bad-filter-operator-key',
+			finding: [
+				'value'     => $operator,
+				'diagnosis' => sprintf(
+					' names the operator under "op"; the expected key is "operator" (got "op": %s).',
+					var_export($operator, true)
+				),
+			]
+		);
+
+	}//end misnamedOperatorError()
 
 	/**
 	 * Check that an operand suits its operator.
@@ -352,19 +396,11 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
+		$diagnosis = ' uses operator "%s" and therefore requires "values" to be a non-empty list.';
 		return [
-			$position->error(
+			$position->failure(
 				code: 'notification-scheduled-bad-filter-values',
-				issue: [
-					'field'   => $position->field(suffix: '.values'),
-					'value'   => $operand,
-					'message' => $position->message(
-						diagnosis: sprintf(
-							' uses operator "%s" and therefore requires "values" to be a non-empty list.',
-							(string) $spec['operator']
-						)
-					),
-				]
+				finding: ['suffix' => '.values', 'value' => $operand, 'diagnosis' => sprintf($diagnosis, (string) $spec['operator'])]
 			),
 		];
 
@@ -386,22 +422,12 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
-		return [
-			$position->error(
-				code: 'notification-scheduled-bad-filter-duration',
-				issue: [
-					'field'   => $position->field(suffix: '.value'),
-					'value'   => $operand,
-					'message' => $position->message(
-						diagnosis: sprintf(
-							' uses operator "%s" and therefore requires an ISO-8601 duration (e.g. "P7D", "PT24H"); got %s.',
-							(string) $spec['operator'],
-							var_export($operand, true)
-						)
-					),
-				]
-			),
-		];
+		$diagnosis = sprintf(
+			' uses operator "%s" and therefore requires an ISO-8601 duration (e.g. "P7D", "PT24H"); got %s.',
+			(string) $spec['operator'],
+			var_export($operand, true)
+		);
+		return [$position->failure(code: 'notification-scheduled-bad-filter-duration', finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis])];
 
 	}//end validateDurationOperand()
 
@@ -421,23 +447,13 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
-		return [
-			$position->error(
-				code: 'notification-scheduled-bad-filter-instant',
-				issue: [
-					'field'   => $position->field(suffix: '.value'),
-					'value'   => $operand,
-					'message' => $position->message(
-						diagnosis: sprintf(
-							' uses operator "%s" and therefore requires "now", an ISO-8601 '
-							.'date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past); got %s.',
-							(string) $spec['operator'],
-							var_export($operand, true)
-						)
-					),
-				]
-			),
-		];
+		$diagnosis = sprintf(
+			' uses operator "%s" and therefore requires "now", an ISO-8601 '
+			.'date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past); got %s.',
+			(string) $spec['operator'],
+			var_export($operand, true)
+		);
+		return [$position->failure(code: 'notification-scheduled-bad-filter-instant', finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis])];
 
 	}//end validateInstantOperand()
 
@@ -459,16 +475,11 @@ final class ScheduledFilterParser {
 			return [];
 		}
 
+		$diagnosis = sprintf(' uses operator "%s" and therefore requires a scalar "value"; got an array.', $operator);
 		return [
-			$position->error(
+			$position->failure(
 				code: 'notification-scheduled-bad-filter-value',
-				issue: [
-					'field'   => $position->field(suffix: '.'.$operandKey),
-					'value'   => $operand,
-					'message' => $position->message(
-						diagnosis: sprintf(' uses operator "%s" and therefore requires a scalar "value"; got an array.', $operator)
-					),
-				]
+				finding: ['suffix' => '.'.$operandKey, 'value' => $operand, 'diagnosis' => $diagnosis]
 			),
 		];
 
@@ -491,14 +502,7 @@ final class ScheduledFilterParser {
 
 		if (is_array($spec) === false || array_is_list($spec) === false) {
 			return $this->reject(
-				error: $position->error(
-					code: 'notification-scheduled-bad-combinator',
-					issue: [
-						'field'   => $position->field(),
-						'value'   => $spec,
-						'message' => $position->message(diagnosis: ' must be a list of clauses.'),
-					]
-				)
+				error: $position->failure(code: 'notification-scheduled-bad-combinator', finding: ['value' => $spec, 'diagnosis' => ' must be a list of clauses.'])
 			);
 		}
 
@@ -573,14 +577,7 @@ final class ScheduledFilterParser {
 	private function parseClause($clause, ScheduledFilterPosition $position): array {
 		if (is_array($clause) === false) {
 			return $this->clauseFailure(
-				error: $position->error(
-					code: 'notification-scheduled-bad-clause',
-					issue: [
-						'field'   => $position->field(),
-						'value'   => $clause,
-						'message' => $position->message(diagnosis: ' must be a clause object.'),
-					]
-				)
+				error: $position->failure(code: 'notification-scheduled-bad-clause', finding: ['value' => $clause, 'diagnosis' => ' must be a clause object.'])
 			);
 		}
 
@@ -606,26 +603,13 @@ final class ScheduledFilterParser {
 	 */
 	private function parseFieldClause(array $clause, ScheduledFilterPosition $position): array {
 		if (array_key_exists('field', $clause) === false || is_string($clause['field']) === false) {
-			return $this->clauseFailure(
-				error: $position->error(
-					code: 'notification-scheduled-bad-clause-field',
-					issue: [
-						'field'   => $position->field(suffix: '.field'),
-						'value'   => ($clause['field'] ?? null),
-						'message' => $position->message(diagnosis: ' requires a string "field".'),
-					]
-				)
-			);
+			$finding = ['suffix' => '.field', 'value' => ($clause['field'] ?? null), 'diagnosis' => ' requires a string "field".'];
+			return $this->clauseFailure(error: $position->failure(code: 'notification-scheduled-bad-clause-field', finding: $finding));
 		}
 
 		$parsed = $this->parseOperatorObject(spec: $clause, position: $position->testing(field: (string) $clause['field']));
 
-		$nodes = [];
-		if ($parsed['node'] !== null) {
-			$nodes[] = $parsed['node'];
-		}
-
-		return ['nodes' => $nodes, 'errors' => $parsed['errors']];
+		return $this->mergeResults(results: [$parsed]);
 
 	}//end parseFieldClause()
 
@@ -657,22 +641,15 @@ final class ScheduledFilterParser {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function parseNestedCombinators(array $clause, ScheduledFilterPosition $position): array {
-		$errors = [];
-		$nodes  = [];
-
+		$results = [];
 		foreach (array_intersect(array_keys($clause), ScheduledFilterGrammar::COMBINATORS) as $nestedKey) {
-			$parsed = $this->parseCombinator(
+			$results[] = $this->parseCombinator(
 				spec: $clause[$nestedKey],
 				position: $position->nested(combinator: (string) $nestedKey)
 			);
-
-			$errors = array_merge($errors, $parsed['errors']);
-			if ($parsed['node'] !== null) {
-				$nodes[] = $parsed['node'];
-			}
 		}
 
-		return ['nodes' => $nodes, 'errors' => $errors];
+		return $this->mergeResults(results: $results);
 
 	}//end parseNestedCombinators()
 
@@ -711,25 +688,33 @@ final class ScheduledFilterParser {
 			return null;
 		}
 
-		$negative = false;
-		if (str_starts_with($duration, '-') === true) {
-			$negative = true;
-			$duration = substr($duration, 1);
-		}
-
-		try {
-			$interval = new DateInterval($duration);
-		} catch (Exception $e) {
-			return null;
-		}
-
-		if ($negative === true) {
+		$negative = str_starts_with($duration, '-');
+		$interval = $this->dateInterval(spec: substr($duration, (int) $negative));
+		if ($interval !== null && $negative === true) {
 			$interval->invert = 1;
 		}
 
 		return $interval;
 
 	}//end parseDuration()
+
+	/**
+	 * An unsigned ISO-8601 duration, or null when it does not parse.
+	 *
+	 * @param string $spec The duration without a sign.
+	 *
+	 * @return DateInterval|null
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function dateInterval(string $spec): ?DateInterval {
+		try {
+			return new DateInterval($spec);
+		} catch (Exception $e) {
+			return null;
+		}
+
+	}//end dateInterval()
 
 	/**
 	 * Wrap a parsed node as a successful result.

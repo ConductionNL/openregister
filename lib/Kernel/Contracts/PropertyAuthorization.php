@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Db
- * @package  OCA\OpenRegister\Db\Schema
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -16,9 +16,7 @@
  * @link https://OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Db\Schema;
-
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
  * Which properties are governed, and by which authorization block, a `scope` compiled into one.
@@ -26,9 +24,48 @@ use OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration;
  * No strict_types: moved out of Schema, which declares none, so every value
  * keeps the coercion it had there.
  *
+ * A Kernel contract value, not a Core helper: the schema entity (Kernel)
+ * answers its deprecated authorization getters with it, and the Core
+ * callers ask it directly. It depends on nothing; the `scope` vocabulary
+ * it compiles lives here and the declaration check
+ * (Service\Schemas\ScopedPropertyDeclaration, Core) reads its constants
+ * from here, so there is still one compiler.
+ *
  * @spec exclude schema plumbing moved out of the entity, not a capability of its own
  */
 final class PropertyAuthorization {
+
+	/**
+	 * The property key a scope is declared under.
+	 *
+	 * @var string
+	 */
+	public const SCOPE_ANNOTATION = 'scope';
+
+	/**
+	 * The actions a scope governs (why these two: ScopedPropertyDeclaration's ACTIONS).
+	 *
+	 * @var array<int, string>
+	 */
+	public const SCOPE_ACTIONS = ['read', 'update'];
+
+	/**
+	 * The authorization block a scope means.
+	 *
+	 * @param string $scope The scope.
+	 *
+	 * @return array<string, array<int, string>> The authorization block.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public static function forScope(string $scope): array {
+		$block = [];
+		foreach (self::SCOPE_ACTIONS as $action) {
+			$block[$action] = [$scope];
+		}
+
+		return $block;
+	}//end forScope()
 
 	/**
 	 * Check if any property in the schema has authorization rules defined.
@@ -114,9 +151,9 @@ final class PropertyAuthorization {
 	 * @return array|null
 	 */
 	private function compiledScope(array $propertyConfig): ?array {
-		$scope = ($propertyConfig[ScopedPropertyDeclaration::ANNOTATION] ?? null);
+		$scope = ($propertyConfig[self::SCOPE_ANNOTATION] ?? null);
 		if (is_string($scope) === true && trim($scope) !== '') {
-			return ScopedPropertyDeclaration::authorizationFor(scope: trim($scope));
+			return self::forScope(scope: trim($scope));
 		}
 
 		return null;
@@ -152,7 +189,7 @@ final class PropertyAuthorization {
 			return true;
 		}
 
-		$scope = ($propertyConfig[ScopedPropertyDeclaration::ANNOTATION] ?? null);
+		$scope = ($propertyConfig[self::SCOPE_ANNOTATION] ?? null);
 
 		return (is_string($scope) === true && trim($scope) !== '');
 	}//end carries()

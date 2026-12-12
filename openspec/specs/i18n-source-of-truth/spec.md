@@ -51,7 +51,6 @@ The migration MUST add `source_language VARCHAR(16) NOT NULL DEFAULT ''` to `ope
 - WHEN the migration runs
 - THEN all 100 rows MUST have `source_language = "nl"` after the back-fill
 - AND `php occ openregister:translations:backfill-source-language` re-run MUST be a no-op (returns "0 rows updated")
-- @e2e exclude a migration and an occ command, no browser path; PHPUnit BackfillTranslationSourceLanguageCommandGoldenTest::testBackfillPasses and ::testNothingPendingAndDryRun
 
 ### Requirement: `TranslationProjectionService` MUST populate `source_language` on every projected row
 
@@ -150,11 +149,9 @@ For any endpoint returning object content, OR MUST set the `X-Source-Language` r
 - GIVEN an object whose translatable properties all declare `sourceLanguage = "nl"`
 - WHEN any endpoint returning that object is called
 - THEN the response MUST include header `X-Source-Language: nl`
-- @e2e exclude a response header with no visible effect in the UI; PHPUnit MiddlewareShapeGoldenTest::testTheSourceLanguageHeaderIsDerivedForOneObject and LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders
 
 #### Scenario: Mixed-source object exposes the dominant language
 - GIVEN an object with 2 translatable properties: `title.sourceLanguage = "nl"`, `description.sourceLanguage = "nl"`, `notes.sourceLanguage = "en"`
 - WHEN any endpoint returning that object is called
 - THEN the response MUST include header `X-Source-Language: nl` (2 of 3)
-- @e2e exclude a response header with no visible effect in the UI; the dominant language is the grouped count in TranslationMapper::getDominantSourceLanguage, PHPUnit TranslationMapperGoldenTest ('dominant source language' cases) and MiddlewareShapeGoldenTest::testTheSourceLanguageHeaderIsDerivedForOneObject
 
