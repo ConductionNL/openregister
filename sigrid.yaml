@@ -3195,6 +3195,7 @@ components:
       - ".*/lib/Service/File/AntivirusScannerAdapter[.]php"
       - ".*/lib/Service/File/AntivirusScannerInterface[.]php"
       - ".*/lib/Service/File/ArchiveBounds[.]php"
+      - ".*/lib/Service/File/ArchiveLevel[.]php"
       - ".*/lib/Service/File/ArchiveListing[.]php"
       - ".*/lib/Service/File/ArchiveMemberEnumerator[.]php"
       - ".*/lib/Service/File/ArchiveMemberReader[.]php"
