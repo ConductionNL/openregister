@@ -1,0 +1,1 @@
+- 2026-12-12T20:41:35Z START live-d1 run (scheduled 20:40Z, first run). Own-scope CLOUD rows unchanged (RUBEN/EXTERNAL/release-bound per live-n1/live-c1). START OVERFLOW cov-pw-d1 20:38Z NOTE CnChildRecordsField line Unit price edit dropped on Save, lease xrepo-ncvue-childrecords-unit-price, branch app-lane/live-d1/childrecords-unit-price. [skip ci]
