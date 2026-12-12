@@ -1305,6 +1305,132 @@ function idOf(reference) {
 }
 
 /**
+ * The register, schema and object ids of a record, whether its `@self` holds
+ * them as ids or as embedded objects; the object id falls back to the
+ * record's own id.
+ *
+ * @param {object} item The record.
+ * @return {{registerId: unknown, schemaId: unknown, objectId: unknown}} The ids.
+ */
+function recordIdsOf(item) {
+	return {
+		registerId: idOf(item['@self']?.register),
+		schemaId: idOf(item['@self']?.schema),
+		objectId: item['@self']?.id || item?.id,
+	}
+}
+
+/**
+ * Whether a record's register, schema and object ids are all set.
+ *
+ * @param {{registerId: unknown, schemaId: unknown, objectId: unknown}} ids The ids.
+ * @return {boolean} True when every id is set.
+ */
+function hasRecordIds({ registerId, schemaId, objectId }) {
+	return Boolean(registerId && schemaId && objectId)
+}
+
+/**
+ * The keys of the properties a schema marks translatable.
+ *
+ * @param {object|null} schema The schema.
+ * @return {string[]} The keys.
+ */
+function translatableKeys(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.translatable === true)
+		.map(([key]) => key)
+}
+
+/**
+ * The `{lang: value}` maps among a record's values for some keys; any other
+ * value (a string, a list, nothing) is left out.
+ *
+ * @param {object|null} all The record with every language.
+ * @param {string[]} keys The keys to read.
+ * @return {object} Per key, its translation map.
+ */
+function translationMaps(all, keys) {
+	return Object.fromEntries(keys
+		.map((key) => [key, all?.[key]])
+		.filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value)))
+}
+
+/**
+ * The JSON answer of a GET to the app's own API.
+ *
+ * @param {string} url The URL.
+ * @return {Promise<unknown>} The parsed body, or undefined when the request was refused.
+ */
+async function fetchJson(url) {
+	const response = await fetch(url, {
+		headers: { Accept: 'application/json', requesttoken: getRequestToken() || '' },
+	})
+	return response.ok ? response.json() : undefined
+}
+
+/**
+ * Whether a record holds a key of its own; false without a record.
+ *
+ * @param {object|null} item The record.
+ * @param {string} key The key.
+ * @return {boolean} True when the record holds the key.
+ */
+function holdsKey(item, key) {
+	return Boolean(item) && Object.hasOwn(item, key)
+}
+
+/**
+ * The register, schema and id the relation tabs scope to: the record's own,
+ * the register and schema falling back to the selected ones.
+ *
+ * @param {object} self The record's metadata.
+ * @return {{register: unknown, schema: unknown, id: unknown}} The context.
+ */
+function relationContextOf(self) {
+	return {
+		register: self.register ?? registerStore.registerItem?.id,
+		schema: self.schema ?? schemaStore.schemaItem?.id,
+		id: self.id || self.uuid,
+	}
+}
+
+/**
+ * The name a saved record is shown by: its metadata name, its own name or its id.
+ *
+ * @param {object} item The record.
+ * @return {string} The name.
+ */
+function recordDisplayName(item) {
+	return item['@self']?.name || item.name || item.id
+}
+
+/**
+ * The name a schema is shown by: its title, its name or 'Unknown schema'.
+ *
+ * @param {object|null} schema The schema.
+ * @return {string} The name.
+ */
+function schemaDisplayName(schema) {
+	return schema?.title || schema?.name || t('openregister', 'Unknown schema')
+}
+
+/**
+ * Whether an immutable property already holds a value, and so may no longer
+ * change.
+ *
+ * @param {object|undefined} property The schema property.
+ * @param {unknown} value Its current value.
+ * @return {boolean} True for an immutable property with a value.
+ */
+function isFilledImmutable(property, value) {
+	return Boolean(property?.immutable)
+		&& value !== null
+		&& value !== undefined
+		&& value !== ''
+}
+
+/**
  * The properties a schema inherits from its allOf parents, later parents
  * overriding earlier ones.
  *
@@ -1462,6 +1588,20 @@ const PROPERTY_PROBLEMS = [
 			? `Property '${c.key}' should be '${c.property.const}' but is '${c.value}'`
 			: null,
 ]
+
+/**
+ * The message of the first property problem a check shows.
+ *
+ * @param {object} check The key, value, property and required flag being checked.
+ * @return {string|null} The message, or null when no problem applies.
+ */
+function firstPropertyProblem(check) {
+	for (const problem of PROPERTY_PROBLEMS) {
+		const message = problem(check)
+		if (message) return message
+	}
+	return null
+}
 
 /**
  * A value as JSON, or as plain text when it cannot be serialised.
@@ -1815,15 +1955,8 @@ export default {
 			if (!self) {
 				return null
 			}
-
-			const register = self.register ?? registerStore.registerItem?.id
-			const schema = self.schema ?? schemaStore.schemaItem?.id
-			const id = self.id || self.uuid
-			if (!register || !schema || !id) {
-				return null
-			}
-
-			return { register, schema, id }
+			const context = relationContextOf(self)
+			return Object.values(context).every(Boolean) ? context : null
 		},
 	},
 
@@ -2058,17 +2191,7 @@ export default {
 				return 'Add Object'
 			}
 
-			const name =
-				objectStore.objectItem['@self']?.name
-				|| objectStore.objectItem.name
-				|| objectStore.objectItem.id
-
-			const schemaName =
-				this.currentSchema?.title
-				|| this.currentSchema?.name
-				|| t('openregister', 'Unknown schema')
-
-			return `${name} (${schemaName})`
+			return `${recordDisplayName(objectStore.objectItem)} (${schemaDisplayName(this.currentSchema)})`
 		},
 
 		/**
@@ -2220,36 +2343,56 @@ export default {
 		 * @spec openspec/specs/register-i18n/spec.md#scenario-edit-translations-via-language-tabs
 		 */
 		async loadAllTranslations(item) {
-			const registerId = idOf(item['@self']?.register)
-			const schemaId = idOf(item['@self']?.schema)
-			const objectId = item['@self']?.id || item?.id
-			const translatable = Object.entries(this.currentSchema?.properties || {})
-				.filter(([, property]) => property?.translatable === true)
-				.map(([key]) => key)
-			if (!registerId || !schemaId || !objectId || translatable.length === 0 || this.registerLanguages.length < 2) {
+			const target = this.translationTarget(item)
+			if (!target) {
 				return
 			}
 			const before = this.formData
 			const original = { ...before }
 			try {
-				const response = await fetch(generateUrl(`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`), {
-					headers: { Accept: 'application/json', requesttoken: getRequestToken() || '' },
-				})
-				if (!response.ok) return
-				const all = await response.json()
-				if (this.formData !== before) return
-				const next = { ...this.formData }
-				for (const key of translatable) {
-					const value = all?.[key]
-					if (value && typeof value === 'object' && !Array.isArray(value) && next[key] === original[key]) {
-						next[key] = value
-					}
-				}
-				this.formData = next
-				this.jsonData = JSON.stringify(next, null, 2)
+				const all = await fetchJson(target.url)
+				if (all === undefined || this.formData !== before) return
+				this.applyTranslations(all, target.keys.filter((key) => this.formData[key] === original[key]))
 			} catch {
 				// Keep the record as the page holds it.
 			}
+		},
+
+		/**
+		 * What loadAllTranslations() fetches for a record: the URL of the
+		 * record with every language and its translatable keys, or null when
+		 * the record lacks an id, the schema translates nothing or the
+		 * register has a single language.
+		 *
+		 * @param {object} item The record.
+		 * @return {{url: string, keys: string[]}|null} The target.
+		 * @spec exclude helper of loadAllTranslations
+		 */
+		translationTarget(item) {
+			const ids = recordIdsOf(item)
+			const keys = translatableKeys(this.currentSchema)
+			if (!hasRecordIds(ids) || keys.length === 0 || this.registerLanguages.length < 2) {
+				return null
+			}
+			const { registerId, schemaId, objectId } = ids
+			return {
+				url: generateUrl(`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`),
+				keys,
+			}
+		},
+
+		/**
+		 * Put the loaded translation maps of some keys in the form and the JSON.
+		 *
+		 * @param {object|null} all The record with every language.
+		 * @param {string[]} keys The keys the user has not changed.
+		 * @return {void}
+		 * @spec exclude helper of loadAllTranslations
+		 */
+		applyTranslations(all, keys) {
+			const next = { ...this.formData, ...translationMaps(all, keys) }
+			this.formData = next
+			this.jsonData = JSON.stringify(next, null, 2)
 		},
 
 		/**
@@ -2295,12 +2438,11 @@ export default {
 		 * @spec exclude store plumbing fetching a record's files
 		 */
 		fetchObjectFiles(item) {
-			const registerId = idOf(item['@self']?.register)
-			const schemaId = idOf(item['@self']?.schema)
-			const objectId = item['@self']?.id || item?.id
-			if (!registerId || !schemaId || !objectId) {
+			const ids = recordIdsOf(item)
+			if (!hasRecordIds(ids)) {
 				return
 			}
+			const { registerId, schemaId, objectId } = ids
 			const type = `${registerId}-${schemaId}`
 			if (!objectStore.objectTypes?.includes(type)) {
 				objectStore.registerObjectType(type, schemaId, registerId)
@@ -2381,11 +2523,7 @@ export default {
 		 */
 		async storeObject(dataToSave) {
 			const type = `${this.currentRegister.id}-${this.currentSchema.id}`
-			objectStore.registerObjectType(
-				type,
-				this.currentSchema.id,
-				this.currentRegister.id,
-			)
+			objectStore.registerObjectType(type, this.currentSchema.id, this.currentRegister.id)
 			const data = await objectStore.saveObject(type, dataToSave)
 			if (!data) {
 				// The store answers a refused save with null and keeps the
@@ -2393,12 +2531,23 @@ export default {
 				throw new Error(objectStore.errors?.[type]?.message || t('openregister', 'Failed to save object'))
 			}
 			objectStore.setObjectItem(data)
+			await this.refreshSavedObjectLists()
+			return data
+		},
+
+		/**
+		 * Refresh the object list of the current register and schema and the
+		 * search collection after a save.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude modal submit handler delegating to objectStore.saveObject
+		 */
+		async refreshSavedObjectLists() {
 			await objectStore.refreshObjectList({
 				register: this.currentRegister.id,
 				schema: this.currentSchema.id,
 			})
 			objectStore.refetchSearchCollection()
-			return data
 		},
 
 		/**
@@ -2697,9 +2846,6 @@ export default {
 		 * @spec exclude file-label save handler delegating to services/fileMetadata
 		 */
 		async saveFileLabels(file) {
-			const { type, objectId } = this._getFileParams()
-			const { registerId, schemaId } = this._getRegisterSchemaIds()
-
 			// Snapshot the current value so we can revert on failure.
 			const previousLabels = Array.isArray(file.labels) ? [...file.labels] : []
 			const nextLabels = [...this.editingLabels]
@@ -2709,17 +2855,7 @@ export default {
 			this.labelsLoading = true
 
 			try {
-				await updateFileLabels({
-					registerId,
-					schemaId,
-					objectId,
-					fileId: file.id,
-					labels: nextLabels,
-				})
-				// Re-fetch to pick up server-side normalisation (dedup, tag
-				// resolution) and any other fields that change as a side
-				// effect of the label update.
-				await objectStore.fetchFiles(type, objectId)
+				await this.persistFileLabels(file.id, nextLabels)
 				this.cancelFileLabels()
 			} catch (error) {
 				// Revert the optimistic update so the UI matches the server.
@@ -2732,6 +2868,23 @@ export default {
 		},
 
 		/**
+		 * Store a file's labels, then re-fetch the files to pick up
+		 * server-side normalisation (dedup, tag resolution) and any other
+		 * field that changes as a side effect of the label update.
+		 *
+		 * @param {number|string} fileId The file
+		 * @param {string[]} labels Its new labels
+		 * @return {Promise<void>}
+		 * @spec exclude file-label save handler delegating to services/fileMetadata
+		 */
+		async persistFileLabels(fileId, labels) {
+			const { type, objectId } = this._getFileParams()
+			const { registerId, schemaId } = this._getRegisterSchemaIds()
+			await updateFileLabels({ registerId, schemaId, objectId, fileId, labels })
+			await objectStore.fetchFiles(type, objectId)
+		},
+
+		/**
 		 * @param {string} key
 		 * @param {unknown} value
 		 * @spec exclude computed CSS-class helper for property validation state
@@ -2741,31 +2894,17 @@ export default {
 			if (key === '@self') {
 				return ''
 			}
-
-			// Check if property exists in schema
 			const schemaProperty = this.currentSchema?.properties?.[key]
-			const existsInObject = objectStore.objectItem
-				? Object.hasOwn(objectStore.objectItem, key)
-				: false
-
 			if (!schemaProperty) {
 				// Property exists in object but not in schema - warning (yellow)
 				return 'property-warning'
 			}
-
-			if (!existsInObject) {
+			if (!holdsKey(objectStore.objectItem, key)) {
 				// Property exists in schema but not in object yet - neutral (no special class)
 				return 'property-new'
 			}
-
-			// Property exists in both schema and object, validate the value
-			if (this.isValidPropertyValue(key, value, schemaProperty)) {
-				// Valid property - success (green)
-				return 'property-valid'
-			} else {
-				// Invalid property - error (red)
-				return 'property-invalid'
-			}
+			// In both schema and object: valid (green) or invalid (red)
+			return this.isValidPropertyValue(key, value, schemaProperty) ? 'property-valid' : 'property-invalid'
 		},
 
 		/**
@@ -2798,11 +2937,7 @@ export default {
 				required: this.isRequiredProperty(key, property),
 				isValidDate: (v) => this.isValidDate(v),
 			}
-			for (const problem of PROPERTY_PROBLEMS) {
-				const message = problem(check)
-				if (message) return message
-			}
-			return `Property '${key}' has an invalid value`
+			return firstPropertyProblem(check) || `Property '${key}' has an invalid value`
 		},
 
 		/**
@@ -3069,22 +3204,8 @@ export default {
 			// If no schema property, allow editing (it's a free-form property)
 			if (!schemaProperty) return true
 
-			// Check if property is const
-			if (schemaProperty.const !== undefined) {
-				return false // Const properties cannot be edited
-			}
-
-			// Check if property is immutable and already has a value
-			if (
-				schemaProperty.immutable
-				&& value !== null
-				&& value !== undefined
-				&& value !== ''
-			) {
-				return false // Immutable properties with values cannot be edited
-			}
-
-			return true
+			// A const property, or an immutable one that already has a value, cannot be edited
+			return schemaProperty.const === undefined && !isFilledImmutable(schemaProperty, value)
 		},
 
 		/**
@@ -3103,12 +3224,7 @@ export default {
 				return `This property is constant and must always be '${schemaProperty.const}'. Const properties cannot be modified to maintain data integrity.`
 			}
 
-			if (
-				schemaProperty?.immutable
-				&& value !== null
-				&& value !== undefined
-				&& value !== ''
-			) {
+			if (isFilledImmutable(schemaProperty, value)) {
 				return `This property is immutable and cannot be changed once it has a value. Current value: '${value}'. Immutable properties preserve data consistency.`
 			}
 
