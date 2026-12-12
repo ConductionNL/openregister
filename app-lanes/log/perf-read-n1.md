@@ -42,3 +42,4 @@
 - 2026-12-12T17:50:18Z MERGED openregister#15331 (one route per /api + /api/v1 pair; coordinator)
 - 2026-12-12T18:02:51Z perf-read-n1 run 7 (perf-read-n1-20261212T1802-30780) START consumer-by-issuer branch perf/consumer-by-issuer-across-requests: authorizeJwt loads every consumer per request; cache the consumer by issuer across requests, invalidated on consumer save
 - 2026-12-12T18:14:24Z MERGED openregister#15291 #15292 (coordinator); #15295 merged earlier; #15298 open, merges clean into main, CI green on d1f6e820
+- 2026-12-12T18:14:30Z MERGED openregister#15298 too (correction to the line above): all four run-5 PRs are on main
