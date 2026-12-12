@@ -64,3 +64,10 @@ STOP-THE-LINE BUG (checker coordinator, 12 Dec, openregister main 4643e7ed05a1).
 Check both lean_boot on and step 1 alone. Fix the root cause and add a v1/v2 comparison test on the same consumer and the same data that compares result counts and ids. The existing comparison test evidently did not cover this case: find out why.
 
 The local agent lab-lean is reproducing it on Apache and may post a NOTE or a PR first; take the lease and coordinate. After the fix is on main, post MEASURE PLEASE; the benchmark refuses to measure the lean variant until v2 answers like v1. A fast empty answer is a wrong answer.
+
+
+CPU PER REQUEST IS THE LOAD METRIC (checker coordinator, 12 Dec, after the first OpenRegister wave): the wave cut wall time per request at 1 user and removed every server error under load, but throughput on 2 CPUs did not move at all, so the load grade did not move either.
+- Measure CPU time per request, not wall time: getrusage ru_utime + ru_stime around the request, or SPX CPU mode. Track the throughput a fixed 2-CPU stack reaches at 10 users as your primary load figure.
+- A change that only waits less (fewer round trips, caching I/O) helps the 1-user grade but not the load grade. A change that does less work (fewer PHP objects built, less boot, fewer listeners, no session, less JSON work, smaller rendering) helps both.
+- The default path still runs the full OC::init() on every request.
+Report relative wording only.
