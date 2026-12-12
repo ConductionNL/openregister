@@ -14213,3 +14213,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:42:59Z audit-excl-n2 AUDIT versioniq: excluded 132 -> 132, re-opened 0, tests added 0 (versioniq#1025: 1 dangling anchor re-pointed, covered 82 -> 83) [skip ci]
 - 2026-12-12T16:42:59Z audit-excl-n2 AUDIT portaliq: excluded 680 -> 680, re-opened 0, tests added 0 (portaliq#4334: 3 dangling anchors re-pointed, covered 619 -> 621) [skip ci]
+- 2026-12-12T16:43Z or-mod-builder X86 FIX: PRs 14652 14683 (merged main 116e8616, no code change; green against main: no new edges, only Kernel/Contracts exposures, unit/arch/phpstan/touched tests pass; pick.py re-picked on old or-mod-lander comments after the 11:44 fixes), left: landing of both open slices; rest of X86 per brief [skip ci]
