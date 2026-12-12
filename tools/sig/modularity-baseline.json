@@ -1431,6 +1431,7 @@
   "lib/Event/ObjectUnlockedEvent.php",
   "lib/Event/ObjectUpdatedEvent.php",
   "lib/Event/ObjectUpdatingEvent.php",
+  "lib/Event/ObjectWriteRequestEvent.php",
   "lib/Event/ObjectsMergedEvent.php",
   "lib/Event/OrganisationCreatedEvent.php",
   "lib/Event/OrganisationDeletedEvent.php",
