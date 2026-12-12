@@ -2194,18 +2194,78 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function groupBuckets(array $rows, array $groupFields): array {
 		$buckets = [];
 		foreach ($rows as $row) {
-			$tuple = [];
-			foreach ($groupFields as $groupField) {
-				$tuple[$groupField] = ($row[$groupField] ?? null);
+			foreach ($this->groupTuples(row: $row, groupFields: $groupFields) as $tuple) {
+				$key = json_encode($tuple);
+				$buckets[$key] ??= ['tuple' => $tuple, 'rows' => []];
+				$buckets[$key]['rows'][] = $row;
 			}
-
-			$key = json_encode($tuple);
-			$buckets[$key] ??= ['tuple' => $tuple, 'rows' => []];
-			$buckets[$key]['rows'][] = $row;
 		}
 
 		return $buckets;
 	}//end groupBuckets()
+
+	/**
+	 * The group tuples one row falls in.
+	 *
+	 * A list value (an array-type property) puts the row in one group per
+	 * distinct element, so `items: [a, b]` counts once for `a` and once for
+	 * `b`; an empty list counts in the null group. Several list fields give
+	 * every combination.
+	 *
+	 * @param array<string, mixed> $row         The row.
+	 * @param array<int, string>   $groupFields The group fields.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-grouping-on-an-array-property-counts-each-element
+	 */
+	private function groupTuples(array $row, array $groupFields): array {
+		$tuples = [[]];
+		foreach ($groupFields as $groupField) {
+			$next = [];
+			foreach (self::groupValuesOf(value: ($row[$groupField] ?? null)) as $value) {
+				foreach ($tuples as $tuple) {
+					$next[] = $tuple + [$groupField => $value];
+				}
+			}
+
+			$tuples = $next;
+		}
+
+		return $tuples;
+	}//end groupTuples()
+
+	/**
+	 * The group values of one field: each distinct element of a list, else the value itself.
+	 *
+	 * An element that is an object counts by its `uuid` or `id` when it has one.
+	 *
+	 * @param mixed $value The row's value.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function groupValuesOf(mixed $value): array {
+		if (is_array($value) === false || array_is_list($value) === false) {
+			return [$value];
+		}
+
+		$values = [];
+		foreach ($value as $element) {
+			if (is_array($element) === true) {
+				$element = ($element['uuid'] ?? $element['id'] ?? json_encode($element));
+			}
+
+			if (in_array($element, $values, true) === false) {
+				$values[] = $element;
+			}
+		}
+
+		if ($values === []) {
+			return [null];
+		}
+
+		return $values;
+	}//end groupValuesOf()
 
 	/**
 	 * A group's key: the whole tuple as `keys` for several fields, else its one value as `key`.
@@ -2760,6 +2820,10 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return null;
 		}
 
+		if ($this->groupsOnArrayProperty(groupBy: $spec['groupBy'], schema: $request->schema) === true) {
+			return null;
+		}
+
 		if (is_array($spec['metrics']) === true && count($spec['metrics']) > 1) {
 			return $this->tryNativeMultiMetric(request: $request);
 		}
@@ -2888,6 +2952,31 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return false;
 	}//end groupsOnJoinedField()
+
+	/**
+	 * Whether a group field is an array-type property.
+	 *
+	 * Its column holds the whole JSON array, so SQL `GROUP BY` would make one
+	 * group per distinct array instead of one per element. The PHP path
+	 * buckets each element (see groupBuckets()).
+	 *
+	 * @param array|null $groupBy The group spec
+	 * @param Schema     $schema  The schema
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-grouping-on-an-array-property-counts-each-element
+	 */
+	private function groupsOnArrayProperty(?array $groupBy, Schema $schema): bool {
+		$properties = $schema->getProperties();
+		foreach ($this->resolveGroupFields(groupBy: $groupBy) as $groupField) {
+			if (($properties[$groupField]['type'] ?? null) === 'array') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end groupsOnArrayProperty()
 
 	/**
 	 * Whether the platform runs this query shape natively.
