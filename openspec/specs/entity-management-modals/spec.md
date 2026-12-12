@@ -57,7 +57,6 @@ Every `Delete{Entity}.vue` modal (e.g. `DeleteApplication.vue`, `DeleteConfigura
 - **WHEN** the store reports the delete succeeded
 - **THEN** the modal MUST clear `objectStore.objectItem` and replace the route with `/objects`, so the browser no longer holds a url that names a deleted object (openregister#774)
 - **AND** a delete started from another page or for another object MUST leave the route as it is
-- @e2e exclude client-side routing; covered by Jest (DeleteObject.golden.spec.js)
 
 #### Scenario: Copy single object names the duplicate
 - **GIVEN** the user opens `CopyObject.vue` for object `abc-123` and enters a new name
