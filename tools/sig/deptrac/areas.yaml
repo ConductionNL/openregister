@@ -1836,6 +1836,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectChangeRecording[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectCopyLinks[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectDateValues[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectDeleteRequest[.]php$'
@@ -2682,7 +2684,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/BreakGlassPeople[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/BreakGlassPolicy[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/BreakGlassRuntime[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassService[.]php$'
         - type: directory
