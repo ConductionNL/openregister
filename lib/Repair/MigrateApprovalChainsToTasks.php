@@ -229,13 +229,23 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 		}
 
 		$this->verify();
-
-		if ($migrated > 0 && $this->config->getValueString('openregister', self::CUTOVER_CONFIG_KEY, '') === '') {
-			$this->config->setValueString('openregister', self::CUTOVER_CONFIG_KEY, (new DateTime())->format('c'));
-		}
+		$this->recordCutover(migrated: $migrated);
 
 		$output->info(sprintf('Approval migration verified; %d step(s) migrated onto tasks this run.', $migrated));
 	}//end run()
+
+	/**
+	 * Record the moment of cutover once, on the first run that migrated anything.
+	 *
+	 * @param int $migrated The number of steps migrated this run
+	 *
+	 * @return void
+	 */
+	private function recordCutover(int $migrated): void {
+		if ($migrated > 0 && $this->config->getValueString('openregister', self::CUTOVER_CONFIG_KEY, '') === '') {
+			$this->config->setValueString('openregister', self::CUTOVER_CONFIG_KEY, (new DateTime())->format('c'));
+		}
+	}//end recordCutover()
 
 	/**
 	 * Migrate every (object) step set of one chain.
@@ -247,6 +257,24 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
 	 */
 	private function migrateChain(array $chain): int {
+		$byObject = $this->stepsByObject(chain: $chain);
+		$run = new ChainMigrationRun(chain: $chain, template: $this->templateFor(chain: $chain));
+		$migrated = 0;
+		foreach ($byObject as $objectSteps) {
+			$migrated += $this->migrateStepSet(run: $run, steps: $objectSteps);
+		}
+
+		return $migrated;
+	}//end migrateChain()
+
+	/**
+	 * The legacy steps of one chain, grouped per object in step order.
+	 *
+	 * @param array $chain The legacy chain row
+	 *
+	 * @return array<string, list<array>> The steps per object uuid
+	 */
+	private function stepsByObject(array $chain): array {
 		$steps = $this->rows(
 			sql: 'SELECT * FROM `*PREFIX*openregister_approval_steps` WHERE `chain_id` = ? ORDER BY `object_uuid`, `step_order`',
 			params: [(int)$chain['id']]
@@ -257,14 +285,8 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 			$byObject[(string)$step['object_uuid']][] = $step;
 		}
 
-		$run = new ChainMigrationRun(chain: $chain, template: $this->templateFor(chain: $chain));
-		$migrated = 0;
-		foreach ($byObject as $objectSteps) {
-			$migrated += $this->migrateStepSet(run: $run, steps: $objectSteps);
-		}
-
-		return $migrated;
-	}//end migrateChain()
+		return $byObject;
+	}//end stepsByObject()
 
 	/**
 	 * Migrate one (chain, object) step set onto one sequence.
@@ -310,21 +332,37 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 				continue;
 			}
 
-			try {
-				$existing = $this->tasks->findByUuid(uuid: $taskUuid);
-				$sequenceUuid = trim((string)$existing->getSequenceUuid());
-				if ($sequenceUuid !== '') {
-					return $this->sequences->findByUuid(uuid: $sequenceUuid);
-				}
-			} catch (Throwable $gone) {
-				$this->logger->warning(
-					'[MigrateApprovalChainsToTasks] Reconciliation points at a missing task or sequence: ' . $gone->getMessage()
-				);
+			$sequence = $this->sequenceOfTask(taskUuid: $taskUuid);
+			if ($sequence !== null) {
+				return $sequence;
 			}
-		}//end foreach
+		}
 
 		return null;
 	}//end recoveredSequence()
+
+	/**
+	 * The sequence an already migrated task sits in; null, and a warning, when either is gone.
+	 *
+	 * @param string $taskUuid The migrated task's uuid
+	 *
+	 * @return TaskSequence|null
+	 */
+	private function sequenceOfTask(string $taskUuid): ?TaskSequence {
+		try {
+			$existing = $this->tasks->findByUuid(uuid: $taskUuid);
+			$sequenceUuid = trim((string)$existing->getSequenceUuid());
+			if ($sequenceUuid !== '') {
+				return $this->sequences->findByUuid(uuid: $sequenceUuid);
+			}
+		} catch (Throwable $gone) {
+			$this->logger->warning(
+				'[MigrateApprovalChainsToTasks] Reconciliation points at a missing task or sequence: ' . $gone->getMessage()
+			);
+		}
+
+		return null;
+	}//end sequenceOfTask()
 
 	/**
 	 * Open and insert a new sequence for a step set.
@@ -335,25 +373,45 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 * @return TaskSequence The inserted sequence.
 	 */
 	private function openSequence(ChainMigrationRun $run, array $steps): TaskSequence {
-		$chain = $run->chain;
-		$template = $run->template;
-		[$status, $outcome] = $this->sequenceOutcome(steps: $steps);
-		$requester = $this->firstRequester(steps: $steps);
+		$sequence = $this->anchoredSequence(run: $run, steps: $steps);
+		$this->applyProgress(sequence: $sequence, steps: $steps);
 
+		return $this->sequences->insert($sequence);
+	}//end openSequence()
+
+	/**
+	 * A new sequence on the chain's template, anchored on the object the steps are about.
+	 *
+	 * @param ChainMigrationRun $run   The chain being migrated and its template
+	 * @param array             $steps The object's steps (non-empty)
+	 *
+	 * @return TaskSequence The sequence, not yet stored
+	 */
+	private function anchoredSequence(ChainMigrationRun $run, array $steps): TaskSequence {
+		$template = $run->template;
 		$sequence = new TaskSequence();
 		$sequence->setUuid(Uuid::v4()->toRfc4122());
 		$sequence->setTemplateId((string)$template['templateId']);
 		$sequence->setTemplateVersion((int)$template['templateVersion']);
 		$sequence->setTemplateSnapshot($template);
 		$sequence->setAnchorObjectUuid((string)$steps[0]['object_uuid']);
-		$schemaId = ($chain['schema_id'] ?? null);
-		if ($schemaId !== null) {
-			$schemaId = (int)$schemaId;
-		}
+		$sequence->setSchemaId(self::schemaIdOf(chain: $run->chain));
+		$sequence->setChainKey((string)$run->chain['name']);
+		$sequence->setRequesterId($this->firstRequester(steps: $steps));
 
-		$sequence->setSchemaId($schemaId);
-		$sequence->setChainKey((string)$chain['name']);
-		$sequence->setRequesterId($requester);
+		return $sequence;
+	}//end anchoredSequence()
+
+	/**
+	 * Set where the sequence stands: its cursor, status, outcome and when it opened and closed.
+	 *
+	 * @param TaskSequence $sequence The sequence being opened
+	 * @param array        $steps    The object's steps (non-empty)
+	 *
+	 * @return void
+	 */
+	private function applyProgress(TaskSequence $sequence, array $steps): void {
+		[$status, $outcome] = $this->sequenceOutcome(steps: $steps);
 		$pending = array_filter($steps, static fn (array $step): bool => (string)$step['status'] === 'pending');
 		$sequence->setPositionCursor($this->firstOrdinal(steps: $pending) ?? (int)($steps[0]['step_order'] ?? 1));
 		$sequence->setStatus($status);
@@ -362,9 +420,23 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 		if ($status !== TaskSequence::STATUS_RUNNING) {
 			$sequence->setClosedAt(new DateTime());
 		}
+	}//end applyProgress()
 
-		return $this->sequences->insert($sequence);
-	}//end openSequence()
+	/**
+	 * The schema a legacy chain belongs to, or null for a chain without one.
+	 *
+	 * @param array $chain The legacy chain row
+	 *
+	 * @return int|null
+	 */
+	private static function schemaIdOf(array $chain): ?int {
+		$schemaId = ($chain['schema_id'] ?? null);
+		if ($schemaId === null) {
+			return null;
+		}
+
+		return (int)$schemaId;
+	}//end schemaIdOf()
 
 	/**
 	 * The (status, outcome) a migrated step set closes with.
@@ -470,30 +542,51 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 * @return array<string, mixed> The task data.
 	 */
 	private function taskData(SequenceMigrationRun $run, array $step): array {
-		$sequence = $run->sequence;
-		$role = trim((string)$step['role']);
-		$candidateGroups = null;
-		if ($role !== '') {
-			$candidateGroups = [$role];
-		}
-
 		return [
 			'title' => sprintf('Approve %s (step %d)', $run->chainName, (int)$step['step_order']),
 			'description' => $this->taskDescription(run: $run, step: $step),
 			'state' => (self::STATE_BY_STATUS[(string)$step['status']] ?? Task::STATE_AVAILABLE),
 			'performerType' => Task::PERFORMER_GROUP,
-			'candidateGroups' => $candidateGroups,
+			'candidateGroups' => self::candidateGroupsOf(step: $step),
 			'routingStrategy' => 'single-role',
-			'requester' => $sequence->getRequesterId(),
 			'objectUuid' => (string)$step['object_uuid'],
+			'sequencePosition' => (int)$step['step_order'],
+			'legacyStepId' => (int)$step['id'],
+		] + self::sequenceFields(sequence: $run->sequence);
+	}//end taskData()
+
+	/**
+	 * The groups that may act on a step's task: its role, or none for a step without one.
+	 *
+	 * @param array $step The legacy step row
+	 *
+	 * @return list<string>|null
+	 */
+	private static function candidateGroupsOf(array $step): ?array {
+		$role = trim((string)$step['role']);
+		if ($role === '') {
+			return null;
+		}
+
+		return [$role];
+	}//end candidateGroupsOf()
+
+	/**
+	 * The task fields that come from the sequence the task sits in.
+	 *
+	 * @param TaskSequence $sequence The sequence
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function sequenceFields(TaskSequence $sequence): array {
+		return [
+			'requester' => $sequence->getRequesterId(),
 			'schemaId' => $sequence->getSchemaId(),
 			'templateId' => $sequence->getTemplateId(),
 			'templateVersion' => $sequence->getTemplateVersion(),
 			'sequenceUuid' => $sequence->getUuid(),
-			'sequencePosition' => (int)$step['step_order'],
-			'legacyStepId' => (int)$step['id'],
 		];
-	}//end taskData()
+	}//end sequenceFields()
 
 	/**
 	 * The description a migrated task carries.
@@ -738,52 +831,86 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 * @return array<string, mixed> The template.
 	 */
 	private function templateFor(array $chain): array {
-		$positions = [];
-		$declared = json_decode((string)($chain['steps'] ?? '[]'), true);
-		if (is_array($declared) === true) {
-			$order = 1;
-			foreach ($declared as $entry) {
-				if (is_array($entry) === false || trim((string)($entry['role'] ?? '')) === '') {
-					continue;
-				}
+		return [
+			'templateId' => self::templateIdOf(chain: $chain),
+			'templateVersion' => 1,
+			'name' => (string)$chain['name'],
+			'schemaId' => self::schemaIdOf(chain: $chain),
+			'separationOfDuties' => false,
+			'migratedFromChainId' => (int)$chain['id'],
+			'positions' => self::templatePositions(chain: $chain),
+		];
+	}//end templateFor()
 
-				$positions[] = [
-					'order' => (int)($entry['order'] ?? $order),
-					'role' => trim((string)$entry['role']),
-					'statusOnApprove' => ($entry['statusOnApprove'] ?? null),
-					'statusOnReject' => ($entry['statusOnReject'] ?? null),
-				];
-				$order++;
-			}
+	/**
+	 * The positions a chain declares: every declared step with a role, numbered in order.
+	 *
+	 * @param array $chain The legacy chain row
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function templatePositions(array $chain): array {
+		$declared = json_decode((string)($chain['steps'] ?? '[]'), true);
+		if (is_array($declared) === false) {
+			return [];
 		}
 
-		$schemaId = ($chain['schema_id'] ?? null);
+		$entries = array_filter($declared, static fn (mixed $entry): bool => self::declaresPosition(entry: $entry));
+		$positions = [];
+		foreach (array_values($entries) as $index => $entry) {
+			$positions[] = self::positionOf(entry: $entry, order: $index + 1);
+		}
+
+		return $positions;
+	}//end templatePositions()
+
+	/**
+	 * Whether a declared chain entry is a position: an entry that names a role.
+	 *
+	 * @param mixed $entry The declared entry
+	 *
+	 * @return bool
+	 */
+	private static function declaresPosition(mixed $entry): bool {
+		return is_array($entry) === true && trim((string)($entry['role'] ?? '')) !== '';
+	}//end declaresPosition()
+
+	/**
+	 * One template position from a declared entry; the entry's own order wins over its place.
+	 *
+	 * @param array $entry The declared entry
+	 * @param int   $order Its place among the declared positions, from 1
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function positionOf(array $entry, int $order): array {
+		return [
+			'order' => (int)($entry['order'] ?? $order),
+			'role' => trim((string)$entry['role']),
+			'statusOnApprove' => ($entry['statusOnApprove'] ?? null),
+			'statusOnReject' => ($entry['statusOnReject'] ?? null),
+		];
+	}//end positionOf()
+
+	/**
+	 * A stable uuid-shaped template id per schema (or per legacy chain without one) and chain name.
+	 *
+	 * @param array $chain The legacy chain row
+	 *
+	 * @return string
+	 */
+	private static function templateIdOf(array $chain): string {
+		$schemaId = self::schemaIdOf(chain: $chain);
 		$schemaPart = 'legacy:' . (string)$chain['id'];
 		if ($schemaId !== null) {
-			$schemaId = (int)$schemaId;
 			$schemaPart = (string)$schemaId;
 		}
 
 		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only derives a stable identifier, not a security value.
 		$hash = md5(self::TEMPLATE_ID_NS . ':' . $schemaPart . ':' . (string)$chain['name']);
 
-		return [
-			'templateId' => sprintf(
-				'%s-%s-%s-%s-%s',
-				substr($hash, 0, 8),
-				substr($hash, 8, 4),
-				substr($hash, 12, 4),
-				substr($hash, 16, 4),
-				substr($hash, 20, 12)
-			),
-			'templateVersion' => 1,
-			'name' => (string)$chain['name'],
-			'schemaId' => $schemaId,
-			'separationOfDuties' => false,
-			'migratedFromChainId' => (int)$chain['id'],
-			'positions' => $positions,
-		];
-	}//end templateFor()
+		return implode('-', [substr($hash, 0, 8), substr($hash, 8, 4), substr($hash, 12, 4), substr($hash, 16, 4), substr($hash, 20, 12)]);
+	}//end templateIdOf()
 
 	/**
 	 * Rebuild the candidate index rows for a migrated task.
