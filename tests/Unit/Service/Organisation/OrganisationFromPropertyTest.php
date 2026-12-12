@@ -381,6 +381,35 @@ class OrganisationFromPropertyTest extends TestCase {
 	}//end testAnAbsentPropertyIsFilledFromTheEntitysOrganisation()
 
 	/**
+	 * When neither the entity nor a new entity would get an organisation, an empty property stays empty.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPropertyStaysEmptyWhenNothingWouldBeStamped(): void {
+		$object = $this->object(data: ['organization' => ''], organisation: '');
+
+		$this->resolver(forNew: '')->apply(object: $object, schema: $this->schema(), selfData: []);
+
+		$this->assertSame('', $object->getOrganisation());
+		$this->assertSame('', $object->getObject()['organization']);
+	}//end testAnEmptyPropertyStaysEmptyWhenNothingWouldBeStamped()
+
+	/**
+	 * An `@self.organisation` equal to the named one, or blank, is no contradiction.
+	 *
+	 * @return void
+	 */
+	public function testAnAgreeingOrBlankSelfClaimIsAccepted(): void {
+		foreach ([self::NAMED, '', null] as $claim) {
+			$object = $this->object(data: ['organization' => ' '.self::NAMED.' '], organisation: self::ACTIVE);
+
+			$this->resolver()->apply(object: $object, schema: $this->schema(), selfData: ['organisation' => $claim]);
+
+			$this->assertSame(self::NAMED, $object->getOrganisation());
+		}
+	}//end testAnAgreeingOrBlankSelfClaimIsAccepted()
+
+	/**
 	 * Filling an empty property does not store the uuid `getObject()` injects as `id`.
 	 *
 	 * @return void
