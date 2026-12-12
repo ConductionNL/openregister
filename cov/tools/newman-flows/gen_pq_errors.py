@@ -51,6 +51,9 @@ def t_read(expr, label):
 
 # folder, admin calls (method, path, body, code, phrase, key), non-admin codes, read-backs
 CASES = [
+    ('list limits (dispatcher range check)', [('GET', 'api/segments?limit=1000', None, 400, 'parameter_out_of_range', 'detail'),
+                                              ('GET', 'api/templates?limit=abc', None, 400, 'parameter_out_of_range', 'detail'),
+                                              ('GET', 'api/blasts?limit=0', None, 400, 'parameter_out_of_range', 'detail')], [400, 403], []),
     ('contact moment leaf', [('GET', 'api/leaves/contact-moments/{missing}', None, 403, 'You may not read this object', 'detail'),
                              ('POST', 'api/leaves/contact-moments/{missing}', {}, 403, 'You may not read this object', 'detail')], [403], []),
     ('party leaf', [('GET', 'api/leaves/party/{missing}', None, 403, 'You may not read this party', 'detail')], [403], []),
