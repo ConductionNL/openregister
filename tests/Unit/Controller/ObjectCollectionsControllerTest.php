@@ -41,7 +41,7 @@ use RuntimeException;
  * Tests for the collections route.
  */
 #[CoversClass(ObjectCollectionsController::class)]
-#[UsesClass(ObjectCollectionsControllerServices::class)]
+#[CoversClass(ObjectCollectionsControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]

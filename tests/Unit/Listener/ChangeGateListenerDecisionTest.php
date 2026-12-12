@@ -84,6 +84,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
  * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
  * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
+ * @uses   \OCA\OpenRegister\Service\Object\NewDraft
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 
