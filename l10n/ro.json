@@ -4289,7 +4289,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" trebuie să fie o listă de numere întregi 0-6.",
         "\"days\" entries must be integers 0-6.": "Intrările din \"days\" trebuie să fie numere întregi 0-6.",
         "A feed token must name the schema or view it covers.": "Un token de flux trebuie să numească schema sau vizualizarea pe care o acoperă.",
-        "A logged-in user is required to mint a calendar feed token.": "Este necesar un utilizator autentificat pentru a crea un token de flux de calendar."
+        "A logged-in user is required to mint a calendar feed token.": "Este necesar un utilizator autentificat pentru a crea un token de flux de calendar.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" trebuie să fie un obiect de la tip de nod la drept.",
+        "Each address allowlist must be a list of addresses and ranges.": "Fiecare listă de adrese permise trebuie să fie o listă de adrese și intervale.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor trebuie să fie gol pentru prima pagină sau să fie _nextCursor al paginii anterioare",
+        "A logged-in user is required to register a series": "Este necesar un utilizator autentificat pentru a înregistra o serie",
+        "seriesKey is required to register a series": "seriesKey este obligatoriu pentru a înregistra o serie",
+        "A query-backed schema may contain only one statement.": "O schemă bazată pe interogare poate conține o singură instrucțiune.",
+        "A query-backed schema must begin with SELECT or WITH.": "O schemă bazată pe interogare trebuie să înceapă cu SELECT sau WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "O schemă bazată pe interogare nu poate lega substituenți; rulează ca tabel derivat.",
+        "A query is required.": "Este necesară o interogare."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

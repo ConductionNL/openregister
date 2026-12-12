@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "A \"days\" 0-6 közötti egész számok tömbje kell legyen.",
         "\"days\" entries must be integers 0-6.": "A \"days\" elemei 0-6 közötti egész számok legyenek.",
         "A feed token must name the schema or view it covers.": "A hírcsatorna-tokennek meg kell neveznie a lefedett sémát vagy nézetet.",
-        "A logged-in user is required to mint a calendar feed token.": "Naptár-hírcsatorna token létrehozásához bejelentkezett felhasználó szükséges."
+        "A logged-in user is required to mint a calendar feed token.": "Naptár-hírcsatorna token létrehozásához bejelentkezett felhasználó szükséges.",
+        "\"nodeRights\" must be an object of node type to right.": "A \"nodeRights\" értékének csomóponttípust jogosultsághoz rendelő objektumnak kell lennie.",
+        "Each address allowlist must be a list of addresses and ranges.": "Minden engedélyezett címlistának címek és tartományok listájának kell lennie.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "A _cursor értéke az első oldalon üres kell legyen, vagy az előző oldal _nextCursor értéke",
+        "A logged-in user is required to register a series": "Sorozat regisztrálásához bejelentkezett felhasználó szükséges",
+        "seriesKey is required to register a series": "Sorozat regisztrálásához a seriesKey megadása kötelező",
+        "A query-backed schema may contain only one statement.": "Egy lekérdezésen alapuló séma csak egy utasítást tartalmazhat.",
+        "A query-backed schema must begin with SELECT or WITH.": "Egy lekérdezésen alapuló sémának SELECT vagy WITH kulcsszóval kell kezdődnie.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Egy lekérdezésen alapuló séma nem köthet helyőrzőket; származtatott táblaként fut.",
+        "A query is required.": "Lekérdezés megadása kötelező."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

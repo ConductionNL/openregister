@@ -4292,7 +4292,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" mora biti seznam celih števil 0-6.",
         "\"days\" entries must be integers 0-6.": "Vnosi v \"days\" morajo biti cela števila 0-6.",
         "A feed token must name the schema or view it covers.": "Žeton vira mora navesti shemo ali pogled, ki ga pokriva.",
-        "A logged-in user is required to mint a calendar feed token.": "Za ustvarjanje žetona koledarskega vira je potreben prijavljen uporabnik."
+        "A logged-in user is required to mint a calendar feed token.": "Za ustvarjanje žetona koledarskega vira je potreben prijavljen uporabnik.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" mora biti objekt, ki tipu vozlišča dodeli pravico.",
+        "Each address allowlist must be a list of addresses and ranges.": "Vsak seznam dovoljenih naslovov mora biti seznam naslovov in obsegov.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor mora biti za prvo stran prazen ali biti _nextCursor prejšnje strani",
+        "A logged-in user is required to register a series": "Za registracijo serije je potreben prijavljen uporabnik",
+        "seriesKey is required to register a series": "seriesKey je obvezen za registracijo serije",
+        "A query-backed schema may contain only one statement.": "Shema, ki temelji na poizvedbi, sme vsebovati le en stavek.",
+        "A query-backed schema must begin with SELECT or WITH.": "Shema, ki temelji na poizvedbi, se mora začeti s SELECT ali WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Shema, ki temelji na poizvedbi, ne sme vezati nadomestnih znakov; izvaja se kot izpeljana tabela.",
+        "A query is required.": "Poizvedba je obvezna."
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

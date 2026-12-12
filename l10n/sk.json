@@ -4292,7 +4292,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" musí byť pole celých čísel 0-6.",
         "\"days\" entries must be integers 0-6.": "Položky \"days\" musia byť celé čísla 0-6.",
         "A feed token must name the schema or view it covers.": "Token kanála musí uvádzať schému alebo zobrazenie, ktoré pokrýva.",
-        "A logged-in user is required to mint a calendar feed token.": "Na vytvorenie tokenu kalendárového kanála je potrebný prihlásený používateľ."
+        "A logged-in user is required to mint a calendar feed token.": "Na vytvorenie tokenu kalendárového kanála je potrebný prihlásený používateľ.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" musí byť objekt priraďujúci typu uzla oprávnenie.",
+        "Each address allowlist must be a list of addresses and ranges.": "Každý zoznam povolených adries musí byť zoznamom adries a rozsahov.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor musí byť pre prvú stranu prázdny alebo musí byť _nextCursor predchádzajúcej strany",
+        "A logged-in user is required to register a series": "Na registráciu série je potrebný prihlásený používateľ",
+        "seriesKey is required to register a series": "seriesKey je na registráciu série povinný",
+        "A query-backed schema may contain only one statement.": "Schéma založená na dopyte smie obsahovať iba jeden príkaz.",
+        "A query-backed schema must begin with SELECT or WITH.": "Schéma založená na dopyte musí začínať SELECT alebo WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Schéma založená na dopyte nesmie viazať zástupné symboly; beží ako odvodená tabuľka.",
+        "A query is required.": "Dopyt je povinný."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

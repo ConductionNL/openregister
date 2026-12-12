@@ -4289,7 +4289,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" jābūt veselu skaitļu 0-6 masīvam.",
         "\"days\" entries must be integers 0-6.": "\"days\" ierakstiem jābūt veseliem skaitļiem 0-6.",
         "A feed token must name the schema or view it covers.": "Plūsmas marķierim jānorāda shēma vai skats, ko tas aptver.",
-        "A logged-in user is required to mint a calendar feed token.": "Lai izveidotu kalendāra plūsmas marķieri, nepieciešams pieteicies lietotājs."
+        "A logged-in user is required to mint a calendar feed token.": "Lai izveidotu kalendāra plūsmas marķieri, nepieciešams pieteicies lietotājs.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" jābūt objektam no mezgla tipa uz tiesībām.",
+        "Each address allowlist must be a list of addresses and ranges.": "Katram atļauto adrešu sarakstam jābūt adrešu un diapazonu sarakstam.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor pirmajai lapai jābūt tukšam vai jābūt iepriekšējās lapas _nextCursor",
+        "A logged-in user is required to register a series": "Lai reģistrētu sēriju, nepieciešams pieteicies lietotājs",
+        "seriesKey is required to register a series": "seriesKey ir obligāts, lai reģistrētu sēriju",
+        "A query-backed schema may contain only one statement.": "Uz vaicājumu balstīta shēma drīkst saturēt tikai vienu priekšrakstu.",
+        "A query-backed schema must begin with SELECT or WITH.": "Uz vaicājumu balstītai shēmai jāsākas ar SELECT vai WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Uz vaicājumu balstīta shēma nedrīkst piesaistīt vietturus; tā darbojas kā atvasināta tabula.",
+        "A query is required.": "Vaicājums ir obligāts."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {
