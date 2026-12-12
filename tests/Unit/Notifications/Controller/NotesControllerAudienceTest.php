@@ -42,6 +42,14 @@ use PHPUnit\Framework\TestCase;
  * The audience a note may name is checked before anything is written; so is the note it replies to.
  *
  * @covers \OCA\OpenRegister\Notifications\Controller\NotesController
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
+ * @uses \OCA\OpenRegister\Notifications\Controller\Support\AddressedObject
+ * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotePath
+ * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteStep
+ * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
  */
 class NotesControllerAudienceTest extends TestCase {
 
