@@ -95,6 +95,24 @@ class FlowCodeTestController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {
+		$items  = $this->sampleItems();
+		$config = $this->config();
+
+		// Each check runs only when the one before it passed, so the runner is asked only for a caller with the right.
+		$refusal = ($this->accessRefusal() ?? $this->runnerRefusal() ?? self::itemsRefusal(items: $items) ?? $this->configRefusal(config: $config));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->run(config: $config, items: ($items ?? []));
+	}//end test()
+
+	/**
+	 * 401 without a session, 403 without `flow.code`, or null when the caller may try code.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function accessRefusal(): ?JSONResponse {
 		$user = $this->access->currentUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'Sign in to try a code step.'], Http::STATUS_UNAUTHORIZED);
@@ -107,34 +125,63 @@ class FlowCodeTestController extends Controller {
 			);
 		}
 
-		if ($this->runner->isAvailable() === false) {
-			return new JSONResponse(
-				[
-					'error'  => 'A code step needs the '.CodeRunnerClientInterface::APP_ID.' ExApp, which is not installed or not answering.',
-					'reason' => 'runner-unavailable',
-					'app'    => CodeRunnerClientInterface::APP_ID,
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+		return null;
+	}//end accessRefusal()
+
+	/**
+	 * 503 naming the runner ExApp when it is absent, or null when it answers.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function runnerRefusal(): ?JSONResponse {
+		if ($this->runner->isAvailable() === true) {
+			return null;
 		}
 
-		$items = $this->sampleItems();
-		if ($items === null) {
-			return new JSONResponse(
-				['error' => 'items must be a list of at most '.self::MAX_ITEMS.' objects.'],
-				Http::STATUS_BAD_REQUEST
-			);
+		return new JSONResponse(
+			[
+				'error'  => 'A code step needs the '.CodeRunnerClientInterface::APP_ID.' ExApp, which is not installed or not answering.',
+				'reason' => 'runner-unavailable',
+				'app'    => CodeRunnerClientInterface::APP_ID,
+			],
+			Http::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end runnerRefusal()
+
+	/**
+	 * 400 for unusable sample items, or null.
+	 *
+	 * @param array<int, array>|null $items The sample items, or null when unusable.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private static function itemsRefusal(?array $items): ?JSONResponse {
+		if ($items !== null) {
+			return null;
 		}
 
-		$config = $this->config();
+		return new JSONResponse(
+			['error' => 'items must be a list of at most '.self::MAX_ITEMS.' objects.'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end itemsRefusal()
+
+	/**
+	 * 400 with the node's own message for a config the code node refuses, or null.
+	 *
+	 * @param array $config The code step config.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 */
+	private function configRefusal(array $config): ?JSONResponse {
 		try {
 			$this->node->validateConfig(config: $config);
 		} catch (UnexpectedValueException $invalid) {
 			return new JSONResponse(['error' => $invalid->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->run(config: $config, items: $items);
-	}//end test()
+		return null;
+	}//end configRefusal()
 
 	/**
 	 * Send the code and items to the runner.
@@ -146,16 +193,7 @@ class FlowCodeTestController extends Controller {
 	 */
 	private function run(array $config, array $items): JSONResponse {
 		try {
-			$answer = $this->runner->run(
-				new CodeRun(
-					source: (string) $config['source'],
-					mode: (string) $config['mode'],
-					items: $items,
-					timeoutMs: (int) $config['timeoutMs'],
-					memoryMb: (int) $config['memoryMb'],
-					egress: []
-				)
-			);
+			$answer = $this->runner->run(self::codeRun(config: $config, items: $items));
 		} catch (CodeRunFailedException $failed) {
 			return new JSONResponse(
 				['error' => $failed->getMessage(), 'logs' => $failed->getLogs()],
@@ -163,8 +201,38 @@ class FlowCodeTestController extends Controller {
 			);
 		}
 
+		return new JSONResponse(['items' => self::outputs(items: $answer->items), 'logs' => $answer->logs, 'durationMs' => $answer->durationMs]);
+	}//end run()
+
+	/**
+	 * The runner request for a try-out: the validated config, the items, and never any egress.
+	 *
+	 * @param array             $config The validated config.
+	 * @param array<int, array> $items  The input items, each `{json: {...}}`.
+	 *
+	 * @return CodeRun The request.
+	 */
+	private static function codeRun(array $config, array $items): CodeRun {
+		return new CodeRun(
+			source: (string) $config['source'],
+			mode: (string) $config['mode'],
+			items: $items,
+			timeoutMs: (int) $config['timeoutMs'],
+			memoryMb: (int) $config['memoryMb'],
+			egress: []
+		);
+	}//end codeRun()
+
+	/**
+	 * The items the code returned, each unwrapped from its `{json: {...}}` envelope where it has one.
+	 *
+	 * @param array $items The runner's output items.
+	 *
+	 * @return array<int, mixed> The plain items.
+	 */
+	private static function outputs(array $items): array {
 		$outputs = [];
-		foreach ($answer->items as $item) {
+		foreach ($items as $item) {
 			$json = $item;
 			if (is_array($item['json'] ?? null) === true) {
 				$json = $item['json'];
@@ -173,8 +241,8 @@ class FlowCodeTestController extends Controller {
 			$outputs[] = $json;
 		}
 
-		return new JSONResponse(['items' => $outputs, 'logs' => $answer->logs, 'durationMs' => $answer->durationMs]);
-	}//end run()
+		return $outputs;
+	}//end outputs()
 
 	/**
 	 * The code step config from the body, with the node's defaults filled in.
