@@ -18,3 +18,4 @@
 - 2026-12-12T13:34:01Z OVERFLOW run start (ovf-c1 run 6). [skip ci]
 - 2026-12-12T13:34:33Z START OVERFLOW filinq cov-pw-n6 NOTE (folder anonymisation outputs into <folder>/anonymised/), lease xrepo-filinq-folder-anonymisation-subfolder, branch app-lane/ovf-c1/folder-anonymisation-subfolder [skip ci]
 - 2026-12-12T13:43:20Z MERGED filinq#2816 (84f6df47, own merge, development): folder anonymisation copies into <folder>/anonymised/ (outputLayout subfolder + SubfolderPlacement). PHPUnit unit 9741 OK; phpcs/phpmd/phpstan/psalm clean; jest store 15/15; vitest 7 reds same as development. Not run live (cov-pw-n6 holds the browser test). Lease RELEASED. Slip: one 'git stash' by mistake, popped at once, nothing lost. [skip ci]
+- 2026-12-12T13:45:18Z START OVERFLOW dossiq cov-pw-c5 NOTE CT-16e (browser rename to a duplicate status name is saved), lease xrepo-dossiq-statustype-unique-rename, branch app-lane/ovf-c1/statustype-unique-rename [skip ci]
