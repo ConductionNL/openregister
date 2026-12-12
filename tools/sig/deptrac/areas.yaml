@@ -1194,6 +1194,10 @@ deptrac:
         - type: directory
           value: 'lib/Reference/TeamResourcePage[.]php$'
         - type: directory
+          value: 'lib/Reference/TeamResourceQuery[.]php$'
+        - type: directory
+          value: 'lib/Reference/TeamResourceSlice[.]php$'
+        - type: directory
           value: 'lib/Repair/(AddUniqueUuidIndex|AdminUserIds|AdoptOrganisationlessRows|AdoptRegistersOfAMissingOrganisation|BackfillEntityOrganisation|BackfillObjectIndex|CreateMissingMagicTableIndexes|IntakeSourceRegisterSlugsInterface|MarkImplicitCrossOrganisationReadRules|MigratedFlowOrigins|NarrowMagicJsonColumns|OpenSpecialRightsToEveryone|PrepareSearchExtensions|RepairSharedPrincipalLists|SchemaListing)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/RepairPlatform[.]php$'
