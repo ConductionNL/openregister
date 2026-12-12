@@ -39,23 +39,19 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
+use OCA\OpenRegister\Controller\Support\FlowCatalogue;
 use OCA\OpenRegister\Controller\Support\FlowControllerServices;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\FlowStateMapperInterface;
 use OCA\OpenRegister\Exception\BpmnImportRefused;
 use OCA\OpenRegister\Exception\BpmnSchemaInvalid;
 use OCA\OpenRegister\Exception\FlowRunRefused;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface;
-use OCA\OpenRegister\Service\Flow\EventCatalogServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowAdoptionRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
-use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
-use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorizationInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSummaryReader;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPinInterface;
@@ -127,32 +123,12 @@ class FlowController extends Controller {
 	use FlowLifecycleRefusalTrait;
 
 	/**
-	 * The flow trigger catalog.
+	 * The trigger catalog, the step types, the state a flow keeps between runs,
+	 * the step-type preflight and BPMN 2.0 interchange.
 	 *
-	 * @var EventCatalogServiceInterface
+	 * @var FlowCatalogue
 	 */
-	private readonly EventCatalogServiceInterface $eventCatalog;
-
-	/**
-	 * The registered flow-step types.
-	 *
-	 * @var FlowNodeRegistryInterface
-	 */
-	private readonly FlowNodeRegistryInterface $nodes;
-
-	/**
-	 * Reads state a flow keeps between runs.
-	 *
-	 * @var FlowStateMapperInterface
-	 */
-	private readonly FlowStateMapperInterface $flowState;
-
-	/**
-	 * Resolves a document's step types.
-	 *
-	 * @var FlowNodePreflightInterface
-	 */
-	private readonly FlowNodePreflightInterface $preflight;
+	private readonly FlowCatalogue $catalogue;
 
 	/**
 	 * Reads, writes and runs flow definitions.
@@ -174,13 +150,6 @@ class FlowController extends Controller {
 	 * @var FlowVersionServiceInterface
 	 */
 	private readonly FlowVersionServiceInterface $flowVersionService;
-
-	/**
-	 * BPMN 2.0 export and import.
-	 *
-	 * @var FlowBpmnInterchangeInterface
-	 */
-	private readonly FlowBpmnInterchangeInterface $bpmn;
 
 	/**
 	 * Which steps need a right, and whether the caller holds it.
@@ -207,14 +176,10 @@ class FlowController extends Controller {
 		FlowControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->eventCatalog = $services->catalogue->eventCatalog;
-		$this->nodes = $services->catalogue->nodes;
-		$this->flowState = $services->catalogue->flowState;
-		$this->preflight = $services->catalogue->preflight;
+		$this->catalogue = $services->catalogue;
 		$this->flows = $services->definitions->flows;
 		$this->access = $services->definitions->access;
 		$this->flowVersionService = $services->definitions->flowVersionService;
-		$this->bpmn = $services->catalogue->bpmn;
 		$this->nodeRights = $services->definitions->nodeRights;
 		$this->runSummary = $services->runSummary;
 	}//end __construct()
@@ -341,7 +306,7 @@ class FlowController extends Controller {
 	 * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
 	 */
 	public function eventCatalog(): JSONResponse {
-		$results = $this->eventCatalog->getCatalog();
+		$results = $this->catalogue->eventCatalog->getCatalog();
 
 		return new JSONResponse(
 			[
@@ -386,12 +351,7 @@ class FlowController extends Controller {
 	 * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
 	 */
 	public function nodeCatalog(): JSONResponse {
-		$scope = IManager::SCOPE_USER;
-		if ($this->callerIsAdmin() === true && $this->request->getParam('scope') !== 'user') {
-			$scope = IManager::SCOPE_ADMIN;
-		}
-
-		$results = $this->nodes->palette(scope: $scope);
+		$results = $this->catalogue->nodes->palette(scope: $this->paletteScope());
 		$user = $this->access->currentUser();
 		if ($user !== null) {
 			$results = $this->nodeRights->annotatePalette(user: $user, palette: $results);
@@ -404,6 +364,19 @@ class FlowController extends Controller {
 			]
 		);
 	}//end nodeCatalog()
+
+	/**
+	 * The palette scope: admin for an admin who did not ask for the user palette, user otherwise.
+	 *
+	 * @return int One of the IManager scopes.
+	 */
+	private function paletteScope(): int {
+		if ($this->callerIsAdmin() === true && $this->request->getParam('scope') !== 'user') {
+			return IManager::SCOPE_ADMIN;
+		}
+
+		return IManager::SCOPE_USER;
+	}//end paletteScope()
 
 	/**
 	 * The links one run-log entry earns, from the node that wrote it.
@@ -443,7 +416,7 @@ class FlowController extends Controller {
 	public function logActions(): JSONResponse {
 		$entry = (array)($this->request->getParam('entry') ?? []);
 
-		return new JSONResponse(['results' => $this->nodes->logActions(entry: $entry)]);
+		return new JSONResponse(['results' => $this->catalogue->nodes->logActions(entry: $entry)]);
 	}//end logActions()
 
 	/**
@@ -502,15 +475,25 @@ class FlowController extends Controller {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
 		}
 
-		$body = ['flowId' => $flowId] + $this->storedState(flowId: $flowId);
+		return new JSONResponse($this->withListSlice(body: ['flowId' => $flowId] + $this->storedState(flowId: $flowId)));
+	}//end state()
+
+	/**
+	 * Add the one list the request names (`list`) to a state body, as `key`, `results` and `total`.
+	 *
+	 * @param array<string, mixed> $body The state body.
+	 *
+	 * @return array<string, mixed> The body, with the list when one was asked.
+	 */
+	private function withListSlice(array $body): array {
 		$list = trim((string)$this->request->getParam('list', ''));
-		if ($list !== '') {
-			$results = $this->asList(value: ($body['state'][$list] ?? []));
-			$body   += ['key' => $list, 'results' => $results, 'total' => count($results)];
+		if ($list === '') {
+			return $body;
 		}
 
-		return new JSONResponse($body);
-	}//end state()
+		$results = $this->asList(value: ($body['state'][$list] ?? []));
+		return $body + ['key' => $list, 'results' => $results, 'total' => count($results)];
+	}//end withListSlice()
 
 	/**
 	 * The stored state of a flow and when it was last updated.
@@ -520,7 +503,7 @@ class FlowController extends Controller {
 	 * @return array{state: array, updated: mixed} Empty state and null when none is stored
 	 */
 	private function storedState(string $flowId): array {
-		$stored = $this->flowState->findByFlow(flowId: $flowId);
+		$stored = $this->catalogue->flowState->findByFlow(flowId: $flowId);
 		if ($stored === null) {
 			return ['state' => [], 'updated' => null];
 		}
@@ -565,14 +548,14 @@ class FlowController extends Controller {
 			$flow = $this->request->getParams();
 		}
 
-		if ($this->preflight->looksLikeFlow(data: $flow) === false) {
+		if ($this->catalogue->preflight->looksLikeFlow(data: $flow) === false) {
 			return $this->notAFlowGraph();
 		}
 
-		$report = $this->preflight->inspect(flow: $flow);
+		$report = $this->catalogue->preflight->inspect(flow: $flow);
 		$body   = ['valid' => ($report['blocking'] === []), 'blocking' => $report['blocking'], 'warnings' => $report['warnings']];
 		if ($report['blocking'] !== []) {
-			$body['message'] = $this->preflight->describe(flow: (string)($flow['name'] ?? 'flow'), blocking: $report['blocking']);
+			$body['message'] = $this->catalogue->preflight->describe(flow: (string)($flow['name'] ?? 'flow'), blocking: $report['blocking']);
 		}
 
 		return new JSONResponse($body);
@@ -676,27 +659,34 @@ class FlowController extends Controller {
 			return $denied;
 		}
 
-		$limit      = min(200, max(1, (int)$this->request->getParam('limit', 100)));
-		$offset     = max(0, (int)$this->request->getParam('offset', 0));
+		$answer = $this->flowsPage(
+			limit: min(200, max(1, (int)$this->request->getParam('limit', 100))),
+			offset: max(0, (int)$this->request->getParam('offset', 0))
+		);
+
+		return new JSONResponse($this->withRunSummary(answer: $answer, results: $answer['results']));
+	}//end index()
+
+	/**
+	 * One page of the flows the `app`, `applicationSlug` and `enabled` filters select.
+	 *
+	 * @param int $limit  The page size.
+	 * @param int $offset The page start.
+	 *
+	 * @return array{results: list<array<string, mixed>>, total: int, limit: int, offset: int} The page.
+	 */
+	private function flowsPage(int $limit, int $offset): array {
 		$appFilter  = $this->trimmedFilter(key: 'app');
 		$slugFilter = $this->trimmedFilter(key: 'applicationSlug');
-		$enabled    = $this->enabledFilter();
-		$flows      = $this->flows->findAll(app: $appFilter, applicationSlug: $slugFilter, enabled: $enabled, limit: $limit, offset: $offset);
+		$flows      = $this->flows->findAll(app: $appFilter, applicationSlug: $slugFilter, enabled: $this->enabledFilter(), limit: $limit, offset: $offset);
 
-		$results = array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows);
-
-		return new JSONResponse(
-			$this->withRunSummary(
-				answer: [
-					'results' => $results,
-					'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
-					'limit' => $limit,
-					'offset' => $offset,
-				],
-				results: $results
-			)
-		);
-	}//end index()
+		return [
+			'results' => array_map(static fn (Flow $flow): array => $flow->jsonSerialize(), $flows),
+			'total' => $this->flows->count(app: $appFilter, applicationSlug: $slugFilter),
+			'limit' => $limit,
+			'offset' => $offset,
+		];
+	}//end flowsPage()
 
 	/**
 	 * Add the listed flows' run summary to a list answer when the caller asked for it.
@@ -823,7 +813,7 @@ class FlowController extends Controller {
 	 */
 	private function bpmnDownload(Flow $flow, string $id): DataDownloadResponse|JSONResponse {
 		try {
-			$xml = $this->bpmn->export(flow: $flow);
+			$xml = $this->catalogue->bpmn->export(flow: $flow);
 		} catch (BpmnSchemaInvalid $invalid) {
 			// Our own output failed the standard's schema, which is a bug in
 			// the serializer rather than anything the caller did — so it is
@@ -866,6 +856,17 @@ class FlowController extends Controller {
 			return $xml;
 		}
 
+		return $this->importMapped(xml: $xml);
+	}//end importBpmn()
+
+	/**
+	 * Map a BPMN document to a flow and store it, unless mapping or the step rights refuse.
+	 *
+	 * @param string $xml The BPMN document.
+	 *
+	 * @return JSONResponse The stored flow, or the refusal.
+	 */
+	private function importMapped(string $xml): JSONResponse {
 		$result = $this->mapBpmn(xml: $xml, strict: $this->strictRequested());
 		if ($result instanceof JSONResponse) {
 			return $result;
@@ -877,7 +878,7 @@ class FlowController extends Controller {
 		}
 
 		return $this->storeImportedFlow(result: $result);
-	}//end importBpmn()
+	}//end importMapped()
 
 	/**
 	 * The BPMN document of an import: the `xml` parameter, else the uploaded
@@ -930,8 +931,8 @@ class FlowController extends Controller {
 	private function mapBpmn(string $xml, bool $strict): array|JSONResponse {
 		try {
 			return match ($strict) {
-				true => $this->bpmn->importStrictly(xml: $xml),
-				false => $this->bpmn->import(xml: $xml),
+				true => $this->catalogue->bpmn->importStrictly(xml: $xml),
+				false => $this->catalogue->bpmn->import(xml: $xml),
 			};
 		} catch (BpmnSchemaInvalid $invalid) {
 			return $this->malformedBpmn(invalid: $invalid);
@@ -1086,13 +1087,24 @@ class FlowController extends Controller {
 			return $restricted;
 		}
 
+		return $this->storeNew(data: $data);
+	}//end create()
+
+	/**
+	 * Save a new flow: 201 with the saved body, or the save's refusal.
+	 *
+	 * @param array<string, mixed> $data The validated payload.
+	 *
+	 * @return JSONResponse The created flow, or the refusal.
+	 */
+	private function storeNew(array $data): JSONResponse {
 		$flow = $this->saveOrRefuse(data: $data);
 		if ($flow instanceof JSONResponse) {
 			return $flow;
 		}
 
 		return new JSONResponse($this->savedBody(flow: $flow), Http::STATUS_CREATED);
-	}//end create()
+	}//end storeNew()
 
 	/**
 	 * Save a flow, turning an author's mistake into a 400 rather than a 500.
@@ -1147,7 +1159,7 @@ class FlowController extends Controller {
 	private function savedBody(Flow $flow): array {
 		$body = $flow->jsonSerialize();
 
-		$report = $this->preflight->inspect(
+		$report = $this->catalogue->preflight->inspect(
 			flow: [
 				'nodes' => ($flow->getNodes() ?? []),
 				'edges' => ($flow->getEdges() ?? []),
@@ -1191,7 +1203,23 @@ class FlowController extends Controller {
 			return $denied;
 		}
 
-		$data = $this->flowPayload();
+		$flow = $this->saveExisting(id: $id, data: $this->flowPayload());
+		if ($flow instanceof JSONResponse) {
+			return $flow;
+		}
+
+		return new JSONResponse($this->savedBody(flow: $flow));
+	}//end update()
+
+	/**
+	 * Save an existing flow, unless it does not exist or its old or new steps are refused.
+	 *
+	 * @param string               $id   The flow uuid.
+	 * @param array<string, mixed> $data The payload.
+	 *
+	 * @return Flow|JSONResponse The saved flow, or 404, 403 or the save's refusal.
+	 */
+	private function saveExisting(string $id, array $data): Flow|JSONResponse {
 		try {
 			// The stored steps count as much as the new ones: changing only the
 			// name of a powerful flow is still editing it.
@@ -1200,19 +1228,13 @@ class FlowController extends Controller {
 				return $restricted;
 			}
 
-			$flow = $this->saveOrRefuse(data: $data, uuid: $id);
+			return $this->saveOrRefuse(data: $data, uuid: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
 		} catch (FlowEditRefused $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
-
-		if ($flow instanceof JSONResponse) {
-			return $flow;
-		}
-
-		return new JSONResponse($this->savedBody(flow: $flow));
-	}//end update()
+	}//end saveExisting()
 
 	/**
 	 * Delete a flow.
@@ -1232,6 +1254,17 @@ class FlowController extends Controller {
 			return $denied;
 		}
 
+		return $this->deleteOrRefuse(id: $id) ?? new JSONResponse([]);
+	}//end destroy()
+
+	/**
+	 * Delete a flow, or the refusal: 404, 403, or 409 while a run has not finished.
+	 *
+	 * @param string $id The flow uuid.
+	 *
+	 * @return JSONResponse|null The refusal; null once deleted.
+	 */
+	private function deleteOrRefuse(string $id): ?JSONResponse {
 		try {
 			$this->flows->delete(uuid: $id);
 		} catch (DoesNotExistException $e) {
@@ -1242,8 +1275,8 @@ class FlowController extends Controller {
 			return $this->lifecycleRefusal(refusal: $e);
 		}
 
-		return new JSONResponse([]);
-	}//end destroy()
+		return null;
+	}//end deleteOrRefuse()
 
 	/**
 	 * Queue a manual run of a flow.
@@ -1559,20 +1592,7 @@ class FlowController extends Controller {
 	 */
 	private function publishVersion(Flow $flow): JSONResponse {
 		try {
-			$version = $this->flowVersionService->publish(
-				flow: $flow,
-				options: new FlowPublishOptions(
-					// From FlowAccess, which already holds the session — a second
-					// IUserSession here would push this constructor past the
-					// parameter limit for one string.
-					publishedBy: $this->access->currentUser()?->getUID(),
-					// The author may RAISE the derived verdict and never lower it.
-					// A refusal to call a removal minor is an
-					// UnexpectedValueException rather than a lifecycle refusal:
-					// the flow's state is fine, the request is not.
-					bump: $this->request->getParam('bump')
-				)
-			);
+			$version = $this->flowVersionService->publish(flow: $flow, options: $this->publishOptions());
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		} catch (\UnexpectedValueException $e) {
@@ -1581,6 +1601,25 @@ class FlowController extends Controller {
 
 		return new JSONResponse($version->jsonSerialize());
 	}//end publishVersion()
+
+	/**
+	 * Who publishes and the bump the author asked for.
+	 *
+	 * @return FlowPublishOptions The options.
+	 */
+	private function publishOptions(): FlowPublishOptions {
+		return new FlowPublishOptions(
+			// From FlowAccess, which already holds the session — a second
+			// IUserSession here would push this constructor past the
+			// parameter limit for one string.
+			publishedBy: $this->access->currentUser()?->getUID(),
+			// The author may RAISE the derived verdict and never lower it.
+			// A refusal to call a removal minor is an
+			// UnexpectedValueException rather than a lifecycle refusal:
+			// the flow's state is fine, the request is not.
+			bump: $this->request->getParam('bump')
+		);
+	}//end publishOptions()
 
 	/**
 	 * Create a draft version from the published one.

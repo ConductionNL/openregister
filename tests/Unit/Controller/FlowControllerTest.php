@@ -1041,6 +1041,24 @@ class FlowControllerTest extends TestCase {
 	}//end testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked()
 
 	/**
+	 * The list clamps its window to 1..200 rows from offset 0 and passes the
+	 * filters through: a blank filter is absent, `enabled` is read as a boolean.
+	 *
+	 * @return void
+	 */
+	public function testIndexClampsTheWindowAndPassesTheFilters(): void {
+		$this->stubParams(['limit' => 500, 'offset' => -3, 'app' => 'procest', 'applicationSlug' => '  ', 'enabled' => 'false']);
+		$this->flows->expects($this->once())->method('findAll')
+			->with('procest', null, false, 200, 0)
+			->willReturn([]);
+		$this->flows->expects($this->once())->method('count')->with('procest', null)->willReturn(7);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['results' => [], 'total' => 7, 'limit' => 200, 'offset' => 0], $data);
+	}//end testIndexClampsTheWindowAndPassesTheFilters()
+
+	/**
 	 * A controller wired without a reader (older wiring, tests) answers the plain list.
 	 *
 	 * @return void
