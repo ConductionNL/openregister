@@ -26,6 +26,9 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordFilter;
+use OCA\OpenRegister\Db\AutomationRecordPage;
+use OCA\OpenRegister\Db\AutomationRecordScope;
+use OCA\OpenRegister\Db\AutomationRecordWindow;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\AutomationRecord
  * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @covers \OCA\OpenRegister\Db\AutomationRecordPage
+ * @covers \OCA\OpenRegister\Db\AutomationRecordScope
+ * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
  * @covers \OCA\OpenRegister\Db\AutomationRecordMapper
  */
 final class AutomationRecordTest extends TestCase {
@@ -127,14 +133,12 @@ final class AutomationRecordTest extends TestCase {
 
 		$records = $mapper->findFiltered(
 			new AutomationRecordFilter(
-				kind: 'notification',
-				keyPrefix: 'aut_',
-				schema: '12',
-				object: 'obj-1',
-				since: new DateTime('2026-11-01 10:00:00', new DateTimeZone('Europe/Amsterdam')),
-				until: new DateTime('2026-11-02 10:00:00', new DateTimeZone('UTC')),
-				limit: 25,
-				offset: 50
+				scope: new AutomationRecordScope(kind: 'notification', keyPrefix: 'aut_', schema: '12', object: 'obj-1'),
+				window: new AutomationRecordWindow(
+					since: new DateTime('2026-11-01 10:00:00', new DateTimeZone('Europe/Amsterdam')),
+					until: new DateTime('2026-11-02 10:00:00', new DateTimeZone('UTC'))
+				),
+				page: new AutomationRecordPage(limit: 25, offset: 50)
 			)
 		);
 

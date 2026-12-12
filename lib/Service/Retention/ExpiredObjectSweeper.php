@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -259,16 +260,27 @@ class ExpiredObjectSweeper {
 		$anonymised = $declaration->anonymised(data: $object->getObject());
 		// The trail first: a redaction that fails leaves the object as it was, so the next run takes it again.
 		// The object's own identity is always kept; the act entry names the sweep as the job.
-		$this->trail->redactTrail(
-			object: $object,
-			profile: self::AUDIT_ANONYMISED,
-			keep: array_values(array_unique(array_merge($declaration->keep, ['id']))),
-			after: $anonymised,
-			job: self::TRAIL_JOB
-		);
+		$this->trail->redactTrail(object: $object, redaction: self::trailRedaction(declaration: $declaration, after: $anonymised));
 		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $anonymised);
 		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: ['expires' => $expires, 'kept' => $declaration->keep]);
 
 		return 'anonymised';
 	}//end apply()
+
+	/**
+	 * The trail redaction of an anonymised object: the schema's kept properties plus its own identity, acted by the sweep.
+	 *
+	 * @param ExpiryDeclaration    $declaration The schema's expiry.
+	 * @param array<string, mixed> $after       The object's data once its values are removed.
+	 *
+	 * @return TrailRedactionRequest The redaction.
+	 */
+	private static function trailRedaction(ExpiryDeclaration $declaration, array $after): TrailRedactionRequest {
+		return new TrailRedactionRequest(
+			profile: self::AUDIT_ANONYMISED,
+			keep: array_values(array_unique(array_merge($declaration->keep, ['id']))),
+			after: $after,
+			job: self::TRAIL_JOB
+		);
+	}//end trailRedaction()
 }//end class

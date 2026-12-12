@@ -25,18 +25,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Controller\Support\RedactionReviewCaller;
+use OCA\OpenRegister\Controller\Support\RedactionReviewMarkServices;
 use OCA\OpenRegister\Db\RedactionReviewMark;
-use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
-use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\ISession;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -58,22 +55,16 @@ class RedactionReviewMarkController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                    $appName    The app name.
-	 * @param IRequest                  $request    The request.
-	 * @param IUserSession              $userSession The signed-in person.
-	 * @param ISession                  $session    The session, to tell an app-password login apart.
-	 * @param CallerFileAccess          $fileAccess Whether the caller may read the file.
-	 * @param EntityRelationMapperInterface $relations  The file's detections.
-	 * @param RedactionReviewMarkMapper $marks      Where marks are kept.
+	 * @param string                      $appName  The app name.
+	 * @param IRequest                    $request  The request.
+	 * @param RedactionReviewCaller       $caller   The signed-in person and their session.
+	 * @param RedactionReviewMarkServices $services File access, detections and stored marks.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly IUserSession $userSession,
-		private readonly ISession $session,
-		private readonly CallerFileAccess $fileAccess,
-		private readonly EntityRelationMapperInterface $relations,
-		private readonly RedactionReviewMarkMapper $marks,
+		private readonly RedactionReviewCaller $caller,
+		private readonly RedactionReviewMarkServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -89,7 +80,7 @@ class RedactionReviewMarkController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(int $fileId): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->userSession->getUser();
 		if ($user === null || $this->isTokenLogin() === true) {
 			return new JSONResponse(
 				data: ['error' => 'person-required', 'message' => 'Only a signed-in person can check a document.'],
@@ -97,17 +88,17 @@ class RedactionReviewMarkController extends Controller {
 			);
 		}
 
-		if ($this->fileAccess->mayOpen(fileId: $fileId) === false) {
+		if ($this->services->fileAccess->mayOpen(fileId: $fileId) === false) {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		$mark = new RedactionReviewMark();
 		$mark->setFileId($fileId);
-		$mark->setRunFingerprint(RedactionRunFingerprint::of(detections: $this->relations->findDetectionsForReview(fileId: $fileId)));
+		$mark->setRunFingerprint(RedactionRunFingerprint::of(detections: $this->services->relations->findDetectionsForReview(fileId: $fileId)));
 		$mark->setCheckedBy($user->getUID());
 		$mark->setCheckedAt(new DateTime());
 
-		$stored = $this->marks->insert(entity: $mark);
+		$stored = $this->services->marks->insert(entity: $mark);
 
 		return new JSONResponse(data: $stored->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
@@ -121,7 +112,7 @@ class RedactionReviewMarkController extends Controller {
 	 */
 	private function isTokenLogin(): bool {
 		try {
-			$password = $this->session->get(self::APP_PASSWORD_SESSION_KEY);
+			$password = $this->caller->session->get(self::APP_PASSWORD_SESSION_KEY);
 		} catch (Throwable $unreadable) {
 			return true;
 		}

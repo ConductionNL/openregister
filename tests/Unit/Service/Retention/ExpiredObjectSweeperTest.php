@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * and change nothing in a dry run.
  *
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
+ * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
@@ -158,12 +160,12 @@ final class ExpiredObjectSweeperTest extends TestCase {
 
 		$trail = $this->createMock(ObjectTrailRedaction::class);
 		$trail->method('redactTrail')->willReturnCallback(
-			function (ObjectEntity $object, string $profile, array $keep, array $after, ?string $job) use (&$writes): void {
+			function (ObjectEntity $object, TrailRedactionRequest $redaction) use (&$writes): void {
 				if ($object->getUuid() === 'unredactable') {
 					throw new \RuntimeException('audit row 7 would still hold 1 removed value(s)');
 				}
 
-				$writes[] = ['redactTrail', $object->getUuid(), $profile, $keep, $job];
+				$writes[] = ['redactTrail', $object->getUuid(), $redaction->profile, $redaction->keep, $redaction->job];
 			}
 		);
 
