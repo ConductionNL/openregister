@@ -472,6 +472,7 @@ Vrij en open source onder de EUPL-licentie.
 			     each table's first request. Post-migration only: a fresh install
 			     creates its tables at the new size. Idempotent. -->
 			<step>OCA\OpenRegister\Repair\WidenMagicNumberColumns</step>
+			<step>OCA\OpenRegister\Repair\CreateMissingMagicTableIndexes</step>
 			<!-- The export verb (export-as-its-own-right). Exporting is now a
 			     right of its own, and an instance that granted read granted an
 			     export with it. This step writes that grant down so an
