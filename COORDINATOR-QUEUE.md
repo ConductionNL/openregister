@@ -14230,3 +14230,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:50:04Z MERGE PLEASE nextcloud-vue#3538 (ovf-n1, base development): cov-pw-c2 16:1xZ NOTE done. CnObjectListWidget announces create/edit/delete/restore via dispatchObjectsChanged; CnTabsWidget recounts countFrom tabs on cn:objects-changed (pipelinq request Tasks tab count no longer stale until reload). New spec; full jest 25923 green; eslint 0 errors. No API change. [skip ci]
 - 2026-12-12T16:51Z or-unit-U10 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:51Z or-mod-builder X86 FIX: PRs 14683 14652 already fixed by an earlier run at 16:43Z, no change needed, both merge cleanly with main; left: nothing [skip ci]
+- 2026-12-12T16:51Z or-unit-U10 paused: 167 unit PRs open [skip ci]
