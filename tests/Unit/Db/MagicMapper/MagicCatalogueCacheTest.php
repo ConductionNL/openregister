@@ -191,9 +191,14 @@ class MagicCatalogueCacheTest extends TestCase {
 		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isLocalCacheAvailable')->willReturn(false);
 		$factory->method('isAvailable')->willReturn(true);
-		$factory->expects($this->never())->method('createLocal');
+		$factory->method('createLocal')->willReturn($this->local);
+		$factory->method('createDistributed')->willReturn($this->shared);
 
-		$this->assertFalse(MagicCatalogueCache::fromFactory(factory: $factory, version: '1')->isEnabled());
+		$cache = MagicCatalogueCache::fromFactory(factory: $factory, version: '1');
+		$cache->set(kind: 'exists', table: 't', value: true);
+
+		$this->assertFalse($cache->isEnabled());
+		$this->assertNull($cache->get(kind: 'exists', table: 't'));
 	}//end testTheFactoryGivesADisabledCacheWithoutALocalCache()
 
 	public function testTheFactoryUsesTheLocalAndTheDistributedCache(): void {
