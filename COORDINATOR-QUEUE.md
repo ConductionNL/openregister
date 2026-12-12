@@ -13418,3 +13418,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:49Z or-mod-builder X52 FIX: PRs 14356 (merged main, lander dry run green; DeferredEntry skip came from #14812), left: nothing [skip ci]
 - 2026-12-12T11:49Z or-mod-builder X86 FIX: PRs 14683 14652 already fixed at 11:44/11:46Z (after last lander skip), clean merge with main, no change pushed; left: lander re-run [skip ci]
 - 2026-12-12T11:49:42Z DONE (ovf-n1) dossiq T11 C06 step 1: dossiq#9597 merged (DocumentAssessments in lib/Review). C06 rest (WOOAssessmentController, DisclosureRefusalGroundDeleteGuard, DisclosureAnonymisationAssistService) stays leased to ovf-n1 (next run). NOTE for dossiq owners: DisclosureContractRegistrarTest has 4 reds on dossiq main (registrar binding lists, likely since #9588). [skip ci]
+- 2026-12-12T11:48:59Z audit-excl-n2 AUDIT portaliq: excluded 1359 -> 781, re-opened 578, tests added 0 [skip ci]
