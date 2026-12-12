@@ -13668,3 +13668,4 @@ MERGE PLEASE planninq#1552 (cov-pw-n10, 2026-12-12T13:12:10Z): Playwright kanban
 - 2026-12-12T13:19:11Z TAKEN (dossiq-c1) NOTE dossiq main vitest addAssignmentDialog.coverage.spec.js 4 reds. Lease dossiq-c1-dossiq-assignment-dialog-reds. [skip ci]
 - 2026-12-12T13:19Z or-unit-U01 size-service: PR 15113 files lib/Service/Portal/PortalTaskService.php lib/Service/Flow/FlowTriggerRenameCheck.php lib/Service/RedactionPolicy/DetectionPolicy.php php size>15 24.881% -> 24.825% [skip ci]
 - 2026-12-12T13:21Z or-unit-U11 complexity: PR 15116 files lib/Service/Flow/FlowNodeRightsGuard.php lib/Service/Credential/DeclarationValidator.php lib/Service/Rbac/RelationshipGrantDeclaration.php php complexity>5 10.06% -> 10.01% (230 -> 0 lines) [skip ci]
+- 2026-12-12T13:21Z or-unit-U07 size-service: PR 15117 files lib/Service/Retention/ExpiredObjectSweeper.php php size>15 24.885% -> 24.863%, >30 4.771% -> 4.763% [skip ci]
