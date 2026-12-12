@@ -29,7 +29,7 @@ const ACTIONS = [
 	['fetchKanbanBoard', [7, { _offset: 5 }]],
 	['fetchKanbanBoard', [7, { _offset: 0 }]],
 	['fetchKanbanBoard', [7, null]],
-	['fetchCalendarObjects', [7, '2026-01-01', '2026-01-31T23:59:59Z']],
+	['fetchCalendarObjects', [7, { rangeStart: '2026-01-01', rangeEnd: '2026-01-31T23:59:59Z' }]],
 ]
 
 const ANSWERS = [

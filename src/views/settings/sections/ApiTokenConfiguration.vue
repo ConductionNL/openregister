@@ -300,6 +300,49 @@ function failureMessage(error) {
 }
 
 /**
+ * The fixed parts of the two token cards: the provider's field prefix,
+ * display name, icon and an example token as input placeholder.
+ */
+const TOKEN_PROVIDERS = [
+	{ key: 'github', name: 'GitHub', icon: Github, placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+	{ key: 'gitlab', name: 'GitLab', icon: Gitlab, placeholder: 'glpat-xxxxxxxxxxxxxxxxxxxx' },
+]
+
+/**
+ * The tokens being edited and their stored values, all empty until loaded.
+ *
+ * @return {object} The token fields
+ */
+function tokenFields() {
+	return {
+		githubToken: '',
+		gitlabToken: '',
+		gitlabUrl: '',
+		originalGithubToken: '',
+		originalGitlabToken: '',
+		originalGitlabUrl: '',
+	}
+}
+
+/**
+ * The loading, saving and test state before anything ran.
+ *
+ * @return {object} The request state
+ */
+function requestState() {
+	return {
+		loading: false,
+		saving: false,
+		testingGithub: false,
+		testingGitlab: false,
+		saveMessage: '',
+		saveMessageType: 'success',
+		githubTestResult: null,
+		gitlabTestResult: null,
+	}
+}
+
+/**
  * API Token Configuration Component
  *
  * Manages GitHub and GitLab API tokens for configuration discovery
@@ -334,20 +377,8 @@ export default {
 		return {
 			// Token scope identifiers as GitHub and GitLab name them; shown verbatim.
 			scopeNames: { repo: 'repo', readApi: 'read_api', api: 'api' },
-			loading: false,
-			saving: false,
-			testingGithub: false,
-			testingGitlab: false,
-			githubToken: '',
-			gitlabToken: '',
-			gitlabUrl: '',
-			originalGithubToken: '',
-			originalGitlabToken: '',
-			originalGitlabUrl: '',
-			saveMessage: '',
-			saveMessageType: 'success',
-			githubTestResult: null,
-			gitlabTestResult: null,
+			...requestState(),
+			...tokenFields(),
 		}
 	},
 
@@ -360,26 +391,14 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tokenCards() {
-			return [
-				{
-					key: 'github',
-					id: 'github-token',
-					label: this.t('openregister', 'GitHub token'),
-					title: this.t('openregister', 'GitHub personal access token'),
-					icon: Github,
-					placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-					...this.tokenState('github', 'GitHub'),
-				},
-				{
-					key: 'gitlab',
-					id: 'gitlab-token',
-					label: this.t('openregister', 'GitLab token'),
-					title: this.t('openregister', 'GitLab personal access token'),
-					icon: Gitlab,
-					placeholder: 'glpat-xxxxxxxxxxxxxxxxxxxx',
-					...this.tokenState('gitlab', 'GitLab'),
-				},
-			]
+			return TOKEN_PROVIDERS.map(({ key, name, icon, placeholder }) => ({
+				key,
+				id: `${key}-token`,
+				...this.cardTexts(key),
+				icon,
+				placeholder,
+				...this.tokenState(key, name),
+			}))
 		},
 	},
 
@@ -389,6 +408,22 @@ export default {
 
 	methods: {
 		...saveMessageMethods,
+
+		/**
+		 * The label and title of a provider's token card.
+		 *
+		 * @spec exclude UI plumbing — the translated texts of a token card.
+		 * @param {string} key The provider, `github` or `gitlab`
+		 * @return {{label: string, title: string}} The texts
+		 */
+		cardTexts(key) {
+			const texts = {
+				github: [this.t('openregister', 'GitHub token'), this.t('openregister', 'GitHub personal access token')],
+				gitlab: [this.t('openregister', 'GitLab token'), this.t('openregister', 'GitLab personal access token')],
+			}
+			const [label, title] = texts[key]
+			return { label, title }
+		},
 
 		/**
 		 * The current and stored token, test state and handlers of a provider.
