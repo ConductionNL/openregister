@@ -1,0 +1,86 @@
+{
+ "app": "humaniq",
+ "sha": "4c08bd45",
+ "pct": 99.872,
+ "covered": 32093,
+ "total": 32134,
+ "gaps": {
+  "lib/Listener/RenderLeafListener.php": [
+   190,
+   224,
+   225,
+   226,
+   229,
+   230,
+   231,
+   235
+  ],
+  "lib/Middleware/Support/ApiPathAliases.php": [
+   114,
+   115,
+   228,
+   229,
+   230
+  ],
+  "lib/Service/LeaveCalendarService.php": [
+   408,
+   428,
+   451,
+   506
+  ],
+  "lib/AppInfo/ShellRegistrations.php": [
+   90,
+   96,
+   97
+  ],
+  "lib/Service/PayrollNetPayService.php": [
+   220,
+   221,
+   608
+  ],
+  "lib/Listener/TravelAmountListener.php": [
+   319,
+   335
+  ],
+  "lib/Service/AttendanceClockService.php": [
+   188,
+   189
+  ],
+  "lib/Service/DepartmentFiguresService.php": [
+   385,
+   400
+  ],
+  "lib/Service/IcalBusyParser.php": [
+   167,
+   266
+  ],
+  "lib/Service/PayrollGLPostService.php": [
+   207,
+   208
+  ],
+  "lib/Listener/LeaveApprovalListener.php": [
+   108
+  ],
+  "lib/Service/DeploymentPlanService.php": [
+   448
+  ],
+  "lib/Service/HoursRegisterGateway.php": [
+   128
+  ],
+  "lib/Service/LeaveCoverageWarning.php": [
+   117
+  ],
+  "lib/Service/ObligationsService.php": [
+   326
+  ],
+  "lib/Service/TransitionPaymentService.php": [
+   113
+  ],
+  "lib/Standards/Checks/NlCaoChecks.php": [
+   250
+  ],
+  "lib/Standards/Checks/NlTravelExpenseChecks.php": [
+   141
+  ]
+ }
+}
