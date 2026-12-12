@@ -31,7 +31,6 @@ use DateTime;
 use OCA\OpenRegister\Db\RuleRun;
 use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -118,7 +117,6 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 * @param IUserSession $userSession Names the actor whose write was evaluated.
 	 * @param IAppConfig $config Reads whether the detail log is on.
 	 * @param LoggerInterface $logger Reports a log write that failed.
-	 * @param IDBConnection|null $db Gives each write a savepoint of its own; null writes without one.
 	 *
 	 * @return void
 	 */
@@ -127,7 +125,6 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		private readonly IUserSession $userSession,
 		private readonly IAppConfig $config,
 		private readonly LoggerInterface $logger,
-		private readonly ?IDBConnection $db = null,
 	) {
 	}//end __construct()
 
@@ -211,7 +208,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		}
 
 		try {
-			$this->isolated(write: fn () => $this->stores->runs->insertAll(runs: $runs));
+			$this->stores->isolated(write: fn () => $this->stores->runs->insertAll(runs: $runs));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write ' . count($runs) . ' run rows at once, writing them one by one', failure: $e);
 			foreach ($held as $entry) {
@@ -261,7 +258,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		$ruleId = (string)$run->getRuleId();
 		$onto   = ($known[$ruleId] ?? null);
 		try {
-			$known[$ruleId] = $this->isolated(
+			$known[$ruleId] = $this->stores->isolated(
 				write: fn () => $this->stores->summaries->recordOnto(
 					known: $onto,
 					run: $run,
@@ -324,48 +321,18 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 			evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
 		);
 		try {
-			$this->isolated(write: $write);
+			$this->stores->isolated(write: $write);
 		} catch (Throwable) {
 			// Most often another save inserted this rule's first summary between
 			// the read and the insert: read again and write onto that row.
 			try {
-				$this->isolated(write: $write);
+				$this->stores->isolated(write: $write);
 			} catch (Throwable $e) {
 				$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
 			}
 		}
 	}//end recordSummary()
 
-	/**
-	 * Run one log write in a savepoint of its own, so a failure rolls back that write alone.
-	 *
-	 * Without a connection the write runs as it is. The failure still reaches
-	 * the caller, which reports it.
-	 *
-	 * @param callable(): T $write The write.
-	 *
-	 * @template T
-	 *
-	 * @return T What the write returns.
-	 *
-	 * @throws Throwable The write's failure, after its savepoint is rolled back.
-	 */
-	private function isolated(callable $write): mixed {
-		if ($this->db === null) {
-			return $write();
-		}
-
-		$this->db->beginTransaction();
-		try {
-			$result = $write();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
-
-		$this->db->commit();
-		return $result;
-	}//end isolated()
 
 	/**
 	 * The error a summary keeps: the engine's sentence, on an error verdict only.
@@ -392,7 +359,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 */
 	private function recordDetail(RuleRun $run, RuleTrace $trace): void {
 		try {
-			$this->isolated(write: fn () => $this->stores->runs->insert($this->detailRow(run: $run, trace: $trace)));
+			$this->stores->isolated(write: fn () => $this->stores->runs->insert($this->detailRow(run: $run, trace: $trace)));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write a run row for rule ' . $run->getRuleId(), failure: $e);
 		}

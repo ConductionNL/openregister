@@ -151,11 +151,10 @@ class RuleRunRecorderTest extends TestCase {
 		);
 
 		return new RuleRunRecorder(
-			stores: new RuleRunStores(runs: $runs, summaries: $summaryMapper),
+			stores: new RuleRunStores(runs: $runs, summaries: $summaryMapper, db: $db),
 			userSession: $this->createMock(IUserSession::class),
 			config: $config,
-			logger: $this->createMock(LoggerInterface::class),
-			db: $db
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end recorder()
@@ -235,11 +234,10 @@ class RuleRunRecorderTest extends TestCase {
 			}
 		);
 		$recorder = new RuleRunRecorder(
-			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper),
+			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper, db: $this->savepoints(calls: $calls)),
 			userSession: $this->createMock(IUserSession::class),
 			config: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => 'false']),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->savepoints(calls: $calls)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$recorder->record(subject: new RuleRunSubject(ruleId: 'calculation:lead:score', schemaSlug: 'lead'), trace: RuleTrace::fired());
@@ -265,11 +263,10 @@ class RuleRunRecorderTest extends TestCase {
 		$this->runMapper = $this->createMock(RuleRunMapper::class);
 		$this->runMapper->method('insert')->willThrowException(new RuntimeException('the run table is gone'));
 		$recorder = new RuleRunRecorder(
-			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper),
+			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper, db: $this->savepoints(calls: $calls)),
 			userSession: $this->createMock(IUserSession::class),
 			config: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '']),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->savepoints(calls: $calls)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$recorder->record(subject: new RuleRunSubject(ruleId: 'calculation:lead:score', schemaSlug: 'lead'), trace: RuleTrace::fired());
