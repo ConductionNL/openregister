@@ -56,6 +56,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
  */

@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
 class ExportHandlerObjectNodesTest extends TestCase {
 

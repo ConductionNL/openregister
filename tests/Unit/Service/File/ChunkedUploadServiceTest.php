@@ -49,6 +49,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\File\FileUpload
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
  */
 class ChunkedUploadServiceTest extends TestCase {
 

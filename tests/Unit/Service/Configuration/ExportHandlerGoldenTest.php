@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
 class ExportHandlerGoldenTest extends TestCase {
 
