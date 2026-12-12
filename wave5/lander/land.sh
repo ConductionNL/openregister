@@ -18,7 +18,7 @@
 # unit checks. A red tip is split in halves until the failing PRs are found and skipped. Each verified PR
 # then lands only if its branch merges with main without a code conflict and, with the generated files
 # regenerated on that merge, has byte for byte the tree of its step in the verified chain (the edge
-# baseline's generated_on stamp, a commit id, aside); otherwise it
+# baseline's generated_on stamp and the component map's row order aside); otherwise it
 # goes through the single-PR path. Every landing is a squash-merge at the pushed head, [skip ci].
 set -u
 REPO=ConductionNL/openregister
@@ -269,10 +269,14 @@ else
 			git checkout -q -B "$br" "origin/$br"
 			if merge_in "$MAIN" theirs "Merge origin/main into $br"; then
 				regen
-				# the edge baseline stamps the commit it was generated on: that line alone may differ, and then
-				# the step's copy is taken, so the landed tree is the verified one byte for byte
-				if git diff --quiet "$step" -- . ":!$CDB" && diff -q <(grep -v '"generated_on"' "$CDB") <(git show "$step:$CDB" | grep -v '"generated_on"') >/dev/null; then
-					git checkout -q "$step" -- "$CDB"
+				# the edge baseline stamps the commit it was generated on, and a union-merged component map
+				# orders its rows by merge direction: those two may differ only in that stamp and in row order,
+				# every other file byte for byte; then the step's copies are taken, so the landed tree is the
+				# verified one byte for byte
+				if git diff --quiet "$step" -- . ":!$CDB" ":!scripts/component-map.csv" \
+					&& diff -q <(grep -v '"generated_on"' "$CDB") <(git show "$step:$CDB" | grep -v '"generated_on"') >/dev/null \
+					&& diff -q <(sort scripts/component-map.csv) <(git show "$step:scripts/component-map.csv" | sort) >/dev/null; then
+					git checkout -q "$step" -- "$CDB" scripts/component-map.csv
 					if ! git diff --quiet HEAD -- $GEN; then git add $GEN; who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "$TRAILER"; fi
 					if git diff --quiet HEAD "$step"; then land "$p" "$br"; continue; fi
 				fi
