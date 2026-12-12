@@ -1787,6 +1787,8 @@ Reference/ObjectReferenceProvider.php,62,Reference,Platform,Platform/Reference/O
 Reference/ObjectTeamResourceProvider.php,,Reference,,,,,Core
 Reference/TeamResourceDeclaration.php,,Reference,,,,,Core
 Reference/TeamResourcePage.php,,Reference,,,,,Core
+Reference/TeamResourceQuery.php,,Reference,,,,,Core
+Reference/TeamResourceSlice.php,,Reference,,,,,Core
 Repair/AbstractRegisterImportStep.php,46,Repair,Platform,Platform/Repair/AbstractRegisterImportStep.php,0,,Platform
 Repair/AddObjectStateColumns.php,55,Repair,Platform,Platform/Repair/AddObjectStateColumns.php,0,,Platform
 Repair/AdminUserIds.php,,Repair,,,,,Core
