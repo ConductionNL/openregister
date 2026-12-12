@@ -3833,7 +3833,14 @@
         "A purpose with that code already exists": "A purpose with that code already exists",
         "Quality audit not found": "Quality audit not found",
         "Quality audit run not found": "Quality audit run not found",
-        "The record could not be exported.": "The record could not be exported."
+        "The record could not be exported.": "The record could not be exported.",
+        "Only a signed-in person can check a document.": "Only a signed-in person can check a document.",
+        "You cannot read this file.": "You cannot read this file.",
+        "Administrator privileges are required to access anonymisation backend settings": "Administrator privileges are required to access anonymisation backend settings",
+        "Administrator privileges are required to read the anonymisation pipeline": "Administrator privileges are required to read the anonymisation pipeline",
+        "Register or schema not found: %s": "Register or schema not found: %s",
+        "Invalid method; expected one of: %s": "Invalid method; expected one of: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Ja existeix una finalitat amb aquest codi",
         "Quality audit not found": "No s'ha trobat l'auditoria de qualitat",
         "Quality audit run not found": "No s'ha trobat l'execució de l'auditoria de qualitat",
-        "The record could not be exported.": "No s'ha pogut exportar el registre."
+        "The record could not be exported.": "No s'ha pogut exportar el registre.",
+        "Only a signed-in person can check a document.": "Només una persona que hagi iniciat la sessió pot revisar un document.",
+        "You cannot read this file.": "No pots llegir aquest fitxer.",
+        "Administrator privileges are required to access anonymisation backend settings": "Calen privilegis d'administrador per accedir a la configuració del backend d'anonimització",
+        "Administrator privileges are required to read the anonymisation pipeline": "Calen privilegis d'administrador per llegir el pipeline d'anonimització",
+        "Register or schema not found: %s": "No s'ha trobat el registre o l'esquema: %s",
+        "Invalid method; expected one of: %s": "Mètode no vàlid; s'esperava un de: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Aquest objecte encara es pot restaurar fins al %s. Destruir-lo abans requereix renunciar expressament al termini."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

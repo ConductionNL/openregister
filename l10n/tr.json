@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Bu koda sahip bir amaç zaten var",
         "Quality audit not found": "Kalite denetimi bulunamadı",
         "Quality audit run not found": "Kalite denetimi çalıştırması bulunamadı",
-        "The record could not be exported.": "Kayıt dışa aktarılamadı."
+        "The record could not be exported.": "Kayıt dışa aktarılamadı.",
+        "Only a signed-in person can check a document.": "Bir belgeyi yalnızca oturum açmış bir kişi kontrol edebilir.",
+        "You cannot read this file.": "Bu dosyayı okuyamazsınız.",
+        "Administrator privileges are required to access anonymisation backend settings": "Anonimleştirme arka uç ayarlarına erişmek için yönetici yetkileri gerekir",
+        "Administrator privileges are required to read the anonymisation pipeline": "Anonimleştirme hattını okumak için yönetici yetkileri gerekir",
+        "Register or schema not found: %s": "Kayıt veya şema bulunamadı: %s",
+        "Invalid method; expected one of: %s": "Geçersiz yöntem; şunlardan biri bekleniyordu: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Bu nesne %s tarihine kadar hâlâ geri yüklenebilir. Daha önce yok etmek için sürenin açıkça kaldırılması gerekir."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

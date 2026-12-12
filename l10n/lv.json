@@ -3837,7 +3837,14 @@
         "A purpose with that code already exists": "Nolūks ar šo kodu jau pastāv",
         "Quality audit not found": "Kvalitātes audits nav atrasts",
         "Quality audit run not found": "Kvalitātes audita izpilde nav atrasta",
-        "The record could not be exported.": "Ierakstu neizdevās eksportēt."
+        "The record could not be exported.": "Ierakstu neizdevās eksportēt.",
+        "Only a signed-in person can check a document.": "Dokumentu var pārbaudīt tikai pieteikusies persona.",
+        "You cannot read this file.": "Jūs nevarat lasīt šo failu.",
+        "Administrator privileges are required to access anonymisation backend settings": "Lai piekļūtu anonimizācijas aizmugursistēmas iestatījumiem, nepieciešamas administratora tiesības",
+        "Administrator privileges are required to read the anonymisation pipeline": "Lai lasītu anonimizācijas konveijeru, nepieciešamas administratora tiesības",
+        "Register or schema not found: %s": "Reģistrs vai shēma nav atrasta: %s",
+        "Invalid method; expected one of: %s": "Nederīga metode; tika gaidīta viena no: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šo objektu vēl var atjaunot līdz %s. Lai to iznīcinātu agrāk, no termiņa ir skaidri jāatsakās."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

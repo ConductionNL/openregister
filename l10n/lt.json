@@ -3837,7 +3837,14 @@
         "A purpose with that code already exists": "Tikslas su tokiu kodu jau yra",
         "Quality audit not found": "Kokybės auditas nerastas",
         "Quality audit run not found": "Kokybės audito vykdymas nerastas",
-        "The record could not be exported.": "Įrašo nepavyko eksportuoti."
+        "The record could not be exported.": "Įrašo nepavyko eksportuoti.",
+        "Only a signed-in person can check a document.": "Dokumentą patikrinti gali tik prisijungęs asmuo.",
+        "You cannot read this file.": "Negalite skaityti šio failo.",
+        "Administrator privileges are required to access anonymisation backend settings": "Norint pasiekti anonimizavimo posistemės nustatymus, reikia administratoriaus teisių",
+        "Administrator privileges are required to read the anonymisation pipeline": "Norint skaityti anonimizavimo srautą, reikia administratoriaus teisių",
+        "Register or schema not found: %s": "Registras arba schema nerasta: %s",
+        "Invalid method; expected one of: %s": "Netinkamas metodas; tikėtasi vieno iš: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Šį objektą dar galima atkurti iki %s. Norint jį sunaikinti anksčiau, reikia aiškiai atsisakyti termino."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

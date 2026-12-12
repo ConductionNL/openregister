@@ -3840,7 +3840,14 @@
         "A purpose with that code already exists": "Мэта з такім кодам ужо існуе",
         "Quality audit not found": "Аўдыт якасці не знойдзены",
         "Quality audit run not found": "Запуск аўдыту якасці не знойдзены",
-        "The record could not be exported.": "Не ўдалося экспартаваць запіс."
+        "The record could not be exported.": "Не ўдалося экспартаваць запіс.",
+        "Only a signed-in person can check a document.": "Праверыць дакумент можа толькі асоба, якая ўвайшла ў сістэму.",
+        "You cannot read this file.": "Вы не можаце чытаць гэты файл.",
+        "Administrator privileges are required to access anonymisation backend settings": "Для доступу да налад сэрвісу ананімізацыі патрэбныя правы адміністратара",
+        "Administrator privileges are required to read the anonymisation pipeline": "Для чытання канвеера ананімізацыі патрэбныя правы адміністратара",
+        "Register or schema not found: %s": "Рэестр або схема не знойдзены: %s",
+        "Invalid method; expected one of: %s": "Недапушчальны метад; чакаецца адзін з: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Гэты аб'ект яшчэ можна аднавіць да %s. Каб знішчыць яго раней, трэба яўна адмовіцца ад тэрміну."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

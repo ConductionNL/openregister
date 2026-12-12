@@ -3840,7 +3840,14 @@
         "A purpose with that code already exists": "Cel o tym kodzie już istnieje",
         "Quality audit not found": "Nie znaleziono audytu jakości",
         "Quality audit run not found": "Nie znaleziono przebiegu audytu jakości",
-        "The record could not be exported.": "Nie udało się wyeksportować rekordu."
+        "The record could not be exported.": "Nie udało się wyeksportować rekordu.",
+        "Only a signed-in person can check a document.": "Tylko zalogowana osoba może sprawdzić dokument.",
+        "You cannot read this file.": "Nie możesz odczytać tego pliku.",
+        "Administrator privileges are required to access anonymisation backend settings": "Dostęp do ustawień zaplecza anonimizacji wymaga uprawnień administratora",
+        "Administrator privileges are required to read the anonymisation pipeline": "Odczyt potoku anonimizacji wymaga uprawnień administratora",
+        "Register or schema not found: %s": "Nie znaleziono rejestru lub schematu: %s",
+        "Invalid method; expected one of: %s": "Nieprawidłowa metoda; oczekiwano jednej z: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Ten obiekt można jeszcze przywrócić do %s. Zniszczenie go wcześniej wymaga wyraźnego zrzeczenia się terminu."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

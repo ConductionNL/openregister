@@ -3834,7 +3834,14 @@
         "A purpose with that code already exists": "Käyttötarkoitus tällä koodilla on jo olemassa",
         "Quality audit not found": "Laatutarkastusta ei löytynyt",
         "Quality audit run not found": "Laatutarkastuksen ajoa ei löytynyt",
-        "The record could not be exported.": "Tietuetta ei voitu viedä."
+        "The record could not be exported.": "Tietuetta ei voitu viedä.",
+        "Only a signed-in person can check a document.": "Vain sisäänkirjautunut henkilö voi tarkistaa asiakirjan.",
+        "You cannot read this file.": "Et voi lukea tätä tiedostoa.",
+        "Administrator privileges are required to access anonymisation backend settings": "Anonymisointitaustajärjestelmän asetuksiin tarvitaan ylläpitäjän oikeudet",
+        "Administrator privileges are required to read the anonymisation pipeline": "Anonymisointiputken lukemiseen tarvitaan ylläpitäjän oikeudet",
+        "Register or schema not found: %s": "Rekisteriä tai skeemaa ei löytynyt: %s",
+        "Invalid method; expected one of: %s": "Virheellinen menetelmä; odotettiin yhtä seuraavista: %s",
+        "This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.": "Tämän objektin voi vielä palauttaa %s asti. Sen tuhoaminen ennen sitä edellyttää, että määräajasta luovutaan nimenomaisesti."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
