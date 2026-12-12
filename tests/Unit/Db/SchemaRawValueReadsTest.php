@@ -26,6 +26,7 @@ use ReflectionProperty;
  * name a schema prints as.
  *
  * @covers \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  */
 final class SchemaRawValueReadsTest extends TestCase {
 

@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Service\ShareRequest
+ * @uses   \OCA\OpenRegister\Service\ShareListingRun
  */
 class ShareLinkServiceEdgeTest extends TestCase {
 
