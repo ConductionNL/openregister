@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use DateTime;
@@ -73,7 +74,7 @@ class ImageRedactionService {
 	 * @param GdprEntityMapperInterface     $entities  The entities.
 	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
 	 * @param OcrWordLocator              $locator   Finds values among OCR words.
-	 * @param ImageBurner                 $burner    Burns regions into pixels.
+	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
@@ -90,7 +91,7 @@ class ImageRedactionService {
 		private readonly GdprEntityMapperInterface $entities,
 		private readonly ImageRegionDetectorRegistry $detectors,
 		private readonly OcrWordLocator $locator,
-		private readonly ImageBurner $burner,
+		private readonly ImageBurnerInterface $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
 		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
@@ -348,7 +349,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
-		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
+		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurnerInterface::PDF_TYPE;
 	}//end burnsEmbeddedImages()
 
 	/**
@@ -371,7 +372,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		if ($mimeType === ImageBurner::PDF_TYPE) {
+		if ($mimeType === ImageBurnerInterface::PDF_TYPE) {
 			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 

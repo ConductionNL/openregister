@@ -671,6 +671,9 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
 		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
 			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
+		// The image burner the image redaction service and the office media burner (Files) burn regions with (Y58).
+		\OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface::class
+			=> \OCA\OpenRegister\Service\File\ImageBurner::class,
 		// The Core ports of core.md section 3.2 (X17): one Core class each, same shared instance as its existing aliases.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface::class => \OCA\OpenRegister\Service\Object\DraftFinder::class,
