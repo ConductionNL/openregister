@@ -120,9 +120,8 @@ class GroupRightsReconciler {
 		$removed = [];
 		$present = [];
 		foreach ($live as $rule) {
-			$group = $this->rights->groupOf(rule: $rule);
 			$key = $this->rights->ruleKey(rule: $rule);
-			if ($group !== null && in_array($group, $managed, true) === true && in_array($key, $declaredKeys, true) === false) {
+			if ($this->isManaged(rule: $rule, managed: $managed) === true && in_array($key, $declaredKeys, true) === false) {
 				$removed[] = $rule;
 				continue;
 			}
@@ -131,17 +130,45 @@ class GroupRightsReconciler {
 			$present[] = $key;
 		}
 
-		$restored = [];
-		foreach ($declared as $index => $rule) {
-			if (in_array($declaredKeys[$index], $present, true) === false) {
-				$rules[] = $rule;
-				$restored[] = $rule;
-				$present[] = $declaredKeys[$index];
+		$restored = $this->missingRules(declared: $declared, present: $present);
+
+		return ['rules' => array_merge($rules, $restored), 'restored' => $restored, 'removed' => $removed];
+	}//end repairRules()
+
+	/**
+	 * Whether a rule names one of the groups an app declares.
+	 *
+	 * @param mixed    $rule    The rule.
+	 * @param string[] $managed The groups the app declares.
+	 *
+	 * @return bool True when the rule's group is managed by the app.
+	 */
+	private function isManaged(mixed $rule, array $managed): bool {
+		$group = $this->rights->groupOf(rule: $rule);
+
+		return $group !== null && in_array($group, $managed, true) === true;
+	}//end isManaged()
+
+	/**
+	 * The declared rules whose key is not present yet, in declared order and each key once.
+	 *
+	 * @param list<mixed> $declared The declared rules.
+	 * @param string[]    $present  The keys of the rules that are kept.
+	 *
+	 * @return list<mixed> The rules to restore.
+	 */
+	private function missingRules(array $declared, array $present): array {
+		$missing = [];
+		foreach ($declared as $rule) {
+			$key = $this->rights->ruleKey(rule: $rule);
+			if (in_array($key, $present, true) === false) {
+				$missing[] = $rule;
+				$present[] = $key;
 			}
 		}
 
-		return ['rules' => $rules, 'restored' => $restored, 'removed' => $removed];
-	}//end repairRules()
+		return $missing;
+	}//end missingRules()
 
 	/**
 	 * Repair one authorization block for the groups an app declares.
@@ -158,14 +185,9 @@ class GroupRightsReconciler {
 		$block = $live;
 		$changes = [];
 		$emptied = [];
-		$actions = array_unique(array_merge(array_keys($live), array_keys($declared)));
-		foreach ($actions as $action) {
-			if (self::isRightsAction(action: $action, live: $live) === false) {
-				continue;
-			}
-
+		foreach (self::rightsActions(live: $live, declared: $declared) as $action) {
 			$repair = $this->repairRules(live: array_values($live[$action] ?? []), declared: ($declared[$action] ?? []), managed: $managed);
-			if ($repair['restored'] === [] && $repair['removed'] === []) {
+			if (self::isUnchanged(repair: $repair) === true) {
 				continue;
 			}
 
@@ -176,20 +198,74 @@ class GroupRightsReconciler {
 				$emptied[] = $action;
 			}
 
-			$changes = array_merge(
-				$changes,
-				$this->describe(rules: $repair['restored'], action: $action, direction: self::RESTORED),
-				$this->describe(rules: $repair['removed'], action: $action, direction: self::REMOVED)
-			);
+			$changes = array_merge($changes, $this->describeRepair(repair: $repair, action: $action));
 		}//end foreach
 
-		if ($block === [] && $emptied !== []) {
-			// An empty block is open to everyone: the emptied actions stay as empty lists, refused to all.
-			$block = array_fill_keys($emptied, []);
+		return ['block' => self::closeEmptied(block: $block, emptied: $emptied), 'changes' => $changes];
+	}//end repairBlock()
+
+	/**
+	 * The keys of a live or declared block that hold rules, live order first.
+	 *
+	 * @param array<string, mixed>       $live     The live block.
+	 * @param array<string, list<mixed>> $declared The declared rights, by action.
+	 *
+	 * @return list<mixed> The actions whose rules may be repaired.
+	 */
+	private static function rightsActions(array $live, array $declared): array {
+		$actions = [];
+		foreach (array_unique(array_merge(array_keys($live), array_keys($declared))) as $action) {
+			if (self::isRightsAction(action: $action, live: $live) === true) {
+				$actions[] = $action;
+			}
 		}
 
-		return ['block' => $block, 'changes' => $changes];
-	}//end repairBlock()
+		return $actions;
+	}//end rightsActions()
+
+	/**
+	 * Whether a repair of one action restored and removed nothing.
+	 *
+	 * @param array{rules: list<mixed>, restored: list<mixed>, removed: list<mixed>} $repair The repair.
+	 *
+	 * @return bool True when nothing changed.
+	 */
+	private static function isUnchanged(array $repair): bool {
+		return $repair['restored'] === [] && $repair['removed'] === [];
+	}//end isUnchanged()
+
+	/**
+	 * An emptied block keeps its emptied actions as empty lists.
+	 *
+	 * An empty block is open to everyone: the emptied actions stay as empty lists, refused to all.
+	 *
+	 * @param array<string, mixed> $block   The repaired block.
+	 * @param list<string>         $emptied The actions that went back to absent.
+	 *
+	 * @return array<string, mixed> The block to store.
+	 */
+	private static function closeEmptied(array $block, array $emptied): array {
+		if ($block === [] && $emptied !== []) {
+			return array_fill_keys($emptied, []);
+		}
+
+		return $block;
+	}//end closeEmptied()
+
+	/**
+	 * The changes of one repaired action: restored rules first, then removed ones.
+	 *
+	 * @param array{rules: list<mixed>, restored: list<mixed>, removed: list<mixed>} $repair The repair.
+	 * @param string                                                                $action The action.
+	 *
+	 * @return list<array{group: string, action: string, direction: string}>
+	 */
+	private function describeRepair(array $repair, string $action): array {
+		return array_merge(
+			$this->describe(rules: $repair['restored'], action: $action, direction: self::RESTORED),
+			$this->describe(rules: $repair['removed'], action: $action, direction: self::REMOVED)
+		);
+	}//end describeRepair()
 
 	/**
 	 * Whether a block key holds rules: an action, not the role map or a flag such as `public: true`.
@@ -276,28 +352,55 @@ class GroupRightsReconciler {
 	 * @return list<array{kind: string, slug: string, entity: Register|Schema}>
 	 */
 	private function liveOwners(string $appId, array $rights): array {
+		return array_merge(
+			$this->liveSchemas(appId: $appId, slugs: array_keys($rights['schemas'] ?? [])),
+			$this->liveRegisters(appId: $appId, slugs: array_map('strval', array_keys($rights['registers'] ?? [])))
+		);
+	}//end liveOwners()
+
+	/**
+	 * The live schemas of an app with the declared slugs, each looked up within the app.
+	 *
+	 * @param string       $appId The app.
+	 * @param list<mixed>  $slugs The declared schema slugs.
+	 *
+	 * @return list<array{kind: string, slug: string, entity: Schema}>
+	 */
+	private function liveSchemas(string $appId, array $slugs): array {
 		$owners = [];
-		foreach (array_keys($rights['schemas'] ?? []) as $slug) {
+		foreach ($slugs as $slug) {
 			$schema = $this->sources->schemaMapper->findByApplicationAndSlug((string)$slug, $appId);
 			if ($schema !== null) {
 				$owners[] = ['kind' => 'schema', 'slug' => (string)$slug, 'entity' => $schema];
 			}
 		}
 
-		$registerSlugs = array_map('strval', array_keys($rights['registers'] ?? []));
-		if ($registerSlugs === []) {
-			return $owners;
+		return $owners;
+	}//end liveSchemas()
+
+	/**
+	 * The live registers of an app whose lower-cased slug is declared.
+	 *
+	 * @param string   $appId The app.
+	 * @param string[] $slugs The declared register slugs.
+	 *
+	 * @return list<array{kind: string, slug: string, entity: Register}>
+	 */
+	private function liveRegisters(string $appId, array $slugs): array {
+		if ($slugs === []) {
+			return [];
 		}
 
+		$owners = [];
 		foreach ($this->sources->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
 			$slug = strtolower((string)$register->getSlug());
-			if ($register->getApplication() === $appId && in_array($slug, $registerSlugs, true) === true) {
+			if ($register->getApplication() === $appId && in_array($slug, $slugs, true) === true) {
 				$owners[] = ['kind' => 'register', 'slug' => $slug, 'entity' => $register];
 			}
 		}
 
 		return $owners;
-	}//end liveOwners()
+	}//end liveRegisters()
 
 	/**
 	 * Each app's stored declaration: its groups and the rights it gives them.
@@ -313,25 +416,56 @@ class GroupRightsReconciler {
 			}
 
 			$appId = substr($key, strlen(DeclaredGroupRights::PREFIX));
-			$rights = json_decode($config->getValueString('openregister', $key, ''), true);
-			$groups = json_decode($config->getValueString('openregister', GroupReconciler::DECLARED_GROUPS_PREFIX . $appId, '[]'), true);
-			if ($appId === '' || is_array($rights) === false || is_array($groups) === false || $groups === []) {
-				continue;
+			$declaration = $this->storedDeclaration(appId: $appId, key: $key);
+			if ($declaration !== null) {
+				$declarations[$appId] = $declaration;
 			}
-
-			$managed = array_values(array_filter($groups, 'is_string'));
-			$declarations[$appId] = [
-				'groups' => $managed,
-				'rights' => $this->runtime->addTo(
-					appId: $appId,
-					rights: ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
-					managed: $managed
-				),
-			];
-		}//end foreach
+		}
 
 		return $declarations;
 	}//end storedDeclarations()
+
+	/**
+	 * One app's stored declaration, or null when its rights or groups are missing or malformed.
+	 *
+	 * @param string $appId The app.
+	 * @param string $key   The app config key holding its rights.
+	 *
+	 * @return array{groups: string[], rights: array<string, mixed>}|null The declaration.
+	 */
+	private function storedDeclaration(string $appId, string $key): ?array {
+		$config = $this->sources->appConfig;
+		$rights = json_decode($config->getValueString('openregister', $key, ''), true);
+		$managed = $this->storedGroups(appId: $appId);
+		if ($appId === '' || is_array($rights) === false || $managed === null) {
+			return null;
+		}
+
+		return [
+			'groups' => $managed,
+			'rights' => $this->runtime->addTo(
+				appId: $appId,
+				rights: ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
+				managed: $managed
+			),
+		];
+	}//end storedDeclaration()
+
+	/**
+	 * The string groups an app stored as its declared groups, or null when none are stored.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return string[]|null The groups.
+	 */
+	private function storedGroups(string $appId): ?array {
+		$groups = json_decode($this->sources->appConfig->getValueString('openregister', GroupReconciler::DECLARED_GROUPS_PREFIX . $appId, '[]'), true);
+		if (is_array($groups) === false || $groups === []) {
+			return null;
+		}
+
+		return array_values(array_filter($groups, 'is_string'));
+	}//end storedGroups()
 
 	/**
 	 * One change per rule, naming its group.

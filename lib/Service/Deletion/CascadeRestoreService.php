@@ -138,6 +138,27 @@ class CascadeRestoreService {
 	 */
 	public function preview(ObjectEntity $root, ?DateTimeImmutable $now=null): CascadeRestorePlan {
 		$rootUuid = (string)$root->getUuid();
+		$rows     = $this->cascadeEvidence(rootUuid: $rootUuid);
+		$found    = $this->foundObjects(rows: $rows, rootUuid: $rootUuid);
+		$items    = [];
+		foreach (self::distinctRows(rows: $rows, rootUuid: $rootUuid) as $row) {
+			$uuid    = (string)$row->getObjectUuid();
+			$items[] = $this->classify(row: $row, object: ($found[$uuid] ?? null), root: $root, now: ($now ?? new DateTimeImmutable()));
+		}
+
+		return new CascadeRestorePlan(root: $rootUuid, cascadeKnown: $rows !== [], items: $items);
+	}//end preview()
+
+	/**
+	 * The audit entries a delete of the root wrote for the objects it acted on.
+	 *
+	 * @param string $rootUuid The root.
+	 *
+	 * @return list<AuditRecordInterface> The cascade evidence.
+	 *
+	 * @throws CascadeRestoreRefusedException 409 when the cascade is over {@see self::MAX_ROWS}.
+	 */
+	private function cascadeEvidence(string $rootUuid): array {
 		$rows = $this->auditTrails->findTriggeredActions(
 			triggerObject: $rootUuid,
 			options: new ActionLookupOptions(
@@ -149,9 +170,20 @@ class CascadeRestoreService {
 			throw CascadeRestoreRefusedException::tooLarge(cap: self::MAX_ROWS);
 		}
 
-		$found = $this->foundObjects(rows: $rows, rootUuid: $rootUuid);
-		$items = [];
-		$seen  = [];
+		return $rows;
+	}//end cascadeEvidence()
+
+	/**
+	 * The rows naming an object other than the root, each object, action and property once.
+	 *
+	 * @param list<AuditRecordInterface> $rows     The cascade evidence.
+	 * @param string                     $rootUuid The root.
+	 *
+	 * @return list<AuditRecordInterface> The first row of each.
+	 */
+	private static function distinctRows(array $rows, string $rootUuid): array {
+		$distinct = [];
+		$seen     = [];
 		foreach ($rows as $row) {
 			$uuid = (string)$row->getObjectUuid();
 			$key  = $uuid.'|'.$row->getAction().'|'.(string)(($row->getChanged() ?? [])['property'] ?? '');
@@ -160,11 +192,11 @@ class CascadeRestoreService {
 			}
 
 			$seen[$key] = true;
-			$items[]    = $this->classify(row: $row, object: ($found[$uuid] ?? null), root: $root, now: ($now ?? new DateTimeImmutable()));
+			$distinct[] = $row;
 		}
 
-		return new CascadeRestorePlan(root: $rootUuid, cascadeKnown: $rows !== [], items: $items);
-	}//end preview()
+		return $distinct;
+	}//end distinctRows()
 
 	/**
 	 * Restore the object and, unless told not to, what its delete cascaded to, as one act.
@@ -197,24 +229,48 @@ class CascadeRestoreService {
 		$this->db->beginTransaction();
 		try {
 			$this->objects->restoreObject(uuid: (string)$root->getUuid());
-			$dependants = [];
-			foreach ($plan->ofClass(class: self::CLASS_RESTORE) as $item) {
-				$dependants[] = $this->objects->restoreObject(uuid: $item->uuid);
-			}
-
-			$relinks = $plan->ofClass(class: self::CLASS_RELINK);
-			foreach ($relinks as $item) {
-				$this->relink(item: $item);
-			}
-
+			$dependants = $this->restoreDependants(plan: $plan);
+			$relinked   = $this->relinkAll(plan: $plan);
 			$this->db->commit();
 		} catch (Throwable $failure) {
 			$this->db->rollBack();
 			throw $failure;
 		}
 
-		return new CascadeRestoreResult(dependants: $dependants, relinked: count($relinks), plan: $plan);
+		return new CascadeRestoreResult(dependants: $dependants, relinked: $relinked, plan: $plan);
 	}//end restore()
+
+	/**
+	 * Restore every dependant the plan classes `restore`.
+	 *
+	 * @param CascadeRestorePlan $plan The plan.
+	 *
+	 * @return list<mixed> The restored dependants.
+	 */
+	private function restoreDependants(CascadeRestorePlan $plan): array {
+		$dependants = [];
+		foreach ($plan->ofClass(class: self::CLASS_RESTORE) as $item) {
+			$dependants[] = $this->objects->restoreObject(uuid: $item->uuid);
+		}
+
+		return $dependants;
+	}//end restoreDependants()
+
+	/**
+	 * Put back every reference the plan classes `relink`.
+	 *
+	 * @param CascadeRestorePlan $plan The plan.
+	 *
+	 * @return int How many references were put back.
+	 */
+	private function relinkAll(CascadeRestorePlan $plan): int {
+		$relinks = $plan->ofClass(class: self::CLASS_RELINK);
+		foreach ($relinks as $item) {
+			$this->relink(item: $item);
+		}
+
+		return count($relinks);
+	}//end relinkAll()
 
 	/**
 	 * Put one cleared reference back through the patch path, so validation, events and the audit apply.
@@ -246,6 +302,28 @@ class CascadeRestoreService {
 	 * @return array<string, ObjectEntity> The objects that still exist, deleted or not.
 	 */
 	private function foundObjects(array $rows, string $rootUuid): array {
+		$uuids = self::dependantUuids(rows: $rows, rootUuid: $rootUuid);
+		if ($uuids === []) {
+			return [];
+		}
+
+		$found = [];
+		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: true) as $object) {
+			$found[(string)$object->getUuid()] = $object;
+		}
+
+		return $found;
+	}//end foundObjects()
+
+	/**
+	 * The distinct uuids the rows name, other than the root.
+	 *
+	 * @param list<AuditRecordInterface> $rows     The cascade evidence.
+	 * @param string                     $rootUuid The root.
+	 *
+	 * @return list<array-key> The uuids, in first-seen order.
+	 */
+	private static function dependantUuids(array $rows, string $rootUuid): array {
 		$uuids = [];
 		foreach ($rows as $row) {
 			$uuid = (string)$row->getObjectUuid();
@@ -254,17 +332,8 @@ class CascadeRestoreService {
 			}
 		}
 
-		if ($uuids === []) {
-			return [];
-		}
-
-		$found = [];
-		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: array_keys($uuids), includeDeleted: true) as $object) {
-			$found[(string)$object->getUuid()] = $object;
-		}
-
-		return $found;
-	}//end foundObjects()
+		return array_keys($uuids);
+	}//end dependantUuids()
 
 	/**
 	 * The class of one object the delete acted on.
@@ -344,11 +413,9 @@ class CascadeRestoreService {
 		$current = ($object->getObject()[$property] ?? null);
 		$relinkTo = self::relinkValue(action: (string)$row->getAction(), changed: $changed, current: $current);
 		if ($relinkTo === self::NOT_RELINKABLE) {
-			if (self::alreadyLinked(current: $current, previous: $previous) === true) {
-				return $this->item(object: $object, class: self::CLASS_ALREADY, reason: 'the reference is back already', property: $property);
-			}
+			[$class, $reason] = self::notRelinked(current: $current, previous: $previous);
 
-			return $this->item(object: $object, class: self::CLASS_CHANGED, reason: 'the field was changed since the delete', property: $property);
+			return $this->item(object: $object, class: $class, reason: $reason, property: $property);
 		}
 
 		$item = $this->item(
@@ -361,6 +428,22 @@ class CascadeRestoreService {
 
 		return $this->writable(item: $item, object: $object);
 	}//end classifySurvivor()
+
+	/**
+	 * The class and reason of a survivor whose field no longer holds what the delete wrote.
+	 *
+	 * @param mixed $current  The field's value now.
+	 * @param mixed $previous The reference the delete cleared.
+	 *
+	 * @return array{0: string, 1: string} The class and the reason.
+	 */
+	private static function notRelinked(mixed $current, mixed $previous): array {
+		if (self::alreadyLinked(current: $current, previous: $previous) === true) {
+			return [self::CLASS_ALREADY, 'the reference is back already'];
+		}
+
+		return [self::CLASS_CHANGED, 'the field was changed since the delete'];
+	}//end notRelinked()
 
 	/**
 	 * The value a relink writes, or {@see self::NOT_RELINKABLE}.
