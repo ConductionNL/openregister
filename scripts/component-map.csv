@@ -5618,6 +5618,7 @@ Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
 Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
+Command/CredentialSharesRun.php,,Command,,,,,Core
 Service/Sharing/CredentialShareGrantMigration.php,,Service,,,,,Core
 Kernel/Contracts/SchemaEditHistoryInterface.php,,Kernel,,,,,Kernel
 Service/Audit/SchemaEditHistory.php,,Service,,,,,Compliance

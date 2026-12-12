@@ -95,26 +95,53 @@ final class ClassAliasMap {
 			return new self(entries: []);
 		}
 
+		$entries = [];
+		foreach (self::readAliases(path: $path) as $old => $entry) {
+			$entries[(string) $old] = self::entryFrom(old: (string) $old, entry: $entry);
+		}
+
+		return new self(entries: $entries);
+	}//end fromFile()
+
+	/**
+	 * The `aliases` object of a map file.
+	 *
+	 * @param string $path The JSON file.
+	 *
+	 * @return array<array-key, mixed>
+	 *
+	 * @throws UnexpectedValueException When the file has no aliases object.
+	 */
+	private static function readAliases(string $path): array {
 		$data = json_decode((string) file_get_contents($path), true);
 		if (is_array($data) === false || is_array($data['aliases'] ?? null) === false) {
 			throw new UnexpectedValueException('The class alias map has no "aliases" object: '.$path);
 		}
 
-		$entries = [];
-		foreach ($data['aliases'] as $old => $entry) {
-			if (is_array($entry) === false || is_string($entry['class'] ?? null) === false) {
-				throw new UnexpectedValueException('The class alias map entry for '.$old.' names no class.');
-			}
+		return $data['aliases'];
+	}//end readAliases()
 
-			$entries[(string) $old] = [
-				'class'   => $entry['class'],
-				'eager'   => ($entry['eager'] ?? false) === true,
-				'service' => ($entry['service'] ?? true) === true,
-			];
+	/**
+	 * One entry of a map file, with its flags defaulted: lazy, and a container alias.
+	 *
+	 * @param string $old   The old name.
+	 * @param mixed  $entry The entry as read from the file.
+	 *
+	 * @return array{class: string, eager: bool, service: bool}
+	 *
+	 * @throws UnexpectedValueException When the entry names no class.
+	 */
+	private static function entryFrom(string $old, mixed $entry): array {
+		if (is_array($entry) === false || is_string($entry['class'] ?? null) === false) {
+			throw new UnexpectedValueException('The class alias map entry for '.$old.' names no class.');
 		}
 
-		return new self(entries: $entries);
-	}//end fromFile()
+		return [
+			'class'   => $entry['class'],
+			'eager'   => ($entry['eager'] ?? false) === true,
+			'service' => ($entry['service'] ?? true) === true,
+		];
+	}//end entryFrom()
 
 	/**
 	 * The entries of this map.
@@ -151,6 +178,20 @@ final class ClassAliasMap {
 	 * @return void
 	 */
 	public function aliasClasses(): void {
+		$eager = $this->queueLazyEntries();
+		if ($eager === []) {
+			return;
+		}
+
+		self::aliasEager(eager: $eager);
+	}//end aliasClasses()
+
+	/**
+	 * Hand this map's lazy entries to the autoloader and return its eager ones.
+	 *
+	 * @return array<string, string> Eager old name => new name.
+	 */
+	private function queueLazyEntries(): array {
 		$eager = [];
 		foreach ($this->entries as $old => $entry) {
 			if ($entry['eager'] === true) {
@@ -161,15 +202,32 @@ final class ClassAliasMap {
 			self::$lazy[$old] = $entry['class'];
 		}
 
+		self::registerLazyAutoloader();
+		return $eager;
+	}//end queueLazyEntries()
+
+	/**
+	 * Register the autoloader for good once there is a lazy entry to serve.
+	 *
+	 * @return void
+	 */
+	private static function registerLazyAutoloader(): void {
 		if (self::$lazy !== [] && self::$autoloaderRegistered === false) {
 			spl_autoload_register([self::class, 'autoload']);
 			self::$autoloaderRegistered = true;
 		}
+	}//end registerLazyAutoloader()
 
-		if ($eager === []) {
-			return;
-		}
-
+	/**
+	 * Alias the eager entries while the autoloader also serves them.
+	 *
+	 * Without a lazy entry the autoloader is registered only for this pass.
+	 *
+	 * @param array<string, string> $eager Old name => new name.
+	 *
+	 * @return void
+	 */
+	private static function aliasEager(array $eager): void {
 		$temporary = (self::$autoloaderRegistered === false);
 		if ($temporary === true) {
 			spl_autoload_register([self::class, 'autoload']);
@@ -177,16 +235,14 @@ final class ClassAliasMap {
 
 		self::$pending = $eager;
 		try {
-			foreach ($eager as $old => $new) {
-				self::alias(old: $old, new: $new);
-			}
+			array_walk($eager, static fn (string $new, string $old) => self::alias(old: $old, new: $new));
 		} finally {
 			self::$pending = [];
 			if ($temporary === true) {
 				spl_autoload_unregister([self::class, 'autoload']);
 			}
 		}
-	}//end aliasClasses()
+	}//end aliasEager()
 
 	/**
 	 * Register each service entry's old name as a container alias of the new one, and the map itself.

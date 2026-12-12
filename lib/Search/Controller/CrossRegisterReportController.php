@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Controller;
 
+use Closure;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -56,6 +57,18 @@ class CrossRegisterReportController extends Controller {
 	 * @var list<string>
 	 */
 	private const INTERVALS = ['hour', 'day', 'week', 'month', 'quarter', 'year'];
+
+	/**
+	 * The fixed part of every pair's time-series query: a plain count.
+	 *
+	 * @var array{metric: string, metricField: null, filter: array{}, cumulative: false}
+	 */
+	private const SERIES_COUNT_INPUT = [
+		'metric' => AggregationQuery::METRIC_COUNT,
+		'metricField' => null,
+		'filter' => [],
+		'cumulative' => false,
+	];
 
 	/**
 	 * Constructor.
@@ -95,17 +108,38 @@ class CrossRegisterReportController extends Controller {
 			$metric = AggregationQuery::METRIC_COUNT;
 		}
 
-		$field = trim((string)$this->request->getParam('field', ''));
-		if ($field === '') {
-			$field = null;
-		}
-		$registers = array_values(
-			array_filter(array_map('trim', explode(',', (string)$this->request->getParam('registers', ''))), static fn (string $ref): bool => $ref !== '')
-		);
-
+		$registers = $this->registerRefs();
 		$interval = strtolower(trim((string)$this->request->getParam('interval', '')));
 		if ($interval !== '') {
 			return $this->series(metric: $metric, registers: $registers, interval: $interval);
+		}
+
+		return $this->totals(metric: $metric, registers: $registers);
+	}//end aggregate()
+
+	/**
+	 * The register refs of `registers=a,b`, every register when empty.
+	 *
+	 * @return array<int, string>
+	 */
+	private function registerRefs(): array {
+		$refs = array_map('trim', explode(',', (string)$this->request->getParam('registers', '')));
+
+		return array_values(array_filter($refs, static fn (string $ref): bool => $ref !== ''));
+	}//end registerRefs()
+
+	/**
+	 * The metric in total with a breakdown per register.
+	 *
+	 * @param string             $metric    The requested metric.
+	 * @param array<int, string> $registers The register refs, every register when empty.
+	 *
+	 * @return JSONResponse
+	 */
+	private function totals(string $metric, array $registers): JSONResponse {
+		$field = trim((string)$this->request->getParam('field', ''));
+		if ($field === '') {
+			$field = null;
 		}
 
 		try {
@@ -115,7 +149,7 @@ class CrossRegisterReportController extends Controller {
 		}
 
 		return new JSONResponse($totals + ['metric' => $metric, 'field' => $field]);
-	}//end aggregate()
+	}//end totals()
 
 	/**
 	 * The count time series, one series per register.
@@ -127,42 +161,79 @@ class CrossRegisterReportController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function series(string $metric, array $registers, string $interval): JSONResponse {
-		$groupBy = trim((string)$this->request->getParam('groupBy', '@self.created'));
+		$refusal = $this->seriesRefusal(metric: $metric, interval: $interval);
+		if ($refusal !== null) {
+			return new JSONResponse(['error' => $refusal], Http::STATUS_BAD_REQUEST);
+		}
+
+		$range = $this->seriesRange(interval: $interval);
+		$queryFor = $this->seriesQueryFor(interval: $interval, range: $range);
+		$result = $this->report->series(registerRefs: $registers, gap: $interval, range: $range, queryFor: $queryFor);
+
+		return new JSONResponse($result + ['metric' => $metric, 'interval' => $interval]);
+	}//end series()
+
+	/**
+	 * Why a time series cannot be answered, or null when it can.
+	 *
+	 * @param string $metric   The requested metric; only count is accepted.
+	 * @param string $interval The bucket width.
+	 *
+	 * @return string|null The error, or null.
+	 */
+	private function seriesRefusal(string $metric, string $interval): ?string {
 		if ($metric !== AggregationQuery::METRIC_COUNT) {
-			return new JSONResponse(['error' => 'a cross-register time series counts objects; use metric=count'], Http::STATUS_BAD_REQUEST);
+			return 'a cross-register time series counts objects; use metric=count';
 		}
 
 		// Checked here: a pair whose query does not validate is skipped as
 		// unreadable, so a bad interval would otherwise answer an empty series.
 		if (in_array($interval, self::INTERVALS, true) === false) {
-			return new JSONResponse(['error' => '`interval` must be one of: '.implode(', ', self::INTERVALS)], Http::STATUS_BAD_REQUEST);
+			return '`interval` must be one of: '.implode(', ', self::INTERVALS);
 		}
 
+		return null;
+	}//end seriesRefusal()
+
+	/**
+	 * The requested `from`/`to`, or the last twelve buckets when neither is given.
+	 *
+	 * @param string $interval The bucket width.
+	 *
+	 * @return array{from: string, to: string}
+	 */
+	private function seriesRange(string $interval): array {
 		$range = [
 			'from' => trim((string)$this->request->getParam('from', '')),
 			'to' => trim((string)$this->request->getParam('to', '')),
 		];
 		if ($range['from'] === '' && $range['to'] === '') {
-			$range = AggregateReportPeriods::defaultRange(gap: $interval, now: new DateTimeImmutable('now'));
+			return AggregateReportPeriods::defaultRange(gap: $interval, now: new DateTimeImmutable('now'));
 		}
 
-		$column = AggregateReportEnvelope::column(field: $groupBy);
-		$queryFor = fn (string $register, string $schema): AggregationQuery => $this->services->validator->validate(
-			input: [
-				'field' => $column,
-				'interval' => $interval,
-				'from' => $range['from'],
-				'to' => $range['to'],
-				'metric' => AggregationQuery::METRIC_COUNT,
-				'metricField' => null,
-				'filter' => [],
-				'cumulative' => false,
-			],
+		return $range;
+	}//end seriesRange()
+
+	/**
+	 * The query factory for one register/schema pair, validated on that pair's own schema.
+	 *
+	 * @param string                          $interval The bucket width.
+	 * @param array{from: string, to: string} $range    The series range.
+	 *
+	 * @return Closure(string, string): AggregationQuery
+	 */
+	private function seriesQueryFor(string $interval, array $range): Closure {
+		$groupBy = trim((string)$this->request->getParam('groupBy', '@self.created'));
+		$input = [
+			'field' => AggregateReportEnvelope::column(field: $groupBy),
+			'interval' => $interval,
+			'from' => $range['from'],
+			'to' => $range['to'],
+		] + self::SERIES_COUNT_INPUT;
+
+		return fn (string $register, string $schema): AggregationQuery => $this->services->validator->validate(
+			input: $input,
 			schema: $this->services->runner->findSchema(schemaRef: $schema, registerRef: $register)
 		);
-
-		$result = $this->report->series(registerRefs: $registers, gap: $interval, range: $range, queryFor: $queryFor);
-
-		return new JSONResponse($result + ['metric' => $metric, 'interval' => $interval]);
-	}//end series()
+	}//end seriesQueryFor()
 }//end class
