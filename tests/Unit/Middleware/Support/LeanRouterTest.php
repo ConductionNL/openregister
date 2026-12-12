@@ -29,17 +29,16 @@ class LeanRouterTest extends TestCase {
 	/**
 	 * Served requests: method, URI, action, URL parameters, normal-stack path.
 	 *
-	 * @return array<string, array{0: string, 1: string, 2: string, 3: array<string, string>, 4: string}>
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: array<string, string>}>
 	 */
 	public static function served(): array {
-		$base = '/apps/openregister/api/v1/objects/perf/item';
 		return [
-			'list'             => ['GET', '/apps/openregister/api/v2/objects/perf/item', 'index', ['register' => 'perf', 'schema' => 'item'], $base],
-			'list with query'  => ['GET', '/apps/openregister/api/v2/objects/perf/item?_limit=5&n=2', 'index', ['register' => 'perf', 'schema' => 'item'], $base],
-			'behind index.php' => ['GET', '/index.php/apps/openregister/api/v2/objects/perf/item/', 'index', ['register' => 'perf', 'schema' => 'item'], $base],
-			'show'             => ['GET', '/apps/openregister/api/v2/objects/perf/item/9aac0c58-f674-42dc-b2c0-5b697386b6e6', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => '9aac0c58-f674-42dc-b2c0-5b697386b6e6'], $base . '/9aac0c58-f674-42dc-b2c0-5b697386b6e6'],
-			'create'           => ['POST', '/apps/openregister/api/v2/objects/perf/item', 'create', ['register' => 'perf', 'schema' => 'item'], $base],
-			'encoded id'       => ['GET', '/apps/openregister/api/v2/objects/perf/item/a%20b', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => 'a b'], $base . '/a%20b'],
+			'list'             => ['GET', '/apps/openregister/api/v2/objects/perf/item', 'index', ['register' => 'perf', 'schema' => 'item']],
+			'list with query'  => ['GET', '/apps/openregister/api/v2/objects/perf/item?_limit=5&n=2', 'index', ['register' => 'perf', 'schema' => 'item']],
+			'behind index.php' => ['GET', '/index.php/apps/openregister/api/v2/objects/perf/item/', 'index', ['register' => 'perf', 'schema' => 'item']],
+			'show'             => ['GET', '/apps/openregister/api/v2/objects/perf/item/9aac0c58-f674-42dc-b2c0-5b697386b6e6', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => '9aac0c58-f674-42dc-b2c0-5b697386b6e6']],
+			'create'           => ['POST', '/apps/openregister/api/v2/objects/perf/item', 'create', ['register' => 'perf', 'schema' => 'item']],
+			'encoded id'       => ['GET', '/apps/openregister/api/v2/objects/perf/item/a%20b', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => 'a b']],
 		];
 	}//end served()
 
@@ -72,18 +71,16 @@ class LeanRouterTest extends TestCase {
 	 * @param string                $uri    The URI.
 	 * @param string                $action The expected action.
 	 * @param array<string, string> $params The expected URL parameters.
-	 * @param string                $v1Path The expected normal-stack path.
 	 *
 	 * @return void
 	 */
 	#[DataProvider('served')]
-	public function testServedShapesMatch(string $method, string $uri, string $action, array $params, string $v1Path): void {
+	public function testServedShapesMatch(string $method, string $uri, string $action, array $params): void {
 		$route = (new LeanRouter())->match(method: $method, requestUri: $uri);
 
 		$this->assertNotNull($route);
 		$this->assertSame($action, $route->action);
 		$this->assertSame($params, $route->urlParams);
-		$this->assertSame($v1Path, $route->v1Path);
 		$this->assertSame('openregister.objects.' . $action . 'v1', $route->routeName());
 		$this->assertSame($action === 'create', $route->writes());
 	}//end testServedShapesMatch()

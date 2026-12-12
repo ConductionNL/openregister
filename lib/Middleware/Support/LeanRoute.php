@@ -34,12 +34,10 @@ final class LeanRoute {
 	 *
 	 * @param string                $action    The `ObjectsController` method: index, show or create.
 	 * @param array<string, string> $urlParams The route parameters (register, schema and, for show, id).
-	 * @param string                $v1Path    The path of the same request on the normal stack, below `/index.php`.
 	 */
 	public function __construct(
 		public readonly string $action,
 		public readonly array $urlParams,
-		public readonly string $v1Path,
 	) {
 	}//end __construct()
 

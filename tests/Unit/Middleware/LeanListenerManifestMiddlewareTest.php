@@ -23,6 +23,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
@@ -45,9 +46,7 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 
 		$middleware = new LeanListenerManifestMiddleware(
 			appConfig: $appConfig,
-			appManager: $appManager,
-			dispatcher: $this->createMock(IEventDispatcher::class),
-			cacheFactory: $cacheFactory
+			container: $this->services(appManager: $appManager, dispatcher: $this->createMock(IEventDispatcher::class), cacheFactory: $cacheFactory)
 		);
 		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
 	}//end testDoesNothingWhileFlagIsOff()
@@ -65,9 +64,7 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 
 		$middleware = new LeanListenerManifestMiddleware(
 			appConfig: $appConfig,
-			appManager: $this->createMock(IAppManager::class),
-			dispatcher: $this->createMock(IEventDispatcher::class),
-			cacheFactory: $cacheFactory
+			container: $this->services(appManager: $this->createMock(IAppManager::class), dispatcher: $this->createMock(IEventDispatcher::class), cacheFactory: $cacheFactory)
 		);
 		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
 	}//end testRecordsNothingWithoutListenerListing()
@@ -83,11 +80,29 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 
 		$middleware = new LeanListenerManifestMiddleware(
 			appConfig: $appConfig,
-			appManager: $this->createMock(IAppManager::class),
-			dispatcher: $this->createMock(IEventDispatcher::class),
-			cacheFactory: $this->createMock(ICacheFactory::class)
+			container: $this->services(appManager: $this->createMock(IAppManager::class), dispatcher: $this->createMock(IEventDispatcher::class), cacheFactory: $this->createMock(ICacheFactory::class))
 		);
 		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
 		$this->addToAssertionCount(1);
 	}//end testFailureIsSwallowed()
+	/**
+	 * A container serving the three services the middleware resolves.
+	 *
+	 * @param IAppManager      $appManager   The app manager.
+	 * @param IEventDispatcher $dispatcher   The event dispatcher.
+	 * @param ICacheFactory    $cacheFactory The cache factory.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function services(IAppManager $appManager, IEventDispatcher $dispatcher, ICacheFactory $cacheFactory): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[IAppManager::class, $appManager],
+				[IEventDispatcher::class, $dispatcher],
+				[ICacheFactory::class, $cacheFactory],
+			]
+		);
+		return $container;
+	}//end services()
 }//end class

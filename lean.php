@@ -223,11 +223,13 @@ if ($openRegisterLeanRoute->writes() === true) {
 
 $openRegisterLeanServes = (new LeanGate())->serves(
 	route: $openRegisterLeanRoute,
-	authorization: $openRegisterLeanAuth,
-	enabled: $openRegisterLeanEnabled,
-	createEnabled: $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_CREATE, '0') === '1',
-	instanceAvailable: $openRegisterLeanAvailable,
-	listenersMatch: $openRegisterLeanListenersMatch,
+	state: [
+		'authorization'     => $openRegisterLeanAuth,
+		'enabled'           => $openRegisterLeanEnabled,
+		'createEnabled'     => $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_CREATE, '0') === '1',
+		'instanceAvailable' => $openRegisterLeanAvailable,
+		'listenersMatch'    => $openRegisterLeanListenersMatch,
+	],
 );
 if ($openRegisterLeanServes === false) {
 	$openRegisterLeanFallback($openRegisterLeanRoot);

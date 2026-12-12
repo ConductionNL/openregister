@@ -111,12 +111,14 @@ class LeanGateTest extends TestCase {
 		bool $listenersMatch=false,
 	): bool {
 		return (new LeanGate())->serves(
-			route: new LeanRoute(action: $action, urlParams: [], v1Path: '/x'),
-			authorization: $authorization,
-			enabled: $enabled,
-			createEnabled: $createEnabled,
-			instanceAvailable: $available,
-			listenersMatch: $listenersMatch,
+			route: new LeanRoute(action: $action, urlParams: []),
+			state: [
+				'authorization'     => $authorization,
+				'enabled'           => $enabled,
+				'createEnabled'     => $createEnabled,
+				'instanceAvailable' => $available,
+				'listenersMatch'    => $listenersMatch,
+			],
 		);
 	}//end decide()
 }//end class

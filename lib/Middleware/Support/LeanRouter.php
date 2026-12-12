@@ -58,21 +58,13 @@ final class LeanRouter {
 			return null;
 		}
 
-		$register = rawurldecode($parts[1]);
-		$schema   = rawurldecode($parts[2]);
-		$id       = rawurldecode($parts[3] ?? '');
-		$base     = '/apps/openregister/api/v1/objects/' . $parts[1] . '/' . $parts[2];
-		$params   = ['register' => $register, 'schema' => $schema];
-
+		$params = ['register' => rawurldecode($parts[1]), 'schema' => rawurldecode($parts[2])];
+		$id     = rawurldecode($parts[3] ?? '');
 		if ($id === '') {
-			return $this->collectionRoute(method: $method, params: $params, base: $base);
+			return $this->collectionRoute(method: $method, params: $params);
 		}
 
-		if ($method !== 'GET' || in_array($id, self::RESERVED_IDS, true) === true) {
-			return null;
-		}
-
-		return new LeanRoute(action: 'show', urlParams: $params + ['id' => $id], v1Path: $base . '/' . $parts[3]);
+		return $this->itemRoute(method: $method, params: $params + ['id' => $id]);
 	}//end match()
 
 	/**
@@ -80,19 +72,31 @@ final class LeanRouter {
 	 *
 	 * @param string                $method The HTTP method.
 	 * @param array<string, string> $params The register and schema.
-	 * @param string                $base   The normal-stack path of the collection.
 	 *
 	 * @return LeanRoute|null List for GET, create for POST, null otherwise.
 	 */
-	private function collectionRoute(string $method, array $params, string $base): ?LeanRoute {
-		if ($method === 'GET') {
-			return new LeanRoute(action: 'index', urlParams: $params, v1Path: $base);
+	private function collectionRoute(string $method, array $params): ?LeanRoute {
+		$actions = ['GET' => 'index', 'POST' => 'create'];
+		if (isset($actions[$method]) === false) {
+			return null;
 		}
 
-		if ($method === 'POST') {
-			return new LeanRoute(action: 'create', urlParams: $params, v1Path: $base);
-		}
-
-		return null;
+		return new LeanRoute(action: $actions[$method], urlParams: $params);
 	}//end collectionRoute()
+
+	/**
+	 * The route of a request on an object URL: show for GET, unless the segment is a literal sub-route.
+	 *
+	 * @param string                $method The HTTP method.
+	 * @param array<string, string> $params The register, schema and id.
+	 *
+	 * @return LeanRoute|null Show, or null.
+	 */
+	private function itemRoute(string $method, array $params): ?LeanRoute {
+		if ($method !== 'GET' || in_array($params['id'], self::RESERVED_IDS, true) === true) {
+			return null;
+		}
+
+		return new LeanRoute(action: 'show', urlParams: $params);
+	}//end itemRoute()
 }//end class

@@ -30,6 +30,7 @@ use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -43,18 +44,15 @@ use Throwable;
 class LeanListenerManifestMiddleware extends Middleware {
 
 	/**
-	 * Build the middleware.
+	 * Constructor.
 	 *
-	 * @param IAppConfig       $appConfig    The app configuration.
-	 * @param IAppManager      $appManager   The app manager, for the enabled apps and versions.
-	 * @param IEventDispatcher $dispatcher   The event dispatcher whose listeners are counted.
-	 * @param ICacheFactory    $cacheFactory The cache factory.
+	 * @param IAppConfig         $appConfig The app config, for the flag.
+	 * @param ContainerInterface $container The server container; the dispatcher, app manager and cache are
+	 *                                      resolved only while the flag is on.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IAppManager $appManager,
-		private readonly IEventDispatcher $dispatcher,
-		private readonly ICacheFactory $cacheFactory,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -65,6 +63,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * @param string            $methodName The method.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
@@ -72,24 +72,33 @@ class LeanListenerManifestMiddleware extends Middleware {
 		}
 
 		try {
-			if ($this->appConfig->getValueString('openregister', LeanGate::FLAG_ENABLED, '0') !== '1') {
-				return;
-			}
-
-			$counts = LeanListenerManifest::snapshot(dispatcher: $this->dispatcher);
-			if ($counts === null) {
-				return;
-			}
-
-			$manifest = new LeanListenerManifest(cache: $this->cacheFactory->createDistributed('openregister_lean'));
-			$versions = $this->appManager->getAppInstalledVersions(true);
-			$manifest->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
-			$foreign = LeanListenerManifest::foreignEvents(dispatcher: $this->dispatcher);
-			if ($foreign !== null) {
-				$manifest->recordForeign(key: LeanListenerManifest::foreignKey(appVersions: $versions), events: $foreign);
+			if ($this->appConfig->getValueString('openregister', LeanGate::FLAG_ENABLED, '0') === '1') {
+				$this->record();
 			}
 		} catch (Throwable $exception) {
 			return;
 		}
 	}//end beforeController()
+
+	/**
+	 * Write the listener counts for the installed app versions.
+	 *
+	 * @return void
+	 */
+	private function record(): void {
+		$counts = LeanListenerManifest::snapshot(dispatcher: $this->container->get(IEventDispatcher::class));
+		if ($counts === null) {
+			return;
+		}
+
+		$dispatcher = $this->container->get(IEventDispatcher::class);
+		$manifest   = new LeanListenerManifest(cache: $this->container->get(ICacheFactory::class)->createDistributed('openregister_lean'));
+		$versions   = $this->container->get(IAppManager::class)->getAppInstalledVersions(true);
+		$manifest->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+		// The minimal boot (ADR-015 Rule 2a) also needs to know whether another app listens to an OpenRegister event.
+		$foreign = LeanListenerManifest::foreignEvents(dispatcher: $dispatcher);
+		if ($foreign !== null) {
+			$manifest->recordForeign(key: LeanListenerManifest::foreignKey(appVersions: $versions), events: $foreign);
+		}
+	}//end record()
 }//end class
