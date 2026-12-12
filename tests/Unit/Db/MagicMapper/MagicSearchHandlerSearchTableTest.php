@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IParameter;
@@ -191,7 +192,11 @@ class MagicSearchHandlerSearchTableTest extends TestCase {
 	public function testFuzzySearchPageWithReferenceOrderAndRecentViews(): void {
 		$relations = $this->createMock(RelatedRowQueryApplier::class);
 		$relations->expects($this->once())->method('joinReferenceForOrder')
-			->with($this->anything(), $this->isInstanceOf(Schema::class), 'zaak', 'title', 'ro1')
+			->with(
+				$this->anything(),
+				$this->callback(static fn (ReferencedField $reference): bool => $reference->schema instanceof Schema && $reference->property === 'zaak' && $reference->field === 'title'),
+				'ro1'
+			)
 			->willReturn('ro1.title');
 		$rows = [['_uuid' => 'u-1', 'title' => 'Eerste'], ['_uuid' => 'u-2', 'title' => 'Tweede']];
 		$handler = $this->handler($this->queryBuilder($rows), $relations);

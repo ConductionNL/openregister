@@ -3688,7 +3688,15 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/CalculationSaveRun[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/ChangeGateCaller[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/ChangeGateDecision[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/ChangeGateRecords[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/ConsentSaveContext[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/GatedWrite[.]php$'
         - type: directory
           value: 'lib/Listener/Support/LifecycleTransitionAccess[.]php$'
         - type: directory
