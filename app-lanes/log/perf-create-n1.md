@@ -16,3 +16,4 @@
 - 2026-12-12T13:23:35Z PR openregister#15134 flow-trigger-index-once (branch perf/flow-trigger-index-once): trigger index answers held per question, cleared on replaceFor/deleteFor; diff check green; check:strict running over #15119+#15134 together
 - 2026-12-12T13:30:34Z MERGE PLEASE queued: openregister#14995 #14996 #14998 (follow-up gate fixes pushed: component map rows, unit splits, SchemaInterface; unit suite per directory = main's 5 known failures only). Item 3 continues next run: remaining per-create schema walks are cheap early-exit loops; next candidate needs a live stack to measure (create on a wide schema, profile listeners).
 - 2026-12-12T13:52:09Z MERGED openregister#14995 consumer-secret-masked
+- 2026-12-12T13:53:49Z MERGED openregister#14996 first-create-race-and-write-status, #14998 create-schema-document-once
