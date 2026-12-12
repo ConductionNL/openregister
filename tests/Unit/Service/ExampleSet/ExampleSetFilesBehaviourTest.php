@@ -67,7 +67,10 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 	private function files(): ExampleSetFiles {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(\OCA\OpenRegister\Service\ObjectFilesInterface::class)->willReturn($this->fileService);
+		$container->method('get')->with($this->logicalOr(
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class
+		))->willReturn($this->fileService);
 		return new ExampleSetFiles($container);
 	}//end files()
 
