@@ -53,6 +53,8 @@ cannot reuse a session anyway: the cookie is never sent back.
 `OC\User\Session::tryTokenLogin()` treats any `Bearer` value as a Nextcloud app token and queries
 `oc_authtoken` for it. Apps that accept their own bearer tokens (a JWT for an API consumer, an OIDC access
 token) pay that miss on every request, and it is often the request's first query, so it also carries the
-database connect. Nextcloud's own app tokens have a fixed shape (72 characters, `[A-Za-z0-9]`), and a JWT has
-two dots. Proposed change: skip the lookup when the value cannot be an app token (contains a dot, or does
-not have the app-token length), or let an app claim bearer tokens of its own format before the lookup.
+database connect. Nextcloud generates its app tokens (and the OAuth2 tokens it stores as app tokens) from
+letters and digits only, while a JWT always contains two dots. Proposed change: skip the lookup when the
+value cannot be a token Nextcloud issued (for example, it contains a dot; to be checked against every token
+generator in core and the shipped apps), or let an app claim bearer tokens of its own format before the
+lookup.
