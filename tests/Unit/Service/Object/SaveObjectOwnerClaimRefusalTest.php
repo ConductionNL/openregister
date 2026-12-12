@@ -176,7 +176,7 @@ class SaveObjectOwnerClaimRefusalTest extends TestCase {
 	private function prepareCreate(ObjectEntity $entity, array $selfData): void {
 		$method = new ReflectionMethod(SaveObject::class, 'prepareObjectForCreation');
 		$method->setAccessible(true);
-		$method->invoke($this->handler, $entity, new Schema(), new \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload([], $selfData), new \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags());
+		$method->invoke($this->handler, $entity, new \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation(schema: new Schema(), payload: new \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload([], $selfData), flags: new \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags()));
 	}//end prepareCreate()
 
 	/**

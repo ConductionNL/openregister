@@ -13,6 +13,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -51,14 +53,18 @@ final class OrganisationServiceAdminUsersTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn($defaultOrg);
 
 		return new OrganisationService(
-			$mapper,
-			$this->createMock(IUserSession::class),
-			$this->createMock(ISession::class),
-			$this->createMock(IConfig::class),
-			$appConfig,
-			$groups,
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class)
+			organisationMapper: $mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->createMock(ISession::class),
+				groupManager: $groups,
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $appConfig,
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end service()
 

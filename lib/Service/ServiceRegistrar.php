@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerRuntime;
 use OCA\OpenRegister\Service\Object\CacheHandlerStores;
 use OCA\OpenRegister\Service\Object\CacheNameScopeSources;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
@@ -222,16 +224,42 @@ final class ServiceRegistrar {
 	private static function buildOrganisationService(ContainerInterface $container): OrganisationServiceInterface {
 			return new OrganisationService(
 				organisationMapper: $container->get(OrganisationMapperInterface::class),
-				userSession: $container->get('OCP\IUserSession'),
-				session: $container->get('OCP\ISession'),
-				config: $container->get('OCP\IConfig'),
-				appConfig: $container->get('OCP\IAppConfig'),
-				groupManager: $container->get('OCP\IGroupManager'),
-				userManager: $container->get('OCP\IUserManager'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				settingsService: null
+				users: self::buildOrganisationUserServices(container: $container),
+				platform: self::buildOrganisationPlatformServices(container: $container)
 			);
 	}//end buildOrganisationService()
+
+	/**
+	 * Build the user and session services of the OrganisationService.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return OrganisationUserServices
+	 */
+	private static function buildOrganisationUserServices(ContainerInterface $container): OrganisationUserServices {
+		return new OrganisationUserServices(
+			userSession: $container->get('OCP\IUserSession'),
+			session: $container->get('OCP\ISession'),
+			groupManager: $container->get('OCP\IGroupManager'),
+			userManager: $container->get('OCP\IUserManager')
+		);
+	}//end buildOrganisationUserServices()
+
+	/**
+	 * Build the configuration and logging services of the OrganisationService.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return OrganisationPlatformServices
+	 */
+	private static function buildOrganisationPlatformServices(ContainerInterface $container): OrganisationPlatformServices {
+		return new OrganisationPlatformServices(
+			config: $container->get('OCP\IConfig'),
+			appConfig: $container->get('OCP\IAppConfig'),
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			settingsService: null
+		);
+	}//end buildOrganisationPlatformServices()
 
 	/**
 	 * Build the CacheHandler service.
