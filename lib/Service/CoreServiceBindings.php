@@ -585,6 +585,8 @@ final class CoreServiceBindings {
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\UnconditionalAdmissionInterface::class => ObjectScopeResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class => \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
 		ObjectSharingServiceInterface::class => ObjectSharingService::class,
 		OrganisationSpecialRightsInterface::class => OrganisationSpecialRights::class,
 		PermissionCatalogueInterface::class => PermissionCatalogue::class,
