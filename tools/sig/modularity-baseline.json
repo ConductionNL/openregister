@@ -627,7 +627,6 @@
   "lib/Kernel/Contracts/Integrations/OutboundBreakerInterface.php",
   "lib/Kernel/Contracts/Integrations/ParkedHandoffDrainInterface.php",
   "lib/Kernel/Contracts/Integrations/PersonByBsnLookupInterface.php",
-  "lib/Kernel/Contracts/Integrations/PersonLinkEventsInterface.php",
   "lib/Kernel/Contracts/Integrations/ShareableConfigCatalogueInterface.php",
   "lib/Kernel/Contracts/Integrations/TaskGaugeInterface.php",
   "lib/Kernel/Contracts/Integrations/TranslationBindingInterface.php",
@@ -1141,6 +1140,7 @@
   "lib/Service/OrganisationContext.php",
   "lib/Service/OrganisationService.php",
   "lib/Service/OrganisationServiceInterface.php",
+  "lib/Service/PersonLinkEvents.php",
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
@@ -1285,7 +1285,7 @@
   "Configuration": 540,
   "Core": 24584,
   "Files": 279,
-  "Integrations": 3124,
+  "Integrations": 3138,
   "Kernel": 11493,
   "Notifications": 1202,
   "Platform": 0,
@@ -1908,6 +1908,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13583,
- "total_loc": 549989,
+ "total_loc": 549978,
  "violation_degree": 0.0037
 }

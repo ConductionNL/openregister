@@ -380,6 +380,226 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The configuration store's bundle, install, publish, trust, discovery and fetch
+	 * refusals, the webhook body refusals and the test-run and recompute request refusals
+	 * are keys in every backend locale, translated everywhere but English, with the
+	 * camelCase names they mention kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A bundle needs a type.',
+			'An install needs a type.',
+			'An install needs a repo and a path.',
+			'A publish needs a type, repo and path.',
+			'A trust update needs a field or a trustKey.',
+			'Discovery needs a topic.',
+			'A fetch needs a repo and a path.',
+			'The body must be JSON.',
+			'The body is larger than 1 MB.',
+			'A test run needs a flowId.',
+			'Send either ids or filters, not both',
+			'A scope is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The webhook, notification broadcast, group preference, template, scheduled report,
+	 * view and transfer refusals are keys in every backend locale, translated everywhere
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Webhook not found',
+			'Webhook log not found',
+			'Cannot retry a successful webhook delivery',
+			'No payload available for retry',
+			'Administrator privileges are required to manage webhooks',
+			'Name and URL are required',
+			'Unknown broadcast',
+			'Unknown group',
+			'Not a member of that group',
+			'You do not administer that group',
+			'Administrator required',
+			'Scheduled report not found',
+			'View not found',
+			'A rejection needs a reason.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The OAuth connection, configuration store, schema migration, suspended-run signal,
+	 * timeline admin, task note, duplicate reversal and session refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Note message is required',
+			'Connection not permitted',
+			'Invalid connection request',
+			'No store credential selected. Choose a GitHub credential in the Configuration store settings.',
+			'No register contains this schema',
+			'Run does not belong to this schema',
+			'No suspended run is waiting for this key. The signal was not stored.',
+			'No such entry kind',
+			'No such reference pattern',
+			'No such text block',
+			'A search needs a term',
+			'A reversal needs two objects.',
+			'No session',
+			'No active user session',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The rights and not-found refusals of contacts, integrations, grants, permissions,
+	 * delegation, shares, parties, TMLO, OAuth providers, export keys and migrations are
+	 * keys in every backend locale, translated everywhere but English (#1904 rights area).
+	 *
+	 * @return void
+	 */
+	public function testTheRightsAndNotFoundRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The change could not be saved.',
+			'You may not change this object, so you cannot change its contacts.',
+			'You may not change this object, so you cannot change its integrations.',
+			'Only an administrator may list the grants over another user.',
+			'No such export key.',
+			'Migration not found',
+			'Reading who has access to this object needs the right to read its grants',
+			'Reading who holds rights on this object needs the manage permission',
+			'No such share',
+			'No party holds that address',
+			'TMLO is not enabled on this register',
+			'This provider is not configured on this server',
+			'Unknown user',
+			'Not signed in',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRightsAndNotFoundRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The collections, object-action, timeline and duplicate-pair refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 objects area).
+	 *
+	 * @return void
+	 */
+	public function testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Objects of this schema do not join collections',
+			'Changing the collections of this object needs the right to update it',
+			'Collection not found',
+			'No such schema',
+			'No such object',
+			'Only an administrator declares what the timeline can carry',
+			'Only someone who may manage this object can restrict an entry to groups',
+			'This entry was not made from an inbound message',
+			'A dismissal needs two different objects.',
+			'You are not in a group this schema allows to dismiss duplicate pairs.',
+			'One of the objects could not be read.',
+			'This pair has no dismissal to undo.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The flow builder's and flow runs' refusals (a nameless flow, a missing version or
+	 * object, an assigned step, a run move without a reason, a missing flow right) are
+	 * keys in every backend locale, translated everywhere but English (#1904 flow area).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A flow needs a name.',
+			'No such version',
+			'No such object.',
+			'You do not have permission to act on this object.',
+			'This step is assigned; sign in as the assignee to answer it.',
+			'This step is assigned to someone else.',
+			'Say why these runs are being moved. The reason is kept on each of them.',
+			'You do not have the "flow.update" right.',
+			'Sign in to try a code step.',
+			'Name the object: register, schema and objectId.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
 	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
 	 *
@@ -468,6 +688,27 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'urns array is required',
 			'mailbox query parameter is required',
 			'Event summary is required',
+			'bookmarkId is required',
+			'pageId is required',
+			'collectiveId is required',
+			'kvkNumber is required',
+			'displayName is required',
+			'cardId is required',
+			'favoriteId is required',
+			'partyUuid is required',
+			'fileId is required',
+			'boardId and stackId are required',
+			'boardId, stackId and title are required',
+			'lat and lng are required',
+			'from and to are required',
+			'source and path are required',
+			'title is required',
+			'address is required',
+			'bsn is required',
+			'status is required',
+			'endpoint is required',
+			'sender parameter is required',
+			'mailAccountId and mailMessageId are required',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);

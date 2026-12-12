@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 final class SchemaMapperConfigurationCheckTest extends TestCase {
 	use RecordingQueryBuilderTrait;
