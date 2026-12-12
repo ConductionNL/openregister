@@ -394,6 +394,14 @@ class ExportKeyServiceTest extends TestCase {
 		$this->service->passphraseKey(passphrase: 'correct horse battery', header: EncryptedSetHeader::forKey(key: str_repeat('k', 32)));
 	}//end testAKeyHeaderCannotBeOpenedWithAPassphrase()
 
+	public function testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened(): void {
+		// A positive memory limit below libsodium's 8 KiB minimum passes the header but not the KDF.
+		$header = EncryptedSetHeader::forPassphrase(salt: str_repeat("\x03", SODIUM_CRYPTO_PWHASH_SALTBYTES), opslimit: 2, memlimit: 1);
+
+		$this->expectException(EncryptedSetException::class);
+		$this->service->passphraseKey(passphrase: 'correct horse battery', header: $header);
+	}//end testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened()
+
 	public function testANewPassphraseHeaderUsesAFreshSaltAndTheModerateLimits(): void {
 		$first  = $this->service->passphraseHeader();
 		$second = $this->service->passphraseHeader();
