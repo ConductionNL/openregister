@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\TalkLink\RoomPickerRun;
 use OCA\OpenRegister\Service\TalkLink\RoomRefreshRun;
 use OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt;
 use OCA\OpenRegister\Service\Task\TaskCalendarWrite;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
