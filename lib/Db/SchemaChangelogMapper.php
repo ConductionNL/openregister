@@ -241,7 +241,11 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 			}
 
 			$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
-			$kept  = ($entry === null) ? self::NONE : serialize($entry);
+			$kept  = self::NONE;
+			if ($entry !== null) {
+				$kept = serialize($entry);
+			}
+
 			$this->newestBreaking->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
 
 			return $entry;
@@ -257,7 +261,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog|null|false The entry, null for a kept 'none', false for a miss.
 	 */
-	private static function decodeKept(mixed $kept): SchemaChangelog|null|false {
+	private static function decodeKept($kept): SchemaChangelog|null|false {
 		if ($kept === self::NONE) {
 			return null;
 		}
