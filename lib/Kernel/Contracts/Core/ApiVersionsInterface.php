@@ -42,6 +42,13 @@ interface ApiVersionsInterface {
 	public const RESPONSE_HEADER = 'API-Version';
 
 	/**
+	 * Configuration key holding the administered version declaration, a JSON list.
+	 *
+	 * @var string
+	 */
+	public const DECLARATION_CONFIG_KEY = 'api_versions';
+
+	/**
 	 * Every declared version, served or not.
 	 *
 	 * @return array<string, ApiVersionInterface> Versions keyed by identifier.
@@ -87,4 +94,24 @@ interface ApiVersionsInterface {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public function acceptableIdentifiers(): array;
+
+	/**
+	 * Why the stored declaration fell back to the built-in contract, per version.
+	 *
+	 * @return array<string, string> Identifier to reason.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
+	 */
+	public function rejections(): array;
+
+	/**
+	 * Why a candidate declaration could not be served, without storing it.
+	 *
+	 * @param array<int, mixed> $declarations The candidate declarations.
+	 *
+	 * @return array<string, string> The refusals, keyed by the version they concern.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
+	 */
+	public function inspect(array $declarations): array;
 }//end interface

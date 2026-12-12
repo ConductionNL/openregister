@@ -57,6 +57,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
@@ -132,14 +134,18 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private function service(): SchemaChangeNoticeService {
 		return new SchemaChangeNoticeService(
-			new RouteCallers(recorder: $this->recorder, records: $this->callers),
-			$this->followers,
-			$this->changelog,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience(
+				callers: new RouteCallers(recorder: $this->recorder, records: $this->callers),
+				followers: $this->followers,
+				users: $this->users,
+				permissions: $this->permissions
+			),
 			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
-			$this->permissions,
-			$this->users,
-			$this->notifications,
-			$this->jobs,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery(
+				changelog: $this->changelog,
+				jobs: $this->jobs,
+				notifications: $this->notifications
+			),
 			new NullLogger()
 		);
 	}//end service()

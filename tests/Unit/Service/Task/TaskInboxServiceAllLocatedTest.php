@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
@@ -70,6 +71,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(Register::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 final class TaskInboxServiceAllLocatedTest extends TestCase {
 
 	public function testAFullyLocatedPageNeverSearchesAcrossTables(): void {
@@ -94,8 +97,7 @@ final class TaskInboxServiceAllLocatedTest extends TestCase {
 		$inbox = new TaskInboxService(
 			tasks: $tasks = $this->createMock(TaskMapper::class),
 			logger: new NullLogger(),
-			objects: $objects,
-			locator: new TaskSubjectLocator(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			subjects: new TaskInboxSubjectSources(objects: $objects, locator: new TaskSubjectLocator(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger()))
 		);
 
 		$task = new Task();

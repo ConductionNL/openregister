@@ -39,6 +39,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -109,12 +110,9 @@ final class DraftPromoterTest extends TestCase {
 		}
 
 		$this->promoter = new DraftPromoter(
-			new DraftService($this->draftVersions, $this->permissions),
-			$this->draftVersions,
-			$this->auditTrails,
-			$this->objects,
-			$this->db,
-			$this->groups
+			drafts: new DraftService($this->draftVersions, $this->permissions),
+			writes: new DraftPromotionWrites(draftVersions: $this->draftVersions, auditTrails: $this->auditTrails, objects: $this->objects, db: $this->db),
+			groups: $this->groups
 		);
 
 		$this->object = new ObjectEntity();
