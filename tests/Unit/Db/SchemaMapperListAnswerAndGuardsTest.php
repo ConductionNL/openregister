@@ -45,6 +45,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaMapperListAnswerAndGuardsTest extends TestCase {
 
