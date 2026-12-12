@@ -213,3 +213,39 @@ describe('drawnArea', () => {
 		expect(drawnArea({})).toBeNull()
 	})
 })
+
+describe('mapData characterisation (unit split)', () => {
+	const point = { type: 'Point', coordinates: [4.3, 52.0] }
+
+	it('keeps a bare MultiPolygon and refuses a missing layer', () => {
+		const multi = { type: 'MultiPolygon', coordinates: [[[[4, 52], [5, 52], [5, 53], [4, 52]]]] }
+		expect(drawnArea({ toGeoJSON: () => multi })).toEqual(multi)
+		expect(drawnArea(null)).toBeNull()
+		expect(drawnArea({ toGeoJSON: () => null })).toBeNull()
+	})
+
+	it('answers null bounds for a non-array', () => {
+		expect(markerBounds(null)).toBeNull()
+		expect(markerBounds([{ lon: 4, lat: 52 }])).toEqual({ west: 4, south: 52, east: 4, north: 52 })
+	})
+
+	it('titles a row without @self from its own name, then its id', () => {
+		const markers = buildMarkers([
+			{ id: 1, name: 'Plein', plek: point },
+			{ id: 2, '@self': 'not an object', plek: point },
+			{ id: 3, '@self': { name: 7 }, title: 'Kade', plek: point },
+		])
+		expect(markers.map((m) => m.title)).toEqual(['Plein', '2', 'Kade'])
+		expect(markers.map((m) => m.id)).toEqual([1, 2, 3])
+	})
+
+	it('takes the id from @self when the row has none', () => {
+		const [marker] = buildMarkers([{ '@self': { id: 'u-9', name: 'u-9' }, title: 'Brug', plek: point }])
+		expect(marker.id).toBe('u-9')
+		expect(marker.title).toBe('Brug')
+	})
+
+	it('skips rows that are not objects', () => {
+		expect(buildMarkers([null, 'x', { id: 1, plek: point }])).toHaveLength(1)
+	})
+})
