@@ -76,3 +76,18 @@ PHASE 3 WORK ITEMS (from local-lab-or's CPU profile of the default path, 12 Dec;
 1. No session writes by OpenRegister on token requests. TenantQuotaMiddleware -> OrganisationService::getActiveOrganisation writes the encrypted session twice per request, and its session cache can never hit for a token. Memoise per request, or cache the active organisation per user and token in the distributed cache. This is the cheapest large CPU cut on our side.
 2. The rest of the session cost comes from Nextcloud core (base.php: CSRF token for the CSP nonce, OC_Util::checkServer). Write it up as an upstream proposal draft in ~/sig-lanes/inbox/upstream-nextcloud/ (the laptop copies it to Ruben). Ruben files upstream himself.
 3. Boot for 47 apps: OpenRegister's own register() is the largest single app in it. Make it lazier.
+
+FROM THE LOCAL LEAN LAB (12 Dec; its 4 queue NOTEs have the detail):
+1. Branch perf/lean-api-bootstrap-local (74f10a82, no PR):
+   - a LeanBootstrap with no OC::init() and no PHP session;
+   - the ADR-015 Rule 7 amendment (what is skipped and why);
+   - the fixed Apache rule in the install guide, including `E=HTTP_AUTHORIZATION:%{HTTP:Authorization}`.
+   Reads register only core and OpenRegister; creates register every app, so listeners still fire. It halves the boot cost compared with step 1. Review it, merge main in, and land it as the next step behind its flag. On the official image lean-minimal only engages once the config can be read before boot; the branch handles that.
+2. The biggest boot item, on the DEFAULT path too: OpenRegister's register() rebuilds about 1,500 service aliases and 335 listeners on every request. Make that a cached or compiled map, with lazy listener registration per event. That cuts CPU on every request of every app, so it helps the official grade directly.
+3. Dispatch now dwarfs boot. Coordinate with perf-read-n1 on its items, which are theirs: consumer cache, read audit, search dictionary and count queries, metrics flush.
+
+WHY lean-minimal NEVER ENGAGED (checker run on main 4aefee35, official nextcloud:34.0.6-apache image): every lean read answered X-OpenRegister-Entry 'lean' (step 1), none 'lean-minimal'. The lean lab explains it: the image ships config/apps.config.php, which uses OC::$SERVERROOT before OC exists. Since #15286, such a config counts as unreadable, so the read takes the step-1 boot. That is safe, but on the official image minimal never fires.
+- Fix it the way perf/lean-api-bootstrap-local does: read the config safely before boot (define what apps.config.php needs, or evaluate it the way base.php does).
+- Add a debug response header, for example X-OpenRegister-Lean-Reason, naming why a request fell back (config unreadable, upgrade pending, listener manifest, apps path, other). The benchmark runner can then report it.
+- Even step 1 already lifts throughput and Apdex clearly on the benchmark. The minimal boot is the lever that should reach the next load band.
+ When the bootstrap lands, add a line to the lean guide: on the official Nextcloud image, apps.config.php needs Nextcloud loaded, and earlier versions silently fell back to step 1 there; the X-OpenRegister-Lean-Reason header shows why a request fell back. Post MEASURE PLEASE with the FULL main sha. The benchmark counts the reason header per operation.
