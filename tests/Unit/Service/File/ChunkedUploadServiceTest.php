@@ -53,6 +53,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
+ * @covers \OCA\OpenRegister\Service\File\UploadCaller
+ * @covers \OCA\OpenRegister\Service\File\UploadPart
  */
 class ChunkedUploadServiceTest extends TestCase {
 
