@@ -1761,4 +1761,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The relation decision, BPMN import, provider decision, correction, archive, task form,
+	 * MCP tool, idempotency, graph transfer, survey, redaction, scheduled message, object
+	 * folder and chunked upload refusals services throw are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheNamedServiceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The relation was decided by somebody else in the meantime.',
+			'The stored object could not be read, so it was not updated.',
+			'Only the owner of this flow can change whose credentials its runs use.',
+			'The file declares no bpmn:process, so there is no flow in it.',
+			'The file is empty.',
+			'Unknown decision.',
+			'No enabled app declares this provider.',
+			'The decision could not be recorded.',
+			'A correction needs a reason. Say why the recorded value is wrong.',
+			'A correction needs at least one value to correct.',
+			'Cannot archive this object: its register and schema could not be resolved.',
+			'This task has no subject object, so its form values have nowhere to be written.',
+			'You may not add a task to this task list.',
+			'The MCP server address must be an http or https URL.',
+			'The credential for the MCP server may not be used by this flow.',
+			'The MCP server could not be reached.',
+			'The MCP server gave no answer to the call.',
+			'A create with this Idempotency-Key is still running.',
+			'This Idempotency-Key was already used for another create.',
+			'An active run already exists for this schema.',
+			'The object already belongs to that organisation',
+			'The survey this invitation asks about no longer exists.',
+			'This anonymised copy cannot be published: its redaction verdict could not be read.',
+			'No such scheduled message on this object',
+			'Only the author or a user who may update the object can cancel this message',
+			'A file or folder with that name is already here',
+			'Upload session not found',
+			'Checksum mismatch: the assembled bytes do not have the declared SHA-256',
+			'Creating a file from a URL is not available',
+			'Send either content or source, not both',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheNamedServiceRefusalsAreInEveryCatalogue()
 }//end class

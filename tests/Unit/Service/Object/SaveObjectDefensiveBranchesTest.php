@@ -375,26 +375,51 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		);
 	}
 
-	public function testARefusalThatCannotBeAuditedIsLoggedByCauseAndSwallowed(): void {
-		$this->auditTrailMapper->method('recordSharedMasterDataRefusal')
-			->willThrowException(new \RuntimeException('audit table gone'));
-		$warnings = [];
+	public function testAnAnonymousRefusalRecordCarriesTheTargetAndTheRedactedContext(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->auditTrailMapper->expects($this->once())
+			->method('recordSharedMasterDataRefusal')
+			->with(
+				$this->callback(
+					static fn (SharedMasterDataRefusal $refusal): bool => $refusal->options->actor->id === null
+						&& $refusal->options->target->register === 1
+						&& $refusal->options->target->schema === 2
+						&& $refusal->options->target->objectUuid === 'u-1'
+						&& $refusal->holderOrganisation === 'holder-org'
+						&& $refusal->sourceOrganisation === ''
+						&& $refusal->resourceType === 'schema'
+						&& ($refusal->options->context['type'] ?? null) === 'shared_master_data_write_denied'
+						&& ($refusal->options->context['resourceType'] ?? null) === 'schema'
+				)
+			);
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$this->call(
+			'recordSharedMasterDataRefusal',
+			new SharedMasterDataWriteException(holderUuid: 'holder-org', resourceType: 'schema'),
+			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: null)
+		);
+	}
+
+	public function testARefusalRecordTheAuditTrailCannotStoreIsLoggedNotThrown(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->auditTrailMapper->method('recordSharedMasterDataRefusal')->willThrowException(new \RuntimeException('db down'));
+
+		$messages = [];
 		$this->logger->method('warning')->willReturnCallback(
-			static function (string $message, array $context = []) use (&$warnings): void {
-				$warnings[] = [$message, ($context['cause'] ?? null)];
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
 			}
 		);
 
 		$this->call(
 			'recordSharedMasterDataRefusal',
 			new SharedMasterDataWriteException(holderUuid: 'holder-org'),
-			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: null)
+			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: 'source-org')
 		);
 
-		self::assertContains(
-			['[SaveObject] Could not record a shared master data refusal on the audit trail', \RuntimeException::class],
-			$warnings
-		);
+		$this->assertContains('[SaveObject] Could not record a shared master data refusal on the audit trail', $messages);
 	}
 
 	public function testAnExpressionDefaultsPortBoundToTheWrongClassIsALogicError(): void {
