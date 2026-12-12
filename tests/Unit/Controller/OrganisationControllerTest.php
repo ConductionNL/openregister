@@ -782,6 +782,38 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame('case', $org->getObjectQuotaSchema());
 	}
 
+	public function testUpdatePrefersAFlatQuotaSchemaOverTheNestedOne(): void {
+		$org = $this->createRealOrganisation();
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'objectQuotaSchema' => 'permit',
+			'quota' => ['objectsSchema' => 'case'],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame('permit', $org->getObjectQuotaSchema());
+	}
+
+	public function testUpdateKeepsTheQuotaSchemaWhenTheNestedOneIsNotAString(): void {
+		$org = $this->createRealOrganisation();
+		$org->setObjectQuotaSchema('case');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'quota' => ['objectsSchema' => ['permit']],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame('case', $org->getObjectQuotaSchema());
+	}
+
 	public function testUpdateSetsTheIdentityFacet(): void {
 		$org = $this->createRealOrganisation();
 		$org->setKvk('12345678');

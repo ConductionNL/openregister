@@ -68,7 +68,7 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  */
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 
