@@ -5772,3 +5772,9 @@ Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
+Service/Schema/SchemaNoticeAudience.php,,Service,,,,,Core
+Service/Schema/SchemaNoticeDelivery.php,,Service,,,,,Core
+Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
+Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
+Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
+Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
