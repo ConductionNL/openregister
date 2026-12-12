@@ -228,4 +228,16 @@ class LogDanglingLinkedTypesTest extends TestCase {
 
 		$this->assertSame([], $warnings);
 	}//end testNonEntityRowsAreSkippedWithoutFatal()
+
+	/**
+	 * The step names itself for occ and the admin UI.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItLogs(): void {
+		$this->assertSame(
+			'Log schemas with linkedTypes referencing unregistered integrations',
+			$this->stepReturning(schemas: [])->getName()
+		);
+	}//end testTheStepNamesWhatItLogs()
 }//end class
