@@ -16,21 +16,18 @@ only to the hosts listed in `egress`.
 - **WHEN** the administrator publishes a flow with an `openregister.code` step in `perItem` mode whose source upper-cases `json.naam`, and runs it on two items
 - **THEN** the step returns two items with `naam` upper-cased
 - **AND** the run trace for the step records the source, its hash, the items in and the items out
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/flow-code-step.spec.ts}
 
 #### Scenario: code that runs too long is stopped
 
 - **GIVEN** the same flow with `timeoutMs: 1000` and a source that loops forever
 - **WHEN** the flow runs
 - **THEN** the step fails with a timeout after about one second and the edge's `onError` policy decides what happens next
-- @e2e exclude {specified only; covered by the runner test in task 1.1 and the node test in task 2.2}
 
 #### Scenario: code cannot reach an undeclared host
 
 - **GIVEN** a code step with an empty `egress` list whose source calls `fetch("https://example.org")`
 - **WHEN** the flow runs
 - **THEN** the step fails with a message that network access is not declared, and no request leaves the runner
-- @e2e exclude {specified only; covered by the runner test in task 1.1}
 
 ### Requirement: Without the runner the code step is hidden and refused
 

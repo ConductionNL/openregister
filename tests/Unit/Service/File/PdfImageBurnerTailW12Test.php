@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[UsesClass(PdfPageBlanker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTailW12Test extends TestCase {
 
 	private static function burner(): PdfImageBurner {
@@ -58,4 +59,41 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 		$this->assertSame('/DeviceGray', trim((string)$image['ColorSpace']));
 		$this->assertSame(["\0"], PdfImageFixture::pixels((string)$image->get_stream(false), 1, [0, 0, 15, 15]));
 	}//end testAMetadataArrayIsNotTakenForAReferenceAndTheDocumentStaysIntact()
+
+	public function testABurnedImageThatCannotBeReadBackIsRefusedForItsRegion(): void {
+		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1, true), null, []);
+		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+
+		$images = $this->createMock(ImageBurner::class);
+		$images->expects($this->once())->method('burn')
+			->with(
+				$this->stringStartsWith("\x89PNG"),
+				'image/png',
+				// The region, re-addressed to the image (it carries no page there).
+				$this->callback(static fn (array $regions): bool => count($regions) === 1 && $regions[0]->box === $region->box),
+				'scan.pdf'
+			)
+			->willReturn('these bytes are no image');
+
+		// GD warns that the bytes are in no known format before it answers false; that warning is the case under test.
+		$warnings = [];
+		set_error_handler(
+			static function (int $errno, string $message) use (&$warnings): bool {
+				$warnings[] = $message;
+				return true;
+			},
+			E_WARNING
+		);
+		try {
+			(new PdfImageBurner($images))->burn($source, [$region], 'scan.pdf');
+			$this->fail('Unreadable burned bytes must refuse the burn.');
+		} catch (ImageRegionNotBurnableException $e) {
+			$this->assertStringContainsString('the burned image could not be read back.', $e->getMessage());
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertCount(1, $warnings);
+		$this->assertStringContainsString('imagecreatefromstring', $warnings[0]);
+	}//end testABurnedImageThatCannotBeReadBackIsRefusedForItsRegion()
 }//end class

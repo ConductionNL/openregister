@@ -82,7 +82,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -121,7 +121,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers

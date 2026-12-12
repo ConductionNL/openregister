@@ -64,7 +64,6 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules

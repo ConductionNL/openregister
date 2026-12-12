@@ -62,7 +62,6 @@ The platform SHALL ship an `OCA\OpenRegister\Service\Archival\ArchivalAnnotation
 - @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testUnknownKeyUnderRetentionIsRejected}
 
 #### Scenario: Unknown key at the top level is reported, not rejected
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **GIVEN** a schema declares `x-openregister-archival = { retention: { default: "P7Y" }, aggregatieniveau: "Dossier" }`
 - **WHEN** the schema is saved
 - **THEN** the save SHALL succeed
@@ -70,7 +69,6 @@ The platform SHALL ship an `OCA\OpenRegister\Service\Archival\ArchivalAnnotation
 - **AND** the import of a register declaring that schema SHALL link it, not drop it
 
 #### Scenario: A key the archive reader reads is not unknown
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **GIVEN** a schema declares `x-openregister-archival = { retention: { default: "P7Y" }, category: "1.1", categoryProperty: "selectielijstCategorie", action: "bewaren" }`
 - **WHEN** the schema is saved
 - **THEN** no `archival-unknown-key` finding SHALL be made, because `ArchivalDeclarationReader` and `ClassificationOverride` read all three keys
@@ -383,28 +381,23 @@ name its own begrippenlijst, which is a change to the annotation's shape.
 term and the document that cites it cannot disagree.
 
 #### Scenario: A schema declares the three facts
-- @e2e exclude schema-save validation and metadata resolution — covered by PHPUnit
 - **GIVEN** a schema whose `x-openregister-archival` declares `aggregationLevel: Dossier`, a `useRestriction` and a `temporalCoverage` naming `startProperty`
 - **WHEN** a row of that schema is read
 - **THEN** `_retention` SHALL carry `aggregationLevel`, `useRestriction` and `temporalCoverage`, the last resolved from the row's own properties
 
 #### Scenario: The object overrides its schema
-- @e2e exclude metadata resolution order — covered by PHPUnit
 - **GIVEN** a row whose `retention` block carries `aggregationLevel: Archiefstuk` while its schema declares `Dossier`
 - **THEN** `_retention` and the MDTO export SHALL carry `Archiefstuk`
 
 #### Scenario: An undeclared fact is absent, not defaulted
-- @e2e exclude metadata resolution — covered by PHPUnit
 - **GIVEN** a row whose schema declares none of the three and whose own blocks carry none
 - **THEN** `_retention` SHALL NOT contain those keys at all, and the MDTO document SHALL NOT contain the elements
 
 #### Scenario: A term outside the cited begrippenlijst is refused
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **WHEN** a schema declares `aggregationLevel: Map`, or a `useRestriction.type` that is not a BeperkingGebruikTypeLijst term
 - **THEN** the schema save SHALL fail, naming the allowed terms
 
 #### Scenario: An unknown annotation key is refused
-- @e2e exclude schema-save validation — covered by PHPUnit
 - **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
 - **THEN** the schema save SHALL fail, naming the allowed keys, so a typo cannot declare nothing in silence
 
@@ -469,7 +462,6 @@ without `dateProperty` SHALL behave exactly as before.
 - **AND** the archival sweep MUST NOT delete the row
 - @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by RetentionEvaluatorTest::testAnEmptyOrUnusableDatePropertyIsNotDue and ArchivalRowExpiryTest::testADatePropertyDecidesAndAnEmptyOneIsNeverDue}
 
-@e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalRowExpiryTest
 
 ### Requirement: A retention term can count from the end of a period (REQ-ARC-CF-001)
 
@@ -488,4 +480,3 @@ without `dateProperty` SHALL behave exactly as before.
 - **THEN** the save is refused with `archival-retention-count-from-unknown`
 - @e2e exclude {no screen: the annotation is validated and evaluated server-side on schema save, delete, purge, the retention job and occ commands; no page shows these validation codes, sweep results or CLI output; asserted by ArchivalAnnotationValidatorTest::testCountFromIsAcceptedWithAKnownValue}
 
-@e2e exclude backend retention evaluation — covered by RetentionEvaluatorTest and ArchivalAnnotationValidatorTest

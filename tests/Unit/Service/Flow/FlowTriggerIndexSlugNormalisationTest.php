@@ -62,6 +62,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerSources
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class FlowTriggerIndexSlugNormalisationTest extends TestCase {
 

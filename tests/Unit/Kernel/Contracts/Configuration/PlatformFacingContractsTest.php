@@ -25,10 +25,10 @@ use OCA\OpenRegister\Service\Export\ExportRightService;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\ExportRightInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface
- * @covers \OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface
+ * The four contracts are interfaces (no executable lines), so this test covers nothing:
+ * PHPUnit warns on @covers of an interface, and failOnWarning turns that into a failure.
+ *
+ * @coversNothing
  */
 final class PlatformFacingContractsTest extends TestCase {
 

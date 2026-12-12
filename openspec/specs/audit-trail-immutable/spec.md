@@ -10,7 +10,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude backend audit trail — covered by PHPUnit
 Implement an immutable audit trail with cryptographic hash chaining for all register operations. Every create, read (of sensitive data), update, and delete MUST be recorded in a tamper-evident log with minimum 10-year retention. The audit trail MUST be independently verifiable and exportable for compliance auditing.
 
 **Tender demand**: 56% of analyzed government tenders require immutable audit trail capabilities.
@@ -151,6 +150,7 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced single-file actions such as `file.renamed`, `file.locked`, `file.version_restored`) MUST produce `AuditTrail` rows persisted via `AuditTrailMapper::insert`, so they inherit the same hash-chain integrity, immutability, and verification guarantees as object mutations. File-event audit rows MUST be keyed to the parent `ObjectEntity` (object id, objectUuid, register, schema) so they surface in the same audit timeline as object updates. Audit-logging failures MUST NOT break the underlying file operation — the audit write is best-effort and any exception MUST be swallowed and logged at warning level.
 
 #### Scenario: Bulk download produces a single audit row for the ZIP
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an authenticated user downloads files `[42, 43, 44]` from object `obj-uuid-1` as a single ZIP archive named `bundle.zip`
 - **WHEN** `FileAuditHandler::logBulkDownload($object, [42,43,44], ['a.pdf','b.pdf','c.pdf'], 'bundle.zip', 3200)` is called
@@ -167,6 +167,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **AND** the row's `userName` MUST contain the remote address (e.g. `Anonymous (203.0.113.7)`)
 
 #### Scenario: Namespaced file action produces an audit row
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file `42` attached to object `obj-uuid-1` is renamed
 - **WHEN** `FileAuditHandler::logFileAction($object, 42, 'file.renamed', ['newName' => 'report-final.pdf'])` is called
@@ -191,6 +192,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 `DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) SHALL answer HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}` for every caller, admin included, and SHALL delete nothing, the same as `auditTrail#destroy` and `auditTrail#destroyMultiple`. `AuditTrailMapper` SHALL NOT offer a public method that empties the table. The search trail keeps its own clear-all. Removing audit content is only possible through a destruction scope that declares `auditContent`, which leaves its own evidence row. Decision (#1774, 8 Dec 2026): no clear-all on the audit trail.
 
 #### Scenario: An admin cannot clear the audit trail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an authenticated admin user
 - **WHEN** the admin issues `DELETE /api/audit-trails/clear-all`
@@ -243,14 +245,12 @@ object GET's read path, unchanged.
 - **GIVEN** a caller who may read the objects behind a page of scoped audit entries
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** each object is checked through the object GET's read path with RBAC and multitenancy on, with its `read` audit entry switched off, so the trail holds as many rows after the call as before it
-- @e2e exclude {asserted in tests/Unit/Service/Object/ObjectReadAccessReadableAtTest.php and tests/Unit/Service/Audit/ObjectHistoryAfterAMoveTest.php}
 
 #### Scenario: an unreadable object's entries leave no count in the page
 
 - **GIVEN** a caller filtering the scoped list on an object they may not read
 - **WHEN** that object has entries, and when it has none
 - **THEN** both pages are identical: no rows, no count of inspected rows, and the same cursor
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 #### Scenario: the cursor carries no offset
 
@@ -263,36 +263,30 @@ object GET's read path, unchanged.
 - **GIVEN** a cursor handed out under one filter, and a caller sending a plain offset
 - **WHEN** the cursor is sent back under another filter, search or caller, or the plain offset is sent as the cursor or as `offset`
 - **THEN** the walk starts at the top of the trail, so neither tells where in the raw trail the caller's rows lie
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php and ReadableAuditCursorTest.php}
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php and ReadableAuditCursorTest.php}
 
 #### Scenario: a purpose-bound schema is refused once a request
 
 - **GIVEN** a list that walks several objects of a schema that asks for a purpose, and no purpose named
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** one refusal entry is recorded and every object of that schema stays absent
-- @e2e exclude {asserted with the real PurposeGuard in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 #### Scenario: a handler sees only the entries of objects they may read
 
 - **GIVEN** a trail with entries on an object the caller may read and entries on an object they may not
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** only the entries of the readable object are returned
-- @e2e exclude {the scope decision is a unit-level contract on ReadableAuditTrailLister, mutation-checked in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 #### Scenario: an entry on another organisation's object is not shown
 
 - **GIVEN** an audit entry on an object of an organisation the caller is not active in, in a schema whose read rule admits the caller
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** that entry is absent, because the object GET refuses that object to the caller
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php through the reader path of ObjectHistoryForReaders; a live run needs two organisations and a non-admin seed user}
 
 #### Scenario: a property the caller may not see is not in a scoped row
 
 - **GIVEN** an audit entry on a readable object whose change set holds a property behind a read rule the caller does not meet
 - **WHEN** the caller lists the scoped audit trail, with or without a search for that property's value
 - **THEN** the row carries no value of that property, and a search for it finds nothing
-- @e2e exclude {asserted with the real HistoryEntryRedactor in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 #### Scenario: an anonymous caller is told nothing
 
@@ -306,7 +300,6 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry whose object no longer resolves
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** that entry is absent
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 ### Requirement: The scoped audit list withholds the instance-recon fields
 
@@ -319,7 +312,6 @@ object, and the admin-only index remains the only surface that carries them.
 - **GIVEN** an audit entry with a session, a request id and an IP address on a readable object
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** the row carries its action, actor and changes, and carries no `session`, `request` or `ipAddress`
-- @e2e exclude {asserted in tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php}
 
 ### Requirement: The history of one object is readable by whoever may read that object
 
@@ -348,7 +340,6 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they list the object's audit-trail integration leaf
 - **THEN** the entry carries no value of that property and no `session`, `request` or `ipAddress`
 - **AND** a caller who may not read the object, or whose read the doelbinding guard refuses, gets no entries
-- @e2e exclude {asserted with the real HistoryEntryRedactor in tests/Unit/Service/Integration/AuditTrailProviderReaderPathTest.php}
 
 #### Scenario: a reader of the object gets its history
 
@@ -356,28 +347,24 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 200 with the object's entries
 - **AND** the entries are read by the uuid of the object the read check resolved
-- @e2e exclude {asserted through the real controller in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php; a live run needs a non-admin seed user on the dev stack}
 
 #### Scenario: a caller who may not read the object gets 404
 
 - **GIVEN** a non-admin user for whom the object read is refused
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 404 and no audit entry is read
-- @e2e exclude {asserted in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 #### Scenario: an administrator reads the history as before
 
 - **GIVEN** an administrator
 - **WHEN** they request an object's audit trail
 - **THEN** the entries are returned unfiltered, with their session, request and IP address, and the reader path is not used
-- @e2e exclude {asserted in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 #### Scenario: the instance-wide listings stay admin-only
 
 - **GIVEN** a non-admin user who is not in the auditor group
 - **WHEN** they request the instance-wide audit trail, one entry by id, the statistics or the export
 - **THEN** the response is 403
-- @e2e exclude {asserted in tests/Unit/Controller/AuditTrailControllerTest.php and by the @NoAdminRequired reflection check in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 ### Requirement: An administrator can name one auditor group that reads the instance-wide trails
 
@@ -402,27 +389,23 @@ Decision (#2001, 8 Dec 2026): one admin-set auditor group.
 - **AND** a non-admin user in `auditors`
 - **WHEN** they request the instance-wide audit trail, the processing register or the search trail statistics
 - **THEN** the response is 200
-- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
 
 #### Scenario: an auditor cannot export or delete
 
 - **GIVEN** a member of the auditor group who is not an administrator
 - **WHEN** they request the audit-trail export or the search-trail clear-all
 - **THEN** the response is 403
-- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
 
 #### Scenario: without an auditor group only administrators read
 
 - **GIVEN** no auditor group is set
 - **WHEN** a non-admin user requests the instance-wide audit trail
 - **THEN** the response is 403
-- @e2e exclude {asserted in tests/Unit/Controller/AuditorGroupAccessTest.php}
 
 #### Scenario: an unknown group cannot be named
 
 - **WHEN** an administrator sets the auditor group to a group that does not exist, or to `admin`
 - **THEN** the response is 400 and the stored group is unchanged
-- @e2e exclude {asserted in tests/Unit/Service/Audit/AuditorGroupTest.php}
 
 ### Requirement: An object's history withholds from its reader what the object withholds
 
@@ -445,21 +428,18 @@ withheld property ever held a value.
 - **WHEN** a reader of the object outside `redactie` requests its history
 - **THEN** the entry's `changed` carries `titel` and does not carry `interneAantekening`
 - **AND** the relations mirror under `@self` carries no key of `interneAantekening`
-- @e2e exclude {asserted with the real PropertyRbacHandler in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 #### Scenario: a write-only value never reaches the reader
 
 - **GIVEN** a schema with a `writeOnly` property `apiToken`, and an entry that changed it
 - **WHEN** a reader of the object requests its history
 - **THEN** the entry's `changed` does not carry `apiToken`
-- @e2e exclude {asserted in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 #### Scenario: a search cannot find a withheld value
 
 - **GIVEN** an entry whose only match for a search term is the old value of a property hidden from the reader
 - **WHEN** the reader searches the object's history for that term
 - **THEN** the entry is not returned and the total is 0
-- @e2e exclude {asserted in tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php}
 
 ### Requirement: An app counts and lists the audit actions it writes under its own prefix
 
@@ -477,7 +457,6 @@ An app that writes its own audit rows, such as portaliq's proof records (`portal
 - **GIVEN** the same rows
 - **WHEN** the audit trail is listed with `action=portaliq.*`
 - **THEN** it answers the four `portaliq.` rows only
-- @e2e exclude {filter semantics asserted against the migrated table in tests/Unit/Db/AuditTrailActionPrefixTest.php}
 
 ### Requirement: The audit history of one object is read through an index
 
@@ -521,7 +500,6 @@ The audit trail table SHALL carry an index on `(object_uuid, created)`, so a rea
 - **GIVEN** audit trails are enabled
 - **WHEN** a user opens the same object twice within one minute
 - **THEN** the audit trail MUST hold two `read` entries
-- @e2e exclude {no throttle exists to observe; covered by ReadHistoryServiceTest, which asserts one write per registered read}
 
 ### Requirement: Sortable headers on OpenRegister's own lists sort
 
@@ -587,44 +565,39 @@ the index alone, without visiting the rows.
 - **GIVEN** the index exists
 - **WHEN** the migration runs again
 - **THEN** nothing SHALL change
-- @e2e exclude {covered by Version1Date20261129070000Test}
 
 ### Requirement: A read entry names the access rule that let the reader see the object
 
 Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SHALL carry a `ruleDigest` and a `ruleVersion`. `ruleDigest` SHALL be the 64-character hex SHA-256 of the canonical JSON of the schema authorization rule that granted the read: the first rule in the schema's `read` list the reader matched, with its `group` and `match` conditions as declared, not as resolved for this reader. `ruleVersion` SHALL be the schema's version at the time of the read. When no rule mediated the read (an administrator, the object's owner, or a schema without read rules), `ruleDigest` and `ruleVersion` SHALL be `null`. The digest SHALL be computed by one helper, so the same rule gives the same digest on every read path that writes a read entry, and a different rule gives a different digest.
 
 #### Scenario: A read under a row-level rule records that rule
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `melding` has the read rule `{ "group": "behandelaars", "match": { "afdeling": "$activeDepartment" } }`
 - **AND** user `alice` is in group `behandelaars` and her department matches melding `m-123`
 - **WHEN** `alice` opens `m-123` through `GET /api/objects/{register}/melding/m-123`
 - **THEN** the new `read` entry carries `ruleDigest` equal to the SHA-256 of that rule's canonical JSON
 - **AND** `ruleVersion` equal to the schema's current version
-- @e2e exclude read logging is a backend side effect; covered by an API test that opens an object and reads its audit entry
 
 #### Scenario: The digest does not depend on the reader
 - **GIVEN** the rule above and users `alice` and `bob` in different departments
 - **WHEN** each opens a melding of their own department
 - **THEN** both `read` entries carry the same `ruleDigest`
-- @e2e exclude backend computation; covered by RuleDigest unit tests and an API test
 
 #### Scenario: Different rules give different digests
 - **GIVEN** schemas `melding` and `dossier` with different read rules
 - **WHEN** one user opens an object of each
 - **THEN** the two `read` entries carry different `ruleDigest` values
-- @e2e exclude backend computation; covered by RuleDigest unit tests
 
 #### Scenario: A read no rule mediated records no digest
 - **GIVEN** an administrator opens a melding
 - **WHEN** the `read` entry is written
 - **THEN** its `ruleDigest` and `ruleVersion` are `null`
-- @e2e exclude read logging is a backend side effect; covered by ReadHistoryService unit tests
 
 #### Scenario: An auditor proves which rule was in force
 - **GIVEN** a `read` entry with `ruleDigest` D and `ruleVersion` V
 - **AND** the schema's read rule has changed since
 - **WHEN** an auditor takes the schema at version V and computes the digest of the rule that matched
 - **THEN** the result equals D
-- @e2e exclude manual audit procedure; covered by a unit test that digests a stored schema version
 
 ### Requirement: The rule digest is part of the hash chain
 
@@ -640,7 +613,6 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **GIVEN** a sealed `read` entry with a `ruleDigest`
 - **WHEN** its `ruleDigest` is changed directly in the database
 - **THEN** chain verification fails at that entry
-- @e2e exclude tamper test against the database; covered by a chain verification test
 
 ### Requirement: The readable audit list can be narrowed to one register
 
@@ -659,7 +631,6 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **GIVEN** the readable audit list
 - **WHEN** the caller passes `register=humaniq`
 - **THEN** the list is the same as without the parameter
-- @e2e exclude a query-filter detail of an API endpoint; covered by PHPUnit
 
 ### Requirement: An emergency grant records its reason and every read made under it (REQ-GSR-006)
 
@@ -755,7 +726,6 @@ its filters to it, pages by cursor and offers the filtered export.
 - **GIVEN** a consuming app whose manifest declares a `logs` page with `source` `/apps/openregister/api/audit-trails`, `sourceFilters`, `cursorPagination`, `exportUrl` and `exportFormats`
 - **WHEN** a user opens that page
 - **THEN** the instance-wide audit list renders with its filter bar and export buttons
-- @e2e exclude {placement is nextcloud-vue's CnLogsPage, covered by its CnLogsPageSourceQuery.spec.js; the consuming app's e2e covers its own page}
 ### Requirement: Schema and register edits write a sealed audit row
 
 Every create, update and delete of a schema or a register SHALL write one audit trail row through the sealing insert path, on the same hash chain as object changes. The row SHALL carry the action (`schema.created`, `schema.updated`, `schema.deleted`, `register.created`, `register.updated` or `register.deleted`), the entity's id, uuid and organisation, the acting user or `system`, and the cause and run of the write. An update row SHALL list each changed field as a path with its old and new value, diffing schema properties per property and keyword, and SHALL skip fields the server derives. A save that changes nothing SHALL write no row.
@@ -766,21 +736,18 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **WHEN** a functional administrator changes `maxLength` to 80 in the schema editor
 - **THEN** the audit trail holds a row with action `schema.updated`, the administrator as user, and a field entry with path `properties.omschrijving.maxLength`, old 200 and new 80
 - **AND** `GET /api/audit-trails/verify` still reports the chain as valid
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 #### Scenario: an import names itself as the cause
 
 - **GIVEN** an app update that imports a new version of schema `zaak` through a configuration import
 - **WHEN** the import changes the schema's `required` list
 - **THEN** the row has action `schema.updated`, cause `import` and the import's run id
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 #### Scenario: deleting a register leaves a row
 
 - **GIVEN** register `archief-oud` with three schemas
 - **WHEN** a functional administrator deletes it
 - **THEN** a row with action `register.deleted` names its slug, title and version and carries the sha256 of its definition
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 ### Requirement: An edit audit row never carries a credential or a bulk copy
 
@@ -792,7 +759,6 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **WHEN** a functional administrator replaces the secret
 - **THEN** the row lists path `hooks.0.configuration.clientSecret` as changed
 - **AND** neither the old nor the new value appears in the row
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 ### Requirement: Administrators read an entity's change history
 
@@ -803,15 +769,14 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **GIVEN** schema `melding` edited three times
 - **WHEN** a functional administrator opens the schema detail page and chooses the "Changes" tab
 - **THEN** the page lists three entries, newest first, each with who, when, cause and the changed paths with old and new values
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 #### Scenario: a caseworker cannot read the change history
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `GET /api/schemas/12/changes`
 - **THEN** the response is 403
 - **AND** the schema detail page shows them no "Changes" tab
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/schema-edit-audit.spec.ts}
 
 ### Requirement: Organisation edits write a sealed audit row (REQ-HSA-010)
 
@@ -841,7 +806,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **AND** the default view lists the five object updates and neither administrative row
 
 #### Scenario: an object reader does not see administrative rows
-<!-- @e2e exclude Covered by PHPUnit AuditCategoryReadTest::testANonAdminNeverReceivesAdministrativeRows. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a caseworker who may read objects of schema `melding`, and an administrative row for that schema
 - **WHEN** the caseworker calls `GET /api/audit-trails?category=administrative` or reads the schema's object trail
@@ -855,7 +820,6 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **THEN** `GET /api/audit-trails/verify` reports the chain valid
 
 #### Scenario: administrative rows keep their own retention
-<!-- @e2e exclude Covered by PHPUnit AuditCategoryRetentionTest::testAdministrativeRowsTakeTheirOwnRetention. -->
 
 - **GIVEN** `audit.administrativeRetention` set to `P20Y` and the domain retention at `P7Y`
 - **WHEN** a schema edit and an object update are written

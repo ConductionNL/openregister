@@ -780,7 +780,6 @@ and the vectorization stack being split out.
 
 ### Requirement: Usage statistics are organisation-scoped, never instance-wide
 
-@e2e exclude REST API, covered by PHPUnit (ChatControllerTest)
 
 `GET /api/chat/stats` SHALL scope the agent, conversation and message counts
 (`total_agents`, `total_conversations`, `total_messages`) to the requesting
