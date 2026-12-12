@@ -3538,7 +3538,17 @@
         "You do not hold the special right %s in this organisation": "Nie masz specjalnego uprawnienia %s w tej organizacji",
         "The schedule of %s was switched off": "Harmonogram %s został wyłączony",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Harmonogram przepływu %1$s został wyłączony, ponieważ jego uruchomień nie można przypisać do żadnego konta: %2$s",
-        "Open flow": "Otwórz przepływ"
+        "Open flow": "Otwórz przepływ",
+        "A flow needs a name.": "Przepływ musi mieć nazwę.",
+        "No such version": "Taka wersja nie istnieje",
+        "No such object.": "Taki obiekt nie istnieje.",
+        "You do not have permission to act on this object.": "Nie masz uprawnień do działania na tym obiekcie.",
+        "This step is assigned; sign in as the assignee to answer it.": "Ten krok jest przypisany; zaloguj się jako osoba przypisana, aby na niego odpowiedzieć.",
+        "This step is assigned to someone else.": "Ten krok jest przypisany komuś innemu.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Podaj, dlaczego te uruchomienia są przenoszone. Powód jest zapisywany przy każdym z nich.",
+        "You do not have the \"flow.update\" right.": "Nie masz uprawnienia \"flow.update\".",
+        "Sign in to try a code step.": "Zaloguj się, aby wypróbować krok z kodem.",
+        "Name the object: register, schema and objectId.": "Wskaż obiekt: register, schema i objectId."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

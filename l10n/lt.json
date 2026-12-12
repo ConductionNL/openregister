@@ -3535,7 +3535,17 @@
         "You do not hold the special right %s in this organisation": "Neturite specialiosios teisės %s šioje organizacijoje",
         "The schedule of %s was switched off": "%s tvarkaraštis išjungtas",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Srauto %1$s tvarkaraštis išjungtas, nes jo vykdymų negalima priskirti jokiai paskyrai: %2$s",
-        "Open flow": "Atverti srautą"
+        "Open flow": "Atverti srautą",
+        "A flow needs a name.": "Srautui reikia pavadinimo.",
+        "No such version": "Tokios versijos nėra",
+        "No such object.": "Tokio objekto nėra.",
+        "You do not have permission to act on this object.": "Neturite leidimo veikti su šiuo objektu.",
+        "This step is assigned; sign in as the assignee to answer it.": "Šis žingsnis priskirtas; prisijunkite kaip priskirtas asmuo, kad į jį atsakytumėte.",
+        "This step is assigned to someone else.": "Šis žingsnis priskirtas kitam asmeniui.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Nurodykite, kodėl šie vykdymai perkeliami. Priežastis išsaugoma prie kiekvieno iš jų.",
+        "You do not have the \"flow.update\" right.": "Neturite teisės \"flow.update\".",
+        "Sign in to try a code step.": "Prisijunkite, kad išbandytumėte kodo žingsnį.",
+        "Name the object: register, schema and objectId.": "Nurodykite objektą: register, schema ir objectId."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

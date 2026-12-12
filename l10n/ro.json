@@ -3535,7 +3535,17 @@
         "You do not hold the special right %s in this organisation": "Nu dețineți dreptul special %s în această organizație",
         "The schedule of %s was switched off": "Programarea pentru %s a fost oprită",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Programarea fluxului %1$s a fost oprită deoarece rulările sale nu pot fi atribuite niciunui cont: %2$s",
-        "Open flow": "Deschide fluxul"
+        "Open flow": "Deschide fluxul",
+        "A flow needs a name.": "Un flux are nevoie de un nume.",
+        "No such version": "Această versiune nu există",
+        "No such object.": "Acest obiect nu există.",
+        "You do not have permission to act on this object.": "Nu aveți permisiunea de a acționa asupra acestui obiect.",
+        "This step is assigned; sign in as the assignee to answer it.": "Acest pas este atribuit; conectați-vă ca persoana atribuită pentru a-i răspunde.",
+        "This step is assigned to someone else.": "Acest pas este atribuit altcuiva.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Spuneți de ce sunt mutate aceste rulări. Motivul se păstrează la fiecare dintre ele.",
+        "You do not have the \"flow.update\" right.": "Nu aveți dreptul \"flow.update\".",
+        "Sign in to try a code step.": "Conectați-vă pentru a încerca un pas de cod.",
+        "Name the object: register, schema and objectId.": "Numiți obiectul: register, schema și objectId."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Немате посебно право %s во оваа организација",
         "The schedule of %s was switched off": "Распоредот за %s е исклучен",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Распоредот на текот %1$s е исклучен бидејќи неговите извршувања не може да се припишат на ниедна сметка: %2$s",
-        "Open flow": "Отвори тек"
+        "Open flow": "Отвори тек",
+        "A flow needs a name.": "Текот треба име.",
+        "No such version": "Таква верзија не постои",
+        "No such object.": "Таков објект не постои.",
+        "You do not have permission to act on this object.": "Немате дозвола да работите со овој објект.",
+        "This step is assigned; sign in as the assignee to answer it.": "Овој чекор е доделен; најавете се како доделеното лице за да одговорите.",
+        "This step is assigned to someone else.": "Овој чекор е доделен на некој друг.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Наведете зошто овие извршувања се преместуваат. Причината се чува кај секое од нив.",
+        "You do not have the \"flow.update\" right.": "Немате право \"flow.update\".",
+        "Sign in to try a code step.": "Најавете се за да пробате чекор со код.",
+        "Name the object: register, schema and objectId.": "Наведете го објектот: register, schema и objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

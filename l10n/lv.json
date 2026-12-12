@@ -3535,7 +3535,17 @@
         "You do not hold the special right %s in this organisation": "Tev nav īpašo tiesību %s šajā organizācijā",
         "The schedule of %s was switched off": "%s grafiks tika izslēgts",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "Plūsmas %1$s grafiks tika izslēgts, jo tās izpildes nevar piesaistīt nevienam kontam: %2$s",
-        "Open flow": "Atvērt plūsmu"
+        "Open flow": "Atvērt plūsmu",
+        "A flow needs a name.": "Plūsmai ir vajadzīgs nosaukums.",
+        "No such version": "Šādas versijas nav",
+        "No such object.": "Šāda objekta nav.",
+        "You do not have permission to act on this object.": "Jums nav atļaujas darboties ar šo objektu.",
+        "This step is assigned; sign in as the assignee to answer it.": "Šis solis ir piešķirts; piesakieties kā piešķirtā persona, lai uz to atbildētu.",
+        "This step is assigned to someone else.": "Šis solis ir piešķirts kādam citam.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Norādiet, kāpēc šīs izpildes tiek pārvietotas. Iemesls tiek saglabāts katrā no tām.",
+        "You do not have the \"flow.update\" right.": "Jums nav tiesību \"flow.update\".",
+        "Sign in to try a code step.": "Piesakieties, lai izmēģinātu koda soli.",
+        "Name the object: register, schema and objectId.": "Norādiet objektu: register, schema un objectId."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

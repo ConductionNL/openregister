@@ -3532,7 +3532,17 @@
         "You do not hold the special right %s in this organisation": "Bu kuruluşta %s özel hakkına sahip değilsiniz",
         "The schedule of %s was switched off": "%s zamanlaması kapatıldı",
         "The schedule of flow %1$s was switched off because its runs cannot be attributed to an account: %2$s": "%1$s akışının zamanlaması kapatıldı çünkü çalıştırmaları hiçbir hesaba atanamıyor: %2$s",
-        "Open flow": "Akışı aç"
+        "Open flow": "Akışı aç",
+        "A flow needs a name.": "Bir akışın adı olmalıdır.",
+        "No such version": "Böyle bir sürüm yok",
+        "No such object.": "Böyle bir nesne yok.",
+        "You do not have permission to act on this object.": "Bu nesne üzerinde işlem yapma izniniz yok.",
+        "This step is assigned; sign in as the assignee to answer it.": "Bu adım atanmış; yanıtlamak için atanan kişi olarak oturum açın.",
+        "This step is assigned to someone else.": "Bu adım başka birine atanmış.",
+        "Say why these runs are being moved. The reason is kept on each of them.": "Bu çalıştırmaların neden taşındığını belirtin. Neden her birinde saklanır.",
+        "You do not have the \"flow.update\" right.": "\"flow.update\" hakkınız yok.",
+        "Sign in to try a code step.": "Bir kod adımını denemek için oturum açın.",
+        "Name the object: register, schema and objectId.": "Nesneyi belirtin: register, schema ve objectId."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
