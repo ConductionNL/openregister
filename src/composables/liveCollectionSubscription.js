@@ -102,12 +102,11 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 		ensureLiveObjectType(type) {
 			const known = objectStore.objectTypeRegistry?.[type]
 			if (known) {
-				ensureTypeWithSlugs(objectStore, type, known.schema, known.register, slugsOfPair(
-					registerStore.registerItem,
-					schemaStore.schemaItem,
-					known.register,
-					known.schema,
-				))
+				const slugs = slugsOfPair(
+					{ register: registerStore.registerItem, schema: schemaStore.schemaItem },
+					known,
+				)
+				ensureTypeWithSlugs(objectStore, { type, register: known.register, schema: known.schema, slugs })
 				return true
 			}
 			if (objectStore.objectTypes.includes(type)) {
