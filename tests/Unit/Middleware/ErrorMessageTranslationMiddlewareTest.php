@@ -64,6 +64,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
 					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
 					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
 					'schema' => 'het schema',
@@ -2096,4 +2097,62 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheQueryRefusalsAreInEveryCatalogue()
+	/**
+	 * A whole-base import, instance set or import source refusal a controller returns
+	 * as 400 or 409 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnImportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'This instance set is encrypted: give its passphrase or export key.'], 400));
+		$this->assertSame('Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.', $out->getData()['error']);
+	}//end testAnImportRefusalIsTranslated()
+
+	/**
+	 * The whole-base import, instance set and import source refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'This import cannot be rolled back: only a completed whole-base import that was not rolled back before can be.',
+			'The base export could not be staged for the import.',
+			'The staged base export is gone.',
+			'This is not an OpenRegister instance set.',
+			'The instance set could not be staged for loading.',
+			'This instance set is encrypted: give its passphrase or export key.',
+			'This job has not written an instance set.',
+			'The instance set this job wrote is no longer available; serialise again.',
+			'The staged instance set is gone.',
+			'Encrypted instance sets are not available here.',
+			'The instance set could not be written.',
+			'The base read from NocoDB could not be kept for the import.',
+			'The NocoDB address must be an http or https address, for example https://app.nocodb.com.',
+			'Name the NocoDB base by its id, as in the base\'s address (for example p8x3k2m9q1w7e5r).',
+			'A personal API token is needed to read the NocoDB base.',
+			'The file is not an Airtable base export: no tables with fields were found in it.',
+			'The file is not a Baserow export: no database application was found in it.',
+			'A source file is required to preview an import.',
+			'The file is not a NocoDB base export: no tables with columns were found in it.',
+			'The source file could not be staged for a background preview.',
+			'No column headers were found in the source file.',
+			'The source file is not a JSON document.',
+			'The source file holds no list of objects. Pass a JSON array, or an object with a "results" array.',
+			'A register is required to preview an import.',
+			'A schema is required to preview an import.',
+			'The record file cannot be read.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheImportRefusalsAreInEveryCatalogue()
 }//end class
