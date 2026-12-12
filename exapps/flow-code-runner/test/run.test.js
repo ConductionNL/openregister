@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
  */
 import { describe, it } from 'node:test'
 import { isPrivateAddress } from '../lib/egress.js'
-import { runCode, RunError } from '../lib/run.js'
+import { MAX_LOG_LINE, MAX_LOG_LINES, runCode, RunError } from '../lib/run.js'
 
 const ceiling = { timeoutMs: 30000, memoryMb: 256 }
 const run = (request, options = {}) => runCode(request, { ceiling, ...options })
@@ -84,6 +84,50 @@ describe('a code step', () => {
 	it('has no file system, process or require', async () => {
 		const answer = await run({ source: 'return [{ json: { types: [typeof require, typeof process, typeof fetch] } }];', mode: 'allItems', items: [] })
 		assert.deepEqual(answer.items, [{ json: { types: ['undefined', 'undefined', 'undefined'] } }])
+	})
+})
+
+describe('a code step request', () => {
+	it('refuses a request without source, with an unknown mode or without a list of items, as a bad request', async () => {
+		for (const [request, reason] of [
+			[null, 'a code step needs source code'],
+			[{ source: '   ' }, 'a code step needs source code'],
+			[{ source: 'return item;', mode: 'each' }, 'mode must be perItem or allItems'],
+			[{ source: 'return item;', items: {} }, 'items must be a list'],
+		]) {
+			await assert.rejects(run(request), (error) => {
+				assert.ok(error instanceof RunError)
+				assert.equal(error.message, reason)
+				assert.equal(error.status, 400)
+				assert.deepEqual(error.logs, [])
+				return true
+			})
+		}
+	})
+
+	it('runs per item by default, with no items when none are given', async () => {
+		const answer = await run({ source: 'return item;' })
+		assert.deepEqual(answer.items, [])
+		assert.deepEqual(answer.logs, [])
+		assert.ok(Number.isInteger(answer.durationMs))
+	})
+
+	it('marks warnings and errors in the logs and keeps objects as JSON', async () => {
+		const answer = await run({ source: 'console.info({ a: 1 }); console.warn("w", 2); console.error("e"); return item;', items: [{ json: {} }] })
+		assert.deepEqual(answer.logs, ['{"a":1}', 'warn: w 2', 'error: e'])
+	})
+
+	it('keeps at most MAX_LOG_LINES log lines of at most MAX_LOG_LINE characters', async () => {
+		const answer = await run({ source: `for (let i = 0; i < ${MAX_LOG_LINES + 5}; i++) { console.log('x'.repeat(${MAX_LOG_LINE + 10})) } return item;`, items: [{ json: {} }] })
+		assert.equal(answer.logs.length, MAX_LOG_LINES)
+		assert.equal(answer.logs[0].length, MAX_LOG_LINE)
+	})
+
+	it('names a failed run with its status 422', async () => {
+		await assert.rejects(run({ source: 'return 5;', items: [{ json: {} }] }), (error) => error.status === 422 && error.message === 'the code returned an item that is not an object')
+		await assert.rejects(run({ source: 'return [null];', mode: 'allItems', items: [] }), /not an object/)
+		await assert.rejects(run({ source: 'return [[1]];', mode: 'allItems', items: [] }), /not an object/)
+		await assert.rejects(run({ source: 'throw "plain";', items: [{ json: {} }] }), (error) => error.status === 422 && /^the code failed: /.test(error.message))
 	})
 })
 
