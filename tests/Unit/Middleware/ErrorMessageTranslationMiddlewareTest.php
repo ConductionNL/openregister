@@ -1530,4 +1530,57 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheRefusalsServicesThrowAreInEveryCatalogue()
+
+	/**
+	 * The relation-decision shape, draft, condition-group (_where), task, checklist,
+	 * portal-task upload, view and object-folder refusals services throw are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTaskConditionAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid skipAnonymization shape: must be a boolean',
+			'The decision contradicts skipAnonymization',
+			'Invalid bases shape: must be null or array of strings',
+			'Invalid bases shape: array elements must be strings',
+			'Invalid decisionNote shape: must be a string or null',
+			'This draft has already left draft.',
+			'_where must be a condition group.',
+			'_where is not valid JSON for a condition group.',
+			'A condition group needs a "type" of "AND" or "OR".',
+			'A condition group needs a non-empty "children" list.',
+			'A condition must be a group or a leaf.',
+			'A condition leaf needs a "field".',
+			'A condition leaf needs a "value".',
+			'A task trigger needs a source and a reason.',
+			'A text field takes text.',
+			'A task relation requires both a role and an objectUuid.',
+			'The checklist must be a typed array of {id, label, description, checked} items, not a string containing JSON.',
+			'The checklist must be a typed array of {id, label, description, checked} items.',
+			'Every checklist item requires an id and a label.',
+			'A task is blocked while the task it names in blockedBy is open. Name that task in blockedBy; the blocked state cannot be written.',
+			'A task cannot wait on itself.',
+			'No such task.',
+			'No such portal task.',
+			'This task requires at least one file (uploadRequired).',
+			'This task is anchored to no case object, so a file has nowhere to land.',
+			'Every uploaded file needs a name.',
+			'View not found or access denied',
+			'The object has no folder',
+			'Not a folder',
+			'Not found in this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTaskConditionAndViewRefusalsAreInEveryCatalogue()
 }//end class
