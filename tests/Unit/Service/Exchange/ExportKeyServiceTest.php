@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -60,8 +60,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ExportOutcome
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
@@ -393,6 +393,14 @@ class ExportKeyServiceTest extends TestCase {
 		$this->expectException(EncryptedSetException::class);
 		$this->service->passphraseKey(passphrase: 'correct horse battery', header: EncryptedSetHeader::forKey(key: str_repeat('k', 32)));
 	}//end testAKeyHeaderCannotBeOpenedWithAPassphrase()
+
+	public function testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened(): void {
+		// A positive memory limit below libsodium's 8 KiB minimum passes the header but not the KDF.
+		$header = EncryptedSetHeader::forPassphrase(salt: str_repeat("\x03", SODIUM_CRYPTO_PWHASH_SALTBYTES), opslimit: 2, memlimit: 1);
+
+		$this->expectException(EncryptedSetException::class);
+		$this->service->passphraseKey(passphrase: 'correct horse battery', header: $header);
+	}//end testAHeaderWhoseLimitsSodiumRefusesCannotBeOpened()
 
 	public function testANewPassphraseHeaderUsesAFreshSaltAndTheModerateLimits(): void {
 		$first  = $this->service->passphraseHeader();

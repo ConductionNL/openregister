@@ -88,3 +88,55 @@ if (function_exists('OCA\\OpenRegister\\Service\\json_encode') === false) {
 		return FunctionShadow::call('json_encode', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\opcache_get_status') === false) {
+	/**
+	 * Shadow of \opcache_get_status().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function opcache_get_status(mixed ...$args): mixed {
+		return FunctionShadow::call('opcache_get_status', $args);
+	}
+}
+
+if (function_exists('OCA\\OpenRegister\\Service\\register_shutdown_function') === false) {
+	/**
+	 * Shadow of \register_shutdown_function().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function register_shutdown_function(mixed ...$args): mixed {
+		return FunctionShadow::call('register_shutdown_function', $args);
+	}
+}
+
+if (function_exists('OCA\\OpenRegister\\Service\\function_exists') === false) {
+	/**
+	 * Shadow of \function_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function function_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('function_exists', $args);
+	}
+}
+
+if (function_exists('OCA\\OpenRegister\\Service\\file_put_contents') === false) {
+	/**
+	 * Shadow of \file_put_contents().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function file_put_contents(mixed ...$args): mixed {
+		return FunctionShadow::call('file_put_contents', $args);
+	}
+}

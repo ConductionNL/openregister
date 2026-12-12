@@ -545,7 +545,6 @@ the response. A withdrawn version SHALL answer 410 naming its successor.
 - **GIVEN** two versions served at once
 - **WHEN** the OpenAPI documents are fetched
 - **THEN** each describes only its own routes
-- @e2e exclude {generator output, covered by unit tests}
 
 ### Requirement: The root OpenAPI document is published by the API itself (REQ-OAS-PUB-001)
 
@@ -553,7 +552,6 @@ the response. A withdrawn version SHALL answer 410 naming its successor.
 
 #### Scenario: anyone can read the root API description
 
-@e2e exclude an anonymous JSON endpoint, not browser behaviour; covered by PHPUnit OpenApiControllerTest.
 
 - GIVEN a client that is not logged in
 - WHEN it requests `/index.php/apps/openregister/api/openapi.json`

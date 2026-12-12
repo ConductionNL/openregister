@@ -225,4 +225,37 @@ class FileSidebarServiceTest extends TestCase {
 		$this->assertNull($result['extractedAt']);
 		$this->assertSame('completed', $result['extractionStatus']);
 	}//end testGetExtractionStatusDetectsAnonymization()
+
+	/**
+	 * When the bulk schema read fails, each schema is read on its own: an unreadable
+	 * schema drops out, a property whose config is not an array is skipped, and the
+	 * readable schema's file property still sends the lookup to its magic table.
+	 *
+	 * @return void
+	 */
+	public function testGetObjectsForFileFallsBackToOneSchemaReadPerId(): void {
+		$register = new Register();
+		$register->setId(3);
+		$register->setSchemas([7, 8]);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(8);
+		$schema->setProperties(['note' => 'not-a-config', 'attachment' => ['type' => 'file']]);
+
+		$this->schemaMapper->expects($this->once())->method('findMultiple')
+			->willThrowException(new \Exception('bulk read failed'));
+		$this->schemaMapper->expects($this->exactly(2))->method('find')
+			->willReturnCallback(static function (int $id) use ($schema) {
+				if ($id === 7) {
+					throw new \Exception('schema 7 is gone');
+				}
+
+				return $schema;
+			});
+		$this->db->expects($this->once())->method('tableExists')
+			->with('openregister_table_3_8')->willReturn(false);
+
+		$this->assertSame([], $this->service->getObjectsForFile(42));
+	}//end testGetObjectsForFileFallsBackToOneSchemaReadPerId()
 }//end class
