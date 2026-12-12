@@ -35,6 +35,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Exception\ValidationException;
+use OCP\AppFramework\Http\JSONResponse;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
@@ -69,6 +72,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
  * @uses \OCA\OpenRegister\Exception\DraftConflictException
  * @uses \OCA\OpenRegister\Exception\HookStoppedException
+ * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Exception\CustomValidationException
  */
 class VersionsControllerTest extends TestCase {
 
@@ -81,6 +86,8 @@ class VersionsControllerTest extends TestCase {
 	private Schema $schema;
 
 	private ObjectEntity $object;
+
+	private ObjectOperationsInterface&MockObject $objectOps;
 
 	/**
 	 * A controller for a caller (or nobody), over an object the caller can read (or not).
@@ -104,6 +111,7 @@ class VersionsControllerTest extends TestCase {
 		$this->object->setObject(['titel' => 'Kapotte lamp', 'status' => 'open']);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn($readable === true ? $this->object : null);
+		$this->objectOps = $objects;
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($caller !== null) {
@@ -366,4 +374,31 @@ class VersionsControllerTest extends TestCase {
 		$this->assertSame(['error' => 'An access link must expire in the future.'], $refused->getData());
 		$this->assertSame(404, $controller->preview('r', 's', 'melding-1', 'a')->getStatus());
 	}//end testPreviewWithoutTemplateRefusalAndHiddenDraft()
+
+	/**
+	 * A promotion the save refuses on validation answers whatever the object
+	 * layer makes of that refusal, for both validation exception kinds.
+	 *
+	 * @return void
+	 */
+	public function testAPromotionRefusedOnValidationAnswersTheValidationResponse(): void {
+		$controller = $this->controller();
+		$this->drafts->method('find')->willReturn(self::draft('a'));
+		$schemaRefusal = new ValidationException(message: 'titel is verplicht');
+		$customRefusal = new CustomValidationException(message: 'status ongeldig', errors: ['status' => 'ongeldig']);
+		$this->promoter->method('promote')->willReturnOnConsecutiveCalls(
+			$this->throwException($schemaRefusal),
+			$this->throwException($customRefusal)
+		);
+		$this->objectOps->expects($this->exactly(2))->method('handleValidationException')
+			->willReturnCallback(
+				static fn (ValidationException|CustomValidationException $refusal): JSONResponse => new JSONResponse(['message' => $refusal->getMessage()], 400)
+			);
+
+		$first = $controller->promote('r', 's', 'melding-1', 'a');
+		$this->assertSame(400, $first->getStatus());
+		$this->assertSame(['message' => 'titel is verplicht'], $first->getData());
+		$second = $controller->promote('r', 's', 'melding-1', 'a');
+		$this->assertSame(['message' => 'status ongeldig'], $second->getData());
+	}//end testAPromotionRefusedOnValidationAnswersTheValidationResponse()
 }//end class

@@ -477,6 +477,21 @@ semantics.
   array-equality that matches none), and the `in` operator over a scalar field
   returns the any-of count rather than `0`.
 
+### Requirement: Grouping on an array property counts each element
+
+A grouped aggregation whose group field is an array-type property SHALL put an
+object in one group per distinct element of its array, keyed by the element
+(an object element by its `uuid` or `id`), not one group per whole array. An
+object whose array is empty or missing SHALL count in the `null` group. With
+several group fields, an object SHALL count in every combination of its
+values. The native SQL path SHALL defer such a request to the PHP fallback,
+whose row cap applies.
+
+#### Scenario: what characters carry
+- **GIVEN** characters whose `items` property holds `[sword, rope]`, `[rope]` and `[]`
+- **WHEN** a client counts characters grouped by `items`
+- **THEN** the groups SHALL be `sword: 1`, `rope: 2` and `null: 1`, each key an element, never a JSON array
+
 ### Requirement: Aggregation filters accept the list endpoint's empty and filled syntax
 
 An aggregation filter on a field SHALL accept `IS NULL`, `IS NOT NULL` and the
@@ -612,7 +627,6 @@ sheddable under database pressure, like the reads it carries.
 - **GIVEN** a caller who may not aggregate schema `secret`
 - **WHEN** the batch carries a read of `secret` and a read of `lead`
 - **THEN** the first result SHALL be 403 and the second SHALL answer its value
-- @e2e exclude {covered by AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer}
 
 ### Requirement: A client can tell whether the batch is served
 
@@ -623,7 +637,6 @@ a client never posts it to one that does not.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** `openregister.platform.aggregationBatch` SHALL be true
-- @e2e exclude {covered by PlatformCapabilityTest::testTheAggregationBatchIsAdvertised}
 
 ### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
 
