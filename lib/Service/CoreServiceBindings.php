@@ -636,6 +636,7 @@ final class CoreServiceBindings {
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface::class => SharePrincipalDeriver::class,
 		SourceRecordResolverInterface::class => SourceRecordResolver::class,
 		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,

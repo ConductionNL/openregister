@@ -81,6 +81,18 @@ interface TenancyInterface {
 	public function isOrganisationAdmin(string $organisationUuid, ?string $userId=null): bool;
 
 	/**
+	 * Whether a named user has access to an organisation (administrator or member).
+	 *
+	 * @param string $organisationUuid The organisation.
+	 * @param string $userId           The user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function userHasAccessToOrganisation(string $organisationUuid, string $userId): bool;
+
+	/**
 	 * The organisations a user may manage.
 	 *
 	 * @param string $userId The user.

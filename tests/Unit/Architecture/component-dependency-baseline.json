@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "76d78f97cbfd",
+ "generated_on": "30ffc23fca0a",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -235,7 +235,6 @@
   "lib/BackgroundJob/TranslationProjectionJob.php -> lib/BackgroundJob/Support/ActorForwardingServices.php",
   "lib/BackgroundJob/TranslationProjectionJob.php -> lib/Service/Deferral/DeferredListenerContext.php",
   "lib/BackgroundJob/ViewAlertSweepJob.php -> lib/Service/View/ViewAlert.php",
-  "lib/Calendar/RegisterCalendarSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Capabilities/CapabilityRegistrar.php -> lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Capabilities/IntegrationsCapability.php -> lib/Service/Integration/IntegrationAdminView.php",
@@ -421,8 +420,6 @@
   "lib/Controller/Support/CorrectionsControllerServices.php -> lib/Service/Object/CorrectionTargetsInterface.php",
   "lib/Controller/Support/CredentialControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/CredentialOauth2ControllerServices.php -> lib/Controller/Support/AccessLinkPlatform.php",
-  "lib/Controller/Support/CredentialTokens.php -> lib/Service/OrganisationServiceInterface.php",
-  "lib/Controller/Support/CredentialTokens.php -> lib/Service/Sharing/SharePrincipalDeriverInterface.php",
   "lib/Controller/Support/DsarCaseControllerServices.php -> lib/Controller/Support/DsarCasePlatform.php",
   "lib/Controller/Support/EdepotSettingsDomain.php -> lib/Service/Edepot/EdepotTransferServiceInterface.php",
   "lib/Controller/Support/EdepotSettingsDomain.php -> lib/Service/Edepot/Transport/OpenConnectorTransportInterface.php",
@@ -1369,7 +1366,6 @@
   "lib/Service/Integration/IntegrationWiring.php -> lib/Db/Integration/IntegrationIdIndexInterface.php",
   "lib/Service/Integration/IntegrationWiring.php -> lib/Event/ObjectWriteRequestEvent.php",
   "lib/Service/Integration/IntegrationWiring.php -> lib/Service/ObjectSource/ObjectSourceRegistry.php",
-  "lib/Service/Integration/PropertyReferenceTypeValidator.php -> lib/Db/Integration/IntegrationIdIndexInterface.php",
   "lib/Service/Interaction/FavouriteService.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/FavouriteServiceInterface.php -> lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadHistoryService.php -> lib/Db/AuditTrailMapperInterface.php",
