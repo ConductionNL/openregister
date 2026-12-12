@@ -1,3 +1,8 @@
 - 2026-12-12T12:02:08Z perf-read-n1-20261212T1202-23313 START perf-read-n1 run 1: lease perf-or-read-catalogue-cache-across-requests
 - 2026-12-12T12:12:50Z perf-read-n1: merged origin/main (+ ea2c1916 local commit) into the six perf branches, diff checks green (only pre-existing main phpcs/phpstan lines); check:strict running on branch 1
 - 2026-12-12T12:12:50Z START list-total-only-when-needed branch perf/list-total-only-when-needed (248cea02 pushed)
+- 2026-12-12T12:33:35Z perf-read-n1: branch 1 gained a Core area entry for MagicCatalogueCache (modularity check refused it as Remainder); lookups branch re-merged it
+- 2026-12-12T12:33:35Z START lens-reads-once-per-request branch perf/lens-reads-once-per-request (0947fc89)
+- 2026-12-12T12:33:35Z START search-probes-across-requests branch perf/search-probes-across-requests (2fa823ce)
+- 2026-12-12T12:33:35Z START root-hidden-parents-once branch perf/root-hidden-parents-once (54b623be)
+- 2026-12-12T12:33:35Z perf-read-n1: check:strict running on branch 1 and on a local merge of all ten branches; PRs open once it reports
