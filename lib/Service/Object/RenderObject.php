@@ -4931,10 +4931,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $identifier;
 		}
 
-		$related = $run->provider->find(
-			source: new SourcedTable(table: new RegisterSchema(register: $run->register, schema: $run->target), config: $run->config),
-			id: (string)$identifier
-		);
+		$related = $this->findSourceRow(run: $run, identifier: (string) $identifier);
 		if ($related === null) {
 			return $identifier;
 		}
@@ -4944,6 +4941,43 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			request: RenderRequest::nested(extend: [], path: new RenderPath(depth: ($run->depth + 1), visitedIds: $run->visitedIds))
 		)->jsonSerialize();
 	}//end resolveSourceRef()
+
+	/**
+	 * The external row a raw key names: asked once per page render, every time outside one.
+	 *
+	 * A list extends the same few external rows on many rows; during a page render
+	 * the first answer (found or absent) is kept, by provider, register, target,
+	 * source config and key, until the page ends. A single read asks as before.
+	 *
+	 * @param SourceRefRun $run        The pass, on one property's target.
+	 * @param string       $identifier The raw key.
+	 *
+	 * @return ObjectEntity|null The row, or null when the source has none.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function findSourceRow(SourceRefRun $run, string $identifier): ?ObjectEntity {
+		$source = new SourcedTable(table: new RegisterSchema(register: $run->register, schema: $run->target), config: $run->config);
+		if ($this->pageRenderActive() === false) {
+			return $run->provider->find(source: $source, id: $identifier);
+		}
+
+		$key = implode(
+			'|',
+			[
+				spl_object_id($run->provider),
+				(string) $run->register?->getId(),
+				(string) $run->target?->getId(),
+				md5((string) json_encode($run->config)),
+				$identifier,
+			]
+		);
+		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
+			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
+		}
+
+		return $this->memo()->sourceRows[$key];
+	}//end findSourceRow()
 
 	/**
 	 * Collect all UUIDs from object data for properties that will be extended.
