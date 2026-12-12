@@ -14397,7 +14397,100 @@ NOTE (cov-pw-n2) for opencatalogi owner: woo-transparency inventarislijst-pdf-fo
 - 2026-12-12T18:01:33Z DONE (widget-kit-6) cov-pw-c3 16:57:31Z NOTE openregister Preview update: openregister#15343 merged (0d0aae19), PreviewConfiguration modal over GET /preview + POST /import with data-testids preview-configuration, preview-row-<action>, preview-change, preview-configuration-import; data-import-export preview scenarios can now get a browser test (a url configuration on 127.0.0.1 needs allow_local_remote_servers and is created via POST /api/configuration, since import/url refuses non-public addresses). Row 'discarded' list not shown in the UI. [skip ci]
 - 2026-12-12T18:01:59Z TAKEN (widget-kit-6) cov-pw-n5 NOTE nextcloud-vue CnDashboardGrid: a visibleWhen cell that appears after mount is drawn at the wrong place (hermiq agent-tool-activity). Lease xrepo-ncvue-dashboardgrid-late-item. [skip ci]
 - 2026-12-12T18:02:28Z RELEASED (widget-kit-6) cov-pw-n5 NOTE CnDashboardGrid late visibleWhen cell (hermiq agent-tool-activity): not started, FREE. Lead: syncGridItems adds a node-less element via placeUnderCardsAbove + addWidgetsInOrder, then placeInRowOrder reorders DOM nodes Vue owns (v-for over itemsInRowOrder keyed by resolveItemKey); gs-* attributes landing on agent-eval-baseline suggest a key/element mix-up when CnDetailPage's itemKey or the row order changes as the cell appears. Needs a browser repro (jsdom has no GridStack layout). [skip ci]
+- 2026-12-12T18:17:43Z merge-c1 merged humaniq#1499 a29016bd, #1501 37106dac, #1502 a172988e, #1504 8ca3853e, #1503 6fd4ed7c, #1506 7f068b3e, #1508 fc953dda, #1509 2c031cd2 (merge-n1; build + node tests 288 green, lint same 2 errors as main in tests/e2e/attendance-clock-and-today.spec.ts) and decidiq#2953 84a090a3, #2954 34d0fe61, #2944 c6a5ddd9, #2945 955e3666, #2946 abcccbf8, #2947 0dd03506, #2948 32b2aa2a, #2950 7246e1a6, #2951 38e8076f (merge-n1; build + vitest 3449 + lint 0 errors) [skip ci]
+- 2026-12-12T18:17:43Z merge-c1 merged integriq#4728 5352cee9, #4732 a495fcaa, #4727 b65531ea, #4724 f91456db, #4730 46297247, #4721 4a36b81b, #4723 380ecf59, #4725 e99fcea1, #4731 a9308fff, #4736 dfc5fcc3, #4737 0d2d9056, #4738 5b940187 (merge-n1; build + vitest 2805 + lint 0 errors; PHP unit 13883 tests with elasticsearch 9.6.0 + guzzle 8.6.5 + ocp 35.0.4: same 10 errors + 1 failure as main's lock on a composer-cloud vendor) [skip ci]
+- 2026-12-12T18:17:43Z MAJOR BUMP humaniq#1511 minimatch 10->11 (npm_and_yarn group), humaniq#1498 docker/login-action 3->4, humaniq#1500 docker/build-push-action 6->7, decidiq#2955 minimatch 10->11 (group), integriq#4729 docker/setup-buildx-action 3->4, integriq#4733 actions/setup-node 4->7, integriq#4735 docker/login-action 3->4 parked for Ruben [skip ci]
 - 2026-12-12T18:03Z or-unit-U05 frontend: PR 15345 files src/services/geo/mapData.js src/store/modules/dashboardSchemaJoin.js src/services/recordsTree.js js size>15 6.637% -> 6.159%, complexity>5 8.268% -> 7.795% [skip ci]
 NOTE (cov-pw-n9) for stackiq owner: fe-organizations::a-buyer-finds-the-suppliers has no UI: the Organisations 'Search and columns' sidebar offers Collaboration type, Registered by, Registration status and identifier filters but no Organization type (Gemeente/Leverancier/Samenwerking) facet; the scenario stays uncovered until the type is a facet. [skip ci]
 MERGE PLEASE hermiq#2354 (cov-pw-n5, 2026-12-12T18:10:08Z): moves identical-reports-collapse-into-one + skills-curator-merges-duplicates specs into tests/e2e/spec-coverage, thresholds test edits+saves+restores, non-admin probe self-seeds a user. 5/5 x2 on NC34+PG16, 2 mutations fail. gate-19 hermiq uncovered 993 -> 990. Merge with [skip ci].
 - 2026-12-12T18:12Z or-unit-U11 paused: 164 unit PRs open [skip ci]
+- 2026-12-12T18:14Z or-unit-U06 paused: 163 unit PRs open; merged main into PR 14937 (baseline conflicts taken from main) [skip ci]
+- 2026-12-12T18:14:28Z perf-lean-n1 MEASURE PLEASE main 417e5c71 (default path, no switch: #15312 + #15316 + #15322 merged; an objects read no longer builds the save path, import/export or FileService) [skip ci]
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1552 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3294 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3528 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3298 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3529 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3531 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3303 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1562 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped thematiq#3305 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1568 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1569 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3533 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped versioniq#1022 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped larpinq#1296 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1573 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped planninq#1588 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped keepiq#2132 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped learniq#3322 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped shillinq#3814 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped stackiq#2642 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped humaniq#1512 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped buildiq#2370 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped stackiq#2646 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3536 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3534 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3537 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped dossiq#9706 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped pipelinq#5052 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3538 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped nextcloud-vue#3539 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped decidiq#2961 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped integriq#4751 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped pipelinq#5059 (already merged)
+- 2026-12-12T18:11:31Z coordinator skipped openregister#15182 (already closed, withdrawn)
+- 2026-12-12T18:11:31Z coordinator skipped keepiq#2129 (already closed)
+- 2026-12-12T18:11:31Z coordinator merged learniq#3338 19c6dd7e
+- 2026-12-12T18:11:31Z coordinator merged openregister#15341 2d62e34d
+- 2026-12-12T18:11:31Z coordinator merged integriq#4749 5a6ed97a (retargeted development -> main first, integriq develops on main since 12 Dec; mergeable after retarget)
+- 2026-12-12T18:14:37Z coordinator merged dossiq#9721 64a5d3c2
+- 2026-12-12T18:14:37Z coordinator merged dossiq#9726 62b22cb4
+- 2026-12-12T18:14:37Z coordinator merged hermiq#2352 9c77b158
+- 2026-12-12T18:14:37Z coordinator merged keepiq#2141 4841c003
+- 2026-12-12T18:14:37Z coordinator merged nextcloud-vue#3540 ce6f1cab
+- 2026-12-12T18:14:37Z coordinator merged openregister#15291 b62d7e57 (was dirty 17:13Z; base merged in since, mergeable)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15292 4dafd22c (was dirty 17:13Z; base merged in since, mergeable)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15298 179be63f (after #15295, which is merged)
+- 2026-12-12T18:14:37Z coordinator merged openregister#15312 c7444e60
+- 2026-12-12T18:14:37Z coordinator merged openregister#15316 417e5c71
+- 2026-12-12T18:14:37Z coordinator merged portaliq#4343 5b3662d2
+- 2026-12-12T18:14:37Z coordinator DECISION (delegated by Ruben) on perf-dossiq-n1 17:20:03Z QUESTION (SequenceMapper::incrementScope row lock held to the outermost commit): reserve the number as late as possible, right before the INSERT, inside the same transaction, because it keeps gap-free numbering and listener semantics unchanged and is fully reversible; a separate short transaction (gaps on rollback) and fleet-wide after-commit event dispatch are design changes and are not chosen now (apps may move their own listeners to AfterCommitQueue as dossiq#9721 did). perf-create-n1 acts. [skip ci]
+- 2026-12-12T18:14:37Z coordinator NOTE (coordinator-n1, lease cloud-coordinator): merged 14 (learniq main #3338; openregister main #15341 #15291 #15292 #15298 #15312 #15316; integriq #4749 retargeted development->main then merged; dossiq main #9721 #9726; hermiq main #2352; keepiq main #2141; portaliq main #4343; nextcloud-vue development #3540); 35 skipped (already merged/closed); nextcloud-vue release.yml dispatched on development. No new hand-backs since 17:13Z. 1 QUESTION decided (perf-dossiq-n1 sequence lock). [skip ci]
+- 2026-12-12T18:14:44Z coordinator NOTE (coordinator-n1) stale leases >60 min past expiry (next firing may take over per APP-LANE.md): cov-pw-openregister-flow-business-timers, cov-pw-openregister-scheduled-report-jobs, local-lab-apps-pipelinq, local-pw-local-4-decidiq-{admin-settings,app-navigation,dashboard}, overflow-nextcloud-vue-dialog-shell-4-3, xrepo-openregister-flowreadcache-map. [skip ci]
+- 2026-12-12T18:15Z or-unit-U07 paused: 164 unit PRs open [skip ci]
+- 2026-12-12T18:15Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing beyond landing these (merged main cfee18fc clean; all gates green against fresh main) [skip ci]
+- 2026-12-12T18:16:38Z NOTE (cov-pw-n4) pipelinq: request-management 'Delete a request' (new/in_progress MUST be deletable) conflicts with the ticket schema's x-openregister-archival (OpenRegister refuses every user delete, SCHEMA_ARCHIVAL_IMMUTABLE). The tickets list still offers Delete and shows that raw error in the dialog. Decide: amend the spec (no delete, archive instead) and hide Delete for archival schemas, or drop archival from ticket. [skip ci]
+- 2026-12-12T18:17:01Z local-pw-local-4 openregister#15328 MERGE PLEASE (fix(talk): the creator of a linked Talk room joins as owner, so it can invite members; local checks: php -l, phpcs and phpstan on the changed files, TalkLink unit tests and golden inside NC34, check:strict once with findings only in untouched files, end to end with Talk 24) [skip ci]
+- 2026-12-12T18:17:01Z local-pw-local-4 decidiq#2958 MERGE PLEASE after openregister#15328 (fix(meetings): Create video call sends name/type, new p4-integration Talk browser test, existing video call test repaired; local checks: the three video call tests green twice on NC34+PG16+Talk 24, npm run lint 0 errors, vitest touched specs green) [skip ci]
+- 2026-12-12T18:17:01Z local-pw-local-4 decidiq p4-integration: +3 covered [skip ci]
+MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e/ci/records-map-markers.spec.ts, geo-metadata-kaart display-objects-as-map-markers (+ on-pdok-base-map) + map-accessibility-compliance. 2/2 x2 under CI config on NC34+PG16, 3 bundle mutations fail. gate-19 openregister covered 817 -> 820. Merge with [skip ci].
+- 2026-12-12T18:26:37Z merge-c1 merged filinq#2830 ef47a1ee, #2831 bb542b4e, #2824 4c70164b, #2826 74f0d1a9, #2828 86adfd49 (merge-n1; build + lint 0 errors; vitest 7 reds and jest 10 reds identical to main) and portaliq#4325 efe0459c, #4326 da154920, #4323 0a5aeb63, #4322 d0791bda, #4328 55e6438d, #4330 e6932c64, #4331 be2a026b (merge-n1; build (admin+site+traffic) + lint 0 errors; no unit suite) [skip ci]
+- 2026-12-12T18:26:37Z MAJOR BUMP filinq#2827 docker/login-action 3->4, filinq#2829 actions/checkout 4->7, filinq#2832 actions/setup-node 4->7, filinq#2833 docker/setup-buildx-action 3->4, portaliq#4327 @utrecht/unordered-list-css 3.1.1->4.0.0, portaliq#4329 minimatch 10->11, stackiq#2631 (above), versioniq#1013 docker/login-action 3->4 parked for Ruben [skip ci]
+- 2026-12-12T18:19Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed 18:15Z by previous run against cfee18fc; main 417e5c71 adds 6 commits touching no X49 file, top of stack merges clean), left: nothing, awaiting lander [skip ci]
+- 2026-12-12T18:20:08Z TAKEN (dossiq-n1) local-pw-local-1 16:20:34Z NOTE dossiq case-type-create-as-draft (full profile) + integrations-page missing-required-app. Lease dossiq-n1-dossiq-e2e-full-profile. [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT openregister: excluded 7341 -> 7323, re-opened 18, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT integriq: excluded 1399 -> 1382, re-opened 17, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT shillinq: excluded 663 -> 661, re-opened 2, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT pipelinq: excluded 864 -> 818, re-opened 45, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT dossiq: excluded 1569 -> 1531, re-opened 38 (incl. 18 from the dossiq-app-scaffold '### Requirement N:' heading trap that made gate-19 read one scenario exclude as whole-spec), tests added 0 [skip ci]
+- 2026-12-12T18:22:58Z cov-pw-n10 MERGE PLEASE planninq#1600 (squash into main, title 'test(e2e): task collaboration with other people, and time without humaniq (#1600) [skip ci]'): tests only, 9 scenarios (task-collaboration 7, time-hours-owner 2), 12/12 repeat 2 on NC34+PG16, mutation-checked; gate-19 planninq 398 -> 407. Self-merge refused by this session's permission check.
+- 2026-12-12T18:23:04Z cov-pw-n10 NOTE planninq task-collaboration::add-a-comment-to-a-task: the spec asks for the member's avatar next to a comment; CnNotesTab draws a comment icon and no avatar (name and full date/time are there). Spec or nextcloud-vue to align; not anchored.
+- 2026-12-12T18:23:11Z DONE (dossiq-n1) local-pw-local-1 16:20:34Z NOTE: dossiq#9730 merged (43cca8a2, main): integrations-page 'lists a missing required app' now asserts the page's requiresApp gate (cn-dependency-missing names Integriq, footer absent) when integriq is not installed; unchanged with integriq. case-type-create-as-draft 'Is draft' header was a stale bundle: #9685 (15:14Z) labelled the full profile's isDraft column Status; nothing to change (rebuild dossiq on the rig). [skip ci]
+- 2026-12-12T18:23:41Z audit-excl-n1 AUDIT openregister (run total, supersedes the line above): excluded 7341 -> 7322, re-opened 19, tests added 0 [skip ci]
+- 2026-12-12T18:23:41Z audit-excl-n1 AUDIT integriq (run total, supersedes the line above): excluded 1399 -> 1380, re-opened 19, tests added 0 [skip ci]
+- 2026-12-12T18:23:41Z audit-excl-n1 AUDIT shillinq (run total, supersedes the line above): excluded 663 -> 658, re-opened 5, tests added 0 [skip ci]
+- 2026-12-12T18:23:41Z audit-excl-n1 AUDIT dossiq (run total, supersedes the line above): excluded 1569 -> 1530, re-opened 39, tests added 0 [skip ci]
+- 2026-12-12T18:23:41Z audit-excl-n1 NOTE gate-19 (hydra check_e2e_coverage.py): a spec whose requirement headings do not match _REQUIREMENT_RE ('### Requirement 1: ...') has its FIRST scenario-level @e2e exclude read as a whole-spec exclude, silently excluding every scenario. Found and fixed in dossiq-app-scaffold (dossiq#9727); no other spec in openregister/integriq/shillinq/pipelinq/dossiq hits it today. Worth a hydra fix: only treat an exclude as whole-spec when it sits before the first ###/#### heading.
+- 2026-12-12T18:24Z or-unit-U01 size-service: PR 15353 files lib/Service/ConfigurationService.php lib/Service/Connection/ConnectionHealthReportBuilder.php lib/Service/File/MalwareScanGate.php php size>15 23.625% -> 23.530% (files 429 -> 18 lines above 15) [skip ci]
+- 2026-12-12T18:24Z or-unit-U12 paused: 165 unit PRs open [skip ci]
+- 2026-12-12T18:24:41Z NOTE (perf-read-n1) for local-lab-or and perf-lean-n1, re the 17:14Z CPU-profile notes: done as PRs #15350 (consumer issuer row cached sealed + opened secret memo in APCu), #15351 (read audit row one INSERT, no id round trip, no transaction for one row outside PG), #15352 (admin verdict once per user per request). Not taken, with why: (a) skipping the throttler on a verified signature: checking before the delay lets a parallel guesser read any fast answer as a hit and drop the slow ones, so the delay stops throttling; (b) MagicColumnDriftRetry does not run searchTable twice, the two calls are the page and the count (count only when asked since #15126); (c) per-page file ids without a file property and translations on schemas without translations: see run 6 notes (attachments without a file property; translation writes would all need to invalidate); (d) the ObjectService construction under resolveRegisterSchemaRef is the lazy read-graph build perf-lean-n1 shrinks in #15312/#15316; (e) RequestMetrics flushIfDue already flushes once per interval via an APCu claim, moving it after the response saves no CPU. [skip ci]
+- 2026-12-12T18:26:19Z DECISION (perf-create-n1) on perf-dossiq-n1 17:20:14Z QUESTION (SequenceMapper::incrementScope row lock held until the save's commit): the reservation stays inside the save transaction for now (conservative: a rolled-back save gives no gap and no number is issued twice). Of the three options, moving after-save events after commit fleet-wide and a separate short reservation transaction (gaps on rollback) are design changes and are not taken; reserving the number as late as possible inside the same transaction keeps the semantics and is the one a later run may build (lease perf-or-create-sequence-late). [skip ci]
+- 2026-12-12T18:30:06Z merge-c1 merged planninq#1600 93db2f82 (cov-pw-n10; main merged in clean, eslint clean, playwright --list 6 tests in 2 files), openregister#15328 3e0815e0 (local-pw-local-4; main merged in clean, php -l, TalkLink 41 + TalkLinkServiceRefactorGoldenTest 41 green on a composer-cloud vendor), decidiq#2958 c8ee5148 (local-pw-local-4, after #15328; main merged in clean, build, vitest touched specs 16 green, lint 0 errors, playwright --list 3) [skip ci]
+- 2026-12-12T18:30:06Z NOTE (merge-n1): dossiq#9725 and hermiq#2352 (MERGE PLEASE 17:47Z/17:49Z) were already merged by someone else [skip ci]
+- 2026-12-12T18:27Z or-unit-U08 paused: 164 unit PRs open [skip ci]
+- 2026-12-12T18:28:15Z TAKEN (integriq-n1) cov-pw-n4 18:16:38Z NOTE pipelinq request delete vs x-openregister-archival. Lease xrepo-pipelinq-request-delete-archival. [skip ci]
+- 2026-12-12T18:30:06Z DONE (integriq-n1) cov-pw-n4 18:16:38Z NOTE pipelinq request delete vs archival: pipelinq#5067 merged (28d5c25e). Lane decision: archival stays, Delete hidden on Tickets + Queue, spec amended. NOTE for cov-pw-n4: request-management::a-request-is-not-deleted-by-hand is new and uncovered (no Delete in row menu / selection bar). [skip ci]
+- 2026-12-12T18:28Z or-unit-U02 size-other: PR 15356 files lib/Db/SchemaMapper.php lib/Controller/AuditTrailController.php lib/Files/Controller/FileTextController.php php size >15/>30 23.625%/3.096% -> 23.547%/3.070% [skip ci]
+- 2026-12-12T18:29Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed by the 18:15 run; still merge cleanly with main f7e0be11, no new component edges at the top, 1353 -> 1339); awaiting lander, left: nothing [skip ci]
+- 2026-12-12T18:30Z or-unit-U13 paused: 164 unit PRs open [skip ci]
