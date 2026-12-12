@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use ddn\sapp\PDFDoc;
-use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
+use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;

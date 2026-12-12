@@ -12,7 +12,7 @@
  * reached twice before sapp ever sees the bytes.
  *
  * @category  Service
- * @package   OCA\OpenRegister\Files\Service\File\Pdf
+ * @package   OCA\OpenRegister\Support\Pdf
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Files\Service\File\Pdf;
+namespace OCA\OpenRegister\Support\Pdf;
 
 use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFUtilFnc;
@@ -36,8 +36,22 @@ use ddn\sapp\PDFUtilFnc;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers parsing as static helpers.
  * @SuppressWarnings(PHPMD.ErrorControlOperator) Reads untrusted bytes; a false result is checked, @ silences sapp's warnings.
+ * @SuppressWarnings(PHPMD.UnusedPrivateMethod) isTree() calls the walk methods on the instance it creates; PHPMD only sees $this-> calls.
  */
 final class PdfPageTreeGuard {
+
+	/**
+	 * Read state of one check: the bytes and their xref table.
+	 *
+	 * @param string $bytes The PDF.
+	 * @param array  $xref  The xref table.
+	 */
+	private function __construct(
+		private readonly string $bytes,
+		private readonly array $xref,
+	) {
+
+	}//end __construct()
 
 	/**
 	 * Load PDF bytes with sapp, or false when they do not parse or the page
@@ -76,12 +90,24 @@ final class PdfPageTreeGuard {
 			return true;
 		}
 
-		$xref  = $structure['xref'];
-		$start = self::referenced(bytes: $bytes, xref: $xref, value: $structure['trailer']['Root'], key: 'Pages');
+		$guard = new self(bytes: $bytes, xref: $structure['xref']);
+		$start = $guard->follow(value: $structure['trailer']['Root'], key: 'Pages');
 		if ($start === null) {
 			return true;
 		}
 
+		return $guard->visitsEachOnce(start: $start);
+
+	}//end isTree()
+
+	/**
+	 * Walk the tree iteratively from a node, remembering every node visited.
+	 *
+	 * @param int $start The root /Pages node.
+	 *
+	 * @return bool False when a node is reached twice.
+	 */
+	private function visitsEachOnce(int $start): bool {
 		$seen  = [];
 		$stack = [$start];
 		while ($stack !== []) {
@@ -91,29 +117,59 @@ final class PdfPageTreeGuard {
 			}
 
 			$seen[$oid] = true;
-			array_push($stack, ...array_reverse(self::kidsOf(bytes: $bytes, xref: $xref, oid: $oid)));
+			array_push($stack, ...array_reverse($this->kidsOf(oid: $oid)));
 		}
 
 		return true;
 
-	}//end isTree()
+	}//end visitsEachOnce()
 
 	/**
 	 * The /Kids ids of a /Pages node; none for a page or anything unreadable.
 	 *
-	 * @param string $bytes The PDF.
-	 * @param array  $xref  The xref table.
-	 * @param int    $oid   The node.
+	 * @param int $oid The node.
 	 *
 	 * @return list<int> The kid ids, in document order.
 	 */
-	private static function kidsOf(string $bytes, array $xref, int $oid): array {
-		$object = @PDFUtilFnc::find_object($bytes, $xref, $oid);
-		if ($object === false || $object['Type'] === false || $object['Type']->val() !== 'Pages' || $object['Kids'] === false) {
+	private function kidsOf(int $oid): array {
+		$object = $this->pagesNode(oid: $oid);
+		if ($object === null || $object['Kids'] === false) {
 			return [];
 		}
 
-		$kids = $object['Kids']->get_object_referenced();
+		return self::ids(kids: $object['Kids']->get_object_referenced());
+
+	}//end kidsOf()
+
+	/**
+	 * The object with this id when it is a /Pages node.
+	 *
+	 * @param int $oid The node.
+	 *
+	 * @return mixed The sapp object, or null.
+	 */
+	private function pagesNode(int $oid): mixed {
+		$object = $this->find(oid: $oid);
+		if ($object === false || $object['Type'] === false) {
+			return null;
+		}
+
+		if ($object['Type']->val() !== 'Pages') {
+			return null;
+		}
+
+		return $object;
+
+	}//end pagesNode()
+
+	/**
+	 * Normalise sapp's referenced ids (one int, a list, or nothing) to a list.
+	 *
+	 * @param mixed $kids What get_object_referenced() returned.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private static function ids(mixed $kids): array {
 		if (is_int($kids) === true) {
 			return [$kids];
 		}
@@ -124,20 +180,56 @@ final class PdfPageTreeGuard {
 
 		return array_values($kids);
 
-	}//end kidsOf()
+	}//end ids()
 
 	/**
-	 * The object id a reference points at, then (with $key) the id that key of
-	 * that object points at.
+	 * The object id a reference points at, then the id that key of that
+	 * object points at.
 	 *
-	 * @param string $bytes The PDF.
-	 * @param array  $xref  The xref table.
 	 * @param mixed  $value A reference value, or false.
 	 * @param string $key   The key to follow inside the referenced object.
 	 *
 	 * @return int|null The id, or null when either step fails.
 	 */
-	private static function referenced(string $bytes, array $xref, mixed $value, string $key): ?int {
+	private function follow(mixed $value, string $key): ?int {
+		$oid = self::idOf(value: $value);
+		if ($oid === null) {
+			return null;
+		}
+
+		$object = $this->find(oid: $oid);
+		if ($object === false || $object[$key] === false) {
+			return null;
+		}
+
+		return self::idOf(value: $object[$key]);
+
+	}//end follow()
+
+	/**
+	 * The sapp object with this id, or false. sapp takes the buffer and the
+	 * xref by reference, so it gets copies, not the readonly properties.
+	 *
+	 * @param int $oid The object id.
+	 *
+	 * @return mixed The sapp object, or false.
+	 */
+	private function find(int $oid): mixed {
+		$bytes = $this->bytes;
+		$xref  = $this->xref;
+
+		return @PDFUtilFnc::find_object($bytes, $xref, $oid);
+
+	}//end find()
+
+	/**
+	 * The object id a reference value points at.
+	 *
+	 * @param mixed $value A reference value, or false.
+	 *
+	 * @return int|null The id, or null.
+	 */
+	private static function idOf(mixed $value): ?int {
 		if ($value === false) {
 			return null;
 		}
@@ -147,17 +239,7 @@ final class PdfPageTreeGuard {
 			return null;
 		}
 
-		$object = @PDFUtilFnc::find_object($bytes, $xref, $oid);
-		if ($object === false || $object[$key] === false) {
-			return null;
-		}
+		return $oid;
 
-		$target = $object[$key]->get_object_referenced();
-		if (is_int($target) === false) {
-			return null;
-		}
-
-		return $target;
-
-	}//end referenced()
+	}//end idOf()
 }//end class
