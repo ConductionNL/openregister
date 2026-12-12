@@ -222,17 +222,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return ObjectEntity|null The virtual object, or null when absent/unreachable/list-only.
 	 */
 	private function findObject(DbalObjectRef $ref): ?ObjectEntity {
-		$idColumns = $this->idColumns(config: $ref->config);
-		if ($idColumns === []) {
-			// List-only schema (no primary key): no stable object identity.
-			return null;
-		}
-
-		// An id that cannot fit an integer id column names no row: answer
-		// not-found here rather than let the database raise a type error
-		// that would surface as a 502 (#2157).
-		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
-		if ((new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs) === false) {
+		if ($this->addressesARow(ref: $ref) === false) {
 			return null;
 		}
 
@@ -248,6 +238,27 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		return $this->toObjectEntity(ref: $ref, row: $row);
 	}//end findObject()
+
+	/**
+	 * Whether a reference's id can name a row at all.
+	 *
+	 * @param DbalObjectRef $ref The object reference, with its id.
+	 *
+	 * @return bool False for a list-only schema or an id that cannot fit its id columns.
+	 */
+	private function addressesARow(DbalObjectRef $ref): bool {
+		$idColumns = $this->idColumns(config: $ref->config);
+		if ($idColumns === []) {
+			// List-only schema (no primary key): no stable object identity.
+			return false;
+		}
+
+		// An id that cannot fit an integer id column names no row: answer
+		// not-found here rather than let the database raise a type error
+		// that would surface as a 502 (#2157).
+		$pairs = self::idPairs(idColumns: $idColumns, id: (string)$ref->id);
+		return (new DbalIdShape())->fits(schema: $ref->schema, pairs: $pairs);
+	}//end addressesARow()
 
 	/**
 	 * Resolve the source and connect for a single-object read.
@@ -300,16 +311,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function findRow(DbalTarget $target): array|false {
 		try {
-			$qb = $this->baseSelect(target: $target);
-			$pairs = self::idPairs(idColumns: $this->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
-			(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
-			$qb->setMaxResults(1);
-
-			$row = $this->readOf(
-				connection: $target->connection,
-				config: $target->ref->config,
-				read: static fn (): array|false => $qb->executeQuery()->fetchAssociative()
-			);
+			$qb = $this->findStatement(target: $target);
+			$row = $this->readThrough(target: $target, read: static fn (): array|false => $qb->executeQuery()->fetchAssociative());
 		} catch (DbalException $e) {
 			$this->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for find: ' . $e->getMessage());
@@ -319,6 +322,34 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->countOutcome(connection: $target->connection, failed: false);
 		return $row;
 	}//end findRow()
+
+	/**
+	 * The statement that selects the one row whose key matches the reference's id.
+	 *
+	 * @param DbalTarget $target The opened table; its reference carries the id.
+	 *
+	 * @return QueryBuilder The statement.
+	 */
+	private function findStatement(DbalTarget $target): QueryBuilder {
+		$qb = $this->baseSelect(target: $target);
+		$pairs = self::idPairs(idColumns: $this->idColumns(config: $target->ref->config), id: (string)$target->ref->id);
+		(new DbalStatement(qb: $qb, connection: $target->connection))->andEquals(pairs: $pairs);
+		$qb->setMaxResults(1);
+
+		return $qb;
+	}//end findStatement()
+
+	/**
+	 * Run one read on an opened table, inside the read-only scope when it is query-backed.
+	 *
+	 * @param DbalTarget $target The opened table.
+	 * @param callable   $read   The read.
+	 *
+	 * @return mixed What the read returns.
+	 */
+	private function readThrough(DbalTarget $target, callable $read): mixed {
+		return $this->readOf(connection: $target->connection, config: $target->ref->config, read: $read);
+	}//end readThrough()
 
 	/**
 	 * {@inheritDoc}
@@ -361,13 +392,25 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		$rows = $this->listRows(target: new DbalTarget(connection: $connection, ref: $ref, columns: $columns), query: $query);
 
+		return $this->toObjectEntities(ref: $ref, rows: $rows);
+	}//end listObjects()
+
+	/**
+	 * The virtual objects of a page of rows.
+	 *
+	 * @param DbalObjectRef                    $ref  The object reference.
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return ObjectEntity[] The objects, in row order.
+	 */
+	private function toObjectEntities(DbalObjectRef $ref, array $rows): array {
 		$objects = [];
 		foreach ($rows as $row) {
 			$objects[] = $this->toObjectEntity(ref: $ref, row: $row);
 		}
 
 		return $objects;
-	}//end listObjects()
+	}//end toObjectEntities()
 
 	/**
 	 * Connect for a list read; a missing driver extension lists nothing.
@@ -403,30 +446,37 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function listRows(DbalTarget $target, array $query): array {
 		try {
-			$qb = $this->baseSelect(target: $target);
-			$clauses = $this->listClauses(target: $target, qb: $qb);
-			$clauses->filter(query: $query);
-			$clauses->sort(query: $query, columns: $target->columns);
-
-			$limit = $this->limit(query: $query);
-			$offset = max(0, (int)($query['offset'] ?? 0));
-			$qb->setMaxResults($limit);
-			$qb->setFirstResult($offset);
-
-			$rows = $this->readOf(
-				connection: $target->connection,
-				config: $target->ref->config,
-				read: static fn (): array => $qb->executeQuery()->fetchAllAssociative()
-			);
+			$qb = $this->listStatement(target: $target, query: $query);
+			$rows = $this->readThrough(target: $target, read: static fn (): array => $qb->executeQuery()->fetchAllAssociative());
 		} catch (DbalException $e) {
 			$this->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for findAll: ' . $e->getMessage());
 			throw new DbalObjectSourceException('The external database returned an error.', 502, $e);
-		}//end try
+		}
 
 		$this->countOutcome(connection: $target->connection, failed: false);
 		return $rows;
 	}//end listRows()
+
+	/**
+	 * The statement that selects one page of filtered, sorted rows.
+	 *
+	 * @param DbalTarget           $target The opened table.
+	 * @param array<string, mixed> $query  Query (filters/search/sort/limit/offset).
+	 *
+	 * @return QueryBuilder The statement.
+	 */
+	private function listStatement(DbalTarget $target, array $query): QueryBuilder {
+		$qb = $this->baseSelect(target: $target);
+		$clauses = $this->listClauses(target: $target, qb: $qb);
+		$clauses->filter(query: $query);
+		$clauses->sort(query: $query, columns: $target->columns);
+
+		$qb->setMaxResults($this->limit(query: $query));
+		$qb->setFirstResult(max(0, (int)($query['offset'] ?? 0)));
+
+		return $qb;
+	}//end listStatement()
 
 	/**
 	 * The filter, search and sort clauses of one statement on an opened table.
@@ -498,15 +548,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function countRows(DbalTarget $target, array $query): int {
 		try {
-			$qb = $target->connection->createQueryBuilder();
-			$qb->select('COUNT(*)')->from($this->fromExpression(connection: $target->connection, config: $target->ref->config));
-			$this->listClauses(target: $target, qb: $qb)->filter(query: $query);
-
-			$total = $this->readOf(
-				connection: $target->connection,
-				config: $target->ref->config,
-				read: static fn (): mixed => $qb->executeQuery()->fetchOne()
-			);
+			$qb = $this->countStatement(target: $target, query: $query);
+			$total = $this->readThrough(target: $target, read: static fn (): mixed => $qb->executeQuery()->fetchOne());
 		} catch (DbalException $e) {
 			$this->countOutcome(connection: $target->connection, failed: true);
 			$this->logger->warning('[ObjectSource:dbal-source] query failed for count: ' . $e->getMessage());
@@ -516,6 +559,22 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->countOutcome(connection: $target->connection, failed: false);
 		return (int)$total;
 	}//end countRows()
+
+	/**
+	 * The `SELECT COUNT(*)` statement with the list's WHERE predicate.
+	 *
+	 * @param DbalTarget           $target The opened table.
+	 * @param array<string, mixed> $query  Query (filters/search).
+	 *
+	 * @return QueryBuilder The statement.
+	 */
+	private function countStatement(DbalTarget $target, array $query): QueryBuilder {
+		$qb = $target->connection->createQueryBuilder();
+		$qb->select('COUNT(*)')->from($this->fromExpression(connection: $target->connection, config: $target->ref->config));
+		$this->listClauses(target: $target, qb: $qb)->filter(query: $query);
+
+		return $qb;
+	}//end countStatement()
 
 	/**
 	 * Compute an aggregation live against the external table.
@@ -568,11 +627,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function aggregateMetric(DbalObjectRef $ref, DbalMetricRequest $request): ?array {
-		if (in_array($request->metric, ['count', 'sum', 'avg', 'min', 'max'], true) === false) {
-			return null;
-		}
-
-		$context = $this->resolveContext(config: $ref->config, schema: $ref->schema);
+		$context = $this->aggregationContext(ref: $ref, request: $request);
 		if ($context === null) {
 			return null;
 		}
@@ -583,16 +638,41 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		$table = $this->fromExpression(connection: $connection, config: $ref->config);
+		$target = new DbalTarget(connection: $connection, ref: $ref, columns: $context[1]);
+		$query  = $this->aggregationQuery(target: $target, aggregation: $aggregation);
 
-		$query = $this->aggregator->query(from: new DbalFromClause(connection: $connection, table: $table), aggregation: $aggregation);
-
-		return $this->readOf(
-			connection: $connection,
-			config: $ref->config,
-			read: fn (): ?array => $this->aggregator->run(query: $query, shape: $request->shape)
-		);
+		return $this->readThrough(target: $target, read: fn (): ?array => $this->aggregator->run(query: $query, shape: $request->shape));
 	}//end aggregateMetric()
+
+	/**
+	 * The source and columns an aggregation reads, or null for an unsupported metric or an unresolvable source.
+	 *
+	 * @param DbalObjectRef     $ref     The register, schema and dbal-source configuration.
+	 * @param DbalMetricRequest $request The metric, field, filter and result shape.
+	 *
+	 * @return array{0: SourceInterface, 1: array<int, string>}|null [source, columns] or null.
+	 */
+	private function aggregationContext(DbalObjectRef $ref, DbalMetricRequest $request): ?array {
+		if (in_array($request->metric, ['count', 'sum', 'avg', 'min', 'max'], true) === false) {
+			return null;
+		}
+
+		return $this->resolveContext(config: $ref->config, schema: $ref->schema);
+	}//end aggregationContext()
+
+	/**
+	 * The aggregation query on an opened table.
+	 *
+	 * @param DbalTarget      $target      The opened table.
+	 * @param DbalAggregation $aggregation The metric, field, filter and columns.
+	 *
+	 * @return DbalAggregationQuery The aggregator's query.
+	 */
+	private function aggregationQuery(DbalTarget $target, DbalAggregation $aggregation): DbalAggregationQuery {
+		$table = $this->fromExpression(connection: $target->connection, config: $target->ref->config);
+
+		return $this->aggregator->query(from: new DbalFromClause(connection: $target->connection, table: $table), aggregation: $aggregation);
+	}//end aggregationQuery()
 
 	/**
 	 * The connection an aggregation runs on, once its value field is known to be a column.
@@ -687,19 +767,29 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		try {
-			$source = $this->sourceMapper->findForSystem(sourceId: $sourceId);
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:dbal-source] could not load source "' . $sourceId . '": ' . $e->getMessage());
-			return null;
-		}
-
+		$source = $this->loadSource(sourceId: $sourceId);
 		if (self::isDatabaseSource(source: $source) === false) {
 			return null;
 		}
 
 		return $source;
 	}//end resolveSource()
+
+	/**
+	 * Load a source by id in system context; a source that cannot be loaded is logged and answers null.
+	 *
+	 * @param string $sourceId The source id.
+	 *
+	 * @return SourceInterface|null The source, or null when it cannot be loaded.
+	 */
+	private function loadSource(string $sourceId): ?SourceInterface {
+		try {
+			return $this->sourceMapper->findForSystem(sourceId: $sourceId);
+		} catch (Throwable $e) {
+			$this->logger->warning('[ObjectSource:dbal-source] could not load source "' . $sourceId . '": ' . $e->getMessage());
+			return null;
+		}
+	}//end loadSource()
 
 	/**
 	 * Whether a loaded source is a database source.
@@ -730,11 +820,25 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function connect(SourceInterface $source): Connection {
-		$breaker = $this->breakers;
-		if ($breaker === null) {
+		if ($this->breakers === null) {
 			return $this->connectionFactory->getConnection(source: $source);
 		}
 
+		return $this->connectThroughBreaker(breaker: $this->breakers, source: $source);
+	}//end connect()
+
+	/**
+	 * Open a connection through the source's breaker, counting a connection error as a failure.
+	 *
+	 * @param DependencyBreakerInterface $breaker The dependency breakers.
+	 * @param SourceInterface            $source  The backing source.
+	 *
+	 * @return Connection The connection.
+	 *
+	 * @throws DbalConnectionException On any connection/credential error.
+	 * @throws DependencyRefusalInterface While the source's breaker is open.
+	 */
+	private function connectThroughBreaker(DependencyBreakerInterface $breaker, SourceInterface $source): Connection {
 		$key = $breaker->sourceKey(sourceId: (string)$source->getId());
 		$breaker->allow(key: $key);
 
@@ -747,7 +851,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 		$this->breakerKeys[$connection] = $key;
 		return $connection;
-	}//end connect()
+	}//end connectThroughBreaker()
 
 	/**
 	 * Count one query's outcome on the breaker of the source its connection reaches.
@@ -1146,16 +1250,30 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			throw $this->translateWriteError(exception: $e);
 		}
 
-		if ($newId !== null) {
-			$created = $this->findObject(ref: $ref->withId(id: $newId));
-			if ($created !== null) {
-				return $created;
-			}
+		$created = $this->rereadCreated(ref: $ref, newId: $newId);
+		if ($created !== null) {
+			return $created;
 		}
 
 		// No-PK (append-only) tables — or a re-read miss — echo the written values.
 		return $this->toObjectEntity(ref: $ref, row: $values);
 	}//end insertObject()
+
+	/**
+	 * Read back the object an insert created.
+	 *
+	 * @param DbalObjectRef $ref   The object reference (no id).
+	 * @param string|null   $newId The created id, or null for a no-PK table.
+	 *
+	 * @return ObjectEntity|null The created object, or null when there is no id or no row.
+	 */
+	private function rereadCreated(DbalObjectRef $ref, ?string $newId): ?ObjectEntity {
+		if ($newId === null) {
+			return null;
+		}
+
+		return $this->findObject(ref: $ref->withId(id: $newId));
+	}//end rereadCreated()
 
 	/**
 	 * {@inheritDoc}
@@ -1387,6 +1505,27 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DbalObjectSourceException When the external database is unreachable.
 	 */
 	private function openWritable(DbalObjectRef $ref): DbalTarget {
+		$source = $this->writableSource(ref: $ref);
+
+		try {
+			$connection = $this->connect(source: $source);
+		} catch (DbalConnectionException $e) {
+			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
+		}
+
+		return new DbalTarget(connection: $connection, ref: $ref, columns: $this->scalarColumns(schema: $ref->schema));
+	}//end openWritable()
+
+	/**
+	 * The backing source of a reference, when it exists and currently allows writes.
+	 *
+	 * @param DbalObjectRef $ref The object reference.
+	 *
+	 * @return SourceInterface The writable source.
+	 *
+	 * @throws \RuntimeException When the source is missing or not writable (read-only rejection).
+	 */
+	private function writableSource(DbalObjectRef $ref): SourceInterface {
 		$source = $this->resolveSource(config: $ref->config);
 		if ($source === null) {
 			// Fail closed: an unresolvable source can never authorize a write.
@@ -1398,14 +1537,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 			throw new RuntimeException($this->readOnlyError(schema: $ref->schema));
 		}
 
-		try {
-			$connection = $this->connect(source: $source);
-		} catch (DbalConnectionException $e) {
-			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
-		}
-
-		return new DbalTarget(connection: $connection, ref: $ref, columns: $this->scalarColumns(schema: $ref->schema));
-	}//end openWritable()
+		return $source;
+	}//end writableSource()
 
 	/**
 	 * The read-only rejection message for a schema.
@@ -1444,25 +1577,51 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$values = [];
 		foreach ($data as $property => $value) {
 			$property = (string)$property;
-			if (in_array($property, $columns, true) === false) {
-				throw new DbalWriteException(
-					sprintf('Property "%s" is not a column of the external table.', $property),
-					400
-				);
-			}
-
-			if ($value !== null && is_scalar($value) === false) {
-				throw new DbalWriteException(
-					sprintf('Property "%s" must be a scalar value.', $property),
-					400
-				);
-			}
-
+			self::assertColumn(property: $property, columns: $columns);
+			self::assertScalar(property: $property, value: $value);
 			$values[$property] = $value;
 		}
 
 		return $values;
 	}//end writeValues()
+
+	/**
+	 * Refuse a write property that is not an introspected column.
+	 *
+	 * @param string             $property The property.
+	 * @param array<int, string> $columns  The scalar column allowlist.
+	 *
+	 * @return void
+	 *
+	 * @throws DbalWriteException When the property is not a column (400).
+	 */
+	private static function assertColumn(string $property, array $columns): void {
+		if (in_array($property, $columns, true) === false) {
+			throw new DbalWriteException(
+				sprintf('Property "%s" is not a column of the external table.', $property),
+				400
+			);
+		}
+	}//end assertColumn()
+
+	/**
+	 * Refuse a write value that is neither null nor scalar.
+	 *
+	 * @param string $property The property.
+	 * @param mixed  $value    The value.
+	 *
+	 * @return void
+	 *
+	 * @throws DbalWriteException When the value is not scalar (400).
+	 */
+	private static function assertScalar(string $property, mixed $value): void {
+		if ($value !== null && is_scalar($value) === false) {
+			throw new DbalWriteException(
+				sprintf('Property "%s" must be a scalar value.', $property),
+				400
+			);
+		}
+	}//end assertScalar()
 
 	/**
 	 * Execute the INSERT and return the new object id (or null for no-PK tables).
@@ -1560,17 +1719,13 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function insertReturning(DbalTarget $target, array $values): string {
 		$connection = $target->connection;
-		$columnsSql = [];
-		$params = [];
-		foreach ($values as $column => $value) {
-			$columnsSql[] = $this->quote(connection: $connection, identifier: $column);
-			$params[] = $value;
-		}
+		$quoted = $this->quoteColumns(connection: $connection, values: $values);
+		$params = array_values($quoted);
 
 		$sql = sprintf(
 			'INSERT INTO %s (%s) VALUES (%s) RETURNING %s',
 			$this->quote(connection: $connection, identifier: $this->table(config: $target->ref->config)),
-			implode(', ', $columnsSql),
+			implode(', ', array_keys($quoted)),
 			implode(', ', array_fill(0, count($params), '?')),
 			$this->quote(connection: $connection, identifier: $this->idColumns(config: $target->ref->config)[0])
 		);
