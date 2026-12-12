@@ -121,12 +121,14 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @param LoggerInterface $logger Logger interface
 	 * @param EntityEventsInterface $entityEvents Announces organisation events
 	 * @param ConfigServices $configs App configuration (default org) and system configuration (DB table prefix)
+	 * @param OrganisationReadCache|null $reads Rows and parent chains shared across requests, null to read every time
 	 */
 	public function __construct(
 		IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly EntityEventsInterface $entityEvents,
 		ConfigServices $configs,
+		private readonly ?OrganisationReadCache $reads = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_organisations', entityClass: Organisation::class);
 		$this->appConfig = $configs->appConfig;
@@ -154,6 +156,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		$entity = parent::insert(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch creation event.
 		$this->entityEvents->organisationCreated(organisation: $entity);
@@ -195,6 +198,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		$entity = parent::update(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch update event.
 		$this->entityEvents->organisationUpdated(newOrganisation: $entity, oldOrganisation: $oldEntity ?? $entity);
@@ -212,6 +216,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	public function delete(Entity $entity): Entity {
 		$entity = parent::delete(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch deletion event.
 		$this->entityEvents->organisationDeleted(organisation: $entity);
@@ -236,7 +241,15 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			->from($this->getTableName())
 			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 
-		return $this->findEntity(query: $qb);
+		if ($this->reads === null) {
+			return $this->findEntity(query: $qb);
+		}
+
+		// The row is shared across requests until an organisation is written; a
+		// missing organisation throws and is not held.
+		$row = $this->reads->remember(question: 'uuid ' . $uuid, read: fn (): array => $this->findOneQuery(query: $qb));
+
+		return $this->mapRowToEntity(row: $row);
 	}//end findByUuid()
 
 	/**
@@ -758,17 +771,24 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
         ';
 
 		try {
-			$stmt = $this->db->prepare($sql);
-			$stmt->bindValue(':org_uuid', $organisationUuid);
-			$result = $stmt->execute();
+			$read = function () use ($sql, $organisationUuid): array {
+				$stmt = $this->db->prepare($sql);
+				$stmt->bindValue(':org_uuid', $organisationUuid);
+				$result = $stmt->execute();
 
-			$parents = [];
-			$row = $result->fetch();
-			while ($row !== false) {
-				$parents[] = $row['uuid'];
-
+				$parents = [];
 				$row = $result->fetch();
-			}
+				while ($row !== false) {
+					$parents[] = $row['uuid'];
+
+					$row = $result->fetch();
+				}
+
+				return $parents;
+			};
+
+			// Shared across requests until an organisation is written.
+			$parents = $this->reads?->remember(question: 'parents ' . $organisationUuid, read: $read) ?? $read();
 
 			$this->logger->debug(
 				message: '[OrganisationMapper] Found parent chain for organisation',
