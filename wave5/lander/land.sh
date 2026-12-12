@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Land open wave 5 PRs on openregister main, one at a time, oldest first.
 # Run from an openregister checkout with vendor/ and node_modules/ installed.
-#   land.sh            every open PR whose branch is cloud/mod-X<nn>-* or cloud/mod-Y<nn>-*
+#   land.sh            every open PR whose branch is cloud/mod-X<nn>-*, cloud/mod-Y<nn>-* or cloud/mod-U<nn>-*
 #   land.sh <pr>...    only these, in this order
 #   DRY=1 land.sh ...  verify and push the catch-up, but do not merge
 # Per PR: merge origin/main in, resolve the generated files, regenerate the maps, re-record the
@@ -19,7 +19,7 @@ ok() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^(OK|Tests:)' | tai
 stan() { [ -n "$1" ] && vendor/bin/phpstan analyse --no-progress --error-format=raw $1 2>/dev/null | sed -E 's/:[0-9]+:/:/' | sort -u; }
 
 if [ $# -eq 0 ]; then
-	set -- $(gh api "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XY][0-9][0-9]-"))|.number')
+	set -- $(gh api "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XYU][0-9][0-9]-"))|.number')
 fi
 RESULTS=""
 for p in "$@"; do
