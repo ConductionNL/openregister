@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\ApcuCounters;
+use OCA\OpenRegister\Service\Observability\MetricLabels;
+use OCA\OpenRegister\Service\Observability\MetricTally;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -159,8 +161,8 @@ final class RequestMetricsRecorderTest extends TestCase {
 		$rows  = [];
 		$store = $this->createMock(RequestMetricsStore::class);
 		$store->method('add')->willReturnCallback(
-			function (string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs) use (&$rows): void {
-				$rows[] = [$metricType, $entityType, $entityId, $status, $count, $sumMs];
+			function (MetricLabels $labels, MetricTally $tally) use (&$rows): void {
+				$rows[] = [$labels->metricType, $labels->entityType, $labels->entityId, $labels->status, $tally->count, $tally->sumMs];
 			}
 		);
 
@@ -202,8 +204,8 @@ final class RequestMetricsRecorderTest extends TestCase {
 		$rows  = [];
 		$store = $this->createMock(RequestMetricsStore::class);
 		$store->method('add')->willReturnCallback(
-			function (string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs) use (&$rows): void {
-				$rows[] = [$metricType, $entityType, $entityId, $status, $count, $sumMs];
+			function (MetricLabels $labels, MetricTally $tally) use (&$rows): void {
+				$rows[] = [$labels->metricType, $labels->entityType, $labels->entityId, $labels->status, $tally->count, $tally->sumMs];
 			}
 		);
 
@@ -231,8 +233,8 @@ final class RequestMetricsRecorderTest extends TestCase {
 		$apcu  = $this->apcu(entries: ['openregister_reqm:r|GET|a.b|200' => 3, 'openregister_reqm:t|GET|a.b|200' => 30, 'openregister_reqm:e|other' => 1]);
 		$store = $this->createMock(RequestMetricsStore::class);
 		$store->method('add')->willReturnCallback(
-			static function (string $metricType): void {
-				if ($metricType === 'http_request') {
+			static function (MetricLabels $labels): void {
+				if ($labels->metricType === 'http_request') {
 					throw new RuntimeException('db down');
 				}
 			}

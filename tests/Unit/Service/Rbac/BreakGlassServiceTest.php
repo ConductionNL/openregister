@@ -49,6 +49,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses   \OCA\OpenRegister\Db\AuditTrail

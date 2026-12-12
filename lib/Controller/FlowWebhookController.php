@@ -175,13 +175,7 @@ class FlowWebhookController extends Controller {
 		}
 
 		$parts = ($this->call->parts ?? new IncomingRequestParts());
-		$bound = FlowWebhookRequest::bind(
-			method: $parts->httpMethod(),
-			path: $path,
-			query: $parts->query(),
-			headers: $parts->headers(),
-			body: $input
-		);
+		$bound = FlowWebhookRequest::bind(parts: $parts, path: $path, body: $input);
 
 		$queued = $this->queue(trigger: $trigger, token: $token, input: $input, bound: $bound);
 		if (($queued instanceof FlowRun) === false) {

@@ -47,13 +47,22 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 final class BreakGlassPolicy {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param int|null $limitSeconds The administered limit on one run; null means the declared period.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 */
+	public function __construct(
+		private readonly ?int $limitSeconds=null,
+	) {
+	}//end __construct()
+
+	/**
 	 * The take a principal may have now.
 	 *
-	 * @param BreakGlassDeclaration $declaration  The schema's declaration.
-	 * @param string                $grantee      Who takes it.
-	 * @param array<int, BreakGlassTake> $priorTakes That grantee's earlier takes on this record.
-	 * @param int                   $now          The moment it is taken.
-	 * @param int|null              $limitSeconds The administered limit on one run; null means the declared period.
+	 * @param BreakGlassDeclaration $declaration The schema's declaration.
+	 * @param BreakGlassHistory     $history     Who takes it, their earlier takes on this record and the moment.
 	 *
 	 * @return BreakGlassTake The new take.
 	 *
@@ -61,20 +70,16 @@ final class BreakGlassPolicy {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public function take(
-		BreakGlassDeclaration $declaration,
-		string $grantee,
-		array $priorTakes,
-		int $now,
-		?int $limitSeconds = null,
-	): BreakGlassTake {
-		$current = $this->currentRun(priorTakes: $priorTakes, grantee: $grantee, now: $now);
-		$until = $now + $declaration->durationSeconds;
+	public function take(BreakGlassDeclaration $declaration, BreakGlassHistory $history): BreakGlassTake {
+		$grantee = $history->grantee;
+		$now     = $history->now;
+		$current = $this->currentRun(history: $history);
+		$until   = $now + $declaration->durationSeconds;
 		if ($current === null) {
 			return new BreakGlassTake(grantee: $grantee, verbs: $declaration->verbs, takenAt: $now, until: $until, chainStart: $now);
 		}
 
-		$limit = max(($limitSeconds ?? 0), $declaration->durationSeconds);
+		$limit = max(($this->limitSeconds ?? 0), $declaration->durationSeconds);
 		$until = min($until, $current->chainStart + $limit);
 		if ($until <= $current->until) {
 			throw new NotAuthorizedException(
@@ -94,18 +99,16 @@ final class BreakGlassPolicy {
 	/**
 	 * The take of this grantee that still holds now, the one ending last, or null.
 	 *
-	 * @param array<int, BreakGlassTake> $priorTakes The earlier takes.
-	 * @param string                     $grantee    The grantee.
-	 * @param int                        $now        The moment.
+	 * @param BreakGlassHistory $history The grantee, the earlier takes and the moment.
 	 *
 	 * @return BreakGlassTake|null The take holding now.
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
-	public function currentRun(array $priorTakes, string $grantee, int $now): ?BreakGlassTake {
+	public function currentRun(BreakGlassHistory $history): ?BreakGlassTake {
 		$current = null;
-		foreach ($priorTakes as $take) {
-			if (($take instanceof BreakGlassTake) === false || $take->grantee !== $grantee || $take->holdsAt(now: $now) === false) {
+		foreach ($history->priorTakes as $take) {
+			if (($take instanceof BreakGlassTake) === false || $take->grantee !== $history->grantee || $take->holdsAt(now: $history->now) === false) {
 				continue;
 			}
 

@@ -53,23 +53,50 @@ final class FlowWebhookRequest {
 	/**
 	 * Bind a call.
 	 *
-	 * @param string                $method  The HTTP method.
-	 * @param string                $path    The part of the address after the trigger's token, without slashes at the ends.
-	 * @param array<string, mixed>  $query   The query parameters.
-	 * @param array<string, string> $headers The headers, lower-cased.
-	 * @param mixed                 $body    The decoded JSON body (null for an empty body).
+	 * @param IncomingRequestParts $parts The method, the query parameters and the headers of the call.
+	 * @param string               $path  The part of the address after the trigger's token, without slashes at the ends.
+	 * @param mixed                $body  The decoded JSON body (null for an empty body).
 	 *
 	 * @return array{method: string, path: string, segments: list<string>, query: array<string, mixed>, headers: array<string, string>, body: mixed}
 	 *
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
 	 */
-	public static function bind(string $method, string $path, array $query, array $headers, mixed $body): array {
+	public static function bind(IncomingRequestParts $parts, string $path, mixed $body): array {
 		$path = trim($path, '/');
-		$segments = [];
-		if ($path !== '') {
-			$segments = array_map('rawurldecode', explode('/', $path));
+
+		return [
+			'method' => strtoupper($parts->httpMethod()),
+			'path' => $path,
+			'segments' => self::segmentsOf(path: $path),
+			'query' => $parts->query(),
+			'headers' => self::boundHeaders(headers: $parts->headers()),
+			'body' => $body,
+		];
+	}//end bind()
+
+	/**
+	 * The decoded segments of a trimmed path; none for an empty path.
+	 *
+	 * @param string $path The path without slashes at the ends.
+	 *
+	 * @return list<string>
+	 */
+	private static function segmentsOf(string $path): array {
+		if ($path === '') {
+			return [];
 		}
 
+		return array_map('rawurldecode', explode('/', $path));
+	}//end segmentsOf()
+
+	/**
+	 * The headers lower-cased and sorted by name, without the withheld ones.
+	 *
+	 * @param array<string, string> $headers The headers.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function boundHeaders(array $headers): array {
 		$bound = [];
 		foreach ($headers as $name => $value) {
 			$name = strtolower((string)$name);
@@ -80,13 +107,6 @@ final class FlowWebhookRequest {
 
 		ksort($bound);
 
-		return [
-			'method' => strtoupper($method),
-			'path' => $path,
-			'segments' => $segments,
-			'query' => $query,
-			'headers' => $bound,
-			'body' => $body,
-		];
-	}//end bind()
+		return $bound;
+	}//end boundHeaders()
 }//end class

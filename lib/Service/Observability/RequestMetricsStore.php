@@ -99,21 +99,23 @@ class RequestMetricsStore {
 	/**
 	 * Add observations to the row of one label set, inserting the row when it does not exist.
 	 *
-	 * @param string $metricType One of the METRIC_ constants.
-	 * @param string $entityType The method or error type (at most 32 characters are kept).
-	 * @param string $entityId   The route, empty for errors (at most 64 characters are kept).
-	 * @param string $status     The status or bucket, empty for errors (at most 20 characters are kept).
-	 * @param int    $count      The number of observations.
-	 * @param int    $sumMs      Their summed duration in milliseconds.
+	 * Of the labels at most 32 characters of the entity type, 64 of the entity id
+	 * and 20 of the status are kept.
+	 *
+	 * @param MetricLabels $labels The label set of the row.
+	 * @param MetricTally  $tally  The number of observations and their summed duration in milliseconds.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function add(string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs): void {
-		$entityType = substr($entityType, 0, 32);
-		$entityId   = substr($entityId, 0, 64);
-		$status     = substr($status, 0, 20);
+	public function add(MetricLabels $labels, MetricTally $tally): void {
+		$metricType = $labels->metricType;
+		$entityType = substr($labels->entityType, 0, 32);
+		$entityId   = substr($labels->entityId, 0, 64);
+		$status     = substr($labels->status, 0, 20);
+		$count      = $tally->count;
+		$sumMs      = $tally->sumMs;
 		$now        = $this->time->getTime();
 
 		$update = $this->db->getQueryBuilder();

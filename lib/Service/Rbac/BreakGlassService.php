@@ -163,12 +163,13 @@ class BreakGlassService {
 		}
 
 		$grantee = $user->getUID();
-		$take = (new BreakGlassPolicy())->take(
+		$take = (new BreakGlassPolicy(limitSeconds: $this->limitSeconds()))->take(
 			declaration: $declaration,
-			grantee: $grantee,
-			priorTakes: $this->takesOn(objectUuid: (string)$object->getUuid()),
-			now: $this->clock->getTime(),
-			limitSeconds: $this->limitSeconds()
+			history: new BreakGlassHistory(
+				grantee: $grantee,
+				priorTakes: $this->takesOn(objectUuid: (string)$object->getUuid()),
+				now: $this->clock->getTime()
+			)
 		);
 
 		$context = $take->toContext(reason: trim($reason));
@@ -210,7 +211,9 @@ class BreakGlassService {
 		}
 
 		$now = $this->clock->getTime();
-		$current = (new BreakGlassPolicy())->currentRun(priorTakes: $this->takesOn(objectUuid: $uuid), grantee: $userId, now: $now);
+		$current = (new BreakGlassPolicy())->currentRun(
+			history: new BreakGlassHistory(grantee: $userId, priorTakes: $this->takesOn(objectUuid: $uuid), now: $now)
+		);
 		if ($current === null || $current->grantsAt(verb: $verb, now: $now) === false) {
 			return false;
 		}
