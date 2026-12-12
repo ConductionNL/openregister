@@ -1,0 +1,1 @@
+- 2026-12-12T20:47:55Z run start (dany, lease app-widget-kit-7); first run of this lane. Checked: WIDGET-KIT DONE (widget-kit-5/6), Ruben 10 Dec decision 4 already true (dossiq-a5 dossiq#9341: CnObjectListWidget groupBy/selectable/sortable/facet/upload, DossierTab retired); pipelinq editableWhen done by ovf-d1 (#5126). OVERFLOW run start
