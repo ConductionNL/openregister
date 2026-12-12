@@ -100,6 +100,10 @@ final class MiddlewareWiring {
 	 * @return void
 	 */
 	private static function registerErrorMappers(IRegistrationContext $context): void {
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class);
+
 		// Register the RateLimitMiddleware to wire SecurityService brute-force
 		// protection into the inbound API auth path (issue #1834). Records
 		// failed Basic/Bearer/session auth on protected endpoints (keyed on
