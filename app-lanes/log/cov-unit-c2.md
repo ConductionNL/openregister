@@ -1,0 +1,1 @@
+- 2026-12-12T08:24:22Z RUN START cov-unit-c2 phpunit openregister slice since1211-tail (cov-unit-c3's leftovers: MagicMapper, ChatStreamController, AuditTrailMapper, PdfImageBurner, Application); leased cov-phpunit-openregister-since1211-tail [skip ci]
