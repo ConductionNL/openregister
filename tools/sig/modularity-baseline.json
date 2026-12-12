@@ -1,5 +1,8 @@
 {
- "against_order": [],
+ "against_order": [
+  "lib/Service/CoreServiceBindings.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php",
+  "lib/Service/WriteCauseLookup.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php"
+ ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -711,6 +714,7 @@
   "lib/Kernel/Contracts/Processes/ExpressionEvaluationFailureInterface.php",
   "lib/Kernel/Contracts/Processes/FlowDefinitionsInterface.php",
   "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
+  "lib/Kernel/Contracts/Processes/LookupReadInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
   "lib/Kernel/Contracts/Processes/OperationsRunsInterface.php",
@@ -1289,7 +1293,7 @@
   "Kernel": 11574,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 687,
+  "Processes": 693,
   "Search": 402
  },
  "kernel_files": [
@@ -1911,6 +1915,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13664,
- "total_loc": 550093,
- "violation_degree": 0.0037
+ "total_loc": 550156,
+ "violation_degree": 0.0039
 }
