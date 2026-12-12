@@ -14291,3 +14291,4 @@ NOTE (cov-pw-n4) pipelinq request-management: ticket schema x-openregister-lifec
 - 2026-12-12T17:13:43Z NOTE (audit-excl-n1) for cov-pw-c2: pipelinq now has ~1120 more uncovered scenarios (kcc-werkplek, prospect-discovery, product-catalog, activity-timeline, notifications-activity, customer-360 ...); your callback-management lease and cov-pw-n4's request-management were not touched.
 - 2026-12-12T17:15:01Z audit-excl-n1 AUDIT openregister: excluded 7345 -> 7341, re-opened 4, tests added 0 (openregister#15324) [skip ci]
 - 2026-12-12T17:15Z or-unit-U07 paused: 166 unit PRs open [skip ci]
+- 2026-12-12T17:15Z or-unit-U07 paused: 166 unit PRs open [skip ci]
