@@ -111,7 +111,7 @@ final class RelationScanner {
 		}
 
 		try {
-			$schemaObject = json_decode(json_encode($schema->getSchemaObject($this->urls)), associative: true);
+			$schemaObject = $schema->getSchemaArray($this->urls);
 			return $schemaObject['properties'] ?? [];
 		} catch (Exception $e) {
 			return null;

@@ -96,6 +96,21 @@ final class ChatStreamControllerShutdownTest extends TestCase {
 	}//end testAFrameIsOneEventAndDataLineWithSlashesAndAccentsUnescaped()
 
 	/**
+	 * The heartbeat clock reads wall time in seconds, as the 15-second heartbeat gap assumes.
+	 *
+	 * @return void
+	 */
+	public function testTheHeartbeatClockReadsWallTimeInSeconds(): void {
+		$before = microtime(true);
+		$now    = (new ReflectionMethod(ChatStreamController::class, 'now'))->invoke($this->controller());
+		$after  = microtime(true);
+
+		$this->assertIsFloat($now);
+		$this->assertGreaterThanOrEqual($before, $now);
+		$this->assertLessThanOrEqual($after, $now);
+	}//end testTheHeartbeatClockReadsWallTimeInSeconds()
+
+	/**
 	 * Run the controller's shutdown step; emitAndExit() calls it right before exit.
 	 *
 	 * @param bool $rollback True on the error path.

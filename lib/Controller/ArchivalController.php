@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
@@ -399,33 +400,21 @@ class ArchivalController extends Controller {
 		}
 
 		$params = $this->request->getParams();
-		$action = $params['action'] ?? 'approve_all';
-		$excludedIds = $params['excluded'] ?? [];
-		$exclusionReasons = $params['exclusionReasons'] ?? [];
 
 		try {
 			$object = $this->objectMapper->find($id);
 			$destructionList = $object->getObject();
 
-			// Check for dual-approval requirement based on schema config.
-			$requiresDual = false;
-
+			// No schema config requires dual approval yet.
 			$result = $this->destructionService->approveList(
 				destructionList: $destructionList,
-				request: new ApprovalRequest(
-					choice: $this->destructionService->approvalChoice(action: $action, excludedIds: $excludedIds, exclusionReasons: $exclusionReasons),
-					requiresDual: $requiresDual,
-					listUuid: $id
-				)
+				request: new ApprovalRequest(choice: $this->approvalChoiceOf(params: $params), requiresDual: false, listUuid: $id)
 			);
 
-			// Check if dual approval was rejected (same user).
-			if ($result['status'] === $destructionList['status']
-				&& $result['status'] === DestructionServiceInterface::STATUS_AWAITING_SECOND
-			) {
-				return new JSONResponse(
-					data: ['error' => 'De tweede goedkeuring moet door een andere archivaris worden gegeven'],
-					statusCode: Http::STATUS_CONFLICT
+			if (self::isSecondApprovalBySameUser(result: $result, destructionList: $destructionList) === true) {
+				return self::errorAnswer(
+					error: 'Second approval must be from a different archivist',
+					status: Http::STATUS_CONFLICT
 				);
 			}
 
@@ -437,10 +426,7 @@ class ArchivalController extends Controller {
 			$object->setObject($result);
 			$this->objectMapper->update($object);
 
-			return new JSONResponse(
-				data: $result,
-				statusCode: Http::STATUS_OK
-			);
+			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
 			return $this->failedWrite(action: 'approve destruction list', e: $e, context: ['id' => $id]);
 		}//end try
@@ -461,7 +447,7 @@ class ArchivalController extends Controller {
 	public function rejectDestructionList(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor afwijzing is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for the rejection is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -494,7 +480,7 @@ class ArchivalController extends Controller {
 	public function createLegalHold(): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor de bewaarplicht is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -524,7 +510,7 @@ class ArchivalController extends Controller {
 		$objectId = $params['objectId'] ?? null;
 		if ($objectId === null) {
 			return new JSONResponse(
-				data: ['error' => 'objectId of schemaId is verplicht'],
+				data: ['error' => 'objectId or schemaId is required'],
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -554,7 +540,7 @@ class ArchivalController extends Controller {
 		$registerId = $params['registerId'] ?? null;
 		if ($registerId === null) {
 			return new JSONResponse(
-				data: ['error' => 'registerId is verplicht voor schema-brede bewaarplicht'],
+				data: ['error' => 'registerId is required for a schema-wide legal hold'],
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -585,7 +571,7 @@ class ArchivalController extends Controller {
 	public function releaseLegalHold(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor het opheffen van de bewaarplicht is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for releasing the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -829,10 +815,7 @@ class ArchivalController extends Controller {
 				assignment: new ReviewerAssignment(entryUuid: $entryId, reviewer: $reviewer, assignedAt: new DateTimeImmutable())
 			);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::errorAnswer(error: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$this->lists->save(list: $target->list, listData: $listData);
@@ -841,10 +824,7 @@ class ArchivalController extends Controller {
 			event: new ObjectAuditEvent(
 				object: $target->list,
 				action: 'archival.review_assigned',
-				context: [
-					'entry' => $entryId,
-					'reviewer' => $reviewer,
-				]
+				context: ['entry' => $entryId, 'reviewer' => $reviewer]
 			)
 		);
 
@@ -997,31 +977,17 @@ class ArchivalController extends Controller {
 		$decisions = ($listData['decisions'] ?? []);
 		$decision = end($decisions);
 
-		$context = [
-			'entry' => $target->entryId,
-			'answer' => $answer->answer,
-			'reviewer' => $userId,
-		];
-		// A destroy says how many link conflicts it overrode; the other answers destroy nothing.
-		if ($answer->answer === DestructionReviewServiceInterface::ANSWER_DESTROY) {
-			$context['overriddenConflicts'] = count($overridden);
-		}
-
 		$this->auditMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
 				object: $target->list,
 				action: 'archival.review_decided',
-				context: $context
+				context: ['entry' => $target->entryId] + self::decisionContext(answer: $answer, overridden: $overridden)
 			)
 		);
 
-		return new JSONResponse(
-			data: [
-				'decision' => $decision,
-				'entry' => $this->reviews->entry(listData: $listData, entryUuid: $target->entryId),
-			],
-			statusCode: Http::STATUS_OK
-		);
+		$entry = $this->reviews->entry(listData: $listData, entryUuid: $target->entryId);
+
+		return new JSONResponse(data: ['decision' => $decision, 'entry' => $entry], statusCode: Http::STATUS_OK);
 	}//end recordDecision()
 
 	/**
@@ -1142,22 +1108,10 @@ class ArchivalController extends Controller {
 	public function myPendingReviews(): JSONResponse {
 		$userId = $this->currentUserId();
 		if ($userId === null) {
-			return new JSONResponse(
-				data: ['error' => 'Niet geauthenticeerd'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return self::errorAnswer(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$pending = [];
-		foreach ($this->lists->findLists(statuses: DestructionListRepositoryInterface::OPEN_STATUSES) as $list) {
-			$pending = array_merge(
-				$pending,
-				$this->reviews->pendingEntries(
-					listData: ($list->getObject() ?? []),
-					query: new PendingReviewQuery(listUuid: (string)$list->getUuid(), reviewer: $userId, waitingSince: null)
-				)
-			);
-		}
+		$pending = $this->pendingReviewsOf(userId: $userId);
 
 		// Each row's link conflicts as they stand now, with the moment of the check.
 		if ($this->conflictRefresh !== null && $pending !== []) {
@@ -1297,44 +1251,31 @@ class ArchivalController extends Controller {
 		try {
 			$nomination = $this->nominations->reclassify(request: $request, classification: $category);
 		} catch (ValidationException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return self::errorAnswer(error: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
 
-		if (($nomination['status'] ?? null) === ArchivalNominationServiceInterface::STATUS_NOT_APPLICABLE) {
+		if (self::isNotApplicable(nomination: $nomination) === true) {
 			$object->setRetention($before);
-			return new JSONResponse(
-				data: ['error' => 'This schema declares no archiving, so the record has no classification to set'],
-				statusCode: Http::STATUS_CONFLICT
+			return self::errorAnswer(
+				error: 'This schema declares no archiving, so the record has no classification to set',
+				status: Http::STATUS_CONFLICT
 			);
 		}
 
-		try {
-			$this->objectMapper->update($object);
-		} catch (Throwable $e) {
-			$this->logger->error('[ArchivalController] Could not change the classification of ' . $subject->id . ': ' . $e->getMessage());
-			return new JSONResponse(
-				data: ['error' => 'The classification could not be changed'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+		$failure = $this->saveReclassified(subject: $subject);
+		if ($failure !== null) {
+			return $failure;
 		}
 
 		$this->auditMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
 				object: $object,
 				action: 'archival.classification_changed',
-				context: [
-					'classification' => $category,
-					'status' => ($nomination['status'] ?? null),
-					'rule' => ($nomination['rule'] ?? null),
-					'reason' => $reason,
-				]
+				context: ['classification' => $category] + self::nominationAuditContext(nomination: $nomination, reason: $reason)
 			)
 		);
 
-		return new JSONResponse(
-			data: ['classification' => $category, 'nomination' => $nomination],
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: ['classification' => $category, 'nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end reclassify()
 
 	/**
@@ -1364,54 +1305,20 @@ class ArchivalController extends Controller {
 	 * @return JSONResponse 200 with the nomination, 409 for a schema that does not archive, 500 on failure.
 	 */
 	private function recompute(ArchivalNominationSubject $subject, string $reason): JSONResponse {
-		$id = $subject->id;
-		$object = $subject->object;
-		$schema = $subject->schema;
-
-		try {
-			$nomination = $this->nominations->recompute(
-				request: new NominationRecompute(object: $object, schema: $schema, actor: $this->currentUserId(), reason: $reason)
-			);
-
-			if (($nomination['status'] ?? null) === ArchivalNominationServiceInterface::STATUS_NOT_APPLICABLE) {
-				// The reason names both places a declaration could have lived.
-				// "Does not declare an archive block" was true of one of them
-				// and sent readers to the schema editor while the answer sat in
-				// the schema's `x-openregister-archival` annotation.
-				return new JSONResponse(
-					data: [
-						'error' => 'This schema declares no archiving, so there is nothing to nominate',
-						'reason' => ($nomination['unnominatableReason'] ?? null),
-					],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			$this->objectMapper->update($object);
-		} catch (Throwable $e) {
-			$this->logger->error('[ArchivalController] Could not recompute the nomination for ' . $id . ': ' . $e->getMessage());
-			return new JSONResponse(
-				data: ['error' => 'The nomination could not be recomputed'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}//end try
+		$nomination = $this->recomputedNomination(subject: $subject, reason: $reason);
+		if ($nomination instanceof JSONResponse) {
+			return $nomination;
+		}
 
 		$this->auditMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
-				object: $object,
+				object: $subject->object,
 				action: 'archival.nomination_recomputed',
-				context: [
-					'status' => ($nomination['status'] ?? null),
-					'rule' => ($nomination['rule'] ?? null),
-					'reason' => $reason,
-				]
+				context: self::nominationAuditContext(nomination: $nomination, reason: $reason)
 			)
 		);
 
-		return new JSONResponse(
-			data: ['nomination' => $nomination],
-			statusCode: Http::STATUS_OK
-		);
+		return new JSONResponse(data: ['nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end recompute()
 
 	/**
@@ -1433,7 +1340,7 @@ class ArchivalController extends Controller {
 	 */
 	private function notAuthenticated(): JSONResponse {
 		return new JSONResponse(
-			data: ['error' => 'Niet geauthenticeerd'],
+			data: ['error' => 'Not authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
 	}//end notAuthenticated()
@@ -1491,7 +1398,7 @@ class ArchivalController extends Controller {
 
 		if ($isArchivist === false && $isAdmin === false) {
 			return new JSONResponse(
-				data: ['error' => 'Onvoldoende rechten: archivaris rol is vereist'],
+				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}
@@ -1568,4 +1475,169 @@ class ArchivalController extends Controller {
 			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
 		);
 	}//end unreadableList()
+
+	/**
+	 * An error answer carrying one message.
+	 *
+	 * @param string $error  The message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function errorAnswer(string $error, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $error], statusCode: $status);
+	}//end errorAnswer()
+
+	/**
+	 * The approval choice an approve request states: an action (default `approve_all`), excluded records and why.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return ApprovalChoice
+	 */
+	private function approvalChoiceOf(array $params): ApprovalChoice {
+		return $this->destructionService->approvalChoice(
+			action: ($params['action'] ?? 'approve_all'),
+			excludedIds: ($params['excluded'] ?? []),
+			exclusionReasons: ($params['exclusionReasons'] ?? [])
+		);
+	}//end approvalChoiceOf()
+
+	/**
+	 * Whether an approval was refused as the second one by the same archivist: the list still awaits a second.
+	 *
+	 * @param array<string, mixed> $result          The list after the approval.
+	 * @param array<string, mixed> $destructionList The list before it.
+	 *
+	 * @return bool
+	 */
+	private static function isSecondApprovalBySameUser(array $result, array $destructionList): bool {
+		return $result['status'] === $destructionList['status']
+			&& $result['status'] === DestructionServiceInterface::STATUS_AWAITING_SECOND;
+	}//end isSecondApprovalBySameUser()
+
+	/**
+	 * The audit context of a review answer; a destroy says how many link conflicts it overrode.
+	 *
+	 * @param ArchivalReviewAnswer $answer     The answer given.
+	 * @param array<mixed>         $overridden The link conflicts a destroy overrides.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function decisionContext(ArchivalReviewAnswer $answer, array $overridden): array {
+		$context = [
+			'answer' => $answer->answer,
+			'reviewer' => $answer->reviewer,
+		];
+		// The other answers destroy nothing.
+		if ($answer->answer === DestructionReviewServiceInterface::ANSWER_DESTROY) {
+			$context['overriddenConflicts'] = count($overridden);
+		}
+
+		return $context;
+	}//end decisionContext()
+
+	/**
+	 * The entries waiting for one reviewer, across every open destruction list.
+	 *
+	 * @param string $userId The reviewer.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function pendingReviewsOf(string $userId): array {
+		$pending = [];
+		foreach ($this->lists->findLists(statuses: DestructionListRepositoryInterface::OPEN_STATUSES) as $list) {
+			$pending = array_merge(
+				$pending,
+				$this->reviews->pendingEntries(
+					listData: ($list->getObject() ?? []),
+					query: new PendingReviewQuery(listUuid: (string)$list->getUuid(), reviewer: $userId, waitingSince: null)
+				)
+			);
+		}
+
+		return $pending;
+	}//end pendingReviewsOf()
+
+	/**
+	 * Whether a nomination says the schema declares no archiving.
+	 *
+	 * @param array<string, mixed> $nomination The nomination.
+	 *
+	 * @return bool
+	 */
+	private static function isNotApplicable(array $nomination): bool {
+		return ($nomination['status'] ?? null) === ArchivalNominationServiceInterface::STATUS_NOT_APPLICABLE;
+	}//end isNotApplicable()
+
+	/**
+	 * The audit context of a nomination change: its status, rule and the stated reason.
+	 *
+	 * @param array<string, mixed> $nomination The nomination.
+	 * @param string               $reason     Why it changed.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function nominationAuditContext(array $nomination, string $reason): array {
+		return [
+			'status' => ($nomination['status'] ?? null),
+			'rule' => ($nomination['rule'] ?? null),
+			'reason' => $reason,
+		];
+	}//end nominationAuditContext()
+
+	/**
+	 * Store a reclassified record; a 500 when it could not be stored.
+	 *
+	 * @param ArchivalNominationSubject $subject The record and its schema.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function saveReclassified(ArchivalNominationSubject $subject): ?JSONResponse {
+		try {
+			$this->objectMapper->update($subject->object);
+		} catch (Throwable $e) {
+			$this->logger->error('[ArchivalController] Could not change the classification of ' . $subject->id . ': ' . $e->getMessage());
+			return self::errorAnswer(error: 'The classification could not be changed', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return null;
+	}//end saveReclassified()
+
+	/**
+	 * Recompute and store a record's nomination; a 409 when the schema declares no archiving, a 500 on failure.
+	 *
+	 * @param ArchivalNominationSubject $subject The record and its schema.
+	 * @param string                    $reason  Why it is recomputed.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 */
+	private function recomputedNomination(ArchivalNominationSubject $subject, string $reason): array|JSONResponse {
+		try {
+			$nomination = $this->nominations->recompute(
+				request: new NominationRecompute(object: $subject->object, schema: $subject->schema, actor: $this->currentUserId(), reason: $reason)
+			);
+
+			if (self::isNotApplicable(nomination: $nomination) === true) {
+				// The reason names both places a declaration could have lived.
+				// "Does not declare an archive block" was true of one of them
+				// and sent readers to the schema editor while the answer sat in
+				// the schema's `x-openregister-archival` annotation.
+				return new JSONResponse(
+					data: [
+						'error' => 'This schema declares no archiving, so there is nothing to nominate',
+						'reason' => ($nomination['unnominatableReason'] ?? null),
+					],
+					statusCode: Http::STATUS_CONFLICT
+				);
+			}
+
+			$this->objectMapper->update($subject->object);
+		} catch (Throwable $e) {
+			$this->logger->error('[ArchivalController] Could not recompute the nomination for ' . $subject->id . ': ' . $e->getMessage());
+			return self::errorAnswer(error: 'The nomination could not be recomputed', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}//end try
+
+		return $nomination;
+	}//end recomputedNomination()
 }//end class
