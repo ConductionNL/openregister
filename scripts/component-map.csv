@@ -328,6 +328,7 @@ Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrat
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
+Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
@@ -860,6 +861,7 @@ Db/MagicMapper/RegistryLens.php,0,Db,Service,Service/Db/MagicMapper/RegistryLens
 Db/MagicMapper/SearchLeaf.php,36,Db,Service,Service/Db/MagicMapper/SearchLeaf.php,0,,Core
 Db/MagicMapper/SearchLeafScope.php,23,Db,Service,Service/Db/MagicMapper/SearchLeafScope.php,0,,Core
 Db/MagicMapper/SortRequest.php,15,Db,Service,Service/Db/MagicMapper/SortRequest.php,0,,Core
+Db/MagicMapper/FieldOrder.php,,Db,,,,,Core
 Db/MagicMapper/TableStructureSync.php,14,Db,Service,Service/Db/MagicMapper/TableStructureSync.php,0,,Core
 Db/MagicMapper/TableSyncColumns.php,62,Db,Service,Service/Db/MagicMapper/TableSyncColumns.php,0,,Core
 Db/MagicMapper/TableTermsFacet.php,36,Db,Service,Service/Db/MagicMapper/TableTermsFacet.php,0,,Core
@@ -5711,5 +5713,8 @@ Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
