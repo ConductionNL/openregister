@@ -94,7 +94,7 @@ describe('ViewObject property changes (golden)', () => {
 	it('stores the converted value and notices the change once, after 500 ms', () => {
 		const shown = []
 		const ctx = context({ objectProperties: [['count', 1], ['name', 'Old']] })
-		ctx.showPropertyChangeNotification = (...args) => shown.push(args)
+		ctx.showPropertyChangeNotification = (key, change) => shown.push([key, change.oldValue, change.newValue])
 		ctx.updatePropertyValue('count', '2')
 		ctx.updatePropertyValue('count', '3')
 		ctx.updatePropertyValue('name', 'Old')
@@ -114,7 +114,7 @@ describe('ViewObject property changes (golden)', () => {
 	it('compares with the edited value once there is one', () => {
 		const shown = []
 		const ctx = context({ formData: { name: 'Edited' }, objectProperties: [['name', 'Stored']] })
-		ctx.showPropertyChangeNotification = (...args) => shown.push(args)
+		ctx.showPropertyChangeNotification = (key, change) => shown.push([key, change.oldValue, change.newValue])
 		ctx.updatePropertyValue('name', 'Edited')
 		ctx.updatePropertyValue('free', 'x')
 		jest.advanceTimersByTime(500)
@@ -123,8 +123,8 @@ describe('ViewObject property changes (golden)', () => {
 
 	it('shows one toast at a time and removes it after 3 seconds', () => {
 		const ctx = context({})
-		ctx.showPropertyChangeNotification('a', 1, 2)
-		ctx.showPropertyChangeNotification('b', 'x', 'y')
+		ctx.showPropertyChangeNotification('a', { oldValue: 1, newValue: 2 })
+		ctx.showPropertyChangeNotification('b', { oldValue: 'x', newValue: 'y' })
 		const toasts = document.querySelectorAll('.property-change-toast')
 		const shown = {
 			count: toasts.length,
