@@ -22,13 +22,12 @@ export const ADD_KINDS = ['note', 'task', 'card']
  * @return {{register: *, schema: *, id: *}|null} The route, or null when incomplete.
  */
 export function objectRoute(obj) {
-	const register = obj?.register
-	const schema = obj?.schemaId || obj?.schema
-	const id = obj?.id || obj?.uuid
-	if (!register || !schema || !id) {
-		return null
+	const route = {
+		register: obj?.register,
+		schema: obj?.schemaId || obj?.schema,
+		id: obj?.id || obj?.uuid,
 	}
-	return { register, schema, id }
+	return Object.values(route).every(Boolean) ? route : null
 }
 
 /**
@@ -39,6 +38,119 @@ export function objectRoute(obj) {
  */
 export function mailReference(mail) {
 	return [mail?.subject, mail?.url].filter(Boolean).join('\n')
+}
+
+/** The object endpoint each kind posts to, below the object's own route. */
+const ENDPOINTS = {
+	note: 'notes',
+	task: 'tasks',
+	card: 'deck/new',
+}
+
+/**
+ * Text a person typed, trimmed; '' when nothing was typed.
+ *
+ * @param {string} [value] The typed value.
+ * @return {string} The trimmed text.
+ */
+function typed(value) {
+	return (value || '').trim()
+}
+
+/**
+ * The fields of a form that are filled in, under the names the body uses.
+ *
+ * @param {object} form What the person filled in.
+ * @param {object} names Body field name per form field name.
+ * @return {object} Only the filled-in fields, renamed.
+ */
+function filledFields(form, names) {
+	const fields = {}
+	for (const [from, to] of Object.entries(names)) {
+		if (form[from]) {
+			fields[to] = form[from]
+		}
+	}
+	return fields
+}
+
+/**
+ * The body of a note: the text, followed by the mail it came from.
+ *
+ * @param {object} form What the person filled in.
+ * @param {{subject?: string, url?: string}} mail The open mail.
+ * @return {object|null} The body, or null without text.
+ */
+function noteBody(form, mail) {
+	const text = typed(form.text)
+	if (!text) {
+		return null
+	}
+	const reference = mailReference(mail)
+	return { message: reference ? `${text}\n\n${reference}` : text }
+}
+
+/**
+ * The body of a task: the title, the mail as description, and the optional due
+ * date, assignee and task list.
+ *
+ * @param {object} form What the person filled in.
+ * @param {{subject?: string, url?: string}} mail The open mail.
+ * @return {object|null} The body, or null without a title.
+ */
+function taskBody(form, mail) {
+	const title = typed(form.title)
+	if (!title) {
+		return null
+	}
+	const reference = mailReference(mail)
+	return {
+		summary: title,
+		...(reference ? { description: reference } : {}),
+		...filledFields(form, { due: 'due', assignee: 'assignee', calendarId: 'calendarId' }),
+	}
+}
+
+/**
+ * The body of a Deck card: board, stack and title, a link to the mail and the
+ * optional due date (at five in the afternoon).
+ *
+ * @param {object} form What the person filled in.
+ * @param {{subject?: string, url?: string}} mail The open mail.
+ * @return {object|null} The body, or null without a title, board or stack.
+ */
+function cardBody(form, mail) {
+	const title = typed(form.title)
+	if (!title || !form.boardId || !form.stackId) {
+		return null
+	}
+	return {
+		boardId: Number(form.boardId),
+		stackId: Number(form.stackId),
+		title,
+		...cardExtras(form, mail),
+	}
+}
+
+/**
+ * The optional fields of a Deck card: the mail as a link and the due date.
+ *
+ * @param {object} form What the person filled in.
+ * @param {{subject?: string, url?: string}} mail The open mail.
+ * @return {object} The description and duedate that are known.
+ */
+function cardExtras(form, mail) {
+	const extras = {}
+	if (mail?.url) extras.description = `[${mail.subject || mail.url}](${mail.url})`
+	if (form.due) extras.duedate = `${form.due}T17:00:00`
+	return extras
+}
+
+/** The body builder of each kind. */
+const BODIES = {
+	note: noteBody,
+	task: taskBody,
+	card: cardBody,
 }
 
 /**
@@ -53,48 +165,17 @@ export function mailReference(mail) {
  */
 export function addRequest(kind, obj, form, mail) {
 	const route = objectRoute(obj)
-	if (!route) {
+	if (!route || !Object.hasOwn(BODIES, kind)) {
 		return null
 	}
-	const reference = mailReference(mail)
-	if (kind === 'note') {
-		const text = (form.text || '').trim()
-		if (!text) {
-			return null
-		}
-		return {
-			url: generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}/notes', route),
-			body: { message: reference ? `${text}\n\n${reference}` : text },
-		}
-	}
-	const title = (form.title || '').trim()
-	if (!title) {
+	const body = BODIES[kind](form, mail)
+	if (!body) {
 		return null
 	}
-	if (kind === 'task') {
-		const body = { summary: title }
-		if (reference) body.description = reference
-		if (form.due) body.due = form.due
-		if (form.assignee) body.assignee = form.assignee
-		if (form.calendarId) body.calendarId = form.calendarId
-		return {
-			url: generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}/tasks', route),
-			body,
-		}
+	return {
+		url: generateUrl(`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`, route),
+		body,
 	}
-	if (kind === 'card') {
-		if (!form.boardId || !form.stackId) {
-			return null
-		}
-		const body = { boardId: Number(form.boardId), stackId: Number(form.stackId), title }
-		if (mail?.url) body.description = `[${mail.subject || mail.url}](${mail.url})`
-		if (form.due) body.duedate = `${form.due}T17:00:00`
-		return {
-			url: generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}/deck/new', route),
-			body,
-		}
-	}
-	return null
 }
 
 /**
