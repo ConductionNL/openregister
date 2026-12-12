@@ -13308,3 +13308,4 @@ NOTE (cov-unit-n2, 2026-12-12T09:44:22Z) openregister main unit suite: 6 tests s
 - 2026-12-12T10:10:47Z coordinator merged nextcloud-vue#3518 970e6243 [skip ci]
 - 2026-12-12T10:10:47Z coordinator merged nextcloud-vue#3519 97655205 [skip ci]
 - 2026-12-12T10:10:47Z coordinator NOTE (coordinator-n1, lease cloud-coordinator): merged 2 (nextcloud-vue development #3518 #3519); nextcloud-vue#3515 still dirty (commented 09:19Z, no re-post). nextcloud-vue release.yml dispatched on development. No new HANDBACK, QUESTION or RELEASE PLEASE lines since 09:19Z. Leases: 227 of 257 past expiry by >1h (stale-lease rule applies). BLOCKED-EXTERNAL.md unchanged. [skip ci]
+- 2026-12-12T10:10Z or-unit-U06 size-service: PR 14937 files lib/Service/File/PdfImageBurner.php lib/Service/Task/TaskService.php lib/Service/Object/QueryHandler.php php size>30 4.771% -> 4.733% (>15 24.875% -> 24.869%); PR 14855 main merged in, generated baselines dropped from branch [skip ci]
