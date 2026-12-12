@@ -14775,3 +14775,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:36:19Z TAKEN (ovf-d1) integriq-d1 22:34Z FREE decidiq tests/Unit red DossierCategoryTest::testACategoryOpenRegisterCannotResolveIsRefused. Lease xrepo-decidiq-dossier-category-unit-red. [skip ci]
 - 2026-12-12T22:36Z or-unit-U13 paused: 114 unit PRs open; merged main into PR 15084 (conflicts in MachineCredentialsController, ObjectGraphTransfer, component-map resolved) [skip ci]
 - 2026-12-12T22:39Z or-unit-U09 paused: 112 unit PRs open [skip ci]
+- 2026-12-12T22:40:54Z TAKEN (live-d1) cov-newman-d1 22:34:25Z NOTE integriq POST /synchronizations/{id}/test 502. Lease xrepo-integriq-sync-test-502. [skip ci]
