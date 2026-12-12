@@ -7,7 +7,6 @@ retrofit: true
 
 ## Purpose
 
-@e2e exclude REST API + LLPhant adapter backend — covered by PHPUnit
 
 Provides a conversational AI interface for OpenRegister users. Users interact with AI agents through persistent conversations that carry a history of messages. Each message exchange retrieves relevant context from registered objects and files (RAG) before querying the configured LLM. Agents are configurable AI personalities that can be scoped to an organisation and optionally restricted to their owner. This capability covers the full lifecycle: agent management, conversation management, message exchange, history retrieval, user feedback, and usage analytics.
 
@@ -18,17 +17,20 @@ Provides a conversational AI interface for OpenRegister users. Users interact wi
 When a user sends a message, the system MUST: (1) resolve the target conversation — either loading an existing one by UUID or creating a new one when only an `agentUuid` is supplied; (2) verify that the requesting user owns the conversation (403 if not); (3) store the user message in the conversation's message history before querying the LLM; (4) retrieve relevant context from registered objects and Nextcloud files using the active agent's RAG configuration and any caller-supplied `ragSettings` overrides; (5) send the full message history plus retrieved context to the LLM via `ResponseGenerationHandler`; (6) store the LLM response together with source citations in the message history; and (7) return `{message, sources, timings, conversation}` to the caller. On the first exchange in a conversation, the system MUST generate a title from the user's message and deduplicate it within the (user, agent) scope.
 
 #### Scenario: New conversation created on first message
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user sends a message with `agentUuid` set and no `conversation` UUID
 - **WHEN** `ChatController::sendMessage` processes the request
 - **THEN** a new conversation MUST be created, owned by the requesting user, with a generated title derived from the message
 - **AND** the response MUST include the new conversation's UUID
 
 #### Scenario: Message rejected when user does not own the conversation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A sends a message referencing a conversation owned by user B
 - **WHEN** `sendMessage` resolves the conversation
 - **THEN** the system MUST return HTTP 403 without storing any message or querying the LLM
 
 #### Scenario: RAG sources included in response
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user sends a message in an existing conversation whose agent has `searchObjects: true`
 - **WHEN** the pipeline processes the message
 - **THEN** `sources` in the response MUST contain the object identifiers that the LLM received as context
@@ -53,6 +55,7 @@ A conversation is a named, user-owned session that groups messages between a use
 **Permanent delete** (second `destroy` / `destroyPermanent`): Deletes all messages (and, for the two-stage `destroy` path, feedback) before deleting the conversation. This is irreversible.
 
 #### Scenario: Two-stage deletion
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an active conversation (no `deletedAt`)
 - **WHEN** a user calls `DELETE /api/conversations/{uuid}` (first call)
 - **THEN** `deletedAt` MUST be set; the response MUST include `"archived": true`
@@ -64,6 +67,7 @@ A conversation is a named, user-owned session that groups messages between a use
 - **AND** the response MUST state permanent deletion
 
 #### Scenario: Listing respects deleted filter
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user has 3 active and 2 archived conversations
 - **WHEN** `index` is called without `_deleted`
 - **THEN** exactly 3 conversations MUST be returned
@@ -75,11 +79,13 @@ A conversation is a named, user-owned session that groups messages between a use
 Users MUST be able to retrieve the ordered message history for a conversation they own. Both `ChatController::getHistory` (addressed by conversation integer ID) and `ConversationController::messages` (addressed by conversation UUID) MUST enforce ownership before returning messages. Both endpoints MUST support `limit` and `offset` pagination. The response MUST include the total message count.
 
 #### Scenario: History access denied for non-owner
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A requests message history for a conversation owned by user B
 - **WHEN** either `getHistory` or `messages` is called
 - **THEN** HTTP 403 MUST be returned without revealing any messages
 
 #### Scenario: Paginated history
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a conversation has 200 messages
 - **WHEN** `messages` is called with `limit=50&offset=100`
 - **THEN** exactly 50 messages MUST be returned, starting from position 101
@@ -102,12 +108,14 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 **Statistics**: `GET /api/agents/stats` returns aggregate counts of total, active, and inactive agents visible to the requesting user.
 
 #### Scenario: Agent creation sets owner automatically
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user A authenticates and creates a new agent with arbitrary `owner` and `organisation` in the request body
 - **WHEN** `AgentsController::create` processes the request
 - **THEN** the stored agent MUST have `owner = user A's ID` and `organisation = active organisation UUID`
 - **AND** the caller-supplied `owner` and `organisation` values MUST be ignored
 
 #### Scenario: Update preserves immutable fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an agent owned by user A exists
 - **WHEN** user A sends an update payload containing `owner: user B` and `organisation: other-org`
 - **THEN** the updated agent MUST still have `owner = user A` and `organisation = original org`
@@ -119,17 +127,20 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 **Analytics**: `ChatController::getChatStats` returns aggregate counts of agents, conversations, and messages for administrative dashboards. The counts MUST be scoped to the caller's active organisation, and zero when none resolves (see "Usage statistics are organisation-scoped, never instance-wide").
 
 #### Scenario: Duplicate feedback is updated, not duplicated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A has already submitted negative feedback on message 42
 - **WHEN** user A submits positive feedback on the same message
 - **THEN** the existing feedback record MUST be updated to `type: positive`
 - **AND** no new feedback record MUST be created
 
 #### Scenario: Invalid feedback type is rejected
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user A submits feedback with `type: "neutral"`
 - **WHEN** `sendFeedback` validates the request
 - **THEN** HTTP 400 MUST be returned without persisting any feedback
 
 #### Scenario: Feedback access control via conversation ownership
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A submits feedback on a message in a conversation owned by user B
 - **WHEN** `sendFeedback` checks conversation ownership
 - **THEN** HTTP 403 MUST be returned without persisting any feedback
@@ -139,6 +150,7 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 When an agent has tools configured (via the agent's `tools` field listing tool IDs the agent may invoke), the system MUST translate each tool's array-shaped function definition into a `LLPhant\Chat\FunctionInfo\FunctionInfo` instance that LLPhant accepts via `setTools()`. `ToolManagementHandler::convertFunctionsToFunctionInfo($functions, $tools)` performs this translation, MUST preserve `name` / `description` / parameters / required fields, MUST resolve each function's source `ToolInterface` instance by scanning the supplied tools (so LLPhant can invoke `$toolInstance->{$func['name']}(...)`), and MUST handle nested `object` and `array` parameter types by carrying their `properties` / `items` schemas through to the `Parameter` constructor's `itemsOrProperties` argument.
 
 #### Scenario: Scalar parameter is converted to a Parameter
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a function definition `{ name: 'searchObjects', description: 'Search', parameters: { properties: { query: { type: 'string', description: 'q' } }, required: ['query'] } }`
 - **AND** a tool instance whose `getFunctions()` returns a function with `name === 'searchObjects'`
@@ -147,6 +159,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **AND** the `FunctionInfo`'s instance target MUST be the supplied tool, so LLPhant can call `$tool->searchObjects(...)` directly
 
 #### Scenario: Object and array parameter types carry their nested schemas
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a function definition whose `parameters.properties` includes `filters: { type: 'object', properties: { tag: { type: 'string' } } }` and `ids: { type: 'array', items: { type: 'integer' } }`
 - **WHEN** `convertFunctionsToFunctionInfo` is called
@@ -155,6 +168,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **AND** when an `object` parameter omits `properties`, or an `array` parameter omits `items`, `itemsOrProperties` MUST default to `[]` rather than `null`
 
 #### Scenario: Tool instance bound by name match across all supplied tools
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** three tools are supplied, and only tool B's `getFunctions()` contains a function named `runReport`
 - **WHEN** `convertFunctionsToFunctionInfo` converts a function definition with `name === 'runReport'`
@@ -166,18 +180,21 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 `LlmSettingsController` MUST provide endpoints to read the current LLM (Large Language Model) configuration and to update it, both as a full update and as a PATCH alias. The settings cover the embedding and chat model configuration for the OpenAI, Ollama, and Fireworks providers. On update, when a provider's `embeddingModel`, `model`, or `chatModel` is supplied as a model *object* (`{id, ...}`) by the frontend dropdown, the controller MUST extract the `id` before persisting so that only the model identifier string is stored. Read MUST delegate to `SettingsService::getLLMSettingsOnly()`; update MUST delegate to `SettingsService::updateLLMSettingsOnly()`. `patchLLMSettings` MUST be a behavioural alias of `updateLLMSettings` (registered separately so the PATCH verb routes correctly).
 
 #### Scenario: Read current LLM settings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin requests the LLM settings
 - **WHEN** `getLLMSettings` is called
 - **THEN** the response MUST contain the LLM-only settings returned by `SettingsService::getLLMSettingsOnly()`
 - **AND** on any thrown exception the response MUST be HTTP 500 with `{error}`
 
 #### Scenario: Model object is reduced to its id on update
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the frontend submits `fireworksConfig.embeddingModel = {id: "nomic-embed-text", name: "..."}`
 - **WHEN** `updateLLMSettings` processes the payload
 - **THEN** the persisted value of `fireworksConfig.embeddingModel` MUST be the string `"nomic-embed-text"`
 - **AND** the same id-extraction MUST apply to `openaiConfig.model`, `openaiConfig.chatModel`, `ollamaConfig.model`, and `ollamaConfig.chatModel`
 
 #### Scenario: PATCH is an alias of update
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a PATCH request to the LLM settings endpoint
 - **WHEN** `patchLLMSettings` is invoked
 - **THEN** it MUST produce the same result as `updateLLMSettings` for the same payload
@@ -187,18 +204,21 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 `LlmSettingsController` MUST let an admin verify a provider before saving it. `testEmbedding` MUST accept `provider`, `config`, and optional `testText`, and delegate to `VectorizationService::testEmbedding()`. `testChat` MUST accept `provider`, `config`, and optional `testMessage`, and delegate to the `ChatService::testChat()`. Both MUST reject a missing `provider` or a non-array/empty `config` with HTTP 400, and MUST map the service result's `success` flag to HTTP 200 (true) or HTTP 400 (false). `getOllamaModels` MUST query the configured Ollama instance's `/api/tags` endpoint and return a name-sorted list of `{id, name, description, size, modified}` models, returning `{success: false, models: []}` on connection failure or non-200 upstream status rather than throwing.
 
 #### Scenario: Test embedding requires provider and config
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `testEmbedding` request with an empty `provider`
 - **WHEN** the controller validates input
 - **THEN** the response MUST be HTTP 400 with `{success: false, error: "Missing provider"}`
 - **AND** a request with a non-array or empty `config` MUST return HTTP 400 with `error: "Invalid config"`
 
 #### Scenario: Test result status maps to HTTP code
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a valid `testChat` request whose `ChatService::testChat()` returns `{success: false, ...}`
 - **WHEN** the controller builds the response
 - **THEN** the HTTP status MUST be 400
 - **AND** when the service returns `{success: true, ...}` the status MUST be 200
 
 #### Scenario: Ollama model discovery degrades gracefully
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the configured Ollama URL is unreachable
 - **WHEN** `getOllamaModels` runs
 - **THEN** the response MUST be `{success: false, error: "Failed to connect to Ollama: ...", models: []}`
@@ -209,12 +229,14 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 `LlmSettingsController` MUST expose embedding-store maintenance operations. `checkEmbeddingModelMismatch` MUST delegate to `VectorizationService::checkEmbeddingModelMismatch()` and report whether stored vectors exist and whether the active embedding model differs from the one that generated them (so the operator can decide whether regeneration is required). `clearAllEmbeddings` MUST delegate to `VectorizationService::clearAllEmbeddings()` and return the deletion result, mapping a `success: false` service result to HTTP 500.
 
 #### Scenario: Detect embedding model mismatch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** stored embeddings were generated by a now-changed embedding model
 - **WHEN** `checkEmbeddingModelMismatch` is called
 - **THEN** the response MUST reflect `has_vectors` and `mismatch` as reported by `VectorizationService`
 - **AND** on exception the response MUST be HTTP 500 with `{has_vectors: false, mismatch: false, error}`
 
 #### Scenario: Clear all embeddings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin clears the embedding store
 - **WHEN** `clearAllEmbeddings` is called and the service returns `{success: true, deleted: N}`
 - **THEN** the response MUST be HTTP 200 with the deletion result
@@ -231,11 +253,13 @@ whitespace-only query MUST return HTTP 400, and both endpoints MUST attach a `ti
 to the response.
 
 #### Scenario: Semantic search rejects empty query
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a caller invokes `semanticSearch` with a blank query
 - **WHEN** the controller validates input
 - **THEN** it MUST return HTTP 400 with a "Query parameter is required" message
 
 #### Scenario: Hybrid search combines keyword and vector results
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller invokes `hybridSearch` with `weights: {solr: 0.5, vector: 0.5}`
 - **WHEN** `VectorizationService::hybridSearch` runs
 - **THEN** the response MUST merge keyword and vector results and include `query` and `timestamp`
@@ -248,15 +272,18 @@ configured embedding provider), `vectorizeObject` (embeds a single object, optio
 provider override), and `bulkVectorizeObjects` (batch embedding).
 
 #### Scenario: Test embedding provider connectivity
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** `testVectorEmbedding` runs
 - **THEN** it MUST probe the configured embedding provider and report whether embeddings can be generated
 
 #### Scenario: Vectorize a single object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object id and an optional provider override
 - **WHEN** `vectorizeObject` runs
 - **THEN** it MUST generate and store the object's embedding and report the outcome
 
 #### Scenario: Report vectorization coverage
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** `getVectorizationStats` runs
 - **THEN** it MUST return coverage statistics describing how many objects currently carry embeddings
 
@@ -265,6 +292,7 @@ provider override), and `bulkVectorizeObjects` (batch embedding).
 When an agent has tools configured (via the agent's `tools` field listing tool IDs the agent may invoke), the system MUST translate each tool's array-shaped function definition into a `LLPhant\Chat\FunctionInfo\FunctionInfo` instance that LLPhant accepts via `setTools()`. `ToolManagementHandler::convertFunctionsToFunctionInfo($functions, $tools)` performs this translation, MUST preserve `name` / `description` / parameters / required fields, MUST resolve each function's source `ToolInterface` instance by scanning the supplied tools (so LLPhant can invoke `$toolInstance->{$func['name']}(...)`), and MUST handle nested `object` and `array` parameter types by carrying their `properties` / `items` schemas through to the `Parameter` constructor's `itemsOrProperties` argument.
 
 #### Scenario: Scalar parameter is converted to a Parameter
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a function definition `{ name: 'searchObjects', description: 'Search', parameters: { properties: { query: { type: 'string', description: 'q' } }, required: ['query'] } }`
 - **AND** a tool instance whose `getFunctions()` returns a function with `name === 'searchObjects'`
@@ -273,6 +301,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **AND** the `FunctionInfo`'s instance target MUST be the supplied tool, so LLPhant can call `$tool->searchObjects(...)` directly
 
 #### Scenario: Object and array parameter types carry their nested schemas
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a function definition whose `parameters.properties` includes `filters: { type: 'object', properties: { tag: { type: 'string' } } }` and `ids: { type: 'array', items: { type: 'integer' } }`
 - **WHEN** `convertFunctionsToFunctionInfo` is called
@@ -281,6 +310,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **AND** when an `object` parameter omits `properties`, or an `array` parameter omits `items`, `itemsOrProperties` MUST default to `[]` rather than `null`
 
 #### Scenario: Tool instance bound by name match across all supplied tools
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** three tools are supplied, and only tool B's `getFunctions()` contains a function named `runReport`
 - **WHEN** `convertFunctionsToFunctionInfo` converts a function definition with `name === 'runReport'`
@@ -328,16 +358,19 @@ interface IMcpToolProvider
 ```
 
 #### Scenario: A provider implementation is enumerated
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** an app `opencatalogi` registers a class `OpenCatalogiToolProvider` implementing `IMcpToolProvider`, and `getTools()` returns one descriptor with id `opencatalogi.searchCatalogues`
 - **THEN** `McpToolsService` includes that descriptor in the list returned to the LLM tool-loop on the next conversation turn, with no additional HTTP request issued
 
 #### Scenario: Tool id namespace is enforced
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a provider whose `getAppId()` returns `opencatalogi` returns a tool descriptor with id `docudesk.searchDocs` from `getTools()`
 - **THEN** `McpToolsService` MUST reject that descriptor, log a warning at `warning` level naming the offending provider class, and MUST NOT pass the descriptor to the LLM
 
 #### Scenario: Built-in providers migrate onto the IMcpToolProvider contract
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the existing static OR tools (`registers`, `schemas`, `objects`) in `McpToolsService` are reviewed after this change lands
 - **THEN** they MUST be exposed by built-in providers implementing `IMcpToolProvider` located at `lib/Mcp/BuiltIn/RegistersToolProvider.php`, `lib/Mcp/BuiltIn/SchemasToolProvider.php`, and `lib/Mcp/BuiltIn/ObjectsToolProvider.php`
@@ -348,16 +381,19 @@ interface IMcpToolProvider
 `McpToolsService` SHALL be refactored to enumerate all registered `IMcpToolProvider` implementations rather than serving a static internal tool list. Built-in providers MUST be registered first in the enumeration order. The service MUST aggregate tools from all providers into a single list for the LLM tool-loop. For every descriptor returned by a provider's `getTools()`, the service MUST verify that the id starts with `{provider->getAppId()}.`; any non-conforming descriptor MUST be silently dropped with a `warning`-level log entry before the aggregated list is returned.
 
 #### Scenario: Registering a provider makes its tools available
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the service container has one built-in `openregister` provider and one external `opencatalogi` provider registered
 - **THEN** calling `McpToolsService::listTools()` MUST return a combined list that includes tools from both providers in enumeration order (built-ins first)
 
 #### Scenario: Built-in tools have the expected ids after migration
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `McpToolsService::listTools()` is called after the built-in providers are migrated onto `IMcpToolProvider`
 - **THEN** the result MUST include descriptors with ids `openregister.registers`, `openregister.schemas`, and `openregister.objects`
 
 #### Scenario: Namespace mismatch is rejected with a logged warning
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a provider whose `getAppId()` returns `appA` returns a descriptor with id `appB.doSomething`
 - **THEN** `McpToolsService` MUST drop that descriptor and write a log entry at `warning` level containing the provider class name and the offending tool id
@@ -379,34 +415,40 @@ OpenRegister SHALL expose a new authenticated endpoint `POST /index.php/apps/ope
 Either exactly one `final` OR exactly one `error` event MUST close every HTTP 200 response. Auth failures MUST return HTTP 401 before any SSE stream is started. Non-streaming LLPhant providers (Fireworks parity is unverified — see Fireworks spike task) MUST degrade gracefully: zero `token` events plus one `final` event carrying the full text. The endpoint reuses `ResponseGenerationHandler` (LLPhant pipeline) and `ContextRetrievalHandler` (RAG).
 
 #### Scenario: OpenAI streaming response emits token events then final
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an authenticated client posts a chat message configured with the OpenAI provider and the LLM returns 14 token chunks
 - **THEN** the response MUST be `Content-Type: text/event-stream` with exactly 14 `token` events followed by exactly one `final` event
 - **AND** the `final` event's `fullText` MUST equal the concatenation of all `delta` values from the token events
 
 #### Scenario: Tool call mid-stream emits tool_call and tool_result events
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** the LLM mid-response requests invocation of `opencatalogi.searchCatalogues` with `{"q": "broker"}`
 - **THEN** the stream MUST emit a `tool_call` event with `{"toolId": "opencatalogi.searchCatalogues", "arguments": {"q": "broker"}}`
 - **AND** after the tool returns, the stream MUST emit a `tool_result` event before resuming `token` events
 
 #### Scenario: Heartbeat emitted during a slow tool loop
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an MCP tool call takes 45 seconds and no other event fires during that time
 - **THEN** the stream MUST emit at least two `heartbeat` events (one at approximately 15s and one at approximately 30s after the last event)
 - **AND** the client connection MUST remain open until the eventual `tool_result` event arrives
 
 #### Scenario: Non-streaming provider degrades gracefully
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** the configured LLPhant provider does not support incremental streaming and returns the full response in one call
 - **THEN** the stream MUST emit zero `token` events and exactly one `final` event whose `fullText` contains the entire response
 
 #### Scenario: Auth failure produces HTTP 401 before SSE
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an unauthenticated client (no session, no Basic Auth) posts to `/api/chat/stream`
 - **THEN** the response MUST be HTTP 401 with no `text/event-stream` body — the SSE envelope is only used for authenticated HTTP 200 responses
 
 #### Scenario: Final event closes the stream
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** the LLM pipeline completes successfully
 - **THEN** the stream MUST emit exactly one `final` event and then terminate
@@ -417,12 +459,14 @@ Either exactly one `final` OR exactly one `error` event MUST close every HTTP 20
 OpenRegister SHALL expose a lightweight endpoint `GET /index.php/apps/openregister/api/chat/health` that allows the `@conduction/nextcloud-vue` widget to probe at mount time whether the AI chat backend is configured and reachable. The endpoint MUST be annotated with `#[PublicPage]` (or `@PublicPage`) so the widget can probe without Nextcloud session authentication. When at least one LLM provider is configured, the endpoint MUST return HTTP 200 with body `{"status": "ok", "capabilities": ["chat", "stream"]}`. When no LLM provider is configured, the endpoint MUST return HTTP 503 with body `{"status": "no_provider"}`.
 
 #### Scenario: Configured instance returns 200 with capabilities
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an unauthenticated client sends `GET /api/chat/health` and at least one LLM provider is configured in OpenRegister settings
 - **THEN** the response MUST be HTTP 200 with `Content-Type: application/json`
 - **AND** the body MUST be `{"status": "ok", "capabilities": ["chat", "stream"]}`
 
 #### Scenario: Unconfigured instance returns 503
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an unauthenticated client sends `GET /api/chat/health` and no LLM provider is configured
 - **THEN** the response MUST be HTTP 503 with body `{"status": "no_provider"}`
@@ -452,21 +496,25 @@ The persisted shape MUST conform to:
 ```
 
 #### Scenario: Context is persisted on a streaming send
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** the widget posts to `/api/chat/stream` with `context: {"appId": "opencatalogi", "pageKind": "detail", "objectUuid": "00000000-0000-0000-0000-000000000000", "registerSlug": "catalogus", "schemaSlug": "organisation"}`
 - **THEN** the `Message` row created for the user-authored entry MUST have `context.objectUuid = "00000000-0000-0000-0000-000000000000"`, `context.registerSlug = "catalogus"`, `context.schemaSlug = "organisation"`, `context.appId = "opencatalogi"`, and `context.capturedAt` within 60 seconds of server time
 
 #### Scenario: Context is persisted on a non-streaming send
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** the widget posts to `/api/chat/send` with the same `context` payload
 - **THEN** the `Message` row for the user-authored entry MUST have the same `context` fields populated
 
 #### Scenario: Missing context defaults to empty object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a client posts to either `/api/chat/send` or `/api/chat/stream` without a `context` field in the request body
 - **THEN** the persisted `Message.context` MUST be `{}` (empty JSON object) and no error MUST be returned
 
 #### Scenario: Invalid context JSON returns 400
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a client posts to `/api/chat/send` or `/api/chat/stream` with `context` set to the string `"not-an-object"`
 - **THEN** the endpoint MUST return HTTP 400 without persisting any message or querying the LLM
@@ -476,12 +524,14 @@ The persisted shape MUST conform to:
 Every `IMcpToolProvider::invokeTool()` call MUST run with the current Nextcloud session user's permissions and credentials. `McpToolsService` MUST NOT impersonate, elevate, or substitute a system or service account when delegating invocations to any provider. Implementations that return or mutate objects MUST perform a per-object authorization check before responding — this mirrors [adr-005-security.md](https://github.com/ConductionNL/hydra/blob/development/openspec/architecture/adr-005-security.md) Rule 3 (IDOR / OWASP A01:2021). The chat stream controller passes the session cookie unchanged via Nextcloud's standard controller middleware; no additional session forwarding is required in `McpToolsService`.
 
 #### Scenario: User with no read permission gets filtered results from a tool
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** user A (who has no read permission on object X) asks the AI a question that triggers `opencatalogi.searchCatalogues` matching object X
 - **THEN** the tool MUST exclude object X from its returned list
 - **AND** the LLM MUST receive a result that does not reference object X
 
 #### Scenario: User with no write permission receives isError from a write tool
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** user A (who has no write permission on register R) asks the AI to delete an entry and the LLM invokes a delete tool targeting register R
 - **THEN** `IMcpToolProvider::invokeTool()` MUST return `{"isError": true, "error": "forbidden"}` (or equivalent)
@@ -489,6 +539,7 @@ Every `IMcpToolProvider::invokeTool()` call MUST run with the current Nextcloud 
 - **AND** the deletion MUST NOT take effect
 
 #### Scenario: McpToolsService passes session through unchanged
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `McpToolsService` invokes any `IMcpToolProvider::invokeTool()` implementation
 - **THEN** it MUST NOT modify the Nextcloud user context, substitute credentials, or call `\OC::$server->getUserSession()->setUser()` or equivalent impersonation methods
@@ -515,6 +566,7 @@ emit zero `token` frames. This is the "non-streaming-provider
 degradation" clause already established by the orchestrator change.
 
 #### Scenario: Streaming-capable provider emits one token frame per delta
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an authenticated user POSTs `/api/chat/stream` with `{"message":"count 1 to 5"}` against an Ollama agent whose `OllamaChat` exposes `generateStreamOfText`
 - **WHEN** the LLM streams the deltas `["1", " 2", " 3", " 4", " 5"]`
 - **THEN** the SSE response MUST contain exactly five `event: token` frames in order
@@ -522,6 +574,7 @@ degradation" clause already established by the orchestrator change.
 - **AND** a single `event: final` MUST follow with `fullText` equal to the concatenation
 
 #### Scenario: Non-streaming provider degrades to one final frame
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a Fireworks agent whose `FireworksChat` has no `generateStreamOfText` method
 - **WHEN** the same request runs
 - **THEN** zero `event: token` frames MUST appear
@@ -529,6 +582,7 @@ degradation" clause already established by the orchestrator change.
 - **AND** the SSE response MUST otherwise match the contract (`event: heartbeat` immediately after headers, `Content-Type: text/event-stream`, etc.)
 
 #### Scenario: Streaming method throws MissingFeatureException at runtime
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a provider whose `generateStreamOfText` exists but throws `LLPhant\Exception\MissingFeatureException` on first call (e.g. a future Fireworks integration that ships the method but hasn't enabled it)
 - **WHEN** the request runs
 - **THEN** the system MUST catch the exception inside the response handler
@@ -566,6 +620,7 @@ surface only in the `final` frame's `fullText`. The widget's
 `CnAiMessageList` accepts that mode.
 
 #### Scenario: Streaming tool call surfaces both frames
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an Ollama agent + the LLM decides to call `decidesk.createMeeting` with arguments `{"title":"sync","scheduledDate":"2026-07-02T14:00:00+02:00"}`
 - **WHEN** the LLM emits the tool-call frame mid-stream
 - **THEN** the SSE response MUST contain one `event: tool_call` frame with `{"toolId":"decidesk.createMeeting","arguments":{"title":"sync","scheduledDate":"2026-07-02T14:00:00+02:00"}}`
@@ -573,12 +628,14 @@ surface only in the `final` frame's `fullText`. The widget's
 - **AND** subsequent `token` frames may interleave as the LLM resumes the response
 
 #### Scenario: Partial tool-call argument stream is buffered to one frame
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an LLM that streams the tool call as 3 partial frames: `{"name":"decidesk.createMeeting"}`, `{"arguments_delta":"{\"title\":\""}`, `{"arguments_delta":"sync\"}","finish_reason":"tool_calls"}`
 - **WHEN** the streaming response is processed
 - **THEN** the SSE response MUST contain exactly one `event: tool_call` frame for that invocation (not three)
 - **AND** the frame's `arguments` payload MUST be the assembled `{"title":"sync"}`
 
 #### Scenario: Tool error envelope sets isError true
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an MCP tool that returns `{"isError":true,"error":"forbidden","message":"You are not signed in."}`
 - **WHEN** that tool is invoked during a streaming response
 - **THEN** the `tool_result` SSE frame's payload MUST have `isError:true` AND `result` MUST contain the full inner envelope verbatim
@@ -607,18 +664,21 @@ The 15-second interval is fixed per the design D3; no operator-
 configurable override is required by this change.
 
 #### Scenario: 35-second LLM call emits at least two interleaved heartbeats
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an Ollama agent and a prompt that causes the LLM to take 35s before emitting any token
 - **WHEN** the system streams the response
 - **THEN** between the initial post-headers heartbeat and the first `token` frame, at least two additional `heartbeat` frames MUST be emitted (one around t=15s, one around t=30s)
 - **AND** each subsequent heartbeat MUST be emitted strictly before the next non-heartbeat frame
 
 #### Scenario: Sub-15s tokens never trigger an interleaved heartbeat
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a steady token stream with each delta arriving within 5s of the previous one
 - **WHEN** 10 such tokens stream
 - **THEN** zero additional heartbeat frames MUST appear between them (the initial post-headers heartbeat is the only one)
 - **AND** the SSE response ends with `final` with no trailing heartbeat
 
 #### Scenario: Synchronous-fallback path emits only the initial heartbeat
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a non-streaming provider on a request that takes 20s
 - **WHEN** the system processes the request
 - **THEN** the SSE response MUST contain exactly one `heartbeat` frame (the initial one immediately after headers)
@@ -627,7 +687,6 @@ configurable override is required by this change.
 
 ### Requirement: REQ-007 — OR's chat/agents API carries a deprecation posture and an optional proxy-to-hermiq compat mode
 
-@e2e exclude REST middleware behaviour, covered by PHPUnit (ChatCompatMiddleware and ChatProxyHandler unit suites)
 
 The system MUST keep OpenRegister's `/api/chat/*`, `/api/agents`, and
 `/api/conversations` routes registered. No route, table, or engine service is
@@ -688,6 +747,7 @@ streaming, and the LLM plumbing shared with `LlmSettingsController::testChat`
 and the vectorization stack being split out.
 
 #### Scenario: Unset proxy config forwards chat to hermiq
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` has never been set
 - **AND** hermiq is installed and answering
 - **WHEN** a client calls `POST /api/chat/send`
@@ -696,6 +756,7 @@ and the vectorization stack being split out.
   headers
 
 #### Scenario: Proxy off — local serving is byte-identical except for the deprecation headers
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an operator has set `openregister.chat.proxyTo` to `off`
 - **WHEN** a client calls `POST /api/chat/send`
 - **THEN** the response body, status code, and every pre-existing header MUST
@@ -704,6 +765,7 @@ and the vectorization stack being split out.
   `Link: rel="successor-version"` headers
 
 #### Scenario: Proxy on — a JSON API call is forwarded to hermiq
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` is unset or set to `hermiq`, and
   hermiq is installed and reachable
 - **WHEN** a client calls `GET /api/chat/history?conversationId=5`
@@ -715,6 +777,7 @@ and the vectorization stack being split out.
   NOT execute
 
 #### Scenario: Proxy on — the streaming endpoint redirects rather than relays
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` is unset or set to `hermiq`, and
   hermiq answers its chat health probe
 - **WHEN** a client calls `POST /api/chat/stream`
@@ -724,6 +787,7 @@ and the vectorization stack being split out.
 - **AND** `ChatStreamController::stream()` MUST NOT execute
 
 #### Scenario: Hermiq not installed — falls back to local serving
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` is unset or set to `hermiq`, but the
   hermiq app is not installed or enabled on this instance
 - **WHEN** a client calls any chat, agents or conversations endpoint
@@ -731,6 +795,7 @@ and the vectorization stack being split out.
   off, with no error surfaced to the caller
 
 #### Scenario: Hermiq unreachable — falls back to local serving
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` is unset or set to `hermiq`, hermiq
   is installed, but the outbound call to hermiq fails at the transport level
   (connection refused, timeout, DNS failure)
@@ -741,6 +806,7 @@ and the vectorization stack being split out.
   caller as an error response
 
 #### Scenario: Hermiq installed and proxy on, the agents API is answered by hermiq
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `openregister.chat.proxyTo` is unset or set to `hermiq`
 - **AND** hermiq is installed and reachable
 - **WHEN** the agent tool-limits screen calls `GET /apps/openregister/api/agents`
@@ -755,6 +821,7 @@ and the vectorization stack being split out.
 - **THEN** the call MUST be forwarded to `/apps/hermiq/api/agents/{id}`
 
 #### Scenario: Proxy off, OpenRegister answers the agents API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an operator has set `openregister.chat.proxyTo` to `off`
 - **AND** hermiq is installed
 - **WHEN** the agent tool-limits screen calls `GET /apps/openregister/api/agents`
@@ -789,12 +856,14 @@ active organisation resolves, the endpoint MUST return zero counts and MUST
 NOT fall back to unscoped, instance-wide totals.
 
 #### Scenario: No active organisation returns zeros
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user for whom `OrganisationService::getActiveOrganisation()` resolves `null`
 - **WHEN** the user calls `GET /api/chat/stats`
 - **THEN** `total_agents`, `total_conversations` and `total_messages` are all `0`
 - **AND** no unscoped count query is executed
 
 #### Scenario: Counts cover only the active organisation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** organisations A and B each own agents, conversations and messages
 - **AND** the user's active organisation is A
 - **WHEN** the user calls `GET /api/chat/stats`
@@ -808,12 +877,14 @@ Ollama server, so a model that runs on the organisation's own server can be used
 text leaves it.
 
 #### Scenario: An administrator switches to a local Ollama server
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an instance whose embedding provider is OpenAI
 - **WHEN** an administrator picks Ollama, enters `http://ollama.intern:11434` and a model, and saves
 - **THEN** the LLM settings read back provider `ollama` with that address and model
 - **AND** the next embedding is requested from that address
 
 #### Scenario: An unknown provider is refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the LLM settings
 - **WHEN** a request sets the embedding provider to `cohere`
 - **THEN** generating an embedding fails with "Unsupported embedding provider: cohere"

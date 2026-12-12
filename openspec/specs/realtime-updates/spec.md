@@ -8,7 +8,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude SSE/server-push backend — covered by PHPUnit and Newman
 Provide live data synchronization to connected clients so that register object mutations (create, update, delete) are pushed immediately without manual page refresh. The system MUST offer Server-Sent Events (SSE) as the primary transport, with Nextcloud's notify_push integration as a complementary channel, and graceful fallback to polling. All realtime channels MUST be authorization-aware, meaning users only receive events for objects their RBAC permissions allow them to see, and MUST support topic-based subscriptions at the register, schema, and individual object level.
 
 **Source**: Gap identified in cross-platform analysis; PocketBase provides SSE-based realtime subscriptions per collection/record with auth-aware filtering, Directus offers WebSocket connectivity with UID-based subscription management and permission-filtered broadcasts, and five platforms total offer real-time capabilities. See also: `event-driven-architecture` (CloudEvents format, event bus transports), `webhook-payload-mapping` (payload transformation via Twig mappings), `notificatie-engine` (notification channels and batching).
@@ -19,6 +18,7 @@ Provide live data synchronization to connected clients so that register object m
 A Server-Sent Events endpoint MUST stream object change events (create, update, delete) to connected clients in real time. The endpoint MUST follow the W3C Server-Sent Events specification and use `text/event-stream` content type. The endpoint MUST be separate from the existing GraphQL subscription controller, providing a REST-native channel at `/api/sse/{register}/{schema}`.
 
 #### Scenario: Client connects to SSE endpoint and receives create event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen` with `Accept: text/event-stream`
 - **WHEN** another user creates a new melding object with UUID `melding-new-1`
 - **THEN** the connected client MUST receive an SSE message with:
@@ -27,6 +27,7 @@ A Server-Sent Events endpoint MUST stream object change events (create, update, 
   - `data`: a JSON object containing `uuid`, `register`, `schema`, `action`, `timestamp` (ISO 8601), and `object` (the full object data including all properties)
 
 #### Scenario: Client receives update event with changed fields
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen`
 - **WHEN** melding `melding-1` is updated (status changed from `nieuw` to `in_behandeling`)
 - **THEN** the client MUST receive an SSE message with:
@@ -34,6 +35,7 @@ A Server-Sent Events endpoint MUST stream object change events (create, update, 
   - `data`: JSON containing the object UUID, full updated object data, and a `changed` array listing the modified field names (e.g., `["status"]`)
 
 #### Scenario: Client receives delete event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen`
 - **WHEN** object `melding-5` is deleted
 - **THEN** the client MUST receive an SSE message with:
@@ -41,6 +43,7 @@ A Server-Sent Events endpoint MUST stream object change events (create, update, 
   - `data`: JSON containing only the deleted object's UUID, register, and schema (no full object data, as the object no longer exists)
 
 #### Scenario: SSE response headers are correctly set
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client sends `GET /api/sse/zaken/meldingen`
 - **WHEN** the server accepts the connection
 - **THEN** the response MUST include headers:
@@ -53,23 +56,27 @@ A Server-Sent Events endpoint MUST stream object change events (create, update, 
 Clients MUST be able to subscribe at three granularity levels: all changes in a register, all changes in a specific schema within a register, or changes to a single object. The URL pattern MUST determine the subscription scope.
 
 #### Scenario: Subscribe to all changes in a register
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the client connects to `GET /api/sse/zaken`
 - **WHEN** objects are created in schemas `meldingen`, `vergunningen`, and `vertrouwelijk` within register `zaken`
 - **THEN** the client MUST receive events for all three schemas (subject to RBAC filtering)
 
 #### Scenario: Subscribe to a specific schema
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the client connects to `GET /api/sse/zaken/meldingen`
 - **WHEN** objects are created in both `meldingen` and `vergunningen`
 - **THEN** the client MUST only receive events for `meldingen`
 - **AND** events for `vergunningen` MUST NOT be delivered on this connection
 
 #### Scenario: Subscribe to a specific object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the client connects to `GET /api/sse/zaken/meldingen/melding-uuid-123`
 - **WHEN** `melding-uuid-123` is updated and `melding-uuid-456` is also updated
 - **THEN** the client MUST only receive the update event for `melding-uuid-123`
 - **AND** this subscription level MUST be used for detail view real-time updates
 
 #### Scenario: Subscribe to multiple topics via query parameter
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the client connects to `GET /api/sse?topics=zaken/meldingen,zaken/vergunningen`
 - **WHEN** events occur in both schemas
 - **THEN** the client MUST receive events from both subscribed topics on a single SSE connection
@@ -79,6 +86,7 @@ Clients MUST be able to subscribe at three granularity levels: all changes in a 
 Clients MUST only receive events for objects they are authorized to access. The RBAC check MUST be performed server-side before event delivery, using the same `PermissionHandler.hasPermission()` logic used for REST API access control.
 
 #### Scenario: Events filtered by schema-level read permission
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `medewerker-1` has read access to schema `meldingen` but NOT to schema `vertrouwelijk`
 - **AND** user `medewerker-1` is connected to `GET /api/sse/zaken` (register-level subscription)
 - **WHEN** an object is created in schema `vertrouwelijk`
@@ -86,12 +94,14 @@ Clients MUST only receive events for objects they are authorized to access. The 
 - **AND** no indication that the event occurred MUST be leaked (no empty event, no event count change)
 
 #### Scenario: Events delivered for all authorized schemas
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `behandelaar-1` has read access to schemas `meldingen` and `vergunningen`
 - **AND** user `behandelaar-1` is connected to `GET /api/sse/zaken`
 - **WHEN** objects are created in both schemas simultaneously
 - **THEN** `behandelaar-1` MUST receive events for both schemas
 
 #### Scenario: Multi-tenancy filtering on events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** multi-tenancy is enabled and user `org-a-user` belongs to organization `org-a`
 - **AND** user `org-a-user` is connected to `GET /api/sse/zaken/meldingen`
 - **WHEN** a melding owned by organization `org-b` is created
@@ -99,6 +109,7 @@ Clients MUST only receive events for objects they are authorized to access. The 
 - **AND** events for `org-a` meldingen MUST be delivered normally
 
 #### Scenario: Admin user receives all events regardless of RBAC
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin user is connected to `GET /api/sse/zaken`
 - **WHEN** objects are created across all schemas including restricted ones
 - **THEN** the admin MUST receive events for all schemas without filtering
@@ -107,18 +118,21 @@ Clients MUST only receive events for objects they are authorized to access. The 
 SSE connections MUST be authenticated using the same mechanisms as the REST API. The endpoint MUST support Nextcloud session cookies, Bearer token authentication, and Basic authentication for API consumers.
 
 #### Scenario: Authenticate via Nextcloud session cookie
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user is logged into the Nextcloud web interface
 - **WHEN** the frontend JavaScript creates an `EventSource` connection to `/api/sse/zaken/meldingen`
 - **THEN** the browser MUST send the session cookie automatically
 - **AND** the SSE endpoint MUST authenticate the user via the Nextcloud session
 
 #### Scenario: Authenticate via Bearer token
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external client has a valid API token
 - **WHEN** the client connects to the SSE endpoint with `Authorization: Bearer <token>`
 - **THEN** the connection MUST be authenticated and events delivered according to the token's permissions
 - **AND** if the `EventSource` API does not support custom headers, the token MUST be accepted as a query parameter `?token=<token>`
 
 #### Scenario: Reject unauthenticated SSE connections
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a client connects to `GET /api/sse/zaken/meldingen` without any authentication
 - **WHEN** the server processes the connection
 - **THEN** the server MUST respond with HTTP 401 Unauthorized
@@ -128,6 +142,7 @@ SSE connections MUST be authenticated using the same mechanisms as the REST API.
 The SSE client MUST automatically reconnect after connection drops and the server MUST replay missed events using the `Last-Event-ID` header, as specified by the W3C SSE standard.
 
 #### Scenario: Reconnect and replay after network interruption
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a client is connected to the SSE endpoint and has received events up to ID `evt_000042`
 - **WHEN** the connection drops and the client reconnects
 - **THEN** the client's `EventSource` MUST automatically send `Last-Event-ID: evt_000042`
@@ -135,12 +150,14 @@ The SSE client MUST automatically reconnect after connection drops and the serve
 - **AND** the server MUST then resume live streaming
 
 #### Scenario: Event buffer retention window
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the server maintains an event buffer for reconnection support
 - **THEN** the buffer MUST retain events for at least 5 minutes (configurable via `app_config` key `sse_buffer_ttl`)
 - **AND** the buffer MUST hold at most 1000 events (configurable via `app_config` key `sse_buffer_max_size`)
 - **AND** when both limits are reached, the oldest events MUST be evicted first
 
 #### Scenario: Reconnection beyond buffer window triggers full refresh signal
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client reconnects with `Last-Event-ID: evt_000010`
 - **AND** `evt_000010` is older than the buffer retention window (no longer in the buffer)
 - **WHEN** the server processes the reconnection
@@ -148,6 +165,7 @@ The SSE client MUST automatically reconnect after connection drops and the serve
 - **AND** the client MUST perform a full data refresh by re-fetching the object list from the REST API
 
 #### Scenario: Monotonically increasing event IDs
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** events are published to the buffer
 - **THEN** each event ID MUST be monotonically increasing within the buffer lifetime
 - **AND** the ID format MUST be a string sortable by lexicographic order (e.g., zero-padded numeric or timestamp-based: `evt_1710849600_000042`)
@@ -156,6 +174,7 @@ The SSE client MUST automatically reconnect after connection drops and the serve
 The SSE endpoint MUST send periodic heartbeat comments to detect stale connections and prevent intermediary proxies from closing idle connections.
 
 #### Scenario: Regular heartbeat during idle periods
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to the SSE endpoint
 - **AND** no object change events have occurred for 15 seconds
 - **WHEN** the heartbeat interval elapses
@@ -169,6 +188,7 @@ The SSE endpoint MUST send periodic heartbeat comments to detect stale connectio
 - **AND** the server MUST terminate the SSE loop and release resources (PHP process, memory)
 
 #### Scenario: Connection duration limit for PHP process management
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the SSE endpoint runs as a long-lived PHP process
 - **WHEN** the connection has been open for 30 seconds (default, configurable via `sse_max_duration`)
 - **THEN** the server MUST gracefully close the connection by stopping the event loop
@@ -179,6 +199,7 @@ The SSE endpoint MUST send periodic heartbeat comments to detect stale connectio
 When multiple mutations happen in rapid succession (e.g., bulk imports, batch updates), the system MUST debounce events to prevent flooding connected clients with hundreds of individual events.
 
 #### Scenario: Debounce rapid updates to the same object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen`
 - **AND** object `melding-1` is updated 5 times within 500ms (e.g., by a bulk update script)
 - **WHEN** the debounce window (500ms, configurable) closes
@@ -186,6 +207,7 @@ When multiple mutations happen in rapid succession (e.g., bulk imports, batch up
 - **AND** the event's `data.batchedCount` field MUST indicate `5` to show updates were coalesced
 
 #### Scenario: Batch multiple object creations into a digest event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen`
 - **AND** 50 meldingen are created in a single bulk import within 2 seconds
 - **WHEN** the batch window closes
@@ -196,6 +218,7 @@ When multiple mutations happen in rapid succession (e.g., bulk imports, batch up
 - **AND** the client SHOULD refresh its list view by re-fetching from the REST API
 
 #### Scenario: Individual events for low-frequency changes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to `GET /api/sse/zaken/meldingen`
 - **AND** two meldingen are created 10 seconds apart
 - **WHEN** each creation occurs
@@ -205,6 +228,7 @@ When multiple mutations happen in rapid succession (e.g., bulk imports, batch up
 SSE event payloads MUST be structured following the CloudEvents v1.0 conventions established in the `event-driven-architecture` spec, ensuring consistency across SSE, webhooks, and internal event dispatch.
 
 #### Scenario: SSE event payload structure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to the SSE endpoint
 - **WHEN** an `object.created` event is delivered
 - **THEN** the `data` field MUST be a JSON object with:
@@ -218,12 +242,14 @@ SSE event payloads MUST be structured following the CloudEvents v1.0 conventions
   - `data`: the object data (properties, metadata)
 
 #### Scenario: Webhook mapping transformation applies to SSE payloads
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema has a configured Mapping entity for payload transformation (per `webhook-payload-mapping` spec)
 - **WHEN** an SSE event is prepared for delivery
 - **THEN** the SSE payload MUST use the raw CloudEvents format (mappings are for webhook delivery only)
 - **AND** the SSE `data` field MUST always contain the canonical CloudEvents structure
 
 #### Scenario: Event includes correlation ID for cascade operations
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** deleting a person triggers CASCADE deletion of 3 related orders (per `event-driven-architecture` spec)
 - **WHEN** the 4 events are pushed to the SSE buffer
 - **THEN** all 4 events MUST share the same `correlationId` extension attribute
@@ -236,6 +262,7 @@ The system MUST publish object change events through Nextcloud's notify_push app
 (Implementation note: this change ships the notify_push transport, now realised in `NotifyPushListener`. The requirement title is retained for spec continuity.)
 
 #### Scenario: Push notification via notify_push on object creation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the notify_push app is installed and `IQueue` is resolvable
 - **AND** user `behandelaar-1` is authorised to read schema `meldingen`
 - **AND** user `behandelaar-1` is connected to Nextcloud via the desktop client or web UI
@@ -245,6 +272,7 @@ The system MUST publish object change events through Nextcloud's notify_push app
 - **AND** the message body MUST NOT contain the full object body
 
 #### Scenario: Graceful degradation without notify_push
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the notify_push app is NOT installed
 - **AND** `IQueue` is not registered in the DI container
 - **WHEN** an object is created, updated, or deleted
@@ -254,6 +282,7 @@ The system MUST publish object change events through Nextcloud's notify_push app
 - **AND** OR's normal object-save flow MUST complete successfully
 
 #### Scenario: notify_push installed but `IQueue` not resolvable
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** notify_push is installed but `IQueue` resolution throws (partial install / config drift)
 - **WHEN** an object is saved
 - **THEN** at most one DEBUG log entry MUST be emitted (not WARNING, not ERROR)
@@ -265,6 +294,7 @@ The system MUST publish object change events through Nextcloud's notify_push app
 When SSE connections cannot be established (corporate proxies, browser limitations, PHP configuration), the client MUST gracefully fall back to periodic polling of the REST API.
 
 #### Scenario: Automatic fallback after SSE connection failure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the client attempts to connect to the SSE endpoint
 - **AND** the connection fails 3 consecutive times (timeout, HTTP error, or `EventSource.onerror`)
 - **WHEN** the third failure occurs
@@ -273,12 +303,14 @@ When SSE connections cannot be established (corporate proxies, browser limitatio
 - **AND** a console warning MUST be logged: `"SSE unavailable, falling back to polling"`
 
 #### Scenario: Polling detects changes via ETag or Last-Modified
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the client is in polling fallback mode
 - **WHEN** the client polls `GET /api/objects/{register}/{schema}` with `If-None-Match: "<previous-etag>"`
 - **THEN** the server MUST respond with HTTP 304 Not Modified if no changes occurred
 - **AND** the server MUST respond with HTTP 200 and the updated object list if changes occurred
 
 #### Scenario: Automatic SSE reconnection attempt after polling period
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the client is in polling fallback mode
 - **WHEN** 5 minutes have elapsed since the last SSE failure
 - **THEN** the client MUST attempt to re-establish the SSE connection
@@ -319,6 +351,7 @@ List views, detail views, and dashboard widgets MUST automatically update their 
 The frontend SSE integration MUST be implemented as a composable or store that manages the EventSource connection lifecycle, dispatches events to the correct Vue components, and handles cross-tab coordination.
 
 #### Scenario: Composable manages EventSource lifecycle
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a Vue component mounts and calls `useRealtimeUpdates('zaken', 'meldingen')`
 - **WHEN** the component is mounted
 - **THEN** the composable MUST open an `EventSource` connection to `/api/sse/zaken/meldingen`
@@ -334,6 +367,7 @@ The frontend SSE integration MUST be implemented as a composable or store that m
 - **AND** if the leader tab is closed, another tab MUST take over the SSE connection
 
 #### Scenario: Connection shared across components via reference counting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** component A subscribes to `zaken/meldingen` and component B also subscribes to `zaken/meldingen`
 - **WHEN** component A unmounts
 - **THEN** the SSE connection MUST remain open (component B still needs it)
@@ -343,12 +377,14 @@ The frontend SSE integration MUST be implemented as a composable or store that m
 The SSE implementation MUST handle a reasonable number of concurrent connections without degrading server performance. Given PHP's process-per-request model, specific limits and mitigations MUST be defined.
 
 #### Scenario: Concurrent connection limit per server
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the server is configured with Apache/PHP-FPM with 50 worker processes
 - **WHEN** 20 users each have an active SSE connection (20 long-lived PHP processes)
 - **THEN** the remaining 30 worker processes MUST be available for regular API requests
 - **AND** the system MUST enforce a configurable maximum SSE connection limit (default: 50% of worker pool)
 
 #### Scenario: Event buffer uses Redis when available for cross-process consistency
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the Nextcloud instance runs with multiple PHP-FPM worker processes
 - **AND** Redis is configured as the Nextcloud cache backend (`OCP\ICache`)
 - **WHEN** an object mutation occurs in worker process A
@@ -365,18 +401,21 @@ The SSE implementation MUST handle a reasonable number of concurrent connections
 Beyond URL-path-based topic selection, clients MUST be able to filter events by event type, property conditions, or object attributes using query parameters on the SSE endpoint.
 
 #### Scenario: Filter by event type
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client connects to `GET /api/sse/zaken/meldingen?events=object.created,object.updated`
 - **WHEN** a delete event occurs for a melding
 - **THEN** the client MUST NOT receive the delete event
 - **AND** create and update events MUST be delivered normally
 
 #### Scenario: Filter by object property value
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client connects to `GET /api/sse/zaken/meldingen?filter[status]=in_behandeling`
 - **WHEN** a melding with `status=nieuw` is created
 - **THEN** the client MUST NOT receive the event
 - **AND** when a melding with `status=in_behandeling` is created, the client MUST receive the event
 
 #### Scenario: No filters delivers all events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client connects to `GET /api/sse/zaken/meldingen` without any query parameters
 - **WHEN** create, update, and delete events occur
 - **THEN** all events MUST be delivered (no filtering applied)
@@ -386,6 +425,7 @@ Beyond URL-path-based topic selection, clients MUST be able to filter events by 
 `NotifyPushListener` carries request-scoped static state (batch mode, batched-collection accumulator, per-request dedup set, queue-unavailable latch). The system MUST provide a reset entry point for test isolation, MUST soft-fail at most once per request when `IQueue` cannot be resolved, and MUST resolve register/schema slugs at the system level (bypassing RBAC and multitenancy) so push payloads carry correct slug fields even for cross-tenant lifecycle events.
 
 #### Scenario: Static-state reset for test isolation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `NotifyPushListener` static state has been mutated (batch mode on, accumulated collections, seen dedup keys, queue-unavailable latched)
 - **WHEN** `NotifyPushListener::resetStaticState()` is called
 - **THEN** `$batchMode` MUST be reset to `false`
@@ -395,6 +435,7 @@ Beyond URL-path-based topic selection, clients MUST be able to filter events by 
 - **AND** the method MUST be `@internal` (intended for unit-test isolation only)
 
 #### Scenario: IQueue unavailable logs at most one DEBUG per request
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the `OCA\NotifyPush\Queue\IQueue` service cannot be resolved from the container (notify_push not installed or config drift)
 - **WHEN** `resolveQueue()` is called for the first time in a request
 - **THEN** it MUST return null
@@ -404,6 +445,7 @@ Beyond URL-path-based topic selection, clients MUST be able to filter events by 
 - **THEN** it MUST return null immediately without emitting a further log entry
 
 #### Scenario: Register slug resolved at system level, bypassing RBAC + multitenancy
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a lifecycle event for an object whose register is owned by a tenant other than the request user's tenant
 - **WHEN** `resolveRegisterSlug($registerUuid)` is called
 - **THEN** it MUST call `RegisterMapper::find($registerUuid, _rbac: false, _multitenancy: false)`
@@ -411,6 +453,7 @@ Beyond URL-path-based topic selection, clients MUST be able to filter events by 
 - **AND** a null/empty UUID or a lookup failure MUST yield null (the listener degrades gracefully, leaving the slug field null)
 
 #### Scenario: Schema slug resolved at system level, bypassing RBAC + multitenancy
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a lifecycle event for an object whose schema is owned by another tenant
 - **WHEN** `resolveSchemaSlug($schemaUuid)` is called
 - **THEN** it MUST call `SchemaMapper::find($schemaUuid, _rbac: false, _multitenancy: false)`
@@ -425,6 +468,7 @@ Beyond URL-path-based topic selection, clients MUST be able to filter events by 
 On every `ObjectCreatedEvent`, `ObjectUpdatedEvent`, and `ObjectDeletedEvent`, the system MUST emit a `notify_custom` push with event string `or-object-{uuid}` to every user authorised to read the object.
 
 #### Scenario: Object update emits per-object event to authorised users
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** users `behandelaar-1` and `behandelaar-2` both have read access to object `melding-uuid-123` in schema `meldingen` (register `zaken`)
 - **WHEN** `melding-uuid-123` is updated
 - **THEN** `IQueue::push('notify_custom', ['userId' => 'behandelaar-1', 'data' => $payload])` MUST be called
@@ -432,11 +476,13 @@ On every `ObjectCreatedEvent`, `ObjectUpdatedEvent`, and `ObjectDeletedEvent`, t
 - **AND** `$payload` JSON MUST contain `action='updated'`, `register='zaken'`, `schema='meldingen'`, `uuid='melding-uuid-123'`, `version`
 
 #### Scenario: Unauthorised users do not receive push events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `external-1` does NOT have read access to object `melding-uuid-123`
 - **WHEN** `melding-uuid-123` is updated
 - **THEN** `IQueue::push()` MUST NOT be called with `userId = 'external-1'`
 
 #### Scenario: Push payload contains no full object body
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object with 50 fields is updated
 - **WHEN** the push event is emitted
 - **THEN** the `data` JSON MUST contain only: `action`, `register`, `schema`, `uuid`, `version`
@@ -449,24 +495,28 @@ On every `ObjectCreatedEvent`, `ObjectUpdatedEvent`, and `ObjectDeletedEvent`, t
 On `ObjectCreatedEvent` and `ObjectDeletedEvent`, the system MUST additionally emit a `notify_custom` push with event string `or-collection-{register-slug}-{schema-slug}` to every user authorised to read the collection. On `ObjectUpdatedEvent` (field edits), the collection event MUST NOT be emitted — frontends with a list re-render the changed item from the per-object event, avoiding list-refetch storms.
 
 #### Scenario: Object creation emits both object and collection events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `behandelaar-1` has read access to schema `meldingen` in register `zaken`
 - **WHEN** a new melding is created with UUID `melding-new-1`
 - **THEN** `IQueue::push()` MUST be called with event string `or-object-melding-new-1` for `behandelaar-1`
 - **AND** `IQueue::push()` MUST be called with event string `or-collection-zaken-meldingen` for `behandelaar-1`
 
 #### Scenario: Object field edit does NOT emit collection event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `behandelaar-1` is authorised to read schema `meldingen`
 - **WHEN** an existing melding's `status` field is changed from `nieuw` to `in_behandeling`
 - **THEN** `IQueue::push()` MUST be called with `or-object-{uuid}` only
 - **AND** `IQueue::push()` MUST NOT be called with `or-collection-zaken-meldingen`
 
 #### Scenario: Object deletion emits both object and collection events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** melding `melding-5` is deleted
 - **WHEN** the delete event fires
 - **THEN** `IQueue::push()` MUST be called with `or-object-melding-5` for each authorised user
 - **AND** `IQueue::push()` MUST be called with `or-collection-zaken-meldingen` for each authorised user
 
 #### Scenario: Collection event uses register and schema slugs, not numeric IDs
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** register `zaken` with database id 7 contains schema `meldingen` with database id 42
 - **WHEN** a new object in that schema is created
 - **THEN** the emitted event string MUST be `or-collection-zaken-meldingen`
@@ -479,6 +529,7 @@ On `ObjectCreatedEvent` and `ObjectDeletedEvent`, the system MUST additionally e
 When the same `(uuid, action)` pair would be pushed multiple times within one PHP request (e.g., save logic calls `saveObject()` more than once), only one push per authorised user MUST be emitted.
 
 #### Scenario: Double-save dedup
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an HTTP request calls `ObjectService::saveObject()` twice for the same object with the same action
 - **WHEN** the request completes
 - **THEN** `IQueue::push()` MUST have been called exactly once per authorised user for that `(uuid, action)` pair
@@ -508,6 +559,7 @@ failure with pending events logs at most one DEBUG entry and MUST NOT interrupt
 the import.
 
 #### Scenario: Bulk import with batch mode
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** batch mode is enabled via `NotifyPushListener::setBatchMode(true)`
 - **WHEN** 500 objects in schema `meldingen` (register `zaken`) are saved in a loop
@@ -521,6 +573,7 @@ the import.
 - **AND** per-object `or-object-{uuid}` events MUST NOT be emitted for any of the 500 objects
 
 #### Scenario: Import service flushes on completion
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `ImportService` runs a bulk save (`processSpreadsheetBatch` or `processCsvSheet`)
 - **WHEN** the save completes (normally or by throwing)
@@ -548,6 +601,7 @@ the import.
   emit)
 
 #### Scenario: Flush soft-fails without notify_push
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** notify_push is not installed (`IQueue` not resolvable)
 - **WHEN** a bulk import completes
@@ -558,6 +612,7 @@ the import.
 - **AND** the import result MUST be unaffected
 
 #### Scenario: Import without batch mode causes write amplification (anti-pattern)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** batch mode is NOT enabled
 - **WHEN** 500 objects in schema `meldingen` are saved in a loop
@@ -569,6 +624,7 @@ the import.
 Per-user fan-out MUST use `OCA\OpenRegister\Service\PermissionHandler` to determine which users can read each object. If `PermissionHandler` does not yet expose a "list readers of this object" method, this change MUST add one (`getReadableByUsers(ObjectEntity $object): array<string>`).
 
 #### Scenario: Reader resolution uses PermissionHandler
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object update fires
 - **WHEN** the listener determines fan-out targets
 - **THEN** the user list MUST be obtained from `PermissionHandler::getReadableByUsers($object)` (or equivalent authoritative method)
@@ -581,6 +637,7 @@ Per-user fan-out MUST use `OCA\OpenRegister\Service\PermissionHandler` to determ
 All `notify_custom` event strings used by OR MUST be composed using constants from `OCA\OpenRegister\Push\PushEvents`, not inline string literals. This mirrors the Deck app pattern (`OCA\Deck\NotifyPushEvents`) and prevents drift between PHP emitters and JS consumers.
 
 #### Scenario: Constants define canonical event prefixes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `lib/Push/PushEvents.php` exists
 - **THEN** `PushEvents::OR_OBJECT` MUST equal `'or-object'`
 - **AND** `PushEvents::OR_COLLECTION` MUST equal `'or-collection'`
@@ -611,18 +668,22 @@ store fetch actions and MUST NOT apply event payloads as data.
   pre-existing manual-refresh behaviour.
 
 #### Scenario: Object list refreshes when another session changes the collection
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** the object list for register `zaken` / schema `meldingen` is open and another session creates, updates, or deletes a `meldingen` object
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and re-runs `fetchCollection` with the last-used params, so the rendered list reflects the change without a manual refresh
 
 #### Scenario: Object detail refreshes when the open object changes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** the detail view for object `uuid-123` is open and another session updates that object
 - **THEN** the client receives the `or-object-uuid-123` event, re-runs `fetchObject`, and the detail view re-renders with the fresh object data
 
 #### Scenario: Subscriptions are released on scope change
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the user switches from schema `meldingen` to schema `vergunningen`, or opens a different object in the detail view
 - **THEN** the previous subscription is unsubscribed before (or immediately after) the new one is established, so no stale subscription keeps refetching the old scope
 
 #### Scenario: Subscription failure degrades gracefully
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a subscribe attempt fails (e.g. slugs cannot be resolved)
 - **THEN** the view renders and behaves exactly as before this change (manual refresh only) and logs a console warning
 
@@ -636,12 +697,14 @@ carrying `_method=DELETE` as a departure, with the same effect and answer as
 SHALL depart nobody. The route SHALL keep Nextcloud's CSRF check.
 
 #### Scenario: a beacon departs
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN alice has the object open
 - WHEN her closing tab sends `POST .../presence?_method=DELETE` with her request token
 - THEN she is departed and the answer lists who is left
 
 #### Scenario: a stray POST changes nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN alice has the object open
 - WHEN a POST reaches `.../presence` without `_method=DELETE`
@@ -656,6 +719,7 @@ any caller who may read the object. Presence SHALL write nothing to the
 object, its audit trail or its versions.
 
 #### Scenario: two handlers see each other
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two users with read on one object, both with its detail open
 - **WHEN** either lists the object's presence
@@ -722,6 +786,7 @@ payloads as data.
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and, after the trailing debounce, refetches the register totals, the objects-by-* chart data, and the audit-trail statistics, so the Objects KPI, Events KPI, charts, and sidebar totals reflect the change without a manual refresh
 
 #### Scenario: Bulk import burst coalesces into one refetch
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a bulk import flushes a burst of collection events for the subscribed scope
 - **THEN** the dashboard performs a single refetch of its widget data after the burst settles instead of one refetch per event
 
@@ -749,6 +814,7 @@ that is not open (the schema cannot be found, or its authorization cannot be
 resolved) MUST stay silent (fail-closed).
 
 #### Scenario: An open schema's create reaches the active users as a hint
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` in register `zaken` has no read rule
 - **AND** users `alice` and `bob` used a session within the last day
 - **WHEN** another session creates a melding
@@ -756,6 +822,7 @@ resolved) MUST stay silent (fail-closed).
 - **AND** no `or-object-{uuid}` message is sent
 
 #### Scenario: An unresolvable authorization stays silent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the schema's authorization cannot be resolved
 - **WHEN** an object is created
 - **THEN** no push is sent
@@ -768,6 +835,7 @@ that clears `deleted`) as a `create`, so a list or a scoped dashboard follows th
 default delete.
 
 #### Scenario: A soft delete leaves the collection
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a scoped dashboard holds the `or-collection-zaken-meldingen` subscription
 - **WHEN** another session deletes a melding (soft delete)
 - **THEN** the subscribers receive the collection hint with action `delete`
