@@ -65,6 +65,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
 					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
 					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
 					'An access link must expire in the future.' => 'Een toegangslink moet in de toekomst verlopen.',
@@ -2313,4 +2314,52 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheHardeningAndSharingRefusalsAreInEveryCatalogue()
+	/**
+	 * An import, instance set encryption, fetch URL or BAG address refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAImportOrAddressRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'postcode must be four digits and two letters, such as 2611AB'], 400));
+		$this->assertSame('postcode moet vier cijfers en twee letters zijn, zoals 2611AB', $out->getData()['message']);
+	}//end testAImportOrAddressRefusalIsTranslated()
+
+	/**
+	 * The an import, instance set encryption, fetch URL or BAG address refusal refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportOrAddressRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'CSV import requires a specific schema',
+			'JSON import requires a specific schema',
+			'JSON import expects an array of objects',
+			'CSV import requires a register',
+			'An encryption block names mode passphrase or key.',
+			'An encryption block with mode key names a keyId.',
+			'This set was encrypted with a passphrase.',
+			'An encryption block with mode passphrase names a passphrase.',
+			'This set was encrypted with an export key.',
+			'URL host could not be resolved.',
+			'URL resolves to a non-public address and cannot be fetched.',
+			'Invalid URL.',
+			'Only http and https URLs are allowed.',
+			'postcode must be four digits and two letters, such as 2611AB',
+			'huisnummer must be a whole number from 1 to 99999',
+			'huisletter must be one letter',
+			'toevoeging must be up to four letters or digits',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheImportOrAddressRefusalsAreInEveryCatalogue()
 }//end class
