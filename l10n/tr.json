@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Gövde 1 MB'tan büyük.",
         "A test run needs a flowId.": "Bir test çalıştırması için flowId gerekir.",
         "Send either ids or filters, not both": "ids ya da filters gönderin, ikisini birden değil",
-        "A scope is required": "Bir kapsam gereklidir"
+        "A scope is required": "Bir kapsam gereklidir",
+        "Webhook not found": "Webhook bulunamadı",
+        "Webhook log not found": "Webhook günlüğü bulunamadı",
+        "Cannot retry a successful webhook delivery": "Başarılı bir webhook teslimatı yeniden denenemez",
+        "No payload available for retry": "Yeniden denenecek veri yok",
+        "Administrator privileges are required to manage webhooks": "Webhook'ları yönetmek için yönetici yetkisi gerekir",
+        "Name and URL are required": "Ad ve URL zorunludur",
+        "Unknown broadcast": "Bilinmeyen duyuru",
+        "Unknown group": "Bilinmeyen grup",
+        "Not a member of that group": "O grubun üyesi değilsiniz",
+        "You do not administer that group": "O grubu siz yönetmiyorsunuz",
+        "Administrator required": "Yönetici gerekli",
+        "Scheduled report not found": "Zamanlanmış rapor bulunamadı",
+        "View not found": "Görünüm bulunamadı",
+        "A rejection needs a reason.": "Bir ret için gerekçe gerekir."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

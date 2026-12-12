@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Tělo je větší než 1 MB.",
         "A test run needs a flowId.": "Zkušební spuštění potřebuje flowId.",
         "Send either ids or filters, not both": "Pošlete buď ids, nebo filters, ne obojí",
-        "A scope is required": "Rozsah je povinný"
+        "A scope is required": "Rozsah je povinný",
+        "Webhook not found": "Webhook nebyl nalezen",
+        "Webhook log not found": "Záznam webhooku nebyl nalezen",
+        "Cannot retry a successful webhook delivery": "Úspěšné doručení webhooku nelze opakovat",
+        "No payload available for retry": "Pro opakování nejsou k dispozici žádná data",
+        "Administrator privileges are required to manage webhooks": "Ke správě webhooků jsou potřeba oprávnění správce",
+        "Name and URL are required": "Název a URL jsou povinné",
+        "Unknown broadcast": "Neznámé oznámení",
+        "Unknown group": "Neznámá skupina",
+        "Not a member of that group": "Nejste členem této skupiny",
+        "You do not administer that group": "Tuto skupinu nespravujete",
+        "Administrator required": "Je potřeba správce",
+        "Scheduled report not found": "Plánovaná zpráva nebyla nalezena",
+        "View not found": "Pohled nebyl nalezen",
+        "A rejection needs a reason.": "Zamítnutí vyžaduje důvod."
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

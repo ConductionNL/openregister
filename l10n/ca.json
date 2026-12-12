@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "El cos supera 1 MB.",
         "A test run needs a flowId.": "Una execució de prova necessita un flowId.",
         "Send either ids or filters, not both": "Envia ids o filters, no tots dos",
-        "A scope is required": "Cal un àmbit"
+        "A scope is required": "Cal un àmbit",
+        "Webhook not found": "No s'ha trobat el webhook",
+        "Webhook log not found": "No s'ha trobat el registre del webhook",
+        "Cannot retry a successful webhook delivery": "No es pot reintentar un lliurament de webhook correcte",
+        "No payload available for retry": "No hi ha dades per reintentar",
+        "Administrator privileges are required to manage webhooks": "Calen privilegis d'administrador per gestionar webhooks",
+        "Name and URL are required": "Calen el nom i l'URL",
+        "Unknown broadcast": "Difusió desconeguda",
+        "Unknown group": "Grup desconegut",
+        "Not a member of that group": "No sou membre d'aquest grup",
+        "You do not administer that group": "No administreu aquest grup",
+        "Administrator required": "Cal un administrador",
+        "Scheduled report not found": "No s'ha trobat l'informe programat",
+        "View not found": "No s'ha trobat la vista",
+        "A rejection needs a reason.": "Un rebuig necessita un motiu."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Цела большае за 1 МБ.",
         "A test run needs a flowId.": "Пробнаму запуску патрэбны flowId.",
         "Send either ids or filters, not both": "Адпраўце ids або filters, але не абодва",
-        "A scope is required": "Патрэбна вобласць"
+        "A scope is required": "Патрэбна вобласць",
+        "Webhook not found": "Вэб-хук не знойдзены",
+        "Webhook log not found": "Журнал вэб-хука не знойдзены",
+        "Cannot retry a successful webhook delivery": "Нельга паўтарыць паспяховую дастаўку вэб-хука",
+        "No payload available for retry": "Няма даных для паўтору",
+        "Administrator privileges are required to manage webhooks": "Для кіравання вэб-хукамі патрэбныя правы адміністратара",
+        "Name and URL are required": "Патрэбныя назва і URL",
+        "Unknown broadcast": "Невядомая рассылка",
+        "Unknown group": "Невядомая група",
+        "Not a member of that group": "Вы не ўдзельнік гэтай групы",
+        "You do not administer that group": "Вы не адміністратар гэтай групы",
+        "Administrator required": "Патрэбны адміністратар",
+        "Scheduled report not found": "Запланаваная справаздача не знойдзена",
+        "View not found": "Прадстаўленне не знойдзена",
+        "A rejection needs a reason.": "Для адхілення патрэбна прычына."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {
