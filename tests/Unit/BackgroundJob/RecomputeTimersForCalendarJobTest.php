@@ -211,4 +211,113 @@ final class RecomputeTimersForCalendarJobTest extends TestCase {
 		$this->assertSame([FlowTimer::STATE_ARMED], $asked);
 		$this->assertSame([], $offered);
 	}//end testAnUnreadableTimerPageEndsTheCandidatesWithAnError()
+	/**
+	 * The timers offered to the rule for one run, keyed as the candidate list yields them.
+	 *
+	 * @return array<int|string, int> Timer ids by yielded key.
+	 */
+	private function offeredIds(): array {
+		$offered = [];
+		$this->recompute->method('recompute')->willReturnCallback(
+			static function (CalendarBatch $batch) use (&$offered): array {
+				foreach ($batch->timers as $key => $timer) {
+					$offered[$key] = (int)$timer->getId();
+				}
+
+				return ['examined' => 0, 'moved' => 0, 'unchanged' => 0, 'unresolvable' => 0, 'deferred' => 0, 'skipped' => false];
+			}
+		);
+		$this->runWith(['slug' => 'nl', 'version' => '2.0.0']);
+
+		return $offered;
+	}//end offeredIds()
+
+	/**
+	 * Timers with the given ids.
+	 *
+	 * @param array<int> $ids The ids.
+	 *
+	 * @return array<FlowTimer>
+	 */
+	private static function timersWithIds(array $ids): array {
+		return array_map(
+			static function (int $id): FlowTimer {
+				$timer = new FlowTimer();
+				$timer->setId($id);
+				return $timer;
+			},
+			$ids
+		);
+	}//end timersWithIds()
+
+	/**
+	 * A full page asks for the next page after its highest id; a short page ends that state; both states are walked in order.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageIsFollowedFromItsHighestIdAndBothStatesAreWalked(): void {
+		$asked = [];
+		$full  = self::timersWithIds(range(1, 500));
+		$this->timers->method('findByStatePaged')->willReturnCallback(
+			static function (string $state, IdCursor $cursor) use (&$asked, $full): array {
+				$asked[] = $state.'@'.$cursor->afterId;
+				if ($state === FlowTimer::STATE_ARMED) {
+					return match ($cursor->afterId) {
+						0 => $full,
+						500 => self::timersWithIds([600]),
+						default => [],
+					};
+				}
+
+				return self::timersWithIds([700]);
+			}
+		);
+
+		$offered = $this->offeredIds();
+
+		$this->assertSame(['armed@0', 'armed@500', 'suspended@0'], $asked);
+		$this->assertSame(array_merge(range(1, 500), [600, 700]), $offered);
+		$this->assertSame(range(0, 501), array_keys($offered));
+	}//end testAFullPageIsFollowedFromItsHighestIdAndBothStatesAreWalked()
+
+	/**
+	 * A full page followed by an empty one ends the state without a third read.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPageAfterAFullOneEndsTheState(): void {
+		$asked = [];
+		$full  = self::timersWithIds(range(1, 500));
+		$this->timers->method('findByStatePaged')->willReturnCallback(
+			static function (string $state, IdCursor $cursor) use (&$asked, $full): array {
+				$asked[] = $state.'@'.$cursor->afterId;
+				return ($state === FlowTimer::STATE_ARMED && $cursor->afterId === 0) ? $full : [];
+			}
+		);
+
+		$this->assertCount(500, $this->offeredIds());
+		$this->assertSame(['armed@0', 'armed@500', 'suspended@0'], $asked);
+	}//end testAnEmptyPageAfterAFullOneEndsTheState()
+
+	/**
+	 * A suspended page that cannot be read keeps the armed timers already offered and stops there.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSecondStateKeepsWhatWasAlreadyOffered(): void {
+		$this->timers->method('findByStatePaged')->willReturnCallback(
+			static function (string $state, IdCursor $cursor): array {
+				if ($state === FlowTimer::STATE_SUSPENDED) {
+					throw new RuntimeException('gone');
+				}
+
+				return self::timersWithIds([3, 9]);
+			}
+		);
+		$this->logger->expects($this->once())
+			->method('error')
+			->with('[RecomputeTimersForCalendarJob] could not page '.FlowTimer::STATE_SUSPENDED.' timers for nl: gone');
+
+		$this->assertSame([3, 9], $this->offeredIds());
+	}//end testAnUnreadableSecondStateKeepsWhatWasAlreadyOffered()
 }//end class
