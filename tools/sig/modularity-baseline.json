@@ -1153,6 +1153,7 @@
   "lib/Service/PropertyRbacHandler.php",
   "lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/Quality/QualityAuditEvaluator.php",
+  "lib/Service/Quality/QualityAuditPass.php",
   "lib/Service/Quality/QualityListingRequest.php",
   "lib/Service/Quality/QualityListingWindow.php",
   "lib/Service/Quality/QualityScopeMappers.php",
@@ -1291,7 +1292,7 @@
   "Core": 24636,
   "Files": 279,
   "Integrations": 3123,
-  "Kernel": 11729,
+  "Kernel": 11744,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1878,6 +1879,7 @@
   "lib/Service/Object/PermissionCheck.php",
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/OrganisationContext.php",
+  "lib/Service/Quality/QualityAuditPass.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/Registers/RegisterCacheHandlerInterface.php",
@@ -1919,7 +1921,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13825,
- "total_loc": 557293,
+ "kernel_loc": 13840,
+ "total_loc": 557349,
  "violation_degree": 0.0039
 }
