@@ -29,3 +29,5 @@
 - 2026-12-12T13:42:25Z OVERFLOW run end (ovf-n1 run 5). No leases held. [skip ci]
 - 2026-12-12T14:33:58Z OVERFLOW run start (ovf-n1 run 6).
 - 2026-12-12T14:34:16Z START OVERFLOW dossiq CM-19a case confidentiality from case type (cov-pw-c5 14:23Z NOTE), lease xrepo-dossiq-case-confidentiality-from-type, branch app-lane/ovf-n1/case-confidentiality-from-type [skip ci]
+- 2026-12-12T14:52:53Z MERGED dossiq#9679 (296072a5, own merge, main): CM-19a, a new case takes its confidentiality from its case type. Create forms no longer seed 'vertrouwelijk'; caseType x-openregister-prefill carries confidentiality; CaseOpeningDefaults falls back to zaakvertrouwelijk when neither the writer nor the type sets one. Register 0.20.140. PHPUnit full: 17 reds, same 17 as main; phpcs/phpstan/eslint/check:manifest clean. Not run live. Lease xrepo-dossiq-case-confidentiality-from-type RELEASED. [skip ci]
+- 2026-12-12T14:52:53Z OVERFLOW run end (ovf-n1 run 6). No leases held. [skip ci]
