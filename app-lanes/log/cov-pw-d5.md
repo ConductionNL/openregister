@@ -17,3 +17,4 @@
 - 2026-12-12T21:56:13Z START portaliq-cms (portaliq, AXIS=playwright) branch app-lane/cov-pw-d5/portaliq-cms-e2e-4; continue after #4367
 - 2026-12-12T21:59:10Z (branch for this run is app-lane/cov-pw-d5/portaliq-cms-zuiddrecht-aside; -e2e-4 was already taken)
 - 2026-12-12T22:12:10Z MERGED portaliq#4368 portaliq-cms: +5 (zuiddrecht Home: openbare-informatie card, contact-en-openingstijden shared block by id, uitgelichte-onderwerpen list, under-nieuws column stacking; a-page-without-blocks), gate-19 portaliq 719->724/2993, portaliq-cms uncovered 93->88; local NC34+OR+thematiq+opencatalogi main 8/8, mutation-checked
+- 2026-12-12T22:18:26Z MERGED portaliq#4369 portaliq-cms: +2 (a-resident-opens-a-publication, mijnoverheid-voorbeeld-start-page), gate-19 portaliq 724->726/2993, portaliq-cms uncovered 88->86; local 4/4, both mutation-checked
