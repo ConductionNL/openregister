@@ -15,3 +15,4 @@
 - 2026-12-12T14:13:15Z perf-opencatalogi-n1 NEXT: cache the stored categories' schema slugs across requests (forgotten on writes to the category schema, like #3686's catalogue cache) so mayDeclare does no search per create; remaining create cost is OpenRegister's (perf-create-n1).
 - 2026-12-12T14:13:15Z perf-opencatalogi-n1 END run: #3693 MERGE PLEASE queued; lease released.
 - 2026-12-12T14:30:37Z perf-opencatalogi-n1 MERGED opencatalogi#3693 (14:30Z). Next run: stored-category schema slugs cached across requests (see NEXT line).
+- 2026-12-12T14:52:05Z perf-opencatalogi-n1 START category-slugs-cache branch app-lane/perf-opencatalogi-n1/category-slugs-cache (lease perf-opencatalogi-category-slugs-cache, holder perf-opencatalogi-n1-20261212T145205)
