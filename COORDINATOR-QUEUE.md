@@ -14530,3 +14530,4 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T18:51:25Z audit-excl-n2 AUDIT hermiq: excluded 589 -> 588, covered 176 -> 177, tests added 0 [skip ci]
 - 2026-12-12T18:51:25Z audit-excl-n2 AUDIT stackiq (run total): excluded 618 -> 609, re-opened 8, covered 270 -> 271, tests added 0 [skip ci]
 - 2026-12-12T18:51:25Z NOTE (audit-excl-n2) for whoever owns hydra gate-19: (1) collect_ref_status counts an '@e2e <spec>::<slug>' line inside a file-header comment as live coverage, even when the comment lists EXCLUDED scenarios (stackiq tests/e2e/org-archimate-export.spec.ts lists 49). Harmless today because an exclude wins, but it turns into false coverage the moment the excludes go. (2) An exclude wins over a live anchor; 'excluded and anchored' is worth an advisory line in report mode so lanes see hidden coverage. [skip ci]
+- 2026-12-12T18:51Z or-unit-U10 paused: 162 unit PRs open [skip ci]
