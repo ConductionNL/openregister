@@ -5724,7 +5724,6 @@ Search/Service/ViewSeeding.php,,Search,,,,,Search
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
-Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
@@ -5740,3 +5739,4 @@ Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
+Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
