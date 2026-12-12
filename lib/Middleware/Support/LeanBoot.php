@@ -60,6 +60,13 @@ final class LeanBoot {
 	private static array $registered = [];
 
 	/**
+	 * The boot steps that ran in this request ({@see self::once()}).
+	 *
+	 * @var array<string, true>
+	 */
+	private static array $done = [];
+
+	/**
 	 * The source of `lib/base.php` without its last `OC::init();`.
 	 *
 	 * @param string $source The source of `lib/base.php`, {@see LeanPreflight::strippable()}.
@@ -227,22 +234,73 @@ final class LeanBoot {
 	}//end container()
 
 	/**
-	 * Register core, OpenRegister and the authentication apps, set up the user backends and send the
-	 * security headers: the rest of the minimal boot, once the checks after {@see self::boot()} passed.
+	 * Register core, OpenRegister, the authentication apps and the plan's apps, set up the user backends and
+	 * send the security headers: the rest of the minimal boot of a read, once the checks after
+	 * {@see self::boot()} passed. No session is started: the server keeps its in-memory one.
+	 *
+	 * @param list<string> $planApps The apps that listen to an OpenRegister event ({@see LeanMinimalPlan}).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public static function registerMinimal(): void {
-		self::register(apps: self::minimalApps());
+	public static function registerMinimal(array $planApps=[]): void {
+		self::register(apps: [...self::minimalApps(), ...$planApps]);
 		self::setUpUserBackends();
+		self::sendSecurityHeaders();
+	}//end registerMinimal()
+
+	/**
+	 * The boot of a create: every enabled app registered, every hook of `OC::init()`, the authentication,
+	 * filesystem and logging apps loaded as `OC::handleRequest()` loads them. Only the session, the server
+	 * checks and the same-site cookie check of `OC::init()` are left out: a consumer JWT request needs none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function registerForWrite(): void {
+		$appManager = self::container()->get(\OCP\App\IAppManager::class);
+		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		self::completeHooks();
+		self::sendSecurityHeaders();
+		$appManager->loadApps(types: ['authentication']);
+		$appManager->loadApps(types: ['filesystem', 'logging']);
+	}//end registerForWrite()
+
+	/**
+	 * The security headers `OC::init()` sends.
+	 *
+	 * @return void
+	 */
+	private static function sendSecurityHeaders(): void {
+		if (self::once(step: 'headers') === false) {
+			return;
+		}
+
 		self::inOc(
 			closure: static function (): void {
 				static::addSecurityHeaders();
 			}
 		);
-	}//end registerMinimal()
+	}//end sendSecurityHeaders()
+
+	/**
+	 * Whether a boot step runs for the first time in this request; marks it done. A fallback to the full
+	 * stack after a minimal boot then does not register a backend, hook or header twice.
+	 *
+	 * @param string $step The step name.
+	 *
+	 * @return bool True the first time.
+	 */
+	private static function once(string $step): bool {
+		if (isset(self::$done[$step]) === true) {
+			return false;
+		}
+
+		self::$done[$step] = true;
+		return true;
+	}//end once()
 
 	/**
 	 * Core, OpenRegister and every enabled app of type authentication or prelogin.
@@ -267,6 +325,10 @@ final class LeanBoot {
 	 * @return void
 	 */
 	private static function setUpUserBackends(): void {
+		if (self::once(step: 'backends') === false) {
+			return;
+		}
+
 		self::container()->get(\OCP\IUserManager::class)->registerBackend(backend: new UserDatabase());
 		self::container()->get(\OCP\IGroupManager::class)->addBackend(backend: new GroupDatabase());
 		\OC_User::setupBackends();
@@ -335,6 +397,10 @@ final class LeanBoot {
 	 * @return void
 	 */
 	private static function completeHooks(): void {
+		if (self::once(step: 'hooks') === false) {
+			return;
+		}
+
 		$systemConfig = self::container()->get(SystemConfig::class);
 		\OCP\Util::connectHook(
 			signalClass: '\OCA\Files_Sharing\API\Server2Server',
