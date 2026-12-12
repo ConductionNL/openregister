@@ -3965,7 +3965,7 @@ Db/ApiCallKey.php,,Db,,,,,Integrations
 Db/ApiCallKeys.php,,Db,,,,,Integrations
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
 Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
-Db/AuditFlowAttributionInterface.php,,Db,,,,,Compliance
+Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
 Db/AuditTrailPageQueryInterface.php,,Db,,,,,Compliance
 Db/AuditTrail/ActionLookupOptions.php,,Db,,,,,Core
 Db/BookmarkLinkMapperInterface.php,,Db,,,,,Integrations
@@ -4126,7 +4126,7 @@ Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Core
 Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Core
-Db/TypedFieldsJson.php,,Db,,,,,Core
+Db/TypedFieldsJson.php,,Db,,,,,Kernel
 Db/TypedFieldsJsonTrait.php,,Db,,,,,Core
 Db/UsageMeasurement.php,,Db,,,,,Core
 Db/Verwerkingsactiviteit/VerwerkingsactiviteitFieldTypes.php,,Db,,,,,Compliance
@@ -5707,3 +5707,5 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
+Controller/FlowPinController.php,,Controller,,,,,Processes
