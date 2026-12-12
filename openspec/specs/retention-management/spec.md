@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend MDTO retention lifecycle — covered by PHPUnit
 Implement retention lifecycle management for register objects: MDTO-compliant archival metadata, selectielijsten, archiefactiedatum calculation, destruction scheduling with approval workflows, legal holds, and notifications per Archiefwet 1995.
 
 ## Requirements
@@ -15,6 +14,7 @@ Implement retention lifecycle management for register objects: MDTO-compliant ar
 Each object MUST carry archival metadata fields conforming to the MDTO standard within the existing `ObjectEntity.retention` JSON field. These fields enable retention lifecycle management per the Archiefwet 1995.
 
 #### Scenario: Default archival metadata on object creation with archive-enabled schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `archive.enabled` set to `true` and `archive.defaultNominatie` set to `vernietigen` and `archive.defaultBewaartermijn` set to `P5Y`
 - **WHEN** a new object is created without explicit archival metadata
 - **THEN** the object's `retention` field MUST include:
@@ -25,24 +25,28 @@ Each object MUST carry archival metadata fields conforming to the MDTO standard 
   - `classificatie`: `null` (until selectielijst mapping is configured)
 
 #### Scenario: Archival metadata defaults to undetermined when schema has no archive config
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema without `archive` configuration
 - **WHEN** a new object is created
 - **THEN** the object's `retention` field MUST NOT include archival metadata fields
 - **AND** the object MUST behave as before this change (backward compatible)
 
 #### Scenario: Destroyed objects cannot be modified
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with `retention.archiefstatus` set to `vernietigd`
 - **WHEN** a user attempts to update the object's data via PUT or PATCH
 - **THEN** the system MUST reject the update with HTTP 409 Conflict
 - **AND** the response body MUST include error code `OBJECT_DESTROYED`
 
 #### Scenario: Transferred objects become read-only
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with `retention.archiefstatus` set to `overgebracht`
 - **WHEN** a user attempts to update the object
 - **THEN** the system MUST reject the update with HTTP 409 Conflict
 - **AND** the response body MUST include error code `OBJECT_TRANSFERRED`
 
 #### Scenario: Archival metadata exposed in API responses
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with archival metadata populated in `retention`
 - **WHEN** the object is retrieved via `GET /api/objects/{register}/{schema}/{id}`
 - **THEN** the response MUST include the full `retention` field containing all archival metadata
@@ -52,12 +56,14 @@ Each object MUST carry archival metadata fields conforming to the MDTO standard 
 Selectielijsten (selection lists) MUST be stored as regular register objects within OpenRegister, mapping object types to retention periods and archival actions per the Selectielijst gemeenten en intergemeentelijke organen (VNG).
 
 #### Scenario: Create a selectielijst entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register and schema designated for selectielijst management via app settings
 - **WHEN** an admin creates a selectielijst entry object with properties `categorie`, `omschrijving`, `bewaartermijn` (ISO 8601 duration), `archiefnominatie`, `bron`, and `toelichting`
 - **THEN** the entry MUST be created as a standard register object
 - **AND** the entry MUST be retrievable via the standard object API
 
 #### Scenario: Map schema to selectielijst category
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a selectielijst entry with `categorie` `B1` and `bewaartermijn` `P5Y` and `archiefnominatie` `vernietigen`
 - **AND** a schema with `archive.classificatie` set to `B1`
 - **WHEN** a new object is created in this schema
@@ -66,6 +72,7 @@ Selectielijsten (selection lists) MUST be stored as regular register objects wit
 - **AND** calculate `archiefactiedatum` based on the configured afleidingswijze
 
 #### Scenario: Schema-level override of selectielijst retention
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** selectielijst category `A1` has `bewaartermijn` `P10Y`
 - **AND** schema `vertrouwelijk-dossier` has `archive.bewaartermijnOverride` set to `P20Y`
 - **WHEN** a new object is created in `vertrouwelijk-dossier`
@@ -73,6 +80,7 @@ Selectielijsten (selection lists) MUST be stored as regular register objects wit
 - **AND** the override MUST be recorded in the audit trail with reason from `archive.overrideReason`
 
 #### Scenario: Import selectielijst via bulk object creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a CSV file containing VNG selectielijst entries
 - **WHEN** an admin imports the file using the existing data import mechanism targeting the selectielijst schema
 - **THEN** entries MUST be created or updated (matched on `categorie` code) as standard register objects
@@ -82,18 +90,21 @@ Selectielijsten (selection lists) MUST be stored as regular register objects wit
 The `archiefactiedatum` MUST be calculable from multiple derivation methods configured per schema in `Schema.archive.afleidingswijze`.
 
 #### Scenario: Calculate from afgehandeld (closure date)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `archive.afleidingswijze` set to `afgehandeld` and `bewaartermijn` `P5Y`
 - **AND** an object is updated with a status indicating closure (configurable status field via `archive.closureField`)
 - **WHEN** the system processes the status change
 - **THEN** `archiefactiedatum` MUST be set to closure date plus 5 years
 
 #### Scenario: Calculate from eigenschap (property value)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `archive.afleidingswijze` set to `eigenschap` and `archive.bronEigenschap` set to `vervaldatum` and `bewaartermijn` `P10Y`
 - **AND** an object has property `vervaldatum` set to `2028-06-15`
 - **WHEN** the system calculates the archiefactiedatum
 - **THEN** `archiefactiedatum` MUST be set to `2038-06-15`
 
 #### Scenario: Calculate from termijn (closure plus process term)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `archive.afleidingswijze` set to `termijn` and `archive.procestermijn` set to `P2Y` and `bewaartermijn` `P5Y`
 - **AND** an object is closed on `2026-01-01`
 - **WHEN** the system calculates the archiefactiedatum
@@ -101,6 +112,7 @@ The `archiefactiedatum` MUST be calculable from multiple derivation methods conf
 - **AND** `archiefactiedatum` MUST be `2033-01-01` (brondatum + bewaartermijn)
 
 #### Scenario: Recalculate when source property changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with `archive.afleidingswijze` `eigenschap` pointing to `vervaldatum`
 - **AND** current `archiefactiedatum` is `2038-06-15`
 - **WHEN** the `vervaldatum` property is updated to `2030-12-31`
@@ -111,6 +123,7 @@ The `archiefactiedatum` MUST be calculable from multiple derivation methods conf
 Objects past their `archiefactiedatum` with `archiefnominatie` `vernietigen` MUST be automatically identified and grouped into destruction lists.
 
 #### Scenario: DestructionCheckJob generates a destruction list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 15 objects have `archiefactiedatum` before today and `archiefnominatie` set to `vernietigen` and `archiefstatus` `nog_te_archiveren`
 - **WHEN** the `DestructionCheckJob` (TimedJob) runs on its configured schedule
 - **THEN** a destruction list MUST be created as a register object containing:
@@ -120,17 +133,20 @@ Objects past their `archiefactiedatum` with `archiefnominatie` `vernietigen` MUS
 - **AND** an INotification MUST be sent to users in the `archivaris` Nextcloud group
 
 #### Scenario: Objects already on a pending destruction list are excluded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 10 objects are eligible for destruction
 - **AND** 8 of them already appear on an existing destruction list with status `in_review`
 - **WHEN** the `DestructionCheckJob` runs
 - **THEN** only the 2 new objects MUST be added to a new destruction list
 
 #### Scenario: Configurable destruction check interval
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin sets `retention.destructionCheckInterval` to `604800` (weekly in seconds)
 - **WHEN** the `DestructionCheckJob` is registered
 - **THEN** it MUST run at the configured interval instead of the default daily interval
 
 #### Scenario: Soft-deleted objects included in destruction lists
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 3 eligible objects have been soft-deleted (have `deleted` field set)
 - **WHEN** the `DestructionCheckJob` generates a destruction list
 - **THEN** soft-deleted objects MUST be included and marked as `softDeleted: true` in the list
@@ -139,6 +155,7 @@ Objects past their `archiefactiedatum` with `archiefnominatie` `vernietigen` MUS
 Destruction lists MUST be reviewed and approved by authorized users before objects are permanently deleted, per Archiefbesluit 1995 Articles 6-8.
 
 #### Scenario: Approve entire destruction list
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a destruction list with 15 objects and status `in_review`
 - **WHEN** a user in the `archivaris` group approves the list via `POST /api/retention/destruction-lists/{id}/approve`
 - **THEN** the status MUST change to `approved`
@@ -146,6 +163,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** an audit trail entry MUST be created with action `archival.destruction_approved`
 
 #### Scenario: Partially reject destruction list
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist excludes 3 objects (with reasons) and approves the remaining 12
 - **THEN** only the 12 approved objects MUST be queued for destruction
@@ -153,6 +171,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** each exclusion reason MUST be recorded in the destruction list object
 
 #### Scenario: Reject entire destruction list
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist rejects the list with a reason via `POST /api/retention/destruction-lists/{id}/reject`
 - **THEN** no objects MUST be destroyed
@@ -160,6 +179,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** all objects MUST have `archiefactiedatum` extended by the configured extension period
 
 #### Scenario: Two-step approval for sensitive schemas
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `archive.requireDualApproval` set to `true`
 - **AND** a destruction list contains objects from this schema
 - **WHEN** the first archivist approves
@@ -167,6 +187,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** a different archivist MUST provide second approval before destruction proceeds
 
 #### Scenario: Destruction execution processes objects in batches
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an approved destruction list with 200 objects
 - **WHEN** the `DestructionExecutionJob` runs
 - **THEN** objects MUST be destroyed in batches of the configured size (default: 50)
@@ -177,6 +198,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 After a destruction list is fully executed, the system MUST produce a destruction certificate (verklaring van vernietiging) as an immutable register object.
 
 #### Scenario: Generate destruction certificate after execution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a destruction list has been fully executed (all objects destroyed)
 - **WHEN** the `DestructionExecutionJob` completes
 - **THEN** a destruction certificate MUST be created as a register object containing:
@@ -192,6 +214,7 @@ After a destruction list is fully executed, the system MUST produce a destructio
 Objects under legal hold MUST be exempt from all destruction processes regardless of their archiefactiedatum or archiefnominatie.
 
 #### Scenario: Place legal hold on an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object eligible for destruction
 - **WHEN** an authorized user places a legal hold via `POST /api/retention/legal-holds` with `objectId`, `reason`
 - **THEN** the object's `retention.legalHold` MUST be set to `{ active: true, reason: "<reason>", placedBy: "<userId>", placedDate: "<timestamp>" }`
@@ -199,6 +222,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_placed`
 
 #### Scenario: Legal hold prevents destruction at execution time
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a destruction list containing object X
 - **AND** a legal hold is placed on object X after the list was approved but before execution
 - **WHEN** the `DestructionExecutionJob` processes object X
@@ -206,6 +230,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** the archivist MUST be notified that 1 object was excluded due to legal hold
 
 #### Scenario: Release legal hold
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with an active legal hold
 - **WHEN** an authorized user releases the hold via `DELETE /api/retention/legal-holds/{id}` with `reason`
 - **THEN** `retention.legalHold.active` MUST be set to `false`
@@ -214,6 +239,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
 
 #### Scenario: Bulk legal hold on schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema containing 200 objects
 - **WHEN** an authorized user places a legal hold on all objects in the schema via `POST /api/retention/legal-holds/bulk` with `schemaId`, `reason`
 - **THEN** all 200 objects MUST receive a legal hold
@@ -224,6 +250,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 Objects approaching their archiefactiedatum MUST trigger notifications to give stakeholders time to review, extend retention, or apply legal holds.
 
 #### Scenario: Send notification 30 days before archiefactiedatum
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with `archiefactiedatum` 30 days from today and `archiefnominatie` `vernietigen`
 - **AND** the notification lead time is configured to 30 days via `retention.notificationLeadDays`
 - **WHEN** the `DestructionCheckJob` runs its notification check
@@ -232,6 +259,7 @@ Objects approaching their archiefactiedatum MUST trigger notifications to give s
 - **AND** the notification MUST NOT be sent again for the same object (deduplicated)
 
 #### Scenario: Notification for bewaren objects approaching transfer date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with `archiefnominatie` `bewaren` and `archiefactiedatum` within the notification lead period
 - **WHEN** the notification check runs
 - **THEN** the notification MUST indicate the object requires e-Depot transfer (not destruction)
@@ -240,6 +268,7 @@ Objects approaching their archiefactiedatum MUST trigger notifications to give s
 Administrators MUST be able to configure retention-related settings through the existing settings API.
 
 #### Scenario: Get retention archival settings
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an admin calls `GET /api/settings/retention`
 - **THEN** the response MUST include:
   - `destructionCheckInterval`: interval in seconds (default: 86400)
@@ -253,6 +282,7 @@ Administrators MUST be able to configure retention-related settings through the 
   - `archivalRegister`: UUID of the register for certificates
 
 #### Scenario: Update retention archival settings
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an admin with appropriate permissions
 - **WHEN** they call `PUT /api/settings/retention` with updated values
 - **THEN** the settings MUST be persisted in app configuration
@@ -263,6 +293,7 @@ Administrators MUST be able to configure retention-related settings through the 
 `LogCleanUpTask` runs hourly and MUST enforce `searchTrailRetention` (milliseconds, default `2592000000`, 30 days) on the search trail table, alongside the audit trail sweep it already performs. Search trail rows are inserted without an expiry, so the job MUST first stamp `expires` = `created` + retention on rows that have none, and then delete the rows whose `expires` has passed. The two sweeps MUST be independent: a failure in one MUST be logged and MUST NOT prevent the other from running, and each MUST log its own outcome. Before this requirement the setting was echoed to the admin UI and enforced by nothing; the only caller of the sweep was a manual admin endpoint.
 
 #### Scenario: Search trails past retention are deleted by the hourly job @e2e exclude hourly background job with no UI, covered by tests/Unit/BackgroundJob/LogCleanUpTaskTest.php
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `searchTrailRetention` is configured, or left at its default
 - **AND** search trail rows exist whose `created` plus the retention lies in the past
 - **WHEN** `LogCleanUpTask` runs
@@ -271,12 +302,14 @@ Administrators MUST be able to configure retention-related settings through the 
 - **AND** the job logs the outcome of the search trail sweep separately from the audit trail sweep
 
 #### Scenario: A failing audit sweep does not skip the search trail sweep @e2e exclude hourly background job with no UI, covered by tests/Unit/BackgroundJob/LogCleanUpTaskTest.php
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the audit trail sweep throws
 - **WHEN** `LogCleanUpTask` runs
 - **THEN** the error is logged
 - **AND** the search trail sweep still runs, and a throwing search trail sweep likewise leaves the audit sweep's outcome intact
 
 #### Scenario: A non-positive retention keeps search trails @e2e exclude hourly background job with no UI, covered by tests/Unit/BackgroundJob/LogCleanUpTaskTest.php
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `searchTrailRetention` is `0` or negative
 - **WHEN** `LogCleanUpTask` runs
 - **THEN** no expiry is stamped and nothing is deleted from the search trail table
@@ -285,6 +318,7 @@ Administrators MUST be able to configure retention-related settings through the 
 When an object is destroyed via an approved destruction list, the system MUST evaluate related objects according to the existing referential integrity cascade rules.
 
 #### Scenario: CASCADE destruction to child objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property referencing another schema with `onDelete: CASCADE`
 - **AND** a parent object is on an approved destruction list
 - **WHEN** the parent is destroyed
@@ -292,12 +326,14 @@ When an object is destroyed via an approved destruction list, the system MUST ev
 - **AND** each cascaded destruction MUST produce an audit trail entry with action `archival.cascade_destroyed`
 
 #### Scenario: RESTRICT prevents destruction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object references another object with `onDelete: RESTRICT`
 - **WHEN** the referenced object appears on a destruction list
 - **THEN** the destruction list MUST flag the object with a warning about RESTRICT references
 - **AND** the archivist MUST resolve the reference before approving
 
 #### Scenario: Legal hold on child blocks parent destruction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a parent object approved for destruction
 - **AND** a child object (via CASCADE relationship) has an active legal hold
 - **WHEN** the DestructionExecutionJob processes the parent
@@ -314,15 +350,18 @@ current retention settings and assigns default owners/organisations to objects t
 them.
 
 #### Scenario: Read retention settings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
 
 #### Scenario: Update retention settings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result
 
 #### Scenario: Rebase recalculates deletion times
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** retention settings have changed
 - **WHEN** `SettingsController::rebase` runs
 - **THEN** it MUST delegate to `SettingsService::rebase()` to recompute object/log deletion times
@@ -333,6 +372,7 @@ them.
 A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionService::runRetentionPass()` which walks every published `Verwerkingsactiviteit` catalog row, computes a bewaartermijn cut-off per activity, finds audit-trail objects whose **latest** `created` timestamp predates the cut-off, and soft-deletes them. This is distinct from the Archiefwet destruction-list workflow: it operates on the audit-trail's `processing_activity_id` column, not on `archiefactiedatum`, and serves GDPR Article 5(1)(e) (storage limitation).
 
 #### Scenario: Daily job runs the retention pass unless disabled
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the app-config key `avg_retention_enabled` is unset or `true`
 - **WHEN** the `AvgRetentionJob` (24-hour `TimedJob`) fires
@@ -341,6 +381,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** any `\Throwable` raised by the service MUST be caught and logged at `error` level without re-throwing
 
 #### Scenario: Disable toggle short-circuits the job
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the app-config key `avg_retention_enabled` is the string `"false"` (or any value parsed as boolean `false` by `FILTER_VALIDATE_BOOLEAN`)
 - **WHEN** the `AvgRetentionJob` fires
@@ -348,6 +389,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** it MUST return without invoking the service
 
 #### Scenario: Pass evaluates only published activities
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the catalog contains two `Verwerkingsactiviteit` rows with `status='published'` and one with `status='draft'`
 - **WHEN** `runRetentionPass(dryRun: false)` is invoked
@@ -355,6 +397,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the summary's `evaluatedActivities` MUST equal the number of activities that produced a per-activity result, and `skippedActivities` MUST equal the number that returned `null`
 
 #### Scenario: Activity without bewaartermijn is skipped
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a published activity whose `bewaartermijn` is null or the empty string
 - **WHEN** `processActivity()` is invoked for that activity
@@ -362,6 +405,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the summary's `skippedActivities` counter MUST be incremented by 1
 
 #### Scenario: Activity with unparseable bewaartermijn is skipped with a warning
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a published activity whose `bewaartermijn` is a string that is not a valid ISO-8601 duration (e.g. `"10 years"` instead of `"P10Y"`)
 - **WHEN** `computeCutoff()` attempts `new DateInterval($duration)` and catches the resulting `\Exception`
@@ -377,6 +421,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** it MUST be returned in ISO-8601 form (`format('c')`) within the per-activity summary's `cutoff` field
 
 #### Scenario: Overdue candidates are those whose newest audit row predates the cut-off
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an activity uuid `act-1` with cut-off `2016-05-24`
 - **AND** the `openregister_audit_trails` table contains rows for object A (latest `created` = `2015-12-01`) and object B (latest `created` = `2020-03-15`), both tagged `processing_activity_id='act-1'`
@@ -386,6 +431,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** each returned row MUST carry `object` (int), `object_uuid` (string|null), `register` (int|null), `schema` (int|null)
 
 #### Scenario: SQL failure during enumeration is contained per activity
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the query builder for an activity uuid throws a `\Throwable`
 - **WHEN** `findOverdueObjectsForActivity()` catches it
@@ -393,6 +439,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the method MUST return `[]` so the retention pass continues with the next activity
 
 #### Scenario: Erasure is a soft-delete carrying the activity attribution
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `processActivity()` resolves three candidate rows and `dryRun=false`
 - **WHEN** `erasePastRetention()` runs
@@ -402,6 +449,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the per-activity `erased` count MUST equal the number of successful `update()` calls; failures MUST be logged at warning level and MUST NOT abort the loop
 
 #### Scenario: Dry run reports candidates without writing
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `runRetentionPass(dryRun: true)` is invoked with two overdue candidates for an activity
 - **WHEN** `processActivity()` runs
@@ -410,18 +458,21 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the summary's `dryRun` field MUST be `true`
 
 #### Scenario: Candidate loader prefers UUID over int id
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a candidate row with both `object_uuid='abc-123'` and `object=42`
 - **WHEN** `loadCandidate()` runs
 - **THEN** it MUST call `objectMapper->find('abc-123', ...)` (uuid wins)
 
 #### Scenario: Candidate loader falls back to int id when uuid is empty
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a candidate row with `object_uuid=null` and `object=42`
 - **WHEN** `loadCandidate()` runs
 - **THEN** it MUST call `objectMapper->find(42, ...)`
 
 #### Scenario: Candidate that no longer exists is skipped silently
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `objectMapper->find()` raises `DoesNotExistException` for a candidate (e.g. already hard-deleted)
 - **WHEN** `loadCandidate()` catches it
@@ -433,18 +484,21 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 `ObjectRetentionHandler` is the back-end handler for the Retention/Object/Archival settings sections. Beyond the read/write methods already covered by the settings retrofit, it MUST provide a version-info endpoint backing the settings UI's "About" panel and MUST coerce mixed-type boolean inputs from stored JSON (strings, ints, native booleans) to PHP `bool`.
 
 #### Scenario: Version info reports app name and version
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `ObjectRetentionHandler::getVersionInfoOnly()` is called
 - **THEN** the method MUST return an array containing exactly `appName` = `"Open Register"` and `appVersion` = `"0.2.3"`
 - **AND** any thrown `Exception` MUST be re-thrown as `\RuntimeException` with the prefix `Failed to retrieve version information:`
 
 #### Scenario: Native booleans pass through unchanged
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the input value is the PHP boolean `true` (resp. `false`)
 - **WHEN** `convertToBoolean()` is called
 - **THEN** it MUST return `true` (resp. `false`) without further processing
 
 #### Scenario: Truthy strings normalise to true
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the input value is the string `"true"`, `"1"`, `"yes"`, or `"on"` (case-insensitive)
 - **WHEN** `convertToBoolean()` is called
@@ -452,6 +506,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** any other string (e.g. `"false"`, `"no"`, `"random"`) MUST return `false`
 
 #### Scenario: Numeric values use C-style zero/non-zero semantics
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the input value is the int `0`, `1`, `42`, or the float `0.0`
 - **WHEN** `convertToBoolean()` is called
@@ -459,6 +514,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **AND** the comparison MUST use `(int) $value !== 0` (so the float `0.5` casts to int `0` and returns `false`)
 
 #### Scenario: convertToBoolean drives audit/search-trail toggle parsing
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the stored `retention` JSON blob contains `auditTrailsEnabled: "true"` and `searchTrailsEnabled: 1`
 - **WHEN** `getRetentionSettingsOnly()` decodes the blob
@@ -483,6 +539,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 OpenRegister SHALL ship a `destruction-lists` register with a `destructionList` schema whose status covers every state a destruction list passes (`in_review`, `awaiting_second_approval`, `approved`, `rejected`, `completed`) and whose entries carry the reviewer, assignment moment, disposal date, classification and decision the review reads. A repair step SHALL import it under its own configuration id, version-gated, so an administrator (or an example set) can name it in the `archival` setting.
 
 #### Scenario: The register is there after an upgrade
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** OpenRegister's repair steps run
 - **THEN** the `destruction-lists` register with the `destructionList` schema SHALL exist
 
@@ -497,18 +554,21 @@ as a result type, SHALL be able to name it, so the choice is made in
 configuration once rather than by a person per record.
 
 #### Scenario: a result type says anonymise, and the pass does it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a result type naming `anonymiseren` and records reaching their archiefactiedatum under it
 - **WHEN** the retention pass runs
 - **THEN** those records are nominated for anonymising, not for destruction
 
 #### Scenario: a reviewer may answer with it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a destruction list entry
 - **WHEN** the reviewer answers anonymise with a reason
 - **THEN** the decision history records the answer, the reviewer and the reason
 
 #### Scenario: an unknown action is still refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a declaration naming an action outside the vocabulary
 - **WHEN** it is saved
@@ -526,6 +586,7 @@ schema save, and anonymising a record whose schema declares no profile SHALL
 be refused naming the schema.
 
 #### Scenario: a schema that archives through the archive block declares its profile there
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** pipelinq's schema `client`, which archives through its `archive` block and declares `archive.anonymisation` removing the name and the emails
 - **WHEN** a client whose destruction list entry is answered with anonymise is processed
@@ -533,6 +594,7 @@ be refused naming the schema.
 - **AND** a schema declaring a profile in both `archive` and `x-openregister-archival` is refused at save naming both
 
 #### Scenario: the statistics survive the person leaving
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a profile generalising `birthDate` to a year and `postcode` to its district, and removing the name
 - **WHEN** a record is anonymised
@@ -540,6 +602,7 @@ be refused naming the schema.
 - **AND** the name is gone
 
 #### Scenario: two records of one person stay joinable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a profile replacing an identifier with a stable pseudonym, and two records holding the same identifier
 - **WHEN** both are anonymised
@@ -547,6 +610,7 @@ be refused naming the schema.
 - **AND** the original identifier is absent from both
 
 #### Scenario: a schema without a profile is not guessed at
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a record whose schema declares no anonymisation profile
 - **WHEN** anonymising is attempted
@@ -561,24 +625,28 @@ SHALL be left unchanged. A record under a legal hold SHALL NOT be
 anonymised, and the refusal SHALL name the hold.
 
 #### Scenario: the name is not findable afterwards
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an anonymised record whose name property was removed
 - **WHEN** the search index is queried for that name
 - **THEN** the record is not returned
 
 #### Scenario: the history does not keep what the record dropped
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same record, which formerly held the name in a projected property
 - **WHEN** the history projection is read
 - **THEN** the former value is absent
 
 #### Scenario: a legal hold stops it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a record nominated for anonymising and under a legal hold
 - **WHEN** the pass runs
 - **THEN** the record is skipped and the reason names the hold
 
 #### Scenario: nothing is half done
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a derived copy that cannot be reached
 - **WHEN** anonymising is attempted
@@ -592,12 +660,14 @@ the actor or the pass that ran it and the decision that authorised it. The
 record SHALL be readable from the object and from the run afterwards.
 
 #### Scenario: an auditor can see what is still in there
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an anonymised record
 - **WHEN** its anonymisation record is read
 - **THEN** it lists the changed properties with their treatments and the properties that were kept
 
 #### Scenario: the run collects its records
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a retention pass that anonymised forty records
 - **WHEN** the run is read
@@ -641,6 +711,7 @@ is archival, with `occ` as the actor. The per-object `schema.cascade_delete`
 entries SHALL stay as they are.
 
 #### Scenario: a frozen row stops the HTTP teardown
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** schema `client` with three rows, one of them frozen by an account manager
 - **WHEN** an admin calls `DELETE /api/schemas/{id}?deleteObjects=true`
@@ -673,6 +744,7 @@ cleared SHALL clear it. When a record's date that other records read through a
 relation changes, those records SHALL be recalculated.
 
 #### Scenario: a client becomes inactive after it was created
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** schema `client` with an `archive` block using `afleidingswijze: ander_datumkenmerk`, `sourceDateProperty: relationshipEndedAt` and `defaultBewaartermijn: P2Y`, and a client created without `relationshipEndedAt`
 - **WHEN** an account manager sets `relationshipEndedAt` to 2026-10-01
@@ -680,6 +752,7 @@ relation changes, those records SHALL be recalculated.
 - **AND** when the date is cleared again, the destruction date is removed and the audit trail says so
 
 #### Scenario: a contact person follows its client
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** schema `contact` using a relation method with `sourceRelation: client` and `sourceRelationProperty: relationshipEndedAt`, and two contacts of the client above
 - **WHEN** the account manager sets the client's `relationshipEndedAt`
@@ -724,6 +797,7 @@ left silently unnominated. Recomputing a written nomination SHALL be an
 explicit act, recorded with its actor and its reason.
 
 #### Scenario: closing an object writes its archival future
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose selectielijst row gives `vernietigen` after seven years
 - **WHEN** an object reaches its terminal state on 1 March 2026
@@ -731,6 +805,7 @@ explicit act, recorded with its actor and its reason.
 - **AND** both name the selectielijst row they came from
 
 #### Scenario: an object nobody can nominate is reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object whose resultaat matches no selectielijst row
 - **WHEN** it reaches its terminal state
@@ -745,18 +820,21 @@ lists. While entries wait, the system SHALL remind their reviewer on a
 declared frequency.
 
 #### Scenario: a reviewer sees what is waiting on them
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two destruction lists with entries assigned to one reviewer
 - **WHEN** that reviewer reads their pending items
 - **THEN** the entries from both lists are returned
 
 #### Scenario: an unassigned entry is named
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a destruction list of 15 entries, 3 of them with no reviewer
 - **WHEN** the list is read
 - **THEN** the response names those 3 entries as unassigned
 
 #### Scenario: waiting items produce a reminder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** entries pending beyond the declared reminder frequency
 - **WHEN** the reminder pass runs
@@ -772,6 +850,7 @@ e-depot transfer path while the record of the decision stays with the
 object.
 
 #### Scenario: transfer is a decision, not a separate errand
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a destruction list entry for a permanently preserved dossier
 - **WHEN** the reviewer answers transfer
@@ -779,6 +858,7 @@ object.
 - **AND** the item is handed to the transfer path
 
 #### Scenario: retaining moves the date and says why
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an entry a reviewer wants to keep for two more years
 - **WHEN** the reviewer answers retain with a new date and a reason
@@ -791,6 +871,7 @@ the selectielijst row and statutory basis behind them, any legal hold in
 force, and the destruction or transfer record once one exists.
 
 #### Scenario: a handler answering a Woo request sees the basis
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a nominated object with a legal hold in force
 - **WHEN** it is read
@@ -806,6 +887,7 @@ from a file, versioned, and a new version SHALL be diffable against the
 version in use.
 
 #### Scenario: an unmapped mandatory element stops the transfer here
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a mapping with no source for a mandatory MDTO element
 - **WHEN** a transfer of objects of that schema is requested
@@ -813,6 +895,7 @@ version in use.
 - **AND** nothing was sent to the e-depot
 
 #### Scenario: a new selectielijst is compared before it is used
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a selectielijst in use and a newer version imported from a file
 - **WHEN** the two versions are compared
@@ -841,6 +924,7 @@ and "we looked in one of the two places" read identically from the
 outside, and the second is the bug.
 
 #### Scenario: a schema declaring retention the vocabulary way is nominated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema with no `archive` block that declares `x-openregister-archival.retention.default`
 - **WHEN** an object of that schema reaches a terminal state
@@ -848,18 +932,21 @@ outside, and the second is the bug.
 - **AND** the nomination names `archival_annotation` as its rule
 
 #### Scenario: a matched retention rule gives this record its own period
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same schema, declaring a rule whose condition this record matches
 - **WHEN** the record is nominated
 - **THEN** the rule's retention is the period, not the default
 
 #### Scenario: a filled-in archive block still wins
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema declaring both an enabled `archive` block and `x-openregister-archival`
 - **WHEN** an object of that schema is nominated
 - **THEN** the `archive` block decides the appraisal and the period
 
 #### Scenario: a schema that asks for no archiving says so in full
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema with neither declaration
 - **WHEN** an object of that schema reaches a terminal state

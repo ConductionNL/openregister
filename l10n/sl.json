@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Izvorna datoteka ne vsebuje seznama objektov. Podajte polje JSON ali objekt s poljem \"results\".",
         "A register is required to preview an import.": "Za predogled uvoza je potreben register.",
         "A schema is required to preview an import.": "Za predogled uvoza je potrebna shema.",
-        "The record file cannot be read.": "Datoteke zapisov ni mogoče prebrati."
+        "The record file cannot be read.": "Datoteke zapisov ni mogoče prebrati.",
+        "Parameter \"from\" must not be after \"to\".": "Parameter \"from\" ne sme biti za \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity mora biti \"runner\" ali \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Pripenjanja morajo biti objekt JSON iz ID-ja koraka v elemente.",
+        "A halt needs an actor, and there is no session.": "Ustavitev potrebuje izvajalca, seje pa ni.",
+        "Releasing a halt needs an actor, and there is no session.": "Preklic ustavitve potrebuje izvajalca, seje pa ni.",
+        "A halt names the app whose work stops.": "Ustavitev navede aplikacijo, katere delo se ustavi.",
+        "A halt carries a reason.": "Ustavitev ima razlog.",
+        "The selectielijst file holds no rows": "Datoteka selectielijst ne vsebuje vrstic",
+        "The selectielijst CSV has no header row": "CSV selectielijst nima naslovne vrstice",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Uvoz selectielijst navede svojo različico, da je vrstice, ki jih zapiše, mogoče ločiti od že obstoječih"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {
