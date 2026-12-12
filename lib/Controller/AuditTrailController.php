@@ -1523,6 +1523,9 @@ class AuditTrailController extends Controller {
 	 * @return JSONResponse A 405.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-has-no-clear-all-req-immu-002
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAll(): JSONResponse {
 		return new JSONResponse(

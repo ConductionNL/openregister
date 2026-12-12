@@ -1,9 +1,9 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`dialog application asks 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -47,9 +47,9 @@ exports[`dialog application cancels 1`] = `
 `;
 
 exports[`dialog application confirms 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -112,9 +112,9 @@ exports[`dialog application dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog application reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -146,9 +146,9 @@ exports[`dialog application reports a refusal 1`] = `
 `;
 
 exports[`dialog application shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -376,9 +376,9 @@ exports[`dialog clearCacheDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog clearCacheModal asks 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -448,9 +448,9 @@ exports[`dialog clearCacheModal cancels 1`] = `
 `;
 
 exports[`dialog clearCacheModal confirms 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -534,9 +534,9 @@ exports[`dialog clearCacheModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheModal shows the busy state 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton disabled="true">
+    <x-ncbutton data-cn-dialog-cancel="" disabled="true">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -740,9 +740,9 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog configuration asks 1`] = `
-"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -817,9 +817,9 @@ exports[`dialog configuration dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog configuration reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -859,9 +859,9 @@ exports[`dialog configuration reports a refusal 1`] = `
 `;
 
 exports[`dialog configuration shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -896,9 +896,9 @@ exports[`dialog configuration shows the busy state 1`] = `
 `;
 
 exports[`dialog endpoint asks 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -978,9 +978,9 @@ exports[`dialog endpoint dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog endpoint reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1015,9 +1015,9 @@ exports[`dialog endpoint reports a refusal 1`] = `
 `;
 
 exports[`dialog endpoint shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1330,9 +1330,9 @@ exports[`dialog rebaseModal shows the busy state 1`] = `
 `;
 
 exports[`dialog removeConnection asks 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger or-remove-connection-dialog">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1378,9 +1378,9 @@ exports[`dialog removeConnection cancels 1`] = `
 `;
 
 exports[`dialog removeConnection confirms 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger or-remove-connection-dialog">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1438,9 +1438,9 @@ exports[`dialog removeConnection dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog removeConnection shows the busy state 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="true" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger or-remove-connection-dialog">
   <slot-actions>
-    <x-ncbutton disabled="true">
+    <x-ncbutton data-cn-dialog-cancel="" disabled="true">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1475,9 +1475,9 @@ exports[`dialog removeConnection shows the busy state 1`] = `
 `;
 
 exports[`dialog removeUser asks 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger remove-user-dialog">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1520,9 +1520,9 @@ exports[`dialog removeUser cancels 1`] = `
 `;
 
 exports[`dialog removeUser confirms 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--danger remove-user-dialog">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1577,9 +1577,9 @@ exports[`dialog removeUser dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog removeUser shows the busy state 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="true" class="cn-dialog cn-dialog--shell remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger remove-user-dialog">
   <slot-actions>
-    <x-ncbutton disabled="true">
+    <x-ncbutton data-cn-dialog-cancel="" disabled="true">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1611,9 +1611,9 @@ exports[`dialog removeUser shows the busy state 1`] = `
 `;
 
 exports[`dialog schemaObjects asks 1`] = `
-"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1677,7 +1677,7 @@ exports[`dialog schemaObjects cancels 1`] = `
 exports[`dialog schemaObjects confirms 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1736,7 +1736,7 @@ exports[`dialog schemaObjects dismisses through the dialog itself 1`] = `
 exports[`dialog schemaObjects shows the busy state 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1768,7 +1768,7 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
 exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
 "<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1818,9 +1818,9 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
 `;
 
 exports[`dialog schemaProperty asks 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1852,9 +1852,9 @@ exports[`dialog schemaProperty asks 1`] = `
 `;
 
 exports[`dialog schemaProperty blocked by objects that use it disables the confirm button 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1909,7 +1909,7 @@ exports[`dialog schemaProperty cancels 1`] = `
 exports[`dialog schemaProperty confirms 1`] = `
 "<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -1983,9 +1983,9 @@ exports[`dialog schemaProperty dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaProperty reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -2029,9 +2029,9 @@ exports[`dialog schemaProperty reports a refusal 1`] = `
 `;
 
 exports[`dialog schemaProperty shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton disabled="true">
+    <x-ncbutton data-cn-dialog-cancel="" disabled="true">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -2063,9 +2063,9 @@ exports[`dialog schemaProperty shows the busy state 1`] = `
 `;
 
 exports[`dialog view asks 1`] = `
-"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -2119,7 +2119,7 @@ exports[`dialog view cancels 1`] = `
 exports[`dialog view confirms 1`] = `
 "<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -2173,9 +2173,9 @@ exports[`dialog view dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog view reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
@@ -2221,9 +2221,9 @@ exports[`dialog view reports a refusal 1`] = `
 `;
 
 exports[`dialog view shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell cn-dialog--danger">
   <slot-actions>
-    <x-ncbutton>
+    <x-ncbutton data-cn-dialog-cancel="">
       <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>

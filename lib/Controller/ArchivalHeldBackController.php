@@ -142,7 +142,7 @@ class ArchivalHeldBackController extends Controller {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(
-				data: ['error' => 'Niet geauthenticeerd'],
+				data: ['error' => 'Not authenticated'],
 				statusCode: Http::STATUS_UNAUTHORIZED
 			);
 		}
@@ -152,7 +152,7 @@ class ArchivalHeldBackController extends Controller {
 			&& $this->groupManager->isAdmin($uid) === false
 		) {
 			return new JSONResponse(
-				data: ['error' => 'Onvoldoende rechten: archivaris rol is vereist'],
+				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}

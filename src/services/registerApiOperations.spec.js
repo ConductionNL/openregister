@@ -108,6 +108,22 @@ describe('operationsFromOas', () => {
 		expect(operationsFromOas(null)).toEqual([])
 		expect(operationsFromOas({ paths: { '/objects/a/b': null } })).toEqual([])
 	})
+
+	it('skips a path item that is not an object and joins two paths of one tag', () => {
+		const groups = operationsFromOas({
+			paths: {
+				'/objects/a/b': 'not an item',
+				'/objects/a/c': { get: { tags: ['C'] } },
+				'/objects/a/c/{id}': { put: { tags: ['C'] }, head: { tags: ['C'] } },
+			},
+		})
+
+		expect(groups.map((group) => group.tag)).toEqual(['C'])
+		expect(groups[0].operations.map((operation) => operation.key)).toEqual([
+			'get /objects/a/c',
+			'put /objects/a/c/{id}',
+		])
+	})
 })
 
 describe('request values', () => {

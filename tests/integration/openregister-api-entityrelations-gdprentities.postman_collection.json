@@ -4866,7 +4866,7 @@
                       "const j = (() => { try { return pm.response.json(); } catch (e) { return {}; } })();",
                       "pm.test('non-archivist is refused by the archivist check', () => {",
                       "  pm.expect(pm.response.code).to.equal(403);",
-                      "  pm.expect(j.error).to.include('archivaris');",
+                      "  pm.expect(j.error).to.include('archivist');",
                       "  pm.expect(pm.response.text()).to.not.include('\"entryCount\"');",
                       "});"
                     ]
@@ -5286,7 +5286,7 @@
                       "const j = (() => { try { return pm.response.json(); } catch (e) { return {}; } })();",
                       "pm.test('non-archivist is refused by the archivist check', () => {",
                       "  pm.expect(pm.response.code).to.equal(403);",
-                      "  pm.expect(j.error).to.include('archivaris');",
+                      "  pm.expect(j.error).to.include('archivist');",
                       "  pm.expect(pm.response.text()).to.not.include('\"unassignedEntries\"');",
                       "});"
                     ]
@@ -6678,7 +6678,7 @@
                       "const j = (() => { try { return pm.response.json(); } catch (e) { return {}; } })();",
                       "pm.test('schema-wide hold needs a register', () => {",
                       "  pm.expect(pm.response.code).to.equal(400);",
-                      "  pm.expect(j.error).to.include('registerId is verplicht');",
+                      "  pm.expect(j.error).to.include('registerId is required');",
                       "});"
                     ]
                   }
@@ -7249,7 +7249,7 @@
                       "const j = (() => { try { return pm.response.json(); } catch (e) { return {}; } })();",
                       "pm.test('non-archivist is refused by the archivist check', () => {",
                       "  pm.expect(pm.response.code).to.equal(403);",
-                      "  pm.expect(j.error).to.include('archivaris');",
+                      "  pm.expect(j.error).to.include('archivist');",
                       "  pm.expect(pm.response.text()).to.not.include('\"configured\"');",
                       "});"
                     ]
@@ -7401,7 +7401,7 @@
                       "const j = (() => { try { return pm.response.json(); } catch (e) { return {}; } })();",
                       "pm.test('non-archivist is refused by the archivist check', () => {",
                       "  pm.expect(pm.response.code).to.equal(403);",
-                      "  pm.expect(j.error).to.include('archivaris');",
+                      "  pm.expect(j.error).to.include('archivist');",
                       "  pm.expect(pm.response.text()).to.not.include('\"nomination\"');",
                       "});"
                     ]

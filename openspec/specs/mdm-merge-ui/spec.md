@@ -26,7 +26,6 @@ merged-away object to `from`.
 - **AND** `DuplicatesIndex.vue` imports and renders it rather than declaring the
   dialog markup inline
 
-<!-- @e2e exclude Structural/static-layout requirement (file placement + import wiring), verified by the modal-isolation gate and code review, not runtime UI behaviour. -->
 
 ### Requirement: Merge wizard previews the post-merge golden record before executing
 
@@ -134,7 +133,6 @@ client-side — all merge computation stays server-authoritative in OpenRegister
   and returns the server response
 - **AND** it performs no survivorship or conflict resolution in the browser
 
-<!-- @e2e exclude Store-layer request/response contract, covered by Jest unit tests in src/store/modules/quality.spec.js (previewMerge/executeMerge/reverseMerge describe blocks) per the UI-e2e/API-unit test-layer split; not a Playwright UI scenario. -->
 
 #### Scenario: Errors are captured on the store
 
@@ -142,7 +140,6 @@ client-side — all merge computation stays server-authoritative in OpenRegister
 - **THEN** the store records the returned error message and the caller can react
   to it
 
-<!-- @e2e exclude Store-layer error-capture contract, covered by the "records an error on failure" Jest unit tests in src/store/modules/quality.spec.js for previewMerge/executeMerge/fetchMergeOperations/reverseMerge; not a Playwright UI scenario. -->
 
 ### Requirement: New merge surface carries visual and e2e coverage
 
