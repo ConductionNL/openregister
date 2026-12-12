@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanPreflight;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -170,4 +171,37 @@ class LeanPreflightTest extends TestCase {
 
 		$this->assertSame(['installed' => true], $config);
 	}//end testReadConfigIgnoresAFileWithoutAConfigArray()
+
+	/**
+	 * Drop the glob override a test set.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A failing glob still reads config.php; only the extra *.config.php files are skipped.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigSurvivesAFailingGlob(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+		file_put_contents($dir . 'extra.config.php', "<?php\n\$CONFIG = ['version' => '34.0.7.2'];\n");
+
+		try {
+			FunctionShadow::override('glob', static fn (): bool => false);
+			$config = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			FunctionShadow::reset();
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true], $config);
+	}//end testReadConfigSurvivesAFailingGlob()
 }//end class
