@@ -74,6 +74,13 @@ use OCP\IRequest;
  */
 class MessageDispatchController extends Controller {
 	/**
+	 * The `object` values that bind a send to no object.
+	 *
+	 * @var array<int,mixed>
+	 */
+	private const NO_OBJECT = [null, '', []];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -208,7 +215,24 @@ class MessageDispatchController extends Controller {
 			return new JSONResponse(['error' => 'to must be an e-mail address or a list of them'], 400);
 		}
 
-		$body = ['to' => $to];
+		$body = $this->withRequiredText(body: ['to' => $to]);
+		if ($body instanceof JSONResponse) {
+			return $body;
+		}
+
+		$body = $this->withHtml(body: $body, html: $this->request->getParam('html', null));
+
+		return $this->withReplyTo(body: $body, replyTo: $this->request->getParam('replyTo', null));
+	}//end composedEmail()
+
+	/**
+	 * The body with its subject and text, or the 400 naming the first one missing.
+	 *
+	 * @param array<string,mixed> $body The body so far.
+	 *
+	 * @return array<string,mixed>|JSONResponse
+	 */
+	private function withRequiredText(array $body): array|JSONResponse {
 		foreach (['subject', 'text'] as $field) {
 			$value = $this->request->getParam($field, null);
 			if (is_string($value) === false || trim($value) === '') {
@@ -218,13 +242,24 @@ class MessageDispatchController extends Controller {
 			$body[$field] = $value;
 		}
 
-		$html = $this->request->getParam('html', null);
+		return $body;
+	}//end withRequiredText()
+
+	/**
+	 * The body with its HTML alternative when a non-blank one is given.
+	 *
+	 * @param array<string,mixed> $body The body so far.
+	 * @param mixed               $html The `html` parameter.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function withHtml(array $body, mixed $html): array {
 		if (is_string($html) === true && trim($html) !== '') {
 			$body['html'] = $html;
 		}
 
-		return $this->withReplyTo(body: $body, replyTo: $this->request->getParam('replyTo', null));
-	}//end composedEmail()
+		return $body;
+	}//end withHtml()
 
 	/**
 	 * The body with its reply-to address when one is given, or the 400 when it is not an address.
@@ -239,7 +274,7 @@ class MessageDispatchController extends Controller {
 			return $body;
 		}
 
-		if (is_string($replyTo) === false || filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) === false) {
+		if (self::isAddress(value: $replyTo) === false) {
 			return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
 		}
 
@@ -264,9 +299,20 @@ class MessageDispatchController extends Controller {
 			return null;
 		}
 
+		return self::validAddresses(values: $value);
+	}//end addresses()
+
+	/**
+	 * Every value trimmed, when each is a valid address; null when any is not.
+	 *
+	 * @param array<mixed> $values The candidate addresses.
+	 *
+	 * @return array<int,string>|null The addresses, or null.
+	 */
+	private static function validAddresses(array $values): ?array {
 		$addresses = [];
-		foreach ($value as $address) {
-			if (is_string($address) === false || filter_var(trim($address), FILTER_VALIDATE_EMAIL) === false) {
+		foreach ($values as $address) {
+			if (self::isAddress(value: $address) === false) {
 				return null;
 			}
 
@@ -274,7 +320,20 @@ class MessageDispatchController extends Controller {
 		}
 
 		return $addresses;
-	}//end addresses()
+	}//end validAddresses()
+
+	/**
+	 * Whether a value is a string holding one valid e-mail address, ignoring surrounding space.
+	 *
+	 * @param mixed $value The candidate.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $value
+	 */
+	private static function isAddress(mixed $value): bool {
+		return is_string($value) === true && filter_var(trim($value), FILTER_VALIDATE_EMAIL) !== false;
+	}//end isAddress()
 
 	/**
 	 * Shared send relay — validates the request, gates the `source` to the
@@ -368,22 +427,13 @@ class MessageDispatchController extends Controller {
 	 */
 	private function boundObject(): ObjectEntity|JSONResponse|null {
 		$named = $this->request->getParam('object', null);
-		if ($named === null || $named === '' || $named === []) {
+		if (in_array($named, self::NO_OBJECT, true) === true) {
 			return null;
 		}
 
-		$path = [];
-		foreach (['register', 'schema', 'id'] as $key) {
-			$value = null;
-			if (is_array($named) === true) {
-				$value = ($named[$key] ?? null);
-			}
-
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				return new JSONResponse(['error' => 'object must name register, schema and id'], 400);
-			}
-
-			$path[$key] = (string)$value;
+		$path = self::objectPath(named: $named);
+		if ($path === null) {
+			return new JSONResponse(['error' => 'object must name register, schema and id'], 400);
 		}
 
 		if ($this->objects === null) {
@@ -392,6 +442,46 @@ class MessageDispatchController extends Controller {
 
 		return (new ReadableObject(objects: $this->objects))->resolve(path: $path);
 	}//end boundObject()
+
+	/**
+	 * The `{register, schema, id}` path an `object` parameter names, or null when any part is missing or blank.
+	 *
+	 * @param mixed $named The `object` parameter.
+	 *
+	 * @return array{register: string, schema: string, id: string}|null
+	 */
+	private static function objectPath(mixed $named): ?array {
+		if (is_array($named) === false) {
+			return null;
+		}
+
+		$path = [];
+		foreach (['register', 'schema', 'id'] as $key) {
+			$part = self::pathPart(value: ($named[$key] ?? null));
+			if ($part === null) {
+				return null;
+			}
+
+			$path[$key] = $part;
+		}
+
+		return $path;
+	}//end objectPath()
+
+	/**
+	 * One part of an object path as a string, or null when it is not a non-blank scalar.
+	 *
+	 * @param mixed $value The part.
+	 *
+	 * @return string|null
+	 */
+	private static function pathPart(mixed $value): ?string {
+		if (is_scalar($value) === false || trim((string)$value) === '') {
+			return null;
+		}
+
+		return (string)$value;
+	}//end pathPart()
 
 	/**
 	 * Refuse a send without a source or a path.
