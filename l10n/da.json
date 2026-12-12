@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Sig, hvorfor disse kørsler flyttes. Årsagen gemmes på hver af dem.",
         "You do not have the \"flow.update\" right.": "Du har ikke rettigheden \"flow.update\".",
         "Sign in to try a code step.": "Log ind for at prøve et kodetrin.",
-        "Name the object: register, schema and objectId.": "Angiv objektet: register, schema og objectId."
+        "Name the object: register, schema and objectId.": "Angiv objektet: register, schema og objectId.",
+        "Objects of this schema do not join collections": "Objekter i dette skema indgår ikke i samlinger",
+        "Changing the collections of this object needs the right to update it": "Du skal have ret til at opdatere dette objekt for at ændre dets samlinger",
+        "Collection not found": "Samlingen blev ikke fundet",
+        "No such schema": "Dette skema findes ikke",
+        "No such object": "Dette objekt findes ikke",
+        "Only an administrator declares what the timeline can carry": "Kun en administrator angiver, hvad tidslinjen kan indeholde",
+        "Only someone who may manage this object can restrict an entry to groups": "Kun den, der må administrere dette objekt, kan begrænse en post til grupper",
+        "This entry was not made from an inbound message": "Denne post blev ikke oprettet fra en indgående besked",
+        "A dismissal needs two different objects.": "En afvisning kræver to forskellige objekter.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Du er ikke i en gruppe, som dette skema tillader at afvise dubletpar.",
+        "One of the objects could not be read.": "Et af objekterne kunne ikke læses.",
+        "This pair has no dismissal to undo.": "Dette par har ingen afvisning at fortryde."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

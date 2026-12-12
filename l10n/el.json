@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Πείτε γιατί μετακινούνται αυτές οι εκτελέσεις. Ο λόγος φυλάσσεται σε καθεμία από αυτές.",
         "You do not have the \"flow.update\" right.": "Δεν έχετε το δικαίωμα \"flow.update\".",
         "Sign in to try a code step.": "Συνδεθείτε για να δοκιμάσετε ένα βήμα κώδικα.",
-        "Name the object: register, schema and objectId.": "Ονομάστε το αντικείμενο: register, schema και objectId."
+        "Name the object: register, schema and objectId.": "Ονομάστε το αντικείμενο: register, schema και objectId.",
+        "Objects of this schema do not join collections": "Τα αντικείμενα αυτού του σχήματος δεν εντάσσονται σε συλλογές",
+        "Changing the collections of this object needs the right to update it": "Για να αλλάξετε τις συλλογές αυτού του αντικειμένου χρειάζεστε το δικαίωμα να το ενημερώσετε",
+        "Collection not found": "Η συλλογή δεν βρέθηκε",
+        "No such schema": "Δεν υπάρχει τέτοιο σχήμα",
+        "No such object": "Δεν υπάρχει τέτοιο αντικείμενο",
+        "Only an administrator declares what the timeline can carry": "Μόνο ένας διαχειριστής ορίζει τι μπορεί να περιέχει το χρονολόγιο",
+        "Only someone who may manage this object can restrict an entry to groups": "Μόνο όποιος μπορεί να διαχειρίζεται αυτό το αντικείμενο μπορεί να περιορίσει μια καταχώριση σε ομάδες",
+        "This entry was not made from an inbound message": "Αυτή η καταχώριση δεν δημιουργήθηκε από εισερχόμενο μήνυμα",
+        "A dismissal needs two different objects.": "Μια απόρριψη χρειάζεται δύο διαφορετικά αντικείμενα.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Δεν ανήκετε σε ομάδα που αυτό το σχήμα επιτρέπει να απορρίπτει διπλά ζεύγη.",
+        "One of the objects could not be read.": "Ένα από τα αντικείμενα δεν ήταν δυνατό να διαβαστεί.",
+        "This pair has no dismissal to undo.": "Αυτό το ζεύγος δεν έχει απόρριψη για αναίρεση."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

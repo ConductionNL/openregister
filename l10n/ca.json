@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Digues per què es mouen aquestes execucions. El motiu es desa a cadascuna.",
         "You do not have the \"flow.update\" right.": "No tens el dret \"flow.update\".",
         "Sign in to try a code step.": "Inicia la sessió per provar un pas de codi.",
-        "Name the object: register, schema and objectId.": "Anomena l'objecte: register, schema i objectId."
+        "Name the object: register, schema and objectId.": "Anomena l'objecte: register, schema i objectId.",
+        "Objects of this schema do not join collections": "Els objectes d'aquest esquema no s'uneixen a col·leccions",
+        "Changing the collections of this object needs the right to update it": "Canviar les col·leccions d'aquest objecte requereix el dret d'actualitzar-lo",
+        "Collection not found": "No s'ha trobat la col·lecció",
+        "No such schema": "Aquest esquema no existeix",
+        "No such object": "Aquest objecte no existeix",
+        "Only an administrator declares what the timeline can carry": "Només un administrador declara què pot contenir la cronologia",
+        "Only someone who may manage this object can restrict an entry to groups": "Només qui pot gestionar aquest objecte pot restringir una entrada a grups",
+        "This entry was not made from an inbound message": "Aquesta entrada no s'ha creat a partir d'un missatge entrant",
+        "A dismissal needs two different objects.": "Un descart necessita dos objectes diferents.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "No ets a cap grup que aquest esquema permeti descartar parells duplicats.",
+        "One of the objects could not be read.": "No s'ha pogut llegir un dels objectes.",
+        "This pair has no dismissal to undo.": "Aquest parell no té cap descart per desfer."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

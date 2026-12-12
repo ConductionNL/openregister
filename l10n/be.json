@@ -3548,7 +3548,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Укажыце, чаму гэтыя запускі пераносяцца. Прычына захоўваецца ў кожным з іх.",
         "You do not have the \"flow.update\" right.": "У вас няма права \"flow.update\".",
         "Sign in to try a code step.": "Увайдзіце, каб паспрабаваць крок з кодам.",
-        "Name the object: register, schema and objectId.": "Укажыце аб'ект: register, schema і objectId."
+        "Name the object: register, schema and objectId.": "Укажыце аб'ект: register, schema і objectId.",
+        "Objects of this schema do not join collections": "Аб'екты гэтай схемы не ўваходзяць у калекцыі",
+        "Changing the collections of this object needs the right to update it": "Каб змяніць калекцыі гэтага аб'екта, патрэбна права яго абнаўляць",
+        "Collection not found": "Калекцыя не знойдзена",
+        "No such schema": "Такой схемы няма",
+        "No such object": "Такога аб'екта няма",
+        "Only an administrator declares what the timeline can carry": "Толькі адміністратар вызначае, што можа ўтрымліваць храналогія",
+        "Only someone who may manage this object can restrict an entry to groups": "Толькі той, хто можа кіраваць гэтым аб'ектам, можа абмежаваць запіс групамі",
+        "This entry was not made from an inbound message": "Гэты запіс створаны не з уваходнага паведамлення",
+        "A dismissal needs two different objects.": "Для адхілення патрэбны два розныя аб'екты.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Вы не ў групе, якой гэтая схема дазваляе адхіляць пары дублікатаў.",
+        "One of the objects could not be read.": "Адзін з аб'ектаў не ўдалося прачытаць.",
+        "This pair has no dismissal to undo.": "У гэтай пары няма адхілення, якое можна адмяніць."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

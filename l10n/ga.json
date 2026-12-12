@@ -3551,7 +3551,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Abair cén fáth a bhfuil na ritheanna seo á mbogadh. Coinnítear an chúis ar gach ceann acu.",
         "You do not have the \"flow.update\" right.": "Níl an ceart \"flow.update\" agat.",
         "Sign in to try a code step.": "Sínigh isteach chun céim chóid a thriail.",
-        "Name the object: register, schema and objectId.": "Ainmnigh an réad: register, schema agus objectId."
+        "Name the object: register, schema and objectId.": "Ainmnigh an réad: register, schema agus objectId.",
+        "Objects of this schema do not join collections": "Ní théann réada den scéimre seo isteach i mbailiúcháin",
+        "Changing the collections of this object needs the right to update it": "Chun bailiúcháin an réada seo a athrú, teastaíonn an ceart chun é a nuashonrú",
+        "Collection not found": "Níor aimsíodh an bailiúchán",
+        "No such schema": "Níl a leithéid de scéimre ann",
+        "No such object": "Níl a leithéid de réad ann",
+        "Only an administrator declares what the timeline can carry": "Ní dhearbhaíonn ach riarthóir cad is féidir leis an amlíne a iompar",
+        "Only someone who may manage this object can restrict an entry to groups": "Ní féidir ach le duine ar féidir leis an réad seo a bhainistiú iontráil a theorannú do ghrúpaí",
+        "This entry was not made from an inbound message": "Níor cruthaíodh an iontráil seo ó theachtaireacht isteach",
+        "A dismissal needs two different objects.": "Teastaíonn dhá réad éagsúla le haghaidh díbhe.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Níl tú i ngrúpa a gceadaíonn an scéimre seo dó péirí dúblacha a dhíbhe.",
+        "One of the objects could not be read.": "Níorbh fhéidir ceann de na réada a léamh.",
+        "This pair has no dismissal to undo.": "Níl aon díbhe le cealú ag an bpéire seo."
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Наведете зошто овие извршувања се преместуваат. Причината се чува кај секое од нив.",
         "You do not have the \"flow.update\" right.": "Немате право \"flow.update\".",
         "Sign in to try a code step.": "Најавете се за да пробате чекор со код.",
-        "Name the object: register, schema and objectId.": "Наведете го објектот: register, schema и objectId."
+        "Name the object: register, schema and objectId.": "Наведете го објектот: register, schema и objectId.",
+        "Objects of this schema do not join collections": "Објектите од оваа шема не се приклучуваат кон збирки",
+        "Changing the collections of this object needs the right to update it": "За промена на збирките на овој објект потребно е право да го ажурирате",
+        "Collection not found": "Збирката не е пронајдена",
+        "No such schema": "Таква шема не постои",
+        "No such object": "Таков објект не постои",
+        "Only an administrator declares what the timeline can carry": "Само администратор одредува што може да содржи временската линија",
+        "Only someone who may manage this object can restrict an entry to groups": "Само тој што смее да управува со овој објект може да ограничи запис на групи",
+        "This entry was not made from an inbound message": "Овој запис не е создаден од дојдовна порака",
+        "A dismissal needs two different objects.": "Отфрлањето бара два различни објекти.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Не сте во група на која оваа шема ѝ дозволува да отфрла дупликат парови.",
+        "One of the objects could not be read.": "Еден од објектите не можеше да се прочита.",
+        "This pair has no dismissal to undo.": "Овој пар нема отфрлање за поништување."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

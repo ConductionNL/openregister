@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Írd le, miért kerülnek át ezek a futtatások. Az ok mindegyiknél megmarad.",
         "You do not have the \"flow.update\" right.": "Nincs \"flow.update\" jogod.",
         "Sign in to try a code step.": "Jelentkezz be egy kódlépés kipróbálásához.",
-        "Name the object: register, schema and objectId.": "Nevezd meg az objektumot: register, schema és objectId."
+        "Name the object: register, schema and objectId.": "Nevezd meg az objektumot: register, schema és objectId.",
+        "Objects of this schema do not join collections": "Ennek a sémának az objektumai nem kerülnek gyűjteményekbe",
+        "Changing the collections of this object needs the right to update it": "Az objektum gyűjteményeinek módosításához jogosultság kell a frissítésére",
+        "Collection not found": "A gyűjtemény nem található",
+        "No such schema": "Ilyen séma nincs",
+        "No such object": "Ilyen objektum nincs",
+        "Only an administrator declares what the timeline can carry": "Csak rendszergazda határozza meg, mit tartalmazhat az idővonal",
+        "Only someone who may manage this object can restrict an entry to groups": "Csak az korlátozhat egy bejegyzést csoportokra, aki kezelheti ezt az objektumot",
+        "This entry was not made from an inbound message": "Ez a bejegyzés nem beérkezett üzenetből készült",
+        "A dismissal needs two different objects.": "Az elutasításhoz két különböző objektum kell.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Nem vagy olyan csoportban, amelynek ez a séma engedi a duplikált párok elutasítását.",
+        "One of the objects could not be read.": "Az egyik objektumot nem sikerült beolvasni.",
+        "This pair has no dismissal to undo.": "Ennek a párnak nincs visszavonható elutasítása."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

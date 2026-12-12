@@ -3545,7 +3545,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Indica perché queste esecuzioni vengono spostate. Il motivo viene conservato su ciascuna di esse.",
         "You do not have the \"flow.update\" right.": "Non hai il diritto \"flow.update\".",
         "Sign in to try a code step.": "Accedi per provare un passaggio di codice.",
-        "Name the object: register, schema and objectId.": "Indica l'oggetto: register, schema e objectId."
+        "Name the object: register, schema and objectId.": "Indica l'oggetto: register, schema e objectId.",
+        "Objects of this schema do not join collections": "Gli oggetti di questo schema non entrano in collezioni",
+        "Changing the collections of this object needs the right to update it": "Per modificare le collezioni di questo oggetto serve il diritto di aggiornarlo",
+        "Collection not found": "Collezione non trovata",
+        "No such schema": "Questo schema non esiste",
+        "No such object": "Questo oggetto non esiste",
+        "Only an administrator declares what the timeline can carry": "Solo un amministratore dichiara cosa può contenere la cronologia",
+        "Only someone who may manage this object can restrict an entry to groups": "Solo chi può gestire questo oggetto può limitare una voce a dei gruppi",
+        "This entry was not made from an inbound message": "Questa voce non è stata creata da un messaggio in arrivo",
+        "A dismissal needs two different objects.": "Un'esclusione richiede due oggetti diversi.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Non sei in un gruppo a cui questo schema consente di escludere coppie duplicate.",
+        "One of the objects could not be read.": "Non è stato possibile leggere uno degli oggetti.",
+        "This pair has no dismissal to undo.": "Questa coppia non ha alcuna esclusione da annullare."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

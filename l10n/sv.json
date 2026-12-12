@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Ange varför de här körningarna flyttas. Anledningen sparas på var och en av dem.",
         "You do not have the \"flow.update\" right.": "Du har inte rättigheten \"flow.update\".",
         "Sign in to try a code step.": "Logga in för att prova ett kodsteg.",
-        "Name the object: register, schema and objectId.": "Ange objektet: register, schema och objectId."
+        "Name the object: register, schema and objectId.": "Ange objektet: register, schema och objectId.",
+        "Objects of this schema do not join collections": "Objekt i det här schemat ingår inte i samlingar",
+        "Changing the collections of this object needs the right to update it": "För att ändra samlingarna för det här objektet behöver du rätt att uppdatera det",
+        "Collection not found": "Samlingen hittades inte",
+        "No such schema": "Det här schemat finns inte",
+        "No such object": "Det här objektet finns inte",
+        "Only an administrator declares what the timeline can carry": "Bara en administratör anger vad tidslinjen kan innehålla",
+        "Only someone who may manage this object can restrict an entry to groups": "Bara den som får hantera det här objektet kan begränsa en post till grupper",
+        "This entry was not made from an inbound message": "Den här posten skapades inte från ett inkommande meddelande",
+        "A dismissal needs two different objects.": "En avvisning behöver två olika objekt.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Du är inte med i någon grupp som det här schemat tillåter att avvisa dubblettpar.",
+        "One of the objects could not be read.": "Ett av objekten kunde inte läsas.",
+        "This pair has no dismissal to undo.": "Det här paret har ingen avvisning att ångra."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

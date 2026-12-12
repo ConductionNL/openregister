@@ -3548,7 +3548,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Podaj, dlaczego te uruchomienia są przenoszone. Powód jest zapisywany przy każdym z nich.",
         "You do not have the \"flow.update\" right.": "Nie masz uprawnienia \"flow.update\".",
         "Sign in to try a code step.": "Zaloguj się, aby wypróbować krok z kodem.",
-        "Name the object: register, schema and objectId.": "Wskaż obiekt: register, schema i objectId."
+        "Name the object: register, schema and objectId.": "Wskaż obiekt: register, schema i objectId.",
+        "Objects of this schema do not join collections": "Obiekty tego schematu nie dołączają do kolekcji",
+        "Changing the collections of this object needs the right to update it": "Zmiana kolekcji tego obiektu wymaga prawa do jego aktualizacji",
+        "Collection not found": "Nie znaleziono kolekcji",
+        "No such schema": "Taki schemat nie istnieje",
+        "No such object": "Taki obiekt nie istnieje",
+        "Only an administrator declares what the timeline can carry": "Tylko administrator określa, co może zawierać oś czasu",
+        "Only someone who may manage this object can restrict an entry to groups": "Tylko osoba, która może zarządzać tym obiektem, może ograniczyć wpis do grup",
+        "This entry was not made from an inbound message": "Ten wpis nie powstał z wiadomości przychodzącej",
+        "A dismissal needs two different objects.": "Odrzucenie wymaga dwóch różnych obiektów.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Nie należysz do grupy, której ten schemat pozwala odrzucać pary duplikatów.",
+        "One of the objects could not be read.": "Nie udało się odczytać jednego z obiektów.",
+        "This pair has no dismissal to undo.": "Ta para nie ma odrzucenia do cofnięcia."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

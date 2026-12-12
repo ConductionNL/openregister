@@ -3542,7 +3542,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Sag, warum diese Ausführungen verschoben werden. Der Grund wird bei jeder gespeichert.",
         "You do not have the \"flow.update\" right.": "Du hast das Recht \"flow.update\" nicht.",
         "Sign in to try a code step.": "Melde dich an, um einen Code-Schritt auszuprobieren.",
-        "Name the object: register, schema and objectId.": "Nenne das Objekt: register, schema und objectId."
+        "Name the object: register, schema and objectId.": "Nenne das Objekt: register, schema und objectId.",
+        "Objects of this schema do not join collections": "Objekte dieses Schemas können keinen Sammlungen beitreten",
+        "Changing the collections of this object needs the right to update it": "Um die Sammlungen dieses Objekts zu ändern, brauchst du das Recht, es zu bearbeiten",
+        "Collection not found": "Sammlung nicht gefunden",
+        "No such schema": "Dieses Schema gibt es nicht",
+        "No such object": "Dieses Objekt gibt es nicht",
+        "Only an administrator declares what the timeline can carry": "Nur ein Administrator legt fest, was die Zeitleiste enthalten kann",
+        "Only someone who may manage this object can restrict an entry to groups": "Nur wer dieses Objekt verwalten darf, kann einen Eintrag auf Gruppen beschränken",
+        "This entry was not made from an inbound message": "Dieser Eintrag wurde nicht aus einer eingegangenen Nachricht erstellt",
+        "A dismissal needs two different objects.": "Eine Ablehnung braucht zwei verschiedene Objekte.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "Du bist in keiner Gruppe, die dieses Schema zum Ablehnen doppelter Paare berechtigt.",
+        "One of the objects could not be read.": "Eines der Objekte konnte nicht gelesen werden.",
+        "This pair has no dismissal to undo.": "Für dieses Paar gibt es keine Ablehnung zum Rückgängigmachen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

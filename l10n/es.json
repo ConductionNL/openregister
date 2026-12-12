@@ -3545,7 +3545,19 @@
         "Say why these runs are being moved. The reason is kept on each of them.": "Indica por qué se mueven estas ejecuciones. El motivo se guarda en cada una de ellas.",
         "You do not have the \"flow.update\" right.": "No tienes el derecho \"flow.update\".",
         "Sign in to try a code step.": "Inicia sesión para probar un paso de código.",
-        "Name the object: register, schema and objectId.": "Nombra el objeto: register, schema y objectId."
+        "Name the object: register, schema and objectId.": "Nombra el objeto: register, schema y objectId.",
+        "Objects of this schema do not join collections": "Los objetos de este esquema no se unen a colecciones",
+        "Changing the collections of this object needs the right to update it": "Cambiar las colecciones de este objeto requiere el derecho a actualizarlo",
+        "Collection not found": "Colección no encontrada",
+        "No such schema": "Este esquema no existe",
+        "No such object": "Este objeto no existe",
+        "Only an administrator declares what the timeline can carry": "Solo un administrador declara lo que puede contener la cronología",
+        "Only someone who may manage this object can restrict an entry to groups": "Solo quien puede gestionar este objeto puede restringir una entrada a grupos",
+        "This entry was not made from an inbound message": "Esta entrada no se creó a partir de un mensaje entrante",
+        "A dismissal needs two different objects.": "Un descarte necesita dos objetos diferentes.",
+        "You are not in a group this schema allows to dismiss duplicate pairs.": "No estás en ningún grupo al que este esquema permita descartar pares duplicados.",
+        "One of the objects could not be read.": "No se pudo leer uno de los objetos.",
+        "This pair has no dismissal to undo.": "Este par no tiene ningún descarte que deshacer."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
