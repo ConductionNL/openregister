@@ -185,20 +185,42 @@ class ObjectFileMigration {
 
 		$account = $this->ownership->getUser();
 		$this->ensureUnlimitedQuota(account: $account);
-		$systemUid = $account->getUID();
+		$this->noteEncryption();
 
+		$systemHome = $this->rootFolder->getUserFolder($account->getUID());
+		if ($this->storageKind(node: $systemHome) === null) {
+			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
+		}
+
+		$this->moveEveryHome(systemUid: $account->getUID(), systemHome: $systemHome);
+		$this->recordOutcome();
+
+		return $this->tally;
+	}//end run()
+
+	/**
+	 * Log that moved files are re-encrypted, when server-side encryption is on.
+	 *
+	 * @return void
+	 */
+	private function noteEncryption(): void {
 		if ($this->encryptionManager->isEnabled() === true) {
 			$this->logger->info(
 				message: '[ObjectFileMigration] Server-side encryption is on: moved files are re-encrypted for the openregister account.',
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
+	}//end noteEncryption()
 
-		$systemHome = $this->rootFolder->getUserFolder($systemUid);
-		if ($this->storageKind(node: $systemHome) === null) {
-			return $this->refuse(reason: 'the storage of the openregister home cannot be read');
-		}
-
+	/**
+	 * Move the managed tree of every person other than the openregister account.
+	 *
+	 * @param string $systemUid  The openregister account.
+	 * @param Folder $systemHome The openregister account's home.
+	 *
+	 * @return void
+	 */
+	private function moveEveryHome(string $systemUid, Folder $systemHome): void {
 		$this->userManager->callForSeenUsers(
 			function (IUser $user) use ($systemUid, $systemHome): bool {
 				if ($user->getUID() !== $systemUid) {
@@ -208,16 +230,22 @@ class ObjectFileMigration {
 				return true;
 			}
 		);
+	}//end moveEveryHome()
 
+	/**
+	 * Clear a stale refusal and record whether the move is done.
+	 *
+	 * @return void
+	 */
+	private function recordOutcome(): void {
 		if ($this->tally['refused'] === false) {
 			$this->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
 		}
 
 		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
-		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0);
-
-		return $this->tally;
-	}//end run()
+		$done = ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0;
+		$this->appConfig->setValueBool('openregister', DocumentStoreInterface::MOVE_DONE_KEY, $done);
+	}//end recordOutcome()
 
 	/**
 	 * Move one person's `Open Registers` tree.
@@ -296,6 +324,18 @@ class ObjectFileMigration {
 			return;
 		}
 
+		$this->mergeWith(node: $node, existing: $existing);
+	}//end moveFolder()
+
+	/**
+	 * Merge a folder into the node of the same name its target already holds.
+	 *
+	 * @param Folder $node     The folder to move.
+	 * @param Node   $existing What the target holds under its name.
+	 *
+	 * @return void
+	 */
+	private function mergeWith(Folder $node, Node $existing): void {
 		if ($existing instanceof Folder === false) {
 			$this->leave(node: $node, error: null);
 			return;
@@ -303,7 +343,7 @@ class ObjectFileMigration {
 
 		$this->mergeInto(source: $node, target: $existing);
 		$this->removeIfEmpty(folder: $node);
-	}//end moveFolder()
+	}//end mergeWith()
 
 	/**
 	 * Move a folder whose name is free in the target parent, with all it holds, and re-own its shares.
@@ -372,18 +412,29 @@ class ObjectFileMigration {
 			$fileId = (int)$file->getId();
 			$moved = $file->move($target->getPath() . '/' . $name);
 			$this->tally['filesMoved']++;
-
-			$newId = (int)$moved->getId();
-			if ($newId !== $fileId) {
-				$this->idsChanged(path: $moved->getPath(), old: [$fileId], new: [$newId]);
-				return;
-			}
-
-			$this->reownShares(fileIds: [$fileId]);
+			$this->afterFileMove(moved: $moved, fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->leave(node: $file, error: $e);
 		}
 	}//end moveFile()
+
+	/**
+	 * Re-own the shares of a moved file, or record that the storage gave it a new id.
+	 *
+	 * @param Node $moved  The file where it landed.
+	 * @param int  $fileId The id it had before the move.
+	 *
+	 * @return void
+	 */
+	private function afterFileMove(Node $moved, int $fileId): void {
+		$newId = (int)$moved->getId();
+		if ($newId !== $fileId) {
+			$this->idsChanged(path: $moved->getPath(), old: [$fileId], new: [$newId]);
+			return;
+		}
+
+		$this->reownShares(fileIds: [$fileId]);
+	}//end afterFileMove()
 
 	/**
 	 * A name not yet taken in a folder: `name.ext`, then `name (1).ext`, and so on.
@@ -398,14 +449,7 @@ class ObjectFileMigration {
 			return $desired;
 		}
 
-		$dot = strrpos($desired, '.');
-		$base = $desired;
-		$extension = '';
-		if ($dot !== false && $dot > 0) {
-			$base = substr($desired, 0, $dot);
-			$extension = substr($desired, $dot);
-		}
-
+		[$base, $extension] = self::splitExtension(name: $desired);
 		for ($i = 1; $i < 1000; $i++) {
 			$candidate = $base . ' (' . $i . ')' . $extension;
 			if ($folder->nodeExists($candidate) === false) {
@@ -415,6 +459,22 @@ class ObjectFileMigration {
 
 		return $base . ' (' . bin2hex(random_bytes(4)) . ')' . $extension;
 	}//end freeName()
+
+	/**
+	 * A file name split into its base and its extension (with the dot); a leading dot is part of the base.
+	 *
+	 * @param string $name The file name.
+	 *
+	 * @return array{0: string, 1: string} Base, extension.
+	 */
+	private static function splitExtension(string $name): array {
+		$dot = strrpos($name, '.');
+		if ($dot === false || $dot === 0) {
+			return [$name, ''];
+		}
+
+		return [substr($name, 0, $dot), substr($name, $dot)];
+	}//end splitExtension()
 
 	/**
 	 * A child folder, made when it is missing.
@@ -555,32 +615,10 @@ class ObjectFileMigration {
 
 		$this->userManager->callForSeenUsers(
 			function (IUser $user) use ($systemUid, &$plan): bool {
-				if ($user->getUID() === $systemUid) {
-					return true;
+				if ($user->getUID() !== $systemUid) {
+					$plan = $this->planHome(plan: $plan, uid: $user->getUID());
 				}
 
-				$source = $this->managedTreeOf(uid: $user->getUID());
-				if ($source === null) {
-					return true;
-				}
-
-				$kind = $this->storageKind(node: $source);
-				if ($kind === null) {
-					$plan['unreadable']++;
-					return true;
-				}
-
-				try {
-					[$folders, $files] = $this->countIn(folder: $source);
-				} catch (Throwable $e) {
-					$plan['unreadable']++;
-					return true;
-				}
-
-				$plan['homes']++;
-				$plan['folders'] += $folders;
-				$plan['files'] += $files;
-				$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
 				return true;
 			}
 		);
@@ -588,6 +626,66 @@ class ObjectFileMigration {
 		ksort($plan['storages']);
 		return $plan;
 	}//end plan()
+
+	/**
+	 * Add one person's managed tree to the dry run.
+	 *
+	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan The dry run so far.
+	 * @param string                                                                                                     $uid  The person.
+	 *
+	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
+	 */
+	private function planHome(array $plan, string $uid): array {
+		$source = $this->managedTreeOf(uid: $uid);
+		if ($source === null) {
+			return $plan;
+		}
+
+		$measured = $this->measure(source: $source);
+		if ($measured === null) {
+			$plan['unreadable']++;
+			return $plan;
+		}
+
+		return self::withHome(plan: $plan, measured: $measured);
+	}//end planHome()
+
+	/**
+	 * The dry run with one readable home counted in.
+	 *
+	 * @param array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int} $plan     The dry run so far.
+	 * @param array{0: string, 1: int, 2: int}                                                                            $measured Kind, folders, files.
+	 *
+	 * @return array{homes: int, folders: int, files: int, storages: array<string, int>, encrypted: bool, unreadable: int}
+	 */
+	private static function withHome(array $plan, array $measured): array {
+		[$kind, $folders, $files] = $measured;
+		$plan['homes']++;
+		$plan['folders'] += $folders;
+		$plan['files'] += $files;
+		$plan['storages'][$kind] = ($plan['storages'][$kind] ?? 0) + 1;
+		return $plan;
+	}//end withHome()
+
+	/**
+	 * The storage kind of a managed tree and the folders and files under it; null when it cannot be read.
+	 *
+	 * @param Folder $source The managed tree.
+	 *
+	 * @return array{0: string, 1: int, 2: int}|null Kind, folders, files.
+	 */
+	private function measure(Folder $source): ?array {
+		$kind = $this->storageKind(node: $source);
+		if ($kind === null) {
+			return null;
+		}
+
+		try {
+			return [$kind, ...$this->countIn(folder: $source)];
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end measure()
 
 	/**
 	 * The folders and files under a folder.

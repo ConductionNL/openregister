@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 
 /**
  * Declarative install of a store item's components.
@@ -92,25 +93,32 @@ class GenericStoreInstaller {
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function install(StoreManifest $store, array $item, string $target=''): array {
-		$report = [];
-		$failed = false;
 		$stamp  = $store->installTarget->stampFor(target: $target);
-
+		$report = [];
 		foreach ($this->components(item: $item) as $component) {
-			if (is_array($component['object'] ?? null) === true) {
-				$component['object'] = $stamp->applyToObject(schema: (string)($component['schema'] ?? ''), object: $component['object']);
-			}
-
-			$result = $this->installComponent(store: $store, component: $component);
-			if ($result['status'] !== 'installed') {
-				$failed = true;
-			}
-
-			$report[] = $result;
+			$report[] = $this->installComponent(store: $store, component: self::stamped(stamp: $stamp, component: $component));
 		}
 
-		return ['success' => ($failed === false && $report !== []), 'components' => $report];
+		$failed = array_filter($report, static fn (array $row): bool => $row['status'] !== 'installed');
+
+		return ['success' => ($failed === [] && $report !== []), 'components' => $report];
 	}//end install()
+
+	/**
+	 * Apply the install target's stamp to a component's object, when it has one.
+	 *
+	 * @param BundleObjectStamp    $stamp     The stamp of the chosen install target.
+	 * @param array<string, mixed> $component One component of the item.
+	 *
+	 * @return array<string, mixed> The component, its object stamped.
+	 */
+	private static function stamped(BundleObjectStamp $stamp, array $component): array {
+		if (is_array($component['object'] ?? null) === true) {
+			$component['object'] = $stamp->applyToObject(schema: (string)($component['schema'] ?? ''), object: $component['object']);
+		}
+
+		return $component;
+	}//end stamped()
 
 	/**
 	 * Install one component, whatever operation it declares.
@@ -135,11 +143,10 @@ class GenericStoreInstaller {
 		}
 
 		if ($op !== StoreManifest::DEFAULT_INSTALL_OP) {
-			return [
-				'schema' => (string)($component['schema'] ?? ''),
-				'status' => 'refused',
-				'message' => 'This server does not understand that install operation.',
-			];
+			return self::refused(
+				name: (string)($component['schema'] ?? ''),
+				message: 'This server does not understand that install operation.'
+			);
 		}
 
 		return $this->writeObject(store: $store, component: $component);
@@ -154,48 +161,56 @@ class GenericStoreInstaller {
 	 * @return array<string, string>
 	 */
 	private function writeObject(StoreManifest $store, array $component): array {
+		$slug    = (string)($component['schema'] ?? '');
+		$refusal = self::objectRefusal(store: $store, component: $component);
+		if ($refusal !== null) {
+			return self::refused(name: $slug, message: $refusal);
+		}
+
+		return $this->saveNew(store: $store, component: $component);
+	}//end writeObject()
+
+	/**
+	 * Save an allowed component's object as a NEW object in the app's register.
+	 *
+	 * @param StoreManifest        $store     The declared store block.
+	 * @param array<string, mixed> $component A component objectRefusal() let through.
+	 *
+	 * @return array<string, string>
+	 */
+	private function saveNew(StoreManifest $store, array $component): array {
 		$slug = (string)($component['schema'] ?? '');
-		$object = ($component['object'] ?? null);
-
-		if ($store->isInstallable(slug: $slug) === false) {
-			return [
-				'schema' => $slug,
-				'status' => 'refused',
-				'message' => 'This app does not allow the store to write into that schema.',
-			];
-		}
-
-		if (is_array($object) === false) {
-			return [
-				'schema' => $slug,
-				'status' => 'refused',
-				'message' => 'The component declares no object to install.',
-			];
-		}
-
 		try {
 			$this->objectService->saveObject(
-				object: $this->asNewObject(object: $object),
+				object: $this->asNewObject(object: $component['object']),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $store->localRegister, schema: $slug))
 			);
-			return ['schema' => $slug, 'status' => 'installed', 'message' => ''];
+			return self::installed(name: $slug);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: sprintf(
-					'[AppHost\\Store] installing %s for %s failed: %s',
-					$slug,
-					$store->appId,
-					$e->getMessage()
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [
-				'schema' => $slug,
-				'status' => 'error',
-				'message' => 'The component could not be written.',
-			];
+			$this->logFailure(what: sprintf('installing %s for %s', $slug, $store->appId), error: $e);
+			return self::errored(name: $slug, message: 'The component could not be written.');
 		}
-	}//end writeObject()
+	}//end saveNew()
+
+	/**
+	 * Why an object component may not be written; null when it may.
+	 *
+	 * @param StoreManifest        $store     The calling app's store manifest.
+	 * @param array<string, mixed> $component The object-writing component.
+	 *
+	 * @return string|null The refusal message.
+	 */
+	private static function objectRefusal(StoreManifest $store, array $component): ?string {
+		if ($store->isInstallable(slug: (string)($component['schema'] ?? '')) === false) {
+			return 'This app does not allow the store to write into that schema.';
+		}
+
+		if (is_array($component['object'] ?? null) === false) {
+			return 'The component declares no object to install.';
+		}
+
+		return null;
+	}//end objectRefusal()
 
 	/**
 	 * Write an allowlisted config key into the DECLARING app's namespace.
@@ -215,22 +230,14 @@ class GenericStoreInstaller {
 		$key     = (string)($component['key'] ?? '');
 		$refusal = self::configRefusal(store: $store, component: $component);
 		if ($refusal !== null) {
-			return [
-				'schema' => $key,
-				'status' => 'refused',
-				'message' => $refusal,
-			];
+			return self::refused(name: $key, message: $refusal);
 		}
 
 		if ($this->writeConfig(store: $store, component: $component) === false) {
-			return [
-				'schema' => $key,
-				'status' => 'error',
-				'message' => 'The setting could not be written.',
-			];
+			return self::errored(name: $key, message: 'The setting could not be written.');
 		}
 
-		return ['schema' => $key, 'status' => 'installed', 'message' => ''];
+		return self::installed(name: $key);
 	}//end setAppConfig()
 
 	/**
@@ -270,18 +277,60 @@ class GenericStoreInstaller {
 			$this->appConfig->setValueString($store->appId, $key, (string)($component['value'] ?? null));
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: sprintf(
-					'[AppHost\\Store] setting %s for %s failed: %s',
-					$key,
-					$store->appId,
-					$e->getMessage()
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logFailure(what: sprintf('setting %s for %s', $key, $store->appId), error: $e);
 			return false;
 		}
 	}//end writeConfig()
+
+	/**
+	 * Log a failed write server-side; the report row never carries the detail.
+	 *
+	 * @param string    $what  What was being written, and for which app.
+	 * @param Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $what, Throwable $error): void {
+		$this->logger->error(
+			message: sprintf('[AppHost\\Store] %s failed: %s', $what, $error->getMessage()),
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logFailure()
+
+	/**
+	 * The report row of a component that was written.
+	 *
+	 * @param string $name The schema slug or config key.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function installed(string $name): array {
+		return ['schema' => $name, 'status' => 'installed', 'message' => ''];
+	}//end installed()
+
+	/**
+	 * The report row of a component the manifest or the server refused.
+	 *
+	 * @param string $name    The schema slug or config key.
+	 * @param string $message Why it was refused.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function refused(string $name, string $message): array {
+		return ['schema' => $name, 'status' => 'refused', 'message' => $message];
+	}//end refused()
+
+	/**
+	 * The report row of a component whose write failed.
+	 *
+	 * @param string $name    The schema slug or config key.
+	 * @param string $message The generic failure message.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function errored(string $name, string $message): array {
+		return ['schema' => $name, 'status' => 'error', 'message' => $message];
+	}//end errored()
 
 	/**
 	 * Read the components a resolved item declares.
