@@ -1588,6 +1588,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeclaredErrorMessage[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeferredFileAccess[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeferredFileAccessRegistrar[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeleteCaller[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteObject[.]php$'
@@ -1999,10 +2003,6 @@ deptrac:
           value: 'lib/Service/Object/RenderDerivations[.]php$'
         - type: directory
           value: 'lib/Service/Object/RenderEnrichers[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DeferredFileAccess[.]php$'
-        - type: directory
-          value: 'lib/Service/Object/DeferredFileAccessRegistrar[.]php$'
         - type: directory
           value: 'lib/Service/Object/RenderFileSources[.]php$'
         - type: directory
