@@ -1,0 +1,1 @@
+- 2026-12-12T11:41:22Z START perf-create-n1 run: consumer-secret-masked + first-create-race (main merged, pushed), START create-schema-document-once branch perf/create-schema-document-once
