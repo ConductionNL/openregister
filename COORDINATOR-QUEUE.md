@@ -14777,3 +14777,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:39Z or-unit-U09 paused: 112 unit PRs open [skip ci]
 - 2026-12-12T22:40:37Z or-mod-builder X52 FIX: PRs 14356 (merged main 1280231, clean, green, no code change), left: slice 2/2 (Form files) after #14356 lands [skip ci]
 - 2026-12-12T22:40:54Z TAKEN (live-d1) cov-newman-d1 22:34:25Z NOTE integriq POST /synchronizations/{id}/test 502. Lease xrepo-integriq-sync-test-502. [skip ci]
+- 2026-12-12T22:42:08Z DONE (or-d1) cov-pw-n9 14:08:02Z NOTE stackiq REQ-DLG-010 remainder: openregister#15418 (ecaeb66a) + stackiq#2674 (72543743) merged. Participant no longer offered Edit (can.update false, matches the refused PUT), card shows the read-only note; shared-usage-participants.spec.ts fully un-fixme'd and anchored, 3/3 live green on NC34+PG16. Note for Playwright lanes: a usage seeded by admin lands in the Default Organisation; set-active the owner first. [skip ci]
