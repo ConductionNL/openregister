@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MachineCredentialsController;
+use OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices;
+use OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
@@ -52,6 +54,8 @@ use ReflectionMethod;
 
 #[CoversClass(MachineCredentialsController::class)]
 #[UsesClass(MachineCredentialsServices::class)]
+#[UsesClass(MachineCredentialGrantServices::class)]
+#[UsesClass(MachineCredentialPlatformServices::class)]
 #[UsesClass(MachineCredentialService::class)]
 #[UsesClass(ServiceAccountRequest::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
@@ -203,13 +207,13 @@ class MachineCredentialsControllerTest extends TestCase {
 		$services = new MachineCredentialsServices(
 			new MachineCredentialService($userManager, $groups, $config, $random),
 			$passwords,
-			new PersonalTokenGrantStore($config),
-			new TokenGrantValidator($catalogue),
-			$catalogue,
-			$groups,
-			$userManager,
-			$trail,
-			($this->logger ?? $this->createMock(LoggerInterface::class))
+			new MachineCredentialGrantServices(new PersonalTokenGrantStore($config), new TokenGrantValidator($catalogue), $catalogue),
+			new MachineCredentialPlatformServices(
+				$groups,
+				$userManager,
+				$trail,
+				($this->logger ?? $this->createMock(LoggerInterface::class))
+			)
 		);
 
 		return new MachineCredentialsController($request, $session, $services);

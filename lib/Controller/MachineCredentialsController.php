@@ -76,7 +76,7 @@ class MachineCredentialsController extends Controller {
 	 *
 	 * @param IRequest                   $request     The request.
 	 * @param IUserSession               $userSession The calling administrator.
-	 * @param MachineCredentialsServices $services    Accounts, passwords, grants, validator and audit.
+	 * @param MachineCredentialsServices $services    Accounts, passwords, grants and platform.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -103,7 +103,7 @@ class MachineCredentialsController extends Controller {
 		}
 
 		$tokensByUser = [];
-		foreach ($this->services->grants->all() as $entry) {
+		foreach ($this->services->grants->store->all() as $entry) {
 			$tokensByUser[$entry['uid']][] = $entry['tokenId'];
 		}
 
@@ -114,7 +114,7 @@ class MachineCredentialsController extends Controller {
 				continue;
 			}
 
-			$account['enabled'] = ($this->services->users->get($uid)?->isEnabled() ?? false);
+			$account['enabled'] = ($this->services->platform->users->get($uid)?->isEnabled() ?? false);
 			$account['tokens']  = $this->tokensOf(uid: $uid, tokenIds: ($tokensByUser[$uid] ?? []));
 			$results[]          = $account;
 		}
@@ -145,8 +145,8 @@ class MachineCredentialsController extends Controller {
 		}
 
 		$now     = new DateTimeImmutable();
-		$refusal = $this->services->validator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->catalogue->verbs(), now: $now)
+		$refusal = $this->services->grants->validator->refusalFor(
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->grants->catalogue->verbs(), now: $now)
 		);
 		if ($refusal !== null) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
@@ -160,7 +160,7 @@ class MachineCredentialsController extends Controller {
 		}
 
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
-		$this->services->grants->write(
+		$this->services->grants->store->write(
 			uid: $account['uid'],
 			tokenId: $issued['tokenId'],
 			grant: $grant,
@@ -209,13 +209,13 @@ class MachineCredentialsController extends Controller {
 		}
 
 		$this->services->passwords->revokeAll(uid: $id);
-		foreach ($this->services->grants->all() as $entry) {
+		foreach ($this->services->grants->store->all() as $entry) {
 			if ($entry['uid'] === $id) {
-				$this->services->grants->remove(uid: $id, tokenId: $entry['tokenId']);
+				$this->services->grants->store->remove(uid: $id, tokenId: $entry['tokenId']);
 			}
 		}
 
-		$this->services->users->get($id)?->setEnabled(false);
+		$this->services->platform->users->get($id)?->setEnabled(false);
 		$this->audit(action: self::ACTION_REVOKED, changed: ['account' => $id]);
 
 		return new JSONResponse(data: ['id' => $id, 'revoked' => true]);
@@ -232,7 +232,7 @@ class MachineCredentialsController extends Controller {
 	private function tokensOf(string $uid, array $tokenIds): array {
 		$tokens = [];
 		foreach ($tokenIds as $tokenId) {
-			$record = $this->services->grants->read(uid: $uid, tokenId: $tokenId);
+			$record = $this->services->grants->store->read(uid: $uid, tokenId: $tokenId);
 			if ($record === null) {
 				continue;
 			}
@@ -287,7 +287,7 @@ class MachineCredentialsController extends Controller {
 	private function isAdministrator(): bool {
 		$uid = $this->userSession->getUser()?->getUID();
 
-		return $uid !== null && $this->services->groups->isAdmin($uid) === true;
+		return $uid !== null && $this->services->platform->groups->isAdmin($uid) === true;
 	}//end isAdministrator()
 
 	/**
@@ -310,12 +310,12 @@ class MachineCredentialsController extends Controller {
 		);
 
 		try {
-			(new AuditEntryRecorder(trail: $this->services->trail, logger: $this->services->logger))->record(
+			(new AuditEntryRecorder(trail: $this->services->platform->trail, logger: $this->services->platform->logger))->record(
 				entries: [$row],
 				failure: '[MachineCredentialsController] Could not record a machine credential change; the change itself was made'
 			);
 		} catch (Throwable $unexpected) {
-			$this->services->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
+			$this->services->platform->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end audit()
 
