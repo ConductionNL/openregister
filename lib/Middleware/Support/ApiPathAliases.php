@@ -120,6 +120,13 @@ final class ApiPathAliases {
 	private const VERSION_REQUIREMENT = '(?:/v1)?';
 
 	/**
+	 * The key a folded resource route keeps its resource name under; Nextcloud ignores it.
+	 *
+	 * @var string
+	 */
+	private const RESOURCE_KEY = 'resource';
+
+	/**
 	 * Whether a path is an unversioned API path, which is deprecated in favour of its `/api/v1/` alias.
 	 *
 	 * @param string $path An app-relative path or a request path under the app root.
@@ -203,15 +210,7 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function withVersionedPaths(array $routes): array {
-		$folded = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$url = '/'.ltrim((string)($route['url'] ?? ''), '/');
-			if (self::isDeprecated(path: $url) === true && self::renamed(path: $url) === $url) {
-				$route = self::folded(route: $route, url: $url);
-			}
-
-			$folded[] = $route;
-		}
+		$folded = array_map(static fn (array $route): array => self::foldedRoute(route: $route), ($routes['routes'] ?? []));
 
 		$resources = [];
 		foreach (($routes['resources'] ?? []) as $resource => $config) {
@@ -221,32 +220,21 @@ final class ApiPathAliases {
 				continue;
 			}
 
-			foreach (self::RESOURCE_ACTIONS as [$action, $verb, $onCollection]) {
-				$path = $url;
-				if ($onCollection === false) {
-					$path .= '/{id}';
-				}
-
-				$folded[] = self::folded(route: ['name' => lcfirst((string)$resource).'#'.$action, 'url' => $path, 'verb' => $verb], url: $path);
-			}
+			$folded = array_merge($folded, self::foldedResource(resource: (string)$resource, url: $url));
 		}
 
+		unset($routes['resources']);
 		$routes['routes'] = $folded;
-		if ($resources === []) {
-			unset($routes['resources']);
-			return $routes;
-		}
 
-		$routes['resources'] = $resources;
-
-		return $routes;
+		return array_merge(array_filter(['resources' => $resources]), $routes);
 	}//end withVersionedPaths()
 
 	/**
 	 * A folded declaration written out as separate unversioned routes followed by their `/api/v1/` aliases.
 	 *
 	 * For readers of routes.php that list paths or key on route names (endpoint labels,
-	 * route coverage, tests): the same view {@see self::withVersionedAliases()} gives.
+	 * route coverage, tests): the same view {@see self::withVersionedAliases()} gives,
+	 * resources included.
 	 *
 	 * @param array<string, array<array-key, mixed>> $routes A declaration from {@see self::withVersionedPaths()}.
 	 *
@@ -255,26 +243,93 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function expanded(array $routes): array {
-		$plain = [];
+		$plain     = [];
+		$resources = [];
 		foreach (($routes['routes'] ?? []) as $route) {
-			$url = (string)($route['url'] ?? '');
-			if (str_starts_with($url, self::FOLDED_PREFIX) === true) {
-				$route['url'] = '/api'.substr($url, strlen(self::FOLDED_PREFIX));
-				unset($route['requirements'][self::VERSION_VARIABLE], $route['defaults'][self::VERSION_VARIABLE]);
-				foreach (['requirements', 'defaults'] as $key) {
-					if (($route[$key] ?? null) === []) {
-						unset($route[$key]);
-					}
-				}
+			if (isset($route[self::RESOURCE_KEY]) === true) {
+				$resources[$route[self::RESOURCE_KEY]] ??= ['url' => ltrim(self::unfoldedUrl(url: (string)$route['url']), '/')];
+				continue;
 			}
 
-			$plain[] = $route;
+			$plain[] = self::unfoldedRoute(route: $route);
 		}
 
 		$routes['routes'] = $plain;
+		if ($resources !== []) {
+			$routes = (['resources' => ($resources + ($routes['resources'] ?? []))] + $routes);
+		}
 
 		return self::withVersionedAliases(routes: $routes);
 	}//end expanded()
+
+	/**
+	 * A route folded over its two paths when it is a deprecated, not renamed, API route; else the route itself.
+	 *
+	 * @param array<array-key, mixed> $route The route.
+	 *
+	 * @return array<array-key, mixed> The route as served.
+	 */
+	private static function foldedRoute(array $route): array {
+		$url = '/'.ltrim((string)($route['url'] ?? ''), '/');
+		if (self::isDeprecated(path: $url) === false || self::renamed(path: $url) !== $url) {
+			return $route;
+		}
+
+		return self::folded(route: $route, url: $url);
+	}//end foldedRoute()
+
+	/**
+	 * The five folded routes of a resource, each remembering its resource.
+	 *
+	 * @param string $resource The resource name, which is also its controller.
+	 * @param string $url      The resource's collection path.
+	 *
+	 * @return array<int, array<array-key, mixed>> The routes.
+	 */
+	private static function foldedResource(string $resource, string $url): array {
+		$routes = [];
+		foreach (self::RESOURCE_ACTIONS as [$action, $verb, $onCollection]) {
+			$path = $url;
+			if ($onCollection === false) {
+				$path .= '/{id}';
+			}
+
+			$route    = ['name' => lcfirst($resource).'#'.$action, 'url' => $path, 'verb' => $verb, self::RESOURCE_KEY => $resource];
+			$routes[] = self::folded(route: $route, url: $path);
+		}
+
+		return $routes;
+	}//end foldedResource()
+
+	/**
+	 * A route as declared before folding: its unversioned path, without the version variable.
+	 *
+	 * @param array<array-key, mixed> $route A route of a folded declaration.
+	 *
+	 * @return array<array-key, mixed> The unversioned route.
+	 */
+	private static function unfoldedRoute(array $route): array {
+		$url = (string)($route['url'] ?? '');
+		if (str_starts_with($url, self::FOLDED_PREFIX) === false) {
+			return $route;
+		}
+
+		$route['url'] = self::unfoldedUrl(url: $url);
+		unset($route['requirements'][self::VERSION_VARIABLE], $route['defaults'][self::VERSION_VARIABLE]);
+
+		return array_filter($route, static fn (mixed $value): bool => $value !== []);
+	}//end unfoldedRoute()
+
+	/**
+	 * The unversioned path of a folded url.
+	 *
+	 * @param string $url A url starting with {@see self::FOLDED_PREFIX}.
+	 *
+	 * @return string The `/api/...` path.
+	 */
+	private static function unfoldedUrl(string $url): string {
+		return '/api'.substr($url, strlen(self::FOLDED_PREFIX));
+	}//end unfoldedUrl()
 
 	/**
 	 * One route that answers at its unversioned path and under `/api/v1/`.

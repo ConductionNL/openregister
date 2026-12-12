@@ -32,7 +32,7 @@ import subprocess
 import sys
 
 ROUTES_PHP = r'''spl_autoload_register(function($c){$p="OCA\\OpenRegister\\";if(strncmp($c,$p,strlen($p))===0){$f="lib/".str_replace("\\","/",substr($c,strlen($p))).".php";if(is_file($f)){require $f;}}});
-$r=\OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(require "appinfo/routes.php"); $o=[];
+$r=require "appinfo/routes.php"; $x="OCA\\OpenRegister\\Middleware\\Support\\ApiPathAliases"; if(class_exists($x)){$r=$x::expanded($r);} $o=[];
 foreach(($r["resources"]??[]) as $n=>$v){$u=$v["url"];$c=strtolower($n);
  foreach([["index","GET",""],["show","GET","/{id}"],["create","POST",""],["update","PUT","/{id}"],["destroy","DELETE","/{id}"]] as $a)
   $o[]=["name"=>"$c#$a[0]","url"=>"/".ltrim($u,"/").$a[2],"verb"=>$a[1],"req"=>[]];}

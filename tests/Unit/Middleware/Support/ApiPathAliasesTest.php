@@ -135,7 +135,14 @@ class ApiPathAliasesTest extends TestCase {
 		$this->assertSame(array_slice($original['routes'], 1), array_slice($folded['routes'], 1, 3));
 		$this->assertCount(9, $folded['routes']);
 		$this->assertSame(
-			['name' => 'registers#show', 'url' => '/api{action}/registers/{id}', 'verb' => 'GET', 'requirements' => ['action' => '(?:/v1)?'], 'defaults' => ['action' => '']],
+			[
+				'name'         => 'registers#show',
+				'url'          => '/api{action}/registers/{id}',
+				'verb'         => 'GET',
+				'resource'     => 'Registers',
+				'requirements' => ['action' => '(?:/v1)?'],
+				'defaults'     => ['action' => ''],
+			],
 			$folded['routes'][5]
 		);
 	}//end testVersionedPathsFoldEachPairIntoOneRoute()
@@ -147,7 +154,8 @@ class ApiPathAliasesTest extends TestCase {
 	 */
 	public function testExpandedListsWhatTheAliasesListed(): void {
 		$original = [
-			'routes' => [
+			'resources' => ['Registers' => ['url' => 'api/registers']],
+			'routes'    => [
 				['name' => 'objects#index', 'url' => '/api/objects/{register}/{schema}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+']],
 				['name' => 'settings#update', 'url' => '/api/settings', 'verb' => 'PUT', 'postfix' => 'put', 'defaults' => ['x' => 'y']],
 				['name' => 'auditQuery#query', 'url' => '/api/v2/audit', 'verb' => 'GET'],

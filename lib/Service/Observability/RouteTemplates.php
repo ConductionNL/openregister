@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
-use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
 
 /**
  * Turns a route key (`objects.index`) into its URL template (`/api/objects/{register}/{schema}`).
@@ -36,6 +35,13 @@ use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
  * @spec openspec/specs/production-observability/spec.md
  */
 class RouteTemplates {
+
+	/**
+	 * The start of a route that answers with and without `/v1` (ApiPathAliases::FOLDED_PREFIX).
+	 *
+	 * @var string
+	 */
+	private const FOLDED_PREFIX = '/api{action}';
 
 	/**
 	 * The actions of a resource: action and whether it acts on the collection.
@@ -106,7 +112,7 @@ class RouteTemplates {
 			}
 
 			$key = str_replace('#', '.', $name).(string) ($route['postfix'] ?? '');
-			$map[$key] ??= '/'.ltrim((string) ($route['url'] ?? ''), '/');
+			$map += self::labelsOf(key: $key, url: '/'.ltrim((string) ($route['url'] ?? ''), '/'));
 		}
 
 		foreach (($routes['resources'] ?? []) as $resource => $config) {
@@ -125,6 +131,24 @@ class RouteTemplates {
 	}//end mapOf()
 
 	/**
+	 * The key → template labels of one route; a route folded over `/api` and `/api/v1` (ApiPathAliases) labels both.
+	 *
+	 * @param string $key The route key.
+	 * @param string $url The route url.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function labelsOf(string $key, string $url): array {
+		if (str_starts_with($url, self::FOLDED_PREFIX) === false) {
+			return [$key => $url];
+		}
+
+		$path = substr($url, strlen(self::FOLDED_PREFIX));
+
+		return [$key => '/api'.$path, $key.'v1' => '/api/v1'.$path];
+	}//end labelsOf()
+
+	/**
 	 * OpenRegister's route table, empty when it cannot be read.
 	 *
 	 * @return array<string, mixed>
@@ -140,6 +164,6 @@ class RouteTemplates {
 			return [];
 		}
 
-		return ApiPathAliases::expanded(routes: $routes);
+		return $routes;
 	}//end appRoutes()
 }//end class
