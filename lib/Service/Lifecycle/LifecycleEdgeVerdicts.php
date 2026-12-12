@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
 use Psr\Log\LoggerInterface;
@@ -55,19 +56,17 @@ class LifecycleEdgeVerdicts {
 	 * The listed moves, each one its guard refuses marked `blocked` with the guard's message as `description`.
 	 *
 	 * @param list<array<string, mixed>> $available The moves as listed.
-	 * @param array<string, mixed>       $object    The object payload at its current state.
-	 * @param string                     $userId    The reader, '' when no user is signed in.
-	 * @param array<string, list<string>> $declared The input fields each edge declares, by edge id; a guard
-	 *                                              that answers inputs may offer only these.
+	 * @param LifecycleEdgeQuestion      $question  The object, the reader and the input fields each edge
+	 *                                              declares; a guard that answers inputs may offer only these.
 	 *
 	 * @return list<array<string, mixed>> The moves, refused ones blocked.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function mark(array $available, array $object, string $userId, array $declared=[]): array {
+	public function mark(array $available, LifecycleEdgeQuestion $question): array {
 		$marked = [];
 		foreach ($available as $item) {
-			$marked[] = $this->markOne(item: $item, object: $object, userId: $userId, declared: $declared[(string)($item['action'] ?? '')] ?? []);
+			$marked[] = $this->markOne(item: $item, move: $question->forAction(action: (string)($item['action'] ?? '')));
 		}
 
 		return $marked;
@@ -76,14 +75,12 @@ class LifecycleEdgeVerdicts {
 	/**
 	 * One move, blocked when its guard refuses the reader.
 	 *
-	 * @param array<string, mixed> $item   The move as listed.
-	 * @param array<string, mixed> $object The object payload.
-	 * @param string               $userId The reader.
-	 * @param list<string>         $declared The input fields the edge declares.
+	 * @param array<string, mixed>  $item The move as listed.
+	 * @param LifecycleEdgeQuestion $move The question about this move.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function markOne(array $item, array $object, string $userId, array $declared): array {
+	private function markOne(array $item, LifecycleEdgeQuestion $move): array {
 		$requires = trim((string)($item['requires'] ?? ''));
 		if ($requires === '') {
 			return $item;
@@ -91,12 +88,12 @@ class LifecycleEdgeVerdicts {
 
 		try {
 			$guard  = $this->guards->resolve($requires);
-			$item   = $this->withAnsweredInputs(guard: $guard, item: $item, object: $object, userId: $userId, declared: $declared);
-			$result = $guard->check(
-				object: $object,
-				action: (string)($item['action'] ?? ''),
-				userId: $userId
-			);
+			$inputs = $this->answeredInputs(guard: $guard, move: $move);
+			if ($inputs !== null) {
+				$item['inputs'] = $inputs;
+			}
+
+			$result = $guard->check(object: $move->object, action: $move->action(), userId: $move->userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[LifecycleEdgeVerdicts] Guard could not be asked for a listed move; the move stays as listed.',
@@ -105,6 +102,18 @@ class LifecycleEdgeVerdicts {
 			return $item;
 		}
 
+		return $this->withVerdict(item: $item, result: $result);
+	}//end markOne()
+
+	/**
+	 * The move as listed when the guard allows it, else blocked with the guard's message as its description.
+	 *
+	 * @param array<string, mixed> $item   The move as listed.
+	 * @param GuardResult          $result The guard's answer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withVerdict(array $item, GuardResult $result): array {
 		if ($result->isAllowed() === true) {
 			return $item;
 		}
@@ -116,29 +125,38 @@ class LifecycleEdgeVerdicts {
 		}
 
 		return $item;
-	}//end markOne()
+	}//end withVerdict()
 
 	/**
-	 * The move with the inputs its guard answers for this object, when the guard answers any.
+	 * The inputs the move's guard answers for this object in the published shape, or null when it answers none.
 	 *
-	 * @param LifecycleGuardInterface $guard    The edge's guard.
-	 * @param array<string, mixed>    $item     The move as listed.
-	 * @param array<string, mixed>    $object   The object payload.
-	 * @param string                  $userId   The reader.
-	 * @param list<string>            $declared The input fields the edge declares.
+	 * @param LifecycleGuardInterface $guard The edge's guard.
+	 * @param LifecycleEdgeQuestion   $move  The question about this move.
 	 *
-	 * @return array<string, mixed>
+	 * @return list<array<string, mixed>>|null
 	 */
-	private function withAnsweredInputs(LifecycleGuardInterface $guard, array $item, array $object, string $userId, array $declared): array {
+	private function answeredInputs(LifecycleGuardInterface $guard, LifecycleEdgeQuestion $move): ?array {
 		if ($guard instanceof LifecycleInputsInterface === false) {
-			return $item;
+			return null;
 		}
 
-		$answered = $guard->inputsFor(object: $object, action: (string)($item['action'] ?? ''), userId: $userId);
+		$answered = $guard->inputsFor(object: $move->object, action: $move->action(), userId: $move->userId);
 		if ($answered === null) {
-			return $item;
+			return null;
 		}
 
+		return $this->publishedInputs(answered: $answered, declared: $move->declaredInputs());
+	}//end answeredInputs()
+
+	/**
+	 * The answered inputs in the published shape, leaving out each one the edge does not declare.
+	 *
+	 * @param array<int, mixed> $answered The inputs the guard answered.
+	 * @param list<string>      $declared The input fields the edge declares.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function publishedInputs(array $answered, array $declared): array {
 		$inputs = [];
 		foreach ($answered as $input) {
 			$published = $this->publishedInput(input: $input, declared: $declared);
@@ -147,9 +165,8 @@ class LifecycleEdgeVerdicts {
 			}
 		}
 
-		$item['inputs'] = $inputs;
-		return $item;
-	}//end withAnsweredInputs()
+		return $inputs;
+	}//end publishedInputs()
 
 	/**
 	 * One answered input in the published shape, or null when the edge does not declare its field.
