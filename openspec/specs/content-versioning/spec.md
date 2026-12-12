@@ -509,7 +509,6 @@ request id that is also in the log entry holding the exception.
 - **GIVEN** record `contract-7` locked by another user
 - **WHEN** the editor calls the revert route
 - **THEN** the answer is 423 with "This record is locked by someone else." and nothing about who or why beyond that sentence
-- @e2e exclude {API contract; covered by RevertControllerTest in task 2.1}
 
 ### Requirement: A draft can be previewed on an outside site through an expiring link
 
@@ -526,14 +525,12 @@ answering after the expiry or a revocation.
 - **WHEN** a web editor on the Drafts tab chooses Preview
 - **THEN** a new tab opens the website URL with the draft's uuid, `herziening` and a token
 - **AND** the website's call to the access link route with that token returns the draft's title, not the published one
-- @e2e exclude {specified only; task 5.2 adds the preview check to tests/e2e/record-drafts.spec.ts}
 
 #### Scenario: An expired preview link shows nothing
 
 - **GIVEN** a preview link created with an expiry of one hour
 - **WHEN** the website calls the access link route two hours later
 - **THEN** the response is 404
-- @e2e exclude {specified only; task 4.2 adds the API test}
 
 ### Requirement: Drafts are managed on the object page
 
@@ -548,7 +545,6 @@ compare with the published version, preview, promote and discard a draft.
 - **THEN** the permit's published status is `in_behandeling`
 - **AND** the draft no longer appears in the tab
 - **AND** a colleague who opened the permit before promotion saw status `nieuw`
-- @e2e exclude {specified only; task 5.1 adds tests/e2e/record-drafts.spec.ts}
 
 ### Requirement: Drafts never appear as objects in lists or search
 
@@ -563,7 +559,6 @@ changing which objects are returned.
 - **WHEN** a caseworker lists the schema with and without `_drafts=true`
 - **THEN** both lists contain the same 40 objects
 - **AND** with `_drafts=true` the three objects carry their draft keys in `@self.drafts`
-- @e2e exclude {specified only; task 2.3 adds the API test}
 
 ## Current Implementation Status
 - **Implemented:**

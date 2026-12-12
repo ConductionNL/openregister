@@ -47,7 +47,6 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start registers a new client at a per-instance provider's server and a later step fails
 - **THEN** the client credential that start minted is deleted, its stored secret first
 - **AND** a client the start reused rather than minted is left in place
-- @e2e exclude a registration that succeeds and a later step that then fails needs a per-instance server that registers clients; asserted by CredentialOauth2ControllerTest::testAStartThatFailsAfterMintingAClientRemovesIt and ::testAFailedStartLeavesAClientItDidNotMintAlone
 
 #### Scenario: A start that fails after storing its state withdraws it
 
@@ -94,7 +93,6 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 - **WHEN** the callback receives a code with a valid state
 - **THEN** exactly one credential exists for that provider and account, with status `active`
 - **AND** the browser is redirected to the return URL declared at start
-- @e2e exclude needs a provider that issues a real authorization code; asserted by CredentialOauth2ControllerTest::testASuccessfulCallbackRedirectsToTheReturnUrlDeclaredAtStart and OAuth2ConnectServiceGoldenTest::testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential
 
 #### Scenario: A failed exchange leaves nothing behind
 
@@ -112,7 +110,6 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 When a verified-shape `state` names a callback URL that is not this instance's own, the handler SHALL act as a relay: it SHALL forward the authorization code and the `state` unchanged to that URL and SHALL NOT contact the token endpoint, SHALL NOT resolve a client, and SHALL NOT mint anything. It SHALL forward only to a target whose origin appears on the instance's administrator-managed relay allow-list, and whose path is the callback path of this application. Any other target SHALL be refused.
 
-`@e2e exclude relay forwarding needs two instances; asserted by PHPUnit on the controller, including the allow-list refusal`
 
 #### Scenario: A relay forwards to an allow-listed tenant
 
@@ -141,7 +138,6 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 - **WHEN** a credential in `relink_needed` is re-authorised
 - **THEN** the same credential id is now `active` with a fresh token set
 - **AND** no second credential was created for the same account
-- @e2e exclude completing a reconnect needs a provider that issues a real code (the Reconnect start onto the same id is tested in tests/e2e/ci/oauth2-connections-panel.spec.ts); asserted by OAuth2ReauthorisationTest::testReauthorisingKeepsTheCredentialIdAndMintsNothingNew and OAuth2ConnectServiceGoldenTest::testAReauthorisationOverwritesInPlaceAndKeepsTheStoredClient
 
 #### Scenario: A caller cannot re-authorise a credential they do not manage
 
@@ -159,7 +155,6 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 
 - **WHEN** a connection for a provider with a revoke endpoint is disconnected
 - **THEN** the revoke request is made and the stored secret is then removed
-- @e2e exclude needs a stored token at a provider with a reachable revoke endpoint; asserted by CredentialOauth2ControllerTest::testDisconnectRevokesUpstreamThenDisablesLocally and OAuth2UpstreamRevokerTest::testRevokesStoredAccessToken
 
 #### Scenario: An unreachable provider still disables the connection locally
 
