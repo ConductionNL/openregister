@@ -145,6 +145,7 @@ class ObjectDateEventBuilder {
 			$this->headerLines(occurrence: $occurrence, data: $data),
 			$this->timingLines(span: $span, timeZone: $occurrence->timeZone),
 			$this->bodyLines(occurrence: $occurrence),
+			$this->locationLines(declaration: $occurrence->declaration, data: $data),
 			$this->attendeeLines(occurrence: $occurrence, data: $data),
 			$this->alarmLines(declaration: $occurrence->declaration)
 		);
@@ -211,6 +212,29 @@ class ObjectDateEventBuilder {
 			'URL:' . $this->objectUrl(object: $occurrence->object, schemaId: $occurrence->schemaId),
 		];
 	}//end bodyLines()
+
+	/**
+	 * The LOCATION line, when the date names a location property and the object fills it with text.
+	 *
+	 * @param ObjectDateDeclaration $declaration The date declaration.
+	 * @param array<string, mixed>  $data        The object data.
+	 *
+	 * @return array<int, string> The line, or none.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md
+	 */
+	private function locationLines(ObjectDateDeclaration $declaration, array $data): array {
+		if ($declaration->locationProperty === null) {
+			return [];
+		}
+
+		$location = $this->nonBlank(value: ($data[$declaration->locationProperty] ?? null));
+		if ($location === null) {
+			return [];
+		}
+
+		return ['LOCATION:' . $this->writer->escapeText(value: $location)];
+	}//end locationLines()
 
 	/**
 	 * The stable UID for one object date.

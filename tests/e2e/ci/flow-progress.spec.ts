@@ -18,6 +18,8 @@
  * `php /path/to/occ`) or `NC_CONTAINER` (docker exec as www-data). Without
  * either it skips, and says so.
  *
+ * @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
+ *
  * HERMETIC BY CONSTRUCTION. The spec makes its own flow and deletes it,
  * which removes its runs; the tasks the runs made are closed by that delete.
  */
@@ -137,7 +139,8 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 				description: 'Created by the flow-progress e2e spec.',
 				trigger: 'manual',
 				enabled: true,
-				nodes: [ask('check', '2026-01-01'), ask('decide', '+30 days')],
+				// The last step ends the flow on purpose: a dead end without `exit` is refused as not runnable.
+				nodes: [ask('check', '2026-01-01'), { ...ask('decide', '+30 days'), exit: true }],
 				edges: [{ id: 'e1', from: 'check', to: 'decide' }],
 			},
 		})
@@ -180,6 +183,7 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 	test.describe('the page', () => {
 		test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 900 } })
 
+		// @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
 		test('shows the counts and links the overdue work to the inbox', async ({ page }) => {
 			await page.goto(`/index.php/apps/openregister/flows/${flowId}/progress`, { waitUntil: 'domcontentloaded' })
 			await expect(page.getByTestId('flow-progress-title')).toBeVisible({ timeout: 30_000 })

@@ -5,30 +5,30 @@ status: done
 # register-service-extensions Specification
 
 ## Purpose
-Exposes serialized `RegisterService` query methods (`findAllSerialized` and `findSerialized`) that apply `_extend` transformations so DI callers get the same payload as the `RegistersController::index()` endpoint. Supports expanding schema IDs into full schema objects and attaching per-schema `@self.stats` object counts, while retaining orphan schema IDs in place on hydration failure, ignoring unknown `_extend` keys silently, and keeping the `Register` entity's serialization ID-only. The expansion logic moves out of the controller into a dedicated `RegisterSerializer` under the `OCA\OpenRegister\Service\Serializer` namespace.
+Exposes serialized `RegisterService` query methods (`searchRegistersSerialized` and `findSerialized`) that apply `_extend` transformations so DI callers get the same payload as the `RegistersController::index()` endpoint. Supports expanding schema IDs into full schema objects and attaching per-schema `@self.stats` object counts, while retaining orphan schema IDs in place on hydration failure, ignoring unknown `_extend` keys silently, and keeping the `Register` entity's serialization ID-only. The expansion logic moves out of the controller into a dedicated `RegisterSerializer` under the `OCA\OpenRegister\Service\Serializer` namespace.
 
 ## Requirements
 
 ### Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`
 
-`RegisterService` MUST provide `findAllSerialized(...)` and `findSerialized($id, ...)` methods that return arrays of register data with all requested `_extend` transformations applied. These methods MUST produce the same per-register payload that the `RegistersController::index()` endpoint returns for equivalent inputs, with one documented exception: orphan schema IDs are retained (see "Missing schema ID" requirement below).
+`RegisterService` MUST provide `searchRegistersSerialized(RegisterSearch, ...)` and `findSerialized($id, ...)` methods that return arrays of register data with all requested `_extend` transformations applied. These methods MUST produce the same per-register payload that the `RegistersController::index()` endpoint returns for equivalent inputs, with one documented exception: orphan schema IDs are retained (see "Missing schema ID" requirement below).
 
 The entity-returning methods `findAll()` and `find()` MUST keep their current signatures and entity return types; `_extend` has no effect when called through them (it is declared for signature compatibility only).
 
 #### Scenario: DI caller requests expanded schemas
 
 - **GIVEN** a register with schema IDs `[1, 2, 3]` persisted in the database
-- **WHEN** a DI caller invokes `$registerService->findAllSerialized(_extend: ['schemas'])`
+- **WHEN** a DI caller invokes `$registerService->searchRegistersSerialized(new RegisterSearch(query: ListQuery::unbounded(), extend: ['schemas']))`
 - **THEN** the returned array's `schemas` field MUST contain three schema objects (each with `id`, `title`, and the other fields `Schema::jsonSerialize()` produces), not an array of IDs
 - **AND** each schema object MUST be retrieved via `SchemaMapper::find()` with `_multitenancy: false`
-- @e2e exclude {no screen: RegisterService::findAllSerialized() expanding schema ids is a PHP contract for DI callers, no page in src/ calls it or shows its return value; asserted by RegisterServiceSerializedGoldenTest::testFindAllSerializedPassesTheQueryThroughAndCountsPerRegister and RegisterServiceSerializedGoldenTest::testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans and RegisterSerializerTest::testExtendSchemasReplacesIdsWithObjects}
+- @e2e exclude {no screen: RegisterService::searchRegistersSerialized() expanding schema ids is a PHP contract for DI callers, no page in src/ calls it or shows its return value; asserted by RegisterServiceSerializedGoldenTest::testSearchRegistersSerializedPassesTheQueryThroughAndCountsPerRegister and RegisterServiceSerializedGoldenTest::testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans and RegisterSerializerTest::testExtendSchemasReplacesIdsWithObjects}
 
 #### Scenario: DI caller omits `_extend`
 
-- **WHEN** a DI caller invokes `$registerService->findAllSerialized()` (no `_extend`)
+- **WHEN** a DI caller invokes `$registerService->searchRegistersSerialized(new RegisterSearch(ListQuery::unbounded()))` (no `_extend`)
 - **THEN** the returned array's `schemas` field MUST be the ID array exactly as produced by `Register::jsonSerialize()` — no expansion applied
 - **AND** no additional database queries (beyond the register fetch) MUST be issued
-- @e2e exclude {no screen: RegisterService::findAllSerialized() without _extend is a PHP DI-caller contract and its query count is invisible in the browser; asserted by RegisterSerializerTest::testNoExtendKeepsSchemasAsIds and RegisterSerializerStatsCharacterisationTest::testSerializeManyWithoutExtendKeepsIds and RegisterServiceFindAllGoldenTest::testFindAllSerializedHandsTheMapperTheQuery}
+- @e2e exclude {no screen: RegisterService::searchRegistersSerialized() without _extend is a PHP DI-caller contract and its query count is invisible in the browser; asserted by RegisterSerializerTest::testNoExtendKeepsSchemasAsIds and RegisterSerializerStatsCharacterisationTest::testSerializeManyWithoutExtendKeepsIds and RegisterServiceFindAllGoldenTest::testSearchRegistersSerializedHandsTheMapperTheQuery}
 
 #### Scenario: Entity-returning `findAll` is unaffected
 
@@ -120,7 +120,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 
 ### Requirement: Controller SHALL delegate `_extend` handling to the service
 
-`RegistersController::index()` MUST obtain its final response body via `RegisterService::findAllSerialized(...)` (or the equivalent injected serializer path). The controller MUST NOT contain inline schema-expansion logic or inline per-schema stats loops.
+`RegistersController::index()` MUST obtain its final response body via `RegisterService::searchRegistersSerialized(...)` (or the equivalent injected serializer path). The controller MUST NOT contain inline schema-expansion logic or inline per-schema stats loops.
 
 #### Scenario: HTTP endpoint response shape is preserved for the happy path
 
