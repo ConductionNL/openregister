@@ -115,6 +115,22 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * An organisation that became the default itself as it was created is not
+	 * written a second time for its members.
+	 *
+	 * @return void
+	 */
+	public function testANewOrganisationThatIsTheDefaultIsNotWrittenAgain(): void {
+		$this->insertsAsNew();
+		$this->default = self::organisation('new-uuid', 'Gemeente', 'gemeente', []);
+		$this->mapper->expects($this->never())->method('update');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], false);
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
 	public function testMembersAlreadyInTheDefaultOrganisationWriteNothing(): void {
 		$this->insertsAsNew();
 		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['pieter']);
