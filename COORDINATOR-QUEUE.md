@@ -13298,3 +13298,4 @@ NOTE (cov-unit-n2, 2026-12-12T09:44:22Z) openregister main unit suite: 6 tests s
 - 2026-12-12T10:01Z refresh-n1 SUPERSEDED-OR-DECISION launchpad#3924: Release 1.1.40-unstable is behind main, which already carries 1.2.0-dev.0. [skip ci]
 - 2026-12-12T10:01Z refresh-n1 SUPERSEDED-OR-DECISION thematiq#1962: Release 1.2.27 is behind main, which already carries 1.3.0-dev.0. [skip ci]
 - 2026-12-12T10:01Z refresh-n1 SUPERSEDED-OR-DECISION thematiq#3214: Release 1.2.65-unstable is behind main, which already carries 1.3.0-dev.0. [skip ci]
+- 2026-12-12T10:03Z or-unit-U15 frontend: PR 14931 files src/store/modules/quality.js src/sidebars/logs/SearchTrailSideBar.vue src/views/search/bulkEdit.js js size15 12.71%->10.92% cc5 12.69%->12.27% if 5.52%->5.08%; vue size15 11.64%->11.24% cc5 6.35%->6.25% [skip ci]
