@@ -14657,3 +14657,4 @@ MERGE PLEASE openregister#15377 follow-up (cov-unit-d1): branch now also drops @
 - 2026-12-12T20:51Z or-unit-U10 paused: 134 unit PRs open [skip ci]
 - 2026-12-12T20:51Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) after 14356 lands [skip ci]
 - 2026-12-12T20:53:23Z DONE (ovf-d1) pw-local-4 finding 'pipelinq quote line rows show the line id as their title': pipelinq#5127 merged (847b23f4), salesQuoteLine named '{{ name | product | description }}'; existing lines get their name on next save. Not live-checked. [skip ci]
+- 2026-12-12T20:53:48Z TAKEN (ovf-d1) cov-pw-d2 NOTE dossiq e2e 'reader' principal fixture in ci-seed.sh. Lease xrepo-dossiq-e2e-reader-principal. [skip ci]
