@@ -90,3 +90,4 @@ WHY lean-minimal NEVER ENGAGED (checker run on main 4aefee35, official nextcloud
 - Fix it the way perf/lean-api-bootstrap-local does: read the config safely before boot (define what apps.config.php needs, or evaluate it the way base.php does).
 - Add a debug response header, for example X-OpenRegister-Lean-Reason, naming why a request fell back (config unreadable, upgrade pending, listener manifest, apps path, other). The benchmark runner can then report it.
 - Even step 1 already lifts throughput and Apdex clearly on the benchmark. The minimal boot is the lever that should reach the next load band.
+ When the bootstrap lands, add a line to the lean guide: on the official Nextcloud image, apps.config.php needs Nextcloud loaded, and earlier versions silently fell back to step 1 there; the X-OpenRegister-Lean-Reason header shows why a request fell back. Post MEASURE PLEASE with the FULL main sha. The benchmark counts the reason header per operation.
