@@ -98,11 +98,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function evidence(string $verb, string $uid, ?string $objectUuid, ?int $registerId, ?int $schemaId): ?array {
-		if ($this->permissions === null || $this->catalog === null || $this->catalogue === null) {
-			return null;
-		}
-
-		if ($this->catalogue->isGrantable(verb: $verb) === false) {
+		if ($this->isAnswerable(verb: $verb) === false) {
 			return null;
 		}
 
@@ -112,22 +108,71 @@ class MandateEvidence implements MandateEvidenceInterface {
 			return null;
 		}
 
-		$register = $object?->getRegister();
-		if ($register === null && $registerId !== null) {
-			$register = (string)$registerId;
+		$ask = (new PermissionAsk(schema: $schema, action: $verb))
+			->askedBy(userId: $uid, objectOwner: null)
+			->about(object: $object, register: $this->registerOf(object: $object, registerId: $registerId));
+
+		return $this->evidenceFor(ask: $ask);
+	}//end evidence()
+
+	/**
+	 * Whether the question can be asked at all: every collaborator is wired
+	 * and the catalogue knows the verb as grantable.
+	 *
+	 * @param string $verb The verb asked.
+	 *
+	 * @return bool True when the question can be answered.
+	 */
+	private function isAnswerable(string $verb): bool {
+		if ($this->permissions === null || $this->catalog === null) {
+			return false;
 		}
 
-		$holds = $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $verb))
-				->askedBy(userId: $uid, objectOwner: null)
-				->about(object: $object, register: $register)
-		);
-		if ($holds !== true) {
+		return $this->isGrantable(verb: $verb);
+	}//end isAnswerable()
+
+	/**
+	 * The evidence of a grant the person holds, or null when the permission
+	 * check refuses the ask.
+	 *
+	 * @param PermissionAsk $ask The person's ask about the schema and subject.
+	 *
+	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string}|null The evidence, or null.
+	 */
+	private function evidenceFor(PermissionAsk $ask): ?array {
+		if ($this->permissions?->hasPermission(ask: $ask) !== true) {
 			return null;
 		}
 
-		return $this->provenance(verb: $verb, uid: $uid, schema: $schema, object: $object);
-	}//end evidence()
+		return $this->provenance(ask: $ask);
+	}//end evidenceFor()
+
+	/**
+	 * The register the check runs in: the subject's, else the named one.
+	 *
+	 * @param ObjectEntity|null $object     The subject.
+	 * @param int|null          $registerId The register named by the caller.
+	 *
+	 * @return string|null The register, or null when neither names one.
+	 */
+	private function registerOf(?ObjectEntity $object, ?int $registerId): ?string {
+		return $object?->getRegister() ?? $this->idOrNull(id: $registerId);
+	}//end registerOf()
+
+	/**
+	 * A named id as the string the entities carry.
+	 *
+	 * @param int|null $id The id.
+	 *
+	 * @return string|null The id as a string, or null when none is named.
+	 */
+	private function idOrNull(?int $id): ?string {
+		if ($id === null) {
+			return null;
+		}
+
+		return (string)$id;
+	}//end idOrNull()
 
 	/**
 	 * The task's subject object, read without the caller's rights: the
@@ -153,11 +198,8 @@ class MandateEvidence implements MandateEvidenceInterface {
 			_rbac: false,
 			_multitenancy: false
 		);
-		if ($object === null) {
-			throw new RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
-		}
 
-		return $object;
+		return $object ?? throw new RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
 	}//end subjectOf()
 
 	/**
@@ -169,12 +211,8 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * @return Schema|null The schema, or null when neither names one.
 	 */
 	private function schemaOf(?int $schemaId, ?ObjectEntity $object): ?Schema {
-		$id = $object?->getSchema();
-		if (($id === null || $id === '') && $schemaId !== null) {
-			$id = (string)$schemaId;
-		}
-
-		if ($id === null || $id === '') {
+		$id = $this->schemaIdOf(schemaId: $schemaId, object: $object);
+		if ($id === '') {
 			return null;
 		}
 
@@ -182,52 +220,78 @@ class MandateEvidence implements MandateEvidenceInterface {
 	}//end schemaOf()
 
 	/**
+	 * The id of the schema the check runs against: the subject's when it
+	 * names one, else the named one.
+	 *
+	 * @param int|null          $schemaId The schema named when there is no subject.
+	 * @param ObjectEntity|null $object   The subject.
+	 *
+	 * @return string The schema id, or an empty string when neither names one.
+	 */
+	private function schemaIdOf(?int $schemaId, ?ObjectEntity $object): string {
+		$id = (string)$object?->getSchema();
+		if ($id !== '') {
+			return $id;
+		}
+
+		return (string)$schemaId;
+	}//end schemaIdOf()
+
+	/**
 	 * What granted the verb: the rule the provenance names, or the app that
 	 * decided its own verb.
 	 *
-	 * @param string            $verb   The verb.
-	 * @param string            $uid    The person.
-	 * @param Schema            $schema The schema.
-	 * @param ObjectEntity|null $object The subject.
+	 * @param PermissionAsk $ask The ask the permission check granted.
 	 *
 	 * @return array{verb: string, source: string, rule: mixed, until: string|null, app?: string} The evidence.
 	 */
-	private function provenance(string $verb, string $uid, Schema $schema, ?ObjectEntity $object): array {
+	private function provenance(PermissionAsk $ask): array {
+		$verb   = $ask->action;
 		$record = ($this->permissions?->provenanceFor(
-			request: new ProvenanceRequest(schema: $schema, actions: [$verb], userId: $uid, object: $object)
+			request: new ProvenanceRequest(schema: $ask->schema, actions: [$verb], userId: (string)$ask->userId, object: $ask->object)
 		)[$verb] ?? []);
 
 		if (($record['granted'] ?? false) === true) {
-			$rule = ($record['role'] ?? null) ?? ($record['rule'] ?? null);
-
 			return [
 				'verb' => $verb,
 				'source' => (string)($record['source'] ?? 'none'),
-				'rule' => $rule,
+				'rule' => ($record['role'] ?? null) ?? ($record['rule'] ?? null),
 				'until' => $this->untilOf(rule: ($record['rule'] ?? null)),
 			];
 		}
 
 		// Granted by hasPermission yet named by no rule in the cascade: an
 		// app decided its own verb through its vote, or nothing narrowed it.
-		$declaration = $this->catalogue?->declarationFor(verb: $verb);
-		if ($declaration !== null && ($declaration['canonical'] ?? true) === false) {
-			return [
-				'verb' => $verb,
-				'source' => self::SOURCE_CUSTOM,
-				'rule' => null,
-				'until' => null,
-				'app' => (string)($declaration['app'] ?? ''),
-			];
-		}
-
-		return [
+		return $this->customEvidence(verb: $verb) ?? [
 			'verb' => $verb,
 			'source' => (string)($record['source'] ?? 'none'),
 			'rule' => null,
 			'until' => null,
 		];
 	}//end provenance()
+
+	/**
+	 * The evidence of a verb an app declared and decided through its own
+	 * vote, or null when the verb is canonical or undeclared.
+	 *
+	 * @param string $verb The verb.
+	 *
+	 * @return array{verb: string, source: string, rule: null, until: null, app: string}|null The evidence, or null.
+	 */
+	private function customEvidence(string $verb): ?array {
+		$declaration = $this->catalogue?->declarationFor(verb: $verb);
+		if ($declaration === null || ($declaration['canonical'] ?? true) !== false) {
+			return null;
+		}
+
+		return [
+			'verb' => $verb,
+			'source' => self::SOURCE_CUSTOM,
+			'rule' => null,
+			'until' => null,
+			'app' => (string)($declaration['app'] ?? ''),
+		];
+	}//end customEvidence()
 
 	/**
 	 * The end date a grant entry carries, when it carries one.
