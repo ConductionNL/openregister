@@ -3606,7 +3606,19 @@
         "No session": "Aucune session",
         "No active user session": "Aucune session utilisateur active",
         "sender parameter is required": "Le paramètre sender est requis",
-        "mailAccountId and mailMessageId are required": "mailAccountId et mailMessageId sont requis"
+        "mailAccountId and mailMessageId are required": "mailAccountId et mailMessageId sont requis",
+        "A bundle needs a type.": "Un paquet a besoin d'un type.",
+        "An install needs a type.": "Une installation a besoin d'un type.",
+        "An install needs a repo and a path.": "Une installation a besoin d'un dépôt et d'un chemin.",
+        "A publish needs a type, repo and path.": "Une publication a besoin d'un type, d'un dépôt et d'un chemin.",
+        "A trust update needs a field or a trustKey.": "Une mise à jour de confiance a besoin d'un champ ou d'une trustKey.",
+        "Discovery needs a topic.": "La découverte a besoin d'un sujet.",
+        "A fetch needs a repo and a path.": "Une récupération a besoin d'un dépôt et d'un chemin.",
+        "The body must be JSON.": "Le corps doit être du JSON.",
+        "The body is larger than 1 MB.": "Le corps dépasse 1 Mo.",
+        "A test run needs a flowId.": "Un essai a besoin d'un flowId.",
+        "Send either ids or filters, not both": "Envoyez ids ou filters, pas les deux",
+        "A scope is required": "Une portée est requise"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

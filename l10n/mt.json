@@ -3609,7 +3609,19 @@
         "No session": "L-ebda sessjoni",
         "No active user session": "L-ebda sessjoni attiva tal-utent",
         "sender parameter is required": "Il-parametru sender huwa meħtieġ",
-        "mailAccountId and mailMessageId are required": "mailAccountId u mailMessageId huma meħtieġa"
+        "mailAccountId and mailMessageId are required": "mailAccountId u mailMessageId huma meħtieġa",
+        "A bundle needs a type.": "Pakkett jeħtieġ tip.",
+        "An install needs a type.": "Installazzjoni teħtieġ tip.",
+        "An install needs a repo and a path.": "Installazzjoni teħtieġ repożitorju u mogħdija.",
+        "A publish needs a type, repo and path.": "Pubblikazzjoni teħtieġ tip, repożitorju u mogħdija.",
+        "A trust update needs a field or a trustKey.": "Aġġornament tal-fiduċja jeħtieġ qasam jew trustKey.",
+        "Discovery needs a topic.": "L-iskoperta teħtieġ suġġett.",
+        "A fetch needs a repo and a path.": "Ġbir jeħtieġ repożitorju u mogħdija.",
+        "The body must be JSON.": "Il-korp irid ikun JSON.",
+        "The body is larger than 1 MB.": "Il-korp huwa akbar minn 1 MB.",
+        "A test run needs a flowId.": "Tħaddim ta' prova jeħtieġ flowId.",
+        "Send either ids or filters, not both": "Ibgħat jew ids jew filters, mhux it-tnejn",
+        "A scope is required": "Hija meħtieġa firxa"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

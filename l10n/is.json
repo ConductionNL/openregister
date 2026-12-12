@@ -3603,7 +3603,19 @@
         "No session": "Engin seta",
         "No active user session": "Engin virk notandaseta",
         "sender parameter is required": "Færibreytan sender er nauðsynleg",
-        "mailAccountId and mailMessageId are required": "mailAccountId og mailMessageId eru nauðsynleg"
+        "mailAccountId and mailMessageId are required": "mailAccountId og mailMessageId eru nauðsynleg",
+        "A bundle needs a type.": "Pakki þarf tegund.",
+        "An install needs a type.": "Uppsetning þarf tegund.",
+        "An install needs a repo and a path.": "Uppsetning þarf geymslu og slóð.",
+        "A publish needs a type, repo and path.": "Útgáfa þarf tegund, geymslu og slóð.",
+        "A trust update needs a field or a trustKey.": "Traustuppfærsla þarf reit eða trustKey.",
+        "Discovery needs a topic.": "Uppgötvun þarf efni.",
+        "A fetch needs a repo and a path.": "Sókn þarf geymslu og slóð.",
+        "The body must be JSON.": "Meginmálið verður að vera JSON.",
+        "The body is larger than 1 MB.": "Meginmálið er stærra en 1 MB.",
+        "A test run needs a flowId.": "Prufukeyrsla þarf flowId.",
+        "Send either ids or filters, not both": "Sendu annaðhvort ids eða filters, ekki hvort tveggja",
+        "A scope is required": "Umfang er nauðsynlegt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

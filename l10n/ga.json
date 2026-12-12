@@ -3612,7 +3612,19 @@
         "No session": "Gan seisiún",
         "No active user session": "Níl aon seisiún úsáideora gníomhach",
         "sender parameter is required": "Tá an paraiméadar sender ag teastáil",
-        "mailAccountId and mailMessageId are required": "Tá mailAccountId agus mailMessageId ag teastáil"
+        "mailAccountId and mailMessageId are required": "Tá mailAccountId agus mailMessageId ag teastáil",
+        "A bundle needs a type.": "Teastaíonn cineál ó bheart.",
+        "An install needs a type.": "Teastaíonn cineál ó shuiteáil.",
+        "An install needs a repo and a path.": "Teastaíonn stór agus cosán ó shuiteáil.",
+        "A publish needs a type, repo and path.": "Teastaíonn cineál, stór agus cosán ó fhoilsiú.",
+        "A trust update needs a field or a trustKey.": "Teastaíonn réimse nó trustKey ó nuashonrú iontaobhais.",
+        "Discovery needs a topic.": "Teastaíonn ábhar ó fhionnachtain.",
+        "A fetch needs a repo and a path.": "Teastaíonn stór agus cosán ó fháil.",
+        "The body must be JSON.": "Caithfidh an corp a bheith ina JSON.",
+        "The body is larger than 1 MB.": "Tá an corp níos mó ná 1 MB.",
+        "A test run needs a flowId.": "Teastaíonn flowId ó rith tástála.",
+        "Send either ids or filters, not both": "Seol ids nó filters, ní an dá cheann",
+        "A scope is required": "Tá raon ag teastáil"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

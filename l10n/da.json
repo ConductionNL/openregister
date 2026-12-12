@@ -3603,7 +3603,19 @@
         "No session": "Ingen session",
         "No active user session": "Ingen aktiv brugersession",
         "sender parameter is required": "Parameteren sender er påkrævet",
-        "mailAccountId and mailMessageId are required": "mailAccountId og mailMessageId er påkrævet"
+        "mailAccountId and mailMessageId are required": "mailAccountId og mailMessageId er påkrævet",
+        "A bundle needs a type.": "En pakke skal have en type.",
+        "An install needs a type.": "En installation skal have en type.",
+        "An install needs a repo and a path.": "En installation skal have et repo og en sti.",
+        "A publish needs a type, repo and path.": "En udgivelse skal have type, repo og sti.",
+        "A trust update needs a field or a trustKey.": "En tillidsopdatering skal have et felt eller en trustKey.",
+        "Discovery needs a topic.": "Opdagelse kræver et emne.",
+        "A fetch needs a repo and a path.": "En hentning skal have et repo og en sti.",
+        "The body must be JSON.": "Brødteksten skal være JSON.",
+        "The body is larger than 1 MB.": "Brødteksten er større end 1 MB.",
+        "A test run needs a flowId.": "En testkørsel skal have et flowId.",
+        "Send either ids or filters, not both": "Send enten ids eller filters, ikke begge",
+        "A scope is required": "Et omfang er påkrævet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

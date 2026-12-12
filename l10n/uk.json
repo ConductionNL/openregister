@@ -3609,7 +3609,19 @@
         "No session": "Немає сеансу",
         "No active user session": "Немає активного сеансу користувача",
         "sender parameter is required": "Параметр sender обов'язковий",
-        "mailAccountId and mailMessageId are required": "mailAccountId і mailMessageId обов'язкові"
+        "mailAccountId and mailMessageId are required": "mailAccountId і mailMessageId обов'язкові",
+        "A bundle needs a type.": "Пакету потрібен тип.",
+        "An install needs a type.": "Встановленню потрібен тип.",
+        "An install needs a repo and a path.": "Встановленню потрібні репозиторій і шлях.",
+        "A publish needs a type, repo and path.": "Публікації потрібні тип, репозиторій і шлях.",
+        "A trust update needs a field or a trustKey.": "Оновленню довіри потрібне поле або trustKey.",
+        "Discovery needs a topic.": "Для пошуку потрібна тема.",
+        "A fetch needs a repo and a path.": "Для завантаження потрібні репозиторій і шлях.",
+        "The body must be JSON.": "Тіло має бути у форматі JSON.",
+        "The body is larger than 1 MB.": "Тіло більше за 1 МБ.",
+        "A test run needs a flowId.": "Пробному запуску потрібен flowId.",
+        "Send either ids or filters, not both": "Надішліть ids або filters, але не обидва",
+        "A scope is required": "Потрібна область"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

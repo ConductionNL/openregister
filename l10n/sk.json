@@ -3609,7 +3609,19 @@
         "No session": "Žiadna relácia",
         "No active user session": "Žiadna aktívna používateľská relácia",
         "sender parameter is required": "Parameter sender je povinný",
-        "mailAccountId and mailMessageId are required": "mailAccountId a mailMessageId sú povinné"
+        "mailAccountId and mailMessageId are required": "mailAccountId a mailMessageId sú povinné",
+        "A bundle needs a type.": "Balík potrebuje typ.",
+        "An install needs a type.": "Inštalácia potrebuje typ.",
+        "An install needs a repo and a path.": "Inštalácia potrebuje repozitár a cestu.",
+        "A publish needs a type, repo and path.": "Publikácia potrebuje typ, repozitár a cestu.",
+        "A trust update needs a field or a trustKey.": "Aktualizácia dôvery potrebuje pole alebo trustKey.",
+        "Discovery needs a topic.": "Vyhľadávanie potrebuje tému.",
+        "A fetch needs a repo and a path.": "Načítanie potrebuje repozitár a cestu.",
+        "The body must be JSON.": "Telo musí byť JSON.",
+        "The body is larger than 1 MB.": "Telo je väčšie ako 1 MB.",
+        "A test run needs a flowId.": "Skúšobné spustenie potrebuje flowId.",
+        "Send either ids or filters, not both": "Pošlite buď ids, alebo filters, nie oboje",
+        "A scope is required": "Rozsah je povinný"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

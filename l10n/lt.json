@@ -3606,7 +3606,19 @@
         "No session": "Nėra sesijos",
         "No active user session": "Nėra aktyvios naudotojo sesijos",
         "sender parameter is required": "Parametras sender yra privalomas",
-        "mailAccountId and mailMessageId are required": "mailAccountId ir mailMessageId yra privalomi"
+        "mailAccountId and mailMessageId are required": "mailAccountId ir mailMessageId yra privalomi",
+        "A bundle needs a type.": "Paketui reikia tipo.",
+        "An install needs a type.": "Diegimui reikia tipo.",
+        "An install needs a repo and a path.": "Diegimui reikia saugyklos ir kelio.",
+        "A publish needs a type, repo and path.": "Publikavimui reikia tipo, saugyklos ir kelio.",
+        "A trust update needs a field or a trustKey.": "Pasitikėjimo atnaujinimui reikia lauko arba trustKey.",
+        "Discovery needs a topic.": "Atradimui reikia temos.",
+        "A fetch needs a repo and a path.": "Gavimui reikia saugyklos ir kelio.",
+        "The body must be JSON.": "Turinys turi būti JSON.",
+        "The body is larger than 1 MB.": "Turinys didesnis nei 1 MB.",
+        "A test run needs a flowId.": "Bandomajam vykdymui reikia flowId.",
+        "Send either ids or filters, not both": "Siųskite arba ids, arba filters, ne abu",
+        "A scope is required": "Aprėptis yra privaloma"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

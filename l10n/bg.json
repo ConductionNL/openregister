@@ -3603,7 +3603,19 @@
         "No session": "Няма сесия",
         "No active user session": "Няма активна потребителска сесия",
         "sender parameter is required": "Параметърът sender е задължителен",
-        "mailAccountId and mailMessageId are required": "mailAccountId и mailMessageId са задължителни"
+        "mailAccountId and mailMessageId are required": "mailAccountId и mailMessageId са задължителни",
+        "A bundle needs a type.": "Пакетът се нуждае от тип.",
+        "An install needs a type.": "Инсталацията се нуждае от тип.",
+        "An install needs a repo and a path.": "Инсталацията се нуждае от хранилище и път.",
+        "A publish needs a type, repo and path.": "Публикуването се нуждае от тип, хранилище и път.",
+        "A trust update needs a field or a trustKey.": "Обновяването на доверието се нуждае от поле или trustKey.",
+        "Discovery needs a topic.": "Откриването се нуждае от тема.",
+        "A fetch needs a repo and a path.": "Извличането се нуждае от хранилище и път.",
+        "The body must be JSON.": "Тялото трябва да е JSON.",
+        "The body is larger than 1 MB.": "Тялото е по-голямо от 1 MB.",
+        "A test run needs a flowId.": "Пробното изпълнение се нуждае от flowId.",
+        "Send either ids or filters, not both": "Изпратете ids или filters, не и двете",
+        "A scope is required": "Обхватът е задължителен"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

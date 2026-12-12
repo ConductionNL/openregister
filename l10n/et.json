@@ -3603,7 +3603,19 @@
         "No session": "Seanssi pole",
         "No active user session": "Aktiivset kasutajaseanssi pole",
         "sender parameter is required": "Parameeter sender on kohustuslik",
-        "mailAccountId and mailMessageId are required": "mailAccountId ja mailMessageId on kohustuslikud"
+        "mailAccountId and mailMessageId are required": "mailAccountId ja mailMessageId on kohustuslikud",
+        "A bundle needs a type.": "Pakett vajab tüüpi.",
+        "An install needs a type.": "Paigaldus vajab tüüpi.",
+        "An install needs a repo and a path.": "Paigaldus vajab repot ja rada.",
+        "A publish needs a type, repo and path.": "Avaldamine vajab tüüpi, repot ja rada.",
+        "A trust update needs a field or a trustKey.": "Usalduse uuendus vajab välja või trustKey väärtust.",
+        "Discovery needs a topic.": "Avastamine vajab teemat.",
+        "A fetch needs a repo and a path.": "Toomine vajab repot ja rada.",
+        "The body must be JSON.": "Sisu peab olema JSON.",
+        "The body is larger than 1 MB.": "Sisu on suurem kui 1 MB.",
+        "A test run needs a flowId.": "Testkäivitus vajab flowId väärtust.",
+        "Send either ids or filters, not both": "Saada kas ids või filters, mitte mõlemad",
+        "A scope is required": "Ulatus on kohustuslik"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

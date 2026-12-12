@@ -3603,7 +3603,19 @@
         "No session": "Ingen session",
         "No active user session": "Ingen aktiv användarsession",
         "sender parameter is required": "Parametern sender krävs",
-        "mailAccountId and mailMessageId are required": "mailAccountId och mailMessageId krävs"
+        "mailAccountId and mailMessageId are required": "mailAccountId och mailMessageId krävs",
+        "A bundle needs a type.": "Ett paket behöver en typ.",
+        "An install needs a type.": "En installation behöver en typ.",
+        "An install needs a repo and a path.": "En installation behöver ett repo och en sökväg.",
+        "A publish needs a type, repo and path.": "En publicering behöver typ, repo och sökväg.",
+        "A trust update needs a field or a trustKey.": "En förtroendeuppdatering behöver ett fält eller en trustKey.",
+        "Discovery needs a topic.": "Upptäckt behöver ett ämne.",
+        "A fetch needs a repo and a path.": "En hämtning behöver ett repo och en sökväg.",
+        "The body must be JSON.": "Innehållet måste vara JSON.",
+        "The body is larger than 1 MB.": "Innehållet är större än 1 MB.",
+        "A test run needs a flowId.": "En testkörning behöver ett flowId.",
+        "Send either ids or filters, not both": "Skicka antingen ids eller filters, inte båda",
+        "A scope is required": "Ett omfång krävs"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

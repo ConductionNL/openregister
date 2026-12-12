@@ -3883,7 +3883,19 @@
         "No session": "Geen sessie",
         "No active user session": "Geen actieve gebruikerssessie",
         "sender parameter is required": "Parameter sender is verplicht",
-        "mailAccountId and mailMessageId are required": "mailAccountId en mailMessageId zijn verplicht"
+        "mailAccountId and mailMessageId are required": "mailAccountId en mailMessageId zijn verplicht",
+        "A bundle needs a type.": "Een bundel heeft een type nodig.",
+        "An install needs a type.": "Een installatie heeft een type nodig.",
+        "An install needs a repo and a path.": "Een installatie heeft een repo en een pad nodig.",
+        "A publish needs a type, repo and path.": "Een publicatie heeft een type, repo en pad nodig.",
+        "A trust update needs a field or a trustKey.": "Een vertrouwenswijziging heeft een veld of een trustKey nodig.",
+        "Discovery needs a topic.": "Ontdekken heeft een onderwerp nodig.",
+        "A fetch needs a repo and a path.": "Ophalen heeft een repo en een pad nodig.",
+        "The body must be JSON.": "De body moet JSON zijn.",
+        "The body is larger than 1 MB.": "De body is groter dan 1 MB.",
+        "A test run needs a flowId.": "Een testrun heeft een flowId nodig.",
+        "Send either ids or filters, not both": "Stuur ids of filters, niet allebei",
+        "A scope is required": "Een scope is verplicht"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3603,7 +3603,19 @@
         "No session": "Oturum yok",
         "No active user session": "Etkin kullanıcı oturumu yok",
         "sender parameter is required": "sender parametresi gereklidir",
-        "mailAccountId and mailMessageId are required": "mailAccountId ve mailMessageId gereklidir"
+        "mailAccountId and mailMessageId are required": "mailAccountId ve mailMessageId gereklidir",
+        "A bundle needs a type.": "Bir paketin türü olmalıdır.",
+        "An install needs a type.": "Bir kurulumun türü olmalıdır.",
+        "An install needs a repo and a path.": "Bir kurulum için depo ve yol gerekir.",
+        "A publish needs a type, repo and path.": "Bir yayın için tür, depo ve yol gerekir.",
+        "A trust update needs a field or a trustKey.": "Bir güven güncellemesi için alan veya trustKey gerekir.",
+        "Discovery needs a topic.": "Keşif için konu gerekir.",
+        "A fetch needs a repo and a path.": "Bir getirme için depo ve yol gerekir.",
+        "The body must be JSON.": "Gövde JSON olmalıdır.",
+        "The body is larger than 1 MB.": "Gövde 1 MB'tan büyük.",
+        "A test run needs a flowId.": "Bir test çalıştırması için flowId gerekir.",
+        "Send either ids or filters, not both": "ids ya da filters gönderin, ikisini birden değil",
+        "A scope is required": "Bir kapsam gereklidir"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

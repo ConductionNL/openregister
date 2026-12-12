@@ -380,6 +380,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The configuration store's bundle, install, publish, trust, discovery and fetch
+	 * refusals, the webhook body refusals and the test-run and recompute request refusals
+	 * are keys in every backend locale, translated everywhere but English, with the
+	 * camelCase names they mention kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A bundle needs a type.',
+			'An install needs a type.',
+			'An install needs a repo and a path.',
+			'A publish needs a type, repo and path.',
+			'A trust update needs a field or a trustKey.',
+			'Discovery needs a topic.',
+			'A fetch needs a repo and a path.',
+			'The body must be JSON.',
+			'The body is larger than 1 MB.',
+			'A test run needs a flowId.',
+			'Send either ids or filters, not both',
+			'A scope is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The OAuth connection, configuration store, schema migration, suspended-run signal,
 	 * timeline admin, task note, duplicate reversal and session refusals are keys in every
 	 * backend locale, translated everywhere but English (#1904).

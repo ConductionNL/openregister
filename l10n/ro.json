@@ -3606,7 +3606,19 @@
         "No session": "Nicio sesiune",
         "No active user session": "Nicio sesiune de utilizator activă",
         "sender parameter is required": "Parametrul sender este obligatoriu",
-        "mailAccountId and mailMessageId are required": "mailAccountId și mailMessageId sunt obligatorii"
+        "mailAccountId and mailMessageId are required": "mailAccountId și mailMessageId sunt obligatorii",
+        "A bundle needs a type.": "Un pachet are nevoie de un tip.",
+        "An install needs a type.": "O instalare are nevoie de un tip.",
+        "An install needs a repo and a path.": "O instalare are nevoie de un depozit și o cale.",
+        "A publish needs a type, repo and path.": "O publicare are nevoie de tip, depozit și cale.",
+        "A trust update needs a field or a trustKey.": "O actualizare a încrederii are nevoie de un câmp sau de un trustKey.",
+        "Discovery needs a topic.": "Descoperirea are nevoie de un subiect.",
+        "A fetch needs a repo and a path.": "O preluare are nevoie de un depozit și o cale.",
+        "The body must be JSON.": "Corpul trebuie să fie JSON.",
+        "The body is larger than 1 MB.": "Corpul depășește 1 MB.",
+        "A test run needs a flowId.": "O rulare de test are nevoie de un flowId.",
+        "Send either ids or filters, not both": "Trimiteți fie ids, fie filters, nu pe amândouă",
+        "A scope is required": "Este necesar un domeniu"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {
