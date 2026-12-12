@@ -153,16 +153,11 @@ final class TermRule {
 			return null;
 		}
 
-		$entityType = trim((string) ($object['entityType'] ?? ''));
-		if ($entityType === '' || $entityType === 'OTHER') {
-			$entityType = null;
-		}
-
 		return new self(
 			[
 				'uuid'       => $uuid,
 				'list'       => $list,
-				'entityType' => $entityType,
+				'entityType' => self::entityType(object: $object),
 				'matchRules' => $matchRules,
 				'bases'      => array_values(array_map('strval', array_filter((array) ($object['bases'] ?? []), 'is_scalar'))),
 				'requestRef' => $requestRef,
@@ -197,6 +192,22 @@ final class TermRule {
 	public function covers(string $entityType): bool {
 		return $this->entityType === null || strcasecmp($this->entityType, $entityType) === 0;
 	}//end covers()
+
+	/**
+	 * The entity type a rule covers: null (any) when it names none or OTHER.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return string|null
+	 */
+	private static function entityType(array $object): ?string {
+		$entityType = trim((string) ($object['entityType'] ?? ''));
+		if ($entityType === '' || $entityType === 'OTHER') {
+			return null;
+		}
+
+		return $entityType;
+	}//end entityType()
 
 	/**
 	 * The request a rule is scoped to: null for an organisation-wide rule,
