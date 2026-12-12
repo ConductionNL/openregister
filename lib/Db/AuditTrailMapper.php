@@ -1127,37 +1127,58 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$own = ($this->db->inTransaction() === false);
+		$own = $this->beginReadTransaction();
 		try {
-			if ($own === true) {
-				$this->db->beginTransaction();
-				if ($this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
-					$this->db->executeStatement('SET LOCAL synchronous_commit = off');
-				}
-			}
-
-			$inserted = [];
-			foreach ($rows as $row) {
-				$inserted[] = $this->insert(entity: $row);
-			}
-
+			$inserted = array_map(fn (AuditTrail $row): Entity => $this->insert(entity: $row), $rows);
 			if ($own === true) {
 				$this->db->commit();
 			}
 		} catch (\Throwable $e) {
-			if ($own === true && $this->db->inTransaction() === true) {
-				$this->db->rollBack();
-			}
-
-			$this->logger->error(
-				message: '[AuditTrailMapper] Could not write the read rows of this request',
-				context: ['rows' => count($rows), 'exception' => $e]
-			);
+			$this->abandonReadRows(own: $own, count: count($rows), error: $e);
 			return;
-		}//end try
+		}
 
 		$this->shipToSink(entries: $inserted);
 	}//end flushDeferredReads()
+
+	/**
+	 * Open a transaction for the read rows unless one is already open; on
+	 * PostgreSQL it commits without waiting for the disk flush.
+	 *
+	 * @return bool True when this call opened the transaction.
+	 */
+	private function beginReadTransaction(): bool {
+		if ($this->db->inTransaction() === true) {
+			return false;
+		}
+
+		$this->db->beginTransaction();
+		if ($this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+			$this->db->executeStatement('SET LOCAL synchronous_commit = off');
+		}
+
+		return true;
+	}//end beginReadTransaction()
+
+	/**
+	 * Roll back a failed read-row write this mapper opened, and log it.
+	 *
+	 * @param bool       $own   Whether flushDeferredReads opened the transaction.
+	 * @param int        $count The read rows that were not written.
+	 * @param \Throwable $error The failure.
+	 *
+	 * @return void
+	 */
+	private function abandonReadRows(bool $own, int $count, \Throwable $error): void {
+		if ($own === true && $this->db->inTransaction() === true) {
+			$this->db->rollBack();
+		}
+
+		$this->logger->error(
+			message: '[AuditTrailMapper] Could not write the read rows of this request',
+			context: ['rows' => $count, 'exception' => $error]
+		);
+	}//end abandonReadRows()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.

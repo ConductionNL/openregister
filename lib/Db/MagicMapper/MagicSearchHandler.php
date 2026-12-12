@@ -52,6 +52,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\LikeOperator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Exception\ConditionGroupException;
@@ -1368,9 +1369,7 @@ class MagicSearchHandler {
 					related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
 				)
 			),
-			schema: $table->schema,
-			property: $property,
-			field: $field
+			reference: new ReferencedField(schema: $table->schema, property: $property, field: $field)
 		);
 		if ($expression === null) {
 			return null;
@@ -6339,6 +6338,10 @@ class MagicSearchHandler {
 			return true;
 		}
 
+		if ($this->applyRankedEnumOrder(term: $term, propertyConfig: $propertyConfig) === true) {
+			return true;
+		}
+
 		$qb = $term->qb;
 		$columnName = $this->sanitizeColumnName(name: $term->field);
 		$qb->addOrderBy(
@@ -6356,6 +6359,46 @@ class MagicSearchHandler {
 
 		return true;
 	}//end applyPropertyOrder()
+
+	/**
+	 * Order by an enum's declared position, when the property asks for it.
+	 *
+	 * A property with `x-enum-ranked: true` ranks its values in the order its
+	 * `enum` lists them, lowest first (low, normal, high, urgent), so a sort
+	 * on it follows that rank instead of the alphabet. A value the enum does
+	 * not list (or no value) ranks after every listed one. Without the flag
+	 * nothing changes: enums keep their text order.
+	 *
+	 * @param FieldOrder $term           The property and its direction.
+	 * @param mixed      $propertyConfig The property's schema definition.
+	 *
+	 * @return bool Whether a ranked order term was added
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function applyRankedEnumOrder(FieldOrder $term, mixed $propertyConfig): bool {
+		if (is_array($propertyConfig) === false
+			|| ($propertyConfig['x-enum-ranked'] ?? false) !== true
+			|| is_array($propertyConfig['enum'] ?? null) === false
+			|| $propertyConfig['enum'] === []
+		) {
+			return false;
+		}
+
+		$qb = $term->qb;
+		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
+		$whens = [];
+		foreach (array_values($propertyConfig['enum']) as $position => $value) {
+			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
+		}
+
+		$qb->addOrderBy(
+			$qb->createFunction('CASE '.$column.' '.implode(' ', $whens).' ELSE '.count($whens).' END'),
+			$term->direction
+		);
+
+		return true;
+	}//end applyRankedEnumOrder()
 
 	/**
 	 * Order by the value a person sees of a translatable property.
@@ -6410,9 +6453,7 @@ class MagicSearchHandler {
 
 		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
 			target: $target,
-			schema: $tableSearch->table->schema,
-			property: $property,
-			field: $field,
+			reference: new ReferencedField(schema: $tableSearch->table->schema, property: $property, field: $field),
 			alias: $alias
 		);
 	}//end referenceOrderJoin()

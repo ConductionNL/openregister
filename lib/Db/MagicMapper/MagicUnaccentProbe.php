@@ -144,28 +144,47 @@ final class MagicUnaccentProbe {
 			return self::REASON_UNSUPPORTED;
 		}
 
+		return $this->askPostgres();
+	}//end ask()
+
+	/**
+	 * Ask PostgreSQL whether the folding function is installed; a yes is cached.
+	 *
+	 * @return string The reason, '' when available.
+	 */
+	private function askPostgres(): string {
 		$cacheKey = 'unaccent_present';
 		if ($this->cache?->get($cacheKey) === true) {
 			return '';
 		}
 
+		if ($this->foldFunctionInstalled() === false) {
+			return self::REASON_NO_EXTENSION;
+		}
+
+		$this->cache?->set($cacheKey, true, self::PRESENT_TTL);
+		return '';
+	}//end askPostgres()
+
+	/**
+	 * Whether pg_proc holds the folding function; a failed query counts as no.
+	 *
+	 * @return bool True when the function is installed.
+	 */
+	private function foldFunctionInstalled(): bool {
 		try {
 			$stmt = $this->db->prepare(
 				"SELECT COUNT(*) FROM pg_proc WHERE proname = '" . SearchFolding::FOLD_FUNCTION . "'"
 			);
-			if ((int)$stmt->execute()->fetchOne() > 0) {
-				$this->cache?->set($cacheKey, true, self::PRESENT_TTL);
-				return '';
-			}
+			return (int)$stmt->execute()->fetchOne() > 0;
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to check accent folding availability',
 				context: ['error' => $e->getMessage()]
 			);
+			return false;
 		}
-
-		return self::REASON_NO_EXTENSION;
-	}//end ask()
+	}//end foldFunctionInstalled()
 
 	/**
 	 * Whether a platform is MariaDB or MySQL, by class name so it holds across

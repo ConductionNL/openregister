@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Command\MagicTableSelection;
+use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
@@ -101,36 +102,79 @@ class CreateMissingMagicTableIndexes implements IRepairStep {
 			return;
 		}
 
-		try {
-			$targets = $this->selection->tables(
-				registers: $this->selection->registers(registerRef: null),
-				schemas: $this->selection->schemas(schemaRef: null)
-			);
-		} catch (Throwable $e) {
-			$output->warning('Could not list the object tables: '.$e->getMessage());
+		$targets = $this->listTargets(output: $output);
+		if ($targets === null) {
 			return;
 		}
 
-		$indexed = 0;
-		$failed  = 0;
-		foreach ($targets as $target) {
-			try {
-				if ($this->tables->createMissingIndexes(register: $target->register, schema: $target->schema) === true) {
-					$indexed++;
-				}
-			} catch (Throwable $e) {
-				$failed++;
-				$this->logger->warning(
-					message: '[CreateMissingMagicTableIndexes] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label().': skipped, '.$e->getMessage());
-			}
-		}
-
+		[$indexed, $failed] = $this->indexAll(targets: $targets, output: $output);
 		$output->info(sprintf('Checked the indexes of %d object tables, %d skipped', $indexed, $failed));
 		if ($failed === 0) {
 			$this->appConfig->setValueString('openregister', self::DONE_KEY, self::INDEX_SET);
 		}
 	}//end run()
+
+	/**
+	 * Every register/schema object table, or null when they cannot be listed.
+	 *
+	 * @param IOutput $output Upgrade output.
+	 *
+	 * @return MagicTableTarget[]|null The targets, or null after a warning.
+	 */
+	private function listTargets(IOutput $output): ?array {
+		try {
+			return $this->selection->tables(
+				registers: $this->selection->registers(registerRef: null),
+				schemas: $this->selection->schemas(schemaRef: null)
+			);
+		} catch (Throwable $e) {
+			$output->warning('Could not list the object tables: '.$e->getMessage());
+			return null;
+		}
+	}//end listTargets()
+
+	/**
+	 * Create the missing indexes of every target.
+	 *
+	 * @param MagicTableTarget[] $targets The object tables.
+	 * @param IOutput            $output  Upgrade output.
+	 *
+	 * @return array{0: int, 1: int} Tables that got an index, tables skipped.
+	 */
+	private function indexAll(array $targets, IOutput $output): array {
+		$indexed = 0;
+		$failed  = 0;
+		foreach ($targets as $target) {
+			$result = $this->indexOne(target: $target, output: $output);
+			if ($result === null) {
+				$failed++;
+			} else if ($result === true) {
+				$indexed++;
+			}
+		}
+
+		return [$indexed, $failed];
+	}//end indexAll()
+
+	/**
+	 * Create one table's missing indexes.
+	 *
+	 * @param MagicTableTarget $target The object table.
+	 * @param IOutput          $output Upgrade output.
+	 *
+	 * @return bool|null True when an index was created, false when none was missing, null when skipped.
+	 */
+	private function indexOne(MagicTableTarget $target, IOutput $output): ?bool {
+		try {
+			return $this->tables->createMissingIndexes(register: $target->register, schema: $target->schema);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[CreateMissingMagicTableIndexes] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label().': skipped, '.$e->getMessage());
+			return null;
+		}
+	}//end indexOne()
+
 }//end class

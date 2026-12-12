@@ -29,20 +29,34 @@ async function csvImportSchemaId(file) {
 		: null
 }
 
+/** The import flags a caller may set, by the names the server reads. */
+const IMPORT_FLAGS = ['includeObjects', 'validation', 'events']
+
 /**
  * The endpoint and form an import posts.
  *
+ * The import flags the server reads (RegistersController::IMPORT_FLAG_DEFAULTS)
+ * are sent as form fields when the caller gives them; a flag left out keeps the
+ * server's default.
+ *
  * @param {File} file The file to import.
  * @param {{registerId: string|number, schemaId: string|number|null}} target The register, and the schema for a CSV file.
+ * @param {{includeObjects?: boolean, validation?: boolean, events?: boolean}|null} options The import flags the dialog set.
  * @return {{endpoint: string, formData: FormData}} The request.
+ * @spec openspec/specs/data-import-export/spec.md#scenario-validation-errors-with-partial-success
  */
-function importRequest(file, target) {
+function importRequest(file, target, options = null) {
 	let endpoint = `/index.php/apps/openregister/api/v1/registers/${target.registerId}/import`
 	const formData = new FormData()
 	formData.append('file', file)
 	if (target.schemaId) {
 		endpoint += `?schema=${target.schemaId}`
 		formData.append('schema', target.schemaId)
+	}
+	for (const flag of IMPORT_FLAGS) {
+		if (options && typeof options[flag] === 'boolean') {
+			formData.append(flag, options[flag] ? 'true' : 'false')
+		}
 	}
 	return { endpoint, formData }
 }
@@ -535,12 +549,13 @@ export const useRegisterStore = defineStore('register', {
 		/**
 		 * @param file
 		 * @param heartbeatCallback
+		 * @param options The import flags the dialog set ({ includeObjects, validation, events }); null sends none.
 		 * @spec exclude Thin API passthrough — POST /api/registers/{id}/import; observable contract owned by data-import-export (the heartbeat it spins up is spec'd separately under frontend-client-state-orchestration REQ-001).
 		 */
-		async importRegister(file, heartbeatCallback = null) {
+		async importRegister(file, heartbeatCallback = null, options = null) {
 			const registerId = importTargetId(this, file)
 			const schemaId = await csvImportSchemaId(file)
-			const request = importRequest(file, { registerId, schemaId })
+			const request = importRequest(file, { registerId, schemaId }, options)
 			// Heartbeats every 15 seconds keep large imports past the gateway timeout.
 			const heartbeat = this.startImportHeartbeat(15000, heartbeatCallback)
 			try {

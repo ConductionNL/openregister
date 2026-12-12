@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
+use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\EventDispatcher\Event;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -32,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
  * @uses \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
+ * @uses \OCA\OpenRegister\Middleware\Support\LeanMinimalPlan
  */
 class LeanListenerManifestMiddlewareTest extends TestCase {
 
@@ -112,7 +114,8 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 
 	/**
 	 * Flag on with a listing dispatcher: the counts land in the distributed cache under the key of the
-	 * installed app versions, and the OpenRegister events another app listens to under the foreign key.
+	 * installed app versions, and the minimal-boot plan (the apps that listen to OpenRegister events, and the
+	 * listener counts of those events) under the plan key.
 	 *
 	 * @return void
 	 */
@@ -122,6 +125,8 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 		$versions   = ['openregister' => '1.2.3', 'dossiq' => '0.9.0'];
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->expects($this->once())->method('getAppInstalledVersions')->with(true)->willReturn($versions);
+		$appManager->method('getEnabledApps')->willReturn(['openregister', 'dossiq']);
+		$appManager->method('getAppNamespace')->willReturnMap([['openregister', 'OCA\\OpenRegister'], ['dossiq', 'OCA\\Dossiq']]);
 
 		$written = [];
 		$cache   = $this->createMock(ICache::class);
@@ -151,11 +156,58 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 					],
 					86400,
 				],
-				LeanListenerManifest::foreignKey(appVersions: $versions) => [[LeanListenerManifest::EVENTS[2]], 86400],
+				LeanMinimalPlan::key(appVersions: $versions)             => [
+					[
+						'apps'   => ['dossiq'],
+						'counts' => [LeanListenerManifest::EVENTS[2] => 1, LeanListenerManifest::EVENTS[1] => 1],
+					],
+					86400,
+				],
 			],
 			$written
 		);
 	}//end testRecordsTheListenerCountsUnderTheAppVersionsKey()
+
+	/**
+	 * A recorded plan whose listener counts still match is kept: no enabled-app walk, no plan write; the
+	 * listener manifest is still recorded.
+	 *
+	 * @return void
+	 */
+	public function testAPlanThatStillHoldsIsNotCapturedAgain(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('1');
+		$versions   = ['openregister' => '1.2.3', 'dossiq' => '0.9.0'];
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppInstalledVersions')->willReturn($versions);
+		$appManager->expects($this->never())->method('getEnabledApps');
+		$appManager->expects($this->never())->method('getAppNamespace');
+
+		$planKey = LeanMinimalPlan::key(appVersions: $versions);
+		$held    = [
+			'apps'   => ['dossiq'],
+			'counts' => [LeanListenerManifest::EVENTS[2] => 1, LeanListenerManifest::EVENTS[1] => 1],
+		];
+		$written = [];
+		$cache   = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static fn (string $key): ?array => $key === $planKey ? $held : null);
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$written): bool {
+				$written[] = $key;
+				return true;
+			}
+		);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($cache);
+
+		$middleware = new LeanListenerManifestMiddleware(
+			appConfig: $appConfig,
+			container: $this->services(appManager: $appManager, dispatcher: $this->listingDispatcher(), cacheFactory: $cacheFactory)
+		);
+		$middleware->beforeController(controller: 'ObjectsController', methodName: 'create');
+
+		$this->assertSame([LeanListenerManifest::key(appVersions: $versions)], $written);
+	}//end testAPlanThatStillHoldsIsNotCapturedAgain()
 
 	/**
 	 * A dispatcher whose Symfony listing has an own and a foreign listener on OpenRegister events.
