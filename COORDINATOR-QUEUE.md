@@ -14386,3 +14386,4 @@ NOTE (cov-pw-n5) for openregister: geo-metadata-kaart::switch-between-map-layers
 - 2026-12-12T17:55:37Z audit-excl-n2 AUDIT launchpad (run total, supersedes the line above): excluded 742 -> 722, re-opened 20, tests added 0 [skip ci]
 - 2026-12-12T17:55:37Z audit-excl-n2 AUDIT stackiq (run total, supersedes the line above): excluded 626 -> 618, re-opened 8, tests added 0 [skip ci]
 - 2026-12-12T17:55:37Z audit-excl-n2 AUDIT decidiq (run total, supersedes the line above): excluded 647 -> 605, re-opened 42, tests added 0 [skip ci]
+- 2026-12-12T17:55:31Z MERGE PLEASE openregister#15341 (cov-pw-n7) fix(aggregation): a failed native aggregate inside a transaction rolls back to its own savepoint. On fresh NC34+PG16, learniq could not be enabled (25P02 after 'relation oc_openregister_table_29_189 does not exist'); reproduced on unmodified main, fixed with this change; 3 new unit tests (2 fail on main), Aggregation+Calculation 1415 green [skip ci]
