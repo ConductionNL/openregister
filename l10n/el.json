@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "Το postcode πρέπει να είναι τέσσερα ψηφία και δύο γράμματα, όπως 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "Το huisnummer πρέπει να είναι ακέραιος από 1 έως 99999",
         "huisletter must be one letter": "Το huisletter πρέπει να είναι ένα γράμμα",
-        "toevoeging must be up to four letters or digits": "Το toevoeging πρέπει να έχει έως τέσσερα γράμματα ή ψηφία"
+        "toevoeging must be up to four letters or digits": "Το toevoeging πρέπει να έχει έως τέσσερα γράμματα ή ψηφία",
+        "text is required and must be a non-empty string.": "Το text είναι υποχρεωτικό και πρέπει να είναι μη κενή συμβολοσειρά.",
+        "words must be a list of {text, page, box}.": "Το words πρέπει να είναι λίστα από {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "Το entityTypes πρέπει να είναι λίστα ονομάτων τύπων οντοτήτων.",
+        "The query filter must be a set of conditions": "Το φίλτρο ερωτήματος πρέπει να είναι σύνολο συνθηκών",
+        "The query filter cannot name a register or schema; the share names them": "Το φίλτρο ερωτήματος δεν μπορεί να ορίζει μητρώο ή σχήμα· τα ορίζει η κοινή χρήση",
+        "Only a pending share received from another instance can be accepted or declined": "Μόνο μια εκκρεμής κοινή χρήση από άλλη εγκατάσταση μπορεί να γίνει αποδεκτή ή να απορριφθεί",
+        "A consent request needs both a principal and an identity.": "Ένα αίτημα συναίνεσης χρειάζεται και principal και ταυτότητα.",
+        "Acting as yourself is not delegation; no consent is needed.": "Η ενέργεια ως ο εαυτός σας δεν είναι ανάθεση· δεν χρειάζεται συναίνεση.",
+        "This request has already been answered.": "Σε αυτό το αίτημα έχει ήδη δοθεί απάντηση.",
+        "\"timezone\" must be a valid IANA timezone name.": "Το \"timezone\" πρέπει να είναι έγκυρο όνομα ζώνης ώρας IANA.",
+        "\"days\" must be an array of integers 0-6.": "Το \"days\" πρέπει να είναι πίνακας ακεραίων 0-6.",
+        "\"days\" entries must be integers 0-6.": "Οι καταχωρίσεις του \"days\" πρέπει να είναι ακέραιοι 0-6.",
+        "A feed token must name the schema or view it covers.": "Ένα διακριτικό ροής πρέπει να ορίζει το σχήμα ή την προβολή που καλύπτει.",
+        "A logged-in user is required to mint a calendar feed token.": "Απαιτείται συνδεδεμένος χρήστης για τη δημιουργία διακριτικού ροής ημερολογίου."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

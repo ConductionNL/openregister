@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "A postcode négy számjegyből és két betűből áll, például 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "A huisnummer 1 és 99999 közötti egész szám legyen",
         "huisletter must be one letter": "A huisletter egyetlen betű legyen",
-        "toevoeging must be up to four letters or digits": "A toevoeging legfeljebb négy betű vagy számjegy lehet"
+        "toevoeging must be up to four letters or digits": "A toevoeging legfeljebb négy betű vagy számjegy lehet",
+        "text is required and must be a non-empty string.": "A text kötelező, és nem üres karakterlánc kell legyen.",
+        "words must be a list of {text, page, box}.": "A words {text, page, box} elemek listája kell legyen.",
+        "entityTypes must be a list of entity type names.": "Az entityTypes entitástípus-nevek listája kell legyen.",
+        "The query filter must be a set of conditions": "A lekérdezési szűrő feltételek halmaza kell legyen",
+        "The query filter cannot name a register or schema; the share names them": "A lekérdezési szűrő nem nevezhet meg nyilvántartást vagy sémát; ezeket a megosztás adja meg",
+        "Only a pending share received from another instance can be accepted or declined": "Csak egy másik példánytól kapott függő megosztás fogadható el vagy utasítható el",
+        "A consent request needs both a principal and an identity.": "A hozzájárulási kérelemhez principal és identitás is szükséges.",
+        "Acting as yourself is not delegation; no consent is needed.": "A saját nevében való eljárás nem meghatalmazás; nincs szükség hozzájárulásra.",
+        "This request has already been answered.": "Erre a kérelemre már válaszoltak.",
+        "\"timezone\" must be a valid IANA timezone name.": "A \"timezone\" érvényes IANA-időzónanév kell legyen.",
+        "\"days\" must be an array of integers 0-6.": "A \"days\" 0-6 közötti egész számok tömbje kell legyen.",
+        "\"days\" entries must be integers 0-6.": "A \"days\" elemei 0-6 közötti egész számok legyenek.",
+        "A feed token must name the schema or view it covers.": "A hírcsatorna-tokennek meg kell neveznie a lefedett sémát vagy nézetet.",
+        "A logged-in user is required to mint a calendar feed token.": "Naptár-hírcsatorna token létrehozásához bejelentkezett felhasználó szükséges."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

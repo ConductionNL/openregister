@@ -4281,7 +4281,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "Caithfidh postcode a bheith ina cheithre dhigit agus dhá litir, mar shampla 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "Caithfidh huisnummer a bheith ina shlánuimhir ó 1 go 99999",
         "huisletter must be one letter": "Caithfidh huisletter a bheith ina litir amháin",
-        "toevoeging must be up to four letters or digits": "Ní féidir níos mó ná ceithre litir nó dhigit a bheith i toevoeging"
+        "toevoeging must be up to four letters or digits": "Ní féidir níos mó ná ceithre litir nó dhigit a bheith i toevoeging",
+        "text is required and must be a non-empty string.": "Tá text ag teastáil agus caithfidh sé a bheith ina theaghrán nach bhfuil folamh.",
+        "words must be a list of {text, page, box}.": "Caithfidh words a bheith ina liosta de {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "Caithfidh entityTypes a bheith ina liosta d'ainmneacha cineálacha aonán.",
+        "The query filter must be a set of conditions": "Caithfidh scagaire an iarratais a bheith ina thacar coinníollacha",
+        "The query filter cannot name a register or schema; the share names them": "Ní féidir le scagaire an iarratais clár ná scéimre a ainmniú; ainmníonn an chomhroinnt iad",
+        "Only a pending share received from another instance can be accepted or declined": "Ní féidir glacadh ná diúltú ach le comhroinnt ar feitheamh a fuarthas ó chás eile",
+        "A consent request needs both a principal and an identity.": "Teastaíonn príomhaí agus aitheantas araon le hiarratas toilithe.",
+        "Acting as yourself is not delegation; no consent is needed.": "Ní tarmligean é gníomhú mar tú féin; níl toiliú ag teastáil.",
+        "This request has already been answered.": "Tugadh freagra ar an iarratas seo cheana.",
+        "\"timezone\" must be a valid IANA timezone name.": "Caithfidh \"timezone\" a bheith ina ainm bailí criosa ama IANA.",
+        "\"days\" must be an array of integers 0-6.": "Caithfidh \"days\" a bheith ina eagar slánuimhreacha 0-6.",
+        "\"days\" entries must be integers 0-6.": "Caithfidh iontrálacha \"days\" a bheith ina slánuimhreacha 0-6.",
+        "A feed token must name the schema or view it covers.": "Caithfidh comhartha fotha an scéimre nó an t-amharc a chlúdaíonn sé a ainmniú.",
+        "A logged-in user is required to mint a calendar feed token.": "Teastaíonn úsáideoir logáilte isteach chun comhartha fotha féilire a chruthú."
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

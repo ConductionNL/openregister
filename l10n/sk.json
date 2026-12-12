@@ -4278,7 +4278,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode musí mať štyri číslice a dve písmená, napríklad 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer musí byť celé číslo od 1 do 99999",
         "huisletter must be one letter": "huisletter musí byť jedno písmeno",
-        "toevoeging must be up to four letters or digits": "toevoeging smie mať najviac štyri písmená alebo číslice"
+        "toevoeging must be up to four letters or digits": "toevoeging smie mať najviac štyri písmená alebo číslice",
+        "text is required and must be a non-empty string.": "text je povinný a musí to byť neprázdny reťazec.",
+        "words must be a list of {text, page, box}.": "words musí byť zoznam {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes musí byť zoznam názvov typov entít.",
+        "The query filter must be a set of conditions": "Filter dopytu musí byť súbor podmienok",
+        "The query filter cannot name a register or schema; the share names them": "Filter dopytu nesmie uvádzať register ani schému; tie uvádza zdieľanie",
+        "Only a pending share received from another instance can be accepted or declined": "Prijať alebo odmietnuť možno iba čakajúce zdieľanie prijaté z inej inštancie",
+        "A consent request needs both a principal and an identity.": "Žiadosť o súhlas potrebuje principála aj identitu.",
+        "Acting as yourself is not delegation; no consent is needed.": "Konať za seba nie je delegovanie; súhlas nie je potrebný.",
+        "This request has already been answered.": "Na túto žiadosť už bolo odpovedané.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" musí byť platný názov časového pásma IANA.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" musí byť pole celých čísel 0-6.",
+        "\"days\" entries must be integers 0-6.": "Položky \"days\" musia byť celé čísla 0-6.",
+        "A feed token must name the schema or view it covers.": "Token kanála musí uvádzať schému alebo zobrazenie, ktoré pokrýva.",
+        "A logged-in user is required to mint a calendar feed token.": "Na vytvorenie tokenu kalendárového kanála je potrebný prihlásený používateľ."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

@@ -4552,7 +4552,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode moet vier cijfers en twee letters zijn, zoals 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer moet een geheel getal van 1 tot en met 99999 zijn",
         "huisletter must be one letter": "huisletter moet één letter zijn",
-        "toevoeging must be up to four letters or digits": "toevoeging mag hoogstens vier letters of cijfers zijn"
+        "toevoeging must be up to four letters or digits": "toevoeging mag hoogstens vier letters of cijfers zijn",
+        "text is required and must be a non-empty string.": "text is verplicht en moet een niet-lege tekenreeks zijn.",
+        "words must be a list of {text, page, box}.": "words moet een lijst van {text, page, box} zijn.",
+        "entityTypes must be a list of entity type names.": "entityTypes moet een lijst van namen van entiteitstypen zijn.",
+        "The query filter must be a set of conditions": "Het queryfilter moet een verzameling voorwaarden zijn",
+        "The query filter cannot name a register or schema; the share names them": "Het queryfilter kan geen register of schema noemen; de deling noemt die",
+        "Only a pending share received from another instance can be accepted or declined": "Alleen een openstaande deling van een andere installatie kan worden geaccepteerd of geweigerd",
+        "A consent request needs both a principal and an identity.": "Een toestemmingsverzoek heeft zowel een principal als een identiteit nodig.",
+        "Acting as yourself is not delegation; no consent is needed.": "Namens uzelf handelen is geen delegatie; er is geen toestemming nodig.",
+        "This request has already been answered.": "Dit verzoek is al beantwoord.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" moet een geldige IANA-tijdzonenaam zijn.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" moet een array van gehele getallen 0-6 zijn.",
+        "\"days\" entries must be integers 0-6.": "De waarden in \"days\" moeten gehele getallen 0-6 zijn.",
+        "A feed token must name the schema or view it covers.": "Een feedtoken moet het schema of de weergave noemen die hij dekt.",
+        "A logged-in user is required to mint a calendar feed token.": "Voor het aanmaken van een agendafeedtoken is een ingelogde gebruiker nodig."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -4272,7 +4272,21 @@
         "postcode must be four digits and two letters, such as 2611AB": "postcode skal være fire cifre og to bogstaver, f.eks. 2611AB",
         "huisnummer must be a whole number from 1 to 99999": "huisnummer skal være et heltal fra 1 til 99999",
         "huisletter must be one letter": "huisletter skal være ét bogstav",
-        "toevoeging must be up to four letters or digits": "toevoeging må højst være fire bogstaver eller cifre"
+        "toevoeging must be up to four letters or digits": "toevoeging må højst være fire bogstaver eller cifre",
+        "text is required and must be a non-empty string.": "text er påkrævet og skal være en ikke-tom tekststreng.",
+        "words must be a list of {text, page, box}.": "words skal være en liste af {text, page, box}.",
+        "entityTypes must be a list of entity type names.": "entityTypes skal være en liste med navne på entitetstyper.",
+        "The query filter must be a set of conditions": "Forespørgselsfilteret skal være et sæt betingelser",
+        "The query filter cannot name a register or schema; the share names them": "Forespørgselsfilteret kan ikke angive et register eller skema; delingen angiver dem",
+        "Only a pending share received from another instance can be accepted or declined": "Kun en ventende deling modtaget fra en anden installation kan accepteres eller afvises",
+        "A consent request needs both a principal and an identity.": "En anmodning om samtykke kræver både en principal og en identitet.",
+        "Acting as yourself is not delegation; no consent is needed.": "At handle som dig selv er ikke delegering; der kræves intet samtykke.",
+        "This request has already been answered.": "Denne anmodning er allerede besvaret.",
+        "\"timezone\" must be a valid IANA timezone name.": "\"timezone\" skal være et gyldigt IANA-tidszonenavn.",
+        "\"days\" must be an array of integers 0-6.": "\"days\" skal være en liste med heltal 0-6.",
+        "\"days\" entries must be integers 0-6.": "Posterne i \"days\" skal være heltal 0-6.",
+        "A feed token must name the schema or view it covers.": "Et feed-token skal angive det skema eller den visning, det dækker.",
+        "A logged-in user is required to mint a calendar feed token.": "Der kræves en logget ind bruger for at oprette et kalender-feed-token."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
