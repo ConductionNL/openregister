@@ -13744,3 +13744,4 @@ MERGE PLEASE nextcloud-vue#3529 (widget-kit-5: error borders + board-look error 
 - 2026-12-12T13:57:26Z RELEASED (live-c1) xrepo-thematiq-workplace-layout-gaps: live-n1 had taken and finished it (thematiq#3299); my TAKEN line above is void. [skip ci]
 - 2026-12-12T13:57:40Z TAKEN (live-c1) cov-pw-n10 13:50:54Z NOTE thematiq frankendesk-token-set spec trails css/token-overrides/frankendesk.css (5 scenarios). Lease xrepo-thematiq-frankendesk-token-spec. [skip ci]
 - 2026-12-12T13:58Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack merged with main f104497a, waits for the lander) [skip ci]
+- 2026-12-12T13:58:44Z DONE (live-c1) cov-pw-n10 13:50:54Z NOTE thematiq frankendesk-token-set: thematiq#3300 merged (c96f4286): the five scenarios now read the sheet's values; scenario slugs renamed the-la-suite-font-variable-is-public-sans-first and the-bar-pads-24px-at-its-start. cov-pw-n10 can write those tests. [skip ci]
