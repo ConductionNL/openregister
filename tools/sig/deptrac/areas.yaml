@@ -4110,9 +4110,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatingWriteCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyRunLookup[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyRunService[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyStepCommit[.]php$'
+        - type: directory
+          value: 'lib/Service/Form/JourneyStepInput[.]php$'
         - type: directory
           value: 'lib/Service/Form/MappedField[.]php$'
         - type: directory
@@ -4401,6 +4405,8 @@ deptrac:
           value: 'lib/Service/Rules/RelativeTimeMoment[.]php$'
         - type: directory
           value: 'lib/Service/Rules/RelativeTimeSweep[.]php$'
+        - type: directory
+          value: 'lib/Service/Rules/RelativeTimeSweepTarget[.]php$'
         - type: directory
           value: 'lib/Service/Rules/RuleAttachment[.]php$'
         - type: directory
