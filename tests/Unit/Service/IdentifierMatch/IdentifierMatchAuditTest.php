@@ -71,6 +71,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads::class)]
 class IdentifierMatchAuditTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';
