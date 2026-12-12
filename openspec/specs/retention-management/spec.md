@@ -513,7 +513,6 @@ configuration once rather than by a person per record.
 - **GIVEN** a declaration naming an action outside the vocabulary
 - **WHEN** it is saved
 - **THEN** the save fails naming the action
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A schema declares how it is anonymised (REQ-AAO-002)
 
@@ -532,7 +531,6 @@ be refused naming the schema.
 - **WHEN** a client whose destruction list entry is answered with anonymise is processed
 - **THEN** the name and the emails are removed and the client record remains
 - **AND** a schema declaring a profile in both `archive` and `x-openregister-archival` is refused at save naming both
-- @e2e exclude {specified only; covered by AnonymisationPlannerTest in task 2.2a}
 
 #### Scenario: the statistics survive the person leaving
 
@@ -553,7 +551,6 @@ be refused naming the schema.
 - **GIVEN** a record whose schema declares no anonymisation profile
 - **WHEN** anonymising is attempted
 - **THEN** it is refused naming the schema
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: Anonymising reaches every derived copy, or does nothing (REQ-AAO-003)
 
@@ -586,7 +583,6 @@ anonymised, and the refusal SHALL name the hold.
 - **GIVEN** a derived copy that cannot be reached
 - **WHEN** anonymising is attempted
 - **THEN** the act fails and the record is unchanged
-- @e2e exclude {failure path, covered by unit tests}
 
 ### Requirement: An anonymisation reports what it removed and what it kept (REQ-AAO-004)
 
@@ -606,7 +602,6 @@ record SHALL be readable from the object and from the run afterwards.
 - **GIVEN** a retention pass that anonymised forty records
 - **WHEN** the run is read
 - **THEN** each record's anonymisation is reachable from it
-- @e2e exclude {run read, covered by unit tests}
 
 ### Requirement: A frozen record cannot be deleted
 
@@ -651,7 +646,6 @@ entries SHALL stay as they are.
 - **WHEN** an admin calls `DELETE /api/schemas/{id}?deleteObjects=true`
 - **THEN** the response is 409 naming the account manager and the date
 - **AND** no row, table or audit entry changes, and the schema stays
-- @e2e exclude {needs a schema teardown on a live instance; covered by SchemaTeardownKeptRowsTest and SchemasDestroySafetyTest}
 
 #### Scenario: the prune command skips a schema holding kept rows
 
@@ -691,7 +685,6 @@ relation changes, those records SHALL be recalculated.
 - **GIVEN** schema `contact` using a relation method with `sourceRelation: client` and `sourceRelationProperty: relationshipEndedAt`, and two contacts of the client above
 - **WHEN** the account manager sets the client's `relationshipEndedAt`
 - **THEN** both contacts get the same destruction date after the background job runs
-- @e2e exclude {specified only; covered by RelatedRetentionRecalculationJobTest in task 2.2}
 
 #### Scenario: finding the records that follow a relation reads only the schemas that name one
 
@@ -743,7 +736,6 @@ explicit act, recorded with its actor and its reason.
 - **GIVEN** an object whose resultaat matches no selectielijst row
 - **WHEN** it reaches its terminal state
 - **THEN** it is reported as unnominatable with the reason
-- @e2e exclude {derivation, covered by unit tests}
 
 ### Requirement: Every item on a destruction list has an accountable reviewer (REQ-APS-002)
 
@@ -770,7 +762,6 @@ declared frequency.
 - **GIVEN** entries pending beyond the declared reminder frequency
 - **WHEN** the reminder pass runs
 - **THEN** each reviewer receives one notification naming their pending count
-- @e2e exclude {background pass, covered by unit tests}
 
 ### Requirement: A review answer is destroy, retain or transfer (REQ-APS-003)
 
@@ -827,7 +818,6 @@ version in use.
 - **GIVEN** a selectielijst in use and a newer version imported from a file
 - **WHEN** the two versions are compared
 - **THEN** the changed rows are listed with what they would change
-- @e2e exclude {import path, covered by unit tests}
 
 ### Requirement: Archiving is read from both places a schema can declare it (REQ-APS-008)
 
@@ -857,25 +847,21 @@ outside, and the second is the bug.
 - **WHEN** an object of that schema reaches a terminal state
 - **THEN** the object is nominated, with the annotation's retention as its period
 - **AND** the nomination names `archival_annotation` as its rule
-- @e2e exclude {derivation, covered by unit tests}
 
 #### Scenario: a matched retention rule gives this record its own period
 
 - **GIVEN** the same schema, declaring a rule whose condition this record matches
 - **WHEN** the record is nominated
 - **THEN** the rule's retention is the period, not the default
-- @e2e exclude {derivation, covered by unit tests}
 
 #### Scenario: a filled-in archive block still wins
 
 - **GIVEN** a schema declaring both an enabled `archive` block and `x-openregister-archival`
 - **WHEN** an object of that schema is nominated
 - **THEN** the `archive` block decides the appraisal and the period
-- @e2e exclude {derivation, covered by unit tests}
 
 #### Scenario: a schema that asks for no archiving says so in full
 
 - **GIVEN** a schema with neither declaration
 - **WHEN** an object of that schema reaches a terminal state
 - **THEN** the answer is `not_applicable` with a reason naming both places
-- @e2e exclude {derivation, covered by unit tests}
