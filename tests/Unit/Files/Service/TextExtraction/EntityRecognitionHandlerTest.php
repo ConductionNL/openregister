@@ -1500,6 +1500,40 @@ class EntityRecognitionHandlerTest extends TestCase {
 		$this->assertSame(10, $result->getId());
 	}
 
+	public function testFindOrCreateEntityLooksUpTypeValueAndOrganisationAndStampsANewEntity(): void {
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults'] as $method) {
+			$qb->method($method)->willReturnSelf();
+		}
+		$qb->method('expr')->willReturn($expr);
+		$bound = [];
+		$qb->method('createNamedParameter')->willReturnCallback(
+			function ($value) use (&$bound): string {
+				$bound[] = $value;
+				return 'param';
+			}
+		);
+		$expr->method('eq')->willReturn('condition');
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+		$this->entityMapper->method('findEntitiesPublic')->willReturn([]);
+		$this->entityMapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$result = $this->invokePrivateMethod('findOrCreateEntity', [
+			['type' => 'EMAIL', 'value' => '  test@example.com ', 'category' => 'personal_data'],
+			'org-1',
+		]);
+
+		$this->assertSame(['EMAIL', 'test@example.com', 'org-1'], $bound);
+		$this->assertSame('EMAIL', $result->getType());
+		$this->assertSame('test@example.com', $result->getValue());
+		$this->assertSame('personal_data', $result->getCategory());
+		$this->assertSame('org-1', $result->getOrganisation());
+		$this->assertNotEmpty($result->getUuid());
+		$this->assertNotNull($result->getDetectedAt());
+		$this->assertNotNull($result->getUpdatedAt());
+	}
+
 	public function testFindOrCreateEntityReturnsExisting(): void {
 		$existingEntity = $this->createMockGdprEntity(42);
 		$existingEntity->setType('EMAIL');
