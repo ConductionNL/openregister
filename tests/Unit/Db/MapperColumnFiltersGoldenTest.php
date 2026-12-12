@@ -69,6 +69,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Source
  * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Webhook
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class MapperColumnFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
