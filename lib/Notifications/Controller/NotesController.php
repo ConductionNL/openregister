@@ -41,12 +41,14 @@ use OCA\OpenRegister\Files\Service\NoteJournalExporter;
 use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Exception\NoteWriteRefusedException;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
+use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Controller;
@@ -172,32 +174,54 @@ class NotesController extends Controller {
 		string $schema,
 		string $id,
 	): DataDownloadResponse|JSONResponse {
+		return $this->journalAt(path: new NotePath(register: $register, schema: $schema, id: $id));
+	}//end journal()
+
+	/**
+	 * The journal sheet of the object at a path, or the refusal.
+	 *
+	 * @param NotePath $path The register, schema and object the request addressed.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the refusal.
+	 */
+	private function journalAt(NotePath $path): DataDownloadResponse|JSONResponse {
 		try {
-			$object = $this->validateObject(path: new NotePath(register: $register, schema: $schema, id: $id));
+			$object = $this->validateObject(path: $path);
 			if ($object === null) {
 				return $this->notFound(what: 'Object');
 			}
 
-			if ($this->request->getParam('format') === 'pdf') {
-				return $this->pdfJournal(object: $object);
-			}
-
-			$markdown = (new NoteJournalExporter())->markdown(
-				title: $this->journalTitle(object: $object),
-				notes: $this->everyVisibleNote(object: $object)
-			);
+			return $this->journalOf(object: $object);
 		} catch (DoesNotExistException $e) {
 			return $this->notFound(what: 'Object');
 		} catch (Exception $e) {
 			return ($this->failureWith(status: 500))($e);
 		}
+	}//end journalAt()
+
+	/**
+	 * The journal sheet of an object, in the format the request asks for.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the PDF refusal.
+	 */
+	private function journalOf(ObjectEntity $object): DataDownloadResponse|JSONResponse {
+		if ($this->request->getParam('format') === 'pdf') {
+			return $this->pdfJournal(object: $object);
+		}
+
+		$markdown = (new NoteJournalExporter())->markdown(
+			title: $this->journalTitle(object: $object),
+			notes: $this->everyVisibleNote(object: $object)
+		);
 
 		return new DataDownloadResponse(
 			data: $markdown,
 			filename: 'journal-' . (string)$object->getUuid() . '.md',
 			contentType: 'text/markdown; charset=utf-8'
 		);
-	}//end journal()
+	}//end journalOf()
 
 	/**
 	 * The journal sheet as a PDF, through the PDF export format.
@@ -218,29 +242,24 @@ class NotesController extends Controller {
 			return new JSONResponse(data: $refusal->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
 		}
 
+		return $this->renderedJournal(export: $export, object: $object);
+	}//end pdfJournal()
+
+	/**
+	 * The journal sheet rendered through an available PDF renderer, or the renderer's refusal.
+	 *
+	 * @param TablePdfRendererInterface $export The PDF renderer.
+	 * @param ObjectEntity              $object The object.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
+	 */
+	private function renderedJournal(TablePdfRendererInterface $export, ObjectEntity $object): DataDownloadResponse|JSONResponse {
 		try {
-			$table = (new NoteJournalExporter())->table(
-				title: $this->journalTitle(object: $object),
-				notes: $this->everyVisibleNote(object: $object)
-			);
-			$pdf   = $export->renderRowsToPdf(
-				title: $table['title'],
-				columns: $table['columns'],
-				rows: $table['rows'],
-				wholeCells: $table['wholeCells']
-			);
+			$pdf = $this->journalPdf(export: $export, object: $object);
 		} catch (OfficeServerRequiredException $e) {
 			return new JSONResponse(data: $e->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
 		} catch (ExportTooLargeException $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'export_too_large',
-					'message' => $e->getMessage(),
-					'rowCount' => $e->getRowCount(),
-					'maxRows' => $e->getMaxRows(),
-				],
-				statusCode: ExportTooLargeException::HTTP_STATUS
-			);
+			return self::tooLargeAnswer(e: $e);
 		}
 
 		return new DataDownloadResponse(
@@ -248,7 +267,51 @@ class NotesController extends Controller {
 			filename: 'journal-' . (string)$object->getUuid() . '.pdf',
 			contentType: 'application/pdf'
 		);
-	}//end pdfJournal()
+	}//end renderedJournal()
+
+	/**
+	 * Render an object's journal sheet to PDF bytes.
+	 *
+	 * @param TablePdfRendererInterface $export The PDF renderer.
+	 * @param ObjectEntity              $object The object.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @throws OfficeServerRequiredException When no office server converts to PDF.
+	 * @throws ExportTooLargeException       When the journal holds too many notes.
+	 */
+	private function journalPdf(TablePdfRendererInterface $export, ObjectEntity $object): string {
+		$table = (new NoteJournalExporter())->table(
+			title: $this->journalTitle(object: $object),
+			notes: $this->everyVisibleNote(object: $object)
+		);
+
+		return $export->renderRowsToPdf(
+			title: $table['title'],
+			columns: $table['columns'],
+			rows: $table['rows'],
+			wholeCells: $table['wholeCells']
+		);
+	}//end journalPdf()
+
+	/**
+	 * The refusal for a journal too large to export.
+	 *
+	 * @param ExportTooLargeException $e The refusal the export raised.
+	 *
+	 * @return JSONResponse The export's own refusal.
+	 */
+	private static function tooLargeAnswer(ExportTooLargeException $e): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'export_too_large',
+				'message' => $e->getMessage(),
+				'rowCount' => $e->getRowCount(),
+				'maxRows' => $e->getMaxRows(),
+			],
+			statusCode: ExportTooLargeException::HTTP_STATUS
+		);
+	}//end tooLargeAnswer()
 
 	/**
 	 * Every note on the object the caller may list, page by page up to a cap.
@@ -691,45 +754,101 @@ class NotesController extends Controller {
 	 * @return JSONResponse The created note, or the refusal.
 	 */
 	private function createOn(AddressedObject $target): JSONResponse {
-		$object = $target->object;
 		$data = $this->request->getParams();
 		if (empty($data['message']) === true) {
 			return new JSONResponse(data: ['error' => 'Note message is required'], statusCode: 400);
 		}
 
-		$refusal = $this->refuseRequestedVisibility(object: $object, data: $data);
+		$refusal = $this->refuseRequestedVisibility(object: $target->object, data: $data);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->createAddressed(target: $target, data: $data);
+	}//end createOn()
+
+	/**
+	 * Create a note whose message and visibility passed, once its audience and parent check out.
+	 *
+	 * @param AddressedObject      $target The object, with the path it was addressed by.
+	 * @param array<string, mixed> $data   The request parameters.
+	 *
+	 * @return JSONResponse The created note, or the refusal.
+	 */
+	private function createAddressed(AddressedObject $target, array $data): JSONResponse {
+		$addressing = $this->addressingOf(object: $target->object, data: $data);
+		if ($addressing['refusal'] !== null) {
+			return $addressing['refusal'];
+		}
+
+		$draft = new NoteDraft(
+			objectUuid: (string)$target->object->getUuid(),
+			message: $data['message'],
+			visibility: $this->visibilityOf(data: $data),
+			parentId: $addressing['parentId'],
+			readable: $addressing['readable'],
+			audienceGroups: $addressing['groups']
+		);
+
+		return $this->createDraft(target: $target, draft: $draft);
+	}//end createAddressed()
+
+	/**
+	 * Who a new note is for and what it answers: its audience groups, its parent, what the writer may read.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $data   The request parameters.
+	 *
+	 * @return array{groups: array<int, string>, parentId: int|null, readable: string|null, refusal: JSONResponse|null}
+	 */
+	private function addressingOf(ObjectEntity $object, array $data): array {
 		$audience = $this->audienceOf(data: $data);
 		if ($audience['refusal'] !== null) {
-			return $audience['refusal'];
+			return ['groups' => [], 'parentId' => null, 'readable' => null, 'refusal' => $audience['refusal']];
 		}
 
+		$reply = $this->replyOf(object: $object, data: $data);
+
+		return ['groups' => $audience['groups'], 'parentId' => $reply['parentId'], 'readable' => $reply['readable'], 'refusal' => $reply['refusal']];
+	}//end addressingOf()
+
+	/**
+	 * The note a new note replies to, checked against what the writer may read.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $data   The request parameters.
+	 *
+	 * @return array{parentId: int|null, readable: string|null, refusal: JSONResponse|null}
+	 */
+	private function replyOf(ObjectEntity $object, array $data): array {
 		$parentId = $this->parentIdOf(data: $data);
-		$readable = null;
-		if ($parentId !== null) {
-			$readable = $this->services->visibility->effectiveFilter(object: $object, requested: null);
-			// A note for groups the writer is not in cannot be answered: to them it does not exist.
-			try {
-				$this->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $parentId);
-			} catch (Exception $e) {
-				return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
-			}
+		if ($parentId === null) {
+			return ['parentId' => null, 'readable' => null, 'refusal' => null];
 		}
 
+		$readable = $this->services->visibility->effectiveFilter(object: $object, requested: null);
+		// A note for groups the writer is not in cannot be answered: to them it does not exist.
 		try {
-			$note = $this->noteService->createNote(
-				draft: new NoteDraft(
-					objectUuid: (string)$object->getUuid(),
-					message: $data['message'],
-					visibility: $this->visibilityOf(data: $data),
-					parentId: $parentId,
-					readable: $readable,
-					audienceGroups: $audience['groups']
-				)
-			);
+			$this->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $parentId);
+		} catch (Exception $e) {
+			$refusal = new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+			return ['parentId' => $parentId, 'readable' => $readable, 'refusal' => $refusal];
+		}
+
+		return ['parentId' => $parentId, 'readable' => $readable, 'refusal' => null];
+	}//end replyOf()
+
+	/**
+	 * Create a checked note draft and answer it, translating the refusals the service raises.
+	 *
+	 * @param AddressedObject $target The object, with the path it was addressed by.
+	 * @param NoteDraft       $draft  The note to create.
+	 *
+	 * @return JSONResponse The created note, or the refusal.
+	 */
+	private function createDraft(AddressedObject $target, NoteDraft $draft): JSONResponse {
+		try {
+			$note = $this->noteService->createNote(draft: $draft);
 		} catch (InvalidNoteParentException $e) {
 			return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
 		} catch (\InvalidArgumentException $e) {
@@ -739,7 +858,7 @@ class NotesController extends Controller {
 		}
 
 		return $this->projected(target: $target, note: $note);
-	}//end createOn()
+	}//end createDraft()
 
 	/**
 	 * The groups a new note is restricted to, checked, or the refusal.
@@ -761,27 +880,48 @@ class NotesController extends Controller {
 
 		$audience = $this->services->audience;
 		if ($audience === null || $audience->canRestrict() === false) {
-			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+			return self::audienceRefusal(error: 'This instance cannot restrict a note to groups');
 		}
 
+		return $this->restrictedAudience(audience: $audience, data: $data);
+	}//end audienceOf()
+
+	/**
+	 * The groups a note restricted to named groups is for, checked against the payload's visibility.
+	 *
+	 * @param TimelineAudience     $audience The reader's groups.
+	 * @param array<string, mixed> $data     The request parameters, naming at least one group.
+	 *
+	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
+	 */
+	private function restrictedAudience(TimelineAudience $audience, array $data): array {
 		try {
-			$groups = $audience->fromPayload(value: $requested);
+			$groups = $audience->fromPayload(value: $data['audienceGroups']);
 		} catch (TimelineValidationException $e) {
-			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'audienceGroups must be a list of group ids'], statusCode: 400)];
+			return self::audienceRefusal(error: 'audienceGroups must be a list of group ids');
 		}
 
 		if ($groups === []) {
-			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+			return self::audienceRefusal(error: 'This instance cannot restrict a note to groups');
 		}
 
 		if ($this->services->visibility->normalise(value: $this->visibilityOf(data: $data)) === TimelineVisibilityService::PUBLIC_ENTRY) {
-			$error = 'A note for named groups is internal and cannot be public';
-
-			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => $error], statusCode: 400)];
+			return self::audienceRefusal(error: 'A note for named groups is internal and cannot be public');
 		}
 
 		return ['groups' => $groups, 'refusal' => null];
-	}//end audienceOf()
+	}//end restrictedAudience()
+
+	/**
+	 * An audience that refuses the note.
+	 *
+	 * @param string $error The reason.
+	 *
+	 * @return array{groups: array<int, string>, refusal: JSONResponse}
+	 */
+	private static function audienceRefusal(string $error): array {
+		return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => $error], statusCode: 400)];
+	}//end audienceRefusal()
 
 	/**
 	 * The note a new note replies to, from the request; null for a top-level note.
@@ -882,16 +1022,28 @@ class NotesController extends Controller {
 			return $write['refusal'];
 		}
 
-		$update    = new NoteUpdate(target: $target, message: $write['message'], visibility: $write['visibility'], previous: $write['previous']);
-		$mayManage = $this->services->visibility->mayManageObject(object: $object);
-		$note = $this->noteService->editNote(
-			noteId: $noteId,
+		$update = new NoteUpdate(target: $target, message: $write['message'], visibility: $write['visibility'], previous: $write['previous']);
+
+		return new JSONResponse(data: $this->applyUpdate(update: $update));
+	}//end updateOn()
+
+	/**
+	 * Edit the note as the update says, then record what changed.
+	 *
+	 * @param NoteUpdate $update The checked edit.
+	 *
+	 * @return array<string, mixed> The updated note.
+	 */
+	private function applyUpdate(NoteUpdate $update): array {
+		$mayManage = $this->services->visibility->mayManageObject(object: $update->target->object);
+		$note      = $this->noteService->editNote(
+			noteId: $update->target->noteId,
 			edit: new NoteEdit(message: $update->message, visibility: $update->visibility, mayManage: $mayManage)
 		);
 		$this->recordUpdate(update: $update, note: $note);
 
-		return new JSONResponse(data: $note);
-	}//end updateOn()
+		return $note;
+	}//end applyUpdate()
 
 	/**
 	 * Record what an update changed: the audit trail, the timeline record, the visibility move.
@@ -919,12 +1071,26 @@ class NotesController extends Controller {
 			rewrite: new NoteRewrite(commentId: $noteId, message: $update->message, visibility: $update->visibility)
 		);
 
-		if ($update->previous !== null) {
-			$to = (string)($note['visibility'] ?? '');
-			$move = new NoteVisibilityMove(noteId: $noteId, from: $update->previous, to: $to);
-			$this->services->visibility->auditNoteMove(object: $object, move: $move);
-		}
+		$this->auditVisibilityMove(update: $update, note: $note);
 	}//end recordUpdate()
+
+	/**
+	 * Audit the visibility move an update made, when it made one.
+	 *
+	 * @param NoteUpdate           $update The edit made.
+	 * @param array<string, mixed> $note   The updated note.
+	 *
+	 * @return void
+	 */
+	private function auditVisibilityMove(NoteUpdate $update, array $note): void {
+		if ($update->previous === null) {
+			return;
+		}
+
+		$to   = (string)($note['visibility'] ?? '');
+		$move = new NoteVisibilityMove(noteId: $update->target->noteId, from: $update->previous, to: $to);
+		$this->services->visibility->auditNoteMove(object: $update->target->object, move: $move);
+	}//end auditVisibilityMove()
 
 	/**
 	 * List what one of the object's notes used to say.

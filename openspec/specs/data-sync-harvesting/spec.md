@@ -110,7 +110,6 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
   - Update record status to `imported`, `import_error`, or `unchanged`
 
 #### Scenario: Resume after failure mid-pipeline
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution failed during Stage 2 (Fetch) after fetching 500 of 1,000 records
 - **WHEN** the administrator clicks "Resume" or the retry job fires
 - **THEN** the system MUST resume from record 501 using the persisted `sync_records` tracking data
