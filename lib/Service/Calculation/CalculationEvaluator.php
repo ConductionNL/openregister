@@ -1397,7 +1397,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * Supported units: days, weeks (folded to days), months, years.
 	 *
-	 * @param mixed $amount The resolved amount (must be a non-negative-int-like value).
+	 * A negative amount shifts the date back ("30 days before the end date"):
+	 * ISO-8601 has no negative duration, so the interval is built from the
+	 * magnitude and inverted.
+	 *
+	 * @param mixed $amount The resolved amount (an int-like value; negative counts back).
 	 * @param string $unit One of days, weeks, months, years.
 	 *
 	 * @return DateInterval|null The interval, or null when the amount/unit is unusable.
@@ -1408,16 +1412,22 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		}
 
 		$n = (int)$amount;
+		$magnitude = abs($n);
 
-		return $this->intervalFromDuration(
+		$interval = $this->intervalFromDuration(
 			value: match ($unit) {
-				'days' => 'P' . $n . 'D',
-				'weeks' => 'P' . ($n * 7) . 'D',
-				'months' => 'P' . $n . 'M',
-				'years' => 'P' . $n . 'Y',
+				'days' => 'P' . $magnitude . 'D',
+				'weeks' => 'P' . ($magnitude * 7) . 'D',
+				'months' => 'P' . $magnitude . 'M',
+				'years' => 'P' . $magnitude . 'Y',
 				default => null,
 			}
 		);
+		if ($interval !== null && $n < 0) {
+			$interval->invert = 1;
+		}
+
+		return $interval;
 	}//end intervalFromAmountUnit()
 
 	/**

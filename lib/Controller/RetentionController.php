@@ -166,6 +166,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated destruction list
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function approveDestructionList(string $id): JSONResponse {
 		try {
@@ -297,6 +300,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated status
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rejectDestructionList(string $id): JSONResponse {
 		try {
@@ -402,6 +408,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated object
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function placeLegalHold(): JSONResponse {
 		try {
@@ -452,6 +461,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response with updated object
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function releaseLegalHold(string $id): JSONResponse {
 		try {
@@ -509,6 +521,9 @@ class RetentionController extends Controller {
 	 * @return JSONResponse Response confirming the bulk operation
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function placeBulkLegalHold(): JSONResponse {
 		try {

@@ -11,7 +11,6 @@ TBD - created by archiving change anonymisation-discloses-itself. Update Purpose
 Each detection backend (pattern, Presidio, OpenAnonymiser internal and external, LLM) SHALL report a version record with `engine`, `engineVersion`, `model`, `modelVersion`, `patternSetVersion`, `datasets` (a list of named datasets with versions) and `changedAt`. A value the backend does not expose SHALL be reported as the string `unknown`, never omitted. `GET /api/admin/anonymisation/backend-state` SHALL return the record for every configured backend, and every `AnonymisationLog` run SHALL store the record of the backend that ran.
 
 #### Scenario: the pattern set names its version
-<!-- @e2e exclude Admin API payload; covered by PHPUnit AnonymisationBackendServiceVersionTest::testThePatternSetReportsItsVersionAndChangeDate. -->
 
 - **GIVEN** the regex backend with `NlPatternSet`
 - **WHEN** an administrator reads backend-state
@@ -25,7 +24,6 @@ Each detection backend (pattern, Presidio, OpenAnonymiser internal and external,
 - **THEN** `modelVersion` is `unknown` and the key is present
 
 #### Scenario: a run records the detector it used
-<!-- @e2e exclude Stored log field; covered by PHPUnit AnonymisationLogVersionTest::testARunStoresTheBackendVersionRecord. -->
 
 - **GIVEN** a file anonymised through the regex backend
 - **WHEN** its `AnonymisationLog` row is read
@@ -41,7 +39,6 @@ OpenRegister SHALL ship a synthetic Dutch evaluation corpus with gold annotation
 - **THEN** precision and recall per entity type are shown with the corpus name, its version, the detector version and the date
 
 #### Scenario: a changed detector is not described by old figures
-<!-- @e2e exclude Version comparison; covered by PHPUnit DetectorEvaluationServiceTest::testFiguresForAnotherDetectorVersionAreNotCurrent. -->
 
 - **GIVEN** a stored evaluation for pattern-set version 1
 - **WHEN** the pattern set is version 2 and backend-state is read
@@ -68,7 +65,6 @@ An administrator SHALL set, per configured backend, `trainingUse` (`excluded`, `
 OpenRegister SHALL keep a history of detector version records per backend. When a probe or a run reports a version record that differs from the last stored one, a new history entry SHALL be stored with the moment it was first seen. Backend-state SHALL return `changedAt` for the current record and the history on request.
 
 #### Scenario: a model upgrade is noticed
-<!-- @e2e exclude Probe history over time; covered by PHPUnit DetectorVersionHistoryTest::testANewModelVersionStartsAHistoryEntry. -->
 
 - **GIVEN** a stored record with `modelVersion` `1.4`
 - **WHEN** the next probe reports `1.5`
@@ -79,7 +75,6 @@ OpenRegister SHALL keep a history of detector version records per backend. When 
 The minimum confidence for a detection SHALL be the file setting `anonymisation.confidenceThreshold`, a number between 0 and 1, default 0.5. Every detection path SHALL read it at request time instead of a literal. `GET /api/settings/files` SHALL return it and backend-state SHALL report it. A value outside 0 to 1 SHALL be refused with 400.
 
 #### Scenario: a raised threshold drops weak findings
-<!-- @e2e exclude Detection over a fixture; covered by PHPUnit EntityRecognitionThresholdTest::testTheSettingReplacesTheLiteral. -->
 
 - **GIVEN** `anonymisation.confidenceThreshold` set to 0.8
 - **WHEN** a text with a 0.6 and a 0.9 finding is detected
@@ -112,14 +107,12 @@ Every call that sends a document's text, or a part of it, to a service outside t
 - **AND** a sanitiser without a switch, such as the PDF metadata sanitiser, shows as always on
 
 #### Scenario: a run says which steps ran
-<!-- @e2e exclude Stored run field; covered by PHPUnit PipelineStepReportTest::testARunRecordsEveryStepOutcome. -->
 
 - **GIVEN** a DOCX file anonymised with every step on
 - **WHEN** its `AnonymisationLog` row is read
 - **THEN** the anonymiser and the DOCX sanitiser are `ran`, and the PDF steps are `not-applicable`
 
 #### Scenario: a new step cannot hide
-<!-- @e2e exclude Suite wiring; covered by PHPUnit PipelineStepReportTest::testEveryRegisteredStepHasAReportEntry. -->
 
 - **GIVEN** a sanitiser registered with no report entry
 - **WHEN** the unit suite runs

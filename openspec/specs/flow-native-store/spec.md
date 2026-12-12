@@ -33,6 +33,5 @@ SHALL resolve to nothing rather than error.
 - **WHEN** flows for an event are listed
 - **THEN** the result is empty and no error is raised
 
-@e2e exclude backend resolver — covered by OpenRegisterFlowResolverTest and
 live-verified on 8080 (resolved a real flow-shaped object through the OR resolver;
 absent store returned null); the flow-authoring UI is a separate change

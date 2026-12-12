@@ -73,6 +73,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
+ * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
  */
 class FileAccessGuardsGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
