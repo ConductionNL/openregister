@@ -210,6 +210,48 @@ final class RequestMetricsProviderTest extends TestCase {
 	}//end testQueryHistogramPerOperation()
 
 	/**
+	 * An operation outside the timed set gets its own series after the known ones;
+	 * a bound the recorder does not declare is dropped from the buckets.
+	 *
+	 * @return void
+	 */
+	public function testQueryHistogramKeepsAnUnknownOperationAndDropsAnUnknownBound(): void {
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('dbQueryTotals')->willReturn(['merge' => ['count' => 2, 'sumMs' => 500]]);
+		$store->method('dbBucketTotals')->willReturn(
+			[
+				['operation' => 'merge', 'bucket' => '50', 'count' => 1],
+				['operation' => 'merge', 'bucket' => '7', 'count' => 5],
+				['operation' => 'merge', 'bucket' => 'inf', 'count' => 1],
+			]
+		);
+		$store->method('dbSlowTotals')->willReturn([]);
+
+		$histogram = null;
+		foreach ($this->provider(store: $store)->metrics() as $metric) {
+			if ($metric->name === 'db_query_duration_seconds') {
+				$histogram = $metric;
+			}
+		}
+
+		$this->assertNotNull($histogram);
+		$merge      = [];
+		$operations = [];
+		foreach ($histogram->samples as $point) {
+			$operations[$point['labels']['operation']] = true;
+			if ($point['labels']['operation'] === 'merge') {
+				$merge[$point['labels']['le'] ?? $point['suffix']] = $point['value'];
+			}
+		}
+
+		$this->assertSame(['select', 'insert', 'update', 'delete', 'merge'], array_keys($operations));
+		$this->assertSame(1, $merge['0.05']);
+		$this->assertSame(2, $merge['+Inf']);
+		$this->assertSame(0.5, $merge['_sum']);
+		$this->assertSame(2, $merge['_count']);
+	}//end testQueryHistogramKeepsAnUnknownOperationAndDropsAnUnknownBound()
+
+	/**
 	 * The provider under test, over a small route table.
 	 *
 	 * @param RequestMetricsStore  $store  The store.
