@@ -67,7 +67,7 @@ class MigratedSqliteDatabase {
 	/**
 	 * Function-builder methods rendered as SQL. Everything else throws.
 	 */
-	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'sum', 'count'];
+	private const BRIDGED_FUNC = ['lower', 'min', 'max', 'sum', 'count', 'add'];
 
 	private Connection $connection;
 
@@ -337,6 +337,7 @@ class MigratedSqliteDatabase {
 		$func->method('min')->willReturnCallback(fn ($x) => self::func(call: 'MIN(' . self::sql(value: $x) . ')'));
 		$func->method('max')->willReturnCallback(fn ($x) => self::func(call: 'MAX(' . self::sql(value: $x) . ')'));
 		$func->method('sum')->willReturnCallback(fn ($x) => self::func(call: 'SUM(' . self::sql(value: $x) . ')'));
+		$func->method('add')->willReturnCallback(fn ($x, $y) => self::func(call: '(' . self::sql(value: $x) . ' + ' . self::sql(value: $y) . ')'));
 		$func->method('count')->willReturnCallback(
 			fn ($count = '', $alias = '') => self::func(call: 'COUNT(' . ((string) self::sql(value: $count) === '' ? '*' : self::sql(value: $count)) . ')' . ($alias === '' ? '' : ' AS ' . $alias))
 		);
