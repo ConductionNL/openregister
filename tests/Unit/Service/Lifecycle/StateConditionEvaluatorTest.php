@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
+use OCA\OpenRegister\Service\Rules\NamedConditionEvaluator;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -237,5 +238,45 @@ class StateConditionEvaluatorTest extends TestCase {
 		);
 
 		$this->assertNull($refusal);
+	}
+
+	/**
+	 * An `and` refused as a whole whose clauses each hold names no clause.
+	 *
+	 * The named-condition evaluator decides the move; the clause walk only
+	 * picks which clause to name. When that walk finds every clause of an
+	 * `and` holding (the named evaluator refused on something the plain
+	 * dialect does not see), naming any of them would send the reader to a
+	 * field that is already right, so the refusal carries no clause.
+	 *
+	 * @return void
+	 */
+	public function testAnAndWhoseClausesAllHoldNamesNoClause(): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn(null);
+		$dialect  = new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($userSession)));
+		$resolver = new StateFieldRuleResolver($userSession, $this->createMock(IGroupManager::class), $dialect);
+		$named    = $this->createMock(NamedConditionEvaluator::class);
+		$named->expects($this->once())->method('holds')->willReturn(false);
+
+		$evaluator  = new StateConditionEvaluator($resolver, $dialect, $named);
+		$annotation = [
+			'field' => 'status',
+			'states' => [
+				'besloten' => [
+					'entry' => ['and' => [['==' => [1, 1]], ['==' => [2, 2]]]],
+				],
+			],
+		];
+
+		$refusal = $evaluator->refusal(
+			save: new StateSave(annotation: $annotation, newData: ['status' => 'besloten']),
+			crossing: new StateCrossing(from: 'open', to: 'besloten')
+		);
+
+		$this->assertNotNull($refusal);
+		$this->assertSame(StateConditionEvaluator::CODE_ENTRY, $refusal['code']);
+		$this->assertSame('besloten', $refusal['state']);
+		$this->assertArrayNotHasKey('clause', $refusal);
 	}
 }
