@@ -814,6 +814,8 @@ Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFil
 Db/MagicMapper/SqliteCatalogue.php,,Db,,,,,Core
 Db/MagicMapper/DeletedMarkerTally.php,,Db,,,,,Core
 Db/MagicMapper/DeletionMoment.php,,Db,,,,,Core
+Db/MagicMapper/DeferredChange.php,,Db,,,,,Core
+Db/MagicMapper/DeferredEventQueue.php,,Db,,,,,Core
 Db/MagicMapper/LinkedEntityRef.php,,Db,,,,,Kernel
 Db/MagicMapper/DeletedLens.php,33,Db,Service,Service/Db/MagicMapper/DeletedLens.php,0,,Core
 Db/MagicMapper/FacetLabelLookup.php,31,Db,Service,Service/Db/MagicMapper/FacetLabelLookup.php,0,,Core
@@ -4966,6 +4968,9 @@ Service/SemanticProviderCatalogue.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierMatchAudit.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierMatchService.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierQuery.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierLookup.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierMatchOptions.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierMatchReads.php,,Service,,,,,Core
 Kernel/Contracts/SemanticProvidersInterface.php,,Kernel,,,,,Kernel
 Listener/SemanticProviderCacheListener.php,,Listener,,,,,Core
 Exception/PersonRegisterPurposeMissingException.php,,Exception,,,,,Kernel
@@ -5361,6 +5366,7 @@ Service/Dmn/Interchange/DmnMappingReport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnTableWriter.php,,Service,,,,,Processes
 Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel

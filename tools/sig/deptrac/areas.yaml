@@ -706,7 +706,11 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/DateHistogramUnion[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/DeferredChange[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/DeferredChangeEvents[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/DeferredEventQueue[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/DeferredEventSnapshots[.]php$'
         - type: directory
