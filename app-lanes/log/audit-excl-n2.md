@@ -5,3 +5,9 @@
 - 2026-12-12T11:48:59Z MERGED learniq#3288 (re-open 92 bare test-name reasons: excluded 995 -> 903) and filinq#2802 (6: excluded 1326 -> 1320). Running totals: learniq 1530 -> 903 (re-opened 627), filinq 1573 -> 1320 (re-opened 253).
 - 2026-12-12T11:51:08Z MERGED launchpad#4228 audit launchpad: excluded 810 -> 792, re-opened 18 (bare test names, vitest-only components); the rest already concrete (never built + grep proof, server clock, occ, API contracts). tests added 0.
 - 2026-12-12T11:51:08Z MERGED thematiq#3288 audit thematiq: excluded 1402 -> 1168, re-opened 233 ('Static file check' of stylesheets/tokens: computed style a browser reads), covered 494 -> 495, tests added 0. Whole-spec docs-content, nextcloud-variable-inventory, token-sync-workflow kept.
+- 2026-12-12T11:53:24Z MERGED keepiq#2111 audit keepiq: excluded 772 -> 589, re-opened 183, tests added 0
+- 2026-12-12T11:53:24Z MERGED humaniq#1481 audit humaniq: excluded 833 -> 682, re-opened 151, tests added 0
+- 2026-12-12T11:53:24Z MERGED opencatalogi#3684 audit opencatalogi: excluded 1191 -> 1144, re-opened 47, tests added 0
+- 2026-12-12T11:53:24Z MERGED buildiq#2342 audit buildiq: excluded 773 -> 729, re-opened 44, tests added 0
+- 2026-12-12T11:53:24Z MERGED stackiq#2613 audit stackiq: excluded 693 -> 666, re-opened 27, tests added 0
+- 2026-12-12T11:53:24Z NEXT: hermiq decidiq versioniq larpinq planninq (not yet attached). Method used: remove whole-spec excludes the code contradicts (per-scenario concrete excludes under them by title), then re-open per-scenario reasons that are a missing test, harness/instance limit, planned screen, node/vitest-only render check, or bare test name. Scripts are generic (gate-19 parser).
