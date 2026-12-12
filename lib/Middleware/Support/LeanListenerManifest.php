@@ -58,11 +58,6 @@ final class LeanListenerManifest {
 	private const TTL = 86400;
 
 	/**
-	 * The namespace of OpenRegister's own events and listeners.
-	 */
-	private const OWN_NAMESPACE = 'OCA\\OpenRegister\\';
-
-	/**
 	 * Build the manifest store.
 	 *
 	 * @param ICache $cache The distributed cache both entry points share.
@@ -136,71 +131,6 @@ final class LeanListenerManifest {
 		return $recorded === $counts;
 	}//end matches()
 	/**
-	 * The cache key of the foreign-listener record for the installed app versions.
-	 *
-	 * @param array<string, string> $appVersions App id to installed version.
-	 *
-	 * @return string The cache key.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function foreignKey(array $appVersions): string {
-		ksort($appVersions);
-		return 'lean.foreign.' . md5((string)json_encode($appVersions));
-	}//end foreignKey()
-
-	/**
-	 * The OpenRegister events another app listens to, on a fully booted stack.
-	 *
-	 * The minimal boot (ADR-015 step 2) registers only core, OpenRegister and the authentication apps, so a
-	 * listener another app adds to an OpenRegister event (an extension point such as the principal resolvers,
-	 * or an object event) would be missing there. Recorded by the normal stack, read before the minimal boot.
-	 *
-	 * @param IEventDispatcher $dispatcher The event dispatcher of a fully booted request.
-	 *
-	 * @return list<string>|null The event names, sorted; null when the dispatcher cannot be inspected.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function foreignEvents(IEventDispatcher $dispatcher): ?array {
-		if (method_exists($dispatcher, 'getSymfonyDispatcher') === false) {
-			return null;
-		}
-
-		$foreign = [];
-		foreach ($dispatcher->getSymfonyDispatcher()->getListeners() as $event => $listeners) {
-			if (self::foreignListened(event: (string)$event, listeners: $listeners) === true) {
-				$foreign[] = (string)$event;
-			}
-		}
-
-		sort($foreign);
-		return $foreign;
-	}//end foreignEvents()
-
-	/**
-	 * Whether an OpenRegister event has a listener of a class outside OpenRegister.
-	 *
-	 * @param string            $event     The event name.
-	 * @param array<int, mixed> $listeners The listeners of that event.
-	 *
-	 * @return bool True when another app (or an unknown owner) listens to an OpenRegister event.
-	 */
-	private static function foreignListened(string $event, array $listeners): bool {
-		if (str_starts_with($event, self::OWN_NAMESPACE) === false) {
-			return false;
-		}
-
-		foreach ($listeners as $listener) {
-			if (str_starts_with(self::owner(listener: $listener), self::OWN_NAMESPACE) === false) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end foreignListened()
-
-	/**
 	 * The class a listener belongs to, empty when it cannot be told.
 	 *
 	 * @param mixed $listener A listener as the Symfony dispatcher holds it.
@@ -250,35 +180,4 @@ final class LeanListenerManifest {
 
 		return ltrim($class, '\\');
 	}//end objectOwner()
-
-	/**
-	 * Store the foreign-listener record when it changed.
-	 *
-	 * @param string       $key    The cache key, {@see self::foreignKey()}.
-	 * @param list<string> $events The events with foreign listeners.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public function recordForeign(string $key, array $events): void {
-		if ($this->cache->get($key) === $events) {
-			return;
-		}
-
-		$this->cache->set($key, $events, self::TTL);
-	}//end recordForeign()
-
-	/**
-	 * Whether a normal request recorded that no other app listens to an OpenRegister event.
-	 *
-	 * @param string $key The cache key, {@see self::foreignKey()}.
-	 *
-	 * @return bool True only for a recorded empty list; false when nothing was recorded yet.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public function noForeignListeners(string $key): bool {
-		return $this->cache->get($key) === [];
-	}//end noForeignListeners()
 }//end class

@@ -900,9 +900,15 @@ class MagicBulkHandler {
 	 * @param MagicUpsertChunkRun $run          The chunk being upserted.
 	 * @param string              $valuesClause The VALUES rows of the chunk.
 	 *
+	 * An identical row is left unwritten on PostgreSQL and unstamped on MySQL, so
+	 * it reads back as unchanged.
+	 *
 	 * @return string The statement.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
+	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
 	 */
 	private function upsertSql(MagicUpsertChunkRun $run, string $valuesClause): string {
 		$sql = "INSERT INTO `{$run->fullTableName}` ({$run->quotedColumnList()}) VALUES " . $valuesClause;
@@ -912,7 +918,19 @@ class MagicBulkHandler {
 			$sql .= ' ON CONFLICT (_uuid) DO UPDATE SET ';
 		}
 
-		return $sql . implode(', ', $this->buildUpsertUpdateClauses(run: $run));
+		$changed = MagicBulkUpsertSql::changedPredicate(
+			columns: array_values(array_diff($run->columns, ['_updated', ...self::COLUMNS_KEPT_ON_UPDATE])),
+			isPostgres: $run->isPostgres,
+			fullTableName: $run->fullTableName,
+			freezeSlug: ($this->managedSlugTables[$run->tableName] ?? false)
+		);
+		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run, changed: $changed));
+		if ($run->isPostgres === true && $changed !== '') {
+			// An identical row is not rewritten, so it keeps its `_updated` and reads back as unchanged.
+			$sql .= ' WHERE ' . $changed;
+		}
+
+		return $sql;
 	}//end upsertSql()
 
 	/**
@@ -922,7 +940,8 @@ class MagicBulkHandler {
 	 * it reached, so a re-import does not walk it back to the starting version the
 	 * INSERT half stamps on a new row, and it keeps its owner and organisation.
 	 *
-	 * @param MagicUpsertChunkRun $run The chunk being upserted.
+	 * @param MagicUpsertChunkRun $run     The chunk being upserted.
+	 * @param string              $changed The row-changed predicate; guards the MySQL `_updated` stamp.
 	 *
 	 * @return array<int, string> The clauses.
 	 *
@@ -930,11 +949,20 @@ class MagicBulkHandler {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
-	private function buildUpsertUpdateClauses(MagicUpsertChunkRun $run): array {
+	private function buildUpsertUpdateClauses(MagicUpsertChunkRun $run, string $changed=''): array {
 		$freezeSlug = ($this->managedSlugTables[$run->tableName] ?? false);
 		$updateClauses = [];
+		if ($run->isPostgres === false && in_array('_updated', $run->columns, true) === true) {
+			// First, so it compares against the stored values before they are overwritten.
+			$updateClauses[] = MagicBulkUpsertSql::conditionalTouchClause(changed: $changed);
+		}
+
 		foreach ($run->columns as $column) {
 			if (in_array($column, self::COLUMNS_KEPT_ON_UPDATE, true) === true) {
+				continue;
+			}
+
+			if ($column === '_updated' && $run->isPostgres === false) {
 				continue;
 			}
 

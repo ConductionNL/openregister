@@ -824,33 +824,42 @@ class AggregationRunner implements AggregationRunnerInterface {
 			bypassRbac: $bypassRbac
 		);
 
-		// Not cached for an internal-system call: the cache key is scoped by the
-		// caller (uid + organisation), not by bypassRbac, so a figure over every
-		// row would be served to the same caller's narrower question, and a
-		// narrower cached figure to the system's.
-		$envelope = null;
-		if ($bypassRbac === false) {
-			$envelope = $this->cachedAdhocEnvelope(run: $run);
-		}
-
-		if ($envelope === null) {
-			$envelope = $this->computeAdhocEnvelope(run: $run);
-			if ($bypassRbac === false) {
-				$envelope = $this->storeAdhocEnvelope(run: $run, envelope: $envelope);
-			}
-		}
-
 		// The cache stores RAW group keys (the cache key is language-
 		// agnostic), so translatable keys must be projected on every
 		// read, including cache hits.
 		return $this->projectTranslatableGroupKeys(
-			envelope: $envelope,
+			envelope: $this->adhocEnvelope(run: $run),
 			grouping: new ResultGrouping(
 				table: new RegisterSchema(register: $register, schema: $schema),
 				groupBy: $query->groupBy
 			)
 		);
 	}//end runAdhoc()
+
+	/**
+	 * The raw envelope of an ad-hoc run: cached for a caller, computed afresh for the system.
+	 *
+	 * Not cached for an internal-system call: the cache key is scoped by the
+	 * caller (uid + organisation), not by bypassRbac, so a figure over every
+	 * row would be served to the same caller's narrower question, and a
+	 * narrower cached figure to the system's.
+	 *
+	 * @param AdhocAggregationRun $run The resolved ad-hoc run.
+	 *
+	 * @return array<string, mixed> The envelope, with raw group keys.
+	 */
+	private function adhocEnvelope(AdhocAggregationRun $run): array {
+		if ($run->bypassRbac === true) {
+			return $this->computeAdhocEnvelope(run: $run);
+		}
+
+		$envelope = $this->cachedAdhocEnvelope(run: $run);
+		if ($envelope !== null) {
+			return $envelope;
+		}
+
+		return $this->storeAdhocEnvelope(run: $run, envelope: $this->computeAdhocEnvelope(run: $run));
+	}//end adhocEnvelope()
 
 	/**
 	 * RBAC gate of runAdhoc() — identical predicate to run().
@@ -5109,6 +5118,25 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		$rows = $this->applyFilter(rows: $rows, filter: $joined->filter);
 
+		return [
+			'values' => $this->indexJoinedGroups(
+				perAlias: $this->fallbackPerAlias(joined: $joined, rows: $rows),
+				joinedFields: $joined->getJoinedFields()
+			),
+			'backend' => 'php-fallback',
+			'truncated' => $truncated,
+		];
+	}//end fallbackJoinedValues()
+
+	/**
+	 * Each select entry of a joined aggregation computed in PHP over the given rows, grouped by the joined fields.
+	 *
+	 * @param JoinedAggregation                $joined The joined aggregation.
+	 * @param array<int, array<string, mixed>> $rows   The filtered rows.
+	 *
+	 * @return array<string, mixed> The grouped figures, keyed by alias.
+	 */
+	private function fallbackPerAlias(JoinedAggregation $joined, array $rows): array {
 		$perAlias = [];
 		foreach ($joined->selectEntries as $entry) {
 			$perAlias[$entry['alias']] = $this->computeGrouped(
@@ -5121,15 +5149,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 			);
 		}
 
-		return [
-			'values' => $this->indexJoinedGroups(
-				perAlias: $perAlias,
-				joinedFields: $joined->getJoinedFields()
-			),
-			'backend' => 'php-fallback',
-			'truncated' => $truncated,
-		];
-	}//end fallbackJoinedValues()
+		return $perAlias;
+	}//end fallbackPerAlias()
 
 	/**
 	 * Fold per-alias grouped rows into one `joinKey => alias => value` lookup.
@@ -5298,15 +5319,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// $userId and $objectOwner are non-null. The corresponding
 		// `object: null` reinforces this: PermissionHandlerInterface treats the
 		// (null, null) pair as the list-level form.
-		$userId = $this->caller->userSession->getUser()?->getUID();
-		if ($run->bypassRbac === false && $this->mayAggregate(schema: $targetSchema, userId: $userId) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'Forbidden: caller lacks read permission on cross-schema target "%s".',
-					$fromRef
-				)
-			);
-		}
+		$userId = $this->crossTargetReader(run: $run, targetSchema: $targetSchema);
 
 		// Find the register that owns the target schema: the run's own when it
 		// answered the slug, else the first register that lists it.
@@ -5329,6 +5342,30 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$cross->userId = $userId;
 		return $cross;
 	}//end resolveCrossTarget()
+
+	/**
+	 * The calling user, once they may aggregate a cross-schema target (always, for an internal-system run).
+	 *
+	 * @param NamedAggregationRun $run          The parent run (its `from` key and bypass flag).
+	 * @param Schema              $targetSchema The cross-schema target.
+	 *
+	 * @return string|null The caller's uid, or null without a session user.
+	 *
+	 * @throws RuntimeException When the caller lacks read permission on the target.
+	 */
+	private function crossTargetReader(NamedAggregationRun $run, Schema $targetSchema): ?string {
+		$userId = $this->caller->userSession->getUser()?->getUID();
+		if ($run->bypassRbac === false && $this->mayAggregate(schema: $targetSchema, userId: $userId) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Forbidden: caller lacks read permission on cross-schema target "%s".',
+					(string)($run->spec['from'] ?? '')
+				)
+			);
+		}
+
+		return $userId;
+	}//end crossTargetReader()
 
 	/**
 	 * Resolve the `where` clause and derive the cache key from it.
