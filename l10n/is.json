@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" verður að vera fylki heiltalna 0-6.",
         "\"days\" entries must be integers 0-6.": "Færslur í \"days\" verða að vera heiltölur 0-6.",
         "A feed token must name the schema or view it covers.": "Straumtákn verður að tilgreina skemað eða yfirlitið sem það nær yfir.",
-        "A logged-in user is required to mint a calendar feed token.": "Innskráður notandi þarf til að búa til dagatalsstraumtákn."
+        "A logged-in user is required to mint a calendar feed token.": "Innskráður notandi þarf til að búa til dagatalsstraumtákn.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" verður að vera hlutur frá hnútategund til réttinda.",
+        "Each address allowlist must be a list of addresses and ranges.": "Hver leyfislisti vistfanga verður að vera listi yfir vistföng og bil.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor verður að vera tómt fyrir fyrstu síðu eða vera _nextCursor fyrri síðu",
+        "A logged-in user is required to register a series": "Innskráður notandi er nauðsynlegur til að skrá röð",
+        "seriesKey is required to register a series": "seriesKey er nauðsynlegt til að skrá röð",
+        "A query-backed schema may contain only one statement.": "Skema byggt á fyrirspurn má aðeins innihalda eina skipun.",
+        "A query-backed schema must begin with SELECT or WITH.": "Skema byggt á fyrirspurn verður að byrja á SELECT eða WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Skema byggt á fyrirspurn má ekki binda staðgengla; það keyrir sem afleidd tafla.",
+        "A query is required.": "Fyrirspurn er nauðsynleg."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

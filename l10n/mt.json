@@ -4292,7 +4292,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" irid ikun array ta' numri sħaħ 0-6.",
         "\"days\" entries must be integers 0-6.": "L-entrati ta' \"days\" iridu jkunu numri sħaħ 0-6.",
         "A feed token must name the schema or view it covers.": "Token tal-feed irid isemmi l-iskema jew il-veduta li jkopri.",
-        "A logged-in user is required to mint a calendar feed token.": "Biex jinħoloq token tal-feed tal-kalendarju hemm bżonn utent li jkun daħal."
+        "A logged-in user is required to mint a calendar feed token.": "Biex jinħoloq token tal-feed tal-kalendarju hemm bżonn utent li jkun daħal.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" għandu jkun oġġett minn tip ta' node għal dritt.",
+        "Each address allowlist must be a list of addresses and ranges.": "Kull lista ta' indirizzi permessi għandha tkun lista ta' indirizzi u firxiet.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor għandu jkun vojt għall-ewwel paġna jew ikun il-_nextCursor tal-paġna ta' qabel",
+        "A logged-in user is required to register a series": "Hemm bżonn utent illoggjat biex tirreġistra serje",
+        "seriesKey is required to register a series": "seriesKey huwa meħtieġ biex tirreġistra serje",
+        "A query-backed schema may contain only one statement.": "Skema bbażata fuq mistoqsija tista' jkollha struzzjoni waħda biss.",
+        "A query-backed schema must begin with SELECT or WITH.": "Skema bbażata fuq mistoqsija għandha tibda b'SELECT jew WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Skema bbażata fuq mistoqsija ma tistax torbot placeholders; taħdem bħala tabella derivata.",
+        "A query is required.": "Hemm bżonn mistoqsija."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

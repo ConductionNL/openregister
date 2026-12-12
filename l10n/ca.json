@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" ha de ser una matriu d'enters 0-6.",
         "\"days\" entries must be integers 0-6.": "Les entrades de \"days\" han de ser enters 0-6.",
         "A feed token must name the schema or view it covers.": "Un testimoni de feed ha d'indicar l'esquema o la vista que cobreix.",
-        "A logged-in user is required to mint a calendar feed token.": "Cal un usuari amb la sessió iniciada per crear un testimoni de feed de calendari."
+        "A logged-in user is required to mint a calendar feed token.": "Cal un usuari amb la sessió iniciada per crear un testimoni de feed de calendari.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" ha de ser un objecte de tipus de node a dret.",
+        "Each address allowlist must be a list of addresses and ranges.": "Cada llista d'adreces permeses ha de ser una llista d'adreces i intervals.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor ha d'estar buit per a la primera pàgina o ser el _nextCursor de la pàgina anterior",
+        "A logged-in user is required to register a series": "Cal un usuari amb la sessió iniciada per registrar una sèrie",
+        "seriesKey is required to register a series": "seriesKey és obligatori per registrar una sèrie",
+        "A query-backed schema may contain only one statement.": "Un esquema basat en una consulta només pot contenir una instrucció.",
+        "A query-backed schema must begin with SELECT or WITH.": "Un esquema basat en una consulta ha de començar amb SELECT o WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Un esquema basat en una consulta no pot vincular marcadors de posició; s'executa com a taula derivada.",
+        "A query is required.": "Cal una consulta."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

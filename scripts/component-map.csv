@@ -1847,6 +1847,7 @@ Search/Command/SearchIndexCommand.php,149,Search,Search,Search/Command/SearchInd
 Search/Controller/AggregationController.php,268,Search,Search,Search/Controller/AggregationController.php,0,,Search
 Search/Controller/Support/AggregationBatch.php,110,Search,Search,Search/Controller/Support/AggregationBatch.php,0,,Search
 Search/Controller/Support/AggregationReadRequest.php,95,Search,Search,Search/Controller/Support/AggregationReadRequest.php,0,,Search
+Search/Controller/Support/AggregationReportSpec.php,12,Search,Search,Search/Controller/Support/AggregationReportSpec.php,0,,Search
 Search/Controller/CrossRegisterReportController.php,79,Search,Search,Search/Controller/CrossRegisterReportController.php,0,,Search
 Search/Controller/ContactSearchController.php,40,Search,Search,Search/Controller/ContactSearchController.php,0,,Search
 Search/Controller/DashboardController.php,217,Search,Search,Search/Controller/DashboardController.php,0,,Search
@@ -5719,6 +5720,7 @@ Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
+Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Core
@@ -5728,3 +5730,10 @@ Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Db/FlowReadCache.php,,Db,,,,,Processes
+Service/Query/ReferencedField.php,,Service,,,,,Core
+Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
+Search/Service/Reporting/WooReportRequest.php,,Search,,,,,Search
+Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
+Listener/Support/GatedWrite.php,,Listener,,,,,Processes

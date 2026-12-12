@@ -216,6 +216,55 @@ class SettingsServiceTest extends TestCase {
 	}
 
 	/**
+	 * Characterisation: a failing database query yields the full all-zero warnings and totals,
+	 * in their documented order, and a failing cache read is reported as an error entry.
+	 */
+	public function testGetStatsFallbacksWhenDatabaseAndCacheFail(): void {
+		$queryBuilder = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$this->db->method('getQueryBuilder')->willReturn($queryBuilder);
+		$this->db->method('executeQuery')->willThrowException(new \Exception('No database in unit test'));
+		$this->cacheSettingsHandler->method('getCacheStats')->willThrowException(new \Exception('cache down'));
+
+		$result = $this->settingsService->getStats();
+
+		$this->assertSame(
+			[
+				'objectsWithoutOwner' => 0,
+				'objectsWithoutOrganisation' => 0,
+				'auditTrailsWithoutExpiry' => 0,
+				'searchTrailsWithoutExpiry' => 0,
+				'expiredAuditTrails' => 0,
+				'expiredSearchTrails' => 0,
+				'expiredObjects' => 0,
+			],
+			$result['warnings']
+		);
+		$this->assertSame(
+			[
+				'totalObjects' => 0,
+				'totalBlobObjects' => 0,
+				'totalMagicObjects' => 0,
+				'totalSize' => 0,
+				'totalBlobSize' => 0,
+				'totalMagicSize' => 0,
+				'totalAuditTrails' => 0,
+				'totalSearchTrails' => 0,
+				'totalConfigurations' => 0,
+				'totalOrganisations' => 0,
+				'totalRegisters' => 0,
+				'totalSchemas' => 0,
+				'totalSources' => 0,
+				'totalWebhookLogs' => 0,
+				'deletedObjects' => 0,
+			],
+			$result['totals']
+		);
+		$this->assertSame(['error' => 'cache down'], $result['cache']);
+		$this->assertSame(['timestamp', 'date', 'warnings', 'totals', 'cache', 'system'], array_keys($result));
+		$this->assertSame(PHP_VERSION, $result['system']['php_version']);
+	}
+
+	/**
 	 * Test getting cache statistics
 	 */
 	public function testGetCacheStats(): void {

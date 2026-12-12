@@ -1038,7 +1038,6 @@ The permission catalogue SHALL publish `readFiles`, `addFiles` and `deleteFiles`
 - **AND** the upload answers 403
 
 #### Scenario: adding is not deleting
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** group `intakers` with `read`, `readFiles` and `addFiles`
 - **WHEN** a member uploads a file and then deletes it
@@ -1189,7 +1188,6 @@ guarantee; an object folder whose files may be restricted SHALL NOT be shared na
 The `file.downloaded` audit row SHALL carry the file's name in its data (`fileName`) beside its id.
 
 #### Scenario: A medical report is opened
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a reader opens "Medisch verslag.pdf" on a case
 - **THEN** the case's audit trail has a `file.downloaded` row whose `changed.data.fileName` is "Medisch verslag.pdf"
@@ -1222,7 +1220,6 @@ return that checksum, and a fixity check MUST report a mismatch when the content
 longer matches it.
 
 #### Scenario: an uploaded file can be proven unchanged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a user uploads a file to a record and later asks for a fixity check on it
 - **THEN** the file metadata carries the SHA-256 computed at upload, and the check reports the file as unchanged
@@ -1373,7 +1370,6 @@ by someone else SHALL answer 409.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a reader may not change the folder
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `bea` may read but not update the case
 - **WHEN** she creates a folder, uploads a file, renames or deletes a node

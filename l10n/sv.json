@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" måste vara en lista med heltal 0-6.",
         "\"days\" entries must be integers 0-6.": "Posterna i \"days\" måste vara heltal 0-6.",
         "A feed token must name the schema or view it covers.": "En flödestoken måste ange schemat eller vyn som den omfattar.",
-        "A logged-in user is required to mint a calendar feed token.": "En inloggad användare krävs för att skapa en kalenderflödestoken."
+        "A logged-in user is required to mint a calendar feed token.": "En inloggad användare krävs för att skapa en kalenderflödestoken.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" måste vara ett objekt från nodtyp till rättighet.",
+        "Each address allowlist must be a list of addresses and ranges.": "Varje lista över tillåtna adresser måste vara en lista med adresser och intervall.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor måste vara tom för första sidan eller vara _nextCursor från föregående sida",
+        "A logged-in user is required to register a series": "En inloggad användare krävs för att registrera en serie",
+        "seriesKey is required to register a series": "seriesKey krävs för att registrera en serie",
+        "A query-backed schema may contain only one statement.": "Ett frågebaserat schema får bara innehålla en sats.",
+        "A query-backed schema must begin with SELECT or WITH.": "Ett frågebaserat schema måste börja med SELECT eller WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Ett frågebaserat schema får inte binda platshållare; det körs som en härledd tabell.",
+        "A query is required.": "En fråga krävs."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
