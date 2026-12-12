@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind ObjectSourceRegistrar.
@@ -233,7 +234,7 @@ final class ObjectSourceWiring {
 		}
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 

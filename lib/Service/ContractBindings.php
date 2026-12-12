@@ -128,6 +128,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetServiceInterfac
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers each contract as an alias of the service that implements it.
@@ -280,7 +281,7 @@ final class ContractBindings {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 }//end class

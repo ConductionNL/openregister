@@ -63,7 +63,10 @@ use OCA\OpenRegister\Service\ServiceBootstrap;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use ReflectionProperty;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\IAppConfig;
 use OCP\Security\IContentSecurityPolicyManager;
@@ -145,60 +148,88 @@ class Application extends App implements IBootstrap {
 		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
 		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
 
-		// Old names of classes that moved to a component directory.
-		ClassAliasMap::fromFile()->apply(context: $context);
+		// Aliases go straight onto this app's container: Nextcloud's queue for them drains in quadratic time.
+		DirectServiceAliases::bind(container: $this->aliasContainer());
+		try {
+			// Old names of classes that moved to a component directory.
+			ClassAliasMap::fromFile()->apply(context: $context);
 
-		FeatureToggleRegistrar::register(context: $context);
-		AppHostRegistrar::register(context: $context);
-		AppHostRegistrar::aliasOwnStoreController(context: $context);
-		ServiceBootstrap::register(context: $context);
-		SearchRegistrar::register(context: $context);
-		FilesRegistrar::register(context: $context);
-		McpRegistrar::register(context: $context);
-		NotificationsRegistrar::register(context: $context);
-		ContextChatRegistrar::register(context: $context);
-		BulkActionRegistrar::register(context: $context);
+			FeatureToggleRegistrar::register(context: $context);
+			AppHostRegistrar::register(context: $context);
+			AppHostRegistrar::aliasOwnStoreController(context: $context);
+			ServiceBootstrap::register(context: $context);
+			SearchRegistrar::register(context: $context);
+			FilesRegistrar::register(context: $context);
+			McpRegistrar::register(context: $context);
+			NotificationsRegistrar::register(context: $context);
+			ContextChatRegistrar::register(context: $context);
+			BulkActionRegistrar::register(context: $context);
 
-		FlowRegistrar::register(context: $context);
-		RbacRegistrar::register(context: $context);
+			FlowRegistrar::register(context: $context);
+			RbacRegistrar::register(context: $context);
 
-		// The contracts other components type-hint, bound to their services.
-		ContractBindingsRegistrar::register(context: $context);
-		PlatformServiceRegistrar::register(context: $context);
-		NotificationsServiceRegistrar::register(context: $context);
-		ComplianceServiceRegistrar::register(context: $context);
-		DbRegistrar::register(context: $context);
-		PlatformMapperRegistrar::register(context: $context);
-		ConfigurationMapperRegistrar::register(context: $context);
-		ComplianceMapperRegistrar::register(context: $context);
-		FilesMapperRegistrar::register(context: $context);
-		IntegrationsMapperRegistrar::register(context: $context);
-		ProcessesMapperRegistrar::register(context: $context);
+			// The contracts other components type-hint, bound to their services.
+			ContractBindingsRegistrar::register(context: $context);
+			PlatformServiceRegistrar::register(context: $context);
+			NotificationsServiceRegistrar::register(context: $context);
+			ComplianceServiceRegistrar::register(context: $context);
+			DbRegistrar::register(context: $context);
+			PlatformMapperRegistrar::register(context: $context);
+			ConfigurationMapperRegistrar::register(context: $context);
+			ComplianceMapperRegistrar::register(context: $context);
+			FilesMapperRegistrar::register(context: $context);
+			IntegrationsMapperRegistrar::register(context: $context);
+			ProcessesMapperRegistrar::register(context: $context);
 
-		MiddlewareRegistrar::register(context: $context);
-		MapperRegistrar::register(context: $context);
-		ConfigurationServiceRegistrar::register(context: $context);
+			MiddlewareRegistrar::register(context: $context);
+			MapperRegistrar::register(context: $context);
+			ConfigurationServiceRegistrar::register(context: $context);
 
-		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
-		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
-		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
+			$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
+			// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
+			$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
 
-		IntegrationRegistrar::register(context: $context);
-		CapabilityRegistrar::register(context: $context);
-		ObjectSourceRegistrar::register(context: $context);
-		ListenerBootstrap::register(context: $context);
-		ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
+			IntegrationRegistrar::register(context: $context);
+			CapabilityRegistrar::register(context: $context);
+			ObjectSourceRegistrar::register(context: $context);
+			ListenerBootstrap::register(context: $context);
+			ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
 
-		// ADR-019 Phase E (Option B): single umbrella widget hosted on
-		// the Nextcloud user-dashboard. Iterates the integration
-		// registry client-side and mounts each leaf's `user-dashboard`
-		// widget — locked in over the 24-tile alternative because per-
-		// integration NC widgets would clutter the global dashboard.
-		$context->registerDashboardWidget(
-			\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class
-		);
+			// ADR-019 Phase E (Option B): single umbrella widget hosted on
+			// the Nextcloud user-dashboard. Iterates the integration
+			// registry client-side and mounts each leaf's `user-dashboard`
+			// widget — locked in over the 24-tile alternative because per-
+			// integration NC widgets would clutter the global dashboard.
+			$context->registerDashboardWidget(
+				\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class
+			);
+		} finally {
+			DirectServiceAliases::bind(container: null);
+		}
+
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
 	}//end register()
+
+	/**
+	 * This app's container for {@see DirectServiceAliases}, or null when there is none to register on.
+	 *
+	 * A test may build this class without its constructor: its aliases then stay on the context.
+	 *
+	 * @return IContainer|null The app container.
+	 */
+	private function aliasContainer(): ?IContainer {
+		if ((new ReflectionProperty(App::class, 'container'))->isInitialized($this) === false) {
+			return null;
+		}
+
+		$container = $this->getContainer();
+		if ($container instanceof IContainer === false) {
+			return null;
+		}
+
+		return $container;
+	}//end aliasContainer()
+
 
 	/**
 	 * Boot application components

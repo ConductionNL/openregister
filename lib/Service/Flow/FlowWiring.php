@@ -132,6 +132,7 @@ use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind FlowRegistrar.
@@ -245,7 +246,7 @@ final class FlowWiring {
 		self::registerStepDispatcher(context: $context);
 		self::registerFieldRulesSource(context: $context);
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		self::registerLifecycleState(context: $context);
@@ -379,7 +380,7 @@ final class FlowWiring {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function registerFieldRulesSource(IRegistrationContext $context): void {
-		$context->registerServiceAlias(FieldRulesSourceInterface::class, StateFieldRuleResolver::class);
+		DirectServiceAliases::alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
 	}//end registerFieldRulesSource()
 
 	/**

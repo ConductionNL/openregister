@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileNodeLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds FileService's own contracts and the role ports it implements, inside the Files area.
@@ -63,7 +64,7 @@ final class FilesServiceBindings {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 }//end class

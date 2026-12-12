@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\AppInfo;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use UnexpectedValueException;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Old fully qualified class name => new one, read from appinfo/class-aliases.json.
@@ -198,7 +199,7 @@ final class ClassAliasMap {
 	public function registerServices(IRegistrationContext $context): void {
 		foreach ($this->entries as $old => $entry) {
 			if (($entry['service'] ?? true) === true) {
-				$context->registerServiceAlias($old, $entry['class']);
+				DirectServiceAliases::alias(context: $context, alias: $old, target: $entry['class']);
 			}
 		}
 

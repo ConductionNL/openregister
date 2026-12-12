@@ -88,6 +88,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 
 /**
@@ -154,7 +155,7 @@ final class SearchWiring {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		// The aggregations declaration check runs inside the schema save, in the

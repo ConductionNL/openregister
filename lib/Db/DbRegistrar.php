@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds the interfaces other components type against to the Db classes
@@ -139,7 +140,7 @@ final class DbRegistrar {
 	 */
 	public static function bind(IRegistrationContext $context, array $bindings): void {
 		foreach ($bindings as $contract => $class) {
-			$context->registerServiceAlias($contract, $class);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $class);
 		}
 	}//end bind()
 }//end class

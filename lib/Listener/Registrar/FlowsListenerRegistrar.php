@@ -57,6 +57,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Comments\CommentsEntityEvent;
 use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers the listeners of the Flows component on events no other component listens to.
@@ -100,7 +101,7 @@ final class FlowsListenerRegistrar {
 	 * @spec openspec/specs/app-declared-webhook-events/spec.md
 	 */
 	private static function bindAppEventWebhookListener(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AppEventWebhookListenerInterface::class, WebhookEventListener::class);
+		DirectServiceAliases::alias(context: $context, alias: AppEventWebhookListenerInterface::class, target: WebhookEventListener::class);
 	}//end bindAppEventWebhookListener()
 
 	/**

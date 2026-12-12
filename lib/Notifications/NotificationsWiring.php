@@ -94,6 +94,7 @@ use OCP\App\IAppManager;
 use OCP\Files\AppData\IAppDataFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind NotificationsRegistrar.
@@ -176,7 +177,7 @@ final class NotificationsWiring {
 		$context->registerSearchProvider(TimelineEntriesProvider::class);
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 

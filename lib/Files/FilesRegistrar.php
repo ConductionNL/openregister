@@ -115,6 +115,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
 use OCP\Files\Events\Node\NodeWrittenEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds the Files component's interfaces and builds its services.
@@ -190,7 +191,7 @@ final class FilesRegistrar
         $context->registerService(NoteService::class, self::buildNoteService(...));
 
         foreach (self::BINDINGS as $contract => $service) {
-            $context->registerServiceAlias($contract, $service);
+            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
         }
 
         // FileService's contracts have their own map next to the service.
