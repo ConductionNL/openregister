@@ -102,7 +102,6 @@ one. The list SHALL contain only objects the current user may read.
 - **GIVEN** a contact linked to an object in a register the user has no read scope on
 - **WHEN** the user opens the contact's detail surface
 - **THEN** that object is absent and the panel does not reveal its count
-- @e2e exclude {RBAC filtering is asserted in unit tests on the provider}
 
 ### Requirement: The contacts leaf offers a name search
 

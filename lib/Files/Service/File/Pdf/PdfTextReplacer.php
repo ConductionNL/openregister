@@ -39,6 +39,7 @@ use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
+use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -253,7 +254,7 @@ class PdfTextReplacer {
 	 */
 	private function loadDocument(string $pdfBytes): PDFDoc {
 		try {
-			$doc = PDFDoc::from_string(buffer: $pdfBytes);
+			$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
 		} catch (Throwable $e) {
 			throw new PdfAnonymisationException(
 				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
@@ -611,7 +612,7 @@ class PdfTextReplacer {
 		$tagCountBefore = 0;
 
 		try {
-			$doc = PDFDoc::from_string(buffer: $pdfBytes);
+			$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
 			if ($doc !== false) {
 				$tagCountBefore = $this->structureInspector->countStructElements(doc: $doc);
 			}
@@ -651,7 +652,7 @@ class PdfTextReplacer {
 	 * @SuppressWarnings(PHPMD.StaticAccess) sapp only offers document loading as a static factory.
 	 */
 	public function sanitizeMetadata(string $pdfBytes, ?MetadataMask $mask = null): string {
-		$doc = PDFDoc::from_string(buffer: $pdfBytes);
+		$doc = PdfPageTreeGuard::load(bytes: $pdfBytes);
 		if ($doc === false) {
 			throw new PdfAnonymisationException(
 				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
