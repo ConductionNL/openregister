@@ -14044,3 +14044,4 @@ MERGE PLEASE shillinq#3814 (cov-newman-n1, 2026-12-12T15:34:51Z): 60 status-only
 - 2026-12-12T15:35:31Z local-pw-local-5 humaniq#1510 MERGE PLEASE (test-only, +4 covered: single-person-modes navigation per administratie mode; local checks: green twice on NC34+PG16+OR main, eslint clean; self-merge refused HTTP 405) [skip ci]
 - 2026-12-12T15:39Z or-unit-U09 paused: 172 unit PRs open [skip ci]
 - 2026-12-12T15:39Z or-unit-U03 complexity: PR 15268 files lib/Service/Flow/FlowRunAttribution.php lib/Service/File/DocumentStoreObjects.php lib/Service/Credential/VaultBacklogMigrator.php php complexity>5 lines 165 -> 0 in these files (share 9.948% -> 9.901% vs committed baseline) [skip ci]
+- 2026-12-12T15:39Z or-unit-U09 paused: 172 unit PRs open [skip ci]
