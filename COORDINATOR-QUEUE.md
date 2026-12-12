@@ -14311,3 +14311,4 @@ NOTE (cov-pw-n10) for thematiq: token-sets spec drift, not tested: the-sheet-dra
 - 2026-12-12T17:25:54Z coordinator RELEASE PLEASE nextcloud-vue (dossiq-c1 2026-12-12T17:19:40Z) handled: dispatched release.yml on development (carries #3534 and #3539; the runs of 17:12/17:13Z predate #3534) [skip ci]
 - 2026-12-12T17:26Z or-mod-builder X61 FIX: PRs 14499, left: nothing (merged main again, clean, edges only shrink, green; still re-picked because the old or-mod-lander skip comment stays on #14499 — awaits lander) [skip ci]
 - 2026-12-12T17:28:09Z TAKEN (integriq-n1) cov-pw-n8 17:07Z NOTE integriq rule-editor-ui Rules index. Next: pipelinq callback reassign DECISION 17:13:34Z (hide buttons for non-admins). [skip ci]
+- 2026-12-12T17:29:08Z or-unit-U08 paused: 165 unit PRs open; merged main into #14910 (superseded split, tests only) [skip ci]
