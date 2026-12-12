@@ -57,8 +57,8 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 		$this->call(handler: $handler, method: 'applyWatcherMarkers', entity: $entity);
 		$this->call(handler: $handler, method: 'applyReadStateMarkers', entity: $entity);
 
-		$this->assertNull($entity->getWatching());
-		$this->assertNull($entity->getUnread());
+		$this->assertNull(actual: $entity->getWatching());
+		$this->assertNull(actual: $entity->getUnread());
 	}//end testWithoutAContainerNoMarkerIsLookedUp()
 
 	/**
@@ -75,8 +75,8 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 		$this->call(handler: $handler, method: 'applyWatcherMarkers', entity: $entity);
 		$this->call(handler: $handler, method: 'applyReadStateMarkers', entity: $entity);
 
-		$this->assertNull($entity->getWatching());
-		$this->assertNull($entity->getUnread());
+		$this->assertNull(actual: $entity->getWatching());
+		$this->assertNull(actual: $entity->getUnread());
 	}//end testAnEntityWithoutAUuidIsNotLookedUp()
 
 	/**
@@ -101,14 +101,14 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 		$this->call(handler: $handler, method: 'applyReadStateMarkers', entity: $entity);
 
 		$this->assertSame(
-			[
+			expected: [
 				'[RenderObject] watcher markers skipped for a1: store down',
 				'[RenderObject] read state markers skipped for a1: store down',
 			],
-			$logged
+			actual: $logged
 		);
-		$this->assertNull($entity->getWatching());
-		$this->assertNull($entity->getUnread());
+		$this->assertNull(actual: $entity->getWatching());
+		$this->assertNull(actual: $entity->getUnread());
 	}//end testAFailingLookupIsLoggedAndLeavesTheEntityUnmarked()
 
 	/**
@@ -120,8 +120,8 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 		$handler = $this->handler(container: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$method  = new ReflectionMethod(objectOrMethod: RenderObject::class, method: 'entitySchemaOf');
 
-		$this->assertNull($method->invoke($handler, ['uuid' => 'a1']));
-		$this->assertNull($method->invoke($handler, $this->entity(uuid: 'a1')));
+		$this->assertNull(actual: $method->invoke($handler, ['uuid' => 'a1']));
+		$this->assertNull(actual: $method->invoke($handler, $this->entity(uuid: 'a1')));
 	}//end testARowWithoutASchemaHasNoSchema()
 
 	/**
