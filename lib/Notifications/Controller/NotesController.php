@@ -137,6 +137,9 @@ class NotesController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: onObject() resolves the object through ObjectService (read RBAC + multitenancy), 404 otherwise;
+	 *   notes are filtered by the visibility the caller may see (visibility->effectiveFilter).
 	 */
 	public function index(
 		string $register,

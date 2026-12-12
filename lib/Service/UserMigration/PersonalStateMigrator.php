@@ -34,7 +34,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IConfig;
@@ -130,20 +129,31 @@ class PersonalStateMigrator implements IMigrator {
 	public const FEED_SCOPE_SCHEMA = 'schema';
 
 	/**
+	 * The kinds the manifest counts under `contains`, in the order it lists them.
+	 *
+	 * @var list<string>
+	 */
+	private const MANIFEST_COUNTS = [
+		'views',
+		'watches',
+		'feedTokens',
+		'notes',
+		'timelineEntries',
+		'recents',
+		'notificationPreferences',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateReader    $reader     Reads what the user holds.
-	 * @param RegisterReferences     $references Translates register and schema references.
-	 * @param ViewMapperInterface    $views      Stores a restored view.
-	 * @param ObjectFollowsInterface $follows    Reads and stores the watches.
-	 * @param IL10N                  $l10n       The display name and description.
-	 * @param IConfig|null           $config     Stores a restored notification preference.
+	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
+	 * @param ViewMapperInterface $views  Stores a restored view.
+	 * @param IL10N               $l10n   The display name and description.
+	 * @param IConfig|null        $config Stores a restored notification preference.
 	 */
 	public function __construct(
-		private readonly PersonalStateReader $reader,
-		private readonly RegisterReferences $references,
+		private readonly PersonalStateStores $stores,
 		private readonly ViewMapperInterface $views,
-		private readonly ObjectFollowsInterface $follows,
 		private readonly IL10N $l10n,
 		private readonly ?IConfig $config = null,
 	) {
@@ -170,13 +180,13 @@ class PersonalStateMigrator implements IMigrator {
 		);
 		$uid = $user->getUID();
 
-		$views = array_map(fn (View $view): array => $this->portableView(view: $view), $this->reader->ownedViews(userId: $user->getUID()));
-		$watches = array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->follows->followsOf(userId: $user->getUID()));
-		$tokens = array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $this->reader->feedTokens(userId: $uid));
-		$notes = $this->reader->notes(userId: $uid);
-		$timeline = array_map(fn (array $entry): array => $this->archivedEntry(entry: $entry), $this->reader->timelineEntries(userId: $uid));
-		$recents = $this->reader->recents(userId: $uid);
-		$preferences = $this->reader->notificationPreferences(userId: $uid);
+		$views = array_map(fn (View $view): array => $this->portableView(view: $view), $this->stores->reader->ownedViews(userId: $user->getUID()));
+		$watches = array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->stores->follows->followsOf(userId: $user->getUID()));
+		$tokens = array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $this->stores->reader->feedTokens(userId: $uid));
+		$notes = $this->stores->reader->notes(userId: $uid);
+		$timeline = array_map(fn (array $entry): array => $this->archivedEntry(entry: $entry), $this->stores->reader->timelineEntries(userId: $uid));
+		$recents = $this->stores->reader->recents(userId: $uid);
+		$preferences = $this->stores->reader->notificationPreferences(userId: $uid);
 
 		try {
 			$exportDestination->addFileContents(self::VIEWS, self::json(data: $views));
@@ -186,15 +196,9 @@ class PersonalStateMigrator implements IMigrator {
 			$exportDestination->addFileContents(self::TIMELINE, self::json(data: $timeline));
 			$exportDestination->addFileContents(self::RECENTS, self::json(data: $recents));
 			$exportDestination->addFileContents(self::NOTIFICATION_PREFERENCES, self::json(data: $preferences));
-			$manifest = self::manifest(
-				views: count($views),
-				watches: count($watches),
-				feedTokens: count($tokens),
-				notes: count($notes),
-				timelineEntries: count($timeline),
-				recents: count($recents),
-				preferenceCount: count($preferences)
-			);
+			$items = ['views' => $views, 'watches' => $watches, 'feedTokens' => $tokens, 'notes' => $notes];
+			$items += ['timelineEntries' => $timeline, 'recents' => $recents, 'notificationPreferences' => $preferences];
+			$manifest = self::manifest(counts: array_map('count', $items));
 			$exportDestination->addFileContents(self::MANIFEST, self::json(data: $manifest));
 		} catch (Throwable $e) {
 			throw new UserMigrationException('Could not export the OpenRegister personal state', 0, $e);
@@ -221,7 +225,7 @@ class PersonalStateMigrator implements IMigrator {
 		}
 
 		$report = new ImportReport();
-		$this->restoreAll(source: $importSource, userId: $user->getUID(), report: $report);
+		$this->restoreAll(source: $importSource, target: new ImportTarget(userId: $user->getUID(), report: $report));
 		self::reportSkipped(source: $importSource, report: $report);
 
 		foreach ($report->lines() as $line) {
@@ -233,22 +237,21 @@ class PersonalStateMigrator implements IMigrator {
 	 * Restore the views, watches and notification preferences the export holds.
 	 *
 	 * @param IImportSource $source The export.
-	 * @param string        $userId The user on this instance.
-	 * @param ImportReport  $report The report to add to.
+	 * @param ImportTarget  $target The user on this instance and the report to add to.
 	 *
 	 * @return void
 	 */
-	private function restoreAll(IImportSource $source, string $userId, ImportReport $report): void {
+	private function restoreAll(IImportSource $source, ImportTarget $target): void {
 		foreach (self::listIn(source: $source, path: self::VIEWS) as $view) {
-			$this->restoreView(data: $view, userId: $userId, report: $report);
+			$this->restoreView(data: $view, target: $target);
 		}
 
 		foreach (self::listIn(source: $source, path: self::WATCHES) as $watch) {
-			$this->restoreWatch(data: $watch, userId: $userId, report: $report);
+			$this->restoreWatch(data: $watch, target: $target);
 		}
 
 		foreach (self::listIn(source: $source, path: self::NOTIFICATION_PREFERENCES) as $preference) {
-			$this->restorePreference(data: $preference, userId: $userId, report: $report);
+			$this->restorePreference(data: $preference, target: $target);
 		}
 	}//end restoreAll()
 
@@ -321,38 +324,26 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * The manifest of an export.
 	 *
-	 * @param int $views           The number of views exported.
-	 * @param int $watches         The number of watches exported.
-	 * @param int $feedTokens      The number of calendar feed tokens whose details were exported.
-	 * @param int $notes           The number of the user's notes in the archive.
-	 * @param int $timelineEntries The number of the user's timeline entries in the archive.
-	 * @param int $recents         The number of recently opened objects listed.
-	 * @param int $preferenceCount The number of the user's own notification preferences exported.
+	 * The counts are keyed as the manifest's `contains` lists them: views and watches exported,
+	 * calendar feed tokens whose details were exported, the user's notes and timeline entries in
+	 * the archive, recently opened objects listed and the user's own notification preferences
+	 * exported. A count left out is zero.
+	 *
+	 * @param array<string, int> $counts The number of each kind of item the export holds.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
-	public static function manifest(
-		int $views,
-		int $watches,
-		int $feedTokens=0,
-		int $notes=0,
-		int $timelineEntries=0,
-		int $recents=0,
-		int $preferenceCount=0,
-	): array {
+	public static function manifest(array $counts): array {
+		$contains = [];
+		foreach (self::MANIFEST_COUNTS as $kind) {
+			$contains[$kind] = (int)($counts[$kind] ?? 0);
+		}
+
 		return [
-			'contains' => [
-				'views' => $views,
-				'watches' => $watches,
-				'feedTokens' => $feedTokens,
-				'notes' => $notes,
-				'timelineEntries' => $timelineEntries,
-				'recents' => $recents,
-				'notificationPreferences' => $preferenceCount,
-			],
+			'contains' => $contains,
 			'objectsIncluded' => false,
 			'secretsIncluded' => false,
 			'notes' => [
@@ -381,7 +372,7 @@ class PersonalStateMigrator implements IMigrator {
 		foreach ([RegisterReferences::REGISTER => 'registers', RegisterReferences::SCHEMA => 'schemas'] as $kind => $key) {
 			if (is_array($query[$key] ?? null) === true) {
 				$query[$key] = array_map(
-					fn (mixed $reference): string => $this->references->portable(kind: $kind, reference: self::reference(value: $reference)),
+					fn (mixed $reference): string => $this->stores->references->portable(kind: $kind, reference: self::reference(value: $reference)),
 					array_values($query[$key])
 				);
 			}
@@ -406,8 +397,8 @@ class PersonalStateMigrator implements IMigrator {
 	private function portableWatch(array $watch): array {
 		return [
 			'objectUuid' => $watch['objectUuid'],
-			'register' => $this->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch['register']),
-			'schema' => $this->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch['schema']),
+			'register' => $this->stores->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch['register']),
+			'schema' => $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch['schema']),
 			'notify' => $watch['notify'],
 		];
 	}//end portableWatch()
@@ -444,7 +435,7 @@ class PersonalStateMigrator implements IMigrator {
 	private function portableFeedToken(array $token): array {
 		$scopeId = $token['scopeId'];
 		if ($token['scopeType'] === self::FEED_SCOPE_SCHEMA && $scopeId !== null) {
-			$scopeId = $this->references->portable(kind: RegisterReferences::SCHEMA, reference: $scopeId);
+			$scopeId = $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: $scopeId);
 		}
 
 		return [
@@ -489,8 +480,8 @@ class PersonalStateMigrator implements IMigrator {
 	private function archivedEntry(array $entry): array {
 		return [
 			'objectUuid' => $entry['objectUuid'],
-			'register' => $this->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$entry['register']),
-			'schema' => $this->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$entry['schema']),
+			'register' => $this->stores->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$entry['register']),
+			'schema' => $this->stores->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$entry['schema']),
 			'kind' => $entry['kind'],
 			'visibility' => $entry['visibility'],
 			'message' => $entry['message'],
@@ -513,12 +504,11 @@ class PersonalStateMigrator implements IMigrator {
 	 * Restore one view, or report why not.
 	 *
 	 * @param array<string, mixed> $data   The view from the export.
-	 * @param string               $userId The owner on this instance.
-	 * @param ImportReport         $report The report.
+	 * @param ImportTarget         $target The user on this instance and the report.
 	 *
 	 * @return void
 	 */
-	private function restoreView(array $data, string $userId, ImportReport $report): void {
+	private function restoreView(array $data, ImportTarget $target): void {
 		$name = (string)($data['name'] ?? '');
 		$query = self::arrayOrNull(value: ($data['query'] ?? null)) ?? [];
 		$missing = [];
@@ -529,7 +519,7 @@ class PersonalStateMigrator implements IMigrator {
 
 			$local = [];
 			foreach (array_values($query[$key]) as $reference) {
-				$id = $this->references->local(kind: $kind, reference: self::reference(value: $reference));
+				$id = $this->stores->references->local(kind: $kind, reference: self::reference(value: $reference));
 				if ($id === null) {
 					$missing[] = $kind . ' ' . self::reference(value: $reference);
 					continue;
@@ -542,14 +532,14 @@ class PersonalStateMigrator implements IMigrator {
 		}
 
 		if ($missing !== []) {
-			$report->skipped(what: 'view "' . $name . '"', reason: 'this instance has no ' . implode(', ', $missing));
+			$target->report->skipped(what: 'view "' . $name . '"', reason: 'this instance has no ' . implode(', ', $missing));
 			return;
 		}
 
 		$view = new View();
 		$view->setName($name);
 		$view->setDescription(self::stringOrNull(value: ($data['description'] ?? null)));
-		$view->setOwner($userId);
+		$view->setOwner($target->userId);
 		$view->setIsPublic(false);
 		$view->setIsDefault(($data['isDefault'] ?? false) === true);
 		$view->setQuery($query);
@@ -557,9 +547,9 @@ class PersonalStateMigrator implements IMigrator {
 
 		try {
 			$this->views->insert($view);
-			$report->restored(what: 'view "' . $name . '"');
+			$target->report->restored(what: 'view "' . $name . '"');
 		} catch (Throwable $e) {
-			$report->skipped(what: 'view "' . $name . '"', reason: 'it could not be stored: ' . $e->getMessage());
+			$target->report->skipped(what: 'view "' . $name . '"', reason: 'it could not be stored: ' . $e->getMessage());
 		}
 	}//end restoreView()
 
@@ -567,19 +557,18 @@ class PersonalStateMigrator implements IMigrator {
 	 * Restore one watch, or report why not.
 	 *
 	 * @param array<string, mixed> $data   The watch from the export.
-	 * @param string               $userId The watcher on this instance.
-	 * @param ImportReport         $report The report.
+	 * @param ImportTarget         $target The user on this instance and the report.
 	 *
 	 * @return void
 	 */
-	private function restoreWatch(array $data, string $userId, ImportReport $report): void {
+	private function restoreWatch(array $data, ImportTarget $target): void {
 		$objectUuid = (string)($data['objectUuid'] ?? '');
 		$what = 'watch on object ' . $objectUuid;
-		$register = $this->references->local(kind: RegisterReferences::REGISTER, reference: (string)($data['register'] ?? ''));
-		$schema = $this->references->local(kind: RegisterReferences::SCHEMA, reference: (string)($data['schema'] ?? ''));
+		$register = $this->stores->references->local(kind: RegisterReferences::REGISTER, reference: (string)($data['register'] ?? ''));
+		$schema = $this->stores->references->local(kind: RegisterReferences::SCHEMA, reference: (string)($data['schema'] ?? ''));
 		if ($objectUuid === '' || $register === null || $schema === null) {
 			$where = 'register "' . ($data['register'] ?? '') . '" with schema "' . ($data['schema'] ?? '') . '"';
-			$report->skipped(what: $what, reason: 'this instance has no ' . $where);
+			$target->report->skipped(what: $what, reason: 'this instance has no ' . $where);
 			return;
 		}
 
@@ -591,10 +580,10 @@ class PersonalStateMigrator implements IMigrator {
 		];
 
 		try {
-			$this->follows->restoreFollow(userId: $userId, follow: $watch);
-			$report->restored(what: $what);
+			$this->stores->follows->restoreFollow(userId: $target->userId, follow: $watch);
+			$target->report->restored(what: $what);
 		} catch (Throwable $e) {
-			$report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());
+			$target->report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());
 		}
 	}//end restoreWatch()
 
@@ -605,42 +594,41 @@ class PersonalStateMigrator implements IMigrator {
 	 * this account already holds: a setting made here is the user's newer choice.
 	 *
 	 * @param array<string, mixed> $data   The preference from the export.
-	 * @param string               $userId The user on this instance.
-	 * @param ImportReport         $report The report.
+	 * @param ImportTarget         $target The user on this instance and the report.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
-	private function restorePreference(array $data, string $userId, ImportReport $report): void {
+	private function restorePreference(array $data, ImportTarget $target): void {
 		$key = self::reference(value: ($data['key'] ?? ''));
 		$value = self::arrayOrNull(value: ($data['value'] ?? null));
 		$what = 'notification preference "' . $key . '"';
 		if (PreferenceKey::matches(key: $key) === false || $value === null) {
-			$report->skipped(what: $what, reason: 'it is not a notification preference this instance reads');
+			$target->report->skipped(what: $what, reason: 'it is not a notification preference this instance reads');
 			return;
 		}
 
 		if ($this->config === null) {
-			$report->skipped(what: $what, reason: 'preferences cannot be stored on this instance');
+			$target->report->skipped(what: $what, reason: 'preferences cannot be stored on this instance');
 			return;
 		}
 
 		try {
-			if ($this->config->getUserValue($userId, PersonalStateReader::PREFERENCES_APP, $key, '') !== '') {
-				$report->skipped(what: $what, reason: 'this account already has its own setting for it, which is kept');
+			if ($this->config->getUserValue($target->userId, PersonalStateReader::PREFERENCES_APP, $key, '') !== '') {
+				$target->report->skipped(what: $what, reason: 'this account already has its own setting for it, which is kept');
 				return;
 			}
 
 			$this->config->setUserValue(
-				$userId,
+				$target->userId,
 				PersonalStateReader::PREFERENCES_APP,
 				$key,
 				json_encode(self::cleanPreference(value: $value), JSON_THROW_ON_ERROR)
 			);
-			$report->restored(what: $what);
+			$target->report->restored(what: $what);
 		} catch (Throwable $e) {
-			$report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());
+			$target->report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());
 		}
 	}//end restorePreference()
 

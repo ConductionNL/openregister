@@ -108,6 +108,9 @@ class AnonymisationBackendController extends Controller {
 	 * @return JSONResponse The serialised ProbeResult, 400 for an invalid method, or 403 for non-admins.
 	 *
 	 * @psalm-return JSONResponse<200|400|403, array, array<never, never>>
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testConnection(): JSONResponse {
 		$forbidden = $this->requireAdmin();
