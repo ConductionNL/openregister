@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "edaa9c48c2ae",
+ "generated_on": "64d910f3f3b1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -829,7 +829,6 @@
   "lib/Listener/ViewAlertCrossedListener.php -> lib/Notifications/Service/Notification/RecipientSource.php",
   "lib/Listener/WatcherPruneListener.php -> lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/WebhookEventListener.php -> lib/Service/WebhookService.php",
-  "lib/Listener/WebhookRequestInterceptionListener.php -> lib/Event/ObjectWriteRequestEvent.php",
   "lib/Listener/WorkingCalendarDeleteGuardListener.php -> lib/Listener/Support/ConflictVeto.php",
   "lib/Listener/WorkingCalendarValidationListener.php -> lib/Listener/ValidatesPreWriteObject.php",
   "lib/Mcp/BuiltIn/AttributeToolProvider.php -> lib/Db/AuditTrailMapperInterface.php",
@@ -877,7 +876,6 @@
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Middleware/ScheduleRefusalMiddleware.php -> lib/AppHost/Scheduling/ScheduleRefusalReportInterface.php",
   "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
-  "lib/Middleware/Support/LeanListenerManifest.php -> lib/Event/ObjectWriteRequestEvent.php",
   "lib/Notifications/BackgroundJob/ScheduledObjectSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Notifications/Controller/NotificationBroadcastController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Notifications/Controller/NotificationTemplatesController.php -> lib/Controller/Support/ControllerSession.php",
@@ -1348,7 +1346,6 @@
   "lib/Service/Integration/ExternalIntegrationRouter.php -> lib/Service/ObjectService.php",
   "lib/Service/Integration/IntegrationCatalogueInterface.php -> lib/Db/Integration/IntegrationIdIndexInterface.php",
   "lib/Service/Integration/IntegrationWiring.php -> lib/Db/Integration/IntegrationIdIndexInterface.php",
-  "lib/Service/Integration/IntegrationWiring.php -> lib/Event/ObjectWriteRequestEvent.php",
   "lib/Service/Integration/IntegrationWiring.php -> lib/Service/ObjectSource/ObjectSourceRegistry.php",
   "lib/Service/Integration/PropertyReferenceTypeValidator.php -> lib/Db/Integration/IntegrationIdIndexInterface.php",
   "lib/Service/Interaction/FavouriteService.php -> lib/Service/Interaction/AddressedObject.php",

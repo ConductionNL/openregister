@@ -113,6 +113,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicPaginatedSearch;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
@@ -2307,11 +2308,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// One batch: the single-statement path, its page then read in full.
 		if (count($batches) <= 1) {
 			$rows = $this->runUnionBatch(
-				query: $query,
-				registerSchemaPairs: $registerSchemaPairs,
-				textColumns: $textColumns,
-				withTotal: true,
-				pageKeysOnly: true
+				batch: new MagicUnionBatch(
+					query: $query,
+					registerSchemaPairs: $registerSchemaPairs,
+					textColumns: $textColumns,
+					withTotal: true,
+					pageKeysOnly: true
+				)
 			);
 			return $this->convertUnionRowsToEntities(rows: $this->unionPageInFull(rows: $rows, batches: $batches, query: $query));
 		}
@@ -2363,11 +2366,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * LIMIT/OFFSET and returns the rows. It returns rows rather than entities
 	 * so the caller can merge several batches before paying for conversion.
 	 *
-	 * @param array $query Search parameters.
-	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
-	 * @param array<string> $textColumns The property columns that order as text.
-	 * @param bool $withTotal Also count every row the statement matches before paging (see unionRowTotal).
-	 * @param bool $pageKeysOnly Project only the metadata and the order's property columns; the caller reads the page in full (unionPageInFull()).
+	 * The batch asked for its total also counts every row the statement
+	 * matches before paging (see unionRowTotal); asked for its page keys
+	 * only, it projects the metadata and the order's property columns and
+	 * the caller reads the page in full (unionPageInFull()).
+	 *
+	 * @param MagicUnionBatch $batch The query, the bounded register+schema pairs, the text columns and what to read.
 	 *
 	 * @return array Raw result rows.
 	 *
@@ -2375,16 +2379,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.2
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
 	 */
-	private function runUnionBatch(
-		array $query,
-		array $registerSchemaPairs,
-		array $textColumns = [],
-		bool $withTotal = false,
-		bool $pageKeysOnly = false
-	): array {
+	private function runUnionBatch(MagicUnionBatch $batch): array {
+		$query               = $batch->query;
+		$registerSchemaPairs = $batch->registerSchemaPairs;
+		$textColumns         = $batch->textColumns;
+		$withTotal           = $batch->withTotal;
 		$qb = $this->db->getQueryBuilder();
 		$parts = [];
 
@@ -2397,7 +2397,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		// Picking the page needs only what it is ordered on; unionPageInFull() reads the page's rows in full.
 		$projectedColumns = null;
-		if ($pageKeysOnly === true && $allPropertyColumns !== null) {
+		if ($batch->pageKeysOnly === true && $allPropertyColumns !== null) {
 			$projectedColumns = $this->unionOrderColumns(query: $orderQuery, textColumns: $textColumns, columns: $allPropertyColumns);
 		}
 
@@ -2507,11 +2507,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$first = true;
 		foreach ($this->unionPage(query: $query)->batchSteps() as $step) {
 			$stepRows = $this->runUnionBatch(
-				query: $step,
-				registerSchemaPairs: $registerSchemaPairs,
-				textColumns: $textColumns,
-				withTotal: $first,
-				pageKeysOnly: true
+				batch: new MagicUnionBatch(
+					query: $step,
+					registerSchemaPairs: $registerSchemaPairs,
+					textColumns: $textColumns,
+					withTotal: $first,
+					pageKeysOnly: true
+				)
 			);
 			$first = false;
 			$rows = array_merge($rows, $stepRows);
@@ -9331,33 +9333,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * two racing claimers gets true. No RBAC check runs here: callers that act
 	 * for a person go through lockObjectEntity() and its checks.
 	 *
-	 * @param ObjectEntity $entity       The object to lock.
-	 * @param Register     $register     The register context.
-	 * @param Schema       $schema       The schema context.
-	 * @param string       $ownerId      The owner the lock is taken for.
-	 * @param int|null     $lockDuration Lock duration in seconds (null for no expiry).
-	 * @param string|null  $process      What the lock was taken for.
-	 * @param string|null  $runUuid      Flow run taking the lock, for a run-scoped lock.
+	 * @param ObjectEntity   $entity  The object to lock.
+	 * @param RegisterSchema $table   The register and schema the object is stored under.
+	 * @param string         $ownerId The owner the lock is taken for.
+	 * @param LockTerms      $terms   What the lock is taken for (null: 'MagicMapper claim'), its duration in seconds
+	 *                                (null for no expiry) and the flow run taking it, for a run-scoped lock.
 	 *
 	 * @return bool True when this caller now holds the lock; false when another holder has it.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function claimObjectEntity(
-		ObjectEntity $entity,
-		Register $register,
-		Schema $schema,
-		string $ownerId,
-		?int $lockDuration = null,
-		?string $process = null,
-		?string $runUuid = null,
-	): bool {
+	public function claimObjectEntity(ObjectEntity $entity, RegisterSchema $table, string $ownerId, LockTerms $terms): bool {
 		if (trim($ownerId) === '') {
 			return false;
 		}
 
-		$table = new RegisterSchema(register: $register, schema: $schema);
-		$terms = new LockTerms(process: ($process ?? 'MagicMapper claim'), duration: $lockDuration, runUuid: $runUuid);
+		$terms = new LockTerms(process: ($terms->process ?? 'MagicMapper claim'), duration: $terms->duration, runUuid: $terms->runUuid);
 		try {
 			$claimed = $this->claimLockIn(
 				table: $table,

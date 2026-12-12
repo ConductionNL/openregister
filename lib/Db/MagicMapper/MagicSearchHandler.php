@@ -52,6 +52,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\LikeOperator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Exception\ConditionGroupException;
@@ -1368,9 +1369,7 @@ class MagicSearchHandler {
 					related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
 				)
 			),
-			schema: $table->schema,
-			property: $property,
-			field: $field
+			reference: new ReferencedField(schema: $table->schema, property: $property, field: $field)
 		);
 		if ($expression === null) {
 			return null;
@@ -6410,9 +6409,7 @@ class MagicSearchHandler {
 
 		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
 			target: $target,
-			schema: $tableSearch->table->schema,
-			property: $property,
-			field: $field,
+			reference: new ReferencedField(schema: $tableSearch->table->schema, property: $property, field: $field),
 			alias: $alias
 		);
 	}//end referenceOrderJoin()

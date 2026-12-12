@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -1727,21 +1728,32 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		int $offset = 0,
 	): array {
 		if (is_int($query) === true) {
-			$limit = $query;
-			$query = null;
-			if (is_int($_rbac) === true) {
-				$offset = $_rbac;
-			}
-
-			$_rbac         = $_multitenancy;
-			$_multitenancy = $positionalTenancy;
+			$offset = match (is_int($_rbac)) {
+				true => $_rbac,
+				false => $offset,
+			};
+			return $this->slugMatches(slug: $slug, query: new ListQuery(limit: $query, offset: $offset), multitenancy: $positionalTenancy);
 		}
 
-		$query ??= new ListQuery(limit: $limit, offset: $offset);
+		return $this->slugMatches(slug: $slug, query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
+	}//end findBySlug()
+
+	/**
+	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
+	 *
+	 * @param string    $slug         The slug to search for.
+	 * @param ListQuery $query        The page: its limit and offset.
+	 * @param bool      $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	private function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
 		$this->readTrace()->record(method: 'findBySlug');
 
 		$qb = $this->exactSlugQuery(slug: $slug);
-		$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 		$qb->setMaxResults($query->limit)
 			->setFirstResult($query->offset ?? 0);
 
@@ -1750,8 +1762,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $schemas;
 		}
 
-		return $this->findByFormerSlug(slug: $slug, query: $query, multitenancy: $_multitenancy);
-	}//end findBySlug()
+		return $this->findByFormerSlug(slug: $slug, query: $query, multitenancy: $multitenancy);
+	}//end slugMatches()
 
 	/**
 	 * The schemas that answered to a slug before they were renamed.
@@ -1861,31 +1873,50 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): array {
+		return $this->listSchemas(
+			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])),
+			search: new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? [])),
+			multitenancy: $_multitenancy
+		);
+	}//end findAll()
+
+	/**
+	 * The schemas of a listing; an unfiltered read of every row is answered once per request.
+	 *
+	 * @param ListQuery              $query        The limit, offset and column filters.
+	 * @param SchemaSearchConditions $search       The search conditions, ORed together, and their parameters.
+	 * @param bool                   $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 */
+	private function listSchemas(ListQuery $query, SchemaSearchConditions $search, bool $multitenancy): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
-		$everyRow = self::asksEveryRow(limit: $limit, offset: $offset, filters: $filters, searchConditions: $searchConditions);
+		$everyRow = self::asksEveryRow(query: $query, search: $search);
 		if ($everyRow === true) {
-			$remembered = $this->findCache->all(multitenancy: $_multitenancy);
+			$remembered = $this->findCache->all(multitenancy: $multitenancy);
 			if ($remembered !== null) {
 				return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
 			}
 		}
 
 		$this->readTrace()->record(method: 'findAll');
-		$qb = $this->listedQuery(query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])));
-		if (empty($searchConditions) === false) {
-			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-			$this->bindSearchParams(qb: $qb, params: $searchParams);
+		$qb = $this->listedQuery(query: $query);
+		if ($search->isEmpty() === false) {
+			$qb->andWhere('(' . implode(' OR ', $search->conditions) . ')');
+			$this->bindSearchParams(qb: $qb, params: $search->params);
 		}
 
-		$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 
 		$schemas = $this->findEntities(query: $qb);
 		if ($everyRow === true) {
-			$this->findCache->rememberAll(multitenancy: $_multitenancy, entities: $schemas);
+			$this->findCache->rememberAll(multitenancy: $multitenancy, entities: $schemas);
 		}
 
 		return $schemas;
-	}//end findAll()
+	}//end listSchemas()
 
 	/**
 	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
@@ -1976,17 +2007,15 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.
 	 *
-	 * @param int|null   $limit            The limit.
-	 * @param int|null   $offset           The offset.
-	 * @param array|null $filters          The column filters.
-	 * @param array|null $searchConditions The search conditions.
+	 * @param ListQuery              $query  The limit, offset and column filters.
+	 * @param SchemaSearchConditions $search The search conditions.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	private static function asksEveryRow(?int $limit, ?int $offset, ?array $filters, ?array $searchConditions): bool {
-		return $limit === null && ($offset ?? 0) === 0 && empty($filters) === true && empty($searchConditions) === true;
+	private static function asksEveryRow(ListQuery $query, SchemaSearchConditions $search): bool {
+		return $query->isUnbounded() === true && ($query->offset ?? 0) === 0 && $query->filters === [] && $search->isEmpty() === true;
 	}//end asksEveryRow()
 
 	/**
