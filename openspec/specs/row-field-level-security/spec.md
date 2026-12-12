@@ -922,6 +922,15 @@ Callers the rule admits SHALL see every copy as before.
 - **WHEN** a signed-in caller reads the same object
 - **THEN** `@self.relations` and `@self.description` carry the values
 
+#### Scenario: A filter on the caller's own value
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** a property `ownerUid` ruled `authorization.read: ["gamemasters", {"group": "larpers", "match": {"ownerUid": "$userId"}}]`
+- **WHEN** player `anna` (in `larpers`, not in `gamemasters`) lists with the filter `ownerUid=anna`
+- **THEN** the list answers with anna's rows, because every matching row shows her that value anyway
+- **AND** `ownerUid=bob`, a list of values, an operator filter or `_order[ownerUid]` are still refused with 400
+- **AND** a rule whose `match` also names another field admits no such filter
+
 ### Requirement: An update that omits a property the caller may not update keeps it
 
 When an update payload omits a stored top-level property that carries property authorization and the caller may
