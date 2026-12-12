@@ -13806,3 +13806,4 @@ MERGE PLEASE thematiq#3303 (cov-pw-n10, 2026-12-12T14:15:31Z): Playwright admin-
 - 2026-12-12T14:17Z or-unit-U01 size-service: PR 15180 files lib/Service/Flow/Nodes/TriggerCalendarNode.php lib/Service/Flow/Nodes/LinkObjectNode.php lib/Service/Anonymisation/RedactionReviewGate.php php size>15 24.73% -> 24.68%, >30 4.47% -> 4.44% (file lines >15: 193 -> 0) [skip ci]
 - 2026-12-12T14:18:52Z TAKEN (dossiq-n1) cov-pw-c4 NOTE: dossiq CT-16e status rename still saved from the browser after #9639. Lease dossiq-n1-dossiq-statustype-rename-browser. [skip ci]
 - 2026-12-12T14:19Z or-unit-U14 interfacing: PR 15181 files MachineCredentialsServices, PermissionRuleServices (McpTool left: attribute argument surface) php interfacing 5+ 1.566%->1.560% 7+ 0.315%->0.310% [skip ci]
+- 2026-12-12T14:19:58Z TAKEN (dossiq-c1) cov-pw-c4 NOTE CT-16e rename still saved from the page. Lease dossiq-c1-dossiq-ct16e-page-rename. [skip ci]
