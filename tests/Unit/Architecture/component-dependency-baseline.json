@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "fd2e84f07be3",
+ "generated_on": "6db09cafbba1",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1274,7 +1274,6 @@
   "lib/Service/Flow/FlowTriggerValidator.php -> lib/Service/Delegation/DelegationRequest.php",
   "lib/Service/Flow/FlowTriggerValidator.php -> lib/Service/Delegation/DelegationService.php",
   "lib/Service/Flow/FlowTriggerValidator.php -> lib/Service/Delegation/DelegationVerdict.php",
-  "lib/Service/Flow/FlowWiring.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/Flow/FlowWiring.php -> lib/Service/Interaction/WatcherService.php",
   "lib/Service/Form/FormDestinationValidator.php -> lib/Service/Object/ServerFilledProperty.php",
   "lib/Service/Form/FormSubmitDestinations.php -> lib/Service/Object/ObjectValidatorInterface.php",
@@ -1470,7 +1469,6 @@
   "lib/Service/Task/TaskFormInlineSave.php -> lib/Service/WriteCause.php",
   "lib/Service/Task/TaskFormResolver.php -> lib/Db/FormLink.php",
   "lib/Service/Task/TaskFormResolverServices.php -> lib/Db/FormLinkMapperInterface.php",
-  "lib/Service/Task/TaskInboxService.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/Task/TaskMetricsProvider.php -> lib/AppHost/Observability/MetricSample.php",
   "lib/Service/Task/TaskSubjectLocator.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Task/WriteBack/WriteBackRefusalNotice.php -> lib/Notifications/Service/Notification/TransitionNotice.php",

@@ -84,7 +84,7 @@ class TaskInboxFormsTest extends TestCase {
 		$this->tasks = $this->createMock(TaskMapper::class);
 		$this->tasks->method('findInbox')->willReturn([$this->task(uuid: 't-form'), $this->task(uuid: 't-plain')]);
 		$this->tasks->method('countInbox')->willReturn(2);
-		$this->inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: null);
+		$this->inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger());
 	}//end setUp()
 
 	/**

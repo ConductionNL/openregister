@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
@@ -104,8 +105,9 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		$inbox = $context->factories[TaskInboxService::class]($container);
 
 		$this->assertContains(TaskSubstitution::class, $asked);
-		$property = new \ReflectionProperty(TaskInboxService::class, 'substitution');
-		$this->assertInstanceOf(TaskSubstitution::class, $property->getValue($inbox));
+		$flags    = (new \ReflectionProperty(TaskInboxService::class, 'flags'))->getValue($inbox);
+		$this->assertInstanceOf(TaskInboxRowFlags::class, $flags);
+		$this->assertInstanceOf(TaskSubstitution::class, $flags->substitution);
 	}//end testTheTaskInboxIsBuiltWithTheSubstitutionService()
 
 	/**
@@ -133,8 +135,9 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		);
 
 		$inbox    = $context->factories[TaskInboxService::class]($container);
-		$property = new \ReflectionProperty(TaskInboxService::class, 'blockers');
-		$this->assertInstanceOf(TaskBlockerMapperInterface::class, $property->getValue($inbox));
+		$flags    = (new \ReflectionProperty(TaskInboxService::class, 'flags'))->getValue($inbox);
+		$this->assertInstanceOf(TaskInboxRowFlags::class, $flags);
+		$this->assertInstanceOf(TaskBlockerMapperInterface::class, $flags->blockers);
 	}//end testTheTaskInboxIsBuiltWithTheBlockerMapper()
 
 	/**
