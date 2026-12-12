@@ -57,6 +57,13 @@ class GitHubRepoReader {
 	public const SOURCE_NONE = 'none';
 
 	/**
+	 * Path segments that would leave the repository or name nothing.
+	 *
+	 * @var array<int, string>
+	 */
+	private const FORBIDDEN_SEGMENTS = ['', '.', '..'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport $transport The broker and the HTTP client.
@@ -118,23 +125,7 @@ class GitHubRepoReader {
 			return null;
 		}
 
-		$apiPath = '/contents/' . implode('/', array_map('rawurlencode', $segments));
-		if ($read->ref !== null) {
-			$apiPath .= '?ref=' . rawurlencode($read->ref);
-		}
-
-		$answer = $this->get(read: $read, path: $apiPath);
-		$meta   = json_decode($answer['body'], true);
-		if ($answer['ok'] === false || is_array($meta) === false || is_string($meta['content'] ?? null) === false) {
-			return null;
-		}
-
-		$decoded = base64_decode(str_replace(["\n", "\r"], '', $meta['content']), true);
-		if ($decoded === false) {
-			return null;
-		}
-
-		return $decoded;
+		return self::decodedContent(answer: $this->get(read: $read, path: self::contentsPath(read: $read, segments: $segments)));
 	}//end file()
 
 	/**
@@ -153,14 +144,7 @@ class GitHubRepoReader {
 			return null;
 		}
 
-		$paths = [];
-		foreach ($tree['tree'] as $entry) {
-			if (is_array($entry) === true && ($entry['type'] ?? '') === 'blob' && is_string($entry['path'] ?? null) === true) {
-				$paths[] = $entry['path'];
-			}
-		}
-
-		return $paths;
+		return array_values(array_map(static fn (array $entry): string => $entry['path'], array_filter($tree['tree'], self::isBlobEntry(...))));
 	}//end blobPaths()
 
 	/**
@@ -260,15 +244,29 @@ class GitHubRepoReader {
 			$files[$path] = $contents;
 		}//end foreach
 
-		if ($truncated === true) {
-			$this->logger->warning(
-				message: '[GitHubRepoReader] package read stopped at its bound; the files are incomplete.',
-				context: ['repo' => $read->owner . '/' . $read->name, 'file' => __FILE__, 'line' => __LINE__]
-			);
-		}
+		$this->warnWhenTruncated(read: $read, truncated: $truncated);
 
 		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
 	}//end filesOneByOne()
+
+	/**
+	 * Warn that a file-by-file read stopped at its bound, when it did.
+	 *
+	 * @param GitHubRepoRead $read      The repository that was read.
+	 * @param bool           $truncated Whether the read stopped at a bound.
+	 *
+	 * @return void
+	 */
+	private function warnWhenTruncated(GitHubRepoRead $read, bool $truncated): void {
+		if ($truncated === false) {
+			return;
+		}
+
+		$this->logger->warning(
+			message: '[GitHubRepoReader] package read stopped at its bound; the files are incomplete.',
+			context: ['repo' => $read->owner . '/' . $read->name, 'file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnWhenTruncated()
 
 	/**
 	 * A predicate over repository paths: exact paths, and prefixes ending in `/`; [] matches all.
@@ -285,19 +283,39 @@ class GitHubRepoReader {
 				return false;
 			}
 
-			if ($wanted === []) {
-				return true;
-			}
-
-			foreach ($wanted as $entry) {
-				if ($path === $entry || (str_ends_with($entry, '/') === true && str_starts_with($path, $entry) === true)) {
-					return true;
-				}
-			}
-
-			return false;
+			return $wanted === [] || self::matchesAny(path: $path, wanted: $wanted);
 		};
 	}//end matcher()
+
+	/**
+	 * Whether a path equals one of the wanted paths or lies below one of the wanted prefixes.
+	 *
+	 * @param string             $path   The repository path.
+	 * @param array<int, string> $wanted Exact paths, and prefixes ending in `/`.
+	 *
+	 * @return bool
+	 */
+	private static function matchesAny(string $path, array $wanted): bool {
+		foreach ($wanted as $entry) {
+			if ($path === $entry || self::isBelowPrefix(path: $path, prefix: $entry) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end matchesAny()
+
+	/**
+	 * Whether a wanted entry is a prefix (it ends in `/`) and the path lies below it.
+	 *
+	 * @param string $path   The repository path.
+	 * @param string $prefix The wanted entry.
+	 *
+	 * @return bool
+	 */
+	private static function isBelowPrefix(string $path, string $prefix): bool {
+		return str_ends_with($prefix, '/') === true && str_starts_with($path, $prefix) === true;
+	}//end isBelowPrefix()
 
 	/**
 	 * The segments of a repository-relative path, or null when it is empty or leaves the repository.
@@ -307,19 +325,95 @@ class GitHubRepoReader {
 	 * @return array<int, string>|null
 	 */
 	private static function pathSegments(string $path): ?array {
-		if ($path === '' || str_contains($path, "\0") === true || str_contains($path, '\\') === true) {
+		if (self::hasForbiddenCharacters(path: $path) === true) {
 			return null;
 		}
 
 		$segments = explode('/', ltrim($path, '/'));
 		foreach ($segments as $segment) {
-			if ($segment === '' || $segment === '.' || $segment === '..') {
+			if (in_array($segment, self::FORBIDDEN_SEGMENTS, true) === true) {
 				return null;
 			}
 		}
 
 		return $segments;
 	}//end pathSegments()
+
+	/**
+	 * Whether a path is empty or carries a NUL byte or a backslash.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool
+	 */
+	private static function hasForbiddenCharacters(string $path): bool {
+		return $path === '' || str_contains($path, "\0") === true || str_contains($path, '\\') === true;
+	}//end hasForbiddenCharacters()
+
+	/**
+	 * The contents API path of a file at the read's ref.
+	 *
+	 * @param GitHubRepoRead     $read     The repository and ref.
+	 * @param array<int, string> $segments The file's path segments.
+	 *
+	 * @return string
+	 */
+	private static function contentsPath(GitHubRepoRead $read, array $segments): string {
+		$apiPath = '/contents/' . implode('/', array_map('rawurlencode', $segments));
+		if ($read->ref === null) {
+			return $apiPath;
+		}
+
+		return $apiPath . '?ref=' . rawurlencode($read->ref);
+	}//end contentsPath()
+
+	/**
+	 * The decoded file of a contents answer, or null when it was refused, malformed or not base64.
+	 *
+	 * @param array{ok: bool, status: int, body: string, brokerUsed: bool} $answer The contents answer.
+	 *
+	 * @return string|null
+	 */
+	private static function decodedContent(array $answer): ?string {
+		$content = self::contentField(answer: $answer);
+		if ($content === null) {
+			return null;
+		}
+
+		$decoded = base64_decode(str_replace(["\n", "\r"], '', $content), true);
+		if ($decoded === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end decodedContent()
+
+	/**
+	 * The base64 `content` field of an accepted contents answer, or null when refused or malformed.
+	 *
+	 * @param array{ok: bool, status: int, body: string, brokerUsed: bool} $answer The contents answer.
+	 *
+	 * @return string|null
+	 */
+	private static function contentField(array $answer): ?string {
+		$meta = json_decode($answer['body'], true);
+		if ($answer['ok'] === false || is_array($meta) === false || is_string($meta['content'] ?? null) === false) {
+			return null;
+		}
+
+		return $meta['content'];
+	}//end contentField()
+
+	/**
+	 * Whether a tree entry is a blob with a string path.
+	 *
+	 * @param mixed $entry A tree entry.
+	 *
+	 * @return bool
+	 */
+	private static function isBlobEntry(mixed $entry): bool {
+		return is_array($entry) === true && ($entry['type'] ?? '') === 'blob' && is_string($entry['path'] ?? null) === true;
+	}//end isBlobEntry()
 
 	/**
 	 * A read's answer from its status and body.

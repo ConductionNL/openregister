@@ -334,4 +334,51 @@ class ObjectIndexMapperTest extends TestCase {
 		$this->assertSame(1, $deleted);
 		$this->assertCount(2, $this->queries, 'one listing, one delete for the vanished table');
 	}//end testPruneDeletesOnlyTablesThatNoLongerExist()
+	/**
+	 * Exactly null, '', 'null', [] and '[]' mean not deleted; any other `_deleted` value marks the row deleted.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheEmptyDeletedValuesLeaveARowLive(): void {
+		$cases = [[null, true], ['', true], ['null', true], [[], true], ['[]', true], [false, false], [0, false], ['0', false], ['{}', false], [['t' => 1], false]];
+		foreach ($cases as [$value, $live]) {
+			$this->queries = [];
+			$this->statementResults = [1];
+			$this->mapper()->record(tableName: 'openregister_table_1_2', row: ['_uuid' => 'u', '_deleted' => $value]);
+
+			$sets = [];
+			foreach ($this->queries[0] as $call) {
+				if ($call[0] === 'set') {
+					$sets[$call[1][0]] = $call[1][1];
+				}
+			}
+
+			$this->assertSame($live, $sets['deleted_at'] === ':null', json_encode($value));
+		}
+	}//end testOnlyTheEmptyDeletedValuesLeaveARowLive()
+
+	/**
+	 * Of a batch, only rows with a non-empty scalar uuid are upserted, each once, in order.
+	 *
+	 * @return void
+	 */
+	public function testABatchUpsertsOnlyRowsWithAUsableUuid(): void {
+		$this->statementResults = [1, 1, 1];
+
+		$this->mapper()->recordMany(
+			tableName: 'openregister_table_1_2',
+			rows: [['_uuid' => ''], ['_uuid' => ['x']], ['_uuid' => 'a'], ['_uuid' => null], ['_uuid' => 0], ['_uuid' => 7]]
+		);
+
+		$uuids = [];
+		foreach ($this->queries as $calls) {
+			foreach ($calls as $call) {
+				if ($call[0] === 'expr.in' && $call[1][0] === 'uuid') {
+					$uuids[] = $call[1][1];
+				}
+			}
+		}
+
+		$this->assertSame([':["a"]', ':["0"]', ':["7"]'], $uuids);
+	}//end testABatchUpsertsOnlyRowsWithAUsableUuid()
 }//end class
