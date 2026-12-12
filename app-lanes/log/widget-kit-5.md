@@ -16,3 +16,4 @@
 - 2026-12-12T07:21:34Z PR nextcloud-vue#3510 (check:docs-mdx red on development, 15 pages) MERGE PLEASE queued; #3507 CI reds (stylelint, docs-mdx, smoke) shown to be development's, commented on the PR
 - 2026-12-12T07:24:01Z nextcloud-vue#3510 extended: check:docs + check:docs-fresh also red on development, fixed; re-posted MERGE PLEASE
 - 2026-12-12T07:47:31Z run start (cody, lease app-widget-kit-5). MERGED portaliq#4267 (ac2830f4, [skip ci]): dialog-shell e2e (Glossary delete confirm on Cancel + New portal form) with nextcloud-vue bumped to dev.114 (has #3509); development merged in, build + check:specs + eslint green; live 4/4 seen last run with the same change patched into the dist
+- 2026-12-12T07:47:52Z portaliq#4267 merged (by rubenvdlinde 07:47Z); portaliq development pins nc-vue dev.114. Open: dialog-shell 4.3 portaliq line in nc-vue tasks
