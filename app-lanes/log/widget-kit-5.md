@@ -45,3 +45,4 @@
 - 2026-12-12T13:48:37Z MERGED launchpad#4250 (0f0459ef, main, [skip ci]): grid-layout-placement e2e adds a Text widget (4x4 default) instead of a Label (2 rows since #4223); live NC34 sqlite + OR main: 1 red/5 not run before, 6/6 after
 - 2026-12-12T13:52:00Z PR nextcloud-vue#3529 (form-field invalid borders + look-board error tints/edges from --color-element-error; Refs #2208) MERGE PLEASE queued. Commented on #2208 (SudoThijn): dialog danger fill fixed by #3286, rest in #3529
 - 2026-12-12T14:05:26Z START OVERFLOW nextcloud-vue nc34 error colours sweep (110 style rules in 81 files: error text -> --color-error-text, edges/tints -> --color-element-error) branch app-lane/widget-kit-5/ncvue-nc34-error-colours (stacked on #3529), lease xrepo-nextcloud-vue-nc34-error-colour-sweep
+- 2026-12-12T14:15:44Z PR nextcloud-vue#3531 (nc34 error colours sweep; full jest green after CnChartWidgetMatrixTones update) MERGE PLEASE queued. coordinator merged #3529 at 14:05Z
