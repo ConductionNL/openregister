@@ -160,23 +160,26 @@ class DeckLinksController extends Controller {
 			return $this->appNotInstalled(appName: 'Nextcloud Deck');
 		}
 
-		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
-			action: function (ObjectEntity $object): JSONResponse {
-				$cardId = (int)$this->request->getParam('cardId', 0);
-				if ($cardId === 0) {
-					return new JSONResponse(['error' => 'cardId is required'], 400);
-				}
-
-				$link = $this->deckLinkService->linkCard(
-					$this->linkTargetOf(object: $object),
-					$cardId
-				);
-
-				return new JSONResponse($link->jsonSerialize(), 201);
-			}
-		);
+		return $this->onLinkedObject(route: $this->routeOf(ref: $ref), action: $this->linkCardTo(...));
 	}//end linkFor()
+
+	/**
+	 * Link the card the body names to a resolved object.
+	 *
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return JSONResponse 201 with the link, or 400 without a card id.
+	 */
+	private function linkCardTo(ObjectEntity $object): JSONResponse {
+		$cardId = (int)$this->request->getParam('cardId', 0);
+		if ($cardId === 0) {
+			return new JSONResponse(['error' => 'cardId is required'], 400);
+		}
+
+		$link = $this->deckLinkService->linkCard($this->linkTargetOf(object: $object), $cardId);
+
+		return new JSONResponse($link->jsonSerialize(), 201);
+	}//end linkCardTo()
 
 	/**
 	 * Create a new Deck card and link it.
@@ -217,52 +220,97 @@ class DeckLinksController extends Controller {
 
 		return $this->onLinkedObject(
 			route: $this->routeOf(ref: $ref),
-			action: function (ObjectEntity $object) use ($ref): JSONResponse {
-				$boardId = (int)$this->request->getParam('boardId', 0);
-				$stackId = (int)$this->request->getParam('stackId', 0);
-				$title = (string)$this->request->getParam('title', '');
-
-				if ($boardId === 0 || $stackId === 0 || $title === '') {
-					return new JSONResponse(
-						['error' => 'boardId, stackId and title are required'],
-						400
-					);
-				}
-
-				$description = $this->request->getParam('description');
-				$duedate = $this->request->getParam('duedate');
-
-				$descriptionStr = null;
-				if ($description !== null) {
-					$descriptionStr = (string)$description;
-				}
-
-				$duedateStr = null;
-				if ($duedate !== null) {
-					$duedateStr = (string)$duedate;
-				}
-
-				$link = $this->deckLinkService->createAndLinkCard(
-					target: $this->linkTargetOf(object: $object),
-					card: (new CardDraft(title: $title, stackId: $stackId))
-						->onBoard(boardId: $boardId)
-						->withDetails(description: $descriptionStr, duedate: $duedateStr)
-				);
-
-				// AD-1: persist sticky schema-level default after each successful create,
-				// under every name this schema is read by: the route's spelling (slug or
-				// id) and the object's schema id, which the app's own pages use. Keyed on
-				// the route alone, a card created over /objects/{reg}/{slug}/... never
-				// pre-selected anything on a page that reads /default/{id}.
-				$placement = new DeckPlacement(boardId: $boardId, stackId: $stackId);
-				foreach ($this->schemaKeysOf(ref: $ref, object: $object) as $schemaKey) {
-					$this->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
-				}
-
-				return new JSONResponse($link->jsonSerialize(), 201);
-			}
+			action: fn (ObjectEntity $object): JSONResponse => $this->createCardFor(ref: $ref, object: $object)
 		);
 	}//end createNewFor()
+
+	/**
+	 * Create the card the body describes, link it to a resolved object and
+	 * remember its board and stack as the schema's sticky default.
+	 *
+	 * @param ObjectRef    $ref    The object the route names.
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return JSONResponse 201 with the link, or 400 when a required field is missing.
+	 */
+	private function createCardFor(ObjectRef $ref, ObjectEntity $object): JSONResponse {
+		$placement = $this->placementFromBody();
+		$title = (string)$this->request->getParam('title', '');
+		if ($placement->boardId === 0 || $placement->stackId === 0 || $title === '') {
+			return new JSONResponse(['error' => 'boardId, stackId and title are required'], 400);
+		}
+
+		$link = $this->deckLinkService->createAndLinkCard(
+			target: $this->linkTargetOf(object: $object),
+			card: $this->cardDraftOf(title: $title, placement: $placement)
+		);
+		$this->rememberPlacement(schemaKeys: $this->schemaKeysOf(ref: $ref, object: $object), placement: $placement);
+
+		return new JSONResponse($link->jsonSerialize(), 201);
+	}//end createCardFor()
+
+	/**
+	 * The board and stack the body names; 0 for one it leaves out.
+	 *
+	 * @return DeckPlacement The placement.
+	 */
+	private function placementFromBody(): DeckPlacement {
+		return new DeckPlacement(
+			boardId: (int)$this->request->getParam('boardId', 0),
+			stackId: (int)$this->request->getParam('stackId', 0)
+		);
+	}//end placementFromBody()
+
+	/**
+	 * The card to create: title and place, with the body's optional description and due date.
+	 *
+	 * @param string        $title     The card title.
+	 * @param DeckPlacement $placement The board and stack.
+	 *
+	 * @return CardDraft The draft.
+	 */
+	private function cardDraftOf(string $title, DeckPlacement $placement): CardDraft {
+		return (new CardDraft(title: $title, stackId: $placement->stackId))
+			->onBoard(boardId: $placement->boardId)
+			->withDetails(
+				description: $this->optionalParam(name: 'description'),
+				duedate: $this->optionalParam(name: 'duedate')
+			);
+	}//end cardDraftOf()
+
+	/**
+	 * A body parameter as a string, or null when it is absent.
+	 *
+	 * @param string $name The parameter.
+	 *
+	 * @return string|null The value.
+	 */
+	private function optionalParam(string $name): ?string {
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end optionalParam()
+
+	/**
+	 * AD-1: persist the sticky schema-level default after each successful create,
+	 * under every name this schema is read by: the route's spelling (slug or id)
+	 * and the object's schema id, which the app's own pages use. Keyed on the
+	 * route alone, a card created over /objects/{reg}/{slug}/... never
+	 * pre-selected anything on a page that reads /default/{id}.
+	 *
+	 * @param list<string>  $schemaKeys The names the schema is read by ({@see schemaKeysOf()}).
+	 * @param DeckPlacement $placement  The board and stack the card went to.
+	 *
+	 * @return void
+	 */
+	private function rememberPlacement(array $schemaKeys, DeckPlacement $placement): void {
+		foreach ($schemaKeys as $schemaKey) {
+			$this->settingsService->setDeckDefault(schemaSlug: $schemaKey, placement: $placement);
+		}
+	}//end rememberPlacement()
 
 	/**
 	 * Unlink a card.
