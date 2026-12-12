@@ -206,7 +206,7 @@ class FlowCalendarService {
 		try {
 			$records = $this->records->recordsOf(register: (string)($config['register'] ?? ''), schema: (string)($config['schema'] ?? ''));
 			foreach ($records as $uuid => $data) {
-				$this->index->place(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $data);
+				$this->index->place(placement: new FlowCalendarPlacement(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $data));
 			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
