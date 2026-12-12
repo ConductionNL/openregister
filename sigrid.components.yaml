@@ -574,6 +574,7 @@ components:
       - ".*/lib/Db/SchemaMapper/SchemaRegisterReads[.]php"
       - ".*/lib/Db/SchemaMapper/SchemaRequestMemo[.]php"
       - ".*/lib/Db/SchemaMapper/SchemaRowCache[.]php"
+      - ".*/lib/Db/SchemaMapper/SchemaSearchConditions[.]php"
       - ".*/lib/Db/SchemaMapper/SubjectDeclarationRefusals[.]php"
       - ".*/lib/Db/SchemaRun/[^/]*"
       - ".*/lib/Db/StateHistory/[^/]*"

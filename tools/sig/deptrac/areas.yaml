@@ -1136,6 +1136,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/SchemaRowCache[.]php$'
         - type: directory
+          value: 'lib/Db/SchemaMapper/SchemaSearchConditions[.]php$'
+        - type: directory
           value: 'lib/Db/SchemaMapper/SubjectDeclarationRefusals[.]php$'
         - type: directory
           value: 'lib/Db/SchemaRun/[^/]*$'
