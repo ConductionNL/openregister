@@ -14489,3 +14489,4 @@ MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e
 - 2026-12-12T18:27Z or-unit-U08 paused: 164 unit PRs open [skip ci]
 - 2026-12-12T18:28:15Z TAKEN (integriq-n1) cov-pw-n4 18:16:38Z NOTE pipelinq request delete vs x-openregister-archival. Lease xrepo-pipelinq-request-delete-archival. [skip ci]
 - 2026-12-12T18:28Z or-unit-U02 size-other: PR 15356 files lib/Db/SchemaMapper.php lib/Controller/AuditTrailController.php lib/Files/Controller/FileTextController.php php size >15/>30 23.625%/3.096% -> 23.547%/3.070% [skip ci]
+- 2026-12-12T18:29Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed by the 18:15 run; still merge cleanly with main f7e0be11, no new component edges at the top, 1353 -> 1339); awaiting lander, left: nothing [skip ci]
