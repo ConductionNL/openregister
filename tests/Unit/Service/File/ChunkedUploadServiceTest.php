@@ -134,13 +134,14 @@ class ChunkedUploadServiceTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
 
 		return new ChunkedUploadService(
-			sessions: $this->sessions,
-			appDataFactory: $factory,
-			settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
-			files: $this->files,
-			clock: $clock,
-			logger: new NullLogger(),
-			malwareCheck: ($this->malwareCheck ?? new PassingUploadMalwareCheck())
+			storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
+				sessions: $this->sessions,
+				appDataFactory: $factory,
+				settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
+				clock: $clock
+			),
+			output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->files, malwareCheck: ($this->malwareCheck ?? new PassingUploadMalwareCheck())),
+			logger: new NullLogger()
 		);
 	}//end service()
 

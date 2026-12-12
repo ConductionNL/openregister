@@ -105,13 +105,14 @@ class UploadSessionCleanupJobTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
 
 		return new ChunkedUploadService(
-			sessions: $this->sessions,
-			appDataFactory: $factory,
-			settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
-			files: $this->createMock(FileWriterInterface::class),
-			clock: $clock,
-			logger: new NullLogger(),
-			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
+			storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
+				sessions: $this->sessions,
+				appDataFactory: $factory,
+				settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
+				clock: $clock
+			),
+			output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+			logger: new NullLogger()
 		);
 	}//end service()
 

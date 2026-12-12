@@ -28,16 +28,10 @@ use DateInterval;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\UploadSession;
-use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
-use OCA\OpenRegister\Service\FileWriterInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\File;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
@@ -89,22 +83,14 @@ class ChunkedUploadService {
 	/**
 	 * Constructor.
 	 *
-	 * @param UploadSessionMapper $sessions       The sessions table.
-	 * @param IAppDataFactory     $appDataFactory The app data store's factory.
-	 * @param UploadSettingsReaderInterface $settings The part size and session lifetime.
-	 * @param FileWriterInterface $files          Creates the assembled file on the object.
-	 * @param ITimeFactory        $clock          The time.
-	 * @param LoggerInterface     $logger         Logger.
-	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the assembled file before it is written; without it the upload is refused.
+	 * @param ChunkedUploadStorage $storage The sessions table, the app data store, the part size and lifetime, and the clock.
+	 * @param ChunkedUploadOutput  $output  The malware check and the file writer the assembled file goes through.
+	 * @param LoggerInterface      $logger  Logger.
 	 */
 	public function __construct(
-		private readonly UploadSessionMapper $sessions,
-		private readonly IAppDataFactory $appDataFactory,
-		private readonly UploadSettingsReaderInterface $settings,
-		private readonly FileWriterInterface $files,
-		private readonly ITimeFactory $clock,
+		private readonly ChunkedUploadStorage $storage,
+		private readonly ChunkedUploadOutput $output,
 		private readonly LoggerInterface $logger,
-		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 	}//end __construct()
 
@@ -148,11 +134,11 @@ class ChunkedUploadService {
 		$session->setName($name);
 		$session->setSize($size);
 		$session->setSha256($sha256);
-		$session->setPartSize($this->settings->uploadSettings()['partSizeBytes']);
+		$session->setPartSize($this->storage->settings->uploadSettings()['partSizeBytes']);
 		$session->setReceived('[]');
 		$session->setCreated($this->now());
 		$session->setExpiresAt($this->expiry());
-		$this->sessions->insert($session);
+		$this->storage->sessions->insert($session);
 
 		return $this->plan(session: $session);
 	}//end open()
@@ -174,7 +160,7 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	public function sessionFor(string $uploadId, string $userId, ObjectEntity $object): UploadSession {
-		$session = $this->sessions->findByUploadId(uploadId: $uploadId);
+		$session = $this->storage->sessions->findByUploadId(uploadId: $uploadId);
 		$objectIds = [(string) $object->getUuid(), (string) $object->getId()];
 		if ($session === null
 			|| $userId === ''
@@ -217,7 +203,7 @@ class ChunkedUploadService {
 		$this->partsFolder(session: $session, create: true)->newFile(self::partName(n: $n), $bytes);
 		$session->markReceived(n: $n);
 		$session->setExpiresAt($this->expiry());
-		$this->sessions->update($session);
+		$this->storage->sessions->update($session);
 
 		return $this->status(session: $session);
 	}//end storePart()
@@ -282,9 +268,9 @@ class ChunkedUploadService {
 
 			rewind($assembled['stream']);
 			// REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
-			$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+			$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
 			$verdict = $check->scanPosted(fileName: $session->getName(), content: $assembled['stream']);
-			$file = $this->files->addFile(
+			$file = $this->output->files->addFile(
 				target: new FileTarget(object: $object),
 				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
 			);
@@ -310,7 +296,7 @@ class ChunkedUploadService {
 	 */
 	public function removeExpired(): int {
 		$removed = 0;
-		foreach ($this->sessions->findExpired(now: $this->now()) as $session) {
+		foreach ($this->storage->sessions->findExpired(now: $this->now()) as $session) {
 			try {
 				$this->discard(session: $session);
 				$removed++;
@@ -395,7 +381,7 @@ class ChunkedUploadService {
 	 */
 	private function discard(UploadSession $session): void {
 		$this->partsFolder(session: $session, create: false)?->delete();
-		$this->sessions->delete($session);
+		$this->storage->sessions->delete($session);
 	}//end discard()
 
 	/**
@@ -412,7 +398,7 @@ class ChunkedUploadService {
 	 */
 	private function partsFolder(UploadSession $session, bool $create): ?ISimpleFolder {
 		$path = self::FOLDER . '/' . $session->getUploadId();
-		$this->appData ??= $this->appDataFactory->get(AppIdentity::APP_ID);
+		$this->appData ??= $this->storage->appDataFactory->get(AppIdentity::APP_ID);
 		try {
 			return $this->appData->getFolder($path);
 		} catch (NotFoundException) {
@@ -456,7 +442,7 @@ class ChunkedUploadService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromImmutable() converts the clock's value; no instance to call it on.
 	 */
 	private function now(): DateTime {
-		return DateTime::createFromImmutable($this->clock->now());
+		return DateTime::createFromImmutable($this->storage->clock->now());
 	}//end now()
 
 	/**
@@ -465,6 +451,6 @@ class ChunkedUploadService {
 	 * @return DateTime
 	 */
 	private function expiry(): DateTime {
-		return $this->now()->add(new DateInterval($this->settings->uploadSettings()['sessionTtl']));
+		return $this->now()->add(new DateInterval($this->storage->settings->uploadSettings()['sessionTtl']));
 	}//end expiry()
 }//end class

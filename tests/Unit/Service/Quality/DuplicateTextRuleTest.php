@@ -204,16 +204,13 @@ final class DuplicateTextRuleTest extends TestCase {
 		$dismissals->method('activeFor')->willReturn([]);
 
 		$service = new DuplicateDetectionService(
-			$objectService,
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $objectService, schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registers, schemaMapper: $schemas), dismissals: $dismissals),
 			new DedupScoringSources(
 				new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
 				new SimilarityCalculator()
 			),
-			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registers, schemaMapper: $schemas),
-			$dismissals,
-			$logger,
-			$this->createMock(TextGroupFinder::class),
-			new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures)
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $this->createMock(TextGroupFinder::class), objects: new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures)),
+			$logger
 		);
 
 		$request = $this->createMock(IRequest::class);

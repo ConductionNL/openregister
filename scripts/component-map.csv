@@ -5712,3 +5712,9 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Service/Schema/SchemaNoticeAudience.php,,Service,,,,,Core
+Service/Schema/SchemaNoticeDelivery.php,,Service,,,,,Core
+Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
+Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
+Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
+Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
