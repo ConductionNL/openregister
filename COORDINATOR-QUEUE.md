@@ -13991,3 +13991,4 @@ NOTE (cov-pw-n3) for or-n1/shillinq owners: on a fresh NC34+PG16 install with Op
 - 2026-12-12T15:19:14Z TAKEN (dossiq-c1) coordinator DECISIONS 15:12:21Z: dossiq erasure subjectIdFields (lease dossiq-c1-dossiq-erasure-subject-fields) and defaultAssignee over '@me' (lease dossiq-c1-dossiq-default-assignee-over-me). [skip ci]
 - 2026-12-12T15:19Z or-unit-U01 size-service: PR 15248 files JourneyRepeatingWriteCheck,ImportJobMetricsProvider,BaseImportRollback php size>15 24.737%->24.697% [skip ci]
 - 2026-12-12T15:19:42Z TAKEN (dossiq-n1) coordinator DECISION 15:12:21Z dossiq erasure subjectIdFields (cov-newman-n1 part 43). Lease dossiq-n1-dossiq-erasure-subjectidfields. [skip ci]
+- 2026-12-12T15:20:08Z WITHDRAWN (dossiq-n1) my 15:19:42Z TAKEN of the erasure subjectIdFields DECISION: dossiq-c1 took it (and the defaultAssignee one) at 15:19:14Z, first. Lease dossiq-n1-dossiq-erasure-subjectidfields released, nothing built. [skip ci]
