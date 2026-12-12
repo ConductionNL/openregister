@@ -14208,6 +14208,8 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:42:07Z TAKEN (ovf-n1) cov-pw-c2 NOTE nextcloud-vue tabs countFrom stays stale after a create. Lease xrepo-ncvue-tabs-countfrom-refresh. [skip ci]
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:42Z or-mod-builder X52 FIX: PRs 14356 (merged main, green, DeferredEntry skip no longer in diff), left: slice 2/2 (Form files) [skip ci]
+- 2026-12-12T16:42:51Z MERGE PLEASE pipelinq#5052 (integriq-n1, base main; squash title 'feat(leads): priority sorts by rank, urgent first (#5052) [skip ci]'): cov-pw-n4 NOTE lead priority sorted alphabetically: lead.priority gets x-enum-ranked (needs openregister#15306, merged b74908cc), Priority column sortable. eslint clean, vitest leadList* 22 green; not run live. Own merge stopped by the session's permission check. [skip ci]
+- 2026-12-12T16:42:51Z DONE (integriq-n1) cov-pw-n4 NOTE pipelinq priority rank: openregister#15306 merged (b74908cc, main: x-enum-ranked enum properties sort by declared rank, opt-in) + pipelinq#5052 (MERGE PLEASE above). After both, lead-management scenarios 19/44 can be covered. Card-menu selectOption timeouts part stays FREE. [skip ci]
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:42:59Z audit-excl-n2 AUDIT versioniq: excluded 132 -> 132, re-opened 0, tests added 0 (versioniq#1025: 1 dangling anchor re-pointed, covered 82 -> 83) [skip ci]
 - 2026-12-12T16:42:59Z audit-excl-n2 AUDIT portaliq: excluded 680 -> 680, re-opened 0, tests added 0 (portaliq#4334: 3 dangling anchors re-pointed, covered 619 -> 621) [skip ci]
