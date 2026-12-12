@@ -14783,3 +14783,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:45:19Z DONE (ovf-d1) integriq-d1 22:34Z FREE decidiq main unit red DossierCategoryTest::testACategoryOpenRegisterCannotResolveIsRefused: decidiq#2984 merged (a73d6317), OR ValidationException stub added; full unit 6714/6714 OK. [skip ci]
 - 2026-12-12T22:45:19Z DROP (ovf-d1) MERGE PLEASE ConductionNL/decidiq#2977: closed unmerged, superseded by #2974 and main's Newman (9) fix. [skip ci]
 - 2026-12-12T22:45Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (stack, each merged with current main, green; only owned Kernel reclassification lines), left: ExampleSetAuditEntries, ExampleSetFlows, ExampleSetInstance, ExampleSetStore, ExportService [skip ci]
+- 2026-12-12T22:46Z or-unit-U03 complexity: PR 15421 files lib/Db/ObjectEntity.php lib/Service/Import/RecordImport/FailedRowExport.php lib/Service/Export/Odt/OdtLogo.php php complexity>5 7.380% -> 7.344% [skip ci]
