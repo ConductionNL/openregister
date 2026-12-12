@@ -6,4 +6,5 @@
 - 2026-12-12T20:21:37Z MERGED portaliq#4357 portaliq-cms note button fallback: +1, gate-19 portaliq 712->713/2993, portaliq-cms uncovered 100->99
 - 2026-12-12T20:31:14Z MERGED portaliq#4358 fix: #4354's contributed-page test was flaky (seeded portalPage under citizen won only when its UUID sorted lowest); now follows the register seed's Meldingen. Dropped anchor an-entry-without-a-page-stays-text (product defect, see COORDINATOR-QUEUE). gate-19 portaliq 712/2993, portaliq-cms uncovered 100.
 - 2026-12-12T20:31:14Z RUN SUMMARY cov-pw-d5: portaliq-cms 127->100 uncovered (+27 scenarios), portaliq gate-19 685->712/2993 (29.2%->30.4%); PRs #4353 #4354 #4355 #4356 #4357 #4358 merged; lease released
-- 2026-12-12T20:56:30Z START portaliq-cms (portaliq, AXIS=playwright) branch app-lane/cov-pw-d5/portaliq-cms-e2e-2; continue after #4359/#4360
+- 2026-12-12T20:56:30Z START portaliq-cms (portaliq, AXIS=playwright) branch app-lane/cov-pw-d5/portaliq-cms-e2e-3; continue after #4359/#4360
+- 2026-12-12T21:10:37Z MERGED portaliq#4362 portaliq-cms: +2 (a-valid-override-paints with a one-rule fix so the plain header reads --nldesign-website-nav-text-color; an-entry-without-a-page-stays-text via a seeded landing-page form), gate-19 portaliq 712->714/2993, portaliq-cms uncovered 100->98; verified local NC34 16/16. (#4361 closed: opened from a stale branch name)
