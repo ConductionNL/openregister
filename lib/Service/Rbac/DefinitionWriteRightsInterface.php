@@ -20,32 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
+
 /**
- * The methods of DefinitionWriteRights that callers outside its component use.
- * Callers depend on this interface, not on the class.
+ * The methods of DefinitionWriteRights that callers use. Both are declared by the Core port
+ * Kernel/Contracts/Core/DefinitionManageRightsInterface, which callers outside Core type against.
  */
-interface DefinitionWriteRightsInterface {
-
-	/**
-	 * Whether the signed-in user is an administrator.
-	 *
-	 * @return bool False without a signed-in user.
-	 *
-	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-a-definition-tool-holds-the-caller-to-the-rights-of-the-rest-routes
-	 */
-	public function isAdmin(): bool;
-
-	/**
-	 * Whether the signed-in user may manage a definition with this authorization.
-	 *
-	 * Without a `manage` rule only an administrator may. An entry is a group id
-	 * or an array with a `group`.
-	 *
-	 * @param array|null $authorization The authorization block of the definition.
-	 *
-	 * @return bool True for an administrator or a member of a named group.
-	 *
-	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-a-definition-tool-holds-the-caller-to-the-rights-of-the-rest-routes
-	 */
-	public function mayManage(?array $authorization): bool;
+interface DefinitionWriteRightsInterface extends DefinitionManageRightsInterface {
 }//end interface

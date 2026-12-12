@@ -469,6 +469,57 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The notification, search, tag, access link, export, keyed write and relation
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheNotificationSearchTagAndRelationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "group" is required',
+			'A "subject" is required',
+			'A "template" object, or "reset": true, is required',
+			'A derived object needs an "object" body to start from',
+			'A reference recorded from text needs an "anchor", or nothing can withdraw it',
+			'An "endsAt" is required',
+			'Another call is writing the record with this key. Try again.',
+			'Authentication is required',
+			'Both "schema" and "notification" are required',
+			'Both "startsAt" and "endsAt" must be readable moments',
+			'Both start and end (the visible date range) are required',
+			'Failed to load dashboard',
+			'Geo filtering primitives not configured',
+			'Invalid GitHub token',
+			'No such relation on this object',
+			'Register not found or not accessible',
+			'Schema not found or not accessible',
+			'Tag name is required',
+			'The key could not be looked up, so nothing was written. Try again.',
+			'The sender parameter is required',
+			'This export has expired. Its file was removed; the record stays.',
+			'This export was handed over directly and left no file to download.',
+			'This link does not allow that.',
+			'This link is closed with a password.',
+			'This object changed since you read it. Re-read it and try again.',
+			'Token is required',
+			'User not authenticated',
+			'You may read this object but not change it, so you cannot change its tags.',
+			'audienceGroups must be a list of group ids',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheNotificationSearchTagAndRelationRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The upload, configuration upload, credential share and app store refusals are keys
 	 * in every backend locale, translated everywhere but English (#1904).
 	 *

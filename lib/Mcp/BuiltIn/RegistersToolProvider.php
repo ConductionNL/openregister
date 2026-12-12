@@ -31,8 +31,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
 use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
-use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -59,13 +59,13 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 * Constructor
 	 *
 	 * @param RegisterServiceInterface         $registerService Register service for CRUD operations
-	 * @param DefinitionWriteRightsInterface   $rights          The rights of the signed-in user
+	 * @param DefinitionManageRightsInterface  $rights          The rights of the signed-in user
 	 * @param RegisterAccessChangeLogInterface $audit           Logs authorization and role changes, as the register routes do
 	 * @param LoggerInterface                  $logger          Notes an audit entry that could not be written
 	 */
 	public function __construct(
 		private readonly RegisterServiceInterface $registerService,
-		private readonly DefinitionWriteRightsInterface $rights,
+		private readonly DefinitionManageRightsInterface $rights,
 		private readonly RegisterAccessChangeLogInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
