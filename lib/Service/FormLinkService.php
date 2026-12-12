@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\FormLink;
 use OCA\OpenRegister\Db\FormLinkMapperInterface;
 use OCA\OpenRegister\Db\FormSubmissionRef;
 use OCP\DB\IResult;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -220,7 +221,7 @@ class FormLinkService implements FormLinkServiceInterface {
 	 *
 	 * @return FormLink The created (or existing) link row.
 	 *
-	 * @throws Exception If no user is logged in.
+	 * @throws Exception If no user is logged in, or 404 when the caller does not own the form.
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the form-link contract is owned by the integration-forms capability.
 	 */
@@ -232,10 +233,25 @@ class FormLinkService implements FormLinkServiceInterface {
 			return $existing;
 		}
 
+		$this->requireOwnedForm(formId: $formId, uid: $uid);
+
+		return $this->insertFormLink(scope: $scope, formId: $formId, uid: $uid);
+	}//end linkFormTo()
+
+	/**
+	 * Insert the form-level link row for a form the caller may link.
+	 *
+	 * @param FormLinkScope $scope  The object, register and schema.
+	 * @param integer       $formId The NC Forms form id.
+	 * @param string        $uid    The acting user.
+	 *
+	 * @return FormLink The created link row.
+	 */
+	private function insertFormLink(FormLinkScope $scope, int $formId, string $uid): FormLink {
 		$link = $scope->newLink(uid: $uid);
 		$link->setSubmissionId(null);
 		return $this->insertLink(link: $link, formId: $formId);
-	}//end linkFormTo()
+	}//end insertFormLink()
 
 	/**
 	 * Link a specific NC Forms submission to an OR object, returning the existing submission link when there is one.
@@ -256,6 +272,8 @@ class FormLinkService implements FormLinkServiceInterface {
 		if ($existing !== null) {
 			return $existing;
 		}
+
+		$this->requireOwnedForm(formId: $submission->formId, uid: $uid);
 
 		$link = $scope->newLink(uid: $uid);
 		$link->setSubmissionId($submission->submissionId);
@@ -352,7 +370,13 @@ class FormLinkService implements FormLinkServiceInterface {
 		$entity = $this->draftForm(services: $services, fields: $fields);
 		$services['mapper']->insert($entity);
 
-		return $this->linkFormTo(scope: $scope, formId: (int)$entity->getId());
+		// The caller just created this form, so it is theirs: no ownership read.
+		$existing = $this->formLinkMapper->findFormLink($scope->objectUuid, (int)$entity->getId());
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		return $this->insertFormLink(scope: $scope, formId: (int)$entity->getId(), uid: $uid);
 	}//end createAndLinkForm()
 
 	/**
@@ -590,6 +614,39 @@ class FormLinkService implements FormLinkServiceInterface {
 			return self::NO_METADATA;
 		}
 	}//end snapshotFormMetadata()
+
+	/**
+	 * Refuse a form the caller does not own, as the picker lists only owned forms.
+	 *
+	 * Answers 404, never 403, so a link attempt cannot probe which form ids exist. A failing read
+	 * refuses too (fail closed). Without NC Forms installed nothing is checked or cached.
+	 *
+	 * @param integer $formId The NC Forms form id.
+	 * @param string  $uid    The acting user.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the caller owns no form with that id (404).
+	 */
+	private function requireOwnedForm(int $formId, string $uid): void {
+		// Without NC Forms there is no form to read and nothing to snapshot: the bare row stays allowed.
+		if ($this->runtime->appManager()->isInstalled(self::REQUIRED_APP) === false) {
+			return;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('forms_v2_forms')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($formId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('owner_id', $qb->createNamedParameter($uid)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+		if ($row === false) {
+			throw new Exception('Form not found', 404);
+		}
+	}//end requireOwnedForm()
 
 	/**
 	 * The NC Forms row of a form, or false when there is none.

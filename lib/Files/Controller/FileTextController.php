@@ -71,6 +71,20 @@ use Throwable;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class FileTextController extends Controller {
+	/**
+	 * The HTTP status of each manual entity failure other than `forbidden`.
+	 *
+	 * An unknown reason answers 500.
+	 *
+	 * @var array<string,int>
+	 */
+	private const MANUAL_ENTITY_STATUS = [
+		ManualEntityException::REASON_FILE_NOT_EXTRACTED => Http::STATUS_UNPROCESSABLE_ENTITY,
+		ManualEntityException::REASON_REGEX_COMPILE_FAILURE => Http::STATUS_BAD_REQUEST,
+		ManualEntityException::REASON_UNSUPPORTED_ENTITY_TYPE => Http::STATUS_BAD_REQUEST,
+		ManualEntityException::REASON_INTERNAL_ERROR => Http::STATUS_INTERNAL_SERVER_ERROR,
+	];
+
 	use RequiresJsonBodyTrait;
 
 	/**
@@ -210,46 +224,45 @@ class FileTextController extends Controller {
 		// to a caller who can open the file. 404 either way, so the answer
 		// does not tell a stranger which file ids exist.
 		if ($this->hasFileAccess(fileId: $fileId) === false) {
-			return self::fileTextNotFound(fileId: $fileId, message: 'File not found.');
+			return new JSONResponse(
+				data: ['success' => false, 'message' => 'File not found.', 'fileId' => $fileId, 'file_id' => $fileId],
+				statusCode: 404
+			);
 		}
 
 		try {
-			$read = $this->textExtractor->readExtractedText(fileId: $fileId);
-			if ($read === null) {
-				return self::fileTextNotFound(fileId: $fileId, message: 'No text has been extracted from this file yet.');
-			}
-
-			return self::fileTextFound(fileId: $fileId, read: $read);
+			return $this->extractedTextResponse(
+				fileId: $fileId,
+				read: $this->textExtractor->readExtractedText(fileId: $fileId)
+			);
 		} catch (\Exception $e) {
 			return $this->failed(action: 'Failed to get file text', message: 'Failed to retrieve file text', e: $e, fileId: $fileId);
 		}//end try
 	}//end getFileText()
 
 	/**
-	 * The 404 of the file-text read, naming the file under both its key spellings.
+	 * The answer to a read of a file's extracted text.
 	 *
-	 * @param int    $fileId  The file asked for.
-	 * @param string $message Why there is no text.
+	 * @param int        $fileId The file id.
+	 * @param array|null $read   The extracted text, chunk count and time, or null when none yet.
 	 *
-	 * @return JSONResponse 404.
+	 * @return JSONResponse The text, or 404 when nothing has been extracted.
 	 */
-	private static function fileTextNotFound(int $fileId, string $message): JSONResponse {
-		return new JSONResponse(
-			data: ['success' => false, 'message' => $message, 'fileId' => $fileId, 'file_id' => $fileId],
-			statusCode: 404
-		);
-	}//end fileTextNotFound()
+	private function extractedTextResponse(int $fileId, ?array $read): JSONResponse {
+		if ($read === null) {
+			return new JSONResponse(
+				data: [
+					'success' => false,
+					'message' => 'No text has been extracted from this file yet.',
+					'fileId'  => $fileId,
+					'file_id' => $fileId,
+				],
+				statusCode: 404
+			);
+		}
 
-	/**
-	 * The file-text answer: `fileId`, `text`, `chunkCount` and `extractedAt` are the published
-	 * shape; `file_id` and `length` stay for callers of the earlier answer.
-	 *
-	 * @param int                                                    $fileId The file read.
-	 * @param array{text: string, chunkCount: mixed, extractedAt: mixed} $read   The stored text.
-	 *
-	 * @return JSONResponse 200.
-	 */
-	private static function fileTextFound(int $fileId, array $read): JSONResponse {
+		// `fileId`, `text`, `chunkCount` and `extractedAt` are the published
+		// shape; `file_id` and `length` stay for callers of the earlier answer.
 		return new JSONResponse(
 			data: [
 				'success'     => true,
@@ -261,7 +274,7 @@ class FileTextController extends Controller {
 				'length'      => strlen($read['text']),
 			]
 		);
-	}//end fileTextFound()
+	}//end extractedTextResponse()
 
 	/**
 	 * Store text a caller already extracted as the content of a file, with its word boxes.
@@ -475,24 +488,49 @@ class FileTextController extends Controller {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'file_id' => $fileId]
 			);
 
-			return $this->runAnonymization(fileId: $fileId);
+			return $this->anonymize(fileId: $fileId);
 		} catch (ReviewRequiredException $e) {
 			return new JSONResponse(data: $e->toRefusal(), statusCode: Http::STATUS_CONFLICT);
 		} catch (PdfAnonymisationException $e) {
 			return $this->pdfAnonymisationFailure(exception: $e, fileId: $fileId);
 		} catch (\Exception $e) {
-			return $this->anonymizeCrash(exception: $e, fileId: $fileId);
+			return $this->unexpectedAnonymizeFailure(exception: $e, fileId: $fileId);
 		}//end try
 	}//end anonymizeFile()
 
 	/**
-	 * Anonymise a file the caller may open: plan, write the anonymised copy, answer the outcome.
+	 * The 500 of an anonymisation that failed for a reason no other answer covers.
 	 *
-	 * @param int $fileId The file to anonymise.
+	 * @param \Exception $exception The failure.
+	 * @param int        $fileId    The file id.
 	 *
-	 * @return JSONResponse The outcome, or the plan's refusal.
+	 * @return JSONResponse The failure, with the exception message only.
 	 */
-	private function runAnonymization(int $fileId): JSONResponse {
+	private function unexpectedAnonymizeFailure(\Exception $exception, int $fileId): JSONResponse {
+		// PII-redacted (ADR-005): only the exception message and the file id are surfaced.
+		$this->logger->error(
+			message: '[FileTextController] Failed to anonymize file',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'file_id' => $fileId, 'error' => $exception->getMessage()]
+		);
+
+		return $this->anonymizeFailure(
+			message: 'Failed to anonymize file: ' . $exception->getMessage(),
+			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end unexpectedAnonymizeFailure()
+
+	/**
+	 * Anonymise a file the caller may open, under the requested profile, scope and key.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return JSONResponse The anonymised file and what is left of its entities, or a refusal.
+	 *
+	 * @throws ReviewRequiredException   When the profile asks for a review first.
+	 * @throws PdfAnonymisationException When a PDF cannot be anonymised.
+	 * @throws \Exception                When anonymisation fails otherwise.
+	 */
+	private function anonymize(int $fileId): JSONResponse {
 		$fileNode = $this->fileService->getFileById($fileId);
 		$plan     = $this->anonymizationPlan(fileId: $fileId, fileNode: $fileNode);
 		if ($plan instanceof JSONResponse) {
@@ -503,7 +541,16 @@ class FileTextController extends Controller {
 
 		// The anonymizeDocument call marks the relation rows itself, so this controller MUST NOT
 		// mark them again (a second UPDATE would overwrite anonymized_value).
-		$anonymizedFile = $this->fileService->anonymizeDocument(node: $fileNode, anonymization: $this->documentAnonymization(entities: $entities, profile: $profile));
+		$anonymizedFile = $this->fileService->anonymizeDocument(
+			node: $fileNode,
+			anonymization: new DocumentAnonymization(
+				entities: $entities,
+				scope: $this->requestedPlaceholderScope(),
+				fileKey: $this->requestedDossierKey(),
+				preserveStructure: $this->requestedPreserveStructure(),
+				profile: $profile
+			)
+		);
 
 		$residualEntities = $this->fileService->getLastResidualEntities();
 		$isComplete       = (count($residualEntities) === 0);
@@ -513,47 +560,7 @@ class FileTextController extends Controller {
 			+ ['profile' => self::profileSummary(profile: $profile)];
 
 		return $this->anonymizedFileResponse(responseData: $responseData);
-	}//end runAnonymization()
-
-	/**
-	 * The anonymisation of the planned entities, under the scope, key and structure the request asks for.
-	 *
-	 * @param array $entities The entities to replace.
-	 * @param mixed $profile  The redaction profile they were chosen under.
-	 *
-	 * @return DocumentAnonymization The anonymisation to run.
-	 */
-	private function documentAnonymization(array $entities, mixed $profile): DocumentAnonymization {
-		return new DocumentAnonymization(
-			entities: $entities,
-			scope: $this->requestedPlaceholderScope(),
-			fileKey: $this->requestedDossierKey(),
-			preserveStructure: $this->requestedPreserveStructure(),
-			profile: $profile
-		);
-	}//end documentAnonymization()
-
-	/**
-	 * Log an unexpected anonymisation failure and answer 500.
-	 *
-	 * PII-redacted (ADR-005): only the exception message and the file id are surfaced.
-	 *
-	 * @param \Exception $exception The failure.
-	 * @param int        $fileId    The file being anonymised.
-	 *
-	 * @return JSONResponse 500.
-	 */
-	private function anonymizeCrash(\Exception $exception, int $fileId): JSONResponse {
-		$this->logger->error(
-			message: '[FileTextController] Failed to anonymize file',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'file_id' => $fileId, 'error' => $exception->getMessage()]
-		);
-
-		return $this->anonymizeFailure(
-			message: 'Failed to anonymize file: ' . $exception->getMessage(),
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end anonymizeCrash()
+	}//end anonymize()
 
 	/**
 	 * Check that a file may be anonymised and pick the entities to replace under the requested profile.
@@ -929,32 +936,27 @@ class FileTextController extends Controller {
 			return new JSONResponse(data: ['error' => 'unauthenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$input = $this->manualEntityInput();
-		$field = self::missingManualEntityField(input: $input);
-		if ($field !== null) {
-			return new JSONResponse(data: ['error' => 'invalid_request', 'field' => $field], statusCode: Http::STATUS_BAD_REQUEST);
+		$input   = $this->manualEntityInput();
+		$invalid = $this->invalidManualEntityField(input: $input);
+		if ($invalid !== null) {
+			return new JSONResponse(data: ['error' => 'invalid_request', 'field' => $invalid], statusCode: Http::STATUS_BAD_REQUEST);
 		}
-
-		// ADR-005 PII rule: log the request shape WITHOUT the value.
-		$this->logger->info(
-			message: '[FileTextController] addManualEntity request',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId] + self::manualEntityShape(input: $input) + ['actor' => $user->getUID()]
-		);
 
 		$manualEntity = (new ManualEntityRequest(fileId: $fileId, value: $input['value'], type: $input['type'], actor: $user))
 			->withMatching(wholeWord: $input['wholeWord'], caseSensitive: $input['caseSensitive']);
+		$this->logManualEntityRequest(request: $manualEntity);
 
-		return $this->storeManualEntity(request: $manualEntity);
+		return $this->runManualEntity(request: $manualEntity);
 	}//end addManualEntity()
 
 	/**
-	 * The required manual entity field that is empty, `value` before `type`, or null when both are set.
+	 * The first required manual entity field that is empty.
 	 *
-	 * @param array{value: string, type: string} $input The request fields.
+	 * @param array{value: string, type: string} $input The manual entity fields.
 	 *
-	 * @return string|null The field to name in the 400.
+	 * @return string|null `value` or `type`, or null when both are given.
 	 */
-	private static function missingManualEntityField(array $input): ?string {
+	private function invalidManualEntityField(array $input): ?string {
 		foreach (['value', 'type'] as $field) {
 			if ($input[$field] === '') {
 				return $field;
@@ -962,32 +964,41 @@ class FileTextController extends Controller {
 		}
 
 		return null;
-	}//end missingManualEntityField()
+	}//end invalidManualEntityField()
 
 	/**
-	 * The loggable shape of a manual entity request: everything but the value itself.
+	 * Log the shape of a manual entity request.
 	 *
-	 * @param array{value: string, type: string, wholeWord: bool, caseSensitive: bool} $input The request fields.
+	 * ADR-005 PII rule: the request is logged WITHOUT the value, only its length.
 	 *
-	 * @return array<string,mixed> type, wholeWord, caseSensitive and valueLength.
+	 * @param ManualEntityRequest $request The request.
+	 *
+	 * @return void
 	 */
-	private static function manualEntityShape(array $input): array {
-		return [
-			'type'          => $input['type'],
-			'wholeWord'     => $input['wholeWord'],
-			'caseSensitive' => $input['caseSensitive'],
-			'valueLength'   => strlen($input['value']),
-		];
-	}//end manualEntityShape()
+	private function logManualEntityRequest(ManualEntityRequest $request): void {
+		$this->logger->info(
+			message: '[FileTextController] addManualEntity request',
+			context: [
+				'file'          => __FILE__,
+				'line'          => __LINE__,
+				'fileId'        => $request->fileId,
+				'type'          => $request->type,
+				'wholeWord'     => $request->wholeWord(),
+				'caseSensitive' => $request->caseSensitive(),
+				'valueLength'   => strlen($request->value),
+				'actor'         => $request->actor->getUID(),
+			]
+		);
+	}//end logManualEntityRequest()
 
 	/**
-	 * Hand a validated manual entity to the service and answer its outcome.
+	 * Add a manual entity and answer with its matches, or with the failure.
 	 *
-	 * @param ManualEntityRequest $request The entity to add.
+	 * @param ManualEntityRequest $request The validated request.
 	 *
-	 * @return JSONResponse 201 / 200 on success, the mapped refusal, or 500.
+	 * @return JSONResponse 201 / 200 with the entity and its matches, or 4xx / 5xx.
 	 */
-	private function storeManualEntity(ManualEntityRequest $request): JSONResponse {
+	private function runManualEntity(ManualEntityRequest $request): JSONResponse {
 		try {
 			$result = $this->manualEntityService->addManualEntity(request: $request);
 		} catch (ManualEntityException $e) {
@@ -1001,7 +1012,7 @@ class FileTextController extends Controller {
 		}//end try
 
 		return $this->formatManualEntityResponse(result: $result);
-	}//end storeManualEntity()
+	}//end runManualEntity()
 
 
 	/**
@@ -1028,16 +1039,6 @@ class FileTextController extends Controller {
 	}//end manualEntityInput()
 
 	/**
-	 * The HTTP status of each refused manual entity reason (forbidden has its own body).
-	 */
-	private const MANUAL_ENTITY_STATUS_BY_REASON = [
-		ManualEntityException::REASON_FILE_NOT_EXTRACTED => Http::STATUS_UNPROCESSABLE_ENTITY,
-		ManualEntityException::REASON_REGEX_COMPILE_FAILURE => Http::STATUS_BAD_REQUEST,
-		ManualEntityException::REASON_UNSUPPORTED_ENTITY_TYPE => Http::STATUS_BAD_REQUEST,
-		ManualEntityException::REASON_INTERNAL_ERROR => Http::STATUS_INTERNAL_SERVER_ERROR,
-	];
-
-	/**
 	 * Translate a `ManualEntityException` to the matching HTTP response.
 	 *
 	 * Per the spec:
@@ -1057,19 +1058,31 @@ class FileTextController extends Controller {
 
 		if ($reason === ManualEntityException::REASON_FORBIDDEN) {
 			return new JSONResponse(
-				data: ['error' => 'forbidden', 'reason' => 'write access to file required'],
+				data: [
+					'error' => 'forbidden',
+					'reason' => 'write access to file required',
+				],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}
 
-		$status = (self::MANUAL_ENTITY_STATUS_BY_REASON[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR);
+		$status = (self::MANUAL_ENTITY_STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR);
 
 		$this->logger->info(
 			message: '[FileTextController] addManualEntity translated exception',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'reason' => $reason, 'status' => $status]
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'fileId' => $fileId,
+				'reason' => $reason,
+				'status' => $status,
+			]
 		);
 
-		return new JSONResponse(data: ['error' => $reason], statusCode: $status);
+		return new JSONResponse(
+			data: ['error' => $reason],
+			statusCode: $status
+		);
 	}//end mapManualEntityException()
 
 	/**
@@ -1084,9 +1097,28 @@ class FileTextController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function formatManualEntityResponse(ManualEntityResult $result): JSONResponse {
+		$entityPayload = [
+			'id' => (int)$result->entity->getId(),
+			'uuid' => $result->entity->getUuid(),
+			'value' => $result->entity->getValue(),
+			'type' => $result->entity->getType(),
+			'reused' => ($result->entityWasNew === false),
+		];
+
+		$relationsPayload = [];
+		foreach ($result->relations as $relation) {
+			$relationsPayload[] = [
+				'id' => (int)$relation->getId(),
+				'chunkId' => $relation->getChunkId(),
+				'positionStart' => $relation->getPositionStart(),
+				'positionEnd' => $relation->getPositionEnd(),
+				'context' => $relation->getContext(),
+			];
+		}
+
 		$body = [
-			'entity' => self::manualEntityPayload(result: $result),
-			'relations' => array_values(array_map(self::manualRelationPayload(...), $result->relations)),
+			'entity' => $entityPayload,
+			'relations' => $relationsPayload,
 			'matchCount' => $result->matchCount,
 			'matchesSkipped' => $result->matchesSkipped,
 		];
@@ -1098,38 +1130,4 @@ class FileTextController extends Controller {
 
 		return new JSONResponse(data: $body, statusCode: Http::STATUS_CREATED);
 	}//end formatManualEntityResponse()
-
-	/**
-	 * The `entity` block of the manual entity answer.
-	 *
-	 * @param ManualEntityResult $result Service-layer result.
-	 *
-	 * @return array<string,mixed> id, uuid, value, type and whether it was reused.
-	 */
-	private static function manualEntityPayload(ManualEntityResult $result): array {
-		return [
-			'id' => (int)$result->entity->getId(),
-			'uuid' => $result->entity->getUuid(),
-			'value' => $result->entity->getValue(),
-			'type' => $result->entity->getType(),
-			'reused' => ($result->entityWasNew === false),
-		];
-	}//end manualEntityPayload()
-
-	/**
-	 * One entry of the `relations` list of the manual entity answer.
-	 *
-	 * @param mixed $relation One relation row the match created.
-	 *
-	 * @return array<string,mixed> id, chunkId, positionStart, positionEnd and context.
-	 */
-	private static function manualRelationPayload(mixed $relation): array {
-		return [
-			'id' => (int)$relation->getId(),
-			'chunkId' => $relation->getChunkId(),
-			'positionStart' => $relation->getPositionStart(),
-			'positionEnd' => $relation->getPositionEnd(),
-			'context' => $relation->getContext(),
-		];
-	}//end manualRelationPayload()
 }//end class
