@@ -489,6 +489,19 @@ export default defineConfig({
 		//   3. No conditional asserts: every assertion is unconditional.
 		//   4. No test.skip at all.
 		'connections-page.spec.ts',
+		// Admitted 2026-12-12 (saved-search-views tree, schema-catalogue-metadata).
+		// tree-view: a department tree is browsed with the mouse and by keyboard,
+		// a record opens from it and closing it returns to the tree as it was left.
+		// schema-catalogue-metadata: a classification chosen on the Catalogue tab
+		// is saved, and the table's Classification header filter keeps only it.
+		//
+		// Checked per criterion:
+		//   1. Hermetic: each makes its own register, schemas, objects and view.
+		//   2. Self-cleaning: all of it is deleted in afterAll.
+		//   3. No conditional asserts: every assertion is unconditional.
+		//   4. No test.skip: the tree view's save is asserted, not skipped on.
+		'tree-view.spec.ts',
+		'schema-catalogue-metadata.spec.ts',
 	],
 	globalSetup: path.resolve(__dirname, '../global-setup.ts'),
 	timeout: 45_000,
