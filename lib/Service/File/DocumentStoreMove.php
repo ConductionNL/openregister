@@ -606,7 +606,8 @@ class DocumentStoreMove {
 		$versionRows = [];
 		foreach ($versions as $version) {
 			$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $copy, stream: $this->content->versions->read(version: $version));
-			$versionRows[] = ['time' => (int)$version->getTimestamp(), 'sha' => DocumentStreamHash::sha256(stream: $this->content->versions->read(version: $version))];
+			$versionSha = DocumentStreamHash::sha256(stream: $this->content->versions->read(version: $version));
+			$versionRows[] = ['time' => (int)$version->getTimestamp(), 'sha' => $versionSha];
 		}
 
 		$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $copy, stream: $file->fopen('r'));
