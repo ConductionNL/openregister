@@ -37,3 +37,4 @@
 - 2026-12-12T18:13:46Z perf-dossiq-n1 MERGED dossiq#9721 bind-after-commit (term binding + custody opening after commit, merged 18:13Z). All PRs of this run merged.
 - 2026-12-12T18:14:04Z perf-dossiq-n1 MERGED dossiq#9726 created-case-memo (merged by the coordinator 18:13Z)
 - 2026-12-12T18:36:55Z perf-dossiq-n1 START wave 3: remaining dossiq work on case create and per-request CPU (lease perf-dossiq-create-cpu)
+- 2026-12-12T18:56:54Z perf-dossiq-n1 PR dossiq#9734 folded-api-routes (coordinator 16:15Z decision on the route table: 1326 -> 704 routes in dossiq's declaration, the same requests answered by the same routes; less to unserialize on every request of every app, faster, measured locally only by table size this run). MERGE PLEASE queued.
