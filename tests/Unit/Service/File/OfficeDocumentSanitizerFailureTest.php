@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -263,4 +265,45 @@ class OfficeDocumentSanitizerFailureTest extends TestCase {
 		$this->assertSame('Sanitisation surgery failed', $e->getMessage());
 		$this->assertSame($boom, $e->getPrevious());
 	}//end testAnyOtherStrategyFailureBecomesAnInternalRefusal()
+
+	/**
+	 * With a mask, a strategy that can mask is asked to mask, in place on the temp copy.
+	 *
+	 * @return void
+	 */
+	public function testAMaskGoesToAStrategyThatCanMask(): void {
+		$this->fileWith('application/msword', $this->source());
+		$temp = $this->tempPath();
+		$this->tempManager->method('getTemporaryFile')->willReturn($temp);
+
+		$mask     = new MetadataMask(substitutions: ['Jan' => '[naam]']);
+		$report   = new SanitizationReport();
+		$strategy = $this->createMock(MetadataMaskingSanitizerInterface::class);
+		$strategy->method('supports')->willReturn(true);
+		$strategy->expects($this->never())->method('sanitize');
+		$strategy->expects($this->once())->method('sanitizeMasked')->with($temp, $temp, $mask)->willReturn($report);
+
+		$result = $this->service($strategy)->sanitize(11, $mask);
+
+		$this->assertSame($report, $result->report);
+		$this->assertSame($temp, $result->path);
+		$this->assertSame('document bytes', file_get_contents($temp));
+	}//end testAMaskGoesToAStrategyThatCanMask()
+
+	/**
+	 * A mask for a strategy that cannot mask is ignored: the plain run is used.
+	 *
+	 * @return void
+	 */
+	public function testAMaskForAStrategyThatCannotMaskIsIgnored(): void {
+		$this->fileWith('application/msword', $this->source());
+		$temp = $this->tempPath();
+		$this->tempManager->method('getTemporaryFile')->willReturn($temp);
+
+		$report   = new SanitizationReport();
+		$strategy = $this->strategy();
+		$strategy->expects($this->once())->method('sanitize')->with($temp, $temp)->willReturn($report);
+
+		$this->assertSame($report, $this->service($strategy)->sanitize(11, new MetadataMask())->report);
+	}//end testAMaskForAStrategyThatCannotMaskIsIgnored()
 }//end class

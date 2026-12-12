@@ -141,13 +141,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$skipped = [];
 		$pageCount = (int)$doc->get_page_count();
 		for ($page = 1; $page <= $pageCount; $page++) {
-			$probe = new ImageRegion(
-				page: $page,
-				box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
-				entityType: 'IMAGE',
-				confidence: 0.0,
-				source: 'page-images'
-			);
+			$probe = self::wholePage(page: $page);
 			try {
 				$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $probe);
 				$size = [
@@ -161,13 +155,42 @@ class PdfImageBurner implements PdfPageImagesInterface {
 				continue;
 			}
 
-			ob_start();
-			imagepng($raster);
-			$images[$page] = (string)ob_get_clean();
+			$images[$page] = $this->png(image: $raster);
 		}
 
 		return ['images' => $images, 'skipped' => $skipped];
 	}//end pageImages()
+
+	/**
+	 * The region standing for a whole page, for the refusals of `pageImages()`.
+	 *
+	 * @param int $page The page, 1-based.
+	 *
+	 * @return ImageRegion The whole-page probe.
+	 */
+	private static function wholePage(int $page): ImageRegion {
+		return new ImageRegion(
+			page: $page,
+			box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
+			entityType: 'IMAGE',
+			confidence: 0.0,
+			source: 'page-images'
+		);
+	}//end wholePage()
+
+	/**
+	 * Encode a raster as PNG.
+	 *
+	 * @param GdImage $image The raster.
+	 *
+	 * @return string The PNG bytes.
+	 */
+	private function png(GdImage $image): string {
+		ob_start();
+		imagepng($image);
+
+		return (string)ob_get_clean();
+	}//end png()
 
 	/**
 	 * Load the PDF.
@@ -327,18 +350,35 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$components = $this->components(doc: $doc, image: $image, fileName: $fileName, region: $regions[0]);
 		$raster = $this->raster(image: $image, size: [$width, $height, $components], fileName: $fileName, region: $regions[0]);
 
-		ob_start();
-		imagepng($raster);
-		$burned = imagecreatefromstring($this->burner->burn(bytes: (string)ob_get_clean(), mimeType: 'image/png', regions: $regions, fileName: $fileName));
+		$png    = $this->png(image: $raster);
+		$burned = imagecreatefromstring($this->burner->burn(bytes: $png, mimeType: 'image/png', regions: $regions, fileName: $fileName));
 		if (($burned instanceof GdImage) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the burned image could not be read back.', region: $regions[0]);
 		}
 
+		$fields = $this->replacementFields(image: $image);
+		$stream = (string)gzcompress($this->samples(image: $burned, components: $components));
+		$fields['Length'] = strlen($stream);
+		$replacement = new PDFObject($image->get_oid(), $fields);
+		$replacement->set_stream($stream, true);
+
+		return $replacement;
+	}//end burnedImage()
+
+	/**
+	 * The dictionary of a burned image's replacement: 8-bit Flate samples in the
+	 * original colour space, keeping the original's decode, mask and rendering keys.
+	 *
+	 * @param PDFObject $image The original image XObject.
+	 *
+	 * @return array<string, mixed> The fields, without the stream length.
+	 */
+	private function replacementFields(PDFObject $image): array {
 		$fields = [
 			'Type' => '/XObject',
 			'Subtype' => '/Image',
-			'Width' => $width,
-			'Height' => $height,
+			'Width' => (int)(string)$image['Width'],
+			'Height' => (int)(string)$image['Height'],
 			'ColorSpace' => $image['ColorSpace'],
 			'BitsPerComponent' => 8,
 			'Filter' => '/FlateDecode',
@@ -349,13 +389,8 @@ class PdfImageBurner implements PdfPageImagesInterface {
 			}
 		}
 
-		$stream = (string)gzcompress($this->samples(image: $burned, components: $components));
-		$fields['Length'] = strlen($stream);
-		$replacement = new PDFObject($image->get_oid(), $fields);
-		$replacement->set_stream($stream, true);
-
-		return $replacement;
-	}//end burnedImage()
+		return $fields;
+	}//end replacementFields()
 
 	/**
 	 * The colour components of an image, refusing what cannot be written back.

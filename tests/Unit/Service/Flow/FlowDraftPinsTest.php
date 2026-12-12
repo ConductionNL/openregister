@@ -43,6 +43,7 @@ class FlowDraftPinsTest extends TestCase {
 	public function testAnEmptyMapOrNullClearsEveryPin(): void {
 		self::assertNull(FlowDraftPins::normalise(pins: [], nodes: self::NODES));
 		self::assertNull(FlowDraftPins::normalise(pins: null, nodes: self::NODES));
+		self::assertNull(FlowDraftPins::normalise(pins: '', nodes: self::NODES));
 	}
 
 	public function testAPinOnAStepTheFlowDoesNotHaveIsRefused(): void {

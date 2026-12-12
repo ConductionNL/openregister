@@ -3610,21 +3610,55 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeQuery(NativeAggregationStatement $statement, array $spec): ?array {
+		// Inside a caller's transaction (an import saving objects) a failing
+		// statement aborts that whole transaction on PostgreSQL, catch or not:
+		// every later statement is refused with SQLSTATE 25P02. A savepoint
+		// keeps the failure to this query, so the PHP path can take over and
+		// the caller's transaction goes on. A schema whose table is not created
+		// yet (a fresh install importing its first objects) is the usual case.
+		$savepoint = $this->db->inTransaction();
+		if ($savepoint === true) {
+			$this->db->beginTransaction();
+		}
+
 		try {
-			if ($spec['dateBucket'] !== null) {
-				return $this->runNativeBucketQuery(statement: $statement, dateBucket: $spec['dateBucket']);
+			$result = $this->runNativeQueryForShape(statement: $statement, spec: $spec);
+			if ($savepoint === true) {
+				$this->db->commit();
 			}
 
-			$groupFields = $this->resolveGroupFields(groupBy: $spec['groupBy']);
-			if (count($groupFields) > 0) {
-				return $this->runNativeGroupedQuery(statement: $statement, groupFields: $groupFields);
-			}
-
-			return $this->runNativeScalarQuery(statement: $statement);
+			return $result;
 		} catch (\Throwable $e) {
+			if ($savepoint === true) {
+				$this->db->rollBack();
+			}
+
 			return null;
 		}
 	}//end runNativeQuery()
+
+	/**
+	 * Run the native statement for the query's shape: bucketed, grouped or scalar.
+	 *
+	 * @param NativeAggregationStatement $statement The built query, its aggregate expression and the running-total flag
+	 * @param array<string, mixed>       $spec      The native request's spec (its `dateBucket` and `groupBy`)
+	 *
+	 * @return array
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function runNativeQueryForShape(NativeAggregationStatement $statement, array $spec): array {
+		if ($spec['dateBucket'] !== null) {
+			return $this->runNativeBucketQuery(statement: $statement, dateBucket: $spec['dateBucket']);
+		}
+
+		$groupFields = $this->resolveGroupFields(groupBy: $spec['groupBy']);
+		if (count($groupFields) > 0) {
+			return $this->runNativeGroupedQuery(statement: $statement, groupFields: $groupFields);
+		}
+
+		return $this->runNativeScalarQuery(statement: $statement);
+	}//end runNativeQueryForShape()
 
 	/**
 	 * Run a time-bucketed series.
