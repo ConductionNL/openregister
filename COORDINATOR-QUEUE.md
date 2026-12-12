@@ -13378,3 +13378,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:26:50Z perf-lean-n1 openregister#14978 MERGE PLEASE (ADR-015 lean entry point for the objects API, docs only; local checks: markdown only, no code, ADR number free) [skip ci]
 - 2026-12-12T11:27Z or-unit-U07 size-service: PR 14979 files FlowMessagingService.php, ColumnMapper.php, RedactionIrreversibilityVerifier.php php size>15 24.874% -> 24.796%, >30 4.771% -> 4.733%; also merged main into #14867 (was conflicting) [skip ci]
 - 2026-12-12T11:28Z or-unit-U02 size-other: PR 14981 files lib/Mcp/Listener/ToolRegistrationListener.php lib/Controller/BulkJobsController.php lib/Controller/RecordImportController.php php size 24.87/4.77/0.18 -> 24.80/4.74/0.18 [skip ci]
+- 2026-12-12T11:31Z or-mod-builder X52 FIX: PRs 14356, left: nothing (PR 14356 awaits the lander) [skip ci]
