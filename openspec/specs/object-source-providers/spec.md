@@ -16,7 +16,6 @@ persisted to OpenRegister storage. The interface MUST NOT expose create/update/d
 - **WHEN** `find(register, schema, id)` is called for that record
 - **THEN** it returns an `ObjectEntity` carrying the record's data with `register`/`schema`/`@self` set
 - **AND** no row is written to any OpenRegister magic table.
-- `@e2e exclude` Backend interface contract; covered by `ObjectSourceProviderTest` + `CalDavVtodoObjectSourceProviderTest`. No OR-side UI.
 
 #### Scenario: Provider returns null for a missing record
 - **GIVEN** a registered, enabled provider whose source does not hold record `x`
@@ -70,7 +69,6 @@ empty result and log a warning rather than erroring or falling back to the datab
 - **GIVEN** an ordinary schema with no `x-openregister-object-source`
 - **WHEN** its objects are read
 - **THEN** the read goes through MagicMapper exactly as before this change.
-- `@e2e exclude` Backend regression guard; covered by existing object-read tests.
 
 #### Scenario: Missing provider degrades to empty, not error
 - **GIVEN** a schema referencing an object-source provider id that is not registered
@@ -110,7 +108,6 @@ storage.
 - **GIVEN** the acting user has VTODOs in a calendar selected by the provider config
 - **WHEN** `findAll()` runs for a schema bound to `caldav-vtodo`
 - **THEN** each VTODO appears as a virtual object with title/assignee/dueDate/status mapped from the VTODO.
-- `@e2e exclude` Backend CalDAV mapping; covered by `CalDavVtodoObjectSourceProviderTest`.
 
 #### Scenario: Provider disabled when Tasks/Calendar absent
 - **GIVEN** the Calendar/Tasks capability is unavailable
@@ -130,7 +127,6 @@ dashboard can show a person's notes back. It SHALL never write, and SHALL read n
 - **GIVEN** a user wrote a note on a case (for example from the Mail sidebar's connected item)
 - **WHEN** `findAll()` runs for `notes/nc-note` as that user
 - **THEN** the note appears first, with its text and the case's title as `objectTitle`.
-- `@e2e exclude` Backend projection; covered by `CommentNoteObjectSourceProviderTest`.
 
 #### Scenario: Another person's notes are absent
 - **GIVEN** a colleague wrote notes on the same case
@@ -152,14 +148,12 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the seeded `bag-adres` schema bound to a configured BAG source
 - **WHEN** `GET /api/objects/{register}/bag-adres/0363200000006110` is called
 - **THEN** the mapped address is returned as a non-persisted object
-- @e2e exclude {backend provider, verified with a stubbed source in unit tests}
 
 #### Scenario: a missing source degrades
 
 - **GIVEN** the same schema and no configured source
 - **WHEN** the object is requested
 - **THEN** the response is an explained unavailable result, not a 500
-- @e2e exclude {degrade contract, covered by unit tests}
 
 ### Requirement: An external register record renders on another object
 
@@ -183,4 +177,3 @@ absent or the key is empty.
 - **GIVEN** a case without `address.identifier`
 - **WHEN** the widget renders
 - **THEN** it shows an empty state naming the missing property
-- @e2e exclude {empty state, covered by vitest on the widget}

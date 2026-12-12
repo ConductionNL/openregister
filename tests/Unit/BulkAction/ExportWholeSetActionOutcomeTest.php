@@ -18,6 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\BulkAction;
 
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ExportWholeSetAction;
+use OCA\OpenRegister\BulkAction\WholeSetExportReads;
+use OCA\OpenRegister\BulkAction\WholeSetExportWrites;
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -61,12 +63,8 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 
 	private function action(): ExportWholeSetAction {
 		return new ExportWholeSetAction(
-			$this->profiles,
-			$this->writer,
-			$this->rights,
-			$this->recorder,
-			$this->schemas,
-			$this->rootFolder
+			new WholeSetExportReads($this->profiles, $this->schemas, $this->rights),
+			new WholeSetExportWrites($this->writer, $this->recorder, $this->rootFolder)
 		);
 	}//end action()
 

@@ -9,7 +9,7 @@ Provides consistent interaction behaviour across the OpenRegister admin index vi
 
 ## Requirements
 
-### Requirement: Admin index views MUST expose a `toggleSelectAll(checked)` bulk-selection action @e2e exclude isolated Vue component contract (toggleSelectAll populates/clears the selection array keyed off store ids, no API/refresh) — covered by Vitest component unit test. The index views themselves render via manifest-shell.spec.ts
+### Requirement: Admin index views MUST expose a `toggleSelectAll(checked)` bulk-selection action
 
 Every admin index view (`AgentsIndex`, `ApplicationsIndex`, `ConfigurationsIndex`, `EntitiesIndex`, `SourcesIndex`) MUST expose a `toggleSelectAll(checked: boolean)` method bound to the column-header checkbox. When invoked with `checked === true`, the method MUST populate the view's `selected*` array with every record `id` currently in the corresponding store's list (e.g. `selectedAgents = agentStore.agentList.map(a => a.id)`). When invoked with `checked === false`, the method MUST replace the array with an empty array. The method MUST NOT mutate the underlying store list, MUST NOT trigger a refresh, and MUST NOT call the API.
 
@@ -32,7 +32,7 @@ Every admin index view (`AgentsIndex`, `ApplicationsIndex`, `ConfigurationsIndex
 - **WHEN** the header checkbox emits `toggleSelectAll(true)` then a single per-row checkbox emits `toggleEntitySelection(7, false)`
 - **THEN** the resulting `selectedEntities` array MUST contain every entity id from the list except `7`
 
-### Requirement: Admin index views with a detail sidebar MUST expose a `toggleSidebar()` method bound to `NcAppContent.show-details` @e2e exclude isolated Vue component contract (toggleSidebar flips visibility, routes NcAppContent close event, independent of bulk selection) — covered by Vitest component unit test
+### Requirement: Admin index views with a detail sidebar MUST expose a `toggleSidebar()` method bound to `NcAppContent.show-details
 
 Admin index views that include a detail sidebar (`EntitiesIndex`, `TemplatesIndex`, `WebhooksIndex`) MUST expose a `toggleSidebar()` method that flips the local `sidebarOpen` boolean. The view's `<NcAppContent>` element MUST bind `:show-details="sidebarOpen"` and `@update:showDetails="toggleSidebar"`, so that both an explicit user click on the sidebar-toggle button and Nextcloud's internal `update:showDetails` event route through the same method. `toggleSidebar()` MUST NOT fetch data and MUST NOT clear or mutate the selection set.
 
@@ -54,7 +54,7 @@ Admin index views that include a detail sidebar (`EntitiesIndex`, `TemplatesInde
 - **THEN** `sidebarOpen` MUST be `false` again
 - **AND** `selectedEntities` MUST still be `[1, 2, 3]`
 
-### Requirement: Admin index views MUST soft-refresh their list on mount via the owning store @e2e exclude isolated Vue component contract (on-mount store soft-refresh dispatch, render-before-resolve) — covered by Vitest component unit test with mocked store
+### Requirement: Admin index views MUST soft-refresh their list on mount via the owning store
 
 On `mounted()`, each admin index view MUST invoke its owning store's `refresh*List(null, true)` action with the soft-reload flag set to `true`. The soft-reload flag MUST suppress the loading spinner because the data is already hot-loaded at app startup; the second arg `true` is the contract for "do not toggle the loading UI." The mount-time refresh MUST NOT block render — it is a fire-and-forget async call, and the view MUST render with whatever list state the store currently holds.
 
@@ -85,14 +85,12 @@ SHALL sort from their sortable headers.
 - **WHEN** a person types "case" into the title header filter and applies it
 - **THEN** only "Case Type" is listed
 - **AND** clearing the filter lists all three again
-- @e2e exclude {client-side list filter; covered by src/services/listFilter.spec.js and a live check on :8099}
 
 #### Scenario: the registers list sorts by title
 
 - **GIVEN** the registers list holds "pipelinq", "dossiq" and "Tasks"
 - **WHEN** a person clicks the Title header
 - **THEN** the list reads dossiq, pipelinq, Tasks
-- @e2e exclude {client-side list sort; covered by src/services/listSort.spec.js and a live check on :8099}
 
 ### Requirement: Register cards mount their schema-row action menus on demand
 
@@ -107,7 +105,6 @@ each menu SHALL be the same as before.
 - **GIVEN** a register with three schemas
 - **WHEN** its card renders
 - **THEN** the card SHALL have one action menu (its header) and three row triggers
-- @e2e exclude {covered by RegisterSchemaCard.render.spec.js; the row menu itself is unchanged}
 
 #### Scenario: a user points at a card
 - **GIVEN** a register card that has not been pointed at or focused
@@ -135,7 +132,6 @@ menu SHALL be the same as before.
 - **GIVEN** 50 audit trail entries
 - **WHEN** the list renders in table view
 - **THEN** no row SHALL have an action menu and each row SHALL have one stand-in labelled "Actions"
-- @e2e exclude {covered by ActionMenu.spec.js; the menu itself is unchanged}
 
 #### Scenario: a user points at a row's actions
 - **GIVEN** a row whose menu is not mounted
@@ -168,7 +164,6 @@ be the same as before.
 - **GIVEN** a schema
 - **WHEN** its card renders
 - **THEN** the card SHALL have no action menu and one header stand-in labelled "Actions"
-- @e2e exclude {covered by RegisterSchemaCard.render.spec.js; the menu itself is unchanged}
 
 #### Scenario: a user points at a card
 - **GIVEN** a card that has not been pointed at or focused

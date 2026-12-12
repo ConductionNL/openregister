@@ -56,7 +56,6 @@ the object save.
 #### Scenario: Object with no usable rules is trivially compliant
 - **WHEN** an object is scored against an empty or fully-unusable rule set
 - **THEN** the score MUST be `1.0`
-- @e2e exclude a schema with no usable rule has its annotation ignored at save, so no such object reaches the data quality page; PHPUnit QualityScorerTest::testNoRulesIsTriviallyCompliant and QualityScorerTest::testNullSafeAndNonFatalOnUnknownType
 
 ### Requirement: A quality audit declares a population, a rule set and a tolerance (REQ-RCN-003)
 
@@ -79,7 +78,6 @@ or whose rule set is empty, SHALL be refused at save naming the fault.
 - **GIVEN** an audit declaring a population and no rules
 - **WHEN** it is saved
 - **THEN** the save fails naming the missing rules
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A quality audit run is kept, with its failures and the tolerance it was judged against (REQ-RCN-004)
 
@@ -109,4 +107,3 @@ and the failing records of a run SHALL be exportable.
 - **GIVEN** a run with forty failing records
 - **WHEN** its failures are exported
 - **THEN** each row names the record and the rules it failed
-- @e2e exclude {export, covered by unit tests}

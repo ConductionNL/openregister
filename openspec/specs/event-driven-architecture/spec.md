@@ -11,7 +11,6 @@ status: in-progress
 
 ## Purpose
 
-@e2e exclude PHP event dispatcher backend — covered by PHPUnit
 OpenRegister implements a comprehensive event-driven architecture built on Nextcloud's `IEventDispatcher` (OCP\EventDispatcher\IEventDispatcher) that enables loose coupling between internal components and external systems. Every mutation across all entity types -- Objects, Registers, Schemas, Sources, Configurations, Views, Agents, Applications, Conversations, and Organisations -- dispatches a typed PHP event that can be consumed by any Nextcloud app, delivered to external systems via webhooks in CloudEvents v1.0 format, or pushed to real-time subscribers via GraphQL SSE. The architecture distinguishes between pre-mutation events (ObjectCreatingEvent, ObjectUpdatingEvent, ObjectDeletingEvent) that implement `StoppableEventInterface` to allow hooks to reject or modify operations, and post-mutation events (ObjectCreatedEvent, ObjectUpdatedEvent, ObjectDeletedEvent) that notify downstream systems after persistence is complete.
 
 **Source**: Gap identified in cross-platform analysis; four platforms implement event-driven architectures. Core implementation exists with 39+ typed event classes in `lib/Event/`, 8 event listeners in `lib/Listener/`, and webhook delivery infrastructure.
@@ -22,6 +21,7 @@ OpenRegister implements a comprehensive event-driven architecture built on Nextc
 Every create, update, and delete operation across all entity types MUST dispatch a typed event class extending `OCP\EventDispatcher\Event` through Nextcloud's `IEventDispatcher::dispatchTyped()`. This ensures all mutations are observable by any registered listener, whether internal or from another Nextcloud app.
 
 #### Scenario: Object creation dispatches ObjectCreatingEvent then ObjectCreatedEvent
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema `meldingen` in register `zaken`
 - **WHEN** a new melding object is created via `MagicMapper::insert()`
 - **THEN** `MagicMapper::insertObjectEntity()` MUST dispatch an `ObjectCreatingEvent` (pre-save) via `$this->eventDispatcher->dispatchTyped()`
@@ -30,6 +30,7 @@ Every create, update, and delete operation across all entity types MUST dispatch
 - **AND** both events MUST carry the full `ObjectEntity` instance accessible via `getObject()`
 
 #### Scenario: Object update dispatches ObjectUpdatingEvent then ObjectUpdatedEvent with old and new state
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** melding `melding-1` exists in the database
 - **WHEN** `melding-1` is updated via `MagicMapper::update()`
 - **THEN** `MagicMapper::updateObjectEntity()` MUST dispatch an `ObjectUpdatingEvent` with both `$newObject` and `$oldObject` parameters
@@ -37,6 +38,7 @@ Every create, update, and delete operation across all entity types MUST dispatch
 - **AND** the old object state MUST be a snapshot taken before the update was applied
 
 #### Scenario: Object deletion dispatches ObjectDeletingEvent then ObjectDeletedEvent
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** melding `melding-1` exists in the database
 - **WHEN** `melding-1` is deleted via `MagicMapper::delete()`
 - **THEN** `MagicMapper::deleteObjectEntity()` MUST dispatch an `ObjectDeletingEvent` before deletion
@@ -44,12 +46,14 @@ Every create, update, and delete operation across all entity types MUST dispatch
 - **AND** the `ObjectDeletedEvent` MUST contain the complete entity data as it existed before deletion
 
 #### Scenario: Non-object entity mutations dispatch corresponding typed events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a register `zaken` is being updated via `RegisterMapper`
 - **WHEN** the update is persisted
 - **THEN** a `RegisterUpdatedEvent` MUST be dispatched carrying the updated `Register` entity
 - **AND** the same pattern MUST apply to all entity types: Register (Created/Updated/Deleted), Schema (Created/Updated/Deleted), Source (Created/Updated/Deleted), Configuration (Created/Updated/Deleted), View (Created/Updated/Deleted), Agent (Created/Updated/Deleted), Application (Created/Updated/Deleted), Conversation (Created/Updated/Deleted), Organisation (Created/Updated/Deleted)
 
 #### Scenario: Lock and revert operations dispatch specialized events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object `obj-1` exists and is unlocked
 - **WHEN** an administrator locks `obj-1` via `MagicMapper::lockObjectEntity()`
 - **THEN** an `ObjectLockedEvent` MUST be dispatched carrying the locked `ObjectEntity`
@@ -59,6 +63,7 @@ Every create, update, and delete operation across all entity types MUST dispatch
 Pre-mutation event classes (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`) MUST implement `Psr\EventDispatcher\StoppableEventInterface` to allow schema hooks and other listeners to reject operations or modify data before persistence.
 
 #### Scenario: Hook rejects object creation via stopPropagation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `vergunningen` has a validation hook configured
 - **WHEN** a new vergunning object is created and the `ObjectCreatingEvent` is dispatched
 - **AND** the hook listener calls `$event->stopPropagation()` and `$event->setErrors(['validation' => 'BSN is invalid'])`
@@ -66,6 +71,7 @@ Pre-mutation event classes (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `Objec
 - **AND** the errors from `$event->getErrors()` MUST be returned to the caller as an exception or error response
 
 #### Scenario: Hook modifies data before persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `contactmomenten` has a data enrichment hook
 - **WHEN** the `ObjectCreatingEvent` is dispatched
 - **AND** the hook listener calls `$event->setModifiedData(['enriched_field' => 'computed_value'])`
@@ -73,6 +79,7 @@ Pre-mutation event classes (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `Objec
 - **AND** the final persisted object MUST contain the hook's modifications
 
 #### Scenario: Hook rejects object update but allows original to remain unchanged
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `zaak-1` is being updated
 - **WHEN** the `ObjectUpdatingEvent` is dispatched and a hook stops propagation
 - **THEN** the update MUST be aborted and the object in the database MUST remain in its pre-update state
@@ -82,24 +89,28 @@ Pre-mutation event classes (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `Objec
 All event listener bindings MUST be declared in `ListenerRegistrar::register()` using `IRegistrationContext::registerEventListener()`. This ensures Nextcloud's lazy-loading mechanism defers listener instantiation until the event is actually dispatched.
 
 #### Scenario: SolrEventListener registers for object and schema lifecycle events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister app boots
 - **WHEN** `ListenerRegistrar::register()` is called
 - **THEN** `SolrEventListener::class` MUST be registered for `ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`, `SchemaCreatedEvent`, `SchemaUpdatedEvent`, and `SchemaDeletedEvent`
 - **AND** these registrations MUST use `$context->registerEventListener(EventClass::class, ListenerClass::class)` to enable lazy instantiation
 
 #### Scenario: HookListener registers for both pre and post mutation events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister app boots
 - **WHEN** `ListenerRegistrar::register()` is called
 - **THEN** `HookListener::class` MUST be registered for all six object lifecycle events: `ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`, `ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`
 - **AND** the HookListener MUST delegate execution to `HookExecutor` which loads hooks from the schema's `getHooks()` configuration
 
 #### Scenario: WebhookEventListener registers for object creation events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister app boots
 - **WHEN** `ListenerRegistrar::register()` is called
 - **THEN** `WebhookEventListener::class` MUST be registered for `ObjectCreatedEvent`
 - **AND** it MUST dispatch events to `WebhookService::dispatchEvent()` with the extracted payload
 
 #### Scenario: Multiple listeners on the same event type
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `ObjectCreatedEvent` has listeners registered for `SolrEventListener`, `ObjectChangeListener`, `HookListener`, `WebhookEventListener`, and `GraphQLSubscriptionListener`
 - **WHEN** an `ObjectCreatedEvent` is dispatched
 - **THEN** all five listeners MUST be invoked by Nextcloud's event dispatcher
@@ -109,6 +120,7 @@ All event listener bindings MUST be declared in `ListenerRegistrar::register()` 
 The `WebhookEventListener` MUST handle all 39+ event types by extracting a structured payload containing `objectType`, `action`, and the serialized entity data. This payload is then forwarded to `WebhookService` for delivery to configured webhook endpoints.
 
 #### Scenario: Object event payload includes register and schema context
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook is configured to receive `ObjectCreatedEvent`
 - **WHEN** an object is created in register `5` with schema `3`
 - **THEN** the `WebhookEventListener::extractPayload()` MUST return a payload containing:
@@ -121,11 +133,13 @@ The `WebhookEventListener` MUST handle all 39+ event types by extracting a struc
   - `timestamp`: ISO 8601 timestamp
 
 #### Scenario: Register event payload includes serialized register
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook listens for `RegisterUpdatedEvent`
 - **WHEN** a register is updated
 - **THEN** the extracted payload MUST contain `objectType: 'register'`, `action: 'updated'`, and the register's `jsonSerialize()` output under the `register` key
 
 #### Scenario: Unknown event type returns null payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a new event type is dispatched that WebhookEventListener does not recognize
 - **WHEN** `extractPayload()` is called
 - **THEN** it MUST return `null`
@@ -135,6 +149,7 @@ The `WebhookEventListener` MUST handle all 39+ event types by extracting a struc
 The `WebhookService` MUST support three payload strategies in priority order: (1) Mapping transformation via a referenced `Mapping` entity, (2) CloudEvents v1.0 format via `CloudEventFormatter` when `useCloudEvents` is enabled, (3) Standard format with event name, webhook metadata, data, and timestamp.
 
 #### Scenario: Webhook configured with CloudEvents format
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook entity has `configuration.useCloudEvents` set to `true`
 - **WHEN** an event is delivered to this webhook
 - **THEN** `CloudEventFormatter::formatAsCloudEvent()` MUST produce a payload with:
@@ -149,6 +164,7 @@ The `WebhookService` MUST support three payload strategies in priority order: (1
   - `openregister.version`: the app version string
 
 #### Scenario: Webhook configured with Mapping transformation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook entity references `mapping` ID `7`
 - **AND** Mapping `7` defines a Twig-based transformation template
 - **WHEN** an event is delivered
@@ -157,11 +173,13 @@ The `WebhookService` MUST support three payload strategies in priority order: (1
 - **AND** if the mapping fails or the Mapping entity does not exist, MUST fall through to CloudEvents or standard format
 
 #### Scenario: Webhook with standard format (no CloudEvents, no Mapping)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with no mapping reference and `useCloudEvents` set to `false` (or unset)
 - **WHEN** an event is delivered
 - **THEN** the payload MUST be structured as: `{ event, webhook: { id, name }, data, timestamp, attempt }`
 
 #### Scenario: HMAC signature generation for webhook security
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook has a `secret` configured
 - **WHEN** the webhook payload is sent
 - **THEN** the HTTP request MUST include an `X-Webhook-Signature` header containing the `sha256` HMAC of the JSON-encoded payload using the webhook's secret
@@ -171,23 +189,27 @@ The `WebhookService` MUST support three payload strategies in priority order: (1
 Administrators MUST be able to configure filters on webhook entities using dot-notation keys to match against event payload values. Only events whose payload matches all configured filters SHALL be delivered.
 
 #### Scenario: Filter webhook by register ID
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook has filters `{ "register": "5" }`
 - **WHEN** an ObjectCreatedEvent fires for an object in register `5`
 - **THEN** the webhook MUST receive the delivery
 - **AND** when an ObjectCreatedEvent fires for register `8`, the webhook MUST NOT receive the delivery
 
 #### Scenario: Filter webhook by schema and action
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook has filters `{ "schema": "3", "action": "create" }`
 - **WHEN** an ObjectUpdatedEvent fires for schema `3`
 - **THEN** the webhook MUST NOT be delivered (action is `'update'`, not `'create'`)
 
 #### Scenario: Filter with array values for multi-match
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook has filters `{ "action": ["create", "update"] }`
 - **WHEN** an ObjectCreatedEvent fires
 - **THEN** the webhook MUST be delivered because `'create'` is in the filter array `["create", "update"]`
 - **AND** when an ObjectDeletedEvent fires (action `'delete'`), the webhook MUST NOT be delivered
 
 #### Scenario: Empty filters match all events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook has no filters configured (empty array or null)
 - **WHEN** any event fires that the webhook is subscribed to
 - **THEN** the webhook MUST be delivered regardless of payload content
@@ -196,6 +218,7 @@ Administrators MUST be able to configure filters on webhook entities using dot-n
 Failed webhook deliveries MUST be retried up to `maxRetries` times using the configured `retryPolicy` (exponential, linear, or fixed). The `WebhookRetryJob` cron job MUST poll for failed deliveries every 5 minutes and re-attempt delivery for entries whose `next_retry_at` timestamp has passed.
 
 #### Scenario: Exponential backoff retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `retryPolicy: 'exponential'` and `maxRetries: 5`
 - **WHEN** the first delivery attempt fails
 - **THEN** the retry delay MUST be calculated as `2^attempt * 60` seconds (attempt 1 = 2 min, attempt 2 = 4 min, attempt 3 = 8 min, attempt 4 = 16 min, attempt 5 = 32 min)
@@ -203,17 +226,20 @@ Failed webhook deliveries MUST be retried up to `maxRetries` times using the con
 - **AND** the `WebhookRetryJob` (a `TimedJob` running every 300 seconds) MUST pick up the entry and call `WebhookService::deliverWebhook()` with the incremented attempt number
 
 #### Scenario: Linear backoff retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `retryPolicy: 'linear'`
 - **WHEN** retry is needed
 - **THEN** the delay MUST be calculated as `attempt * 300` seconds (5 min, 10 min, 15 min, etc.)
 
 #### Scenario: Max retries exceeded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `maxRetries: 3` has failed 3 times
 - **WHEN** the `WebhookRetryJob` evaluates the failed log entry
 - **THEN** it MUST skip the entry with a warning log indicating retry limit exceeded
 - **AND** the `WebhookLog` entry MUST remain in the database with `success: false` for admin inspection
 
 #### Scenario: Webhook delivery statistics tracking
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook entity tracks `totalDeliveries`, `successfulDeliveries`, `failedDeliveries`, `lastTriggeredAt`, `lastSuccessAt`, `lastFailureAt`
 - **WHEN** a delivery succeeds or fails
 - **THEN** `WebhookMapper::updateStatistics()` MUST increment the appropriate counter and update the corresponding timestamp
@@ -222,18 +248,21 @@ Failed webhook deliveries MUST be retried up to `maxRetries` times using the con
 Other Nextcloud apps (opencatalogi, docudesk, zaakafhandelapp, pipelinq, procest) MUST be able to listen for OpenRegister events by registering event listeners in their own `Application::register()` method using `IRegistrationContext::registerEventListener()`.
 
 #### Scenario: OpenCatalogi listens for ObjectCreatedEvent
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the `opencatalogi` app wants to update its catalog when a new listing object is created in OpenRegister
 - **WHEN** `opencatalogi` registers `$context->registerEventListener(ObjectCreatedEvent::class, CatalogUpdateListener::class)` in its `Application::register()`
 - **THEN** whenever OpenRegister dispatches an `ObjectCreatedEvent`, opencatalogi's `CatalogUpdateListener::handle()` MUST be invoked
 - **AND** the listener MUST receive the full `ObjectEntity` via `$event->getObject()`
 
 #### Scenario: Docudesk listens for ObjectUpdatedEvent to regenerate documents
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** docudesk generates PDF documents from register objects
 - **WHEN** an `ObjectUpdatedEvent` is dispatched by OpenRegister
 - **THEN** docudesk's registered listener MUST receive both the old and new object state via `$event->getOldObject()` and `$event->getNewObject()`
 - **AND** can determine whether to regenerate the document based on which fields changed
 
 #### Scenario: External app registration does not affect OpenRegister boot
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** three external apps each register listeners for OpenRegister events
 - **WHEN** OpenRegister dispatches an event
 - **THEN** Nextcloud's event dispatcher MUST invoke all registered listeners
@@ -246,6 +275,7 @@ A leaf app narrowing an object-event listener to specific registers/schemas MUST
 Declaration tokens MUST accept both register/schema slugs and numeric ids. A token consisting only of digits MUST be treated as an id and compared directly against the id the written `ObjectEntity` carries; any other token MUST be resolved as a slug. Neither kind may be silently dropped. An entirely numeric slug is therefore NOT supported.
 
 #### Scenario: An app that boots before OpenRegister still gets a filtered subscription
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `docudesk` is app 21 of 92 and `openregister` is app 52, and Nextcloud enables each app's autoloader immediately before calling that app's own `register()`
 - **WHEN** docudesk declares its subscription from `boot()` rather than `register()`
 - **THEN** `class_exists('\OCA\OpenRegister\Event\ObjectEventSubscription')` MUST resolve true, because `boot()` runs only after every app's `register()` has completed
@@ -253,12 +283,14 @@ Declaration tokens MUST accept both register/schema slugs and numeric ids. A tok
 - **AND** it MUST be invoked for a write to a register/schema it declared
 
 #### Scenario: Falling back to an unfiltered registration MUST be loud
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** OpenRegister is absent or its subscription class cannot be autoloaded
 - **WHEN** a leaf app's guard falls back to a plain `addServiceListener()` registration
 - **THEN** it MUST log a warning naming the app, the listener and the event
 - **AND** the fallback MUST NOT be silent, because a silent fallback is indistinguishable from a working narrowing
 
 #### Scenario: A declaration by numeric id matches the written object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a subscription declared as `registers: ['7'], schemas: ['228']`
 - **WHEN** an object is written whose register id is `7` and schema id is `228`
 - **THEN** the subscription MUST be invoked
@@ -266,12 +298,14 @@ Declaration tokens MUST accept both register/schema slugs and numeric ids. A tok
 - **AND** normalisation MUST NOT coerce the token to `int`, which would make `strtolower()` a fatal `TypeError` under `strict_types`
 
 #### Scenario: A filtered subscription holds for every object event class
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a subscription declared as `schemas: ['62']` on any object event class that carries an object (created, creating, updating, updated, deleting, deleted, locked, unlocked, reverted, transitioned)
 - **WHEN** that event is dispatched for an object whose schema id is `99`
 - **THEN** the subscription MUST NOT be invoked, whichever accessor the event class carries its object behind (`getObject()` or `getNewObject()`)
 - **AND** a new object event class MUST be covered by the same test before it ships, because an unread accessor is how a listener filtered to humaniq's `managerdeputy` schema ran on every update instance-wide and refused every lifecycle transition (live defect H1, 3 Oct 2026)
 
 #### Scenario: A filtered subscription fails closed on an object without a register or schema
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a subscription declared with a schema (or register) filter
 - **WHEN** an event carries an object whose schema (or register) is not set
 - **THEN** the subscription MUST NOT be invoked, because that object is not in the declared schema
@@ -279,6 +313,7 @@ Declaration tokens MUST accept both register/schema slugs and numeric ids. A tok
 - **AND** an event that carries no object at all (`ObjectsMergedEvent`) MUST still invoke a filtered subscription, because no filter can be applied to it and skipping would leave the listener silently dead
 
 #### Scenario: The declared subscription count is observable
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an operator needs to tell a working narrowing from an inert one
 - **WHEN** they read `ObjectEventSubscription::subscriptionCount()` or the proxy trace line
 - **THEN** the number of registered subscriptions MUST be reported
@@ -288,18 +323,21 @@ Declaration tokens MUST accept both register/schema slugs and numeric ids. A tok
 The `GraphQLSubscriptionListener` MUST listen for `ObjectCreatedEvent`, `ObjectUpdatedEvent`, and `ObjectDeletedEvent` and push event data to the `SubscriptionService` buffer for Server-Sent Events (SSE) delivery to connected GraphQL subscription clients.
 
 #### Scenario: Object creation pushed to SSE buffer
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a GraphQL client has an active subscription for object mutations
 - **WHEN** an `ObjectCreatedEvent` is dispatched
 - **THEN** `GraphQLSubscriptionListener::handle()` MUST call `$this->subscriptionService->pushEvent('create', $event->getObject())`
 - **AND** the SSE stream MUST deliver the event to connected clients
 
 #### Scenario: Subscription listener failure does not block other listeners
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the `SubscriptionService` throws an exception (e.g., no active subscriptions)
 - **WHEN** `GraphQLSubscriptionListener::handle()` catches the exception
 - **THEN** it MUST log a warning via `$this->logger->warning()` and return gracefully
 - **AND** other listeners (Solr, webhook, hook) MUST still execute normally
 
 #### Scenario: Delete events include full object snapshot for client reconciliation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client subscribes to delete events
 - **WHEN** an `ObjectDeletedEvent` is dispatched
 - **THEN** the subscription service MUST receive the full object entity (pre-deletion snapshot) via `pushEvent('delete', $event->getObject())`
@@ -309,18 +347,21 @@ The `GraphQLSubscriptionListener` MUST listen for `ObjectCreatedEvent`, `ObjectU
 Each event listener MUST handle its own exceptions internally. A failure in one listener (e.g., Solr indexing error, webhook delivery timeout, subscription push failure) MUST NOT prevent other listeners from executing or cause the original database operation to fail.
 
 #### Scenario: Solr indexing failure does not block webhook delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `SolrEventListener` and `WebhookEventListener` are both registered for `ObjectCreatedEvent`
 - **WHEN** Solr is unreachable and `SolrEventListener` throws an exception
 - **THEN** `WebhookEventListener` MUST still execute and deliver the webhook
 - **AND** the object MUST still be persisted in the database
 
 #### Scenario: WebhookEventListener catches and logs delivery errors
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook URL is unreachable
 - **WHEN** `WebhookService::dispatchEvent()` encounters a `RequestException`
 - **THEN** the error MUST be logged with full context (webhook ID, event name, error details, attempt number)
 - **AND** the listener MUST return normally without throwing
 
 #### Scenario: ObjectCleanupListener failure does not prevent deletion
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `ObjectCleanupListener` fails to delete associated notes or tasks
 - **WHEN** an `ObjectDeletedEvent` is dispatched
 - **THEN** the object deletion MUST already be committed (the event is post-mutation)
@@ -330,18 +371,21 @@ Each event listener MUST handle its own exceptions internally. A failure in one 
 The `Webhook` entity's `events` field MUST store a JSON array of event class names or wildcard patterns. The `matchesEvent()` method MUST support exact class name matching and `fnmatch()` pattern matching. An empty events array MUST match all events.
 
 #### Scenario: Webhook subscribes to specific event classes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with events `["OCA\\OpenRegister\\Event\\ObjectCreatedEvent", "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent"]`
 - **WHEN** an `ObjectCreatedEvent` fires
 - **THEN** `Webhook::matchesEvent()` MUST return `true`
 - **AND** when an `ObjectDeletedEvent` fires, it MUST return `false`
 
 #### Scenario: Webhook uses wildcard pattern
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with events `["OCA\\OpenRegister\\Event\\Object*Event"]`
 - **WHEN** any object event fires (Created, Updated, Deleted, Locked, Reverted, etc.)
 - **THEN** `matchesEvent()` MUST return `true` via `fnmatch()` matching
 - **AND** when a `RegisterCreatedEvent` fires, it MUST return `false`
 
 #### Scenario: Webhook with empty events array matches all events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with events `[]`
 - **WHEN** any event type fires
 - **THEN** `matchesEvent()` MUST return `true` (empty means "subscribe to all")
@@ -350,6 +394,7 @@ The `Webhook` entity's `events` field MUST store a JSON array of event class nam
 The `HookListener` MUST load the schema for the object being mutated, check for configured hooks via `Schema::getHooks()`, and delegate execution to `HookExecutor::executeHooks()`. Hooks MUST run on both pre-mutation events (Creating, Updating, Deleting) and post-mutation events (Created, Updated, Deleted).
 
 #### Scenario: Pre-mutation hook executes before persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `vergunningen` has hooks configured with `engine: 'n8n'` and `workflowId: 'wf-123'`
 - **WHEN** an `ObjectCreatingEvent` is dispatched
 - **THEN** `HookListener::handle()` MUST extract the object via `$event->getObject()`
@@ -358,12 +403,14 @@ The `HookListener` MUST load the schema for the object being mutated, check for 
 - **AND** if the hook calls `$event->stopPropagation()`, the object MUST NOT be persisted
 
 #### Scenario: Post-mutation hook executes after persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `meldingen` has a notification hook configured for `after` events
 - **WHEN** an `ObjectCreatedEvent` is dispatched
 - **THEN** `HookListener::handle()` MUST still execute because HookListener is registered for post-mutation events too
 - **AND** the hook can trigger external workflows (e.g., send notification via n8n) without affecting the already-persisted object
 
 #### Scenario: Schema without hooks skips HookListener execution
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `eenvoudig` has no hooks configured (empty `getHooks()` array)
 - **WHEN** any object lifecycle event fires for an object with this schema
 - **THEN** `HookListener::handle()` MUST return early after checking `empty($hooks)` without calling HookExecutor
@@ -372,12 +419,14 @@ The `HookListener` MUST load the schema for the object being mutated, check for 
 When a schema hook fails because the workflow engine is unreachable (engine-down scenario with `onEngineDown: 'queue'`), the `HookRetryJob` MUST re-queue the hook execution as a `QueuedJob` with incrementing attempt numbers up to `MAX_RETRIES` (5).
 
 #### Scenario: Failed hook is re-queued with incremented attempt
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** hook `validate-bsn` for object `obj-1` fails on attempt 1 because n8n is unreachable
 - **WHEN** `HookRetryJob::run()` catches the exception
 - **THEN** it MUST check `$attempt >= MAX_RETRIES` (5)
 - **AND** if not exceeded, MUST call `$this->jobList->add(HookRetryJob::class, ...)` with `attempt: 2`
 
 #### Scenario: Successful hook retry updates object validation status
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** hook retry for `obj-1` succeeds on attempt 3 with `WorkflowResult::isApproved()` returning true
 - **WHEN** the hook result is processed
 - **THEN** the object's `_validationStatus` MUST be set to `'passed'`
@@ -385,6 +434,7 @@ When a schema hook fails because the workflow engine is unreachable (engine-down
 - **AND** the object MUST be updated via `MagicMapper::update()`
 
 #### Scenario: Hook retry payload uses CloudEvents format
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook retry is executing
 - **WHEN** the payload is built for the workflow engine
 - **THEN** `CloudEventFormatter::formatAsCloudEvent()` MUST produce a payload with `type: 'nl.openregister.object.hook-retry'` and `source: '/apps/openregister/schemas/{schemaId}'` and `subject: 'object:{objectUuid}'`
@@ -393,6 +443,7 @@ When a schema hook fails because the workflow engine is unreachable (engine-down
 When performing bulk imports or data migrations, the system MUST support suppressing event dispatch to avoid overwhelming listeners and maintain acceptable performance. The `MagicMapper::insertObjectEntity()` and `deleteObjectEntity()` methods MUST accept a `$dispatchEvents` parameter that defaults to `true`.
 
 #### Scenario: Bulk import suppresses events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin imports 10,000 objects via the import API
 - **WHEN** `MagicMapper::insertObjectEntity()` is called with `dispatchEvents: false`
 - **THEN** no `ObjectCreatingEvent` or `ObjectCreatedEvent` MUST be dispatched
@@ -400,11 +451,13 @@ When performing bulk imports or data migrations, the system MUST support suppres
 - **AND** Solr indexing, webhook delivery, and hook execution MUST be skipped
 
 #### Scenario: Individual operations always dispatch events by default
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a user creates a single object via the API
 - **WHEN** `MagicMapper::insert()` calls `insertObjectEntity()` with `dispatchEvents: true` (default)
 - **THEN** all registered listeners MUST receive the events normally
 
 #### Scenario: Bulk delete suppresses events for performance
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin deletes all objects in a register
 - **WHEN** `MagicMapper::deleteObjectEntity()` is called with `dispatchEvents: false` for each object
 - **THEN** no `ObjectDeletingEvent` or `ObjectDeletedEvent` MUST be dispatched
@@ -414,17 +467,20 @@ When performing bulk imports or data migrations, the system MUST support suppres
 All object-related event payloads extracted by `WebhookEventListener` MUST include the `register` ID and `schema` ID alongside the serialized object data. This enables webhook consumers to route and filter events by register or schema without needing to parse the object data.
 
 #### Scenario: ObjectCreatedEvent payload structure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object is created in register `5`, schema `3`
 - **WHEN** `WebhookEventListener::extractPayload()` processes the `ObjectCreatedEvent`
 - **THEN** the payload MUST contain `register: 5`, `schema: 3`, `objectUuid: '{uuid}'`, and `timestamp: '{iso8601}'`
 
 #### Scenario: ObjectUpdatingEvent payload includes old and new object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `zaak-1` is being updated
 - **WHEN** `WebhookEventListener::extractPayload()` processes the `ObjectUpdatingEvent`
 - **THEN** the payload MUST contain `newObject` (serialized new state) and `oldObject` (serialized old state, nullable)
 - **AND** the `register` and `schema` MUST be extracted from the new object
 
 #### Scenario: Non-object event payloads use their entity's serialization
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a Schema is deleted
 - **WHEN** `WebhookEventListener::extractPayload()` processes the `SchemaDeletedEvent`
 - **THEN** the payload MUST contain `objectType: 'schema'`, `action: 'deleted'`, and the schema's `jsonSerialize()` output under the `schema` key
@@ -433,6 +489,7 @@ All object-related event payloads extracted by `WebhookEventListener` MUST inclu
 The `WebhookService::interceptRequest()` method MUST find webhooks configured with `configuration.interceptRequests: true`, format the incoming HTTP request as a CloudEvents payload using `CloudEventFormatter::formatRequestAsCloudEvent()`, and deliver it to the configured endpoint before the controller processes the request.
 
 #### Scenario: Pre-request webhook intercepts object creation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a webhook is configured with `interceptRequests: true` and listens for `object.creating`
 - **WHEN** a POST request to `/api/objects/{register}/{schema}` is received
 - **THEN** `WebhookService::interceptRequest()` MUST find the matching webhook
@@ -440,12 +497,14 @@ The `WebhookService::interceptRequest()` method MUST find webhooks configured wi
 - **AND** the `subject` field MUST be extracted from the request path (e.g., `object:5/3/uuid`)
 
 #### Scenario: Multiple interception webhooks are processed independently
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** three webhooks are configured for request interception
 - **WHEN** a request is intercepted
 - **THEN** each webhook MUST be delivered independently in a loop
 - **AND** if one webhook fails, the others MUST still be processed (`continue` on exception)
 
 #### Scenario: No interception webhooks means passthrough
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** no webhooks are configured with `interceptRequests: true`
 - **WHEN** `interceptRequest()` is called
 - **THEN** it MUST return the original request params immediately without any HTTP calls
@@ -454,6 +513,7 @@ The `WebhookService::interceptRequest()` method MUST find webhooks configured wi
 When an object's lifecycle field is changed through a declared transition (per `x-openregister-lifecycle`), the system MUST dispatch an `ObjectTransitionedEvent` carrying the post-transition `ObjectEntity` together with the transition metadata. This lets listeners (notifications, cascades, calculation re-materialisation, audit enrichment) react to the specific transition without inferring the action from the generic `ObjectUpdatedEvent`.
 
 #### Scenario: Transition event carries object and transition metadata
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `besluiten` declares a lifecycle transition `publish` from state `concept` to state `vastgesteld`
 - **WHEN** the `publish` transition is applied to an object and persisted
 - **THEN** an `ObjectTransitionedEvent` MUST be dispatched after the lifecycle-field update
@@ -462,6 +522,7 @@ When an object's lifecycle field is changed through a declared transition (per `
 - **AND** `getRegister()` and `getSchema()` MUST return the object's register and schema slugs
 
 #### Scenario: System-applied transition reports a null caller
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a transition is applied by a background process rather than an interactive user
 - **WHEN** the `ObjectTransitionedEvent` is constructed
 - **THEN** `getUserId()` MUST return `null`
@@ -471,6 +532,7 @@ When an object's lifecycle field is changed through a declared transition (per `
 Symmetric to the lock operation, releasing a lock on an object MUST dispatch an `ObjectUnlockedEvent` carrying the affected `ObjectEntity`. This completes the lock/unlock pair so listeners can observe both halves of the locking lifecycle.
 
 #### Scenario: Unlock dispatches the unlocked object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `obj-1` is currently locked
 - **WHEN** the lock on `obj-1` is released
 - **THEN** an `ObjectUnlockedEvent` MUST be dispatched
@@ -493,6 +555,7 @@ resolve `event.action` deterministically by looking up the unique
 transition matching `(from, to)`.
 
 #### Scenario: Duplicate (from, to) pair is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema declaring `open: {from: ["draft"], to: "opened"}` and `expedite: {from: ["draft"], to: "opened"}`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
@@ -522,6 +585,7 @@ publicly-exposed event API would be a breaking change for
 third-party listeners that already call `setErrors()`.
 
 #### Scenario: An invalid transition is rejected via setErrors
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a meeting object with `lifecycle = "draft"` and no transition declares `from: ["draft"], to: "closed"`
 - WHEN a client PATCHes `lifecycle = "closed"`
 - THEN the lifecycle listener MUST call `event->stopPropagation()`
@@ -539,6 +603,7 @@ override MUST be logged at debug level when the supplied value
 differs from `initial`.
 
 #### Scenario: Creation forces the initial state
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema with `x-openregister-lifecycle.initial = "draft"`
 - **WHEN** a client POSTs a new object with `lifecycle = "published"`
 - **THEN** the listener MUST overwrite the field with `"draft"` before persistence
@@ -566,12 +631,14 @@ unknown action OR from-state mismatch (caught by the listener
 above) OR malformed body.
 
 #### Scenario: Missing CSRF token is rejected by the framework
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN an authenticated user without a valid CSRF token (no `requesttoken` header / cookie)
 - WHEN they POST to the transition endpoint
 - THEN Nextcloud's CSRF middleware MUST reject before the controller runs
 - AND the controller method MUST NOT carry `@NoCSRFRequired` / `#[NoCSRFRequired]`
 
 #### Scenario: Unauthenticated request returns 401
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN no Nextcloud session is established
 - WHEN a client POSTs to the transition endpoint
 - THEN Nextcloud's auth middleware MUST reject with HTTP 401 before the controller runs
@@ -586,6 +653,7 @@ transition; a `GuardResult::deny(message)` MUST short-circuit
 with HTTP 403 and the deny message.
 
 #### Scenario: A registered guard denies a transition
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a transition whose `requires` resolves to a registered `LifecycleGuardInterface` that returns `GuardResult::deny("not allowed")`
 - WHEN an authenticated user POSTs that action to the transition endpoint
 - THEN the endpoint MUST call the guard before applying the transition
@@ -602,6 +670,7 @@ listener MUST have already rejected the save —
 `ObjectTransitionedEvent` MUST NOT fire for invalid transitions.
 
 #### Scenario: A direct lifecycle PATCH dispatches the event with the resolved action
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with `open: {from: ["draft"], to: "opened"}` (the unique transition matching that pair)
 - **AND** a client PATCHes `lifecycle = "opened"` on a draft object
 - **WHEN** the save completes
@@ -613,6 +682,7 @@ listener MUST have already rejected the save —
 The system MUST expose `GET /apps/openregister/api/objects/{id}/available-actions?register=<app>&schema=<type>`, which MUST return the current state, the list of applicable transitions (those whose `from` includes the current state), and per-transition `allowed: bool` (with optional `denyMessage` when a registered guard pre-emptively denies).
 
 #### Scenario: available-actions lists applicable transitions for the current state
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN an object whose current lifecycle state is `draft` and a schema declaring `open: {from: ["draft"], to: "opened"}`
 - WHEN an authenticated user GETs the available-actions endpoint for that object
 - THEN the response MUST include the current state `draft`
@@ -629,6 +699,7 @@ override MUST be logged at debug level when the supplied value
 differs from `initial`.
 
 #### Scenario: Initial state is forced on creation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a schema with `x-openregister-lifecycle` declaring `initial: "draft"`
 - WHEN a client creates an object supplying `lifecycle = "closed"`
 - THEN the listener MUST force-set the stored `lifecycle` value to `draft`
@@ -655,6 +726,7 @@ lifecycle), the listener MUST have already rejected the save —
 `ObjectTransitionedEvent` MUST NOT fire for invalid transitions.
 
 #### Scenario: A direct lifecycle PATCH dispatches the event with the resolved action
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema with `open: {from: ["draft"], to: "opened"}` (the unique transition matching that pair)
 - AND a client PATCHes `lifecycle = "opened"` on a draft object
 - WHEN the save completes
@@ -669,6 +741,7 @@ latency of an object create/update/delete response SHALL NOT depend on the
 availability or response time of any webhook target.
 
 #### Scenario: Slow webhook targets do not slow the write
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an object is created and N webhooks subscribed to the event are slow
   or unreachable
@@ -676,6 +749,7 @@ availability or response time of any webhook target.
 - **AND** its latency does not scale with N or with the webhook timeout
 
 #### Scenario: Delivery still occurs with correct semantics
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** the delivery job runs
 - **THEN** the webhook is delivered with the same payload and signature as the
@@ -689,6 +763,7 @@ subscriptions when no webhook matches the app/event. A cheap, cached check SHALL
 short-circuit before any payload serialization.
 
 #### Scenario: Zero-webhook instance does no webhook work per write
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an object is written on an instance with no webhooks configured
 - **THEN** no payload is serialized for webhook purposes
@@ -709,6 +784,7 @@ user's persistent configuration; a captured-vs-current drift is logged and
 the job proceeds under the user's current authority.
 
 #### Scenario: Job runs the deferred work as the captured user and restores the session
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an object save dispatched by user `alice` deferred listener work into a job
 - **WHEN** the job runs in a session-less cron worker
@@ -717,18 +793,21 @@ the job proceeds under the user's current authority.
 - **AND** after execution the session user is restored to its pre-job value (null in cron)
 
 #### Scenario: Session user is restored even when the deferred work throws
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a job whose deferred work throws midway
 - **WHEN** the job runs
 - **THEN** the previous session user is restored in a `finally` block before the exception propagates
 
 #### Scenario: A job for a deleted or unresolvable user never runs under a wrong identity
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a job captured for a user that no longer exists
 - **WHEN** the job runs
 - **THEN** the deferred work is skipped with a log entry and no impersonation occurs
 
 #### Scenario: A context captured without a session runs without impersonation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an object written from occ/cron with no session user
 - **WHEN** the deferral captures a null userId and the job later runs
@@ -746,12 +825,14 @@ evaluation target (e.g. threshold triggers per schema) coalesce into one
 entry.
 
 #### Scenario: Bulk save enqueues chunked jobs, not per-object jobs
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a bulk save of 250 objects on a schema with a deferred listener and a chunk size of 100
 - **WHEN** the request completes
 - **THEN** at most ⌈250/100⌉ = 3 jobs are enqueued for that listener, each carrying an entry array
 
 #### Scenario: A job entry whose object was deleted no-ops
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an enqueued projection entry for object `X`
 - **AND** `X` is deleted before cron runs
@@ -759,12 +840,14 @@ entry.
 - **THEN** the entry is skipped (no sidecar rows are resurrected, no notification is dispatched)
 
 #### Scenario: Threshold evaluations coalesce per schema
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** 50 objects of schema `S` saved in one request, where `S` declares a threshold notification
 - **WHEN** the deferral buffers the entries with the (register, schema) dedupe key
 - **THEN** exactly one threshold evaluation entry for `S` is enqueued
 
 #### Scenario: The kill switch restores inline execution
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** app config `openregister/listenerDeferral` set to `inline`
 - **WHEN** an object event fires on a schema using a deferred listener's feature
@@ -787,12 +870,14 @@ the pre-update snapshot captured at dispatch time and the current object
 data; threshold crossings dispatch on the rising edge only.
 
 #### Scenario: Deferred projection matches the inline effect including translator attribution
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** user `alice` updates an object with translatable properties
 - **WHEN** the enqueued `TranslationProjectionJob` runs in cron
 - **THEN** the translations sidecar contains the same rows an inline `project()` would have written, with `alice` recorded as translator
 
 #### Scenario: Deferred update notification keeps old/new condition context
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an update event with a real pre-update state on a schema with notification rules
 - **WHEN** the enqueued `AnnotationNotificationDispatchJob` runs
@@ -800,6 +885,7 @@ data; threshold crossings dispatch on the rising edge only.
 - **AND** a `calculatedChange` dispatch follows with the same context, mirroring the inline listener
 
 #### Scenario: Deferred threshold evaluation dispatches on the rising edge
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a schema with a threshold notification whose aggregation value crosses the boundary
 - **WHEN** the enqueued `AggregationThresholdJob` runs
@@ -821,11 +907,11 @@ SHALL NOT fire a schema webhook. A real change SHALL still do all three.
 - @e2e exclude {covered by SchemaMapperUpdateEventTest, which drives the real update() with real Schema and SchemaUpdatedEvent classes}
 
 #### Scenario: an import adds a property
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the stored `lead` schema
 - **WHEN** an import adds the property `stage`
 - **THEN** exactly one `SchemaUpdatedEvent` is dispatched, carrying the old and the new schema
-- @e2e exclude {covered by SchemaMapperUpdateEventTest}
 
 ### Requirement: An import of an unchanged schema still installs what it declares
 
@@ -843,11 +929,11 @@ run them again.
 - @e2e exclude {covered by ImportHandlerUnchangedSchemaInstallsTest with the real SchemaFlowImportListener}
 
 #### Scenario: a changed import does not install twice
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an import whose save dispatched a `SchemaUpdatedEvent`
 - **WHEN** the import finishes
 - **THEN** the import itself installs nothing, because the listeners already did
-- @e2e exclude {covered by ImportHandlerUnchangedSchemaInstallsTest}
 
 ### Requirement: Object CRUD fires object events only
 
@@ -869,11 +955,11 @@ A PATCH that does not name a translatable property SHALL save that property's
 locale map unchanged.
 
 #### Scenario: PATCHing a lead's stage keeps its title
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a lead whose translatable `title` is stored as `{"nl": "[Demo] Webshop"}`
 - **WHEN** the client PATCHes only `stage`
 - **THEN** the title is still `{"nl": "[Demo] Webshop"}`, not the string `'{"nl":"[Demo] Webshop"}'`
-- @e2e exclude {covered by SchemaTypeConverterTest::testAnUntouchedTranslatablePropertyKeepsItsLocaleMap}
 
 ### Requirement: A deferred listener chunk fits the job argument limit
 
@@ -886,23 +972,23 @@ The listener deferral service SHALL enqueue a buffered chunk as one or more back
 - @e2e exclude pinned through `AnnotationNotificationListener` by `DeferredChunksFitTheJobLimitTest::testAChunkOfLargeUpdatesIsSpreadOverJobsTheListTakes`
 
 #### Scenario: An entry too large for the active limit is kept without its previous data
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an update whose previous data alone makes its entry longer than the active limit
 - WHEN the buffer is flushed
 - THEN the entry is enqueued without `oldData`, and the log names its uuid and says that conditioned `updated` rules and `calculatedChange` rules are skipped for this object
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnOversizedUpdateIsKeptWithoutItsOldData`
 
 #### Scenario: One entry too large for any job
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN three updates of which the middle one is larger than a job may carry
 - WHEN the buffer is flushed
 - THEN all three are enqueued in order, the middle one as a reference to the whole entry stored aside
 - AND the job that runs them gets the whole middle entry back, and the store no longer holds it
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo` and `ActorForwardedJobTest::testAnEntryStoredAsideIsPutBackInItsPlace`
 
 #### Scenario: An entry that cannot be stored aside
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN three updates of which the middle one is larger than a job may carry, and the app's data folder refuses the write
 - WHEN the buffer is flushed
 - THEN the other two are enqueued and the log names the uuid of the one left out
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo`
 
 ### Requirement: Object text extraction in background mode is deferred in chunks
 
@@ -927,64 +1013,64 @@ See: "Deferred listener jobs MUST be chunk-level, idempotent, and stale-safe"
 and "A deferred listener chunk fits the job argument limit" in this spec.
 
 #### Scenario: A flow run writing objects item by item leaves chunk jobs
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN extraction mode `background` and no `textExtractionChunkSize` set
 - WHEN one process saves 250 objects one by one
 - THEN 3 chunk jobs MUST be queued, holding objects 1–100, 101–200 and 201–250
 - AND no per-object extraction job MUST be queued
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testObjectsOfOneProcessAreQueuedInChunks`; measured on a rig in openregister#4241
 
 #### Scenario: The chunk size is configurable
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN `textExtractionChunkSize` set to 25
 - WHEN one process saves 60 objects
 - THEN 3 chunk jobs MUST be queued, holding 25, 25 and 10 objects
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheChunkSizeIsTheAppConfig`
 
 #### Scenario: An invalid chunk size falls back to the default
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN `textExtractionChunkSize` set to 0
 - WHEN one process saves 150 objects
 - THEN 2 chunk jobs MUST be queued, holding 100 and 50 objects
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnInvalidChunkSizeFallsBackToTheDefault`
 
 #### Scenario: A chunk of 100 fits the smallest job argument limit
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN 100 objects with seven-digit ids saved in one process
 - WHEN the buffer is flushed
 - THEN one job MUST be queued
 - AND its JSON argument MUST be at most 4,000 characters
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAChunkOfOneHundredFitsTheSmallestJobArgumentLimit`
 
 #### Scenario: An object saved twice within one chunk is queued once
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN one process that creates object 7 and then updates it
 - WHEN the buffer is flushed
 - THEN one chunk job MUST be queued, holding object 7 once
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnObjectSavedTwiceWithinOneChunkIsQueuedOnce`
 
 #### Scenario: A failure on one object does not stop the chunk
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a chunk job for objects 1, 2 and 3, where extracting object 2 fails
 - WHEN the job runs
 - THEN objects 1, 2 and 3 MUST each be attempted once, in that order
 - AND the failure MUST be logged with the object id
-- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testAFailureOnOneObjectDoesNotStopTheChunk`
 
 #### Scenario: Object extraction switched off makes a chunk a no-op
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN `objectManagement.objectExtractionMode` set to `none`
 - WHEN a chunk job runs
 - THEN no object MUST be extracted
-- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testNothingIsExtractedWhenObjectExtractionIsOff`
 
 #### Scenario: The kill switch restores one job per object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN `openregister/listenerDeferral` set to `inline`
 - WHEN one process saves 5 objects
 - THEN 5 per-object extraction jobs MUST be queued
 - AND no chunk job MUST be queued
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheKillSwitchQueuesOneJobPerObject`
 
 ### Requirement: Post-event object listeners MUST defer heavy work through the existing deferral contract
 
@@ -1007,6 +1093,7 @@ No new deferral mechanism MAY be introduced. The contract established by
 behaviour for every listener this requirement covers.
 
 #### Scenario: Cleanup work leaves the delete request
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an object is hard-deleted and `ObjectCleanupListener` is registered
   on `ObjectDeletedEvent`
@@ -1017,6 +1104,7 @@ behaviour for every listener this requirement covers.
   email and comment deletions SHALL be performed by the resulting background job
 
 #### Scenario: Kill switch restores synchronous behaviour
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `openregister listenerDeferral` is set to `inline`
 - **WHEN** any object lifecycle event covered by this requirement is dispatched
@@ -1025,6 +1113,7 @@ behaviour for every listener this requirement covers.
 - **AND** no background job SHALL be enqueued for it
 
 #### Scenario: A post-event listener cannot veto
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a listener on `ObjectCreatedEvent` calls `stopPropagation()`
 - **WHEN** the event completes
@@ -1043,6 +1132,7 @@ because it consumes a sequence number; any change that could cause it to run
 twice for one create is prohibited.
 
 #### Scenario: Pre-event mutation reaches persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `LifecycleInitialStateListener` is registered on `ObjectCreatingEvent`
 - **WHEN** an object is created
@@ -1050,6 +1140,7 @@ twice for one create is prohibited.
   present in the persisted row
 
 #### Scenario: Sequence number is consumed once per create
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a schema whose create path runs `CalculationOnSaveListener`
 - **WHEN** one object is created
@@ -1075,6 +1166,7 @@ for the stated reason:
 | `FlowTriggerListener` (`runInline` path) | `realtime` | `FlowTriggerService::runInline()` executes `executionMode: sync` flows inside the triggering request as a published read-after-write contract |
 
 #### Scenario: Deferring the APCu-backed listener is prohibited
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `GraphQLSubscriptionListener` writes subscription state via
   `apcu_store` on the web SAPI
@@ -1084,6 +1176,7 @@ for the stated reason:
   per-SAPI APCu segment, so SSE readers would silently never observe the event
 
 #### Scenario: An inline post-event listener without a category is a defect
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a post-event listener that performs outbound I/O inline
 - **AND** it carries no `@listener-placement inline <category>` annotation
@@ -1110,6 +1203,7 @@ Delivery is at-least-once. Every deferred handler MUST re-resolve its target and
 MUST no-op when the object is absent or soft-deleted.
 
 #### Scenario: Re-parented source refreshes both masters
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a source record whose master changes from master A to master B in one
   update
@@ -1118,6 +1212,7 @@ MUST no-op when the object is absent or soft-deleted.
 - **AND** the entry SHALL have carried both master UUIDs, resolved inline
 
 #### Scenario: Deferred delete-content no-ops after a same-UUID re-create
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a deferred `ContextChatSubmissionListener` entry to delete content
   for `00000000-0000-0000-0000-000000000000`
@@ -1127,6 +1222,7 @@ MUST no-op when the object is absent or soft-deleted.
   live object
 
 #### Scenario: Bulk source edit collapses to one recompute per master
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** 500 source records belonging to one master are updated in a bulk save
 - **WHEN** the deferred entries are flushed
@@ -1149,6 +1245,7 @@ the entity, so a write on an instance with no webhooks configured pays no
 serialization cost.
 
 #### Scenario: Flow resolution does not load every flow
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance with many flow objects and one flow matching the write's
   trigger, register and schema
@@ -1157,6 +1254,7 @@ serialization cost.
 - **AND** no unfiltered or unlimited `findAll()` of flow objects SHALL run
 
 #### Scenario: No webhooks configured means no serialization
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an instance with zero webhooks configured
 - **WHEN** an object is created
@@ -1196,6 +1294,7 @@ A runtime kill switch SHALL restore unfiltered invocation instance-wide without
 a deploy.
 
 #### Scenario: An uninterested listener is not invoked
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a listener registered through the helper declaring register
   `procest` and schemas `bezwaar`, `objection`
@@ -1203,12 +1302,14 @@ a deploy.
 - **THEN** the listener's `handle()` SHALL NOT be invoked
 
 #### Scenario: An interested listener is still invoked
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the same listener and declaration
 - **WHEN** an object of schema `bezwaar` in register `procest` is created
 - **THEN** the listener's `handle()` SHALL be invoked
 
 #### Scenario: Slug resolution is memoized rather than repeated
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a request that dispatches several object lifecycle events
 - **WHEN** the proxy resolves declared slugs to register and schema ids
@@ -1217,6 +1318,7 @@ a deploy.
 - **AND** it SHALL NOT issue a query per dispatch
 
 #### Scenario: The kill switch restores unfiltered invocation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `objectEventFilter` set to `off`
 - **WHEN** an object of an undeclared schema is created
@@ -1237,6 +1339,7 @@ without either routing through `ListenerDeferralService` or carrying a valid
 unconditionally and MUST propagate its failure to the process exit code.
 
 #### Scenario: A new undeclared synchronous post-event listener fails the build
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a PR adds a listener on `ObjectCreatedEvent` that posts to an
   external API inline
@@ -1246,6 +1349,7 @@ unconditionally and MUST propagate its failure to the process exit code.
 - **AND** the gate run SHALL exit with a non-zero status
 
 #### Scenario: The classification table covers every registration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the change's `tasks.md`
 - **WHEN** the recorded classification is compared to the listener registrations

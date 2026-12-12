@@ -103,47 +103,31 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		$edges = self::edgesOf(annotation: $annotation);
-		if ($edges !== []) {
-			return $this->edgesDeclaration(schema: $schema, annotation: $annotation, edges: $edges, object: $object);
-		}
-
-		return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
+		return $this->edgesDeclaration(schema: $schema, annotation: $annotation, object: $object);
 	}//end declarationOf()
 
 	/**
-	 * The `edges` block of a lifecycle annotation, empty when it has none.
+	 * The declaration of a lifecycle block; in edges mode the object's definition's edges stand in for `transitions`.
 	 *
-	 * @param array<string, mixed> $annotation The lifecycle block.
-	 *
-	 * @return array<array-key, mixed>
-	 */
-	private static function edgesOf(array $annotation): array {
-		$edges = ($annotation['edges'] ?? null);
-		if (is_array($edges) === false) {
-			return [];
-		}
-
-		return $edges;
-	}//end edgesOf()
-
-	/**
-	 * An edges-mode declaration: the object's definition's edges stand in for `transitions`.
-	 *
-	 * Without a resolver (a caller that built this reader by hand) the edges
-	 * cannot be read, and that refuses like a missing definition: an edges
-	 * lifecycle never falls open.
+	 * A block without a non-empty `edges` list is declared as written. Without
+	 * a resolver (a caller that built this reader by hand) the edges cannot be
+	 * read, and that refuses like a missing definition: an edges lifecycle
+	 * never falls open.
 	 *
 	 * @param Schema               $schema     The schema.
 	 * @param array<string, mixed> $annotation Its lifecycle block.
-	 * @param array<string, mixed> $edges      The `edges` block.
 	 * @param ObjectEntity         $object     The object whose definition is read.
 	 *
 	 * @return LifecycleDeclaration
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function edgesDeclaration(Schema $schema, array $annotation, array $edges, ObjectEntity $object): LifecycleDeclaration {
+	private function edgesDeclaration(Schema $schema, array $annotation, ObjectEntity $object): LifecycleDeclaration {
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === false || $edges === []) {
+			return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
+		}
+
 		$resolved = ['transitions' => [], 'refusal' => LifecycleEdgeResolver::NO_DEFINITION];
 		if ($this->edgeResolver !== null) {
 			$resolved = $this->edgeResolver->transitionsFor(object: $object, edges: $edges);
@@ -195,49 +179,35 @@ class LifecycleEditReader {
 			return null;
 		}
 
-		$move = $this->uncommandedStateChangeOf(saved: $saved, stored: $stored);
+		$move = $this->stateChangeOf(saved: $saved, stored: $stored);
 		if ($move === null) {
 			return null;
 		}
 
-		return $this->matchedMove(move: $move);
+		return $this->transitionMoveFor(move: $move);
 	}//end committedMoveOf()
 
 	/**
-	 * The declared transition that explains a state change, as a move, or null when none does.
+	 * The declared transition a state change matches, as a committed move, or null when none matches.
 	 *
 	 * @param array{move: StateMove, transitions: array<array-key, mixed>} $move The state change.
 	 *
 	 * @return TransitionMove|null
 	 */
-	private function matchedMove(array $move): ?TransitionMove {
+	private function transitionMoveFor(array $move): ?TransitionMove {
 		$matched = $this->transitionResolver->resolve(transitions: $move['transitions'], move: $move['move']);
 		if ($matched === null) {
 			return null;
 		}
 
 		return new TransitionMove(action: $matched[0], from: $move['move']->from, to: $move['move']->to);
-	}//end matchedMove()
+	}//end transitionMoveFor()
 
 	/**
-	 * The state change of a save that neither the engine named nor the system wrote as declared state, or null.
+	 * A save's change of a declared lifecycle field to a text value, with the transitions that could explain it.
 	 *
-	 * @param ObjectEntity $saved  The object as stored now.
-	 * @param ObjectEntity $stored The object as it was before the save.
-	 *
-	 * @return array{move: StateMove, transitions: array<array-key, mixed>}|null
-	 */
-	private function uncommandedStateChangeOf(ObjectEntity $saved, ObjectEntity $stored): ?array {
-		$move = $this->stateChangeOf(saved: $saved, stored: $stored);
-		if ($move === null || $this->engineOrSystemWrites(uuid: $move['move']->uuid) === true) {
-			return null;
-		}
-
-		return $move;
-	}//end uncommandedStateChangeOf()
-
-	/**
-	 * The change of a declared lifecycle field to a text value, with the transitions that could explain it.
+	 * Null as well when the write in flight is the engine's named move or the
+	 * system writing declared state: those announce themselves.
 	 *
 	 * @param ObjectEntity $saved  The object as stored now.
 	 * @param ObjectEntity $stored The object as it was before the save.
@@ -245,66 +215,58 @@ class LifecycleEditReader {
 	 * @return array{move: StateMove, transitions: array<array-key, mixed>}|null
 	 */
 	private function stateChangeOf(ObjectEntity $saved, ObjectEntity $stored): ?array {
-		$declaration = $this->transitionsDeclarationOf(object: $saved);
+		$declaration = $this->transitionDeclarationOf(object: $saved);
 		if ($declaration === null) {
 			return null;
 		}
 
 		$field  = $declaration->field();
-		$from   = self::fieldOf(object: $stored, field: $field);
-		$target = self::fieldOf(object: $saved, field: $field);
-		if (self::isTextMove(from: $from, target: $target) === false) {
+		$from   = ($stored->getObject()[$field] ?? null);
+		$target = ($saved->getObject()[$field] ?? null);
+		$uuid   = (string)$saved->getUuid();
+		if ($this->isTextChange(from: $from, target: $target) === false || $this->engineOrSystemWrites(uuid: $uuid) === true) {
 			return null;
 		}
 
 		return [
-			'move' => new StateMove(uuid: (string)$saved->getUuid(), from: $from, to: $target),
+			'move' => new StateMove(uuid: $uuid, from: $from, to: $target),
 			'transitions' => (array)$declaration->transitions(),
 		];
 	}//end stateChangeOf()
 
 	/**
-	 * The object's lifecycle declaration when it has readable transitions, else null.
+	 * The lifecycle an object declares with judgeable transitions, or null.
+	 *
+	 * Null when it declares none, when its edges could not be read, or when
+	 * it lists no transitions.
 	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return LifecycleDeclaration|null
 	 */
-	private function transitionsDeclarationOf(ObjectEntity $object): ?LifecycleDeclaration {
+	private function transitionDeclarationOf(ObjectEntity $object): ?LifecycleDeclaration {
 		$declaration = $this->declarationOf(object: $object);
 		if ($declaration === null || $declaration->edgesRefusal !== null || $declaration->hasTransitions() === false) {
 			return null;
 		}
 
 		return $declaration;
-	}//end transitionsDeclarationOf()
+	}//end transitionDeclarationOf()
 
 	/**
-	 * One field of an object's data, null when it is absent.
+	 * Whether a field went from one text value to another, non-empty one.
 	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string       $field  The field.
-	 *
-	 * @return mixed
-	 */
-	private static function fieldOf(ObjectEntity $object, string $field): mixed {
-		return ($object->getObject()[$field] ?? null);
-	}//end fieldOf()
-
-	/**
-	 * Whether two field values are a change from one text value to another, non-empty one.
-	 *
-	 * @param mixed $from   The value before.
-	 * @param mixed $target The value after.
+	 * @param mixed $from   The value before the save.
+	 * @param mixed $target The value after it.
 	 *
 	 * @return bool
 	 *
 	 * @phpstan-assert-if-true string $from
-	 * @phpstan-assert-if-true non-empty-string $target
+	 * @phpstan-assert-if-true string $target
 	 */
-	private static function isTextMove(mixed $from, mixed $target): bool {
+	private function isTextChange(mixed $from, mixed $target): bool {
 		return is_string($from) === true && is_string($target) === true && $target !== '' && $from !== $target;
-	}//end isTextMove()
+	}//end isTextChange()
 
 	/**
 	 * Whether the write in flight is the engine's named move or the system writing declared state.

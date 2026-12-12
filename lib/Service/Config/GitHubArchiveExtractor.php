@@ -64,19 +64,14 @@ class GitHubArchiveExtractor {
 	 * @spec openspec/changes/store-through-federated-config
 	 */
 	public function extract(string $body, callable $wanted, int $maxBytes): ?array {
-		if ($body === '' || strlen($body) > $maxBytes) {
+		if (self::withinBound(body: $body, maxBytes: $maxBytes) === false) {
 			return null;
 		}
 
 		$archivePath = $this->temporaryFile();
 		$extractDir  = $this->temporaryFolder();
 		try {
-			if ($archivePath === null || $extractDir === null || file_put_contents($archivePath, $body) === false) {
-				return null;
-			}
-
-			(new PharData($archivePath))->extractTo($extractDir, null, true);
-			$root = self::singleRoot(extractDir: $extractDir);
+			$root = self::unpackedRoot(archivePath: self::written(archivePath: $archivePath, body: $body), extractDir: (string)$extractDir);
 			if ($root === null) {
 				return null;
 			}
@@ -88,6 +83,51 @@ class GitHubArchiveExtractor {
 			self::cleanup(archivePath: $archivePath, extractDir: $extractDir);
 		}//end try
 	}//end extract()
+
+	/**
+	 * Whether a tarball is worth unpacking: not empty and not over the byte bound.
+	 *
+	 * @param string $body     The tarball bytes.
+	 * @param int    $maxBytes The most bytes the archive may hold.
+	 *
+	 * @return bool
+	 */
+	private static function withinBound(string $body, int $maxBytes): bool {
+		return $body !== '' && strlen($body) <= $maxBytes;
+	}//end withinBound()
+
+	/**
+	 * The archive path once the bytes are written to it, or null when there is no path or the write fails.
+	 *
+	 * @param string|null $archivePath The temporary archive file.
+	 * @param string      $body        The tarball bytes.
+	 *
+	 * @return string|null
+	 */
+	private static function written(?string $archivePath, string $body): ?string {
+		if ($archivePath === null || file_put_contents($archivePath, $body) === false) {
+			return null;
+		}
+
+		return $archivePath;
+	}//end written()
+
+	/**
+	 * Unpack a written archive and answer its one root folder, or null.
+	 *
+	 * @param string|null $archivePath The written archive, null when writing failed.
+	 * @param string      $extractDir  The unpack folder, '' when none could be made.
+	 *
+	 * @return string|null
+	 */
+	private static function unpackedRoot(?string $archivePath, string $extractDir): ?string {
+		if ($archivePath === null || $extractDir === '') {
+			return null;
+		}
+
+		(new PharData($archivePath))->extractTo($extractDir, null, true);
+		return self::singleRoot(extractDir: $extractDir);
+	}//end unpackedRoot()
 
 	/**
 	 * A temporary file path ending in `.tar.gz`, or null.
@@ -147,7 +187,7 @@ class GitHubArchiveExtractor {
 		$roots = array_values(
 			array_filter(
 				(array)scandir($extractDir),
-				static fn ($entry): bool => (is_string($entry) === true && $entry !== '.' && $entry !== '..' && is_dir($extractDir . '/' . $entry) === true)
+				static fn ($entry): bool => self::isSubfolder(extractDir: $extractDir, entry: $entry)
 			)
 		);
 
@@ -157,6 +197,18 @@ class GitHubArchiveExtractor {
 
 		return $extractDir . '/' . $roots[0];
 	}//end singleRoot()
+
+	/**
+	 * Whether a directory entry names a real subfolder (not `.` or `..`).
+	 *
+	 * @param string $extractDir The folder the entry was listed in.
+	 * @param mixed  $entry      The entry name.
+	 *
+	 * @return bool
+	 */
+	private static function isSubfolder(string $extractDir, mixed $entry): bool {
+		return is_string($entry) === true && $entry !== '.' && $entry !== '..' && is_dir($extractDir . '/' . $entry) === true;
+	}//end isSubfolder()
 
 	/**
 	 * The wanted files below a root, sorted by path, or null when they exceed the bound.
@@ -170,17 +222,8 @@ class GitHubArchiveExtractor {
 	private static function collect(string $root, callable $wanted, int $maxBytes): ?array {
 		$files = [];
 		$bytes = 0;
-		foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $info) {
-			if (($info instanceof SplFileInfo) === false || $info->isFile() === false || $info->isLink() === true) {
-				continue;
-			}
-
-			$relative = ltrim(str_replace('\\', '/', substr($info->getPathname(), strlen($root))), '/');
-			if ($wanted($relative) !== true) {
-				continue;
-			}
-
-			$contents = file_get_contents($info->getPathname());
+		foreach (self::wantedFiles(root: $root, wanted: $wanted) as $relative => $pathname) {
+			$contents = file_get_contents($pathname);
 			if ($contents === false) {
 				return null;
 			}
@@ -191,11 +234,45 @@ class GitHubArchiveExtractor {
 			}
 
 			$files[$relative] = $contents;
-		}//end foreach
+		}
 
 		ksort($files, SORT_STRING);
 		return $files;
 	}//end collect()
+
+	/**
+	 * The wanted plain files below a root, as relative path => full path, read lazily.
+	 *
+	 * @param string   $root   The archive's root folder.
+	 * @param callable $wanted Whether a relative path is wanted.
+	 *
+	 * @return iterable<string, string>
+	 */
+	private static function wantedFiles(string $root, callable $wanted): iterable {
+		foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $info) {
+			if (self::isPlainFile(info: $info) === false) {
+				continue;
+			}
+
+			$relative = ltrim(str_replace('\\', '/', substr($info->getPathname(), strlen($root))), '/');
+			if ($wanted($relative) === true) {
+				yield $relative => $info->getPathname();
+			}
+		}
+	}//end wantedFiles()
+
+	/**
+	 * Whether an iterated entry is a regular file and not a symlink.
+	 *
+	 * @param mixed $info The iterated entry.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true SplFileInfo $info
+	 */
+	private static function isPlainFile(mixed $info): bool {
+		return $info instanceof SplFileInfo && $info->isFile() === true && $info->isLink() === false;
+	}//end isPlainFile()
 
 	/**
 	 * Remove the temporary archive and the unpacked tree.
@@ -210,27 +287,49 @@ class GitHubArchiveExtractor {
 			unlink($archivePath);
 		}
 
-		if ($extractDir === null || is_dir($extractDir) === false) {
+		self::removeTree(dir: $extractDir);
+	}//end cleanup()
+
+	/**
+	 * Remove an unpacked tree, deepest entries first; nothing when there is none.
+	 *
+	 * @param string|null $dir The unpack folder.
+	 *
+	 * @return void
+	 */
+	private static function removeTree(?string $dir): void {
+		if ($dir === null || is_dir($dir) === false) {
 			return;
 		}
 
 		$entries = new RecursiveIteratorIterator(
-			new RecursiveDirectoryIterator($extractDir, FilesystemIterator::SKIP_DOTS),
+			new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
 			RecursiveIteratorIterator::CHILD_FIRST
 		);
 		foreach ($entries as $info) {
-			if (($info instanceof SplFileInfo) === false) {
-				continue;
-			}
-
-			if ($info->isDir() === true && $info->isLink() === false) {
-				rmdir($info->getPathname());
-				continue;
-			}
-
-			unlink($info->getPathname());
+			self::removeEntry(info: $info);
 		}
 
-		rmdir($extractDir);
-	}//end cleanup()
+		rmdir($dir);
+	}//end removeTree()
+
+	/**
+	 * Remove one entry of an unpacked tree: a real folder with rmdir, anything else with unlink.
+	 *
+	 * @param mixed $info The iterated entry.
+	 *
+	 * @return void
+	 */
+	private static function removeEntry(mixed $info): void {
+		if (($info instanceof SplFileInfo) === false) {
+			return;
+		}
+
+		if ($info->isDir() === true && $info->isLink() === false) {
+			rmdir($info->getPathname());
+			return;
+		}
+
+		unlink($info->getPathname());
+	}//end removeEntry()
 }//end class

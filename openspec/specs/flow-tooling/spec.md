@@ -47,5 +47,4 @@ run SHALL be refused (409).
 - **WHEN** retry is requested
 - **THEN** the response is 409
 
-@e2e exclude the run-history API is backend-only — covered by PHPUnit and a
 live list/show/retry check; the history UI is a separate change

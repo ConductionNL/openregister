@@ -113,7 +113,6 @@ written by the thing being granted.
 - **WHEN** a user is shown a pending consent request
 - **THEN** the scope, requester and expiry shown are read from the grant record
 - **AND** no part of the description is taken from requester-supplied free text
-- @e2e exclude the prompt is a Nextcloud notification rendered by the notifications app, not an OpenRegister screen; asserted by DelegationConsentServiceTest::testThePromptIsBuiltFromTheRecordAndAttributesTheReason and DelegationNotifierTest::testTheStatedReasonNeverReachesThePrompt
 
 #### Scenario: A denial is recorded distinctly from no answer
 
@@ -200,7 +199,6 @@ indefinitely.
 - **WHEN** a pending request reaches its expiry with no answer
 - **THEN** the request is marked expired
 - **AND** the work waiting on it fails closed
-- @e2e exclude expiry over time in the flow scheduler, which a browser test cannot wait for; asserted by FlowConsentParkingTest::testAnUnansweredRequestEventuallyFailsClosed and FlowConsentParkingSettleGoldenTest::testAPendingAnswerWaitsThenFailsClosed
 
 ### Requirement: The grant store MUST NOT be governed by the authorization it decides
 

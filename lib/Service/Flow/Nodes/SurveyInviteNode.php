@@ -155,44 +155,21 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'register',
-				'label' => $this->l10n->t('Survey register'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The register the survey lives in, by id or slug.'),
-			],
-			[
-				'key' => 'survey',
-				'label' => $this->l10n->t('Survey'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The uuid of the survey to invite to.'),
-			],
-			[
-				'key' => 'respondent',
-				'label' => $this->l10n->t('Respondent'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The address to invite, like "{{ email }}".'),
-			],
-			[
-				'key' => 'subject',
-				'label' => $this->l10n->t('About'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The object the survey asks about; the item\'s own object when empty.'),
-			],
-			[
-				'key' => 'expiresIn',
-				'label' => $this->l10n->t('Answerable for'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A duration like "30 days"; 30 days when empty.'),
-			],
-			[
-				'key' => 'delay',
-				'label' => $this->l10n->t('Send after'),
-				'type' => 'text',
-				'help' => $this->l10n->t('A duration like "3 days" to wait before inviting; at once when empty.'),
-			],
+		$texts = [
+			'register'   => [$this->l10n->t('Survey register'), $this->l10n->t('The register the survey lives in, by id or slug.')],
+			'survey'     => [$this->l10n->t('Survey'), $this->l10n->t('The uuid of the survey to invite to.')],
+			'respondent' => [$this->l10n->t('Respondent'), $this->l10n->t('The address to invite, like "{{ email }}".')],
+			'subject'    => [$this->l10n->t('About'), $this->l10n->t('The object the survey asks about; the item\'s own object when empty.')],
+			'expiresIn'  => [$this->l10n->t('Answerable for'), $this->l10n->t('A duration like "30 days"; 30 days when empty.')],
+			'delay'      => [$this->l10n->t('Send after'), $this->l10n->t('A duration like "3 days" to wait before inviting; at once when empty.')],
 		];
+
+		$fields = [];
+		foreach ($texts as $key => [$label, $help]) {
+			$fields[] = ['key' => $key, 'label' => $label, 'type' => 'text', 'help' => $help];
+		}
+
+		return $fields;
 	}//end configForm()
 
 	/**
@@ -337,34 +314,76 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 * @return array<string, mixed> The outcome: id, state, blocked, reason and url, or error.
 	 */
 	private function invite(array $json, array $config, string $owner): array {
-		$value = static fn (string $key): string => self::rendered(key: $key, config: $config, json: $json);
-		$subject = $value('subject');
-		if ($subject === '') {
-			$subject = (string)($json['id'] ?? $json['uuid'] ?? ($json['@self']['id'] ?? ''));
-		}
-
-		$expiresIn = $value('expiresIn');
-		if ($expiresIn === '') {
-			$expiresIn = self::DEFAULT_EXPIRES_IN;
-		}
-
-		$expiry = self::after(duration: $expiresIn);
-
+		$request = self::invitationRequest(json: $json, config: $config, owner: $owner);
 		try {
-			$sent = $this->invitations->invite(
-				request: new SurveyInvitationRequest(
-					register: $value('register'),
-					survey: $value('survey'),
-					subjectObject: $subject,
-					respondent: $value('respondent'),
-					expiresAt: ($expiry?->format('c') ?? ''),
-					minter: $owner
-				)
-			);
+			$sent = $this->invitations->invite(request: $request);
 		} catch (InvalidArgumentException $refused) {
 			return ['error' => $refused->getMessage()];
 		}
 
+		return $this->outcome(sent: $sent);
+	}//end invite()
+
+	/**
+	 * The invitation request for one item's record, its config values rendered against it.
+	 *
+	 * @param array<string, mixed> $json   The item's record.
+	 * @param array<string, mixed> $config The step config.
+	 * @param string               $owner  The run's owner, who mints the link.
+	 *
+	 * @return SurveyInvitationRequest The request.
+	 */
+	private static function invitationRequest(array $json, array $config, string $owner): SurveyInvitationRequest {
+		$value = static fn (string $key): string => self::rendered(key: $key, config: $config, json: $json);
+		return new SurveyInvitationRequest(
+			register: $value('register'),
+			survey: $value('survey'),
+			subjectObject: self::subjectOf(rendered: $value('subject'), json: $json),
+			respondent: $value('respondent'),
+			expiresAt: self::expiresAt(rendered: $value('expiresIn')),
+			minter: $owner
+		);
+	}//end invitationRequest()
+
+	/**
+	 * The object the survey asks about: the configured one, else the record's own id.
+	 *
+	 * @param string               $rendered The rendered `subject` config value.
+	 * @param array<string, mixed> $json     The item's record.
+	 *
+	 * @return string The object id, or empty.
+	 */
+	private static function subjectOf(string $rendered, array $json): string {
+		if ($rendered !== '') {
+			return $rendered;
+		}
+
+		return (string)($json['id'] ?? $json['uuid'] ?? ($json['@self']['id'] ?? ''));
+	}//end subjectOf()
+
+	/**
+	 * When the invitation stops being answerable, as ISO 8601; empty when the duration does not read.
+	 *
+	 * @param string $rendered The rendered `expiresIn` config value; the default when empty.
+	 *
+	 * @return string The moment, or empty.
+	 */
+	private static function expiresAt(string $rendered): string {
+		if ($rendered === '') {
+			$rendered = self::DEFAULT_EXPIRES_IN;
+		}
+
+		return (self::after(duration: $rendered)?->format('c') ?? '');
+	}//end expiresAt()
+
+	/**
+	 * The outcome put on the item for one sent or blocked invitation.
+	 *
+	 * @param array<string, mixed> $sent What SurveyInvitations::invite answered.
+	 *
+	 * @return array<string, mixed> The outcome: id, state, blocked, reason and, when answerable, url.
+	 */
+	private function outcome(array $sent): array {
 		$outcome = [
 			'id' => (string)($sent['invitation']['id'] ?? ''),
 			'state' => (string)($sent['invitation']['state'] ?? ''),
@@ -376,7 +395,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 		}
 
 		return $outcome;
-	}//end invite()
+	}//end outcome()
 
 	/**
 	 * One config value rendered against a record, trimmed.

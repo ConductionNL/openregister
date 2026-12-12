@@ -43,7 +43,6 @@ intention.
 - **WHEN** the projection is next reconciled
 - **THEN** the VTODO MUST be recreated with the same content it had
 - **AND** the task record MUST be unchanged, including its state and audit
-- @e2e exclude covered by projection-reconciliation unit tests
 
 #### Scenario: An edit that is not a recognised verb does not reach the engine
 
@@ -52,7 +51,6 @@ intention.
 - **WHEN** the write is processed
 - **THEN** the task record's title and description MUST be unchanged
 - **AND** the next projection render MUST restore the projected values
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Task lifecycle delivery is automatic and declarative
 
@@ -87,7 +85,6 @@ assignee-addressed notification.
 - **WHEN** the assign verb succeeds
 - **THEN** the assignee MUST receive the assignment notification
 - **AND** the unrelated user MUST receive nothing
-- @e2e exclude covered by TaskNotificationRules dispatch unit tests
 
 #### Scenario: Offering to a pool notifies the pool
 
@@ -95,7 +92,6 @@ assignee-addressed notification.
 - **WHEN** the offer verb succeeds
 - **THEN** all four members MUST receive the offer notification
 - **AND** no notification MUST name an assignee, because there is none
-- @e2e exclude covered by TaskNotificationRules dispatch unit tests
 
 #### Scenario: Two outcomes on one state are separately addressable
 
@@ -103,7 +99,6 @@ assignee-addressed notification.
   action, both of which leave the task in the same terminal state
 - **WHEN** each action is performed on a different task
 - **THEN** each task MUST trigger only its own rule
-- @e2e exclude covered by transition-action matching unit tests
 
 ### Requirement: A binary decision is decidable from the notification
 
@@ -145,7 +140,6 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the call MUST be denied
 - **AND** the task state MUST be unchanged
 - **AND** the denial MUST be recorded in the task audit
-- @e2e exclude covered by notification-action authorization unit tests
 
 #### Scenario: A rejection collects its mandatory comment
 
@@ -155,7 +149,6 @@ At most two decision actions SHALL be offered on one notification.
 - **THEN** the task MUST NOT be completed by that invocation alone
 - **AND** the recipient MUST be taken to the surface that collects the
   comment
-- @e2e exclude covered by notification-action routing unit tests
 
 ### Requirement: A notification for an answered task is withdrawn
 
@@ -177,7 +170,6 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** one member claims it
 - **THEN** the other three members' notifications MUST be withdrawn
 - **AND** the claiming member MUST retain an actionable notification
-- @e2e exclude covered by notification-withdrawal unit tests
 
 #### Scenario: A stale decision button loses to the recorded outcome
 
@@ -186,7 +178,6 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** the reject action is invoked
 - **THEN** it MUST be refused with a conflict naming the terminal state
 - **AND** the recorded outcome MUST still be the approving one
-- @e2e exclude covered by notification-action conflict unit tests
 
 ### Requirement: Deadline notifications filter on the derived predicate
 
@@ -234,19 +225,16 @@ A moved deadline SHALL move the warning moment, and a task warned for its old de
 - **THEN** the engine records `due-soon` on the task
 - **AND** Fatima gets one notification "Due soon" naming the task
 - **AND** a second evaluation an hour later records nothing new
-- @e2e exclude {specified only; clock-controlled unit tests cover the timer, task 7.1}
 
 #### Scenario: A finished task is not warned
 - **GIVEN** a task completed on Wednesday whose deadline is Friday
 - **WHEN** its warning moment passes
 - **THEN** no `due-soon` is recorded and nobody is notified
-- @e2e exclude {specified only; clock-controlled unit tests cover the timer, task 7.1}
 
 #### Scenario: A moved deadline is warned again
 - **GIVEN** a task already warned for a deadline of Friday 12 March 2027
 - **WHEN** its handler moves the deadline to Friday 19 March 2027
 - **THEN** a new `due-soon` is recorded when the new warning moment passes
-- @e2e exclude {specified only; clock-controlled unit tests cover the timer, task 7.2}
 
 ### Requirement: An assigned task appears in the assignee's own calendar
 
@@ -290,7 +278,6 @@ reflect it and SHALL NOT remain as outstanding work.
 - **WHEN** the projection runs
 - **THEN** no VTODO MUST be created in any group member's calendar
 - **AND** the task MUST still be listed in every member's inbox
-- @e2e exclude covered by projection unit tests
 
 #### Scenario: Reassignment moves the calendar entry
 
@@ -298,7 +285,6 @@ reflect it and SHALL NOT remain as outstanding work.
 - **WHEN** it is reassigned to another user
 - **THEN** the first user's calendar MUST no longer contain the projection
 - **AND** the second user's calendar MUST contain it
-- @e2e exclude covered by projection unit tests
 
 ### Requirement: The projection carries a real assignee, not prose
 
@@ -324,7 +310,6 @@ the task appears to belong to.
 - **WHEN** the projection is read back and its assignee resolved
 - **THEN** it MUST resolve to the assigned account
 - **AND** MUST NOT resolve to the other account
-- @e2e exclude covered by projection assignee unit tests
 
 #### Scenario: Editing the description does not reassign anything
 
@@ -332,7 +317,6 @@ the task appears to belong to.
   "Assigned to: somebody else"
 - **WHEN** the write is processed
 - **THEN** the task's assignee MUST be unchanged
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Ticking off the VTODO completes the engine task, through authorization
 
@@ -368,14 +352,12 @@ business.
 - **GIVEN** a VTODO in the user's calendar carrying no task identity
 - **WHEN** it is created, edited and completed
 - **THEN** no engine task MUST be created, changed or completed
-- @e2e exclude covered by write-back gate unit tests
 
 #### Scenario: An illegal transition through the calendar is refused
 
 - **GIVEN** a projected VTODO for a task already in a terminal state
 - **WHEN** it is edited back to an incomplete status
 - **THEN** the engine task MUST remain terminal
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: An unauthorized write-back is undone and explained
 
@@ -407,7 +389,6 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **AND** that user MUST receive a notification naming the task and the
   reason
 - @e2e an unauthorized calendar completion is reverted and reported
-- @e2e exclude {the tick comes from a task client and Nextcloud Tasks has no Nextcloud 34 release (tasks 0.17.0 caps at 33); the shared-calendar PUT is run live by tests/e2e/task-projections.spec.ts 'an unauthorized calendar completion is reverted and reported' and asserted by TaskVtodoWriteBackGateTest::testAStrangersTickIsRefusedRevertedAndTheStrangerTold}
 
 #### Scenario: A refused write-back is auditable
 
@@ -415,7 +396,6 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **WHEN** the refusal is processed
 - **THEN** a task audit entry MUST record the attempt, the acting identity
   and the denial reason
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Projection is idempotent and does not feed itself
 
@@ -434,14 +414,12 @@ SHALL NOT cause a further write-back.
 - **WHEN** the projection is rendered again
 - **THEN** the calendar MUST contain exactly one VTODO for that task
 - **AND** no additional notification MUST be delivered
-- @e2e exclude covered by projection idempotency unit tests
 
 #### Scenario: A completion through the calendar does not echo
 
 - **GIVEN** a projected VTODO completed by its assignee
 - **WHEN** the engine completes the task and re-renders the projection
 - **THEN** exactly one completion MUST be recorded in the task audit
-- @e2e exclude covered by write-back loop unit tests
 
 ### Requirement: A delivery failure never fails the task
 
@@ -464,7 +442,6 @@ approval chain.
 - **THEN** the assignment MUST succeed and MUST be recorded in the audit
 - **AND** the task MUST appear in the assignee's inbox
 - **AND** the calendar failure MUST be logged naming the task
-- @e2e exclude covered by projection failure-isolation unit tests
 
 #### Scenario: A user with no task-capable calendar still gets tasks
 
@@ -472,7 +449,6 @@ approval chain.
 - **WHEN** a task is assigned to them
 - **THEN** the assignment MUST succeed
 - **AND** the task MUST be notified and listed in their inbox
-- @e2e exclude covered by projection failure-isolation unit tests
 
 ### Requirement: The inbox surfaces read the inbox, and count from its total
 
@@ -506,7 +482,6 @@ further request per row.
 - **THEN** the request MUST carry the filter to the inbox query
 - **AND** the reported total MUST be the total matching the filter across all
   pages
-- @e2e exclude covered by widget unit tests asserting the outgoing request
 
 ### Requirement: The task surfaces speak the task vocabulary
 
@@ -530,7 +505,6 @@ interface is unreliable, and it leaks who else can act.
 - **WHEN** it is listed
 - **THEN** it MUST be shown with no assignee
 - **AND** a claim action MUST be offered
-- @e2e exclude covered by task surface unit tests
 
 #### Scenario: A verb the user cannot perform is not offered
 

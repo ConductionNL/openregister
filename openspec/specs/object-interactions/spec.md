@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude REST API convenience layer — covered by Newman
 
 OpenRegister objects require rich interaction capabilities — notes, tasks, file attachments, tags, and audit trails — that allow users to collaborate on and track the lifecycle of register data. Rather than building custom interaction systems, this spec defines a convenience API layer that wraps Nextcloud's native subsystems (CalDAV for tasks, ICommentsManager for notes, IRootFolder for files, Nextcloud tags) and links them to OpenRegister objects via standardized properties. Any consuming app (Procest, Pipelinq, OpenCatalogi, ZaakAfhandelApp) can use these unified sub-resource endpoints without knowledge of the underlying Nextcloud internals.
 
@@ -23,12 +22,14 @@ OpenRegister objects require rich interaction capabilities — notes, tasks, fil
 The system SHALL provide a `NoteService` that wraps Nextcloud's `OCP\Comments\ICommentsManager` for creating, listing, and deleting notes (comments) on OpenRegister objects. Notes MUST be stored using `objectType: "openregister"` and `objectId: {uuid}`. The service MUST resolve actor display names via `OCP\IUserManager` and indicate whether the current user authored each note.
 
 #### Scenario: Create a note on an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user `behandelaar-1` and an OpenRegister object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/notes` with body `{"message": "Applicant called, will send documents tomorrow"}`
 - **THEN** a comment MUST be created via `ICommentsManager::create()` with `actorType: "users"`, `actorId: "behandelaar-1"`, `objectType: "openregister"`, `objectId: "abc-123"`
 - **AND** the response MUST return HTTP 201 with the note as JSON including `id`, `message`, `actorId`, `actorDisplayName`, `createdAt`, and `isCurrentUser: true`
 
 #### Scenario: List notes with pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 15 notes exist on object `abc-123`
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/notes?limit=10&offset=0`
 - **THEN** the response MUST return a JSON object with `results` (array of 10 note objects) and `total` (10, the count of returned results)
@@ -36,17 +37,20 @@ The system SHALL provide a `NoteService` that wraps Nextcloud's `OCP\Comments\IC
 - **AND** notes MUST be ordered newest-first (as returned by `ICommentsManager::getForObject()`)
 
 #### Scenario: Delete a note
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a note with ID 42 exists on object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/notes/42`
 - **THEN** the note MUST be removed via `ICommentsManager::delete()`
 - **AND** the response MUST return HTTP 200 with `{"success": true}`
 
 #### Scenario: Create note on non-existent object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no object exists with the specified register/schema/id
 - **WHEN** a POST request is sent to create a note
 - **THEN** the API MUST return HTTP 404 with `{"error": "Object not found"}`
 
 #### Scenario: Create note with empty message
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and a valid object
 - **WHEN** a POST request is sent with `{"message": ""}`
 - **THEN** the API MUST return HTTP 400 with `{"error": "Note message is required"}`
@@ -56,18 +60,21 @@ The system SHALL provide a `NoteService` that wraps Nextcloud's `OCP\Comments\IC
 The system SHALL register `"openregister"` as a valid entity type with Nextcloud's Comments system via a `CommentsEntityListener` that handles `OCP\Comments\CommentsEntityEvent`. The validation closure MUST verify that the given object UUID exists in the database using `MagicMapper::find()`.
 
 #### Scenario: Entity type registration on app load
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister app is loaded and Nextcloud dispatches `CommentsEntityEvent`
 - **WHEN** the `CommentsEntityListener` handles the event
 - **THEN** it MUST call `$event->addEntityCollection('openregister', $validationClosure)`
 - **AND** the validation closure MUST return `true` for existing object UUIDs and `false` for non-existent ones
 
 #### Scenario: Comment on non-existent object rejected by Nextcloud
+@e2e exclude Nextcloud's comments validation closure on a crafted comment for a nonexistent object; no page creates one
 - **GIVEN** a direct attempt to create a comment with `objectType: "openregister"` and `objectId: "nonexistent-uuid"`
 - **WHEN** Nextcloud's comment system validates the entity
 - **THEN** the validation closure MUST return `false`
 - **AND** the comment creation MUST be rejected by Nextcloud
 
 #### Scenario: Listener registered in Application.php
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister `Application` class
 - **THEN** `CommentsEntityListener` MUST be registered as a listener for `CommentsEntityEvent` in `ListenerRegistrar::register()`
 
@@ -101,6 +108,7 @@ VTODO `DESCRIPTION`. Any assignee carried on a VTODO SHALL be a
 machine-readable identity resolvable to a Nextcloud account.
 
 #### Scenario: Create a task linked to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object with UUID `abc-123` in register 5, schema 12
 - **WHEN** a POST request is sent to `/api/objects/5/12/abc-123/tasks` with body `{"summary": "Review documents", "due": "2026-03-01T17:00:00Z", "priority": 1}`
 - **THEN** a VTODO MUST be created in a VTODO-supporting calendar with:
@@ -111,50 +119,49 @@ machine-readable identity resolvable to a Nextcloud account.
   - `STATUS:NEEDS-ACTION`, `PRIORITY:1`, `SUMMARY:Review documents`, `DUE:20260301T170000Z`
 - **AND** the VTODO MUST carry no engine task identity property
 - **AND** the response MUST return HTTP 201 with the task as JSON including `id`, `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
-- @e2e exclude covered by TaskService creation unit tests
 
 #### Scenario: List tasks for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 3 VTODOs exist with `X-OPENREGISTER-OBJECT:abc-123`
 - **WHEN** a GET request is sent to `/api/objects/5/12/abc-123/tasks`
 - **THEN** the response MUST return `{"results": [...], "total": 3}` with all 3 tasks
 - **AND** each task MUST include: `id` (URI), `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
-- @e2e exclude covered by TaskService listing unit tests
 
 #### Scenario: Update task status to completed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a standalone VTODO linked to object `abc-123` with status `NEEDS-ACTION`
 - **WHEN** a PUT request is sent with `{"status": "completed"}`
 - **THEN** the VTODO STATUS MUST be set to `COMPLETED`
 - **AND** the `COMPLETED` timestamp MUST be set to the current UTC time
 - **AND** the `X-OPENREGISTER-*` properties MUST remain unchanged
 - **AND** the response MUST return the updated task as JSON
-- @e2e exclude covered by TaskService update unit tests
 
 #### Scenario: Delete a task
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a standalone VTODO linked to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/5/12/abc-123/tasks/{taskId}`
 - **THEN** the VTODO MUST be removed from the calendar via `CalDavBackend::deleteCalendarObject()`
 - **AND** the response MUST return `{"success": true}`
-- @e2e exclude covered by TaskService deletion unit tests
 
 #### Scenario: Task summary is required
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a POST request to create a task with empty summary
 - **WHEN** the controller validates the request
 - **THEN** the API MUST return HTTP 400 with `{"error": "Task summary is required"}`
-- @e2e exclude covered by TasksController validation unit tests
 
 #### Scenario: An engine task cannot be forged through this endpoint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a POST request to `/api/objects/5/12/abc-123/tasks` whose payload attempts to set an engine task identity
 - **WHEN** the request is processed
 - **THEN** it MUST be refused
 - **AND** no VTODO carrying an engine task identity MUST be created
-- @e2e exclude covered by TasksController validation unit tests
 
 #### Scenario: Deleting a projected VTODO does not cancel the task
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a projected VTODO for an engine task in a non-terminal state
 - **WHEN** it is deleted through this capability's endpoint
 - **THEN** the engine task MUST remain in its current state
 - **AND** the projection MUST be restored on the next reconciliation
-- @e2e exclude covered by projection-reconciliation unit tests
 
 ### Requirement: Task Status Mapping
 
@@ -174,32 +181,32 @@ transition from the task's current state SHALL be refused rather than
 applied.
 
 #### Scenario: Status normalization on read
+@e2e exclude CalDAV STATUS to API value mapping; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** a VTODO with `STATUS:NEEDS-ACTION`
 - **WHEN** the task is returned via the API
 - **THEN** the `status` field MUST be `"needs-action"`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Status normalization on write
+@e2e exclude API value to CalDAV STATUS mapping; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** an API request with `{"status": "in-process"}`
 - **WHEN** the task is updated
 - **THEN** the VTODO STATUS MUST be set to `IN-PROCESS`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Complete status mapping table
+@e2e exclude CalDAV STATUS mapping table; the Tasks tab lists flow tasks, not VTODO status strings
 - **GIVEN** the following CalDAV STATUS values
 - **THEN** the mapping MUST be:
   - `NEEDS-ACTION` to/from `"needs-action"`
   - `IN-PROCESS` to/from `"in-process"`
   - `COMPLETED` to/from `"completed"`
   - `CANCELLED` to/from `"cancelled"`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: A VTODO status maps to a transition, not to a state
+@e2e exclude the status change is made in a CalDAV client, outside OpenRegister's pages
 - **GIVEN** a projected VTODO whose engine task is in a state from which the requested transition is not legal
 - **WHEN** its status is changed in a calendar client
 - **THEN** the change MUST be refused
 - **AND** the engine task's state MUST NOT be set directly from the VTODO status
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Calendar Selection for Tasks
 
@@ -224,58 +231,58 @@ skipped and logged, and the task SHALL remain fully usable through every
 other surface.
 
 #### Scenario: Use first VTODO-supporting calendar
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the user has calendars `personal` (VEVENT+VTODO) and `birthdays` (VEVENT only)
 - **WHEN** a standalone task is created or listed
 - **THEN** the service MUST use the `personal` calendar
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: No VTODO-supporting calendar available
+@e2e exclude the 500 and exception text of the standalone task API; the Tasks tab's no-calendar state is its own scenario (#977)
 - **GIVEN** the user has no calendars that support VTODO
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No VTODO-supporting calendar found for user {uid}"`
 - **AND** the controller MUST return HTTP 500
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: The Tasks tab says there is no task list and offers one (#977)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the session user has no calendar that supports VTODO
 - **WHEN** the object's tasks are listed (`GET /api/objects/{register}/{schema}/{id}/tasks`)
 - **THEN** the response MUST be HTTP 200 with `{results: [], total: 0, calendarMissing: true}`
 - **AND** the Tasks tab MUST show that there is no task list yet, with a button to create one
-- @e2e exclude covered by TasksControllerA24GoldenTest and the nextcloud-vue CnTasksTab spec
 
 #### Scenario: Create a task list for the session user (#977)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the session user has no calendar that supports VTODO
 - **WHEN** `POST /api/integrations/tasks/lists` is called (optional `name`, default the translated "Tasks")
 - **THEN** a calendar that takes tasks only MUST be created in the session user's calendar home under uri `tasks` (or `tasks-2`, ... when taken)
 - **AND** the response MUST be HTTP 201 with `{id, uri, created: true}`
 - **AND** a user who already has a task list MUST get it back with HTTP 200 and `created: false`, and nothing is created
-- @e2e exclude covered by VtodoCalendarLocatorTest and TaskListsControllerTest
 
 #### Scenario: No user logged in
+@e2e exclude requires a request without a session; every OpenRegister page needs a signed-in user
 - **GIVEN** no user session is active
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No user logged in"`
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: A projection targets the assignee's calendar
 - **GIVEN** an engine task assigned to a user, transitioned by a different user
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
-- @e2e exclude covered by projection unit tests
 
 #### Scenario: A missing calendar skips the projection, not the task
+@e2e exclude the skipped projection is only written to the server log
 - **GIVEN** an assignee with no VTODO-supporting calendar
 - **WHEN** a task is assigned to them
 - **THEN** the assignment MUST succeed
 - **AND** the skipped projection MUST be logged naming the task
-- @e2e exclude covered by projection failure-isolation unit tests
 
 ### Requirement: File Attachments on Objects
 
 The system SHALL provide file attachment operations as sub-resource endpoints under objects. Files MUST be stored in Nextcloud's filesystem via `OCP\Files\IRootFolder` and linked to OpenRegister objects. The system MUST support upload, download, listing, deletion, and publish/depublish operations. The listing operation MUST honour any positive user-supplied `_limit` parameter without imposing an upper cap (default 30, floor 1), MUST NOT fail when individual files are held under a Nextcloud file lock, and MUST include `locked` and optional `lock` metadata on every entry when the caller is authenticated. For unauthenticated callers the listing MUST NOT include `locked` or `lock` in any file entry.
 
 #### Scenario: Upload a file to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files` with a file payload
 - **THEN** the file MUST be stored in the Nextcloud filesystem
@@ -283,11 +290,13 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** the response MUST return HTTP 201 with the file metadata
 
 #### Scenario: List files for an object (authenticated caller)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and object `abc-123` with 3 attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return all 3 files with metadata including `fileId`, `name`, `mimeType`, `size`, and `locked`
 
 #### Scenario: List files for an object (anonymous caller)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no authenticated session (`IUserSession::getUser()` returns `null`) and a publicly accessible object `abc-123` with 3 attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return all 3 files with metadata including `fileId`, `name`, `mimeType`, `size`
@@ -296,12 +305,14 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** no call to `ILockManager::getLocks()` MUST be attempted for this request
 
 #### Scenario: List files honours user-supplied `_limit` without a ceiling
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 500 attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files?_limit=500&_page=1`
 - **THEN** the response MUST return 500 file entries (not silently clamped to 100)
 - **AND** the pagination envelope MUST report `limit: 500`
 
 #### Scenario: Large `_limit` values are honoured as-is
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 2500 attached files
 - **WHEN** a GET request is sent with `?_limit=5000`
 - **THEN** the response MUST return all 2500 entries
@@ -309,14 +320,17 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** the system MUST NOT apply any upper ceiling to the `_limit` value
 
 #### Scenario: `_limit=0` or negative is clamped to 1
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a GET request is sent with `?_limit=0` or `?_limit=-10`
 - **THEN** the response MUST return at least 1 entry (or 0 if no files exist) and the pagination envelope MUST report `limit: 1`
 
 #### Scenario: Missing `_limit` uses the default
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a GET request is sent with no `_limit` query parameter
 - **THEN** the pagination envelope MUST report `limit: 30`
 
 #### Scenario: Listing is resilient to Nextcloud-locked files (authenticated caller)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and object `abc-123` with 5 attached files, one of which is held under a Nextcloud file lock by another user
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return HTTP 200 with all 5 file entries
@@ -325,6 +339,7 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** one structured log line at `info` level MUST be emitted per locked file, including `fileId`, `name`, and lock owner
 
 #### Scenario: Listing is resilient to Nextcloud-locked files (anonymous caller)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no authenticated session and a publicly accessible object `abc-123` with 5 attached files, one of which is held under a Nextcloud file lock
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the response MUST return HTTP 200 with all 5 file entries
@@ -333,6 +348,7 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** one structured log line at `info` level MUST still be emitted server-side per locked file, so operators retain traceability even when the field is hidden from the caller
 
 #### Scenario: `lock.type` maps Nextcloud lock constants to string aliases
+@e2e exclude lock sub-object fields of the files listing JSON for server-set Nextcloud locks; no screen shows lock type or scope
 - **GIVEN** a file is locked with `ILock::TYPE_USER`
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.type` MUST equal `"user"`
@@ -340,12 +356,14 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** `lock.scope` MUST be `"exclusive"` for `ILock::LOCK_EXCLUSIVE` and `"shared"` for `ILock::LOCK_SHARED`
 
 #### Scenario: `lock.expiresAt` is null when the lock has no timeout
+@e2e exclude lock.expiresAt/createdAt fields of the files listing JSON; no screen shows them
 - **GIVEN** a lock with `getTimeout()` returning `0` (no timeout)
 - **WHEN** the file is formatted in a listing response
 - **THEN** `lock.expiresAt` MUST be `null`
 - **AND** `lock.createdAt` MUST still be an ISO 8601 string
 
 #### Scenario: Lock provider is not available
+@e2e exclude requires disabling the files_lock app; the outcome is listing JSON fields and an absent ILockManager call
 - **GIVEN** the `files_lock` app is disabled, `ILockManager::isLockProviderAvailable()` returns `false`, and the caller is authenticated
 - **WHEN** any file is formatted in a listing response
 - **THEN** each file entry MUST have `locked: false`
@@ -353,6 +371,7 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** no call to `ILockManager::getLocks()` MUST be attempted
 
 #### Scenario: Listing does not read file contents to probe ownership
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has attached files of varying sizes (including a 2 GB file)
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files`
 - **THEN** the ownership probe MUST use `$file->isReadable()` (a pure permission-bitmask check)
@@ -360,22 +379,26 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** the listing MUST NOT acquire a shared lock on any file during formatting
 
 #### Scenario: Ownership repair still runs when the current user can read the file
+@e2e exclude a direct DB ownership repair inside the files listing; nothing on a page shows it
 - **GIVEN** the current user can read file 42 (bitmask allows `PERMISSION_READ`) but is not recorded as its OpenRegister owner
 - **WHEN** the file is encountered during listing
 - **THEN** the ownership record MUST be repaired via `FileMapper::setFileOwnership($fileId, $userId)` (a direct DB write)
 - **AND** no file bytes MUST be read as part of the repair
 
 #### Scenario: Download all files as archive
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has multiple attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/download`
 - **THEN** all files MUST be returned as a downloadable archive
 
 #### Scenario: Publish a file for public access
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/publish`
 - **THEN** the file MUST be made publicly accessible via a share link
 
 #### Scenario: Delete a file from an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/files/42`
 - **THEN** the file MUST be removed from the object and the filesystem
@@ -385,16 +408,19 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 The system SHALL provide tag management for categorizing objects and files. Tags MUST be retrievable via a dedicated API endpoint and usable for filtering objects across registers and schemas.
 
 #### Scenario: List all tags
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** objects across multiple schemas use tags `urgent`, `pending`, `approved`
 - **WHEN** a GET request is sent to `/api/tags`
 - **THEN** the response MUST return all distinct tags used in the system
 
 #### Scenario: Tags used for object filtering
+@e2e exclude no screen filters objects by tag; only the REST query takes a tag filter
 - **GIVEN** 5 objects are tagged with `urgent`
 - **WHEN** objects are queried with a tag filter
 - **THEN** only objects matching the specified tag MUST be returned
 
 #### Scenario: Tags on files
+@e2e exclude no screen filters an object's files by tag; only the REST query takes a tag filter
 - **GIVEN** a file attached to an object has tag `contract`
 - **WHEN** files are queried with a tag filter
 - **THEN** only files matching the specified tag MUST be returned
@@ -409,6 +435,7 @@ All interaction mutations (note created, note deleted, task created, task comple
 - **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note content in `data`
 
 #### Scenario: Task completion generates audit entry
+@e2e exclude standalone CalDAV task completion has no OpenRegister screen; the Tasks tab drives flow tasks
 - **GIVEN** user `coordinator-1` completes task `Review documents` on object `abc-123`
 - **WHEN** the task status is updated to `completed`
 - **THEN** an audit trail entry SHOULD be created with `action: "task.completed"` and the task summary in `data`
@@ -419,6 +446,7 @@ All interaction mutations (note created, note deleted, task created, task comple
 - **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"` and the file metadata in `data`
 
 #### Scenario: Audit entries are hash-chained
+@e2e exclude hash-chain verification is an auditor/API operation; no screen verifies the chain
 - **GIVEN** interaction audit entries exist for object `abc-123`
 - **WHEN** an auditor verifies the hash chain
 - **THEN** interaction entries MUST participate in the same hash chain as data mutation entries per [audit-trail-immutable](../audit-trail-immutable/spec.md)
@@ -428,24 +456,28 @@ All interaction mutations (note created, note deleted, task created, task comple
 The system SHALL fire typed events via `OCP\EventDispatcher\IEventDispatcher` when interactions occur on objects. These events MUST follow the CloudEvents format defined in [event-driven-architecture](../event-driven-architecture/spec.md) and be consumable by the [notificatie-engine](../notificatie-engine/spec.md) for notification delivery.
 
 #### Scenario: Note creation fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a note is created on object `abc-123`
 - **WHEN** `NoteService::createNote()` succeeds
 - **THEN** an event of type `nl.openregister.object.note.created` SHOULD be dispatched via `IEventDispatcher`
 - **AND** the event payload MUST include the object UUID, note ID, actor ID, and message preview
 
 #### Scenario: Task completion fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a task on object `abc-123` is marked as completed
 - **WHEN** `TaskService::updateTask()` detects a status change to `COMPLETED`
 - **THEN** an event of type `nl.openregister.object.task.completed` SHOULD be dispatched
 - **AND** consuming apps (Procest, Pipelinq) MAY react to update case status or trigger workflows
 
 #### Scenario: File upload fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a file is uploaded to object `abc-123`
 - **WHEN** the file is persisted via `FileService`
 - **THEN** an event of type `nl.openregister.object.file.uploaded` SHOULD be dispatched
 - **AND** the event payload MUST include the object UUID, file ID, filename, and MIME type
 
 #### Scenario: Webhook delivery for interaction events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an external system has subscribed to `nl.openregister.object.note.created` via webhook
 - **WHEN** a note is created
 - **THEN** the event MUST be delivered to the webhook URL as a CloudEvent per [event-driven-architecture](../event-driven-architecture/spec.md)
@@ -455,11 +487,13 @@ The system SHALL fire typed events via `OCP\EventDispatcher\IEventDispatcher` wh
 The system SHALL cascade-delete all linked interactions when an OpenRegister object is deleted. The `ObjectCleanupListener` MUST listen for `ObjectDeletedEvent` and clean up notes via `ICommentsManager::deleteCommentsAtObject()` and tasks via `TaskService::getTasksForObject()` followed by `TaskService::deleteTask()` for each task. Failures on individual cleanup operations MUST be logged as warnings but MUST NOT block the object deletion.
 
 #### Scenario: Delete object with notes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `abc-123` has 5 notes
 - **WHEN** the object is deleted (triggering `ObjectDeletedEvent`)
 - **THEN** all 5 comments with `objectType: "openregister"` and `objectId: "abc-123"` MUST be deleted via `ICommentsManager::deleteCommentsAtObject()`
 
 #### Scenario: Delete object with tasks
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `abc-123` has 2 linked VTODOs
 - **WHEN** the object is deleted
 - **THEN** the `ObjectCleanupListener` MUST query tasks via `TaskService::getTasksForObject()`
@@ -467,6 +501,7 @@ The system SHALL cascade-delete all linked interactions when an OpenRegister obj
 - **AND** log the number of deleted tasks
 
 #### Scenario: Partial cleanup failure does not block deletion
+@e2e exclude needs a task deletion to fail mid-cleanup; cannot be induced from the browser
 - **GIVEN** object `abc-123` has 3 tasks and the second task deletion fails
 - **WHEN** the object is deleted
 - **THEN** the first and third tasks MUST still be deleted
@@ -474,6 +509,7 @@ The system SHALL cascade-delete all linked interactions when an OpenRegister obj
 - **AND** the object deletion MUST proceed
 
 #### Scenario: Delete object with files
+@e2e exclude file cleanup happens in the Nextcloud filesystem after the object is gone; no OpenRegister page shows it
 - **GIVEN** object `abc-123` has 2 attached files
 - **WHEN** the object is deleted
 - **THEN** the linked files SHOULD be cleaned up from the Nextcloud filesystem
@@ -483,11 +519,13 @@ The system SHALL cascade-delete all linked interactions when an OpenRegister obj
 All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same role-based access controls as the parent object. Users MUST have read access to the object to list its interactions, and write access to create or modify interactions. The system MUST use the existing `ObjectService` validation to verify access before performing any interaction operation.
 
 #### Scenario: Unauthorized user cannot create notes
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `viewer-1` has read-only access to object `abc-123`
 - **WHEN** a POST request is sent to create a note
 - **THEN** the API MUST return HTTP 403 or deny the operation per the object's access controls
 
 #### Scenario: Object access validation before interaction
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** any interaction endpoint (notes, tasks, files)
 - **WHEN** a request is received
 - **THEN** the controller MUST first validate the object exists and the user has access via `ObjectService::setRegister()`, `setSchema()`, `setObject()`, and `getObject()`
@@ -508,17 +546,20 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 The system SHALL provide an endpoint that returns a combined, chronologically ordered timeline of all interactions (notes, tasks, files, audit trail entries) for a given object. This enables consuming apps to render a single activity feed per object.
 
 #### Scenario: Retrieve combined timeline
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 3 notes, 2 tasks, and 1 file attachment created at different times
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/timeline`
 - **THEN** the response SHOULD return all 6 interactions merged in reverse chronological order
 - **AND** each entry MUST include a `type` field (`note`, `task`, `file`, `audit`) and a `createdAt` timestamp
 
 #### Scenario: Timeline pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 50 interactions
 - **WHEN** a GET request is sent with `?limit=20&offset=0`
 - **THEN** only the 20 most recent interactions SHOULD be returned
 
 #### Scenario: Timeline filtered by type
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has interactions of mixed types
 - **WHEN** a GET request is sent with `?type=note`
 - **THEN** only note interactions SHOULD be returned
@@ -545,20 +586,19 @@ the surface that can actually answer it.
 - **GIVEN** a task created via OpenRegister's API on object `abc-123`
 - **WHEN** the user opens the Nextcloud Tasks app
 - **THEN** the task MUST appear in the user's calendar with its summary, due date, priority, and status
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: Task edited in Nextcloud Tasks app
+@e2e exclude standalone tasks have no OpenRegister screen; the THEN is read from the API after an edit in the Tasks app
 - **GIVEN** a STANDALONE task linked to object `abc-123` is edited in the Nextcloud Tasks app (e.g., status changed to completed)
 - **WHEN** the task is queried via OpenRegister's API
 - **THEN** the updated status MUST be reflected in the API response
 - **AND** the `X-OPENREGISTER-*` linking properties MUST remain intact
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: X-properties ignored by third-party CalDAV clients
+@e2e exclude behaviour of third-party CalDAV clients, an external system
 - **GIVEN** a third-party CalDAV client syncs the user's calendar
 - **WHEN** it encounters `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, `X-OPENREGISTER-OBJECT`
 - **THEN** the client MUST ignore these properties per RFC 5545 section 3.8.8.2 (non-standard properties)
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: Projected task edited in Nextcloud Tasks app
 - **GIVEN** a projected VTODO for an engine task assigned to the acting user
@@ -578,17 +618,20 @@ the surface that can actually answer it.
 The system SHALL use in-memory filtering for task queries. `TaskService::getTasksForObject()` MUST load calendar objects via `CalDavBackend::getCalendarObjects()`, perform a fast `strpos()` pre-filter for the object UUID, and only parse matching objects with `Sabre\VObject\Reader`. This approach MUST complete within 2 seconds for objects with up to 50 tasks.
 
 #### Scenario: Pre-filter reduces parsing overhead
+@e2e exclude which calendar objects get parsed is internal performance behaviour
 - **GIVEN** a user's calendar has 500 VTODOs but only 3 are linked to object `abc-123`
 - **WHEN** tasks are queried for `abc-123`
 - **THEN** only calendar objects containing the string `abc-123` MUST be parsed with `Sabre\VObject\Reader`
 - **AND** the remaining ~497 objects MUST be skipped via `strpos()` check
 
 #### Scenario: Non-VTODO objects are skipped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the calendar contains VEVENT objects alongside VTODOs
 - **WHEN** tasks are queried
 - **THEN** objects not containing `VTODO` in their data MUST be skipped before parsing
 
 #### Scenario: Performance degradation warning
+@e2e exclude a performance limitation on 10,000+ object calendars; not a page outcome
 - **GIVEN** a user with a very large calendar (10,000+ objects)
 - **WHEN** tasks are queried
 - **THEN** the query MAY take longer than 2 seconds
@@ -599,6 +642,7 @@ The system SHALL use in-memory filtering for task queries. `TaskService::getTask
 All interaction endpoints SHALL follow a consistent sub-resource pattern under the objects URL. This pattern MUST align with the existing files sub-resource endpoints and enable consuming apps to discover all available interactions for an object.
 
 #### Scenario: Consistent URL structure
+@e2e exclude REST URL structure of the interaction endpoints; no screen shows it
 - **GIVEN** the base object URL `/api/objects/{register}/{schema}/{id}`
 - **THEN** interaction endpoints MUST follow this pattern:
   - Notes: `GET|POST .../notes`, `DELETE .../notes/{noteId}`
@@ -606,11 +650,13 @@ All interaction endpoints SHALL follow a consistent sub-resource pattern under t
   - Files: `GET|POST .../files`, `GET|PUT|DELETE .../files/{fileId}`
 
 #### Scenario: CORS headers on all interaction endpoints
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a cross-origin request to any interaction endpoint
 - **WHEN** the request is processed
 - **THEN** the response MUST include appropriate CORS headers following existing OpenRegister CORS patterns
 
 #### Scenario: Content-Type for all responses
+@e2e exclude Content-Type and list envelope of the REST responses; no screen shows them
 - **GIVEN** any interaction endpoint
 - **WHEN** a response is returned
 - **THEN** the Content-Type MUST be `application/json`
@@ -642,6 +688,7 @@ task's assignee is a resolved identity, and the aggregate is already scoped
 to the caller. On error it MUST return HTTP 500 with an `error` message.
 
 #### Scenario: List all of the current user's tasks
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user with engine tasks assigned to them and pooled to their groups
 - **WHEN** a GET request is sent to `/api/tasks`
 - **THEN** the response MUST list those tasks, resolved from `IUserSession::getUser()->getUID()`
@@ -650,25 +697,24 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - @e2e the user-wide task aggregate lists engine tasks
 
 #### Scenario: Filter the aggregate by status and assignee
+@e2e exclude status/assignee query handling of /api/tasks; no screen sends these parameters
 - **GIVEN** a GET request to `/api/tasks?status=active&assignee=jan`
 - **WHEN** the controller reads the parameters
 - **THEN** the lifecycle state filter MUST be applied by the inbox query
 - **AND** the reported total MUST be the total matching the filter, not the number of rows returned
 - **AND** `assignee` MUST NOT be honoured as a filter: the aggregate is already scoped to the caller, and a free-text assignee filter over description prose no longer exists
-- @e2e exclude covered by TasksController unit tests
 
 #### Scenario: Aggregate pagination caps the limit
+@e2e exclude the 200 _limit cap of /api/tasks; no screen requests more than a page
 - **GIVEN** a GET request to `/api/tasks?_limit=500`
 - **WHEN** the controller computes the limit
 - **THEN** the effective limit MUST be capped at 200
-- @e2e exclude covered by TasksController unit tests
 
 #### Scenario: The aggregate does not leak another user's tasks
 - **GIVEN** a GET request to `/api/tasks` carrying a parameter naming another user
 - **WHEN** the request is processed
 - **THEN** the response MUST contain only the session user's visible tasks
 - **AND** the reported total MUST NOT include tasks the caller may not see
-- @e2e exclude covered by TasksController authorization unit tests
 
 ### Requirement: Deck Card Linkage on Objects
 
@@ -682,22 +728,26 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 `ObjectService` before delegating to `DeckCardService`.
 
 #### Scenario: List Deck cards for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Deck app is installed and object `abc-123` exists
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/deck`
 - **THEN** the controller MUST validate the object and return `DeckCardService::getCardsForObject()` results
 
 #### Scenario: Create or link a Deck card to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Deck app is installed and object `abc-123` exists
 - **WHEN** a POST request supplies card link/create data
 - **THEN** `DeckCardService::linkOrCreateCard()` MUST be invoked and the link returned with HTTP 201
 - **AND** a duplicate link MUST return HTTP 409, a missing target MUST return HTTP 404
 
 #### Scenario: Reverse lookup objects on a board
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Deck app is installed
 - **WHEN** a GET request is sent for objects linked to a board id
 - **THEN** the response MUST return `{"results": [...], "total": N}` from `DeckCardService::getObjectsForBoard()`
 
 #### Scenario: Deck app not installed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Nextcloud Deck app is not installed
 - **WHEN** any `DeckController` endpoint is called
 - **THEN** the response MUST be HTTP 501 with `code: "APP_NOT_AVAILABLE"`
@@ -707,6 +757,7 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 `EndpointService` MUST act as the runtime dispatcher behind the dynamic endpoint surface, routing an endpoint to a target-type-specific handler (`view`, `agent`, `webhook`, `register`, `schema`) and returning a uniform result shape `{success, statusCode, response, error?}`. A test entry point MUST allow executing an endpoint with supplied test data without a real inbound request.
 
 #### Scenario: Route by target type
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an `Endpoint` with a `targetType`
 - **WHEN** `executeEndpoint()` runs
@@ -714,6 +765,7 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 - **AND** an unknown target type MUST return `{success: false, statusCode: 400, error: "Unknown target type: ..."}`
 
 #### Scenario: A target type without a dispatcher answers 501 and cannot be stored (#1851)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the target types `view`, `webhook`, `register` and `schema`, which have no dispatcher yet
 - **WHEN** an endpoint of one of them runs
@@ -722,6 +774,7 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 - **AND** an endpoint that already has one of them MAY still be edited
 
 #### Scenario: Test an endpoint with supplied data
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an endpoint and an optional `testData` array
 - **WHEN** `testEndpoint()` runs
@@ -730,6 +783,7 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 - **AND** any thrown exception MUST be caught, logged, and surfaced as `{success: false, statusCode: 500, error: <message>}`
 
 #### Scenario: Agent endpoint executes an AI agent
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an endpoint with `targetType: agent` and a `targetId` resolving to an agent
 - **WHEN** `executeAgentEndpoint()` runs
@@ -741,6 +795,7 @@ Object-scoped operations MUST validate the object exists (HTTP 404 otherwise) vi
 Endpoint execution MUST be gated by group-based access control and MUST persist an execution log entry for audit and debugging.
 
 #### Scenario: Group-based access control
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an endpoint with a configured `groups` list
 - **WHEN** `canExecuteEndpoint()` evaluates the current user
@@ -749,6 +804,7 @@ Endpoint execution MUST be gated by group-based access control and MUST persist 
 - **AND** an authenticated user MUST be allowed when the endpoint declares no groups, or when the user belongs to at least one of the endpoint's groups; otherwise access MUST be denied
 
 #### Scenario: Execution call is logged with a TTL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** any endpoint execution
 - **WHEN** `logEndpointCall()` runs
@@ -789,7 +845,6 @@ The object query SHALL accept `_recent=true`, returning the current user's viewe
 - **GIVEN** a user who opened three cases, one of them with status `open`
 - **WHEN** the index page queries with `_recent=true` and `status=open`
 - **THEN** only that open case is returned
-- @e2e exclude {composition with a property filter is the generic `_ids` restriction; covered by SearchQueryHandlerPersonalLensesTest and the favourites e2e composition test}
 
 ### Requirement: An edited note keeps what it said before and who changed it
 
@@ -812,7 +867,6 @@ edit with HTTP 423.
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
-- @e2e exclude {nothing sets the verb yet: the lock ships with notes-leaf-rich-text-lock-export. Asserted in tests/Unit/Service/NoteServiceTest.php::testALockedNoteRefusesTheEditAndWritesNoVersion}
 
 #### Scenario: a colleague with update cannot rewrite another's note
 
@@ -827,6 +881,7 @@ Every note edit SHALL write an audit entry on the object naming the note and
 the editor. Deleting a note SHALL delete its versions.
 
 #### Scenario: the trail records the edit, not the text
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an edited note
 - **WHEN** the object's audit trail is read
@@ -845,6 +900,7 @@ The system SHALL let a user who may read an object follow it and unfollow it, st
 - `@e2e tests/e2e/ci/object-watchers.spec.ts`
 
 #### Scenario: a user without read cannot watch
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an object the user may not read
 - **WHEN** the user calls the watch endpoint
@@ -863,6 +919,7 @@ The system SHALL let a user who may read an object follow it and unfollow it, st
 The object query SHALL accept `_watching=true` returning the current user's followed objects, resolved inside the query as an `EXISTS` on the follow table so the page, the total and the facets see one restriction. An anonymous caller SHALL get an empty page. `GET .../watchers` SHALL list an object's followers, whatever their notification setting, for a user with `update`, without anybody's notification setting; a user with `manage` SHALL be able to add or remove another user, and any follower SHALL be able to remove themselves.
 
 #### Scenario: a team lead lists who follows a case
+@e2e exclude no screen lists an object's watchers
 
 - **GIVEN** a case followed by two users, one of them with notifications off, and a team lead with `update`
 - **WHEN** the team lead lists the watchers
@@ -870,18 +927,18 @@ The object query SHALL accept `_watching=true` returning the current user's foll
 - `@e2e tests/e2e/ci/object-watchers.spec.ts` and tests/integration/openregister-object-watchers.postman_collection.json
 
 #### Scenario: the lens is resolved in the query
+@e2e exclude internal query rewrite (_watchingFor instead of _ids); the page sees only the filtered list
 
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
-- @e2e exclude {query construction; asserted by SearchQueryHandlerWatchingLensTest}
 
 #### Scenario: the lens is resolved in the query
+@e2e exclude internal query rewrite (_watchingFor instead of _ids); the page sees only the filtered list
 
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
-- @e2e exclude {query construction; asserted by SearchQueryHandlerWatchingLensTest}
 
 ### Requirement: Deleting an object removes its watchers
 
@@ -921,7 +978,6 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - **WHEN** each queries `_recent=true`
 - **THEN** each sees only the cases they opened themselves
 - **AND** a request carrying `_recentViews`, `_recentFor` or `_recentLens` cannot change that
-- @e2e exclude {per-user separation is asserted by the existing per-user e2e test; the stripping of forged keys by SearchQueryHandlerPersonalLensesTest}
 
 ### Requirement: The recent lens says why it is empty
 
@@ -933,7 +989,6 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** a user queries `_recent=true`
 - **THEN** the page is empty
 - **AND** `@self.lenses.recent` is `{"available": false, "reason": "audit-trail-disabled"}`
-- @e2e exclude {switching the instance audit setting would disturb every other e2e spec running against the shared instance; covered by ReadHistoryServiceTest and SearchQueryHandlerPersonalLensesTest}
 
 #### Scenario: an anonymous caller
 
@@ -941,7 +996,6 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** the caller queries `_recent=true`
 - **THEN** the page is empty, never the whole register
 - **AND** `@self.lenses.recent.reason` is `anonymous`
-- @e2e exclude {an anonymous object list is usually refused before the lens runs; the lens answer is covered by ReadHistoryServiceTest and SearchQueryHandlerPersonalLensesTest}
 
 ### Requirement: Only a person opening an object counts as recently opened
 
@@ -961,14 +1015,13 @@ The `_recent` lens SHALL count an audit `read` row only when its cause is `perso
 - **WHEN** the file controller checks the user may read A
 - **THEN** A is not on the user's `_recent=true` page
 - **AND** the audit trail holds the guard's `read` row for A with cause `lookup`
-- @e2e exclude {asserted from the caller in RecentLensLookupCallSitesTest; an e2e upload would also open the record page}
 
 #### Scenario: a read inside an import keeps its cause
+@e2e exclude the read cause stamped inside an import is an internal audit column
 
 - **GIVEN** an import running with cause `import`
 - **WHEN** code inside it reads an object through a lookup site
 - **THEN** the `read` row carries cause `import`, not `lookup`
-- @e2e exclude {ambient frame behaviour; covered by WriteCauseTest}
 
 ### Requirement: Cross-table searches honour the recent lens like one schema
 
@@ -1003,11 +1056,11 @@ A `_recent=true` search over several schemas or registers, and one over no regis
 The upgrade that ships this change SHALL move every favourite into the follow table with notifications off and SHALL then drop the favourites table. When a user had both starred and followed an object, the follow SHALL keep notifications on.
 
 #### Scenario: a favourite survives the upgrade as a quiet follow
+@e2e exclude a database migration on upgrade
 
 - **GIVEN** a user who starred case A and both starred and followed case B
 - **WHEN** the instance upgrades
 - **THEN** the user follows A with notifications off and B with notifications on, and `openregister_favourites` no longer exists
-- @e2e exclude {an upgrade step has no HTTP surface; asserted by Version1Date20261009130000Test}
 
 ### Requirement: Being assigned an object follows it with notifications on
 
@@ -1021,11 +1074,11 @@ When a create or update sets the property a schema marks `x-openregister-role: a
 - @e2e exclude {an event listener; asserted by AssigneeFollowListenerTest::testANewAssigneeFollowsWithNotificationsOn}
 
 #### Scenario: a group in the assignee property is not a follower
+@e2e exclude asserts the absence of a follow row for a group principal; no screen lists follows per principal
 
 - **GIVEN** the same schema
 - **WHEN** a case is saved with `assignee` set to the group id `behandelaars`
 - **THEN** no follow is written
-- @e2e exclude {asserted by AssigneeFollowListenerTest::testAValueThatIsNotAUserIsSkipped}
 
 ### Requirement: A list renders each extended object once
 
@@ -1037,6 +1090,7 @@ when each row rendered it. An extend that reaches further into the extended
 object (`caseType.status`, `all`) SHALL still render per row.
 
 #### Scenario: 100 cases of one case type
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** 100 cases that all reference the same case type
 - **WHEN** a client reads `GET /api/objects/{register}/case?_limit=100&_extend[]=caseType`
@@ -1044,6 +1098,7 @@ object (`caseType.status`, `all`) SHALL still render per row.
 - **AND** the case type was rendered once for that answer
 
 #### Scenario: A further extend still follows each row
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** cases whose status references a next status
 - **WHEN** a client reads the list with `_extend[]=status&_extend[]=status.next`
@@ -1059,6 +1114,7 @@ with 422. Every note returned SHALL carry `parentId`, null for a top-level
 note, and `replyCount`.
 
 #### Scenario: a colleague answers a question on a case
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a case handler who can read case `Z-2026-014`, with a note "Is the permit attached?" from a colleague
 - **WHEN** the handler calls `POST /api/objects/zaken/zaak/{id}/notes` with `message: "Yes, see the files tab"` and the note's id as `parentId`
@@ -1066,6 +1122,7 @@ note, and `replyCount`.
 - **AND** `GET .../notes` returns the question with `replyCount` 1 and the reply with the question's id as `parentId`
 
 #### Scenario: a reply cannot point at another record's note
+@e2e exclude only a crafted request can name another record's note as parentId; the Reply action always targets this record
 
 - **GIVEN** a note on case `Z-2026-015`
 - **WHEN** the handler posts a reply on case `Z-2026-014` with that note's id as `parentId`
@@ -1091,6 +1148,7 @@ as membership. An entry served to nobody SHALL NOT be counted in a badge or
 a total.
 
 #### Scenario: a custodian reads an entry for the custodian group
+@e2e exclude no screen sets audienceGroups, and a group-member reader needs a second user
 
 - **GIVEN** an entry on a case with `audienceGroups: ["vertrouwenspersonen"]`
 - **WHEN** a member of `vertrouwenspersonen` with read on the case opens its timeline
@@ -1103,11 +1161,11 @@ a total.
 - **THEN** the entry is in none of them and no count includes it
 
 #### Scenario: an entry for named groups cannot be public
+@e2e exclude no screen writes audienceGroups or visibility; only a crafted request reaches the 400
 
 - **GIVEN** a request that writes a note with `audienceGroups` and `visibility: public`
 - **WHEN** it is sent
 - **THEN** the response is 400 and nothing is written
-- @e2e exclude {validation, covered by unit tests when built}
 
 ### Requirement: A timeline entry has a kind that declares its own fields and follow-up (REQ-TER-001)
 
@@ -1118,18 +1176,21 @@ with who closed it and when. An entry with no kind SHALL behave as a plain
 note.
 
 #### Scenario: a contact moment carries a channel and a direction
+@e2e exclude no screen writes or shows timeline entry kinds
 
 - **GIVEN** a kind `contactmoment` declaring `channel` and `direction`
 - **WHEN** an entry of that kind is written with both values
 - **THEN** reading the entry returns them, validated
 
 #### Scenario: a callback is open until somebody closes it
+@e2e exclude no screen writes or closes entry-kind follow-ups
 
 - **GIVEN** a kind declaring a follow-up state
 - **WHEN** an entry of that kind is created and later closed
 - **THEN** the entry reads done, with the closer and the time
 
 #### Scenario: an entry with no kind is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a note written with no kind
 - **WHEN** it is read
@@ -1144,23 +1205,25 @@ rendered entry and SHALL be readable by anyone who may read the entry. The
 detected language of an inbound message SHALL be recorded on the entry.
 
 #### Scenario: four entries out of three hundred are found first
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a timeline of three hundred entries with four pinned
 - **WHEN** it is read
 - **THEN** the four come first, each naming who pinned it
 
 #### Scenario: a disputed arrival date is settled by the headers
+@e2e exclude no screen reads an inbound message's raw source
 
 - **GIVEN** an entry created from an inbound e-mail
 - **WHEN** a reader who may read the entry asks for the source
 - **THEN** the raw message with its headers is returned
 
 #### Scenario: the arrival language is on the entry
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an inbound message written in Polish
 - **WHEN** the entry is read
 - **THEN** the detected language is recorded on it
-- @e2e exclude {detection library, covered by unit tests}
 
 ### Requirement: An administered reference pattern links a short code from any text (REQ-TER-003)
 
@@ -1171,6 +1234,7 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
+@e2e exclude no screen declares reference patterns and the notes tab does not linkify codes
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"
@@ -1181,7 +1245,6 @@ reference.
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
 - **THEN** it renders as plain text
-- @e2e exclude {asserts the absence of instance-wide configuration, which a shared CI instance where other specs declare patterns cannot provide; covered by ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing}
 
 ### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
 
@@ -1192,12 +1255,14 @@ a group, and insertable into an entry with the same variable substitution
 message templates use.
 
 #### Scenario: one afstemmingsverslag on two cases
+@e2e exclude no screen writes one note to several related objects
 
 - **GIVEN** two related objects
 - **WHEN** one note is written to both
 - **THEN** each holds an entry with the same text, and each names the other
 
 #### Scenario: a standard answer is inserted, not retyped
+@e2e exclude no screen administers or inserts canned text blocks
 
 - **GIVEN** an administered canned text block scoped to a schema
 - **WHEN** a handler inserts it into an entry on an object of that schema
@@ -1231,18 +1296,21 @@ collection SHALL stay registered, and comments stored under it SHALL keep
 resolving.
 
 #### Scenario: a comment on a zaak is filed under the zaak app
+@e2e exclude per-app comments collection registration needs a claiming app; the notes tab does not show the collection
 
 - **GIVEN** an app claiming a register and schema
 - **WHEN** a comment is created on one of its objects through its collection
 - **THEN** it is accepted and attributed to that app
 
 #### Scenario: a foreign object is refused by an app's collection
+@e2e exclude the per-app collection's validation closure only meets a crafted comment for a foreign object
 
 - **GIVEN** the same collection
 - **WHEN** a comment names an object outside that app's claimed pairs
 - **THEN** the validation closure refuses it
 
 #### Scenario: existing comments still resolve
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** comments stored under the `openregister` collection
 - **WHEN** they are read
@@ -1276,21 +1344,18 @@ OpenRegister's record page SHALL show, beside the record's title, one Follow con
 - **GIVEN** a record the user may read and does not follow
 - **WHEN** the user clicks Follow and then turns notifications off
 - **THEN** `PUT .../watch` is sent with `{"notify": false}`, the control shows following without notifications, and a reload of the page still shows that
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/record-star-follow-and-unread.spec.ts}
 
 #### Scenario: a failed follow does not pretend
 
 - **GIVEN** a record the user may read
 - **WHEN** the user clicks Follow and the watch route answers with an error
 - **THEN** the toggle returns to not following and the page shows the server's message
-- @e2e exclude {specified only; covered by the component test of the toggle with a failing request}
 
 #### Scenario: following a record whose schema notifies nobody says so
 
 - **GIVEN** a record whose schema has no notification rule that targets watchers
 - **WHEN** the user hovers the Follow toggle
 - **THEN** the toggle says that following adds the record to the Following list and sends no change notifications
-- @e2e exclude {covered by `recordFollow.spec.js` and `ObjectDetails.follow.spec.js` (task 2.1, D-4)}
 
 ### Requirement: The Tables page filters on following and recent
 
@@ -1301,33 +1366,32 @@ The Tables page SHALL offer quick filters Following and Recent that add `_watchi
 - **GIVEN** a user who follows three records of a schema, two of them with status `open` and one of those quietly
 - **WHEN** the user filters the Tables page on that schema with status `open` and turns on Following
 - **THEN** the list shows exactly those two records and the total says 2
-- @e2e exclude {specified only; task 3.1 covers it}
 
 ### Requirement: The record read says whether the reader may change who follows it
 
 When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manage` next to `update`: true exactly when the caller may change another user's following (the owner or an administrator, decided by the same `ObjectScopeResolver::admitsUnconditionally` call `WatcherService::requireManage` makes), never derived from the schema's RBAC rules (ADR-010 Rule 4), and false when the decision cannot be taken.
 
 #### Scenario: the owner may add a colleague
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a record owned by `annemarie`
 - **WHEN** `annemarie` reads it with `_extend=@self.can`
 - **THEN** `@self.can` is `{"update": true, "manage": true}`
-- @e2e exclude {backend marker; covered by a unit test on RenderObject and the Newman request in task 1.3}
 
 #### Scenario: an editor who does not own the record may not
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a record owned by `annemarie` that `jan` may update through the schema's RBAC rules
 - **WHEN** `jan` reads it with `_extend=@self.can`
 - **THEN** `@self.can.update` is true and `@self.can.manage` is false
 - **AND** `PUT .../watchers/piet` by `jan` answers 403
-- @e2e exclude {backend marker; covered by a unit test that runs the marker and the endpoint against one fixture}
 
 #### Scenario: no extend, no marker
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** any record
 - **WHEN** it is read without `_extend=@self.can`
 - **THEN** the response carries no `@self.can`
-- @e2e exclude {backend marker; covered by a unit test on RenderObject}
 
 ### Requirement: A note carries a visibility, internal by default
 
@@ -1337,25 +1401,24 @@ a user with `update` on the object SHALL set or change it, and a change SHALL
 write an audit entry on the object naming the note and both values.
 
 #### Scenario: a note written without the flag is internal
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a note created with only a message
 - **WHEN** it is read
 - **THEN** `visibility` is `internal`
-- @e2e exclude {default, covered by NoteService unit tests}
 
 #### Scenario: making a note public is audited
+@e2e exclude the notes tab has no visibility control; only the REST API sets it
 
 - **GIVEN** an internal note and a user with `update`
 - **WHEN** the user sets `visibility` to `public`
 - **THEN** the object's audit trail gains an entry naming the note, `internal` and `public`
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/timeline-visibility.spec.ts when the toggle ships}
 
 #### Scenario: a reader cannot flip the flag
 
 - **GIVEN** a user with `read` but not `update` on the object
 - **WHEN** the user tries to set `visibility`
 - **THEN** the response is 403 and the note is unchanged
-- @e2e exclude {RBAC guard, covered by unit tests}
 
 ### Requirement: Notes accept a bounded Markdown subset rendered sanitised
 
@@ -1369,7 +1432,6 @@ SHALL offer its editor; otherwise a Markdown textarea.
 - **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
 - **WHEN** the note is rendered on the object
 - **THEN** the heading "Contact" renders as a heading and the script tag appears as escaped text
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/notes-leaf-lock.spec.ts when the leaf ships}
 
 ### Requirement: A note can be locked and a locked note is immutable
 
@@ -1383,14 +1445,12 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
-- @e2e exclude {the guard is covered by unit tests on NoteService}
 
 #### Scenario: a reader cannot lock
 
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
 - **THEN** the request is refused with 403
-- @e2e exclude {authorization is covered by unit tests on NoteService}
 
 ### Requirement: An object's notes export as a journal sheet
 
@@ -1399,11 +1459,11 @@ with author, time and lock state, as a PDF through the existing PDF export
 format and as Markdown.
 
 #### Scenario: the sheet lists notes in order with their lock state
+@e2e exclude no screen offers the journal-sheet export
 
 - **GIVEN** an object with three notes of which the second is locked
 - **WHEN** the journal sheet is exported as Markdown
 - **THEN** the document lists the three notes in chronological order and marks the second as locked with the locker's name
-- @e2e exclude {export contents are covered by unit tests on the exporter}
 
 ## Non-Functional Requirements
 

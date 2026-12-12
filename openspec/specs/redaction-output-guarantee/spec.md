@@ -20,14 +20,12 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **THEN** the name does not appear, and the anonymise response carried `verification.verdict` `clean` with seven routes checked
 
 #### Scenario: an incremental update that kept the original is caught
-<!-- @e2e exclude The check reads produced bytes; covered by PHPUnit RedactionIrreversibilityVerifierTest::testAnIncrementalUpdateKeepingTheValueIsLeaking with a fixture per route. -->
 
 - **GIVEN** an output PDF whose earlier revision still holds the name
 - **WHEN** it is verified
 - **THEN** the verdict is `leaking`, naming the route `incremental_update` and a count of one
 
 #### Scenario: an unreadable copy is not clean
-<!-- @e2e exclude Covered by PHPUnit RedactionIrreversibilityVerifierTest::testUnparsableBytesAreUnverifiable and testNoValuesIsUnverifiable. -->
 
 - **GIVEN** written bytes that cannot be parsed, or an empty list of redacted values
 - **WHEN** they are verified
@@ -39,7 +37,6 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **THEN** publication is refused with a message naming the verdict and the routes, and the file has no public share
 
 #### Scenario: a new output mode cannot pass by omission
-<!-- @e2e exclude Suite wiring; covered by PHPUnit OutputModeCoverageTest::testEveryOutputModeHasAVerifierEntry. -->
 
 - **GIVEN** an output mode added without a verifier entry
 - **WHEN** the suite runs
@@ -55,21 +52,18 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **THEN** the request is refused, no `_anonymized` file is written, and the message says the document must be checked first
 
 #### Scenario: a direct service call is gated too
-<!-- @e2e exclude opencatalogi's call shape; covered by PHPUnit ReviewGateTest::testADirectServiceCallIsRefusedWithoutWriting, asserting the document processing handler is never reached. -->
 
 - **GIVEN** the setting on and an unreviewed file
 - **WHEN** another app calls `FileService::anonymizeDocument()` directly, as opencatalogi's `DocumentRedactor` does
 - **THEN** it is refused by the same rule and nothing is written
 
 #### Scenario: re-detecting with a different finding needs a new check
-<!-- @e2e exclude Covered by PHPUnit ReviewGateTest::testADifferentRunMakesTheMarkStale and testTheSameFindingsInAnotherOrderKeepTheMark. -->
 
 - **GIVEN** a document checked by `j.devries` on 2026-10-01
 - **WHEN** detection is re-run and finds one name more
 - **THEN** output is refused again, saying it was checked by `j.devries` on 2026-10-01 before the detection changed
 
 #### Scenario: an app token cannot check a document
-<!-- @e2e exclude Covered by PHPUnit ReviewMarkControllerTest::testASystemOrTokenCallerCannotSetAMark. -->
 
 - **GIVEN** a call without a user session, or with a machine credential
 - **WHEN** it posts a review mark
@@ -124,7 +118,6 @@ For PDF, DOCX, ODT, XLSX and PPTX, title, subject, keywords, description and tex
 - **THEN** the original stays and the run reports it as held
 
 #### Scenario: by default nothing is deleted
-<!-- @e2e exclude Covered by PHPUnit OriginalRetentionJobTest::testKeepSchedulesNothing. -->
 
 - **GIVEN** the default setting `keep`
 - **WHEN** a redacted copy is published

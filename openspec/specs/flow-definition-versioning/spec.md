@@ -34,7 +34,6 @@ deprecated one.
 - **WHEN** the flow is first saved
 - **THEN** its lifecycle status MUST be `draft` and its version MUST be `1`
 - **AND** no published version MUST exist for it
-- @e2e exclude persistence contract — covered by flow lifecycle unit tests
 
 #### Scenario: Publishing a new version deprecates its predecessor
 
@@ -44,7 +43,6 @@ deprecated one.
 - **THEN** version 3 MUST become `published` and version 2 MUST become
   `deprecated` in the same transaction
 - **AND** the flow MUST still have exactly one `published` version
-- @e2e exclude transactional lifecycle rule — covered by lifecycle guard unit
   tests
 
 #### Scenario: A published flow can be disabled without being deprecated
@@ -54,7 +52,6 @@ deprecated one.
 - **THEN** the published version MUST remain `published`
 - **AND** new triggers MUST NOT queue runs, for the reason "disabled", not
   "deprecated"
-- @e2e exclude flag orthogonality — covered by unit tests
 
 ### Requirement: A published version is immutable, and editing produces a new draft
 
@@ -79,7 +76,6 @@ version, and SHALL NOT affect any run.
   reason naming the lifecycle state
 - **AND** the stored graph MUST be byte-identical to what it was before the
   request
-- @e2e exclude API contract — covered by controller tests and Newman
 
 #### Scenario: Creating a draft leaves the published version serving
 
@@ -88,7 +84,6 @@ version, and SHALL NOT affect any run.
 - **THEN** version 4 MUST remain `published`
 - **AND** runs queued by that trigger while version 5 is still a draft MUST
   be pinned to version 4
-- @e2e exclude lifecycle + pinning interaction — covered by integration tests
 
 ### Requirement: A run is pinned to a definition version when it is queued
 
@@ -116,7 +111,6 @@ of a published version wherever runs are listed.
 - **GIVEN** a flow with published version 3
 - **WHEN** an object trigger queues a run
 - **THEN** the run record MUST carry version 3
-- @e2e exclude persistence contract — covered by queue-path unit tests
 
 #### Scenario: Publishing a new version does not move a queued run
 
@@ -132,7 +126,6 @@ of a published version wherever runs are listed.
   version 3 has a node with no outgoing edge
 - **WHEN** a trigger queues a run
 - **THEN** the run MUST be accepted and pinned to version 2
-- @e2e exclude preflight scoping — covered by dead-end unit tests
 
 ### Requirement: A run advances against its pinned version, never the live definition
 
@@ -156,7 +149,6 @@ the document being walked, for as long as the pinned version exists.
 - **WHEN** the signal arrives fourteen days later and the run is advanced
 - **THEN** the run MUST resume against version 1
 - **AND** its marking MUST resolve without a dangling place
-- @e2e exclude long-suspension behaviour — covered by advancer integration
   tests with a clock double
 
 #### Scenario: Two versions of one flow advance in the same batch
@@ -166,7 +158,6 @@ the document being walked, for as long as the pinned version exists.
 - **WHEN** a single worker pass advances both
 - **THEN** each MUST execute the graph of its own version
 - **AND** neither MUST observe the other's nodes or edges
-- @e2e exclude resolver cache keying — covered by locator unit tests
 
 ### Requirement: A run whose pinned version is gone fails loudly and is never re-pointed
 
@@ -193,7 +184,6 @@ never sit in the queue indefinitely being retried.
 - **THEN** the run MUST end in a failed state
 - **AND** its error MUST name both the flow and version 2
 - **AND** it MUST NOT have executed any node of any other version
-- @e2e exclude failure path — covered by advancer unit tests
 
 #### Scenario: A newer version is not a substitute
 
@@ -202,7 +192,6 @@ never sit in the queue indefinitely being retried.
 - **WHEN** the run is advanced
 - **THEN** the run MUST fail
 - **AND** it MUST NOT be re-pinned to the newer version
-- @e2e exclude no-fallback rule — covered by advancer unit tests
 
 ### Requirement: A sub-flow call pins the child run at call time
 
@@ -225,7 +214,6 @@ fall back to that flow's draft.
 - **AND** C's published version is 7
 - **WHEN** the sub-flow step executes
 - **THEN** the child run MUST be pinned to C version 7
-- @e2e exclude sub-flow pinning — covered by sub-flow node unit tests
 
 #### Scenario: A child with only a draft refuses the call
 
@@ -234,7 +222,6 @@ fall back to that flow's draft.
 - **THEN** the step MUST fail with a reason naming the flow and its draft
   state
 - **AND** the draft MUST NOT have been executed
-- @e2e exclude sub-flow refusal — covered by sub-flow node unit tests
 
 ### Requirement: Trigger matching answers which flow; the queue path answers which version
 
@@ -253,7 +240,6 @@ them. A draft's trigger nodes SHALL NOT match anything.
   version 2 that adds an object-updated trigger
 - **WHEN** an object of that schema is updated
 - **THEN** no run MUST be queued
-- @e2e exclude trigger index scoping — covered by trigger service unit tests
 
 #### Scenario: Publishing swaps the trigger set atomically
 
@@ -262,7 +248,6 @@ them. A draft's trigger nodes SHALL NOT match anything.
 - **WHEN** version 2 is published
 - **THEN** writes to schema B MUST queue runs pinned to version 2
 - **AND** writes to schema A MUST NOT queue runs
-- @e2e exclude trigger rebuild — covered by integration tests
 
 ### Requirement: The upgrade leaves nothing in flight unresolvable
 
@@ -344,7 +329,6 @@ timers whose node changed with reason `migrated`.
 - **GIVEN** a run parked on user task `review` under version 2 and a version 3 that renamed it `assess`
 - **WHEN** the run is migrated to version 3 with mapping `{review: assess}` and a reason
 - **THEN** the run reads version 3 with its token on `assess`, the task keeps its assignee, and the log holds a `migrated` entry
-- @e2e exclude {proposal only; task 4.1 adds tests/e2e/ci/run-migration.spec.ts when the action ships}
 
 #### Scenario: a removed node without a mapping refuses the migration
 
@@ -358,7 +342,6 @@ timers whose node changed with reason `migrated`.
 - **GIVEN** a valid migration request with `dryRun: true`
 - **WHEN** it is sent
 - **THEN** the response carries the resulting marking and the run still reads its old version
-- @e2e exclude {dry run, covered by unit tests}
 
 ### Requirement: Runs can be migrated in bulk per version
 
@@ -371,7 +354,6 @@ skip and name every run that fails validation, and SHALL report per run.
 - **GIVEN** forty-one runs on version 2, one of them parked on an unmapped removed node
 - **WHEN** the bulk migration runs
 - **THEN** forty runs read version 3 and the report names the one that was skipped with its place
-- @e2e exclude {bulk path, covered by unit tests}
 
 ### Requirement: A changed shipped flow is published as the next version
 
@@ -396,7 +378,6 @@ SHALL NOT abort the import, and the previous version SHALL keep serving.
 - **GIVEN** a shipped flow whose published version names the person who published it
 - **WHEN** the app is upgraded with a changed declaration
 - **THEN** no version is published and the person's version keeps serving
-- @e2e exclude {app upgrade re-import with no user action; PHPUnit FlowShippedUpdatePublishTest::testAVersionAPersonPublishedIsLeftAlone and ::testAnOpenDraftIsLeftAlone}
 
 #### Scenario: Nothing changed
 

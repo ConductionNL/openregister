@@ -26,21 +26,18 @@ it.
 - **GIVEN** a page flagged `config.mode: "public"` whose route is `/cases/:id`
 - **WHEN** the declared routes are read
 - **THEN** the page is not among them
-- @e2e exclude {a manifest reading, asserted in PublicPageResolverTest}
 
 #### Scenario: the prefix alone opens nothing
 
 - **GIVEN** a page on `/public/report` carrying no public mode
 - **WHEN** the declared routes are read
 - **THEN** the page is not among them
-- @e2e exclude {a manifest reading, asserted in PublicPageResolverTest}
 
 #### Scenario: an app that does not ask keeps the old route table
 
 - **GIVEN** `Routes::standard()` called without the public flag
 - **WHEN** the route names are read
 - **THEN** no public page route is present
-- @e2e exclude {route table assertion, covered by the unit test}
 
 ### Requirement: An undeclared path keeps the login (REQ-PUB-002)
 
@@ -62,7 +59,6 @@ The SPA catch-all route SHALL remain authenticated.
 - **GIVEN** an app whose manifest is not valid JSON
 - **WHEN** a declared path is asked for
 - **THEN** nothing is declared and the caller keeps the login
-- @e2e exclude {filesystem fault injection, covered by the unit test}
 
 #### Scenario: the catch-all still asks for an account
 
@@ -89,4 +85,3 @@ same projection as the access link.
 - **GIVEN** a public timeline entry written by an employee
 - **WHEN** an anonymous caller reads the record
 - **THEN** the message is served and `actorId`, `editedBy`, `editedByDisplayName` and `isCurrentUser` are absent
-- @e2e exclude {a public timeline entry needs an access link fixture; asserted in PublicTimelineTest::testANoteLeavesWithoutItsAuthor}

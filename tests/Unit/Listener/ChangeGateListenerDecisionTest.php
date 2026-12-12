@@ -32,6 +32,9 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\TaskSeparationOfDutiesException;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
+use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
+use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -42,6 +45,7 @@ use OCA\OpenRegister\Service\Task\ResolvedChain;
 use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskSequenceServiceInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -76,8 +80,19 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  * @uses \OCA\OpenRegister\Service\Object\DraftFinder
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
+ * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
  */
 class ChangeGateListenerDecisionTest extends TestCase {
+
+	/**
+	 * How often the gate reads the schema before the chain is compiled.
+	 *
+	 * @var int
+	 */
+	private const GATE_SCHEMA_READS = 1;
 
 	/** @var DraftVersionMapper&MockObject */
 	private DraftVersionMapper $draftVersions;
@@ -133,19 +148,22 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$groups->method('getUserGroupIds')->willReturn(['clerks']);
 
 		return new ChangeGateListener(
-			$this->schemas,
-			new DraftFinder(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-				versionRows: $this->draftVersions
+			new ChangeGateRecords(
+				$this->schemas,
+				new DraftFinder(
+					objects: $this->createMock(ObjectOperationsInterface::class),
+					versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+					versionRows: $this->draftVersions
+				)
 			),
-			$session,
-			$groups,
+			new ChangeGateCaller($session, $groups),
 			$this->createMock(LoggerInterface::class),
-			new ApprovalChainSequences(
-				sequenceMapper: $this->createMock(TaskSequenceMapperInterface::class),
-				sequenceService: $this->sequenceService,
-				installer: $this->installer
+			new ChangeGateDecision(
+				sequences: new ApprovalChainSequences(
+					sequenceMapper: $this->createMock(TaskSequenceMapperInterface::class),
+					sequenceService: $this->sequenceService,
+					installer: $this->installer
+				)
 			)
 		);
 	}
@@ -196,6 +214,34 @@ class ChangeGateListenerDecisionTest extends TestCase {
 
 	public function testAChainThatCannotStartItsDecisionHoldsNothingAndRefuses(): void {
 		$this->installer->method('compile')->willReturn(null);
+		$event = new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02NEW']), oldObject: $this->supplier(['iban' => 'NL01OLD']));
+
+		$this->listener()->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(ChangeGateListener::CODE_MISCONFIGURED, $event->getErrors()['code']);
+		$this->assertSame([], $this->inserted, 'no pending change waits for a decision nobody can take');
+		$this->assertSame([], $this->provisioned);
+	}
+
+	public function testASchemaGoneBeforeItsChainCompilesHoldsNothingAndRefuses(): void {
+		// The gate read the schema and found the chain; by the time the chain is
+		// compiled the schema no longer resolves (deleted in between). That is
+		// refused as a misconfigured chain, like one that does not compile.
+		$schema = $this->schemas->find(id: '12');
+		$reads  = 0;
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
+		$this->schemas->method('find')->willReturnCallback(
+			static function () use ($schema, &$reads): Schema {
+				$reads++;
+				if ($reads > self::GATE_SCHEMA_READS) {
+					throw new DoesNotExistException('Schema 12 was deleted');
+				}
+
+				return $schema;
+			}
+		);
+		$this->installer->expects($this->never())->method('compile');
 		$event = new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02NEW']), oldObject: $this->supplier(['iban' => 'NL01OLD']));
 
 		$this->listener()->handle($event);

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend RLS/FLS enforcement — covered by PHPUnit
 Implement dynamic per-record access rules based on field values (row-level security / RLS) and per-field visibility and editability rules based on user roles (field-level security / FLS). Beyond schema-level RBAC that controls access to entire object types, the system MUST support row-level security where access to individual objects depends on the object's own properties (e.g., department, classification level, owner), and field-level security where different users see different fields of the same object. Both security layers MUST be enforced consistently across REST, GraphQL, search, export, and MCP access methods, evaluated at the database query level where possible for performance, and composable with schema-level RBAC and multi-tenancy isolation.
 
 **Source**: Gap identified in cross-platform analysis; Directus implements comprehensive row/field-level security with filter-based permissions and dynamic variables ($CURRENT_USER, $CURRENT_ROLE, $NOW). NocoDB provides view-level permissions. 86% of analyzed government tenders require RBAC per zaaktype; 67% require SSO/identity integration with fine-grained data compartmentalization.
@@ -17,6 +16,7 @@ Implement dynamic per-record access rules based on field values (row-level secur
 Schema authorization blocks MUST accept conditional rules that filter objects based on the current user's context (group membership, identity, organisation) and the object's own field values. Conditional rules use the structure `{ "group": "<group>", "match": { "<property>": "<value-or-operator>" } }` where the user must qualify for the group AND the object must satisfy all match conditions.
 
 #### Scenario: Restrict access by department field using group + match
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "afdeling": "sociale-zaken" } }] }`
 - **AND** user `jan` is in group `behandelaars`
 - **AND** melding `melding-1` has `afdeling: "sociale-zaken"`
@@ -27,6 +27,7 @@ Schema authorization blocks MUST accept conditional rules that filter objects ba
 - **AND** filtering MUST happen at the database query level (not post-fetch)
 
 #### Scenario: Restrict access by classification level using operator conditions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `documenten` has authorization: `{ "read": [{ "group": "medewerkers", "match": { "vertrouwelijkheid": { "$lte": 2 } } }] }`
 - **AND** document `doc-1` has `vertrouwelijkheid: 3`
 - **AND** document `doc-2` has `vertrouwelijkheid: 1`
@@ -36,6 +37,7 @@ Schema authorization blocks MUST accept conditional rules that filter objects ba
 - **AND** `behandelaar` MUST see `doc-2` but NOT `doc-1`
 
 #### Scenario: Owner-based access via $userId dynamic variable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `aanvragen` has authorization: `{ "read": [{ "group": "authenticated", "match": { "eigenaar": "$userId" } }] }`
 - **AND** aanvraag `aanvraag-1` has `eigenaar: "jan"`
 - **WHEN** user `jan` (UID: `jan`) queries aanvragen
@@ -44,6 +46,7 @@ Schema authorization blocks MUST accept conditional rules that filter objects ba
 - **AND** user `pieter` MUST NOT see `aanvraag-1`
 
 #### Scenario: Object owner always has access regardless of RLS rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has authorization with restrictive match conditions
 - **AND** user `jan` created object `melding-1` (object owner = `jan`)
 - **WHEN** `jan` queries meldingen
@@ -63,6 +66,7 @@ Schema authorization blocks MUST accept conditional rules that filter objects ba
 Match conditions MUST support dynamic variables that resolve at runtime to the current user's context. The system MUST support `$userId` / `$user` (current user UID), `$organisation` / `$activeOrganisation` (current user's active organisation UUID), and `$now` (current datetime). Variables MUST be resolved consistently in both `MagicRbacHandler` (SQL-level) and `ConditionMatcher` (PHP-level) evaluation paths.
 
 #### Scenario: Organisation-scoped access via $organisation variable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `dossiers` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user `jan` is in group `behandelaars` with active organisation UUID `abc-123`
 - **WHEN** `jan` queries dossiers
@@ -71,6 +75,7 @@ Match conditions MUST support dynamic variables that resolve at runtime to the c
 - **AND** the resolved organisation UUID MUST be cached in `$this->cachedActiveOrg` for subsequent calls within the same request
 
 #### Scenario: Time-based access via $now variable with operator
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `publicaties` has authorization: `{ "read": [{ "group": "public", "match": { "publishDate": { "$lte": "$now" } } }] }`
 - **WHEN** an unauthenticated user queries publicaties at `2026-03-19 14:30:00`
 - **THEN** `MagicRbacHandler::resolveDynamicValue('$now')` MUST return `2026-03-19 14:30:00` (Y-m-d H:i:s format)
@@ -78,12 +83,14 @@ Match conditions MUST support dynamic variables that resolve at runtime to the c
 - **AND** only publicaties with `publish_date <= '2026-03-19 14:30:00'` MUST be returned
 
 #### Scenario: Unresolvable dynamic variable denies access safely
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a match condition using `$organisation` but the user has no active organisation
 - **WHEN** `MagicRbacHandler::resolveDynamicValue('$organisation')` returns `null`
 - **THEN** `MagicRbacHandler::buildPropertyCondition()` MUST return `null` for that condition
 - **AND** the rule MUST NOT grant access (fail-closed behavior)
 
 #### Scenario: User-scoped access via $userId in ConditionMatcher
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** property `interneAantekening` has authorization: `{ "read": [{ "group": "authenticated", "match": { "_owner": "$userId" } }] }`
 - **AND** object `obj-1` has `_owner: "jan"` and user `pieter` reads it
 - **WHEN** `ConditionMatcher::objectMatchesConditions()` evaluates the match
@@ -95,6 +102,7 @@ Match conditions MUST support dynamic variables that resolve at runtime to the c
 Individual properties in a schema MUST support authorization rules that control read and update access per field. Property authorization uses the same rule structure as schema-level authorization: group names, `public`, `authenticated`, and conditional rules with match criteria. `PropertyRbacHandler` MUST enforce these rules by filtering outgoing data (`filterReadableProperties`) and validating incoming data (`getUnauthorizedProperties`).
 
 #### Scenario: Hide sensitive field from unauthorized users in REST responses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `inwoners` has property `bsn` with authorization: `{ "read": [{ "group": "bsn-geautoriseerd" }], "update": [{ "group": "bsn-geautoriseerd" }] }`
 - **AND** user `medewerker-1` is NOT in group `bsn-geautoriseerd`
 - **WHEN** `medewerker-1` reads an inwoner object via REST API
@@ -103,12 +111,14 @@ Individual properties in a schema MUST support authorization rules that control 
 - **AND** all other fields without property-level authorization MUST still be returned
 
 #### Scenario: Show sensitive field to authorized users
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `specialist` IS in group `bsn-geautoriseerd`
 - **WHEN** `specialist` reads the same inwoner object
 - **THEN** `PropertyRbacHandler::canReadProperty()` MUST return `true` for `bsn`
 - **AND** the `bsn` field MUST be included in both REST and GraphQL responses
 
 #### Scenario: Field-level security in list views
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `medewerker-1` cannot read property `bsn`
 - **WHEN** `medewerker-1` lists inwoner objects via `GET /api/objects/{register}/{schema}`
 - **THEN** `PropertyRbacHandler::filterReadableProperties()` MUST be applied to each object in the list
@@ -116,6 +126,7 @@ Individual properties in a schema MUST support authorization rules that control 
 - **AND** other fields MUST be returned normally for every object
 
 #### Scenario: Field-level write protection blocks unauthorized property updates
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `medewerker-1` is NOT in group `redacteuren`
 - **AND** property `interneAantekening` has authorization: `{ "update": [{ "group": "redacteuren" }] }`
 - **WHEN** `medewerker-1` sends `PUT /api/objects/{register}/{schema}/{id}` with `{ "interneAantekening": "new text" }`
@@ -123,6 +134,7 @@ Individual properties in a schema MUST support authorization rules that control 
 - **AND** `SaveObject` MUST reject the request with a validation error listing the unauthorized properties
 
 #### Scenario: Unchanged protected fields in PATCH operations are allowed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `medewerker-1` sends a PATCH with `{ "interneAantekening": "existing-value", "status": "open" }`
 - **AND** the existing object already has `interneAantekening: "existing-value"`
 - **WHEN** `PropertyRbacHandler::getUnauthorizedProperties()` checks the incoming data
@@ -134,6 +146,7 @@ Individual properties in a schema MUST support authorization rules that control 
 Row-level security MUST be enforced identically across REST API, GraphQL queries and mutations, search results, data exports, and MCP operations. The enforcement point SHALL be `MagicRbacHandler::applyRbacFilters()` for database queries and `PermissionHandler::hasPermission()` with object data for individual object access checks.
 
 #### Scenario: RLS in search results with filtered facet counts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` with RLS rule restricting by `_organisation`
 - **WHEN** user `jan` (org `org-1`) searches for meldingen
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST add WHERE clauses before `MagicSearchHandler` executes the search query
@@ -141,6 +154,7 @@ Row-level security MUST be enforced identically across REST API, GraphQL queries
 - **AND** `MagicFacetHandler` facet counts MUST reflect only the RLS-accessible subset of objects
 
 #### Scenario: RLS in data export
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` (org `org-1`) exports meldingen to CSV via `ExportService`
 - **WHEN** the export query is built
 - **THEN** RLS filters MUST be applied to the export query
@@ -148,6 +162,7 @@ Row-level security MUST be enforced identically across REST API, GraphQL queries
 - **AND** `ExportService` MUST also apply `PropertyRbacHandler::canReadProperty()` to filter columns from export headers
 
 #### Scenario: RLS in GraphQL queries with silent filtering
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` (org `org-1`) queries `{ meldingen { edges { node { title afdeling } } } }` via GraphQL
 - **WHEN** `GraphQLResolver` builds the query
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST filter results at the SQL level
@@ -155,6 +170,7 @@ Row-level security MUST be enforced identically across REST API, GraphQL queries
 - **AND** no GraphQL error MUST be raised for filtered-out items (silently excluded, matching list behavior)
 
 #### Scenario: RLS in GraphQL mutations rejects unauthorized objects
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `pieter` (org `org-2`) attempts `mutation { updateMelding(id: "melding-1", input: { status: "closed" }) { id } }`
 - **AND** `melding-1` belongs to `org-1`
 - **WHEN** `PermissionHandler::hasPermission()` checks with `objectData` containing `_organisation: "org-1"`
@@ -162,6 +178,7 @@ Row-level security MUST be enforced identically across REST API, GraphQL queries
 - **AND** GraphQL MUST return an error with `extensions.code: "FORBIDDEN"`
 
 #### Scenario: RLS in GraphQL nested resolution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` queries `{ dossier(id: "d-1") { meldingen { edges { node { title } } } } }`
 - **AND** some nested meldingen fail RLS checks
 - **WHEN** the nested meldingen are resolved
@@ -172,6 +189,7 @@ Row-level security MUST be enforced identically across REST API, GraphQL queries
 Field-level security in GraphQL MUST prevent unauthorized field access in queries and mutations, using `PropertyRbacHandler` as the single source of truth for property access decisions.
 
 #### Scenario: FLS in GraphQL query returns null for restricted fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `inwoners` has property `bsn` restricted to group `bsn-geautoriseerd`
 - **AND** user `medewerker-1` is NOT in `bsn-geautoriseerd`
 - **WHEN** `medewerker-1` queries `{ inwoner(id: "..") { naam bsn } }` via GraphQL
@@ -180,6 +198,7 @@ Field-level security in GraphQL MUST prevent unauthorized field access in querie
 - **AND** `naam` MUST still return data (partial success)
 
 #### Scenario: FLS in GraphQL mutation rejects writes to restricted fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` is NOT in group `redacteuren`
 - **AND** property `interneAantekening` requires group `redacteuren` for update
 - **WHEN** `medewerker-1` attempts `mutation { updateInwoner(id: "...", input: { interneAantekening: "text" }) { id } }`
@@ -187,6 +206,7 @@ Field-level security in GraphQL MUST prevent unauthorized field access in querie
 - **AND** the mutation MUST be rejected with `extensions.code: "FIELD_FORBIDDEN"`
 
 #### Scenario: FLS in GraphQL list queries filters fields on every edge node
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` cannot read property `bsn`
 - **WHEN** they query `{ inwoners { edges { node { naam bsn } } } }`
 - **THEN** on each edge node, `bsn` MUST resolve to `null` with partial errors
@@ -196,30 +216,35 @@ Field-level security in GraphQL MUST prevent unauthorized field access in querie
 Match conditions in authorization rules MUST support the following operators via `OperatorEvaluator`: `$eq` (equals), `$ne` (not equals), `$gt` (greater than), `$gte` (greater than or equal), `$lt` (less than), `$lte` (less than or equal), `$in` (in array), `$nin` (not in array), `$exists` (field existence check). Multiple operators on the same property MUST be combined with AND logic. Multiple properties in the same match block MUST also be combined with AND logic.
 
 #### Scenario: Equality operator with simple value
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "status": "open" }`
 - **WHEN** `MagicRbacHandler::buildPropertyCondition()` processes it
 - **THEN** the SQL MUST be `t.status = 'open'`
 - **AND** `ConditionMatcher::singleConditionMatches()` MUST compare `$objectValue === 'open'`
 
 #### Scenario: Greater-than-or-equal operator for clearance level
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "vertrouwelijkheid": { "$lte": 3 } }`
 - **WHEN** `MagicRbacHandler::buildComparisonOperatorCondition()` processes it
 - **THEN** the SQL MUST be `t.vertrouwelijkheid <= 3`
 - **AND** `OperatorEvaluator::operatorLessThanOrEqual()` MUST return `$value <= 3`
 
 #### Scenario: In-array operator for multiple allowed values
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "type": { "$in": ["melding", "klacht", "suggestie"] } }`
 - **WHEN** `MagicRbacHandler::buildArrayOperatorCondition()` processes it
 - **THEN** the SQL MUST be `t.type IN ('melding', 'klacht', 'suggestie')`
 - **AND** `OperatorEvaluator::operatorIn()` MUST check `in_array($value, $operand, true)`
 
 #### Scenario: Existence operator for optional fields
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "assignedTo": { "$exists": true } }`
 - **WHEN** `MagicRbacHandler::buildSingleOperatorCondition()` processes it
 - **THEN** the SQL MUST be `t.assigned_to IS NOT NULL`
 - **AND** `OperatorEvaluator::operatorExists()` MUST return `false` when value is `null`
 
 #### Scenario: Combined operators with AND logic
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "_organisation": "$organisation", "status": "open", "priority": { "$gte": 3 } }`
 - **WHEN** `MagicRbacHandler::buildMatchConditions()` processes it
 - **THEN** all three conditions MUST be combined with AND via `$qb->expr()->andX()`
@@ -229,6 +254,7 @@ Match conditions in authorization rules MUST support the following operators via
 Row-level and field-level security MUST be additive to (not replacing) schema-level RBAC. The evaluation order MUST be: (1) schema-level RBAC via `PermissionHandler` checks if the user's group has any access to the schema at all, (2) row-level security via `MagicRbacHandler` filters which objects the user can see based on match conditions, (3) field-level security via `PropertyRbacHandler` filters which properties the user can see or modify within each accessible object.
 
 #### Scenario: Combined schema + row + field-level RBAC
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `dossiers` with:
   - Schema-level auth: `{ "read": ["behandelaars"] }`
   - Row-level match: `{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }`
@@ -240,6 +266,7 @@ Row-level and field-level security MUST be additive to (not replacing) schema-le
 - **AND** `PropertyRbacHandler::filterReadableProperties()` MUST strip `interneAantekening` from each returned object
 
 #### Scenario: Schema-level denial prevents RLS evaluation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vertrouwelijk` with schema-level auth: `{ "read": ["directie"] }`
 - **AND** user `medewerker-1` is NOT in `directie`
 - **WHEN** `medewerker-1` attempts to list objects
@@ -248,6 +275,7 @@ Row-level and field-level security MUST be additive to (not replacing) schema-le
 - **AND** the HTTP response MUST be 403 Forbidden
 
 #### Scenario: Admin group bypasses all three security layers
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user in the Nextcloud `admin` group
 - **WHEN** they access any schema with RLS and FLS rules
 - **THEN** `PermissionHandler::hasPermission()` MUST return `true` immediately
@@ -258,6 +286,7 @@ Row-level and field-level security MUST be additive to (not replacing) schema-le
 Row-level security conditions MUST be translated to SQL WHERE clauses by `MagicRbacHandler` and applied at the database query level, not as post-fetch PHP filtering. This ensures that unauthorized objects are never loaded into PHP memory, pagination counts reflect only accessible objects, and query performance is O(accessible rows) not O(total rows).
 
 #### Scenario: RLS generates SQL WHERE clauses via QueryBuilder
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` with conditional rule `{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }`
 - **AND** user `jan` is in `behandelaars` with active org `org-1`
 - **WHEN** `MagicRbacHandler::applyRbacFilters()` processes the rule
@@ -266,6 +295,7 @@ Row-level security conditions MUST be translated to SQL WHERE clauses by `MagicR
 - **AND** the condition MUST be applied via `$qb->andWhere($qb->expr()->orX(ownerCondition, matchCondition))`
 
 #### Scenario: RLS generates raw SQL for UNION queries
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a cross-schema search query using UNION across multiple magic tables
 - **WHEN** `MagicRbacHandler::buildRbacConditionsSql()` is called for each schema
 - **THEN** it MUST return `['bypass' => false, 'conditions' => ["_organisation = 'org-1'"]]`
@@ -273,6 +303,7 @@ Row-level security conditions MUST be translated to SQL WHERE clauses by `MagicR
 - **AND** values MUST be properly escaped via `quoteValue()` to prevent SQL injection
 
 #### Scenario: Pagination counts reflect only accessible objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 100 meldingen total, 30 belonging to org `org-1`
 - **WHEN** user `jan` (org `org-1`) requests page 1 with limit 10
 - **THEN** the total count MUST be 30 (not 100)
@@ -280,6 +311,7 @@ Row-level security conditions MUST be translated to SQL WHERE clauses by `MagicR
 - **AND** the `_pagination` metadata MUST show `total: 30`
 
 #### Scenario: Denial produces impossible SQL condition
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `pieter` has no matching rules (not in any authorized group)
 - **WHEN** `MagicRbacHandler::applyRbacFilters()` finds no valid conditions
 - **THEN** it MUST add the impossible condition `$qb->expr()->eq($qb->createNamedParameter(1), $qb->createNamedParameter(0))`
@@ -290,6 +322,7 @@ Row-level security conditions MUST be translated to SQL WHERE clauses by `MagicR
 When both RLS conditional rules and multi-tenancy isolation are active, the system MUST avoid double-filtering on organisation without widening the tenant edge. `MagicRbacHandler::hasConditionalRulesBypassingMultitenancy()` MUST lift the separate multi-tenancy filter only for a caller whose conditional rules cross organisations, as defined in rbac-scopes (Multi-Tenancy Integration with Scopes).
 
 #### Scenario: RBAC with non-organisation match fields bypasses multi-tenancy
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `catalogi` has RBAC rule: `{ "read": [{ "group": "beheerders", "match": { "aanbieder": "$organisation" } }] }`
 - **AND** user `jan` is in `beheerders`
 - **WHEN** `MagicRbacHandler::hasConditionalRulesBypassingMultitenancy()` evaluates the rules
@@ -298,17 +331,20 @@ When both RLS conditional rules and multi-tenancy isolation are active, the syst
 - **AND** RBAC MUST handle access control via `t.aanbieder = 'org-uuid'`
 
 #### Scenario: RBAC with only _organisation match does NOT bypass multi-tenancy
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `dossiers` has RBAC rule: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** `hasConditionalRulesBypassingMultitenancy()` evaluates
 - **THEN** it MUST return `false` (only the `_organisation` field is bound)
 - **AND** multi-tenancy filtering MAY remain active (RBAC and multi-tenancy produce equivalent filtering)
 
 #### Scenario: RBAC with a static match value does NOT bypass multi-tenancy
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `case` has RBAC rule: `{ "read": [{ "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }] }`
 - **WHEN** `hasConditionalRulesBypassingMultitenancy()` evaluates for a member of `team-toezicht`
 - **THEN** it MUST return `false` and the multi-tenancy WHERE clause MUST stay
 
 #### Scenario: Simple group rules bypass multi-tenancy
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `producten` has RBAC rule: `{ "read": ["public"] }`
 - **AND** user `jan` qualifies for `public`
 - **WHEN** `hasConditionalRulesBypassingMultitenancy()` evaluates
@@ -319,12 +355,14 @@ When both RLS conditional rules and multi-tenancy isolation are active, the syst
 When `PropertyRbacHandler::filterReadableProperties()` determines a user cannot read a property, that property MUST be completely omitted from REST API responses (not returned as `null` or redacted). In exports, `ExportService` MUST exclude restricted columns from CSV/XLSX headers and row data. In GraphQL, restricted fields MUST resolve to `null` with a partial error.
 
 #### Scenario: REST API response omits restricted field entirely
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `medewerker-1` cannot read property `bsn`
 - **WHEN** `RenderObject` calls `PropertyRbacHandler::filterReadableProperties()`
 - **THEN** the response JSON for each object MUST NOT contain the key `bsn`
 - **AND** the field MUST NOT appear as `"bsn": null` — it MUST be absent from the JSON object entirely
 
 #### Scenario: Export excludes restricted columns
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** user `medewerker-1` cannot read property `bsn`
 - **WHEN** `ExportService` generates CSV headers for schema `inwoners`
 - **THEN** `PropertyRbacHandler::canReadProperty()` MUST be called for each property
@@ -343,6 +381,7 @@ When `PropertyRbacHandler::filterReadableProperties()` determines a user cannot 
 When a new object is being created, there is no existing object data to evaluate conditional match rules against. `ConditionMatcher::filterOrganisationMatchForCreate()` MUST remove organisation-based conditions from the match criteria during create operations, so that users can set protected fields on new objects they are creating within their own organisation.
 
 #### Scenario: Create operation skips organisation match
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** property `interneAantekening` has authorization: `{ "update": [{ "group": "public", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** user `jan` creates a new object with `{ "interneAantekening": "initial note" }`
 - **THEN** `PropertyRbacHandler::canUpdateProperty()` MUST call `ConditionMatcher::filterOrganisationMatchForCreate()`
@@ -351,6 +390,7 @@ When a new object is being created, there is no existing object data to evaluate
 - **AND** the create MUST succeed
 
 #### Scenario: Create operation preserves non-organisation match conditions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** property `vertrouwelijk` has authorization: `{ "update": [{ "group": "managers", "match": { "_organisation": "$organisation", "priority": { "$gte": 5 } } }] }`
 - **WHEN** a new object is created
 - **THEN** `filterOrganisationMatchForCreate()` MUST remove `_organisation` but keep `priority`
@@ -361,19 +401,23 @@ When a new object is being created, there is no existing object data to evaluate
 All access decisions based on RLS and FLS SHOULD be loggable for compliance monitoring. Security-relevant events (denials, field stripping) MUST be logged at debug level via `LoggerInterface` for troubleshooting, and SHOULD be integrable with Nextcloud's audit log (`OCP\Log\ILogFactory`) for production compliance.
 
 #### Scenario: Log RLS denial at debug level
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `MagicRbacHandler::applyRbacFilters()` adds denial conditions (no matching rules)
 - **THEN** a debug log MUST record: `[MagicRbacHandler] No access conditions met, denying all` with context including `userId`, `action`, file, and line number
 
 #### Scenario: Log FLS field stripping at debug level
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `PropertyRbacHandler::filterReadableProperties()` removes property `bsn` from a response
 - **THEN** a debug log MUST record: `[PropertyRbacHandler] Filtered unreadable property` with context including `property: "bsn"`, file, and line number
 
 #### Scenario: Log invalid authorization rule format
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema contains a malformed authorization rule (not string and not array with `group`)
 - **WHEN** `MagicRbacHandler::processAuthorizationRule()` encounters it
 - **THEN** a warning log MUST record: `[MagicRbacHandler] Invalid authorization rule format` with the rule content
 
 #### Scenario: Log unknown operator in match conditions
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a match condition uses an unsupported operator (e.g., `$regex`)
 - **WHEN** `MagicRbacHandler::buildSingleOperatorCondition()` encounters it
 - **THEN** a warning log MUST record: `[MagicRbacHandler] Unknown operator` with the operator name
@@ -383,17 +427,20 @@ All access decisions based on RLS and FLS SHOULD be loggable for compliance moni
 The `Schema` entity MUST provide methods to check whether any property has authorization rules (`hasPropertyAuthorization()`), to retrieve authorization rules for a specific property (`getPropertyAuthorization(string $propertyName)`), and to list all properties with authorization rules (`getPropertiesWithAuthorization()`). These methods serve as the contract between the Schema entity and `PropertyRbacHandler`.
 
 #### Scenario: Schema with property authorization is detected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `inwoners` has property `bsn` with `authorization: { "read": ["bsn-geautoriseerd"] }`
 - **WHEN** `Schema::hasPropertyAuthorization()` is called
 - **THEN** it MUST iterate the `properties` array and return `true` when any property has a non-empty `authorization` key
 
 #### Scenario: Schema without property authorization skips FLS processing
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `tags` has no properties with `authorization` blocks
 - **WHEN** `PropertyRbacHandler::filterReadableProperties()` is called
 - **THEN** `Schema::hasPropertyAuthorization()` MUST return `false`
 - **AND** the object MUST be returned unmodified without iterating individual properties
 
 #### Scenario: Retrieve all properties with authorization for batch checking
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `dossiers` has 3 properties with authorization out of 15 total properties
 - **WHEN** `Schema::getPropertiesWithAuthorization()` is called
 - **THEN** it MUST return an associative array with exactly 3 entries: `propertyName => authorizationConfig`
@@ -403,17 +450,20 @@ The `Schema` entity MUST provide methods to check whether any property has autho
 `MagicRbacHandler::propertyToColumnName()` MUST convert camelCase property names from authorization rules to snake_case column names used in the dynamic MagicMapper tables. This ensures that match conditions reference the correct database columns.
 
 #### Scenario: CamelCase to snake_case conversion
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "assignedTo": "$userId" }`
 - **WHEN** `MagicRbacHandler::propertyToColumnName('assignedTo')` is called
 - **THEN** it MUST return `assigned_to`
 - **AND** the SQL condition MUST reference `t.assigned_to`, not `t.assignedTo`
 
 #### Scenario: Already snake_case property name passes through
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "status": "open" }`
 - **WHEN** `propertyToColumnName('status')` is called
 - **THEN** it MUST return `status` unchanged
 
 #### Scenario: Underscore-prefixed system property
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** match condition `{ "_organisation": "$organisation" }`
 - **WHEN** `propertyToColumnName('_organisation')` is called
 - **THEN** it MUST return `_organisation` unchanged (no camelCase conversion needed)
@@ -422,18 +472,21 @@ The `Schema` entity MUST provide methods to check whether any property has autho
 When evaluating property-level authorization match conditions, `ConditionMatcher::getObjectValue()` MUST check both the `@self` sub-object and the direct property for underscore-prefixed properties, `@self` first. This allows conditions to reference system fields like `_organisation` which may be stored under `@self.organisation` in the rendered object format.
 
 #### Scenario: Direct property lookup
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object data `{ "status": "open", "_organisation": "org-1" }`
 - **AND** match condition references `_organisation`
 - **WHEN** `ConditionMatcher::getObjectValue($object, '_organisation')` is called
 - **THEN** it MUST return `org-1` from the direct property
 
 #### Scenario: Fallback to @self for underscore-prefixed properties
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object data `{ "status": "open", "@self": { "organisation": "org-1" } }` (no direct `_organisation` key)
 - **AND** match condition references `_organisation`
 - **WHEN** `ConditionMatcher::getObjectValue($object, '_organisation')` is called
 - **THEN** it MUST strip the underscore prefix, check `@self.organisation`, and return `org-1`
 
 #### Scenario: @self answers before a body key of the same name
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object data `{ "_organisation": "org-2", "@self": { "organisation": "org-1" } }`
 - **AND** match condition references `_organisation`
 - **WHEN** `ConditionMatcher::getObjectValue($object, '_organisation')` is called
@@ -442,6 +495,7 @@ When evaluating property-level authorization match conditions, `ConditionMatcher
 - **AND** the incoming data of a create check MUST NOT carry underscore-prefixed keys into the match
 
 #### Scenario: A rule on record metadata reads the record
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a record owned by `bob` in `org-b` whose data carries `{ "_owner": "alice", "@self": { "owner": "alice", "organisation": "org-a" } }`
 - **AND** a rule matching `_owner`, `_organisation`, `_schema` or `_register`
 - **WHEN** a permission check, the grants report, a related-object or global-search filter, or a property read rule evaluates it
@@ -450,12 +504,14 @@ When evaluating property-level authorization match conditions, `ConditionMatcher
 - **AND** a conditional deny on `{ "_owner": "$userId" }` MUST refuse the record's owner
 
 #### Scenario: Every property rule caller asks the record
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property with an `update` or `read` rule matching `_organisation`, on an `org-b` record whose stored data carries `{ "_organisation": "org-a", "@self": { "organisation": "org-a" } }`
 - **WHEN** the save path decides whether an omitted property is carried forward (single save and bulk row), or the GraphQL update check, the GraphQL read filter, the list render of a record, a merge, a conflict report, an object's history or an access link evaluates the rule
 - **THEN** the rule MUST read the stored record's own metadata, and a request's `@self` MUST NOT count
 - **AND** a value carried forward MUST still come from the stored data
 
 #### Scenario: Published is not record metadata
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a rule matching `_published`, and an object that carries its record's `@self` and a body key `_published`
 - **WHEN** the rule is evaluated
 - **THEN** the body key MUST NOT answer it: published is no longer record metadata (see `deprecate-published-metadata`), so the condition can never match, which is an error: saving it is refused and a stored one fails closed (a deny denies, an allow grants nothing; see the next requirement)
@@ -465,6 +521,7 @@ When evaluating property-level authorization match conditions, `ConditionMatcher
 - **AND** `_expires` MUST read the record's `expires`, which the match envelope carries and the rendered `@self` does not
 
 #### Scenario: Non-underscore property does not check @self
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object data `{ "status": "open" }`
 - **AND** match condition references `status`
 - **WHEN** `ConditionMatcher::getObjectValue($object, 'status')` is called
@@ -475,6 +532,7 @@ When evaluating property-level authorization match conditions, `ConditionMatcher
 A `match` key that starts with `_` or `@self.` names record metadata. The metadata a record carries is the set of fields of its match envelope (`ObjectEntity::getMatchEnvelope()`), read from the entity rather than from a hand-kept list; `_uuid` and `@self.uuid` name the field the envelope carries as `id`. A condition on any other such key (`_published`, `@self.published`, a typo) can never match a record. A save that ADDS or CHANGES such a condition in a schema's grant or deny rules, a property's rules or a register's rules MUST be refused with a message that names the key, the action, the principal and the schema, property or register. A save that keeps a stored condition unchanged, edits around it or removes it MUST NOT be refused for it, so that access revocation and link writes keep working on a schema or register that already holds one. A stored rule MUST fail closed when evaluated: a deny on it denies, an allow on it grants nothing, on the single-object path, the relation path and the list query alike. Each schema and key MUST be logged once per request. `occ openregister:rbac:unknown-metadata-conditions` MUST list the stored schemas and registers that carry such a condition, without changing them, and MUST say that rules in an object's own `_authorization` are not scanned.
 
 #### Scenario: A schema rule on `_published` is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `read` rule for group `public` matches `{ "_published": { "$lte": "$now" } }`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with a message naming `_published`, the `read` rule, group `public` and the schema
@@ -482,6 +540,7 @@ A `match` key that starts with `_` or `@self.` names record metadata. The metada
 - **AND** a rule matching `_organisation`, `_owner` or another `@self` field MUST save
 
 #### Scenario: A `@self.` key follows the same rule
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a rule matching `@self.published`, and a rule matching `@self.owner`
 - **WHEN** they are saved or evaluated
 - **THEN** `@self.published` MUST be refused at save and fail closed when stored, like `_published`
@@ -490,17 +549,20 @@ A `match` key that starts with `_` or `@self.` names record metadata. The metada
 - **AND** a body key named `@self.owner` MUST NOT answer it, on an object with or without `@self`
 
 #### Scenario: A field missing from a partial `@self` is not read from the body
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object whose `@self` holds only `organisation`, and a body key `_owner`
 - **WHEN** a rule matching `_owner` is evaluated
 - **THEN** it MUST read null, not the body key
 
 #### Scenario: A save over a stored rule is only refused for what it adds or changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored schema or register with a rule on `_published`
 - **WHEN** a save keeps that condition unchanged, changes another condition of the rule, changes another rule, or removes the rule
 - **THEN** the save MUST NOT be refused for it
 - **AND** a save that changes the condition's value, moves it to another action, principal or property, or adds another such condition MUST be refused, naming only what is new
 
 #### Scenario: A stored deny on unknown metadata denies
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored schema whose `deny.update` entry for group `editors` matches `_published`
 - **WHEN** a member of `editors` updates a record, through the single-object check or the relation path
 - **THEN** the update MUST be denied
@@ -508,12 +570,14 @@ A `match` key that starts with `_` or `@self.` names record metadata. The metada
 - **AND** the refusal MUST be logged once with the schema id and the key
 
 #### Scenario: A stored allow on unknown metadata grants nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored rule for group `editors` matching `{ "_published": null }` or `{ "_published": { "$exists": false } }`
 - **WHEN** it is evaluated against a record, on the single-object path or as a list predicate
 - **THEN** it MUST NOT grant, although the record has no such value
 - **AND** the list predicate MUST NOT reference a `_published` column
 
 #### Scenario: Stored rules are reported, not rewritten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** stored schemas and registers, some with a condition on unknown metadata
 - **WHEN** an administrator runs `occ openregister:rbac:unknown-metadata-conditions`
 - **THEN** it MUST print one line per such condition, naming the schema or register, the rule and the key, and exit 1
@@ -526,6 +590,7 @@ A `match` key that starts with `_` or `@self.` names record metadata. The metada
 A property declared `writeOnly: true` MUST be stripped from every read response for every caller, including admin, while remaining writable. This is the field-level read mechanism for secrets and tokens (standard JSON Schema / OpenAPI keyword) and is fully backward compatible: a property without `writeOnly` is returned exactly as before. It closes openregister#380 at the platform level so ADR-063 MCP tools inherit the redaction without per-dialect field projection.
 
 #### Scenario: writeOnly property stripped from single get for admin and non-admin
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **AND** object `cred-1` has `apiToken: "s3cr3t"` and `name: "prod"`
 - **WHEN** admin reads `cred-1` via the object read path
@@ -534,11 +599,13 @@ A property declared `writeOnly: true` MUST be stripped from every read response 
 - **THEN** the rendered response MUST NOT contain `apiToken`
 
 #### Scenario: writeOnly property stripped from list responses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** any user lists `credential` objects
 - **THEN** no object in the list response MUST contain `apiToken`
 
 #### Scenario: writeOnly property remains stored and writable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** a user writes `apiToken: "new-secret"` to `cred-1`
 - **THEN** the value MUST be persisted on the stored object
@@ -548,11 +615,13 @@ A property declared `writeOnly: true` MUST be stripped from every read response 
 Property-level read stripping (both `writeOnly` and property `authorization.read`) MUST be applied server-side after any caller-supplied `fields`, `extend`, or `unset` selection, so a caller can never re-surface a stripped property by naming it. Stripping MUST apply to single get, list, and nested/related object expansion, all of which flow through the single render choke point.
 
 #### Scenario: fields query cannot re-surface a stripped property
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** a caller reads `cred-1` with `fields=apiToken`
 - **THEN** the response MUST NOT contain `apiToken`
 
 #### Scenario: Stripping applies to nested expanded objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `case-1` expands a related `credential` object via `_extend`
 - **AND** the `credential` schema has a `writeOnly` property `apiToken`
 - **WHEN** `case-1` is read with the relation expanded
@@ -564,11 +633,13 @@ Property `authorization.read` (group-based) stripping MUST be bypassed when the 
 This bypass MUST NOT extend to `writeOnly` (see the requirement below): `_rbac === false` is not a secret-bearing trust boundary, because an admin HTTP read renders with `_rbac: false`. Internal code that needs a raw `writeOnly` value MUST read with `_render: false` (or take `ObjectEntity::getObject()` off the mapper), which never enters the render path at all.
 
 #### Scenario: Internal render with _rbac false returns group-restricted properties
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `case` has property `internalNote` with `authorization.read` restricted to group `staff`
 - **WHEN** an internal caller renders `case-1` with `_rbac: false`
 - **THEN** the rendered object MUST contain `internalNote`
 
 #### Scenario: System operation context returns group-restricted properties
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `SystemOperationContext::isActive()` is true
 - **AND** schema `case` has a group-restricted property `internalNote`
 - **WHEN** `case-1` is rendered
@@ -586,12 +657,14 @@ Applying the rule to only one of them is a live disclosure, not a partial fix: `
 Both paths MUST decide via the same schema-level predicate (top-level `writeOnly` OR a declared `x-openregister-writeonly-paths` entry) and strip via the same choke point, so a rule added to one is enforced by the other. The `@self.relations` mirror (openregister#429) MUST be stripped on the same boundary on both paths.
 
 #### Scenario: writeOnly is stripped even when _rbac is false
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** a caller renders `cred-1` with `_rbac: false`
 - **THEN** the rendered object MUST NOT contain `apiToken`
 - **AND** `@self.relations` MUST NOT contain `apiToken`
 
 #### Scenario: An admin list read does not return writeOnly secrets
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **AND** the caller is an admin, so the controller derives `_rbac: false`
 - **WHEN** the admin lists `credential` objects on the cheap path (no `_extend`/`_fields`/`_filter`/`_unset`)
@@ -599,6 +672,7 @@ Both paths MUST decide via the same schema-level predicate (top-level `writeOnly
 - **AND** no row's `@self.relations` MUST contain `apiToken`
 
 #### Scenario: An admin list read does not return a nested writeOnly path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `source` declares `x-openregister-writeonly-paths: ["configuration.authentication.client_secret"]`
 - **AND** the caller is an admin, so the controller derives `_rbac: false`
 - **WHEN** the admin lists `source` objects on the cheap path
@@ -606,12 +680,14 @@ Both paths MUST decide via the same schema-level predicate (top-level `writeOnly
 - **AND** each row MUST still contain the non-secret siblings under `configuration`
 
 #### Scenario: A system-context list read does not return writeOnly secrets
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `SystemOperationContext::isActive()` is true
 - **AND** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** `credential` objects are listed on the cheap path
 - **THEN** no row in the result MUST contain `apiToken`
 
 #### Scenario: _render false returns the raw value for the engine
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** an internal caller reads `cred-1` with `_render: false`
 - **THEN** the returned entity's `getObject()` MUST contain `apiToken`
@@ -624,6 +700,7 @@ A declared path MUST be stripped from the value at that location AND its entire 
 This closes openconnector#235 (`source.configuration.authentication.*`) and the openconnector#147 residual (`rule.configuration.authentication.keys`) at the platform level. It is strictly opt-in: a schema without the annotation is unaffected.
 
 #### Scenario: A declared nested path is stripped for admin
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `source` declares `x-openregister-writeonly-paths: ["configuration.authentication.client_secret"]`
 - **AND** object `src-1` has `configuration.authentication.client_secret: "s3cr3t"` and `configuration.endpoint: "https://api.example.gov"`
 - **WHEN** an admin reads `src-1`
@@ -631,22 +708,26 @@ This closes openconnector#235 (`source.configuration.authentication.*`) and the 
 - **AND** the response MUST still contain `configuration.endpoint`
 
 #### Scenario: A declared path strips its whole sub-tree
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `rule` declares `x-openregister-writeonly-paths: ["configuration.authentication.keys"]`
 - **AND** `configuration.authentication.keys` is a map whose leaf keys are caller-supplied apiKeys
 - **WHEN** any user reads the rule
 - **THEN** the response MUST NOT contain `keys` nor any entry beneath it
 
 #### Scenario: The relations mirror does not leak a nested path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `@self.relations` holds the flattened key `configuration.authentication.client_secret`
 - **WHEN** the object is rendered
 - **THEN** `@self.relations` MUST NOT contain that key nor any key prefixed by a declared path
 
 #### Scenario: A caller cannot re-widen a nested path via fields
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `source` declares a nested write-only path under `configuration`
 - **WHEN** a caller reads with `fields=configuration`
 - **THEN** the returned `configuration` MUST NOT contain the declared path
 
 #### Scenario: An invalid path declaration fails loudly at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `x-openregister-writeonly-paths` contains a malformed path or one rooted at an undeclared property
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error naming the offending path
@@ -664,6 +745,7 @@ Both declaration surfaces MUST be honoured by the same rule, and the set of loca
 The preserved value MUST be read from the RAW stored object (`ObjectEntity::getObject()`, or a `_render: false` read). `_rbac: false` is NOT sufficient: the writeOnly strip is schema-gated and deliberately ignores `_rbac`, so an `_rbac: false` read still returns the object with the secret already stripped and the preserve would silently no-op.
 
 #### Scenario: An omitted writeOnly property keeps its stored value
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **AND** object `cred-1` has `apiToken: "s3cr3t"` and `name: "prod"`
 - **WHEN** a client updates `cred-1` with a payload containing only `name: "prod-renamed"`
@@ -671,6 +753,7 @@ The preserved value MUST be read from the RAW stored object (`ObjectEntity::getO
 - **AND** the stored `name` MUST be `"prod-renamed"`
 
 #### Scenario: The rendered body fed back as an update payload does not destroy the secret
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `source` declares `x-openregister-writeonly-paths: ["configuration.authentication.client_secret"]`
 - **AND** a client GETs `src-1`, receiving a body with the secret stripped
 - **WHEN** the client edits an unrelated field and PUTs that same body back
@@ -678,6 +761,7 @@ The preserved value MUST be read from the RAW stored object (`ObjectEntity::getO
 - **AND** the edited field MUST be persisted
 
 #### Scenario: An omitted nested path is preserved without clobbering sibling edits
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `source` declares `configuration.authentication.client_secret` write-only
 - **AND** `src-1` has `configuration.endpoint: "https://old.example.gov"` and `configuration.authentication: {username: "svc", client_secret: "s3cr3t"}`
 - **WHEN** a client updates with `configuration.endpoint: "https://new.example.gov"` and `configuration.authentication: {username: "new-user"}`
@@ -687,23 +771,27 @@ The preserved value MUST be read from the RAW stored object (`ObjectEntity::getO
 - **BECAUSE** the preserved leaf is merged back into the incoming sub-tree, never restored as a whole parent object
 
 #### Scenario: A new writeOnly value still overwrites
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true` and `cred-1` has `apiToken: "old-secret"`
 - **WHEN** an operator updates `cred-1` with `apiToken: "rotated-secret"`
 - **THEN** the stored value MUST be `"rotated-secret"`
 - **BECAUSE** a preserve rule that is too eager makes secrets unsettable
 
 #### Scenario: An explicit null clears the secret
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true` and `cred-1` has `apiToken: "s3cr3t"`
 - **WHEN** a client updates `cred-1` with `apiToken: null` explicitly present in the payload
 - **THEN** the stored `apiToken` MUST be null
 
 #### Scenario: An ordinary omitted property is still nulled
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has a non-write-only property `name`
 - **WHEN** a client updates `cred-1` with a payload omitting `name`
 - **THEN** the stored `name` MUST be null
 - **BECAUSE** the preserve rule is scoped to write-only locations and MUST NOT turn PUT into PATCH for ordinary fields
 
 #### Scenario: A create has nothing to preserve
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `credential` has property `apiToken` with `writeOnly: true`
 - **WHEN** a client creates a new object without `apiToken`
 - **THEN** the save MUST succeed and MUST NOT invent an `apiToken` key
@@ -718,6 +806,7 @@ through the property RBAC path. Every object read SHALL carry
 lists for the current user and state.
 
 #### Scenario: closing without an outcome is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
@@ -731,11 +820,11 @@ lists for the current user and state.
 - @e2e exclude {readOnly refusal asserted in tests/Unit/Listener/StateFieldRuleListenerTest.php::testAClosedObjectsDecisionIsReadOnlyForHandlers, the published hint in tests/Unit/Service/Lifecycle/StateFieldRuleResolverTest.php::testAGroupScopedRuleAppliesToAMember}
 
 #### Scenario: a hidden field is absent for the role and present for another
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** state `intake` hides `internalNote` for group `frontdesk`
 - **WHEN** a front desk user and a handler read the same object
 - **THEN** the front desk user's response lacks `internalNote` and the handler's holds it
-- @e2e exclude {stripping asserted in tests/Unit/Service/Lifecycle/StateFieldRuleResolverTest.php::testHiddenRulesAreScopedToTheirGroup and ::testAHandlerKeepsTheFieldTheFrontDeskLoses}
 
 ### Requirement: A field rule may be conditional on the object's own data
 
@@ -747,12 +836,14 @@ its condition holds, and `@self.fieldRules` SHALL report the rules that
 apply to this object as it stands, not the rules that could apply.
 
 #### Scenario: a field becomes required because of a value
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** state `open` requiring `motivering` when `bedrag` is above 50000
 - **WHEN** an object with `bedrag` of 60000 is saved without `motivering`
 - **THEN** the save fails with 422 naming `motivering`
 
 #### Scenario: the same field is not required below the threshold
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same rule
 - **WHEN** an object with `bedrag` of 400 is saved without `motivering`
@@ -764,30 +855,32 @@ apply to this object as it stands, not the rules that could apply.
 - **GIVEN** a rule whose condition reads a property authored through an extending form
 - **WHEN** the object is saved
 - **THEN** the condition is evaluated against that property's value
-- @e2e exclude {asserted in tests/Unit/Service/Lifecycle/StateFieldRuleResolverTest.php::testAConditionReadsAPropertyTheLifecycleDoesNotDeclare}
 
 ### Requirement: A rule's `match` key reaches SQL only as a known column of the table
 On every list path, a `match` key MUST reach SQL only as a column resolved from the schema's declared properties, the fixed metadata columns or the schema's linked-type columns, quoted as the platform's identifier. Any other key MUST compile to the fail-closed predicate `1 = 0` for an allow, on the raw SQL path, the QueryBuilder path and the cross-organisation branch, and MUST empty the list for a conditional deny, whose negation would otherwise admit every row. A save that ADDS or CHANGES a condition on a malformed key, or on a key a schema does not declare, MUST be refused with a message that names the key, the rule and the schema, property or register. A register's rule can name any of its schemas' properties, so a register save judges only the key's form. A save that keeps a stored condition, edits around it, removes it, or drops a property a stored rule names MUST NOT be refused for it. `occ openregister:rbac:unknown-metadata-conditions` MUST list stored rules with such keys, without changing them.
 
-@e2e exclude backend list-query compilation, covered by tests/Unit/Db/MagicMapper/RuleKeysFailClosedTest.php and RuleKeyColumnsGoldenTest.php
 
 #### Scenario: A key that names no column admits no row
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a stored allow rule whose `match` key is malformed or names no property of the schema
 - **WHEN** a non-admin lists objects
 - **THEN** the rule MUST compile to `1 = 0`
 - **AND** none of the key's text MUST appear in the query
 
 #### Scenario: A conditional deny on such a key empties the list
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a stored deny rule, in `enforcing` mode, whose `match` key names no column
 - **WHEN** a caller the deny names lists objects
 - **THEN** the list MUST be empty
 
 #### Scenario: A known key compiles to its quoted column
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a rule on a declared property, a metadata key or a `@self.` key
 - **WHEN** it compiles
 - **THEN** the condition MUST be the one it was before, with the column quoted as an identifier
 
 #### Scenario: A save is refused only for what it adds or changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with a stored condition on a key it does not declare
 - **WHEN** a save keeps that condition, or drops a property a stored rule names
 - **THEN** the save MUST succeed
@@ -804,26 +897,39 @@ facet is discovered from `facetable` or requested explicitly with `_facets`.
 Callers the rule admits SHALL see every copy as before.
 
 #### Scenario: The relations mirror
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a property `contactPerson` ruled `authorization.read: ["authenticated"]` whose uuid value is mirrored in `@self.relations`
 - **WHEN** an anonymous caller reads the object, alone or in a list
 - **THEN** neither the body nor `@self.relations` contains the value
 
 #### Scenario: A metadata copy
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema whose `objectDescriptionField` is a property ruled `authenticated`
 - **WHEN** an anonymous caller reads the object
 - **THEN** `@self.description` does not carry the property's value
 
 #### Scenario: An explicit facet
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an anonymous caller asks `_facets[contactPerson][type]=terms` on that schema
 - **THEN** the response has no `contactPerson` facet and no query reads the column
 
 #### Scenario: A caller the rule admits
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a signed-in caller reads the same object
 - **THEN** `@self.relations` and `@self.description` carry the values
+
+#### Scenario: A filter on the caller's own value
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+- **GIVEN** a property `ownerUid` ruled `authorization.read: ["gamemasters", {"group": "larpers", "match": {"ownerUid": "$userId"}}]`
+- **WHEN** player `anna` (in `larpers`, not in `gamemasters`) lists with the filter `ownerUid=anna`
+- **THEN** the list answers with anna's rows, because every matching row shows her that value anyway
+- **AND** `ownerUid=bob`, a list of values, an operator filter or `_order[ownerUid]` are still refused with 400
+- **AND** a rule whose `match` also names another field admits no such filter
 
 ### Requirement: An update that omits a property the caller may not update keeps it
 
@@ -832,11 +938,13 @@ not update it, the stored value SHALL be carried forward instead of being set to
 property SHALL keep PUT semantics.
 
 #### Scenario: A PUT without the protected property keeps it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a document with `restricted: true`, writable only by group `service`
 - **WHEN** a member of `staff` PUTs the document without `restricted`
 - **THEN** the stored document still has `restricted: true`
 
 #### Scenario: The group that may update it still clears it by omission
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a member of `service` PUTs the document without `restricted`
 - **THEN** `restricted` is null
 
@@ -864,11 +972,11 @@ on `_owner` and the owner bypass decide as they did. A signed-in caller's answer
 - @e2e exclude {asserted on the real generated schema in tests/Unit/Middleware/AnonymousEnvelopeReadPathsTest.php::testAnAnonymousGraphQlAnswerCarriesNoOwner and ::testAnAnonymousRuleStillReadsTheOwner}
 
 #### Scenario: a signed-in read is unchanged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a signed-in caller
 - **WHEN** they read the same record
 - **THEN** the answer is byte-identical to the answer before this requirement
-- @e2e exclude {asserted against a golden recorded on the earlier code in tests/Unit/Middleware/AnonymousEnvelopeReadPathsTest.php::testTheSignedInAnswersMatchTheGolden}
 
 ### Requirement: A relation type declares which properties of the far record it exposes (REQ-RTE-004)
 
@@ -885,6 +993,7 @@ declared properties, and an unknown property SHALL be refused with HTTP 422
 naming it.
 
 #### Scenario: a Wmo case sees two fields of a Jeugdwet case
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a relation type from a Wmo case to a Jeugdwet case declaring `exposes: ["status", "startDate"]`
 - **WHEN** a handler who may read the Jeugdwet case reads it through the relation
@@ -892,28 +1001,30 @@ naming it.
 - **AND** every other property reads as withheld
 
 #### Scenario: a link does not carry a reader to a record they cannot read
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same relation type
 - **WHEN** a handler without the read right on the Jeugdwet case, in any organisation, extends the relation
 - **THEN** the reference stays the identifier of the Jeugdwet case
 - **AND** no property of the Jeugdwet case is returned
-- @e2e exclude {needs a second organisation in the seed, covered by unit tests in RenderObjectExtendReadCheckTest}
 
 #### Scenario: withheld is not empty
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a handler who may read the far record
 - **WHEN** the response is inspected for a property outside the exposed set
 - **THEN** it is marked withheld and no value is present
 
 #### Scenario: the metadata of the far record carries no withheld value
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a far record whose `@self.name` is filled from a property outside the exposed set
 - **WHEN** a handler reads it through the relation
 - **THEN** `@self` says which record it is
 - **AND** `@self.name` is not present
-- @e2e exclude {the e2e schema fills no name from a property, covered by unit tests in RenderObjectExtendReadCheckTest}
 
 #### Scenario: an unknown property is refused at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a relation type exposing a property the far schema does not declare
 - **WHEN** the schema is saved
@@ -931,6 +1042,7 @@ SHALL find the full far record, as a direct read shows it to them, in
 `@self.objects`.
 
 #### Scenario: a relation is not a back door
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a relation exposing a property that field-level security refuses to the reader's groups
 - **WHEN** the reader reads the far record through the relation
@@ -942,7 +1054,6 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
-- @e2e exclude {intersection rule, covered by unit tests}
 
 ### Requirement: A protected property can audit every reveal
 
@@ -955,32 +1066,32 @@ nothing. Trusted internal reads SHALL write one entry per run naming the
 process.
 
 #### Scenario: a handler's look at a BSN is on record
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
 - **WHEN** the user reads one object
 - **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/reveal-audit.spec.ts when the filter ships}
 
 #### Scenario: a list reveals forty times
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same property and a list of forty objects
 - **WHEN** the user lists them
 - **THEN** forty entries are written in one batch
-- @e2e exclude {batching, covered by unit tests}
 
 #### Scenario: a user outside the group leaves no trace
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user not in `bsn-geautoriseerd`
 - **WHEN** the user reads the object
 - **THEN** `bsn` is absent and no reveal entry is written
-- @e2e exclude {stripping, covered by PropertyRbacHandler unit tests}
 
 #### Scenario: auditing a public field is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a property with `audit: true` and no `read` rule
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the property
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: An explicit-reveal property is masked on every route until one object read asks to see it
 
@@ -995,6 +1106,7 @@ over it or filter on it, also when the caller bypasses RBAC for a materialised a
 explicitly trusted server code SHALL see the value.
 
 #### Scenario: The BSN on a contact page
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** brpPerson.citizenServiceNumber with read rights for dossiq-sensitive, `audit: true`, `reveal: "explicit"`
 - **WHEN** Pieter opens Sanne's contact page, or an administrator lists persons
@@ -1003,6 +1115,7 @@ explicitly trusted server code SHALL see the value.
 - **THEN** he receives the number and one `property.revealed` row is written
 
 #### Scenario: An oracle
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** a reader asks `?citizenServiceNumber=123457609` or `_order[citizenServiceNumber]=asc`
 - **THEN** the request is refused with 400
@@ -1029,7 +1142,6 @@ and MUST NOT be changed by the editor.
 - **WHEN** an administrator opens the property editor
 - **THEN** the rule is shown read-only with a note that it is edited as JSON
 - **AND** saving the property keeps the rule unchanged
-- @e2e exclude {specified only; task 1.1 adds the component test}
 
 ### Requirement: The editor warns about a required field a creator cannot fill
 
@@ -1041,7 +1153,6 @@ may not change it.
 - **GIVEN** a required property `besluitdatum` and a group `intake` that may create objects
 - **WHEN** the administrator leaves Change off for `intake`
 - **THEN** the editor shows a warning that `intake` cannot save a new object
-- @e2e exclude {specified only; task 1.2 adds the component test}
 
 ### Requirement: The client knows which fields it may not change
 

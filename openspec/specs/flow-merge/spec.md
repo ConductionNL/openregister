@@ -55,7 +55,6 @@ at save time.
 - **WHEN** the loop runs
 - **THEN** three batch-items result, sized 3, 3 and 1
 
-@e2e exclude engine item semantics are backend-only — covered by PHPUnit
 
 ### Requirement: An OR-merge place keeps every firing's items
 

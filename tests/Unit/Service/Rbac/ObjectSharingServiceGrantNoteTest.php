@@ -36,12 +36,14 @@ use OCA\OpenRegister\Service\Rbac\ObjectShareSurface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingContext;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
+use OCP\Share\IAttributes;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +62,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
+ * @uses \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class ObjectSharingServiceGrantNoteTest extends TestCase {
@@ -124,5 +127,29 @@ final class ObjectSharingServiceGrantNoteTest extends TestCase {
 		$this->assertSame('Zie bijlage', $dated->note);
 		$this->assertSame(3, $dated->permissions);
 		$this->assertSame('2026-12-31', $dated->expiresAt?->format('Y-m-d'));
+	}
+	public function testOnlyNonEmptyStringVerbsAreStoredEachOnce(): void {
+		$attributes = $this->createMock(IAttributes::class);
+		$attributes->expects($this->once())->method('setAttribute')
+			->with(ShareGrantAttributes::VERB_ATTRIBUTE_SCOPE, ShareGrantAttributes::VERB_ATTRIBUTE_KEY, '["approve","sign"]');
+		$this->share->method('getAttributes')->willReturn(null);
+		$this->share->method('newAttributes')->willReturn($attributes);
+		$this->share->expects($this->once())->method('setAttributes')->with($attributes);
+
+		$grant = $this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['approve', '', '  ', 7, 'sign', 'approve']))
+		);
+
+		$this->assertSame(['approve', '', '  ', 7, 'sign', 'approve'], $grant['verbs'], 'the grant reports the verbs as asked');
+	}
+
+	public function testNoUsableVerbTouchesNoAttributes(): void {
+		$this->share->expects($this->never())->method('setAttributes');
+
+		$this->sharing->grantWithTerms(
+			object: $this->record,
+			request: new GrantRequest(type: 'user', shareWith: 'tvisser', terms: new GrantTerms(permissions: 1, verbs: ['', null]))
+		);
 	}
 }

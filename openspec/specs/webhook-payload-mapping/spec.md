@@ -6,7 +6,6 @@ status: done
 # Webhook Payload Mapping
 ## Purpose
 
-@e2e exclude backend webhook delivery/mapping — covered by PHPUnit
 Extend OpenRegister's existing CloudEvent-based event and webhook infrastructure with configurable payload mapping. The core webhook delivery (WebhookService, WebhookDeliveryJob, CloudEventFormatter) is already implemented. This spec focuses on the Mapping entity integration for payload transformation, advanced filtering, and delivery management. It documents the complete webhook lifecycle as already implemented: registration with URL/events/secret, payload format selection (standard, CloudEvents, Twig-mapped), delivery retry with exponential backoff, delivery logging, HMAC authentication, event filtering by register/schema/conditions, webhook management API, testing/dry-run, async delivery via background jobs, health monitoring through statistics, multi-tenant webhook isolation via organisation scoping, and request interception for pre-event webhooks. The Mapping entity reference allows any subscriber to receive events in whatever format they require (ZGW notifications, FHIR events, CloudEvents, VNG Notificaties API, custom formats) without any hardcoded format knowledge in OpenRegister.
 
 ## Relationship to Existing Implementation
@@ -29,6 +28,7 @@ This spec documents an already-implemented system and validates its behavior:
 The Webhook entity MUST store all information needed to deliver events to a subscriber, including the target URL, subscribed event classes, optional HMAC secret, HTTP method, custom headers, timeout, and retry policy.
 
 #### Scenario: Create a minimal webhook subscription
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an administrator wants to receive notifications for object changes
 - **WHEN** they create a webhook via `POST /api/webhooks` with:
   ```json
@@ -43,23 +43,27 @@ The Webhook entity MUST store all information needed to deliver events to a subs
 - **AND** the response MUST return HTTP 201 with the full webhook JSON including the generated `id` and `uuid`
 
 #### Scenario: Create a webhook with full configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an administrator creates a webhook with all optional fields
 - **WHEN** the request includes `secret`, `headers`, `filters`, `retryPolicy: "linear"`, `maxRetries: 5`, `timeout: 60`, `configuration: { "useCloudEvents": true }`
 - **THEN** the `Webhook` entity MUST store all provided values
 - **AND** the `secret` field MUST be stored as-is but serialized as `"***"` in JSON responses via `jsonSerialize()`
 
 #### Scenario: Webhook with wildcard event subscription
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `events: ["OCA\\OpenRegister\\Event\\Object*"]`
 - **WHEN** an `ObjectCreatedEvent`, `ObjectUpdatedEvent`, or `ObjectDeletedEvent` fires
 - **THEN** the webhook MUST match all three events via `Webhook::matchesEvent()` using `fnmatch()` pattern matching
 - **AND** non-object events like `RegisterCreatedEvent` MUST NOT match
 
 #### Scenario: Webhook with empty events list subscribes to all events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `events: []`
 - **WHEN** any OpenRegister event fires (object, register, schema, application, agent, source, configuration, view, conversation, organisation)
 - **THEN** the webhook MUST be triggered because `matchesEvent()` returns `true` for empty event lists
 
 #### Scenario: Required fields validation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a request to create a webhook missing the `name` or `url` field
 - **WHEN** `WebhooksController::create()` processes the request
 - **THEN** it MUST return HTTP 400 with `{ "error": "Name and URL are required" }`
@@ -68,17 +72,20 @@ The Webhook entity MUST store all information needed to deliver events to a subs
 The `Webhook` entity MUST have an optional `mapping` field (nullable integer) that references a `Mapping` entity by ID. When set, payloads SHALL be transformed through `MappingService.executeMapping()` before delivery.
 
 #### Scenario: Webhook with mapping configured
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `Mapping` entity exists with ID `42` and a Twig-based transformation template
 - **WHEN** a webhook is created or updated with `mapping: 42`
 - **THEN** the webhook MUST store the mapping reference in `protected ?int $mapping`
 - **AND** all subsequent deliveries MUST use the mapping to transform payloads before sending
 
 #### Scenario: Webhook without mapping
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `mapping: null`
 - **WHEN** an event triggers delivery
 - **THEN** the payload MUST be delivered using either CloudEvents format (if `configuration.useCloudEvents` is `true`) or standard format (default)
 
 #### Scenario: Webhook mapping takes precedence over CloudEvents
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with both `mapping: 42` and `configuration.useCloudEvents: true`
 - **WHEN** an event triggers delivery
 - **THEN** `WebhookService::buildPayload()` MUST apply the mapping transformation as Strategy 1 (highest priority)
@@ -89,6 +96,7 @@ The `Webhook` entity MUST have an optional `mapping` field (nullable integer) th
 `WebhookService::buildPayload()` MUST select the payload format in priority order: (1) Mapping transformation, (2) CloudEvents format, (3) Standard format.
 
 #### Scenario: Strategy 1 - Mapping transformation produces custom format
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `mapping: 42` referencing a Mapping with:
   ```json
   {
@@ -115,6 +123,7 @@ The `Webhook` entity MUST have an optional `mapping` field (nullable integer) th
   ```
 
 #### Scenario: Strategy 2 - CloudEvents format when configured
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `mapping: null` and `configuration: { "useCloudEvents": true }`
 - **WHEN** an event fires
 - **THEN** `CloudEventFormatter::formatAsCloudEvent()` MUST produce a CloudEvents 1.0 compliant payload with:
@@ -128,6 +137,7 @@ The `Webhook` entity MUST have an optional `mapping` field (nullable integer) th
   - `openregister`: extension with `app` and `version`
 
 #### Scenario: Strategy 3 - Standard format as default
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `mapping: null` and no CloudEvents configuration
 - **WHEN** an event fires
 - **THEN** the payload MUST use the standard format:
@@ -142,6 +152,7 @@ The `Webhook` entity MUST have an optional `mapping` field (nullable integer) th
   ```
 
 #### Scenario: Mapping produces ZGW notification format (configured by consuming app, not OpenRegister)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with a Mapping configured by Procest app:
   ```json
   {
@@ -164,6 +175,7 @@ The `Webhook` entity MUST have an optional `mapping` field (nullable integer) th
 The input array passed to `MappingService.executeMapping()` MUST include all available event context so Twig templates can reference any field.
 
 #### Scenario: Event payload structure for object lifecycle events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** any object lifecycle event fires (created, updated, deleted)
 - **WHEN** the event payload is prepared by `WebhookEventListener::extractPayload()`
 - **THEN** the input MUST include at minimum:
@@ -179,17 +191,20 @@ The input array passed to `MappingService.executeMapping()` MUST include all ava
   - `timestamp`: current ISO 8601 timestamp via `date('c')`
 
 #### Scenario: Object data includes all properties
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object with properties `title`, `status`, `assignee`, `metadata.priority`
 - **WHEN** the event payload is prepared
 - **THEN** `object.title`, `object.status`, `object.assignee` MUST all be accessible in Twig templates
 - **AND** nested properties MUST be accessible via dot notation in Twig (e.g., `{{ object.metadata.priority }}`)
 
 #### Scenario: Update events include both old and new object states
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an `ObjectUpdatedEvent` fires
 - **WHEN** `WebhookEventListener` extracts the payload
 - **THEN** the payload MUST include `object` (the new state via `getNewObject()`) and optionally the old state accessible through the event
 
 #### Scenario: Non-object events provide entity-specific context
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `RegisterCreatedEvent` fires
 - **WHEN** the payload is extracted
 - **THEN** it MUST include `objectType: "register"`, `action: "created"`, and `register` with the full register data
@@ -199,23 +214,27 @@ The input array passed to `MappingService.executeMapping()` MUST include all ava
 When a webhook has a `secret` configured, all deliveries MUST include an HMAC-SHA256 signature computed from the final payload.
 
 #### Scenario: HMAC signing with standard payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `secret: "my-webhook-secret"` and no mapping
 - **WHEN** a notification is delivered
 - **THEN** `WebhookService::generateSignature()` MUST compute `hash_hmac('sha256', json_encode($payload), $secret)`
 - **AND** the result MUST be sent in the `X-Webhook-Signature` header
 
 #### Scenario: HMAC signing with mapped payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with both a `mapping` and a `secret` configured
 - **WHEN** the notification is delivered
 - **THEN** the `X-Webhook-Signature` MUST be computed from the mapped (transformed) payload, not the raw input
 - **AND** this is guaranteed because `buildPayload()` returns the mapped payload before `sendRequest()` computes the signature
 
 #### Scenario: No signature when no secret
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `secret: null`
 - **WHEN** a delivery is sent
 - **THEN** the `X-Webhook-Signature` header MUST NOT be included
 
 #### Scenario: Subscriber verifies signature
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external system receives a webhook with `X-Webhook-Signature: <hex-digest>`
 - **WHEN** it computes `HMAC-SHA256(request_body, shared_secret)`
 - **THEN** the computed digest MUST match the header value, confirming payload integrity and authenticity
@@ -224,29 +243,34 @@ When a webhook has a `secret` configured, all deliveries MUST include an HMAC-SH
 Webhooks MUST support filters that restrict delivery to events matching specific criteria, evaluated before payload transformation.
 
 #### Scenario: Filter by register
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `filters: { "register": 5 }`
 - **WHEN** an object event fires for register ID `5`
 - **THEN** the webhook MUST be triggered
 - **AND** events for register ID `7` MUST NOT trigger this webhook
 
 #### Scenario: Filter by nested property using dot notation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `filters: { "object.status": "open" }`
 - **WHEN** `WebhookService::passesFilters()` evaluates the payload
 - **THEN** `getNestedValue()` MUST traverse the payload using dot-separated keys
 - **AND** only events where `object.status` equals `"open"` MUST pass
 
 #### Scenario: Filter with array of allowed values
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `filters: { "action": ["create", "update"] }`
 - **WHEN** an event with `action: "create"` fires
 - **THEN** the webhook MUST be triggered because the value is in the allowed array
 - **AND** an event with `action: "delete"` MUST NOT trigger the webhook
 
 #### Scenario: Empty filters match all events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `filters: null` or `filters: {}`
 - **WHEN** any event fires
 - **THEN** `passesFilters()` MUST return `true` without evaluating conditions
 
 #### Scenario: Filtering happens before mapping
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `events: ["ObjectCreatedEvent"]` and a mapping configured
 - **WHEN** an `ObjectUpdatedEvent` fires
 - **THEN** the webhook MUST NOT be triggered (event matching is evaluated first)
@@ -256,6 +280,7 @@ Webhooks MUST support filters that restrict delivery to events matching specific
 Failed webhook deliveries MUST be retried according to the webhook's `retryPolicy` up to `maxRetries` attempts, with retry timestamps tracked in `WebhookLog`.
 
 #### Scenario: Exponential backoff retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `retryPolicy: "exponential"` and `maxRetries: 3`
 - **WHEN** delivery attempt 1 fails
 - **THEN** `calculateRetryDelay()` MUST compute `2^attempt * 60` seconds
@@ -264,23 +289,27 @@ Failed webhook deliveries MUST be retried according to the webhook's `retryPolic
 - **AND** the `WebhookLog.nextRetryAt` MUST be set to `now + delay`
 
 #### Scenario: Linear backoff retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `retryPolicy: "linear"` and `maxRetries: 5`
 - **WHEN** delivery attempt 2 fails
 - **THEN** `calculateRetryDelay()` MUST compute `attempt * 300` seconds (attempt * 5 minutes)
 - **AND** retry delay MUST be 600 seconds (10 minutes)
 
 #### Scenario: Fixed delay retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `retryPolicy: "fixed"`
 - **WHEN** any delivery fails
 - **THEN** `calculateRetryDelay()` MUST always return 300 seconds (5 minutes)
 
 #### Scenario: Retry limit exceeded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `maxRetries: 3` and a failed delivery at attempt 3
 - **WHEN** `deliverWebhook()` processes the failure
 - **THEN** no further retry MUST be scheduled (because `attempt >= maxRetries`)
 - **AND** the `WebhookLog` MUST record the final failure without a `nextRetryAt`
 
 #### Scenario: WebhookRetryJob processes pending retries
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the `WebhookRetryJob` cron runs every 300 seconds (5 minutes)
 - **WHEN** it finds `WebhookLog` entries with `success: false` and `nextRetryAt <= now`
 - **THEN** it MUST call `WebhookService::deliverWebhook()` with `attempt: log.attempt + 1`
@@ -290,12 +319,14 @@ Failed webhook deliveries MUST be retried according to the webhook's `retryPolic
 Every webhook delivery attempt MUST create a `WebhookLog` entry with payload, status, response, and error information.
 
 #### Scenario: Successful delivery log
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook delivery succeeds with HTTP 200
 - **WHEN** the `WebhookLog` is created
 - **THEN** it MUST record: `webhook` (ID), `eventClass`, `payload` (the mapped/formatted payload), `url`, `method`, `success: true`, `statusCode: 200`, `responseBody`, `attempt`, `created` timestamp
 - **AND** `WebhookMapper::updateStatistics()` MUST increment `totalDeliveries` and `successfulDeliveries` and update `lastSuccessAt`
 
 #### Scenario: Failed delivery log with error details
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a delivery fails with a `RequestException` containing an HTTP 503 response
 - **WHEN** the `WebhookLog` is created
 - **THEN** it MUST record `success: false`, `statusCode: 503`, `errorMessage` with the exception message
@@ -303,6 +334,7 @@ Every webhook delivery attempt MUST create a `WebhookLog` entry with payload, st
 - **AND** `WebhookMapper::updateStatistics()` MUST increment `failedDeliveries` and update `lastFailureAt`
 
 #### Scenario: Connection error without HTTP response
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a delivery fails with a connection timeout (no HTTP response available)
 - **WHEN** the `WebhookLog` is created
 - **THEN** `statusCode` MUST be `null` and `errorMessage` MUST capture the connection error details
@@ -311,18 +343,21 @@ Every webhook delivery attempt MUST create a `WebhookLog` entry with payload, st
 If the mapping transformation fails (invalid Twig template, missing data, deleted mapping), the webhook MUST fall back to the next payload strategy rather than failing silently.
 
 #### Scenario: Mapping throws Twig exception
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with mapping that references `{{ nonexistent.field }}` causing a Twig error
 - **WHEN** `applyMappingTransformation()` catches the exception
 - **THEN** a warning MUST be logged with `[WebhookService] Mapping transformation failed, falling back to raw payload`
 - **AND** the method MUST return `null`, causing `buildPayload()` to fall through to CloudEvents or standard format
 
 #### Scenario: Referenced mapping entity deleted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook references mapping ID `42` but the mapping has been deleted
 - **WHEN** `applyMappingTransformation()` catches `DoesNotExistException`
 - **THEN** a warning MUST be logged with `[WebhookService] Webhook references missing mapping`
 - **AND** delivery MUST proceed with the fallback payload format
 
 #### Scenario: Mapping entity load failure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a database error occurs when loading the mapping entity
 - **WHEN** `applyMappingTransformation()` catches the generic `\Exception`
 - **THEN** a warning MUST be logged and delivery MUST continue with the fallback format
@@ -331,30 +366,35 @@ If the mapping transformation fails (invalid Twig template, missing data, delete
 `WebhooksController` MUST expose REST endpoints for creating, reading, updating, deleting webhooks, plus operational endpoints for testing, viewing logs, and retrieving statistics.
 
 #### Scenario: List all webhooks with pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 15 webhooks exist in the current organisation
 - **WHEN** `GET /api/webhooks?_limit=10&_offset=0` is called
 - **THEN** the response MUST return `{ "results": [...10 webhooks...], "total": 15 }` with HTTP 200
 - **AND** results MUST be filtered by the current user's organisation via `MultiTenancyTrait::applyOrganisationFilter()`
 
 #### Scenario: Get a single webhook by ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook with ID `7` exists
 - **WHEN** `GET /api/webhooks/7` is called
 - **THEN** the response MUST return the full webhook JSON with HTTP 200
 - **AND** the `secret` field MUST be masked as `"***"` in the response
 
 #### Scenario: Update a webhook
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook with ID `7` exists
 - **WHEN** `PUT /api/webhooks/7` is called with `{ "enabled": false }`
 - **THEN** the webhook MUST be updated via `WebhookMapper::updateFromArray()`
 - **AND** the `updated` timestamp MUST be refreshed
 
 #### Scenario: Delete a webhook
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook with ID `7` exists
 - **WHEN** `DELETE /api/webhooks/7` is called
 - **THEN** the webhook MUST be deleted and HTTP 204 returned
 - **AND** RBAC permissions MUST be verified via `MultiTenancyTrait::verifyRbacPermission('delete', 'webhook')`
 
 #### Scenario: List available event types
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an administrator wants to know which events can be subscribed to
 - **WHEN** `GET /api/webhooks/events` is called
 - **THEN** the response MUST list all 36+ event classes with `class`, `name`, `description`, `category`, `type` (before/after), and `properties`
@@ -363,18 +403,21 @@ If the mapping transformation fails (invalid Twig template, missing data, delete
 Administrators MUST be able to test a webhook configuration by sending a test payload without requiring a real event to fire.
 
 #### Scenario: Successful test delivery
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook ID `7` exists and points to a reachable URL
 - **WHEN** `POST /api/webhooks/7/test` is called
 - **THEN** `WebhookService::deliverWebhook()` MUST be called with event name `OCA\OpenRegister\Event\TestEvent` and a test payload containing `{ "test": true, "message": "This is a test webhook from OpenRegister", "timestamp": "<ISO 8601>" }`
 - **AND** the response MUST return `{ "success": true, "message": "Test webhook delivered successfully" }`
 
 #### Scenario: Failed test delivery with error details
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook ID `7` points to an unreachable URL
 - **WHEN** `POST /api/webhooks/7/test` is called
 - **THEN** the response MUST return HTTP 500 with `{ "success": false, "message": "<error>", "error_details": { "status_code": <code>, "response_body": "<body>" } }`
 - **AND** the error details MUST be retrieved from the most recent `WebhookLog` entry
 
 #### Scenario: Test non-existent webhook
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no webhook exists with ID `999`
 - **WHEN** `POST /api/webhooks/999/test` is called
 - **THEN** the response MUST return HTTP 404 with `{ "error": "Webhook not found" }`
@@ -383,16 +426,19 @@ Administrators MUST be able to test a webhook configuration by sending a test pa
 Webhook retries MUST be processed asynchronously via Nextcloud's `QueuedJob` and `TimedJob` background job system.
 
 #### Scenario: WebhookDeliveryJob processes async delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `WebhookDeliveryJob` is queued with arguments `{ "webhook_id": 7, "event_name": "...", "payload": {...}, "attempt": 2 }`
 - **WHEN** the background job runs
 - **THEN** it MUST load the webhook via `WebhookMapper::find()`, call `WebhookService::deliverWebhook()`, and log success or failure
 
 #### Scenario: WebhookDeliveryJob with invalid arguments
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `WebhookDeliveryJob` is queued with missing `webhook_id` or `event_name`
 - **WHEN** the job runs
 - **THEN** it MUST log an error and return without attempting delivery
 
 #### Scenario: WebhookRetryJob runs on a 5-minute interval
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the `WebhookRetryJob` is registered as a `TimedJob` with interval 300 seconds
 - **WHEN** the Nextcloud cron executes
 - **THEN** `WebhookRetryJob::run()` MUST call `WebhookLogMapper::findFailedForRetry(now)` to find eligible retries
@@ -402,22 +448,26 @@ Webhook retries MUST be processed asynchronously via Nextcloud's `QueuedJob` and
 Each `Webhook` entity MUST maintain counters and timestamps for monitoring delivery health.
 
 #### Scenario: Statistics updated on successful delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `totalDeliveries: 10`, `successfulDeliveries: 8`
 - **WHEN** a delivery succeeds
 - **THEN** `WebhookMapper::updateStatistics(webhook, success: true)` MUST set `totalDeliveries: 11`, `successfulDeliveries: 9`, `lastTriggeredAt` and `lastSuccessAt` to current timestamp
 
 #### Scenario: Statistics updated on failed delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook with `failedDeliveries: 2`
 - **WHEN** a delivery fails
 - **THEN** `updateStatistics(webhook, success: false)` MUST set `failedDeliveries: 3` and update `lastFailureAt`
 
 #### Scenario: Log statistics endpoint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook ID `7` has delivery history
 - **WHEN** `GET /api/webhooks/7/logs/stats` is called
 - **THEN** the response MUST include `total`, `successful`, `failed`, and `pendingRetries` counts
 - **AND** `pendingRetries` MUST be computed from `WebhookLogMapper::findFailedForRetry(now)`
 
 #### Scenario: Manual retry of a failed delivery
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a failed `WebhookLog` entry with ID `42`
 - **WHEN** `POST /api/webhooks/logs/42/retry` is called
 - **THEN** the controller MUST verify the log has `success: false` (reject retrying successful deliveries with HTTP 400)
@@ -428,18 +478,21 @@ Each `Webhook` entity MUST maintain counters and timestamps for monitoring deliv
 In a multi-tenant deployment, webhooks MUST be scoped to the user's organisation so tenants cannot see or modify each other's webhook subscriptions.
 
 #### Scenario: Organisation filter applied on listing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** organisation A has 5 webhooks and organisation B has 3 webhooks
 - **WHEN** a user from organisation A calls `GET /api/webhooks`
 - **THEN** only the 5 webhooks from organisation A MUST be returned
 - **AND** this is enforced by `WebhookMapper` using `MultiTenancyTrait::applyOrganisationFilter()`
 
 #### Scenario: Organisation auto-assigned on creation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a user from organisation A creates a webhook
 - **WHEN** `WebhookMapper::insert()` is called
 - **THEN** `setOrganisationOnCreate()` MUST automatically set the `organisation` field based on the active session
 - **AND** the `organisation` field from the request data MUST be stripped by the controller to prevent spoofing
 
 #### Scenario: RBAC permission check on mutation operations
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a user attempts to update a webhook
 - **WHEN** `WebhookMapper::update()` is called
 - **THEN** `verifyRbacPermission('update', 'webhook')` MUST verify the user has the required role
@@ -449,17 +502,20 @@ In a multi-tenant deployment, webhooks MUST be scoped to the user's organisation
 `WebhookService::interceptRequest()` MUST allow webhooks to be notified before a controller action executes, enabling pre-processing and validation by external systems.
 
 #### Scenario: Webhook configured for request interception
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a webhook with `configuration: { "interceptRequests": true }` and events matching `ObjectCreatingEvent`
 - **WHEN** an object creation request arrives
 - **THEN** `findWebhooksForInterception()` MUST find this webhook among enabled webhooks
 - **AND** `interceptRequest()` MUST deliver the request data as a CloudEvent-formatted payload
 
 #### Scenario: Interception event type to class conversion
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an interception event type `"object.creating"`
 - **WHEN** `eventTypeToEventClass()` converts it
 - **THEN** the result MUST be `"OCA\OpenRegister\Event\ObjectCreatingEvent"`
 
 #### Scenario: Multiple intercepting webhooks processed independently
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** two webhooks configured for request interception on the same event
 - **WHEN** one webhook delivery fails
 - **THEN** the error MUST be logged but processing MUST continue for the remaining webhook
@@ -469,17 +525,20 @@ In a multi-tenant deployment, webhooks MUST be scoped to the user's organisation
 The `mapping` column MUST be added to the `oc_openregister_webhooks` table via migration `Version1Date20260308120000`.
 
 #### Scenario: Migration adds nullable mapping column
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the existing webhooks table without a `mapping` column
 - **WHEN** the migration runs
 - **THEN** a nullable integer column `mapping` MUST be added
 - **AND** existing webhooks MUST have `mapping = null` (no change to existing behavior)
 
 #### Scenario: Migration is idempotent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the `mapping` column already exists
 - **WHEN** the migration runs again
 - **THEN** it MUST return `null` without modifying the schema (checked via `$table->hasColumn('mapping')`)
 
 #### Scenario: Migration handles missing table gracefully
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the `openregister_webhooks` table does not exist (fresh install before webhooks migration)
 - **WHEN** the mapping migration runs
 - **THEN** it MUST return `null` without error (checked via `$schema->hasTable()`)
@@ -488,12 +547,14 @@ The `mapping` column MUST be added to the `oc_openregister_webhooks` table via m
 All existing webhook delivery features (signing, retry, logging, filtering) MUST remain fully functional when a mapping transformation is applied.
 
 #### Scenario: Retry with mapped payload uses same payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a mapped webhook delivery fails
 - **WHEN** the retry policy triggers via `WebhookRetryJob`
 - **THEN** the same mapped payload MUST be retried (mapping is applied once during `buildPayload()`, not re-executed on retry)
 - **AND** this is guaranteed because the `WebhookLog.payload` stores the final payload and `requestBody` stores the JSON for retry
 
 #### Scenario: Webhook logging records mapped payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a mapped webhook is delivered
 - **THEN** the `WebhookLog.payload` MUST contain the mapped payload (what was actually sent to the subscriber)
 
@@ -519,22 +580,26 @@ enrichment). The engine MUST support the following semantics:
   every element.
 
 #### Scenario: Source path is copied via dot-notation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a mapping rule whose value matches a dot-notation path present in the input
 - **WHEN** `executeMapping()` runs
 - **THEN** the input value at that path MUST be copied to the rule's output key
 
 #### Scenario: Missing source path is rendered as Twig
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a mapping rule whose value is not a present input path
 - **WHEN** `executeMapping()` runs
 - **THEN** the value MUST be rendered as a Twig template against the original input
 - **AND** a Twig render failure MUST throw an exception naming the mapping, key, and value
 
 #### Scenario: Pass-through seeds the output
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a mapping with `passThrough` true
 - **WHEN** `executeMapping()` runs
 - **THEN** the full input MUST be present in the output before the rules overwrite mapped keys
 
 #### Scenario: List mode maps each element
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `$list` is true and the input is a collection
 - **WHEN** `executeMapping()` runs
 - **THEN** the mapping MUST be applied to each element and the results returned keyed as the input
@@ -548,32 +613,38 @@ The per-webhook endpoint MUST validate webhook existence first and the global en
 support optional `webhook_id` and `success` filtering.
 
 #### Scenario: List logs for a specific webhook
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** webhook ID `7` exists with delivery history
 - **WHEN** `GET /api/webhooks/7/logs?limit=50&offset=0` is called
 - **THEN** the response MUST return HTTP 200 with `{ "results": [...WebhookLog...], "total": <count> }`
 - **AND** logs MUST be fetched via `WebhookLogMapper::findByWebhook(webhookId, limit, offset)`
 
 #### Scenario: Logs for a non-existent webhook
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no webhook exists with ID `999`
 - **WHEN** `GET /api/webhooks/999/logs` is called
 - **THEN** the response MUST return HTTP 404 with `{ "error": "Webhook not found" }`
 
 #### Scenario: Log retrieval failure
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the log mapper throws a non-`DoesNotExistException`
 - **WHEN** the logs endpoint is called
 - **THEN** the error MUST be logged and the response MUST return HTTP 500 with `{ "error": "Failed to retrieve webhook logs" }`
 
 #### Scenario: List all logs with default total
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** `GET /api/webhooks/logs` is called with no filters
 - **THEN** the response MUST return paginated logs from `WebhookLogMapper::findAll(limit, offset)`
 - **AND** `total` MUST be the count of all logs (unpaginated)
 
 #### Scenario: Filter all logs by webhook_id
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `GET /api/webhooks/logs?webhook_id=7`
 - **WHEN** `webhook_id` is non-empty and not `"0"`
 - **THEN** logs MUST be scoped to webhook `7` via `findByWebhook()` and `total` MUST reflect that webhook's full count
 
 #### Scenario: Filter all logs by success status
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `GET /api/webhooks/logs?success=false`
 - **WHEN** `success` is one of `true`/`1`/`false`/`0`
 - **THEN** the returned logs MUST be filtered to entries whose `getSuccess()` matches the boolean
@@ -584,30 +655,35 @@ support optional `webhook_id` and `success` filtering.
 The webhook delivery layer MUST initialize an HTTP client tolerant of webhook endpoints, resolve dot-notation filter keys against the payload, and normalize event identifiers between the dotted event-type form and the fully qualified event class form. These helpers underpin filtering, the standard payload, and request interception.
 
 #### Scenario: HTTP client is configured for webhook delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the webhook service is constructed
 - **WHEN** `initializeHttpClient()` runs
 - **THEN** it MUST build a Guzzle client with `timeout: 30`, `connect_timeout: 10`, `verify: false` (self-signed endpoints allowed), `allow_redirects: true`, and `http_errors: false` so 4xx/5xx responses are handled manually rather than thrown
 
 #### Scenario: Dot-notation filter key resolution
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a payload and a filter key such as `object.status`
 - **WHEN** `getNestedValue()` traverses the payload
 - **THEN** it MUST descend each dot-separated segment and return the nested value, or `null` when any segment is absent
 
 #### Scenario: Short event name derivation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a fully qualified event class such as `OCA\OpenRegister\Event\ObjectCreatedEvent`
 - **WHEN** `getShortEventName()` runs
 - **THEN** it MUST return the trailing class segment `ObjectCreatedEvent`, which is the value enriched onto mapping input as `event`
 
 #### Scenario: Event-type to event-class mapping
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a dotted interception event type such as `object.creating`
 - **WHEN** `eventTypeToEventClass()` runs
 - **THEN** it MUST return `OCA\OpenRegister\Event\ObjectCreatingEvent`, capitalizing the entity and action segments and defaulting the action to `created` when absent
 
 #### Scenario: CloudEvent datacontenttype derives from the request
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an intercepted HTTP request being formatted as a CloudEvent
 - **WHEN** `CloudEventFormatter::getContentTypeHeader()` runs
@@ -622,35 +698,39 @@ The webhook dialog SHALL let an administrator choose the payload mapping and pre
 - **GIVEN** a mapping `to-zgw-notification` and a webhook on object creation
 - **WHEN** the administrator picks the mapping in the webhook dialog and presses preview
 - **THEN** the preview shows the mapped payload, and the next delivery sends the same shape
-- @e2e exclude {preview equals delivery asserted over the real services in tests/Unit/Controller/WebhookMappingPreviewTest.php; the dialog needs a live instance}
 
 ### Requirement: Request interception MUST short-circuit via a cached tenant-agnostic flag when no interception webhook exists
 
 The system SHALL maintain a per-event-type boolean flag — "does ANY enabled webhook configured for request interception exist for this event type, across ALL organisations" — in a distributed cache. Before querying webhooks, `interceptRequest` SHALL consult this flag: a cached `false` SHALL return the original request data without ANY webhook table query; a cached `true` SHALL proceed with the organisation-filtered interception lookup; a cache miss SHALL compute the flag from a tenant-agnostic scan (no organisation filter) and store it. The flag MUST NOT be cached per organisation: the cached answer must be valid for every tenant, so one tenant's "no webhooks" can never disable another tenant's interception hooks. The flag SHALL be invalidated on every webhook insert, update, and delete, and SHALL additionally expire via a short TTL as a safety net. The flag SHALL only be cached when a genuinely DISTRIBUTED memory cache backend is configured (`ICacheFactory::isAvailable()`): without one, the distributed-cache factory falls back to a node-local cache, and a stale node-local `false` could let one node's writes bypass an interception webhook created on another node. Without a distributed backend (or without any cache backend) the system SHALL fall back to computing the flag on each call (pre-cache behaviour).
 
 #### Scenario: Zero interception webhooks — object write skips the webhook table
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the cached flag for `object.creating` is `false`
 - **WHEN** an object create request is intercepted
 - **THEN** the original request data is returned
 - **AND** no webhook table query of any kind is executed
 
 #### Scenario: Cache miss computes and stores the flag
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no cached flag exists for `object.creating` and no enabled interception webhook exists in any organisation
 - **WHEN** an object create request is intercepted
 - **THEN** the tenant-agnostic scan runs once, the flag is stored as `false`, and the original request data is returned without the organisation-filtered lookup
 
 #### Scenario: Global true still applies organisation filtering
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the cached flag for `object.creating` is `true` because another organisation has an interception webhook
 - **WHEN** an object create request is intercepted for an organisation without interception webhooks
 - **THEN** the organisation-filtered lookup runs and finds no applicable webhooks
 - **AND** the original request data is returned
 
 #### Scenario: Webhook CRUD invalidates the flag
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a cached `false` flag for `object.creating`
 - **WHEN** a webhook is created, updated, or deleted
 - **THEN** the cached flags for all event types are invalidated so the next interception recomputes them
 
 #### Scenario: No distributed cache backend disables the fast-path cache
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no distributed memory cache is configured (the cache factory reports unavailable)
 - **WHEN** an object create request is intercepted
 - **THEN** no flag is read from or written to any cache backend
@@ -661,16 +741,19 @@ The system SHALL maintain a per-event-type boolean flag — "does ANY enabled we
 Because interception blocks the object write by design, the synchronous interception delivery SHALL apply a hard cap of 2 seconds to both the connect timeout and the total request timeout, expressed as a named class constant. The cap SHALL only lower timeouts: a webhook whose own configured timeout is shorter keeps it, and a non-positive per-webhook timeout (HTTP-client semantics: wait forever) SHALL be forced to the cap. Asynchronous post-save deliveries SHALL keep the per-webhook timeout and SHALL NOT receive the cap.
 
 #### Scenario: Slow interception endpoint cannot stall writes beyond the cap
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an interception webhook whose configured timeout is 30 seconds
 - **WHEN** it is delivered on the interception path
 - **THEN** the delivery uses a 2-second total timeout and a 2-second connect timeout
 
 #### Scenario: Shorter per-webhook timeout is preserved
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an interception webhook whose configured timeout is 1 second
 - **WHEN** it is delivered on the interception path
 - **THEN** the delivery uses a 1-second total timeout (the cap never raises a timeout)
 
 #### Scenario: Async delivery keeps per-webhook timeout
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a webhook delivered through the asynchronous post-save path with a configured 30-second timeout
 - **WHEN** the delivery request is issued
 - **THEN** the total timeout is 30 seconds and no interception connect-timeout cap is applied
@@ -687,6 +770,7 @@ webhook, and the target SHALL never be stored as the webhook's own URL.
 `dispatchTo()` SHALL refuse a webhook that is not per target.
 
 #### Scenario: An app sends one event to a peer
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a webhook with `configuration.perTargetDelivery` true
 - **WHEN** an app calls `dispatchTo()` with that webhook, an event and `https://peer.example.org/api/directory`
@@ -694,18 +778,21 @@ webhook, and the target SHALL never be stored as the webhook's own URL.
 - **AND** the delivery is sent to that URL and logged on the webhook
 
 #### Scenario: A failed delivery is retried to the same peer
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a per-target delivery to a peer failed
 - **WHEN** the retry job runs
 - **THEN** the retry is sent to the URL of the failed attempt
 
 #### Scenario: The event fan-out skips the template
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a per-target webhook subscribed to an event
 - **WHEN** that event is dispatched to its webhooks
 - **THEN** no delivery is queued for the per-target webhook
 
 #### Scenario: An internal address is refused before anything is queued
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a per-target webhook
 - **WHEN** an app calls `dispatchTo()` with `http://169.254.169.254/`
@@ -721,6 +808,7 @@ OpenRegister's delivery. The headers, signature, timeout and retry policy SHALL
 apply as for any other webhook.
 
 #### Scenario: A peer reads the directory field it always read
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a webhook with `configuration.payloadAsIs` true
 - **WHEN** an event with payload `{directory, timestamp, source}` is delivered through it
@@ -736,27 +824,27 @@ right SHALL be seeded to administrators only. A webhook without an owner SHALL
 remain an administrator's.
 
 #### Scenario: a project owner creates a subscription
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an administrator who granted `webhook.own` to the group `planninq-owners`
 - **AND** a project owner in that group who can read the planninq register and its task schema
 - **WHEN** the project owner calls `POST /api/webhooks` with a URL, the object created and updated events, and `filters` naming the planninq register and task schema
 - **THEN** the response is 201 and the webhook's `owner` is the project owner
 - **AND** `GET /api/webhooks` for that owner lists only this webhook
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: another user's webhook is not found
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a second member of `planninq-owners`
 - **WHEN** they call `GET /api/webhooks/{id}` for the first owner's webhook
 - **THEN** the response is 404
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: a user without the right is refused as today
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a user who does not hold `webhook.own` and is not an administrator
 - **WHEN** they call `GET /api/webhooks`
 - **THEN** the response is 403
-- @e2e exclude {specified only; task 2.1 adds WebhooksControllerTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ### Requirement: An owned webhook is limited to object events in one scope
 
@@ -766,11 +854,11 @@ and one or more schemas that its owner may read. It SHALL NOT intercept
 requests or allow private targets. A refusal SHALL name the field.
 
 #### Scenario: an owned webhook without a scope is refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the project owner from above
 - **WHEN** they call `POST /api/webhooks` with a URL and `events: []` and no `filters`
 - **THEN** the response is 422 and its message names `events`
-- @e2e exclude {specified only; task 2.2 adds OwnedWebhookValidatorTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ### Requirement: An owned webhook delivers only what its owner may read
 
@@ -782,19 +870,19 @@ only for a deleted record. When the owner is disabled, deleted or no longer
 holds `webhook.own`, the webhook SHALL be disabled and SHALL deliver nothing.
 
 #### Scenario: a hidden property never leaves
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a task schema whose `budget` property the project owner may not read
 - **AND** the project owner's webhook on that schema
 - **WHEN** a manager updates a task's `budget` and `title`
 - **THEN** the receiver gets a signed POST whose `newObject` carries the new `title` and no `budget`, and no `oldObject`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: a revoked right stops delivery
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the project owner's webhook
 - **WHEN** an administrator removes the owner from `planninq-owners` and a task is then updated
 - **THEN** nothing is delivered and the webhook reads `enabled: false`
-- @e2e exclude {specified only; task 3.2 adds WebhookDeliveryJobTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ## Current Implementation Status
 

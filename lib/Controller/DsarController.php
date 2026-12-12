@@ -188,6 +188,9 @@ class DsarController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function erasure(): JSONResponse {
 		$subject = $this->requestedSubject();
@@ -221,6 +224,9 @@ class DsarController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rectification(): JSONResponse {
 		if ($this->isAdmin() === false) {

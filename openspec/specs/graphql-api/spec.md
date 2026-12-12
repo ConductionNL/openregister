@@ -6,7 +6,6 @@ status: implemented
 # GraphQL API
 ## Purpose
 
-@e2e exclude GraphQL backend/schema generation — covered by PHPUnit and Newman
 
 Provide an auto-generated GraphQL API alongside the existing REST API for register data, enabling clients to request exactly the fields they need in a single round-trip and resolve nested relationships without over-fetching. The GraphQL schema MUST be derived dynamically from register schema definitions at runtime, supporting queries with nested object resolution, mutations for CRUD operations, and subscriptions for real-time updates via Server-Sent Events (SSE).
 
@@ -26,6 +25,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 - **AND** each type MUST include metadata fields: `_uuid` (UUID scalar), `_register` (Int), `_schema` (Int), `_created` (DateTime), `_updated` (DateTime), `_owner` (String)
 
 #### Scenario: Generate queries for a schema
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` exists with slug `meldingen`
 - **WHEN** `buildQueryFields()` is called
 - **THEN** the following root query fields MUST be generated:
@@ -34,6 +34,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 - **AND** list query arguments MUST be defined by `TypeMapperHandler.getListArgs()` with defaults: `first: 20`, `fuzzy: false`
 
 #### Scenario: Generate mutations for a schema
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` exists
 - **WHEN** `buildMutationFields()` is called
 - **THEN** the following mutation fields MUST be generated:
@@ -44,6 +45,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 - **AND** `UpdateMeldingInput` MUST leave all fields nullable (partial updates) via `TypeMapperHandler.getUpdateInputType()`
 
 #### Scenario: Schema changes regenerate GraphQL types
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has a GraphQL type `Melding`
 - **WHEN** a property `urgentie` (integer) is added to the schema
 - **THEN** the next call to `SchemaGenerator.generate()` MUST produce an updated `Melding` type including `urgentie: Int`
@@ -51,6 +53,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 - **AND** schema generation MUST be fast (~50ms for typical installs) since APCu caching of webonyx Schema objects is not feasible due to closures
 
 #### Scenario: Type name collision resolution
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** two schemas with slug `items` exist in different registers
 - **WHEN** `toTypeName()` is called for both
 - **THEN** the second schema's type MUST be disambiguated by appending its schema ID (e.g., `Items` and `Items42`)
@@ -61,6 +64,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 GraphQL MUST expose custom scalars matching the JSON Schema format annotations that `TypeMapperHandler.mapPropertyToGraphQLType()` uses for type resolution. Six custom scalar classes MUST be implemented in `lib/Service/GraphQL/Scalar/`.
 
 #### Scenario: DateTime scalar
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property with `type: "string", format: "date-time"` or `format: "date"`
 - **WHEN** the GraphQL type is generated
 - **THEN** the field MUST use the `DateTimeType` scalar (name: `DateTime`)
@@ -69,23 +73,27 @@ GraphQL MUST expose custom scalars matching the JSON Schema format annotations t
 - **AND** invalid date strings MUST throw a `GraphQL\Error\Error`
 
 #### Scenario: UUID scalar
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property with `type: "string", format: "uuid"`
 - **WHEN** the GraphQL type is generated
 - **THEN** the field MUST use the `UuidType` scalar that validates UUID v4 format
 - **AND** the `id` argument on single-object queries MUST accept UUID values
 
 #### Scenario: Email scalar
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property with `type: "string", format: "email"`
 - **WHEN** the GraphQL type is generated
 - **THEN** the field MUST use the `EmailType` scalar that validates RFC 5321 format
 - **AND** invalid email values in mutations MUST produce a validation error
 
 #### Scenario: URI scalar
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property with `type: "string", format: "uri"` or `format: "url"`
 - **WHEN** the GraphQL type is generated
 - **THEN** the field MUST use the `UriType` scalar
 
 #### Scenario: JSON scalar for unstructured data
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property with `type: "object"` without `$ref` (generic object)
 - **OR** a schema property with `type: "array"` containing mixed items
 - **WHEN** the GraphQL type is generated
@@ -104,6 +112,7 @@ GraphQL MUST expose custom scalars matching the JSON Schema format annotations t
 References between schemas MUST be resolvable as nested objects in a single query. `GraphQLResolver` MUST implement the DataLoader pattern using a `relationBuffer` (collecting UUIDs) and `relationCache` (storing loaded objects), with deferred resolution via `GraphQL\Deferred`.
 
 #### Scenario: Resolve nested references with batching
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `orders` with property `klant` referencing schema `klanten` (via `$ref`)
 - **AND** a query fetches 20 orders with their klant: `orders { klant { naam } }`
 - **WHEN** `GraphQLResolver.resolveRelation()` is called for each order's klant UUID
@@ -113,18 +122,21 @@ References between schemas MUST be resolvable as nested objects in a single quer
 - **AND** loaded objects MUST be stored in `$this->relationCache` indexed by UUID
 
 #### Scenario: Object references map to nested types in schema generation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema property `klant` has `type: "object"` and `$ref: "klanten"`
 - **WHEN** `TypeMapperHandler.mapPropertyToGraphQLType()` is called
 - **THEN** it MUST resolve the `$ref` via the `refResolver` callback to find the `klanten` schema
 - **AND** it MUST return the `ObjectType` for `klanten` (via `objectTypeFactory`), enabling nested field selection
 
 #### Scenario: Array of references maps to list type
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema property `documenten` has `type: "array"` with `items.$ref: "document"`
 - **WHEN** `TypeMapperHandler.mapPropertyToGraphQLType()` is called
 - **THEN** it MUST return `Type::listOf(ObjectType)` for the referenced document type
 - **AND** each array element MUST be individually resolved through the DataLoader buffer
 
 #### Scenario: Depth limiting prevents infinite recursion
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `persoon` with a self-referencing property `manager` referencing `persoon`
 - **AND** the schema's `maxDepth` is set to 3
 - **WHEN** a client queries deeply nested manager chains
@@ -132,12 +144,14 @@ References between schemas MUST be resolvable as nested objects in a single quer
 - **AND** no error MUST be raised (graceful truncation)
 
 #### Scenario: Cross-register relation resolution
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `aanvraag` in register `vergunningen` references schema `persoon` in register `basisregistratie`
 - **WHEN** a client queries `aanvraag { aanvrager { naam bsn } }`
 - **THEN** the resolver MUST use `MagicMapper`'s cross-register table lookup
 - **AND** RBAC MUST be checked independently for each register/schema combination via `checkSchemaPermission()`
 
 #### Scenario: Bidirectional relationships via _usedBy
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `persoon-1` is referenced by multiple objects across schemas
 - **WHEN** a client queries `persoon(id: "persoon-1") { _usedBy }`
 - **THEN** the resolver MUST call `GraphQLResolver.resolveUsedBy()` which delegates to `RelationHandler.getUsedBy()`
@@ -148,17 +162,20 @@ References between schemas MUST be resolvable as nested objects in a single quer
 List queries MUST support the full filtering, sorting, and search capabilities of the REST API. `ListRequest.requestParams()` MUST translate GraphQL arguments into the request parameter format expected by `ObjectService.buildSearchQuery()`.
 
 #### Scenario: Filter by property value
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a query: `meldingen(filter: { status: "in_behandeling" }) { edges { node { title } } }`
 - **WHEN** `ListRequest.requestParams()` processes the filter argument
 - **THEN** it MUST set `$params['status'] = "in_behandeling"` (property filters are flattened into top-level params)
 - **AND** `ObjectService.buildSearchQuery()` MUST receive these params and delegate to `MagicSearchHandler`
 
 #### Scenario: Filter with operators
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a query with complex filter: `meldingen(filter: { created: { gte: "2025-01-01", lt: "2025-07-01" } })`
 - **THEN** operator-based filters MUST be passed through to `MagicSearchHandler`
 - **AND** the supported operator set MUST include: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `like`, `in`, `notIn`, `isNull`, `isNotNull`
 
 #### Scenario: Full-text search with fuzzy matching
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a query: `meldingen(search: "wateroverlast", fuzzy: true) { edges { node { title } } }`
 - **WHEN** `ListRequest.requestParams()` processes the arguments
 - **THEN** it MUST set `$params['_search'] = "wateroverlast"` and `$params['_fuzzy'] = "true"`
@@ -166,12 +183,14 @@ List queries MUST support the full filtering, sorting, and search capabilities o
 - **AND** when fuzzy is enabled, each edge MUST include a `_relevance` field (0-100) in the connection response
 
 #### Scenario: Sort results
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a query: `meldingen(sort: { field: "created", order: "DESC" })`
 - **WHEN** `ListRequest.requestParams()` processes the sort argument
 - **THEN** it MUST set `$params['_order']` to a JSON-encoded array: `[{"field": "created", "direction": "DESC"}]`
 - **AND** `SortInput` is a shared `InputObjectType` with fields `field: String!` and `order: String` (default "ASC")
 
 #### Scenario: Metadata filtering via selfFilter
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a query using `selfFilter: { owner: "user-1", organisation: "gemeente-tilburg" }`
 - **WHEN** `ListRequest.requestParams()` processes the selfFilter argument
 - **THEN** it MUST set `$params['@self']['owner'] = "user-1"` and `$params['@self']['organisation'] = "gemeente-tilburg"`
@@ -183,6 +202,7 @@ List queries MUST support the full filtering, sorting, and search capabilities o
 Connection types MUST expose facets and facetable field lists matching `FacetHandler` behavior. This is a cross-reference to the `zoeken-filteren` spec.
 
 #### Scenario: Request facets in a list query
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a query: `meldingen(facets: ["status", "priority"]) { edges { node { title } } facets facetable }`
 - **WHEN** `ListRequest.requestParams()` processes the facets argument
 - **THEN** it MUST set `$params['_facets'] = "status,priority"` (comma-separated)
@@ -191,6 +211,7 @@ Connection types MUST expose facets and facetable field lists matching `FacetHan
 - **AND** facets MUST be calculated on the full filtered dataset, independent of pagination
 
 #### Scenario: Facets in connection type structure
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any schema `meldingen`
 - **WHEN** `TypeMapperHandler.getConnectionType()` builds the connection type
 - **THEN** it MUST include fields: `edges: [MeldingenEdge!]!`, `pageInfo: PageInfo!`, `totalCount: Int!`, `facets: JSON`, `facetable: [String]`, `groups: [GroupBucket!]`
@@ -202,6 +223,7 @@ Connection types MUST expose facets and facetable field lists matching `FacetHan
 The API MUST support both offset-based pagination (matching the REST API) and Relay-style cursor pagination for efficient infinite scrolling. `GraphQLResolver.resolveList()` MUST build connection responses with both pagination modes from the results of `ObjectService.searchObjectsPaginated()`.
 
 #### Scenario: Offset-based pagination
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 100 meldingen objects
 - **AND** a query: `meldingen(first: 10, offset: 20) { edges { node { title } } totalCount }`
 - **THEN** `ListRequest.requestParams()` MUST set `$params['_limit'] = 10` and `$params['_offset'] = 20`
@@ -209,6 +231,7 @@ The API MUST support both offset-based pagination (matching the REST API) and Re
 - **AND** `totalCount` MUST reflect the total filtered count (100)
 
 #### Scenario: Relay-style cursor pagination
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 100 meldingen objects
 - **AND** a query: `meldingen(first: 10, after: "eyJ1dWlk...") { edges { cursor node { title } } pageInfo { hasNextPage endCursor } }`
 - **THEN** 10 objects MUST be returned after the cursor position
@@ -216,6 +239,7 @@ The API MUST support both offset-based pagination (matching the REST API) and Re
 - **AND** cursors MUST be opaque base64-encoded JSON containing `{uuid, offset}` (via `ListConnection.encodeCursor()`)
 
 #### Scenario: Connection type follows Relay specification
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any schema `meldingen`
 - **THEN** the connection type MUST follow:
   ```graphql
@@ -240,6 +264,7 @@ The API MUST support both offset-based pagination (matching the REST API) and Re
   ```
 
 #### Scenario: Page info boundary conditions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a connection with `offset = 0` and total results available
 - **THEN** `hasPreviousPage` MUST be `false` (since `offset > 0` is false)
 - **AND** when no edges are returned, `startCursor` and `endCursor` MUST be `null`
@@ -249,6 +274,7 @@ The API MUST support both offset-based pagination (matching the REST API) and Re
 Authorization policies MUST apply to GraphQL queries and mutations identically to the REST API, delegating all checks to the existing `PermissionHandler` service. This is a cross-reference to the `rbac-scopes` spec.
 
 #### Scenario: Unauthorized schema access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vertrouwelijk` has authorization `{ "read": ["geautoriseerd-personeel"] }`
 - **AND** user `medewerker-1` is not in group `geautoriseerd-personeel`
 - **WHEN** they query `vertrouwelijk { title }`
@@ -256,6 +282,7 @@ Authorization policies MUST apply to GraphQL queries and mutations identically t
 - **AND** the `NotAuthorizedException` MUST be caught and re-thrown as `GraphQL\Error\Error` with `extensions.code: "FORBIDDEN"`
 
 #### Scenario: Mutation authorization per action
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `besluiten` has authorization `{ "create": ["behandelaars"], "update": ["behandelaars"], "delete": ["managers"] }`
 - **AND** user `medewerker-1` is in group `behandelaars` but not `managers`
 - **WHEN** they attempt `deleteBesluit(id: "...")`
@@ -263,6 +290,7 @@ Authorization policies MUST apply to GraphQL queries and mutations identically t
 - **AND** `createBesluit` and `updateBesluit` MUST succeed (checkSchemaPermission with 'create'/'update' passes)
 
 #### Scenario: Cross-schema authorization in nested queries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` can read `orders` but not `klanten`
 - **WHEN** they query `order { title klant { naam } }`
 - **THEN** the `klant` field resolver MUST check permissions for the `klanten` schema independently
@@ -270,11 +298,13 @@ Authorization policies MUST apply to GraphQL queries and mutations identically t
 - **AND** the rest of the query MUST still return data (partial success pattern)
 
 #### Scenario: Admin bypass
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user is in the `admin` group
 - **WHEN** they query any schema
 - **THEN** all RBAC checks MUST be bypassed (matching `PermissionHandler`'s admin override)
 
 #### Scenario: Conditional authorization with organisation matching
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `dossiers` has authorization `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user belongs to group `behandelaars` in organisation `gemeente-tilburg`
 - **WHEN** they query dossiers from `gemeente-utrecht`
@@ -286,6 +316,7 @@ Authorization policies MUST apply to GraphQL queries and mutations identically t
 Individual fields within a type MUST respect the property-level authorization defined on schemas. `GraphQLResolver` MUST call `PropertyRbacHandler.filterReadableProperties()` on query results and `PropertyRbacHandler.getUnauthorizedProperties()` before mutation execution.
 
 #### Scenario: Property read authorization
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `inwoners` has property `bsn` with authorization `{ "read": [{ "group": "bsn-geautoriseerd" }] }`
 - **AND** user `medewerker-1` is NOT in group `bsn-geautoriseerd`
 - **WHEN** they query `inwoner { naam bsn adres }`
@@ -294,6 +325,7 @@ Individual fields within a type MUST respect the property-level authorization de
 - **AND** `naam` and `adres` MUST still be returned
 
 #### Scenario: Property write authorization on mutations
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `inwoners` has property `interneAantekening` with authorization `{ "update": [{ "group": "redacteuren" }] }`
 - **AND** user `medewerker-1` is NOT in group `redacteuren`
 - **WHEN** they attempt `updateInwoner(id: "...", input: { interneAantekening: "nieuwe tekst" })`
@@ -301,6 +333,7 @@ Individual fields within a type MUST respect the property-level authorization de
 - **AND** the mutation MUST be rejected with `extensions.code: "FIELD_FORBIDDEN"` and message listing unauthorized fields
 
 #### Scenario: Property authorization applied to list results
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a list query returns 20 objects
 - **WHEN** `resolveList()` processes the results
 - **THEN** EACH object MUST be individually filtered through `filterProperties()` before building edges
@@ -317,6 +350,7 @@ Individual fields within a type MUST respect the property-level authorization de
 All GraphQL mutations MUST produce audit trail entries using the existing `AuditTrailMapper`, matching the same detail level as REST API operations. Every object type carries a dedicated `_auditTrail` field. That field MUST give out an object's entries only through the reader path of the object's history (`ObjectHistoryForReaders`), so that the object read, the doelbinding guard and the property redaction apply as on the REST history. Until a resolver is wired through that path, the field MUST answer null.
 
 #### Scenario: Mutation creates audit trail entry
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user executes `createMelding(input: { title: "Wateroverlast", status: "nieuw" })`
 - **WHEN** `resolveCreate()` delegates to `ObjectService.saveObject()`
 - **THEN** `ObjectService` MUST create an `AuditTrail` entry with:
@@ -327,18 +361,20 @@ All GraphQL mutations MUST produce audit trail entries using the existing `Audit
   - `registerUuid`, `schemaUuid`, `objectUuid`: linking to the affected entities
 
 #### Scenario: Update mutation records field-level changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** melding `melding-1` has `status: "nieuw"`
 - **AND** a user executes `updateMelding(id: "melding-1", input: { status: "in_behandeling" })`
 - **THEN** the audit trail `changed` field MUST contain only modified fields: `{ "status": { "old": "nieuw", "new": "in_behandeling" } }`
 
 #### Scenario: The audit trail field gives out nothing outside the reader path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user has access to object `melding-1`
 - **WHEN** they query `melding(id: "melding-1") { _auditTrail(last: 5) { action user changed created } }`
 - **THEN** the field answers null, even when the resolved object carries an `_auditTrail` key
 - **AND** the `AuditTrailEntry` type MUST include fields: `action`, `user`, `userName`, `changed` (JSON), `created` (DateTime), `ipAddress`, `processingActivityId`, `confidentiality`, `retentionPeriod`
-- @e2e exclude {asserted in tests/Unit/Service/GraphQL/SchemaGeneratorTest.php}
 
 #### Scenario: GraphQL operation name in audit metadata
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a named GraphQL operation: `mutation MarkUrgent($id: ID!) { updateMelding(id: $id, input: { priority: "urgent" }) { id } }`
 - **WHEN** the mutation executes
 - **THEN** `GraphQLService.createContext()` MUST pass `operationName: "MarkUrgent"` in the resolver context
@@ -349,6 +385,7 @@ All GraphQL mutations MUST produce audit trail entries using the existing `Audit
 The GraphQL endpoint MUST analyze query complexity before execution to prevent denial-of-service through deeply nested or excessively broad queries. `QueryComplexityAnalyzer` MUST perform static AST analysis using depth counting and cost-based budgeting, rejecting queries that exceed configurable thresholds.
 
 #### Scenario: Depth limiting
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a system-wide maximum query depth configured via `graphql_max_depth` app setting (default: 10)
 - **AND** a client submits a query nested 15 levels deep
 - **WHEN** `QueryComplexityAnalyzer.analyze()` traverses the AST via `analyzeSelectionSet()`
@@ -356,6 +393,7 @@ The GraphQL endpoint MUST analyze query complexity before execution to prevent d
 - **AND** the error MUST include `extensions.code: "QUERY_TOO_COMPLEX"`, `extensions.maxDepth: 10`, `extensions.actualDepth: 15`
 
 #### Scenario: Cost-based complexity budgeting
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** each field has a default cost of 1 (`FIELD_COST`) and each nested object resolver has a cost of 10 (`RESOLVER_COST`)
 - **AND** each list query multiplies child costs by the `first` argument (resolved via `getListMultiplier()` which reads the `first` argument from the AST, including variable resolution)
 - **AND** the maximum query cost budget is configured via `graphql_max_cost` app setting (default: 10000)
@@ -363,17 +401,20 @@ The GraphQL endpoint MUST analyze query complexity before execution to prevent d
 - **THEN** the query MUST be rejected with `extensions.code: "QUERY_TOO_COMPLEX"`, `extensions.estimatedCost`, and `extensions.maxCost`
 
 #### Scenario: Cost reported in response extensions
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a query executes successfully with estimated cost 3500
 - **WHEN** `GraphQLService.execute()` adds complexity info to the response
 - **THEN** `extensions.complexity` MUST include: `{ "estimated": 3500, "max": 10000, "depth": 4, "maxDepth": 10 }`
 
 #### Scenario: Per-schema cost overrides
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `documenten` is expensive to query
 - **AND** `QueryComplexityAnalyzer.setSchemaCosts()` is called with `{ "documenten": 25 }`
 - **WHEN** `getResolverCost()` is called for the `documenten` field
 - **THEN** the elevated cost of 25 MUST be used instead of the default 10
 
 #### Scenario: Rate limiting integration with SecurityService
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the `graphql_rate_limit` app setting configures max requests per 60-second window (default: 100)
 - **AND** `GraphQLService.checkRateLimit()` tracks requests in APCu using per-user or per-IP keys
 - **WHEN** a client exceeds the rate limit
@@ -386,23 +427,27 @@ The GraphQL endpoint MUST analyze query complexity before execution to prevent d
 Schema introspection MUST be configurable via the `graphql_introspection` app setting to restrict exposure in production while remaining open in development. `GraphQLService.checkIntrospection()` MUST parse the AST and detect `__schema` or `__type` fields.
 
 #### Scenario: Introspection enabled (default)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the app configuration `graphql_introspection` is set to `enabled` (the default)
 - **WHEN** a client sends an introspection query (`{ __schema { types { name } } }`)
 - **THEN** the full schema MUST be returned including all types, fields, arguments, and directives
 
 #### Scenario: Introspection disabled in production
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the app configuration `graphql_introspection` is set to `disabled`
 - **WHEN** `checkIntrospection()` detects `__schema` or `__type` in the parsed document
 - **THEN** the query MUST be rejected with `extensions.code: "INTROSPECTION_DISABLED"`
 - **AND** regular queries without introspection fields MUST continue to work normally
 
 #### Scenario: Introspection restricted to authenticated users
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the app configuration `graphql_introspection` is set to `authenticated`
 - **WHEN** an anonymous client (no user session) sends an introspection query
 - **THEN** the query MUST be rejected with message "Introspection requires authentication"
 - **AND** an authenticated user (via `IUserSession.getUser()`) MUST receive the full schema
 
 #### Scenario: Schema documentation via descriptions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema `meldingen` with property `status` that has a JSON Schema `description: "Huidige status van de melding"`
 - **WHEN** `SchemaGenerator.buildObjectFields()` processes the property
 - **THEN** the GraphQL field MUST include the description text
@@ -413,18 +458,21 @@ Schema introspection MUST be configurable via the `graphql_introspection` app se
 JSON Schema composition keywords (`allOf`, `oneOf`, `anyOf`) MUST produce corresponding GraphQL types. `CompositionHandler.applyComposition()` MUST handle all three keywords, modifying the field array in-place.
 
 #### Scenario: allOf maps to merged type
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `zaak` uses `allOf` referencing schemas `basisZaak` and `uitgebreideZaak`
 - **WHEN** `CompositionHandler.applyAllOf()` processes the schema
 - **THEN** fields from both referenced schemas MUST be merged into the `Zaak` type via `array_merge($refFields, $fields)` (current schema fields take priority)
 - **AND** the `$ref` is resolved via the `refResolver` callback and fields are built via the `fieldBuilder` callback
 
 #### Scenario: oneOf maps to union type
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `betrokkene` uses `oneOf` referencing `persoon` and `organisatie`
 - **WHEN** `CompositionHandler.applyOneOf()` processes the schema
 - **THEN** a GraphQL `UnionType` named `BetrokkeneUnion` MUST be generated containing the `Persoon` and `Organisatie` object types
 - **AND** the union MUST be accessible as the `_oneOf` field on the parent type
 
 #### Scenario: anyOf maps to interface with shared fields
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `document` uses `anyOf` referencing multiple document subtypes that share common fields
 - **WHEN** `CompositionHandler.applyAnyOf()` processes the schema
 - **THEN** a GraphQL `InterfaceType` named `DocumentInterface` MUST be generated
@@ -436,23 +484,27 @@ JSON Schema composition keywords (`allOf`, `oneOf`, `anyOf`) MUST produce corres
 All registers and schemas MUST be queryable through a single unified GraphQL schema. `SchemaGenerator.generate()` MUST iterate over ALL schemas from ALL registers and produce root-level queries and mutations for each.
 
 #### Scenario: Unified root queries across registers
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `basisregistratie` with schema `personen` and register `vergunningen` with schema `aanvragen`
 - **WHEN** `SchemaGenerator.generate()` builds the schema
 - **THEN** both `persoon` and `aanvraag` queries MUST be available at the root Query type
 - **AND** each object type MUST include a `_register` metadata field (Int) identifying its source register
 
 #### Scenario: Register-scoped query
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a client wants to query only within a specific register
 - **THEN** a `register(id: ID!)` root query MUST be available
 - **AND** this field currently returns `JSON` scalar (placeholder for future register-scoped subqueries)
 
 #### Scenario: Cross-register nested resolution
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `aanvraag` in register `vergunningen` has property `aanvrager` referencing `persoon` in register `basisregistratie`
 - **WHEN** a client queries `aanvraag { titel aanvrager { naam geboortedatum } }`
 - **THEN** the resolver MUST locate the correct register for the `persoon` schema via `findRegisterForSchema()`
 - **AND** the cross-register join MUST be transparent to the client
 
 #### Scenario: Relationship traversal with _usedBy
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `persoon-1` is referenced by multiple objects across registers
 - **WHEN** a client queries `persoon(id: "persoon-1") { _usedBy }`
 - **THEN** the `_usedBy` field MUST use `RelationHandler.getUsedBy()` to find all referencing objects
@@ -463,6 +515,7 @@ All registers and schemas MUST be queryable through a single unified GraphQL sch
 All GraphQL queries, mutations, and subscriptions MUST respect the existing multi-tenancy model. `GraphQLResolver.resolveList()` MUST pass `_multitenancy: true` to `ObjectService.searchObjectsPaginated()`.
 
 #### Scenario: Organisation scoping on queries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` has active organisation `gemeente-tilburg`
 - **WHEN** they query `meldingen { edges { node { title } } }`
 - **THEN** `resolveList()` MUST call `searchObjectsPaginated(query, _rbac: true, _multitenancy: true)`
@@ -486,6 +539,7 @@ All GraphQL queries, mutations, and subscriptions MUST respect the existing mult
 Subscriptions MUST be available for receiving object change events via Server-Sent Events (SSE), integrated with the event system. This is a cross-reference to the `realtime-updates` spec. The implementation uses `SubscriptionService` for event buffering in APCu and `GraphQLSubscriptionController` for SSE delivery.
 
 #### Scenario: Subscribe to object changes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client connects to `GET /api/graphql/subscribe`
 - **WHEN** a melding is created, updated, or deleted
 - **THEN** `GraphQLSubscriptionListener.handle()` MUST detect `ObjectCreatedEvent`, `ObjectUpdatedEvent`, or `ObjectDeletedEvent`
@@ -494,6 +548,7 @@ Subscriptions MUST be available for receiving object change events via Server-Se
 - **AND** for delete events, object `data` MUST be omitted
 
 #### Scenario: SSE event delivery with polling
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client is connected to the SSE endpoint
 - **WHEN** `GraphQLSubscriptionController.subscribe()` runs
 - **THEN** it MUST set SSE headers: `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `Connection: keep-alive`, `X-Accel-Buffering: no`
@@ -503,18 +558,21 @@ Subscriptions MUST be available for receiving object change events via Server-Se
 - **AND** the controller MUST check `connection_aborted()` each cycle to detect client disconnection
 
 #### Scenario: Subscribe with schema/register filters
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client connects with `GET /api/graphql/subscribe?schema=5&register=2`
 - **WHEN** events are retrieved via `SubscriptionService.getEventsSince()`
 - **THEN** only events matching the specified schema ID and register ID MUST be returned
 - **AND** `filterEventStream()` MUST apply these filters before RBAC checking
 
 #### Scenario: Reconnection via Last-Event-ID
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a client reconnects with `Last-Event-ID: gql_abc123`
 - **WHEN** `getEventsSince("gql_abc123")` scans the APCu buffer
 - **THEN** only events AFTER the specified event ID MUST be returned (replay from last known position)
 - **AND** the event buffer retains events for 5 minutes (`EVENT_TTL = 300`) with a maximum of 1000 events (`MAX_BUFFER_SIZE`)
 
 #### Scenario: Subscription authorization enforcement
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** user `medewerker-1` is subscribed and an event fires for schema `vertrouwelijk`
 - **WHEN** `SubscriptionService.verifyEventRBAC()` checks the event
 - **THEN** it MUST load the schema via `SchemaMapper.find()` and call `PermissionHandler.hasPermission($schema, 'read')`
@@ -540,6 +598,7 @@ A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explo
 - **AND** `allowEvalScript(true)` MUST be set for GraphiQL's internal code execution
 
 #### Scenario: Explorer endpoint security
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the explorer serves a full HTML page
 - **THEN** the endpoint MUST require authentication (`@NoAdminRequired` but NOT `@PublicPage`)
 - **AND** the GraphQL execution endpoint (`POST /api/graphql`) MUST be public (`@PublicPage`, `@CORS`) to support both authenticated and anonymous queries based on schema permissions
@@ -549,6 +608,7 @@ A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explo
 Error responses MUST provide actionable information for developers while not leaking internal system details. `GraphQLErrorFormatter` MUST map exception types to standardized extension codes.
 
 #### Scenario: Error format structure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any error occurs during GraphQL execution
 - **THEN** the error MUST follow the format:
   ```json
@@ -567,6 +627,7 @@ Error responses MUST provide actionable information for developers while not lea
 - **AND** partial success MUST be supported: data for authorized fields returned alongside errors for unauthorized fields
 
 #### Scenario: Exception type mapping in GraphQLErrorFormatter
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GraphQLErrorFormatter.format()` receives a `GraphQL\Error\Error`
 - **WHEN** the previous exception is `NotAuthorizedException`
 - **THEN** `extensions.code` MUST be `FORBIDDEN`
@@ -578,11 +639,13 @@ Error responses MUST provide actionable information for developers while not lea
 - **THEN** `extensions.code` MUST be `INTERNAL_ERROR`
 
 #### Scenario: Static error factory methods
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GraphQLErrorFormatter` provides static factory methods
 - **THEN** `fieldForbidden($field, $path)` MUST create an error with code `FIELD_FORBIDDEN` and the field path
 - **AND** `notFound($type, $id)` MUST create an error with code `NOT_FOUND` and message `"{type} with ID '{id}' not found"`
 
 #### Scenario: HTTP status code mapping
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `GraphQLController.execute()` processes a response
 - **WHEN** the response has `data` (even with errors): HTTP 200
 - **WHEN** the response has only `errors` and no `data`: HTTP 400
@@ -590,6 +653,7 @@ Error responses MUST provide actionable information for developers while not lea
 - **WHEN** the first error code is `RATE_LIMITED`: HTTP 429 with `Retry-After` header
 
 #### Scenario: Invalid request body handling
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a POST to `/api/graphql` with invalid JSON or missing `query` field
 - **THEN** the controller MUST return HTTP 400 with `extensions.code: "BAD_REQUEST"`
 - **AND** message: "Request body must be JSON with a 'query' field"
@@ -599,6 +663,7 @@ Error responses MUST provide actionable information for developers while not lea
 The `GraphQLResolver` MUST provide a `reset()` method to clear all per-request state, preventing data leakage between concurrent GraphQL operations.
 
 #### Scenario: State reset between requests
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a GraphQL query has been executed, populating `relationBuffer`, `relationCache`, and `partialErrors`
 - **WHEN** `GraphQLService.execute()` calls `this.resolver.reset()` before generating the schema
 - **THEN** `relationBuffer` MUST be cleared to an empty array
@@ -606,6 +671,7 @@ The `GraphQLResolver` MUST provide a `reset()` method to clear all per-request s
 - **AND** `partialErrors` MUST be cleared to an empty array
 
 #### Scenario: Resolver context creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GraphQLService.createContext()` is called for each execution
 - **THEN** the context array MUST include references to: `objectService`, `permissionHandler`, `propertyRbac`, `auditTrailMapper`, `registerMapper`, `schemaMapper`, `schemaGenerator`, `operationName`, `request`, and an empty `errors` array
 
@@ -650,6 +716,7 @@ type GroupBucket {
 ```
 
 #### Scenario: Categorical groupBy returns one bucket per distinct value
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `applications` with property `status: string` and 30 rows distributed across `active|deprecated|archived`
 - **WHEN** the client issues `query { applications(groupBy: { field: "status" }) { groups { key value } } }`
 - **THEN** the response SHALL contain `groups` with exactly three entries
@@ -657,6 +724,7 @@ type GroupBucket {
 - **AND** the sum of `groups[i].value` SHALL equal `30`
 
 #### Scenario: Time-bucketed groupBy by DAY produces ISO-keyed buckets
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `calllogs` with `created: date-time`
 - **WHEN** the client issues `query { calllogs(groupBy: { field: "created", interval: DAY, from: "2026-05-01T00:00:00Z", to: "2026-05-22T00:00:00Z" }) { groups { key value } } }`
 - **THEN** each `groups[i].key` SHALL be an ISO-8601-UTC string at midnight UTC on a day in the range
@@ -664,28 +732,33 @@ type GroupBucket {
 - **AND** days with zero rows SHALL be omitted (the client fills empties at render time)
 
 #### Scenario: groupBy SHALL coexist with filter and totalCount
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** the client issues `query { calllogs(filter: { status: "error" }, groupBy: { field: "created", interval: DAY, from: "...", to: "..." }) { totalCount groups { key value } } }`
 - **THEN** the response SHALL include both `totalCount` (the size of the filtered set) AND `groups` (the bucketed series of the same filtered set)
 - **AND** the sum of `groups[i].value` SHALL equal `totalCount`
 
 #### Scenario: Sub-day interval against a date-only field is rejected
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meetings` with `meetingDate: { format: date }`
 - **WHEN** the client issues `query { meetings(groupBy: { field: "meetingDate", interval: HOUR, from: "...", to: "..." }) { groups { key value } } }`
 - **THEN** the response SHALL include a GraphQL field-error stating that sub-day intervals require a `date-time` field
 - **AND** the `groups` field SHALL be `null`
 
 #### Scenario: Unknown `field` produces a GraphQL field-error
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** the client issues `groupBy: { field: "__totally_made_up" }`
 - **THEN** the response SHALL include a GraphQL field-error referencing the unknown field
 - **AND** the `groups` field SHALL be `null`
 
 #### Scenario: Multi-tenant filter is applied before bucketing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** two tenants `tenant-a` and `tenant-b` each owning 10 rows
 - **AND** the authenticated user's active organisation is `tenant-a`
 - **WHEN** the client issues a categorical `groupBy` query
 - **THEN** the sum of `groups[i].value` SHALL be `10` (tenant-a only)
 
 #### Scenario: Non-count metric requires metricField
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** the client issues `groupBy: { field: "status", metric: SUM }` with no `metricField`
 - **THEN** the response SHALL include a GraphQL field-error stating `metricField` is required for non-count metrics
 
@@ -694,6 +767,7 @@ type GroupBucket {
 `TypeMapperHandler::getConnectionType()` SHALL add a nullable `groups: [GroupBucket!]` field to every auto-generated `<Schema>Connection` type. When the resolver did not run an ad-hoc aggregation (the client did not request `groupBy`), the field SHALL be `null`.
 
 #### Scenario: Connection type structure includes `groups`
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any schema `meldingen`
 - **WHEN** `TypeMapperHandler.getConnectionType()` builds `MeldingenConnection`
 - **THEN** the type SHALL include the fields: `edges`, `pageInfo`, `totalCount`, `facets`, `facetable`, AND `groups: [GroupBucket!]`
@@ -704,6 +778,7 @@ type GroupBucket {
 `GraphQLResolver` MUST expose the supporting helpers that back list queries: an aggregation resolver that dispatches `groupBy` to the timeseries pipeline, a DataLoader buffer flush that batch-loads buffered relation UUIDs, and an opaque cursor encoder for Relay pagination.
 
 #### Scenario: Resolve a groupBy aggregation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a list query with a `groupBy` argument and a schema bound to a register
 - **WHEN** `ListAggregations.groups()` runs
@@ -712,6 +787,7 @@ type GroupBucket {
 - **AND** a validation error or RBAC denial MUST be re-thrown as a GraphQL `Error` (field-level), and a schema with no register MUST return `null` rather than erroring
 
 #### Scenario: Flush the relation buffer in one batch
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** buffered relation UUIDs collected during nested resolution
 - **WHEN** `flushRelationBuffer()` runs
@@ -719,6 +795,7 @@ type GroupBucket {
 - **AND** an empty buffer MUST be a no-op, and a load failure MUST be caught and logged as a warning rather than propagated
 
 #### Scenario: Encode an opaque pagination cursor
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object UUID and an offset position
 - **WHEN** `ListConnection.encodeCursor()` runs
@@ -733,14 +810,12 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 - **GIVEN** a register with one schema
 - **WHEN** a developer opens API from the register screen and runs the list operation
 - **THEN** the page shows the response from their own data and a curl sample for the same call
-- @e2e exclude {specified only; task 1 adds the test}
 
 #### Scenario: the explorer works under a strict policy
 
 - **GIVEN** an instance that blocks outside scripts
 - **WHEN** a developer opens the GraphQL explorer
 - **THEN** the explorer loads and runs a query
-- @e2e exclude {specified only; task 1 adds the test}
 
 ## Current Implementation Status
 
@@ -792,9 +867,9 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 Root query and mutation fields SHALL be named after the schema slug only where no other schema has the same field name. Where two or more schemas produce the same singular or plural field name, each SHALL be exposed as `<registerSlug>_<name>` (for example `hrmq_employees`), naming the register the schema is in, or `schema<id>_<name>` when the schema is in no register or the register slug does not tell them apart, and the bare name SHALL NOT be exposed, so a query cannot silently read another register's data (issue #2591).
 
 #### Scenario: two registers each declare employees
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** register `hrmq` and another register `other-app`, each with a schema with slug `employees`
 - **WHEN** the GraphQL schema is generated
 - **THEN** the Query type has `hrmq_employees`, `hrmq_employee`, `otherApp_employees` and `otherApp_employee`, and no `employees` field
-- @e2e exclude {schema generation; covered by SchemaGeneratorNameCollisionTest}
 

@@ -32,6 +32,52 @@ export const MASK_FORM_TYPES = [
 export const DEFAULT_KEEP = 4
 
 /**
+ * Whether a value is a non-null object, as a stored map or entry must be.
+ *
+ * @param {unknown} value The value
+ * @return {boolean} Whether it is an object
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The form a row shows for a stored entry: its form when the type offers
+ * it, else the placeholder.
+ *
+ * @param {object|undefined} entry The stored entry of the type
+ * @param {Array<string>} forms The forms the type offers
+ * @return {string} The form
+ */
+function formOf(entry, forms) {
+	return entry && forms.includes(entry.form) ? entry.form : PLACEHOLDER
+}
+
+/**
+ * The count a row shows: the stored one for a counted form when it is a
+ * positive integer, else the default.
+ *
+ * @param {string} form The row's form
+ * @param {object|undefined} entry The stored entry of the type
+ * @return {number} The count
+ */
+function storedCountOf(form, entry) {
+	return COUNTED_FORMS.includes(form) && Number.isInteger(entry.n) && entry.n >= 1 ? entry.n : DEFAULT_KEEP
+}
+
+/**
+ * The count to save from what the screen holds: a positive integer, else
+ * the default.
+ *
+ * @param {unknown} n The count the row holds
+ * @return {number} The count
+ */
+function keepCountOf(n) {
+	const keep = Number.parseInt(n, 10)
+	return Number.isInteger(keep) && keep >= 1 ? keep : DEFAULT_KEEP
+}
+
+/**
  * The rows the screen edits, one per offered type, from the stored map.
  * A stored form the type does not offer is shown as the placeholder.
  *
@@ -39,13 +85,44 @@ export const DEFAULT_KEEP = 4
  * @return {Array<{type: string, form: string, n: number}>} The rows
  */
 export function rowsFromMaskForms(stored) {
-	const map = stored && typeof stored === 'object' ? stored : {}
+	const map = isObject(stored) ? stored : {}
 	return MASK_FORM_TYPES.map(({ type, forms }) => {
 		const entry = map[type]
-		const form = entry && forms.includes(entry.form) ? entry.form : PLACEHOLDER
-		const n = COUNTED_FORMS.includes(form) && Number.isInteger(entry.n) && entry.n >= 1 ? entry.n : DEFAULT_KEEP
-		return { type, form, n }
+		const form = formOf(entry, forms)
+		return { type, form, n: storedCountOf(form, entry) }
 	})
+}
+
+/**
+ * The stored entries of types the screen does not offer, kept as they were.
+ *
+ * @param {object|null} stored The stored map
+ * @return {object} Those entries, by type
+ */
+function unofferedEntries(stored) {
+	const offered = MASK_FORM_TYPES.map(({ type }) => type)
+	const kept = {}
+	if (isObject(stored)) {
+		for (const [type, entry] of Object.entries(stored)) {
+			if (!offered.includes(type)) {
+				kept[type] = entry
+			}
+		}
+	}
+	return kept
+}
+
+/**
+ * The entry to save for a row, or null for the placeholder (the default).
+ *
+ * @param {{form: string, n: number}} row The row
+ * @return {object|null} The entry
+ */
+function entryFromRow({ form, n }) {
+	if (form === PLACEHOLDER) {
+		return null
+	}
+	return COUNTED_FORMS.includes(form) ? { form, n: keepCountOf(n) } : { form }
 }
 
 /**
@@ -57,25 +134,12 @@ export function rowsFromMaskForms(stored) {
  * @return {object} The `anonymisation.maskForms` to save
  */
 export function maskFormsFromRows(rows, stored = null) {
-	const offered = MASK_FORM_TYPES.map(({ type }) => type)
-	const result = {}
-	if (stored && typeof stored === 'object') {
-		for (const [type, entry] of Object.entries(stored)) {
-			if (!offered.includes(type)) {
-				result[type] = entry
-			}
+	const result = unofferedEntries(stored)
+	for (const row of rows) {
+		const entry = entryFromRow(row)
+		if (entry) {
+			result[row.type] = entry
 		}
-	}
-	for (const { type, form, n } of rows) {
-		if (form === PLACEHOLDER) {
-			continue
-		}
-		if (COUNTED_FORMS.includes(form)) {
-			const keep = Number.parseInt(n, 10)
-			result[type] = { form, n: Number.isInteger(keep) && keep >= 1 ? keep : DEFAULT_KEEP }
-			continue
-		}
-		result[type] = { form }
 	}
 	return result
 }

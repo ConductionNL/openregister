@@ -124,7 +124,6 @@ contain the effects of BOTH.
 - **GIVEN** a firing that produces items onto its output place
 - **WHEN** its marking delta is committed
 - **THEN** that place's items MUST be readable in the same committed state
-- @e2e exclude persistence contract — covered by the marking-store tests
 
 ### Requirement: A synchronising join MUST fire exactly once, however its branches arrive
 
@@ -185,14 +184,12 @@ and MUST NOT be what any comparison between runs is built on.
 - **WHEN** each run's log is read in canonical order
 - **THEN** the two sequences of records MUST be identical in branch, node and
   position
-- @e2e exclude a determinism property — covered by the run-log ordering tests
 
 #### Scenario: The real interleaving is still recoverable
 - **GIVEN** a run whose branches ran concurrently
 - **WHEN** its records are read by timestamp instead
 - **THEN** the actual interleaving MUST be visible
 - **AND** that MUST NOT be the order used by default
-- @e2e exclude covered by the run-log ordering tests
 
 ### Requirement: Intra-run fan-out MUST be bounded
 
@@ -220,7 +217,6 @@ per-run cap cannot turn one pass into an unbounded burst.
 - **GIVEN** a flow configured with a stream cap far above the ceiling
 - **WHEN** the run is advanced
 - **THEN** the effective cap MUST be the ceiling
-- @e2e exclude covered by the stream-scheduler tests
 
 ### Requirement: A branch abandoned by a crashed worker MUST be recovered, and MUST NOT be silently re-run
 
@@ -248,14 +244,12 @@ worker took a branch and died" is worth seeing even when it is recovered from.
 - **THEN** the claim MUST be released
 - **AND** the branch MUST be recorded as failed, naming the branch
 - **AND** the branch MUST NOT be re-dispatched automatically
-- @e2e exclude a recovery property — covered by the claim-reaper tests
 
 #### Scenario: A live long-running firing is not reaped
 - **GIVEN** a branch inside one long step that is still within the runtime it
   was granted
 - **WHEN** the recovery pass runs
 - **THEN** the claim MUST NOT be released
-- @e2e exclude covered by the claim-reaper tests
 
 ### Requirement: The transition ceiling MUST count a run, not a pass
 
@@ -278,7 +272,6 @@ Reaching it MUST fail the run and say so, and MUST NOT silently truncate.
 - **GIVEN** a run with three streams
 - **WHEN** their firings are counted
 - **THEN** the ceiling MUST apply to the run's total, not to each stream
-- @e2e exclude covered by the ceiling tests
 
 ### Requirement: Oversight MUST be consulted before every firing, and a refusal MUST stop the RUN
 
@@ -303,14 +296,12 @@ for a single-stream run.
 - **WHEN** the refusal is raised by one stream's next firing
 - **THEN** no stream MUST begin a further firing
 - **AND** the run MUST end as stopped, recording which check refused
-- @e2e exclude covered by the oversight tests
 
 #### Scenario: A firing in flight is bounded, not abandoned
 - **GIVEN** a stream already dispatching a step when another stream is refused
 - **WHEN** that step returns
 - **THEN** its result MUST be committed and recorded
 - **AND** that stream MUST NOT begin another firing
-- @e2e exclude covered by the oversight tests
 
 ### Requirement: A run's status MUST stay derivable from its streams, with no new value
 
@@ -335,19 +326,16 @@ since when — from the streams themselves, not by overloading the run's status.
 - **THEN** it MUST be running
 - **AND** the suspended branch MUST be visible as suspended in the run's own
   per-branch detail
-- @e2e exclude status derivation — covered by the run-status tests
 
 #### Scenario: All branches parked reads as parked, and is woken normally
 - **GIVEN** the same run once its advancing stream also parks
 - **WHEN** the queue's due-run pass runs after the earliest wake time
 - **THEN** the run MUST be picked up exactly as a single-stream parked run is
-- @e2e exclude covered by the run-status tests
 
 #### Scenario: A long-waiting branch does not make the run look abandoned
 - **GIVEN** a run with a branch that has been waiting for a signal for days
 - **WHEN** the abandonment recovery pass runs
 - **THEN** the run MUST NOT be failed as abandoned
-- @e2e exclude covered by the run-status tests
 
 ### Requirement: A completion's advance budget MUST apply to the completing branch
 
@@ -372,18 +360,15 @@ they bound a worker's.
 - **GIVEN** a run with a completing branch and a sibling mid remote call
 - **WHEN** the task is completed with a budget that continues the run
 - **THEN** only the completing branch MUST advance in the request
-- @e2e exclude covered by the advance-budget tests
 
 #### Scenario: A budget that reaches a join fires it
 - **GIVEN** a completing branch whose next place is the last unmarked input of
   a join, within the budget
 - **WHEN** the completion advances
 - **THEN** the join MUST fire in the same request
-- @e2e exclude covered by the advance-budget tests
 
 #### Scenario: A contended place ends the advance instead of blocking
 - **GIVEN** a completing branch whose next firing needs a place a sibling holds
 - **WHEN** the completion advances
 - **THEN** the request MUST return without waiting
 - **AND** the remaining work MUST be left to the queue
-- @e2e exclude covered by the advance-budget tests

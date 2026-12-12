@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ExternalRegisterController;
+use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,7 +52,7 @@ final class ExternalRegisterControllerTest extends TestCase {
 	public function testAnAnswerIsA200CachedForItsState(): void {
 		$answer = ['state' => 'unreachable', 'adminActionable' => true, 'record' => null, 'fetchedAt' => '2027-01-15T08:00:00Z', 'source' => 'bag', 'cacheSeconds' => 30];
 		$this->request->method('getParam')->with('refresh', '')->willReturn('');
-		$this->lookup->expects($this->once())->method('read')->with('4', 'bag-adres', 'k', false)->willReturn($answer);
+		$this->lookup->expects($this->once())->method('read')->with(new ExternalRecordRef('4', 'bag-adres', 'k'), false)->willReturn($answer);
 
 		$response = $this->controller()->show('4', 'bag-adres', 'k');
 
@@ -62,7 +63,7 @@ final class ExternalRegisterControllerTest extends TestCase {
 
 	public function testRefreshIsPassedOn(): void {
 		$this->request->method('getParam')->willReturn('1');
-		$this->lookup->expects($this->once())->method('read')->with('4', 'bag-adres', 'k', true)
+		$this->lookup->expects($this->once())->method('read')->with(new ExternalRecordRef('4', 'bag-adres', 'k'), true)
 			->willReturn(['state' => 'ok', 'cacheSeconds' => 900]);
 
 		$this->assertSame(200, $this->controller()->show('4', 'bag-adres', 'k')->getStatus());

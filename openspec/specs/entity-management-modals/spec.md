@@ -128,13 +128,11 @@ A functional administrator SHALL be able to add, edit and remove a schema's prop
 - **WHEN** they choose add property, enter the name `prioriteit`, pick type string with values `laag`, `normaal`, `hoog`, and save
 - **THEN** the schema lists `prioriteit`
 - **AND** a new `melding` can be created with `prioriteit: hoog`
-- @e2e exclude {task 3.1 adds tests/e2e/ci/schema-property-form.spec.ts}
 
 #### Scenario: An invalid property is not saved
 - **GIVEN** the property form open
 - **WHEN** the administrator saves without a name
 - **THEN** the form shows that the name is required and the schema is not saved
-- @e2e exclude {task 3.1}
 
 ## Cross-References
 - **object-lifecycle** — modal save actions ultimately call the object save pipeline described there

@@ -180,13 +180,7 @@ class ExampleSetStore {
 				return $plain;
 			}
 
-			foreach ($rows as $row) {
-				$row = $this->plain(row: $row);
-				if ($row !== null) {
-					$plain[] = $row;
-				}
-			}
-
+			$plain = [...$plain, ...$this->plainRows(rows: $rows)];
 			if (count($rows) < self::PAGE_SIZE) {
 				break;
 			}
@@ -194,6 +188,25 @@ class ExampleSetStore {
 
 		return $plain;
 	}//end find()
+
+	/**
+	 * The rows that are plain arrays (or serialise to one), as plain arrays.
+	 *
+	 * @param array<mixed> $rows What OpenRegister handed over.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function plainRows(array $rows): array {
+		$plain = [];
+		foreach ($rows as $row) {
+			$row = $this->plain(row: $row);
+			if ($row !== null) {
+				$plain[] = $row;
+			}
+		}
+
+		return $plain;
+	}//end plainRows()
 
 	/**
 	 * Every row of one schema that holds all the asked values, each once.
@@ -212,27 +225,39 @@ class ExampleSetStore {
 	 */
 	public function rowsMatching(RegisterSchemaRef $table, array $where): array {
 		foreach ([$where, []] as $filters) {
-			$found = [];
-			foreach ($this->find(table: $table, filters: $filters) as $row) {
-				if ($this->rowMatches(row: $row, where: $where) === false) {
-					continue;
-				}
-
-				$id = $this->idOf(row: $row);
-				if ($id === '') {
-					$id = 'row-'.count($found);
-				}
-
-				$found[$id] = $row;
-			}
-
+			$matching = array_filter(
+				$this->find(table: $table, filters: $filters),
+				fn (array $row): bool => $this->rowMatches(row: $row, where: $where)
+			);
+			$found    = $this->onePerId(rows: $matching);
 			if ($found !== []) {
-				return array_values($found);
+				return $found;
 			}
 		}
 
 		return [];
 	}//end rowsMatching()
+
+	/**
+	 * The rows, each id once (the last row with an id wins); a row without an id is kept.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function onePerId(array $rows): array {
+		$found = [];
+		foreach ($rows as $row) {
+			$id = $this->idOf(row: $row);
+			if ($id === '') {
+				$id = 'row-'.count($found);
+			}
+
+			$found[$id] = $row;
+		}
+
+		return array_values($found);
+	}//end onePerId()
 
 	/**
 	 * Whether a row holds every asked value.
@@ -246,18 +271,29 @@ class ExampleSetStore {
 	 */
 	public function rowMatches(array $row, array $where): bool {
 		foreach ($where as $field => $value) {
-			$held = ($row[$field] ?? null);
-			if ($held === $value) {
-				continue;
-			}
-
-			if (is_scalar($held) === false || is_scalar($value) === false || (string) $held !== (string) $value) {
+			if ($this->sameValue(held: ($row[$field] ?? null), asked: $value) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end rowMatches()
+
+	/**
+	 * Whether a held value is the asked one, a scalar also when only its text matches.
+	 *
+	 * @param mixed $held  The row's value.
+	 * @param mixed $asked The asked value.
+	 *
+	 * @return bool
+	 */
+	private function sameValue(mixed $held, mixed $asked): bool {
+		if ($held === $asked) {
+			return true;
+		}
+
+		return is_scalar($held) === true && is_scalar($asked) === true && (string) $held === (string) $asked;
+	}//end sameValue()
 
 	/**
 	 * One row by its id, or null when it is not there.
@@ -317,13 +353,25 @@ class ExampleSetStore {
 			return ['row' => null, 'error' => $e->getMessage()];
 		}
 
+		return ['row' => $this->rowWithId(row: $row, id: $ref->id), 'error' => ''];
+	}//end readRow()
+
+	/**
+	 * A read row as a plain array with `id` set, or null when it is none or another row.
+	 *
+	 * @param mixed  $row What OpenRegister handed over.
+	 * @param string $id  The asked id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function rowWithId(mixed $row, string $id): ?array {
 		$row = $this->plain(row: $row);
-		if ($row === null || $this->idOf(row: $row) !== $ref->id) {
-			return ['row' => null, 'error' => ''];
+		if ($row === null || $this->idOf(row: $row) !== $id) {
+			return null;
 		}
 
-		return ['row' => (['id' => $ref->id] + $row), 'error' => ''];
-	}//end readRow()
+		return (['id' => $id] + $row);
+	}//end rowWithId()
 
 	/**
 	 * Write one row.
@@ -347,28 +395,18 @@ class ExampleSetStore {
 			return ['id' => '', 'error' => 'OpenRegister\'s object service is not available'];
 		}
 
-		$draft = (new ExampleSetDraft())->split(data: $data);
-		if ($draft['refusal'] !== '') {
-			return ['id' => '', 'error' => $draft['refusal']];
-		}
-
-		$data = $draft['data'];
-		if ($draft['owner'] !== null) {
-			if ($owner !== null) {
-				return ['id' => '', 'error' => 'a draft names its own owner; it may not also name an owner from the cast'];
-			}
-
-			$data['@self'] = ['status' => ObjectEntity::STATUS_DRAFT];
-			$owner         = $draft['owner']->value();
+		$write = $this->draftedWrite(data: $data, owner: $owner);
+		if ($write['error'] !== '') {
+			return ['id' => '', 'error' => $write['error']];
 		}
 
 		try {
 			$saved = $service->runAsSystem(
 				fn () => $service->saveObject(
-					object: $data,
+					object: $write['data'],
 					options: new ObjectSaveOptions(
 						target: new ObjectFindTarget(register: $register, schema: $schema),
-						actor: new SaveActor(owner: $owner)
+						actor: new SaveActor(owner: $write['owner'])
 					),
 					_rbac: false,
 					_multitenancy: false
@@ -378,13 +416,51 @@ class ExampleSetStore {
 			return ['id' => '', 'error' => $e->getMessage()];
 		}
 
+		return $this->createdId(saved: $saved);
+	}//end create()
+
+	/**
+	 * The data and owner a write sends once a draft declaration is applied, or why the row may not be written.
+	 *
+	 * @param array<string, mixed> $data  The row.
+	 * @param string|null          $owner The account that owns the row; null for the system.
+	 *
+	 * @return array{data: array<string, mixed>, owner: string|null, error: string}
+	 */
+	private function draftedWrite(array $data, ?string $owner): array {
+		$draft = (new ExampleSetDraft())->split(data: $data);
+		if ($draft['refusal'] !== '') {
+			return ['data' => [], 'owner' => null, 'error' => $draft['refusal']];
+		}
+
+		if ($draft['owner'] === null) {
+			return ['data' => $draft['data'], 'owner' => $owner, 'error' => ''];
+		}
+
+		if ($owner !== null) {
+			return ['data' => [], 'owner' => null, 'error' => 'a draft names its own owner; it may not also name an owner from the cast'];
+		}
+
+		$data          = $draft['data'];
+		$data['@self'] = ['status' => ObjectEntity::STATUS_DRAFT];
+		return ['data' => $data, 'owner' => $draft['owner']->value(), 'error' => ''];
+	}//end draftedWrite()
+
+	/**
+	 * The id of a written row, or why the write counts as failed.
+	 *
+	 * @param mixed $saved What the save handed back.
+	 *
+	 * @return array{id: string, error: string}
+	 */
+	private function createdId(mixed $saved): array {
 		$id = $this->idOf(row: (array) $this->plain(row: $saved));
 		if ($id === '') {
 			return ['id' => '', 'error' => 'OpenRegister answered the write without an id'];
 		}
 
 		return ['id' => $id, 'error' => ''];
-	}//end create()
+	}//end createdId()
 
 	/**
 	 * Save an existing row with new data; '' when saved, otherwise why not.
@@ -488,34 +564,60 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-sends-a-text-property-as-text
 	 */
 	public function textProperties(string $register, string $schema): array {
-		$service = $this->objectService();
-		if ($service === null) {
-			return [];
-		}
-
-		try {
-			$service->setRegister(register: $register);
-			$service->setSchema(schema: $schema);
-			$entity = $service->getCurrentSchemaEntity();
-		} catch (Throwable) {
+		$entity = $this->schemaEntity(register: $register, schema: $schema);
+		if ($entity === null) {
 			return [];
 		}
 
 		$text = [];
-		foreach (array_filter((array) $entity?->getProperties(), 'is_array') as $name => $definition) {
-			// A translatable text reads back as a language map, which is its stored shape: not JSON text to encode.
-			if (($definition['translatable'] ?? false) === true) {
-				continue;
-			}
-
-			$type = (array) ($definition['type'] ?? []);
-			if (in_array('string', $type, true) === true && array_diff($type, ['string', 'null']) === []) {
+		foreach (array_filter((array) $entity->getProperties(), 'is_array') as $name => $definition) {
+			if ($this->isTextOnly(definition: $definition) === true) {
 				$text[] = (string) $name;
 			}
 		}
 
 		return $text;
 	}//end textProperties()
+
+	/**
+	 * Whether a property definition types its value as text only (a nullable text included).
+	 *
+	 * @param array<string, mixed> $definition The property definition.
+	 *
+	 * @return bool
+	 */
+	private function isTextOnly(array $definition): bool {
+		// A translatable text reads back as a language map, which is its stored shape: not JSON text to encode.
+		if (($definition['translatable'] ?? false) === true) {
+			return false;
+		}
+
+		$type = (array) ($definition['type'] ?? []);
+		return in_array('string', $type, true) === true && array_diff($type, ['string', 'null']) === [];
+	}//end isTextOnly()
+
+	/**
+	 * The schema entity of a register and schema slug, or null when it cannot be read.
+	 *
+	 * @param string $register The register slug.
+	 * @param string $schema   The schema slug.
+	 *
+	 * @return Schema|null
+	 */
+	private function schemaEntity(string $register, string $schema): ?Schema {
+		$service = $this->objectService();
+		if ($service === null) {
+			return null;
+		}
+
+		try {
+			$service->setRegister(register: $register);
+			$service->setSchema(schema: $schema);
+			return $service->getCurrentSchemaEntity();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end schemaEntity()
 
 	/**
 	 * What a schema lets an update change.
@@ -529,28 +631,14 @@ class ExampleSetStore {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-sends-only-what-the-schema-lets-a-write-change
 	 */
 	public function writeRules(string $register, string $schema): array {
-		$rules   = ['appendOnly' => false, 'kept' => [], 'lenses' => []];
-		$service = $this->objectService();
-		if ($service === null) {
-			return $rules;
-		}
-
-		try {
-			$service->setRegister(register: $register);
-			$service->setSchema(schema: $schema);
-			$entity = $service->getCurrentSchemaEntity();
-		} catch (Throwable) {
-			return $rules;
-		}
-
+		$rules  = ['appendOnly' => false, 'kept' => [], 'lenses' => []];
+		$entity = $this->schemaEntity(register: $register, schema: $schema);
 		if ($entity === null) {
 			return $rules;
 		}
 
 		foreach ((array) $entity->getProperties() as $name => $definition) {
-			if (is_array($definition) === true
-				&& (($definition['readOnly'] ?? false) === true || ($definition[Schema::IMMUTABLE_PROPERTY_KEYWORD] ?? false) === true)
-			) {
+			if ($this->isKeptAsWritten(definition: $definition) === true) {
 				$rules['kept'][] = (string) $name;
 			}
 		}
@@ -560,6 +648,18 @@ class ExampleSetStore {
 
 		return $rules;
 	}//end writeRules()
+
+	/**
+	 * Whether a property definition keeps its value as first written (readOnly or immutable).
+	 *
+	 * @param mixed $definition The property definition.
+	 *
+	 * @return bool
+	 */
+	private function isKeptAsWritten(mixed $definition): bool {
+		return is_array($definition) === true
+			&& (($definition['readOnly'] ?? false) === true || ($definition[Schema::IMMUTABLE_PROPERTY_KEYWORD] ?? false) === true);
+	}//end isKeptAsWritten()
 
 	/**
 	 * The lifecycle action context, which tells the lifecycle guard that a write sets declared state; null when absent.
@@ -603,8 +703,34 @@ class ExampleSetStore {
 			return 'OpenRegister\'s object service is not available';
 		}
 
-		// Only a row OpenRegister says is not there is gone; a read that failed
-		// proves nothing, so the row stays in the record and the reason is named.
+		$read = $this->readBeforeDelete(service: $service, ref: $ref);
+		if ($read['error'] !== '') {
+			return $read['error'];
+		}
+
+		if ($read['row']?->hasActiveLegalHold() === true) {
+			return 'it is under an active legal hold';
+		}
+
+		if ($read['row'] === null) {
+			return '';
+		}
+
+		return $this->deleteFound(service: $service, ref: $ref);
+	}//end deleteRecorded()
+
+	/**
+	 * The row a delete is about, null when OpenRegister says it is not there, or why it could not be read.
+	 *
+	 * Only a row OpenRegister says is not there is gone; a read that failed
+	 * proves nothing, so the row stays in the record and the reason is named.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ObjectRef                 $ref     The register slug, the schema slug and the row's id.
+	 *
+	 * @return array{row: ObjectEntity|null, error: string}
+	 */
+	private function readBeforeDelete(ObjectOperationsInterface $service, ObjectRef $ref): array {
 		try {
 			$row = $service->find(
 				id: $ref->id,
@@ -613,23 +739,27 @@ class ExampleSetStore {
 				_multitenancy: false
 			);
 		} catch (DoesNotExistException) {
-			$row = null;
+			return ['row' => null, 'error' => ''];
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'OpenRegister: example set read before delete failed',
 				['schema' => $ref->schema, 'id' => $ref->id, 'reason' => $e->getMessage()]
 			);
-			return 'it could not be read: '.$e->getMessage();
+			return ['row' => null, 'error' => 'it could not be read: '.$e->getMessage()];
 		}
 
-		if ($row?->hasActiveLegalHold() === true) {
-			return 'it is under an active legal hold';
-		}
+		return ['row' => $row, 'error' => ''];
+	}//end readBeforeDelete()
 
-		if ($row === null) {
-			return '';
-		}
-
+	/**
+	 * Delete a row that was read, through the system path; '' when it is gone, otherwise why not.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ObjectRef                 $ref     The register slug, the schema slug and the row's id.
+	 *
+	 * @return string
+	 */
+	private function deleteFound(ObjectOperationsInterface $service, ObjectRef $ref): string {
 		try {
 			$deleted = $service->deleteObject(
 				deletion: new ObjectDeletion(
@@ -650,7 +780,7 @@ class ExampleSetStore {
 		}
 
 		return '';
-	}//end deleteRecorded()
+	}//end deleteFound()
 
 	/**
 	 * The id OpenRegister gave a row, wherever it put it.

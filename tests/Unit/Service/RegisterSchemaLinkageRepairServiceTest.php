@@ -253,6 +253,9 @@ class RegisterSchemaLinkageRepairServiceTest extends TestCase {
 				'oc_openregister_table_6_notanumber',
 				'oc_openregister_table_6',
 				'oc_openregister_table_6_9177_extra',
+				// MySQL's information_schema LIKE is case-insensitive: an upper-case
+				// look-alike reaches the parser and must not count as a shard.
+				'oc_OPENREGISTER_TABLE_6_9178',
 				'oc_openregister_table_6_9177',
 			],
 			rowCounts: ['oc_openregister_table_6_9177' => 4],

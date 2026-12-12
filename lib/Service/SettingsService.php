@@ -247,6 +247,44 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	];
 
 	/**
+	 * Warning keys reported as 0 when the database statistics cannot be loaded.
+	 *
+	 * @var list<string>
+	 */
+	private const EMPTY_STATS_WARNINGS = [
+		'objectsWithoutOwner',
+		'objectsWithoutOrganisation',
+		'auditTrailsWithoutExpiry',
+		'searchTrailsWithoutExpiry',
+		'expiredAuditTrails',
+		'expiredSearchTrails',
+		'expiredObjects',
+	];
+
+	/**
+	 * Total keys reported as 0 when the database statistics cannot be loaded.
+	 *
+	 * @var list<string>
+	 */
+	private const EMPTY_STATS_TOTALS = [
+		'totalObjects',
+		'totalBlobObjects',
+		'totalMagicObjects',
+		'totalSize',
+		'totalBlobSize',
+		'totalMagicSize',
+		'totalAuditTrails',
+		'totalSearchTrails',
+		'totalConfigurations',
+		'totalOrganisations',
+		'totalRegisters',
+		'totalSchemas',
+		'totalSources',
+		'totalWebhookLogs',
+		'deletedObjects',
+	];
+
+	/**
 	 * Container for lazy loading services to break circular dependencies
 	 *
 	 * @var ContainerInterface|null
@@ -1004,53 +1042,11 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 				'date' => date('Y-m-d H:i:s'),
 			];
 
-			// Get database statistics using optimized queries.
-			try {
-				$dbStats = $this->getDatabaseStats();
-				$stats['warnings'] = $dbStats['warnings'];
-				$stats['totals'] = $dbStats['totals'];
-			} catch (\Exception $e) {
-				$this->logger->error(
-					message: '[SettingsService] Failed to load database statistics',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-				// Provide default empty stats if DB query fails.
-				$stats['warnings'] = [
-					'objectsWithoutOwner' => 0,
-					'objectsWithoutOrganisation' => 0,
-					'auditTrailsWithoutExpiry' => 0,
-					'searchTrailsWithoutExpiry' => 0,
-					'expiredAuditTrails' => 0,
-					'expiredSearchTrails' => 0,
-					'expiredObjects' => 0,
-				];
-				$stats['totals'] = [
-					'totalObjects' => 0,
-					'totalBlobObjects' => 0,
-					'totalMagicObjects' => 0,
-					'totalSize' => 0,
-					'totalBlobSize' => 0,
-					'totalMagicSize' => 0,
-					'totalAuditTrails' => 0,
-					'totalSearchTrails' => 0,
-					'totalConfigurations' => 0,
-					'totalOrganisations' => 0,
-					'totalRegisters' => 0,
-					'totalSchemas' => 0,
-					'totalSources' => 0,
-					'totalWebhookLogs' => 0,
-					'deletedObjects' => 0,
-				];
-			}//end try
+			$dbStats = $this->databaseStatsOrEmpty();
+			$stats['warnings'] = $dbStats['warnings'];
+			$stats['totals'] = $dbStats['totals'];
 
-			// Get cache stats.
-			try {
-				$stats['cache'] = $this->getCacheStats();
-			} catch (\Exception $e) {
-				$stats['cache'] = ['error' => $e->getMessage()];
-			}
-
-			// Get system info.
+			$stats['cache'] = $this->cacheStatsOrError();
 			$stats['system'] = [
 				'php_version' => PHP_VERSION,
 				'memory_limit' => ini_get('memory_limit'),
@@ -1069,6 +1065,39 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			];
 		}//end try
 	}//end getStats()
+
+	/**
+	 * The database statistics, or all-zero warnings and totals when the database query fails.
+	 *
+	 * @return array{warnings: array<string, int>, totals: array<string, int>}
+	 */
+	private function databaseStatsOrEmpty(): array {
+		try {
+			return $this->getDatabaseStats();
+		} catch (\Exception $e) {
+			$this->logger->error(
+				message: '[SettingsService] Failed to load database statistics',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return [
+				'warnings' => array_fill_keys(self::EMPTY_STATS_WARNINGS, 0),
+				'totals' => array_fill_keys(self::EMPTY_STATS_TOTALS, 0),
+			];
+		}
+	}//end databaseStatsOrEmpty()
+
+	/**
+	 * The cache statistics, or the error message when they cannot be read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cacheStatsOrError(): array {
+		try {
+			return $this->getCacheStats();
+		} catch (\Exception $e) {
+			return ['error' => $e->getMessage()];
+		}
+	}//end cacheStatsOrError()
 
 	/**
 	 * Get database statistics using optimized SQL queries.
@@ -1263,25 +1292,10 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 				context: ['file' => __FILE__, 'line' => __LINE__, 'options' => $options]
 			);
 
-			// Get current settings (currently unused but kept for potential future use).
-			// $currentSettings = $this->getSettings();
-			// Determine what to rebase.
-			$components = $options['components'] ?? ['all'];
-			$rebased = [];
-
-			if (in_array('all', $components, true) === true || in_array('cache', $components, true) === true) {
-				// Clear and rebuild cache.
-				$this->clearCache();
-				$rebased['cache'] = [
-					'success' => true,
-					'message' => 'Cache cleared and ready for rebuild',
-				];
-			}
-
 			return [
 				'success' => true,
 				'message' => 'Configuration rebase completed',
-				'rebased' => $rebased,
+				'rebased' => $this->rebaseComponents(components: $options['components'] ?? ['all']),
 				'timestamp' => time(),
 			];
 		} catch (\Exception $e) {
@@ -1297,6 +1311,27 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			];
 		}//end try
 	}//end rebase()
+
+	/**
+	 * Rebase the requested components ('all' or 'cache') and report what was rebased.
+	 *
+	 * @param array<int, string> $components The components to rebase.
+	 *
+	 * @return array{cache?: array{success: true, message: 'Cache cleared and ready for rebuild'}}
+	 */
+	private function rebaseComponents(array $components): array {
+		if (in_array('all', $components, true) === false && in_array('cache', $components, true) === false) {
+			return [];
+		}
+
+		$this->clearCache();
+		return [
+			'cache' => [
+				'success' => true,
+				'message' => 'Cache cleared and ready for rebuild',
+			],
+		];
+	}//end rebaseComponents()
 
 	// ============================================
 	// INTEGRATION DEFAULTS (Deck — schema-level sticky board+stack).

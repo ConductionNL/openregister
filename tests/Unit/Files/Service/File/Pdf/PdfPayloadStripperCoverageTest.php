@@ -152,6 +152,20 @@ final class PdfPayloadStripperCoverageTest extends TestCase {
 		$this->assertSame(0, $counts['openActionsRemoved']);
 	}
 
+	public function testAKeptAttachmentWithoutAFileNameIsNamedByItsKey(): void {
+		$doc = self::load(
+			[
+				1 => '<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [ (bron.xml) 5 0 R ] >> >> /AF [ 5 0 R ] >>',
+				5 => '<< /Type /Filespec /AFRelationship /Source >>',
+			] + self::PAGES
+		);
+
+		$counts = (new PdfPayloadStripper())->strip($doc, true);
+
+		$this->assertSame([['name' => 'bron.xml', 'relationship' => 'Source']], $counts['preservedAttachments']);
+		$this->assertSame(0, $counts['embeddedFilesRemoved']);
+	}
+
 	/**
 	 * Build and load a PDF from object bodies.
 	 *

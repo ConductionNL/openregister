@@ -46,6 +46,5 @@ be refused at save time.
 - **WHEN** it is routed
 - **THEN** it is not emitted
 
-@e2e exclude engine + node — covered by FlowEngineTest and RouterNodeTest and
 live-verified on 8080 (real dispatcher split 3 items 1/2 across two branches);
 the builder affordance for router outputs is a separate change

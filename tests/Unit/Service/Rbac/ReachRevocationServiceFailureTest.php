@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\ReachRevocationLog
  * @uses   \OCA\OpenRegister\Service\Rbac\ReachSources
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\AuthorizationChange
  */
 class ReachRevocationServiceFailureTest extends TestCase {
 
