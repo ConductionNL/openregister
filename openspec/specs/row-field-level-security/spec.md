@@ -735,7 +735,6 @@ lists for the current user and state.
 - **GIVEN** state `intake` hides `internalNote` for group `frontdesk`
 - **WHEN** a front desk user and a handler read the same object
 - **THEN** the front desk user's response lacks `internalNote` and the handler's holds it
-- @e2e exclude {stripping asserted in tests/Unit/Service/Lifecycle/StateFieldRuleResolverTest.php::testHiddenRulesAreScopedToTheirGroup and ::testAHandlerKeepsTheFieldTheFrontDeskLoses}
 
 ### Requirement: A field rule may be conditional on the object's own data
 
@@ -764,12 +763,10 @@ apply to this object as it stands, not the rules that could apply.
 - **GIVEN** a rule whose condition reads a property authored through an extending form
 - **WHEN** the object is saved
 - **THEN** the condition is evaluated against that property's value
-- @e2e exclude {asserted in tests/Unit/Service/Lifecycle/StateFieldRuleResolverTest.php::testAConditionReadsAPropertyTheLifecycleDoesNotDeclare}
 
 ### Requirement: A rule's `match` key reaches SQL only as a known column of the table
 On every list path, a `match` key MUST reach SQL only as a column resolved from the schema's declared properties, the fixed metadata columns or the schema's linked-type columns, quoted as the platform's identifier. Any other key MUST compile to the fail-closed predicate `1 = 0` for an allow, on the raw SQL path, the QueryBuilder path and the cross-organisation branch, and MUST empty the list for a conditional deny, whose negation would otherwise admit every row. A save that ADDS or CHANGES a condition on a malformed key, or on a key a schema does not declare, MUST be refused with a message that names the key, the rule and the schema, property or register. A register's rule can name any of its schemas' properties, so a register save judges only the key's form. A save that keeps a stored condition, edits around it, removes it, or drops a property a stored rule names MUST NOT be refused for it. `occ openregister:rbac:unknown-metadata-conditions` MUST list stored rules with such keys, without changing them.
 
-@e2e exclude backend list-query compilation, covered by tests/Unit/Db/MagicMapper/RuleKeysFailClosedTest.php and RuleKeyColumnsGoldenTest.php
 
 #### Scenario: A key that names no column admits no row
 - **GIVEN** a stored allow rule whose `match` key is malformed or names no property of the schema
@@ -868,7 +865,6 @@ on `_owner` and the owner bypass decide as they did. A signed-in caller's answer
 - **GIVEN** a signed-in caller
 - **WHEN** they read the same record
 - **THEN** the answer is byte-identical to the answer before this requirement
-- @e2e exclude {asserted against a golden recorded on the earlier code in tests/Unit/Middleware/AnonymousEnvelopeReadPathsTest.php::testTheSignedInAnswersMatchTheGolden}
 
 ### Requirement: A relation type declares which properties of the far record it exposes (REQ-RTE-004)
 
@@ -897,7 +893,6 @@ naming it.
 - **WHEN** a handler without the read right on the Jeugdwet case, in any organisation, extends the relation
 - **THEN** the reference stays the identifier of the Jeugdwet case
 - **AND** no property of the Jeugdwet case is returned
-- @e2e exclude {needs a second organisation in the seed, covered by unit tests in RenderObjectExtendReadCheckTest}
 
 #### Scenario: withheld is not empty
 
@@ -911,7 +906,6 @@ naming it.
 - **WHEN** a handler reads it through the relation
 - **THEN** `@self` says which record it is
 - **AND** `@self.name` is not present
-- @e2e exclude {the e2e schema fills no name from a property, covered by unit tests in RenderObjectExtendReadCheckTest}
 
 #### Scenario: an unknown property is refused at schema save
 
@@ -942,7 +936,6 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **WHEN** the same record is read through the relation
 - **THEN** the extended property shows the declared properties and marks the rest withheld
 - **AND** `@self.objects` holds every property they could see directly
-- @e2e exclude {intersection rule, covered by unit tests}
 
 ### Requirement: A protected property can audit every reveal
 
@@ -959,28 +952,24 @@ process.
 - **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
 - **WHEN** the user reads one object
 - **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/reveal-audit.spec.ts when the filter ships}
 
 #### Scenario: a list reveals forty times
 
 - **GIVEN** the same property and a list of forty objects
 - **WHEN** the user lists them
 - **THEN** forty entries are written in one batch
-- @e2e exclude {batching, covered by unit tests}
 
 #### Scenario: a user outside the group leaves no trace
 
 - **GIVEN** a user not in `bsn-geautoriseerd`
 - **WHEN** the user reads the object
 - **THEN** `bsn` is absent and no reveal entry is written
-- @e2e exclude {stripping, covered by PropertyRbacHandler unit tests}
 
 #### Scenario: auditing a public field is refused
 
 - **GIVEN** a property with `audit: true` and no `read` rule
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the property
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: An explicit-reveal property is masked on every route until one object read asks to see it
 
@@ -1029,7 +1018,6 @@ and MUST NOT be changed by the editor.
 - **WHEN** an administrator opens the property editor
 - **THEN** the rule is shown read-only with a note that it is edited as JSON
 - **AND** saving the property keeps the rule unchanged
-- @e2e exclude {specified only; task 1.1 adds the component test}
 
 ### Requirement: The editor warns about a required field a creator cannot fill
 
@@ -1041,7 +1029,6 @@ may not change it.
 - **GIVEN** a required property `besluitdatum` and a group `intake` that may create objects
 - **WHEN** the administrator leaves Change off for `intake`
 - **THEN** the editor shows a warning that `intake` cannot save a new object
-- @e2e exclude {specified only; task 1.2 adds the component test}
 
 ### Requirement: The client knows which fields it may not change
 

@@ -94,7 +94,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
  * @uses \OCA\OpenRegister\Service\LogExportFormatter
  * @uses \OCA\OpenRegister\Service\LogObjectInTable
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
@@ -115,7 +115,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Audit\TrailPageOptions
  * @uses   \OCA\OpenRegister\Service\LogExportFormatter
  * @uses   \OCA\OpenRegister\Service\LogObjectInTable
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses   \OCA\OpenRegister\Service\Audit\ReadableObject
