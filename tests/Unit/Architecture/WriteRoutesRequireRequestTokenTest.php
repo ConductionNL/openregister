@@ -52,7 +52,7 @@ class WriteRoutesRequireRequestTokenTest extends TestCase {
 	 * @return array<string, list<string>>
 	 */
 	private function writeRoutes(): array {
-		$file   = include dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$file   = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include dirname(__DIR__, 3) . '/appinfo/routes.php');
 		$routes = [];
 
 		foreach (($file['routes'] ?? []) as $route) {

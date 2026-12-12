@@ -249,6 +249,9 @@ class BulkJobsController extends Controller {
 	 * @return JSONResponse The previewed job with its counts.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: BulkJobService::preview asserts the register/schema scope, and BulkJobExecutor::refusalFor checks
+	 *   the starter's update right on every selected object (PermissionHandler::hasPermission) in the rehearsal and in the run.
 	 */
 	#[NoAdminRequired]
 	#[Sheddable]

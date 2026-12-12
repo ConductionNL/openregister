@@ -83,7 +83,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Exception\ObjectExistsException
@@ -409,6 +409,7 @@ final class SaveObjectTailW12Test extends TestCase {
 		// runtime does) turns that into the failure the save rethrows.
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getSchemaObject')->willReturn((object)['properties' => 5]);
+		$schema->method('getSchemaArray')->willReturn(['properties' => 5]);
 		$run = new CascadeRun();
 		$run->parent = new ObjectEntity();
 		$run->data = ['name' => 'x'];

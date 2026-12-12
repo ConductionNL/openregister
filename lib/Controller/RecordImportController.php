@@ -100,6 +100,9 @@ class RecordImportController extends Controller {
 	 * @return JSONResponse 200 with format, columns, properties, mapped and unmatched; 400 or 404 otherwise.
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function mapping(string $register, string $schema): JSONResponse {
 		$input = $this->targetAndFile(register: $register, schema: $schema);
@@ -146,6 +149,9 @@ class RecordImportController extends Controller {
 	 * @return JSONResponse 200 with the status; 422 while a column is undecided; 400 or 404 otherwise.
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function import(string $register, string $schema): JSONResponse {
 		return $this->run(register: $register, schema: $schema, dryRun: false);
@@ -165,6 +171,9 @@ class RecordImportController extends Controller {
 	 * @return JSONResponse 200 with the report; 422 while a column is undecided; 400 or 404 otherwise.
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function dryRun(string $register, string $schema): JSONResponse {
 		return $this->run(register: $register, schema: $schema, dryRun: true);
@@ -182,6 +191,9 @@ class RecordImportController extends Controller {
 	 * @return JSONResponse 200 with `rows` and `done`; 404 while nothing has been reported; 400 for an invalid token.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function progress(string $token): JSONResponse {
 		$key = $this->progress->key(userId: $this->userId(), token: $token);

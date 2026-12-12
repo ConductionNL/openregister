@@ -22,14 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiVersion;
 
+use JsonSerializable;
+
 /**
  * ApiVersion, typed for callers outside the Service component.
  *
  * The API version middleware and its refusal stamp and refuse on a version's
  * identifier, whether it answers, and the deprecation headers it carries; that
- * is the whole contract.
+ * is the whole contract. The caller administration lists versions in their
+ * serialized form, which ApiVersion already answers.
  */
-interface ApiVersionInterface {
+interface ApiVersionInterface extends JsonSerializable {
 	/**
 	 * The version identifier a consumer names.
 	 *
