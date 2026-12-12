@@ -14306,3 +14306,4 @@ NOTE (cov-pw-n4) pipelinq request-management: ticket schema x-openregister-lifec
 NOTE (cov-pw-n5) for openregister: the records map's locations list (MapView .or-map-view__open) labels records by uuid instead of the schema's objectNameField; seen on /tables with a geo:point schema (records-map-toggle.spec.ts asserts coordinates for now)
 NOTE (cov-pw-n5) for hermiq: a fresh non-admin opening hermiq gets the support dialog and the set-up wizard (LLM endpoint) together, and the wizard mounts again after Cancel; a non-admin cannot configure the endpoint anyway
 - 2026-12-12T17:24Z or-unit-U12 paused: 166 unit PRs open [skip ci]
+- 2026-12-12T17:24Z or-mod-lander landed #14882 #14928 skipped #14929: code conflict VersionsControllerTest, #14925: verify ObjectHandlersIntegrationTest, #14926: verify SyncRecordResolverTest main exposed 44865 of 554311 lines [skip ci]
