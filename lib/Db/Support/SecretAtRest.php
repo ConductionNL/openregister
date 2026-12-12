@@ -68,12 +68,14 @@ final class SecretAtRest {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICrypto              $crypto Nextcloud's crypto service.
-	 * @param LoggerInterface|null $logger Told when a stored secret cannot be opened.
+	 * @param ICrypto               $crypto Nextcloud's crypto service.
+	 * @param LoggerInterface|null  $logger Told when a stored secret cannot be opened.
+	 * @param OpenedSecretMemo|null $memo   Remembers opened values across requests (APCu only); null opens every time.
 	 */
 	public function __construct(
 		private readonly ICrypto $crypto,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly ?OpenedSecretMemo $memo = null,
 	) {
 	}//end __construct()
 
@@ -112,8 +114,15 @@ final class SecretAtRest {
 			return $value;
 		}
 
+		$remembered = $this->memo?->get(sealed: (string)$value);
+		if ($remembered !== null) {
+			return $remembered;
+		}
+
 		try {
-			return $this->crypto->decrypt(substr((string)$value, strlen(self::PREFIX)));
+			$opened = $this->crypto->decrypt(substr((string)$value, strlen(self::PREFIX)));
+			$this->memo?->put(sealed: (string)$value, opened: $opened);
+			return $opened;
 		} catch (Throwable $e) {
 			$this->logger?->error(
 				message: '[SecretAtRest] A stored secret cannot be decrypted; it is treated as absent',
