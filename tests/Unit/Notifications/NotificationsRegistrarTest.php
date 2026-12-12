@@ -24,7 +24,6 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServ
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServiceInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
 use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
-use OCA\OpenRegister\Notifications\Service\Timeline\DeferredPublicTimeline;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -41,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
  */
 final class NotificationsRegistrarTest extends TestCase {
 
@@ -97,9 +97,10 @@ final class NotificationsRegistrarTest extends TestCase {
 
 		$this->assertInstanceOf(ObjectTimeline::class, $timeline);
 		$this->assertSame([TimelineVisibilityServiceInterface::class], $asked);
-		$this->assertInstanceOf(
-			DeferredPublicTimeline::class,
-			(new \ReflectionProperty($timeline, 'publicTimeline'))->getValue($timeline)
+		$this->assertSame(
+			$container,
+			(new \ReflectionProperty($timeline, 'container'))->getValue($timeline),
+			'the public timeline is asked of the container on first read, not built here'
 		);
 	}//end testTheObjectTimelineDoesNotBuildThePublicTimeline()
 
