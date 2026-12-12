@@ -37,26 +37,30 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\BackgroundJob;
 
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
 use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\QueuedJob;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
-
 
 /**
  * Deferred threshold-notification evaluation under the forwarded actor.
  *
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-class AggregationThresholdJob extends ActorForwardedJob {
+class AggregationThresholdJob extends QueuedJob {
 	/**
-	 * Wire the evaluation collaborators on top of the actor plumbing.
+	 * Wire the evaluation collaborators.
 	 *
 	 * @param ITimeFactory                 $time       Time factory for the parent job class.
-	 * @param ActorForwardingServices      $actor      Session, user manager, organisation and logger for the parent job class.
+	 * @param ActorForwardedRunInterface   $forwarded  Runs the work as the actor captured with the entries.
+	 * @param LoggerInterface              $logger     Logs an entry whose evaluation failed.
 	 * @param AggregationThresholdServices $evaluation Entry re-fetch, schema lookup and threshold evaluation.
 	 *
 	 * @return void
@@ -65,32 +69,43 @@ class AggregationThresholdJob extends ActorForwardedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly LoggerInterface $logger,
 		private readonly AggregationThresholdServices $evaluation,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time);
 	}//end __construct()
+
+	/**
+	 * Run the job's entries as the actor captured with them.
+	 *
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	protected function run($argument): void {
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+		);
+	}//end run()
 
 	/**
 	 * Evaluate thresholds for every live entry's schema.
 	 *
 	 * Per-entry failures are logged and do not abort the chunk.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	protected function runDeferred(DeferredListenerContext $context): void {
-		$evaluate = fn () => $this->evaluateEntries(context: $context);
+	private function runDeferred(array $entries): void {
+		$evaluate = fn () => $this->evaluateEntries(entries: $entries);
 		if ($this->evaluation->processAudit === null) {
 			$evaluate();
 			return;
@@ -100,16 +115,24 @@ class AggregationThresholdJob extends ActorForwardedJob {
 	}//end runDeferred()
 
 	/**
-	 * Evaluate thresholds for every live entry's schema; per-entry failures are logged.
+	 * Evaluate thresholds for every entry whose object still resolves; per-entry failures are logged.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * Each entry is re-fetched right before it is handled; an entry whose
+	 * object is gone or soft-deleted is stale and skipped.
+	 *
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	private function evaluateEntries(DeferredListenerContext $context): void {
-		foreach ($this->liveEntries(context: $context, resolver: $this->evaluation->resolver) as $entry => $object) {
+	private function evaluateEntries(array $entries): void {
+		foreach ($entries as $entry) {
+			$object = $this->evaluation->resolver->resolve(entry: $entry);
+			if ($object === null) {
+				continue;
+			}
+
 			try {
 				$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''));
 				$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);

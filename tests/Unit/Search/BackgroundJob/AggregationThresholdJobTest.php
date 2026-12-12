@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
 use OCA\OpenRegister\Search\BackgroundJob\AggregationThresholdJob;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -20,7 +22,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Service\Rbac\RevealingProcess;
 
 
@@ -46,17 +49,25 @@ class AggregationThresholdJobTest extends TestCase {
 
 		$this->job = new AggregationThresholdJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->userManager,
-				organisation: $this->createMock(OrganisationService::class),
-				logger: $this->logger
-			),
+			forwarded: $this->forwardedRunner(),
+			logger: $this->logger,
 			evaluation: new AggregationThresholdServices(
 				resolver: $this->resolver,
 				schemaMapper: $this->schemaMapper,
 				evaluator: $this->evaluator
 			),
+		);
+	}
+
+	private function forwardedRunner(): ForwardedJobRunner {
+		return new ForwardedJobRunner(
+			time: $this->createMock(ITimeFactory::class),
+			actor: new ActorForwardingServices(
+				userSession: $this->createMock(IUserSession::class),
+				userManager: $this->userManager,
+				organisation: $this->createMock(OrganisationService::class),
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -135,12 +146,8 @@ class AggregationThresholdJobTest extends TestCase {
 		);
 		$this->job = new AggregationThresholdJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->userManager,
-				organisation: $this->createMock(OrganisationService::class),
-				logger: $this->logger
-			),
+			forwarded: $this->forwardedRunner(),
+			logger: $this->logger,
 			evaluation: new AggregationThresholdServices(
 				resolver: $this->resolver,
 				schemaMapper: $this->schemaMapper,
@@ -153,5 +160,33 @@ class AggregationThresholdJobTest extends TestCase {
 		$this->evaluator->expects($this->once())->method('evaluateSchema');
 
 		$this->runJob([['uuid' => 'u1', 'register' => 'r', 'schema' => 's']]);
+	}
+
+	public function testTheJobRunsItsWorkThroughTheActorForwardingPort(): void {
+		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
+		$forwarded->expects($this->once())->method('runForwarded')->willReturnCallback(
+			function (mixed $argument, string $job, callable $work): void {
+				$this->assertSame(['marker' => true], $argument);
+				$this->assertSame(AggregationThresholdJob::class, $job);
+				$work([['uuid' => 'u1', 'register' => 'r', 'schema' => 's']]);
+			}
+		);
+		$job = new AggregationThresholdJob(
+			time: $this->createMock(ITimeFactory::class),
+			forwarded: $forwarded,
+			logger: $this->logger,
+			evaluation: new AggregationThresholdServices(
+				resolver: $this->resolver,
+				schemaMapper: $this->schemaMapper,
+				evaluator: $this->evaluator
+			),
+		);
+		$this->resolver->method('resolve')->willReturn(new ObjectEntity());
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->evaluator->expects($this->once())->method('evaluateSchema');
+
+		$method = (new \ReflectionClass($job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($job, ['marker' => true]);
 	}
 }
