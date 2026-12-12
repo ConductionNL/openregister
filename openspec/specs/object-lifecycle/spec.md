@@ -3558,7 +3558,7 @@ schema does not declare.
 - **WHEN** a client that skips the form calls `POST /api/objects/{register}/verzoek` with `requestType: "Klacht"` and no `complaintCategory`
 - **THEN** the answer is 422 naming `complaintCategory` and the condition on `requestType`
 - **AND** the same payload with a `complaintCategory` is created
-- @e2e exclude {specified only; task 2.2 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: the rule does not apply when its condition does not hold
 
