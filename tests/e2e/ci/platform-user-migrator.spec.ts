@@ -8,7 +8,7 @@ import type { APIRequestContext } from '@playwright/test'
  * instance through Nextcloud's user_migration app (`occ user:export` and
  * `occ user:import`).
  *
- * @e2e platform-user-migration::a-caseworker-s-habits-move-with-them
+ * @e2e platform-user-migration::a-caseworkers-habits-move-with-them
  * @spec openspec/specs/platform-user-migration/spec.md
  *
  * What it proves: on the source a fictitious caseworker saves a view and

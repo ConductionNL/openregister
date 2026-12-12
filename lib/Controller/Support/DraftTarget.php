@@ -1,7 +1,7 @@
 <?php
 
 /**
- * OpenRegister register update request
+ * OpenRegister DraftTarget
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,23 +22,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\DraftVersion;
+
 /**
- * The register a request updates and the fields it writes.
+ * A draft the caller may see, with the object it belongs to.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
-final class RegisterUpdate {
+final class DraftTarget {
 	/**
-	 * Keep the target and the fields.
+	 * Name the draft of a versions action.
 	 *
-	 * @param int                  $id   The id of the register.
-	 * @param array<string, mixed> $data The fields to write.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
+	 * @param DraftVersion   $draft  The draft.
+	 * @param VersionsTarget $target The object, schema and caller the draft belongs to.
 	 */
 	public function __construct(
-		public readonly int $id,
-		public readonly array $data,
+		public readonly DraftVersion $draft,
+		public readonly VersionsTarget $target,
 	) {
 	}//end __construct()
 }//end class

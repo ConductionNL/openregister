@@ -237,4 +237,35 @@ final class ReachRevocationServiceTest extends TestCase {
 		self::assertSame([], $this->revoked);
 		self::assertSame(0, $record['removedCount']);
 	}//end testALapsedDelegationIsNotRevokedAgain()
+
+	/**
+	 * The record keeps its key order and each removed entry its fields, so a
+	 * reader of the log line finds the same shape after the act was split up.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordKeepsItsShape(): void {
+		$service = $this->service(
+			schemas: [$this->schema(['read' => [self::PRINCIPAL]])],
+			derived: [['register' => 'zaken', 'action' => 'read']],
+			delegated: [$this->delegation()],
+			listing: ['total' => 4, 'entries' => []]
+		);
+
+		$record = $service->revokeAll(' ' . self::PRINCIPAL . ' ');
+
+		self::assertSame(
+			[
+				'principal', 'rule', 'reason', 'revokedBy', 'revokedAt', 'listedTotal',
+				'removed', 'retained', 'failed', 'removedCount', 'retainedCount', 'failedCount',
+			],
+			array_keys($record)
+		);
+		self::assertSame(self::PRINCIPAL, $record['principal']);
+		self::assertSame(4, $record['listedTotal']);
+		self::assertSame(['source', 'schema', 'schemaTitle'], array_keys($record['removed'][0]));
+		self::assertSame(['source' => PrincipalReach::SOURCE_DERIVED, 'grants' => [['register' => 'zaken', 'action' => 'read']]], $record['removed'][1]);
+		self::assertSame(['source', 'uuid', 'actingAs'], array_keys($record['removed'][2]));
+		self::assertSame('deleg-1', $record['removed'][2]['uuid']);
+	}//end testTheRecordKeepsItsShape()
 }//end class
