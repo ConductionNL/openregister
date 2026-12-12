@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -71,6 +72,63 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @var int
 	 */
 	private const MAX_MERGE_HOPS = 16;
+
+	/**
+	 * The recursive hierarchy queries, per chain: the SQL (`{table}` is the
+	 * prefixed organisations table), the debug log key, and the log noun.
+	 * Each walks at most ten levels to prevent infinite loops.
+	 *
+	 * @var array<string, array{sql: string, key: string, noun: string}>
+	 */
+	private const HIERARCHY_CHAINS = [
+		'parent' => [
+			'sql' => '
+            WITH RECURSIVE org_hierarchy AS (
+                -- Base case: the organisation itself
+                SELECT uuid, parent, 0 as level
+                FROM {table}
+                WHERE uuid = :org_uuid
+
+                UNION ALL
+
+                -- Recursive case: get parent organisations
+                SELECT o.uuid, o.parent, oh.level + 1
+                FROM {table} o
+                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
+                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
+            )
+            SELECT uuid
+            FROM org_hierarchy
+            WHERE level > 0
+            ORDER BY level ASC
+        ',
+			'key' => 'parents',
+			'noun' => 'parent chain',
+		],
+		'children' => [
+			'sql' => '
+            WITH RECURSIVE org_hierarchy AS (
+                -- Base case: direct children
+                SELECT uuid, parent, 0 as level
+                FROM {table}
+                WHERE parent = :org_uuid
+
+                UNION ALL
+
+                -- Recursive case: children of children
+                SELECT o.uuid, o.parent, oh.level + 1
+                FROM {table} o
+                INNER JOIN org_hierarchy oh ON o.parent = oh.uuid
+                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
+            )
+            SELECT uuid
+            FROM org_hierarchy
+            ORDER BY level ASC
+        ',
+			'key' => 'children',
+			'noun' => 'children chain',
+		],
+	];
 
 	/**
 	 * Request-scoped memo of the active-organisation UUID per user id.
@@ -169,25 +227,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @return Organisation The updated organisation
 	 */
 	public function update(Entity $entity): Entity {
-		/*
-		 * Get old state before update.
-		 * @var Organisation $oldEntity
-		 */
-
-		// Find old entity by database ID (not UUID) so this works even when the UUID
-		// is being changed.
-		$oldEntity = null;
-		if ($entity->getId() !== null) {
-			try {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select('*')
-					->from($this->getTableName())
-					->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
-				$oldEntity = $this->findEntity(query: $qb);
-			} catch (DoesNotExistException $e) {
-				// Old entity not found — proceed without old state in event.
-			}
-		}
+		$oldEntity = $this->findStoredState(entity: $entity);
 
 		if ($entity instanceof Organisation) {
 			$entity->setUpdated(new DateTime());
@@ -201,6 +241,30 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		return $entity;
 	}//end update()
+
+	/**
+	 * The stored row of an entity before its update, found by database ID (not
+	 * UUID) so this works even when the UUID is being changed.
+	 *
+	 * @param Entity $entity The entity being updated.
+	 *
+	 * @return Entity|null The stored state, or null for a new or vanished row (the event then carries no old state).
+	 */
+	private function findStoredState(Entity $entity): ?Entity {
+		if ($entity->getId() === null) {
+			return null;
+		}
+
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from($this->getTableName())
+				->where($qb->expr()->eq('id', $qb->createNamedParameter($entity->getId(), IQueryBuilder::PARAM_INT)));
+			return $this->findEntity(query: $qb);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end findStoredState()
 
 	/**
 	 * Delete an organisation
@@ -263,17 +327,24 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 				$qb->expr()->in('uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY))
 			);
 
-		$result = $qb->executeQuery();
-		$organisations = [];
+		return $this->organisationsByUuid(result: $qb->executeQuery());
+	}//end findMultipleByUuid()
 
+	/**
+	 * Hydrate every row of a result into an Organisation, keyed by UUID.
+	 *
+	 * @param IResult $result The query result.
+	 *
+	 * @return array<string, Organisation> Organisations keyed by UUID.
+	 */
+	private function organisationsByUuid(IResult $result): array {
+		$organisations = [];
 		while (($row = $result->fetch()) !== false) {
-			$organisation = new Organisation();
-			$organisation = $organisation->fromRow($row);
-			$organisations[$row['uuid']] = $organisation;
+			$organisations[$row['uuid']] = (new Organisation())->fromRow($row);
 		}
 
 		return $organisations;
-	}//end findMultipleByUuid()
+	}//end organisationsByUuid()
 
 	/**
 	 * Find all organisations for a specific user
@@ -734,69 +805,14 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return $this->parentChainCache[$organisationUuid];
 		}
 
-		// Use raw SQL for recursive CTE (Common Table Expression).
-		// This is more efficient than multiple queries for hierarchical data.
-		$sql = '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: the organisation itself
-                SELECT uuid, parent, 0 as level
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . '
-                WHERE uuid = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: get parent organisations
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . ' o
-                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            WHERE level > 0
-            ORDER BY level ASC
-        ';
-
-		try {
-			$stmt = $this->db->prepare($sql);
-			$stmt->bindValue(':org_uuid', $organisationUuid);
-			$result = $stmt->execute();
-
-			$parents = [];
-			$row = $result->fetch();
-			while ($row !== false) {
-				$parents[] = $row['uuid'];
-
-				$row = $result->fetch();
-			}
-
-			$this->logger->debug(
-				message: '[OrganisationMapper] Found parent chain for organisation',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'organisation' => $organisationUuid,
-					'parents' => $parents,
-					'count' => count($parents),
-				]
-			);
-
-			$this->parentChainCache[$organisationUuid] = $parents;
-			return $parents;
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[OrganisationMapper] Error finding parent chain',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'organisation' => $organisationUuid,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			// Return empty array on error (fail gracefully).
+		$parents = $this->findHierarchyChain(chain: 'parent', organisationUuid: $organisationUuid);
+		if ($parents === null) {
+			// A failed read is not kept: a later call retries.
 			return [];
-		}//end try
+		}
+
+		$this->parentChainCache[$organisationUuid] = $parents;
+		return $parents;
 	}//end findParentChain()
 
 	/**
@@ -821,67 +837,59 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @psalm-return list{0?: mixed,...}
 	 */
 	public function findChildrenChain(string $organisationUuid): array {
-		// Use raw SQL for recursive CTE.
-		$sql = '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: direct children
-                SELECT uuid, parent, 0 as level
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . '
-                WHERE parent = :org_uuid
+		return ($this->findHierarchyChain(chain: 'children', organisationUuid: $organisationUuid) ?? []);
+	}//end findChildrenChain()
 
-                UNION ALL
-
-                -- Recursive case: children of children
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . ' o
-                INNER JOIN org_hierarchy oh ON o.parent = oh.uuid
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            ORDER BY level ASC
-        ';
-
+	/**
+	 * Run one recursive hierarchy query (Common Table Expression: one query
+	 * instead of one per level) and log its outcome.
+	 *
+	 * @param string $chain            'parent' or 'children' (a HIERARCHY_CHAINS key).
+	 * @param string $organisationUuid The organisation UUID.
+	 *
+	 * @return list<string>|null The chain's UUIDs nearest first, or null when the query failed (fail gracefully).
+	 */
+	private function findHierarchyChain(string $chain, string $organisationUuid): ?array {
+		$query = self::HIERARCHY_CHAINS[$chain];
 		try {
-			$stmt = $this->db->prepare($sql);
-			$stmt->bindValue(':org_uuid', $organisationUuid);
-			$result = $stmt->execute();
-
-			$children = [];
-			$row = $result->fetch();
-			while ($row !== false) {
-				$children[] = $row['uuid'];
-
-				$row = $result->fetch();
-			}
-
-			$this->logger->debug(
-				message: '[OrganisationMapper] Found children chain for organisation',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'organisation' => $organisationUuid,
-					'children' => $children,
-					'count' => count($children),
-				]
-			);
-
-			return $children;
+			$uuids = $this->readHierarchyUuids(sqlTemplate: $query['sql'], organisationUuid: $organisationUuid);
 		} catch (Exception $e) {
 			$this->logger->error(
-				message: '[OrganisationMapper] Error finding children chain',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'organisation' => $organisationUuid,
-					'error' => $e->getMessage(),
-				]
+				message: '[OrganisationMapper] Error finding ' . $query['noun'],
+				context: ['file' => __FILE__, 'line' => __LINE__, 'organisation' => $organisationUuid, 'error' => $e->getMessage()]
 			);
+			return null;
+		}
 
-			// Return empty array on error (fail gracefully).
-			return [];
-		}//end try
-	}//end findChildrenChain()
+		$this->logger->debug(
+			message: '[OrganisationMapper] Found ' . $query['noun'] . ' for organisation',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'organisation' => $organisationUuid, $query['key'] => $uuids, 'count' => count($uuids)]
+		);
+		return $uuids;
+	}//end findHierarchyChain()
+
+	/**
+	 * Execute a hierarchy query template against the prefixed table and read its uuid column.
+	 *
+	 * @param string $sqlTemplate      The SQL, with `{table}` for the organisations table.
+	 * @param string $organisationUuid The organisation UUID bound as :org_uuid.
+	 *
+	 * @return list<string> The UUIDs in result order.
+	 */
+	private function readHierarchyUuids(string $sqlTemplate, string $organisationUuid): array {
+		$stmt = $this->db->prepare(str_replace('{table}', $this->getTablePrefix() . $this->getTableName(), $sqlTemplate));
+		$stmt->bindValue(':org_uuid', $organisationUuid);
+		$result = $stmt->execute();
+
+		$uuids = [];
+		$row = $result->fetch();
+		while ($row !== false) {
+			$uuids[] = $row['uuid'];
+			$row = $result->fetch();
+		}
+
+		return $uuids;
+	}//end readHierarchyUuids()
 
 	/**
 	 * Validate parent assignment to prevent circular references and enforce max depth
@@ -1093,17 +1101,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return $this->activeOrgUuidCache[$userId];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-
-		// Query the preferences table for active organisation.
-		$qb->select('configvalue')
-			->from('preferences')
-			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-
 		try {
-			$activeOrgUuid = $this->readConfigValue(qb: $qb);
+			$activeOrgUuid = $this->readConfigValue(qb: $this->activeOrganisationQuery(userId: $userId));
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1118,6 +1117,24 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		return $activeOrgUuid;
 	}//end getActiveOrganisationUuidForUser()
+
+	/**
+	 * The preferences query for a user's active organisation.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function activeOrganisationQuery(string $userId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('configvalue')
+			->from('preferences')
+			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
+			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
+			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
+
+		return $qb;
+	}//end activeOrganisationQuery()
 
 	/**
 	 * Run a preference query and return its configvalue, or null when there is none
@@ -1157,20 +1174,26 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	public function getActiveOrganisationWithFallback(string $userId): ?string {
 		// First try to get active organisation from preferences.
 		$activeOrgUuid = $this->getActiveOrganisationUuidForUser(userId: $userId);
-		if ($activeOrgUuid !== null) {
-			$this->logger->debug(
-				message: '[OrganisationMapper] Found active organisation for user in preferences',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'organisationUuid' => $activeOrgUuid,
-				]
-			);
-			return $activeOrgUuid;
+		if ($activeOrgUuid === null) {
+			return $this->fallBackToDefaultOrganisation(userId: $userId);
 		}
 
-		// No active organisation, fall back to default from config.
+		$this->logger->debug(
+			message: '[OrganisationMapper] Found active organisation for user in preferences',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId, 'organisationUuid' => $activeOrgUuid]
+		);
+		return $activeOrgUuid;
+	}//end getActiveOrganisationWithFallback()
+
+	/**
+	 * No active organisation: fall back to the configured default and make it
+	 * the user's active one for future requests.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return string|null The default organisation UUID, or null when none is configured.
+	 */
+	private function fallBackToDefaultOrganisation(string $userId): ?string {
 		$defaultOrgUuid = $this->getDefaultOrganisationFromConfig();
 		if ($defaultOrgUuid === null) {
 			$this->logger->warning(
@@ -1180,32 +1203,30 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return null;
 		}
 
-		// Set the default organisation as active in preferences for future requests.
+		$this->adoptDefaultOrganisation(userId: $userId, organisationUuid: $defaultOrgUuid);
+		return $defaultOrgUuid;
+	}//end fallBackToDefaultOrganisation()
+
+	/**
+	 * Set the default organisation as active in preferences; a failure is logged, never thrown.
+	 *
+	 * @param string $userId           The user ID.
+	 * @param string $organisationUuid The default organisation UUID.
+	 *
+	 * @return void
+	 */
+	private function adoptDefaultOrganisation(string $userId, string $organisationUuid): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId, 'organisationUuid' => $organisationUuid];
 		try {
-			$this->setActiveOrganisationForUser(userId: $userId, organisationUuid: $defaultOrgUuid);
-			$this->logger->info(
-				message: '[OrganisationMapper] Set default organisation as active for user',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'organisationUuid' => $defaultOrgUuid,
-				]
-			);
+			$this->setActiveOrganisationForUser(userId: $userId, organisationUuid: $organisationUuid);
+			$this->logger->info(message: '[OrganisationMapper] Set default organisation as active for user', context: $context);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to set active organisation in preferences: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'organisationUuid' => $defaultOrgUuid,
-				]
+				context: $context
 			);
-		}//end try
-
-		return $defaultOrgUuid;
-	}//end getActiveOrganisationWithFallback()
+		}
+	}//end adoptDefaultOrganisation()
 
 	/**
 	 * Set active organisation for a user in preferences
