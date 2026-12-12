@@ -331,14 +331,41 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->logSearchRequested(page: $page, schemaChunks: $target['chunks']);
 
 		if ($this->fileHits === null) {
-			// Without the file arm, a file match widens the object search instead.
-			$searchResults = $this->searchChunks(query: $this->withContentSearch(page: $page), schemaChunks: $target['chunks']);
-			$entries = $this->formatEntries(results: $searchResults['results'], term: $page->search);
-			$this->logSearchCompleted(entries: $entries, total: $searchResults['total']);
-
-			return $this->resultPage(entries: $entries, page: $page);
+			return $this->objectArmOnlyPage(page: $page, target: $target);
 		}
 
+		return $this->objectAndFileArmPage(page: $page, target: $target);
+	}//end search()
+
+	/**
+	 * The result page without the file arm: a file match widens the object search instead.
+	 *
+	 * @param ListQuery $page   The requested page.
+	 * @param array     $target The schemas searched.
+	 *
+	 * @psalm-param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool} $target
+	 *
+	 * @return SearchResult The page.
+	 */
+	private function objectArmOnlyPage(ListQuery $page, array $target): SearchResult {
+		$searchResults = $this->searchChunks(query: $this->withContentSearch(page: $page), schemaChunks: $target['chunks']);
+		$entries = $this->formatEntries(results: $searchResults['results'], term: $page->search);
+		$this->logSearchCompleted(entries: $entries, total: $searchResults['total']);
+
+		return $this->resultPage(entries: $entries, page: $page);
+	}//end objectArmOnlyPage()
+
+	/**
+	 * The result page of the object arm with the file hits after it.
+	 *
+	 * @param ListQuery $page   The requested page.
+	 * @param array     $target The schemas searched.
+	 *
+	 * @psalm-param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool} $target
+	 *
+	 * @return SearchResult The page.
+	 */
+	private function objectAndFileArmPage(ListQuery $page, array $target): SearchResult {
 		// Delegate to the OR search pipeline, one call per schema chunk.
 		// RBAC, tenant isolation, the published predicate, and soft-delete
 		// exclusion are ALL enforced there — the provider applies no second
@@ -355,7 +382,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->logSearchCompleted(entries: array_merge($entries, $files), total: ($searchResults['total'] + count($files)));
 
 		return $this->resultPage(entries: $entries, page: $page, fileEntries: $files);
-	}//end search()
+	}//end objectAndFileArmPage()
 
 	/**
 	 * The requested page: the pipeline query for the term, register, schema and
@@ -538,18 +565,8 @@ class ObjectsProvider implements IFilteringProvider {
 			return [];
 		}
 
-		try {
-			$hits = $this->fileHits->search(term: $term, schemaIds: $target['schemaIds'], limit: $page->limit);
-		} catch (\Throwable $e) {
-			$this->output->logger->error(
-				'[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}',
-				['error' => $e->getMessage(), 'exception' => $e]
-			);
-			return [];
-		}
-
 		$entries = [];
-		foreach ($hits as $hit) {
+		foreach ($this->fileHitsOrNone(page: $page, target: $target) as $hit) {
 			if ($this->inRegister(object: $hit['object'], register: $target['register']) === false) {
 				continue;
 			}
@@ -559,6 +576,28 @@ class ObjectsProvider implements IFilteringProvider {
 
 		return $this->kinded(entries: $entries, kind: FileHitSearch::KIND_FILE);
 	}//end fileEntries()
+
+	/**
+	 * The file arm's hits for the page's term, or none when the file arm fails.
+	 *
+	 * @param ListQuery $page   The requested page, for its term and limit.
+	 * @param array     $target The schemas searched.
+	 *
+	 * @psalm-param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool} $target
+	 *
+	 * @return array The file hits.
+	 */
+	private function fileHitsOrNone(ListQuery $page, array $target): array {
+		try {
+			return $this->fileHits->search(term: trim((string)($page->search ?? '')), schemaIds: $target['schemaIds'], limit: $page->limit);
+		} catch (\Throwable $e) {
+			$this->output->logger->error(
+				'[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}',
+				['error' => $e->getMessage(), 'exception' => $e]
+			);
+			return [];
+		}
+	}//end fileHitsOrNone()
 
 	/**
 	 * One file hit as a search entry: titled by the file (or its owner), the archive member appended.
@@ -573,6 +612,30 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function fileEntry(array $hit, string $term): SearchResultEntry {
 		$owner = $this->output->resultFormatter->format(result: $hit['object'], term: $term)->jsonSerialize();
+
+		$entry = new SearchResultEntry(
+			(string)($owner['thumbnailUrl'] ?? ''),
+			self::fileTitle(hit: $hit, owner: $owner),
+			trim($hit['excerpt'].' · '.(string)($owner['title'] ?? ''), ' ·'),
+			$this->fileLink(hit: $hit, ownerUrl: (string)($owner['resourceUrl'] ?? '')),
+			(string)($owner['icon'] ?? ''),
+			(bool)($owner['rounded'] ?? false)
+		);
+
+		return self::withFileAttributes(entry: $entry, hit: $hit);
+	}//end fileEntry()
+
+	/**
+	 * A file hit's title: the file name (or its owner's title), the archive member appended.
+	 *
+	 * @param array $hit   The file hit.
+	 * @param array $owner The owning object's formatted entry.
+	 *
+	 * @psalm-param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit
+	 *
+	 * @return string The title.
+	 */
+	private static function fileTitle(array $hit, array $owner): string {
 		$title = $hit['fileName'];
 		if ($title === '') {
 			$title = (string)($owner['title'] ?? '');
@@ -583,14 +646,21 @@ class ObjectsProvider implements IFilteringProvider {
 			$title .= ' › '.$member;
 		}
 
-		$entry = new SearchResultEntry(
-			(string)($owner['thumbnailUrl'] ?? ''),
-			$title,
-			trim($hit['excerpt'].' · '.(string)($owner['title'] ?? ''), ' ·'),
-			$this->fileLink(hit: $hit, ownerUrl: (string)($owner['resourceUrl'] ?? '')),
-			(string)($owner['icon'] ?? ''),
-			(bool)($owner['rounded'] ?? false)
-		);
+		return $title;
+	}//end fileTitle()
+
+	/**
+	 * A file entry with the file hit's attributes.
+	 *
+	 * @param SearchResultEntry $entry The entry.
+	 * @param array             $hit   The file hit.
+	 *
+	 * @psalm-param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit
+	 *
+	 * @return SearchResultEntry The entry.
+	 */
+	private static function withFileAttributes(SearchResultEntry $entry, array $hit): SearchResultEntry {
+		$member = ($hit['member'] ?? null);
 		$entry->addAttribute('fileId', (string)$hit['fileId']);
 		$entry->addAttribute('fileName', $hit['fileName']);
 		// The passage alone and the owning object, so a client that lists its own
@@ -604,7 +674,7 @@ class ObjectsProvider implements IFilteringProvider {
 		}
 
 		return $entry;
-	}//end fileEntry()
+	}//end withFileAttributes()
 
 	/**
 	 * Where a file hit opens: the owning app's file route, else the object's link.
@@ -662,15 +732,27 @@ class ObjectsProvider implements IFilteringProvider {
 
 		$register = $query->getFilter('register')?->get();
 		if (empty($register) === false) {
-			$registerRef = trim((string)$register);
-			$searchQuery['@self']['register'] = $registerRef;
-			if (ctype_digit($registerRef) === true) {
-				$searchQuery['@self']['register'] = (int)$registerRef;
-			}
+			$searchQuery['@self']['register'] = self::registerReference(register: $register);
 		}
 
 		return $searchQuery;
 	}//end buildBaseQuery()
+
+	/**
+	 * A register reference as written, int-cast only when it is all digits.
+	 *
+	 * @param mixed $register The `register` filter.
+	 *
+	 * @return int|string The reference.
+	 */
+	private static function registerReference(mixed $register): int|string {
+		$registerRef = trim((string)$register);
+		if (ctype_digit($registerRef) === true) {
+			return (int)$registerRef;
+		}
+
+		return $registerRef;
+	}//end registerReference()
 
 	/**
 	 * The schema chunks a search fans out over, and the explicit schema filter.
@@ -702,32 +784,54 @@ class ObjectsProvider implements IFilteringProvider {
 		// Read before the schema list is built, because it is what narrows that list.
 		$scopes = SearchScopes::parse(raw: $query->getFilter('scopes')?->get());
 
-		$nonSearchableIds = $this->getNonSearchableIds();
-		$identity = $query->getFilter('provider')?->get();
-
 		if (empty($schema) === false) {
-			// The opt-out list is numeric, so a slug is resolved before the comparison.
-			$schemaId = $this->schemaIdOf(reference: $schema);
-			if ($schemaId !== null && in_array($schemaId, $nonSearchableIds, true) === true) {
-				return null;
-			}
-
-			if ($this->identityKeepsSchema(identity: $identity, schemaId: $schemaId) === false) {
-				return null;
-			}
-
-			$schemaIds = [];
-			if ($schemaId !== null) {
-				$schemaIds = [$schemaId];
-			}
-
-			return $this->target(chunks: [null], schema: ($schemaId ?? $schema), schemaIds: $schemaIds, query: $query, scopes: $scopes);
+			return $this->explicitSchemaTarget(query: $query, scopes: $scopes);
 		}
 
-		$searchableIds = $this->narrowedToIdentity(
-			schemaIds: $this->narrowedSearchableIds(scopes: $scopes),
-			identity: $identity
-		);
+		return $this->searchableSchemasTarget(query: $query, scopes: $scopes);
+	}//end resolveSchemaTarget()
+
+	/**
+	 * The target of a search that names its schema: one null chunk, or null when that schema is opted out.
+	 *
+	 * @param ISearchQuery $query  The search query, for its schema and provider filters.
+	 * @param SearchScopes $scopes The parsed scopes.
+	 *
+	 * @return array|null The target.
+	 *
+	 * @psalm-return array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool}|null
+	 */
+	private function explicitSchemaTarget(ISearchQuery $query, SearchScopes $scopes): ?array {
+		$schema = $query->getFilter('schema')?->get();
+		$nonSearchableIds = $this->getNonSearchableIds();
+
+		// The opt-out list is numeric, so a slug is resolved before the comparison.
+		$schemaId = $this->schemaIdOf(reference: $schema);
+		if ($schemaId !== null && in_array($schemaId, $nonSearchableIds, true) === true) {
+			return null;
+		}
+
+		if ($this->identityKeepsSchema(identity: $query->getFilter('provider')?->get(), schemaId: $schemaId) === false) {
+			return null;
+		}
+
+		$schemaIds = ($schemaId === null) ? [] : [$schemaId];
+
+		return $this->target(chunks: [null], schema: ($schemaId ?? $schema), schemaIds: $schemaIds, query: $query, scopes: $scopes);
+	}//end explicitSchemaTarget()
+
+	/**
+	 * The target of a search over every searchable schema, chunked; null when none is left.
+	 *
+	 * @param ISearchQuery $query  The search query, for its provider filter and term.
+	 * @param SearchScopes $scopes The parsed scopes.
+	 *
+	 * @return array|null The target.
+	 *
+	 * @psalm-return array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool}|null
+	 */
+	private function searchableSchemasTarget(ISearchQuery $query, SearchScopes $scopes): ?array {
+		$searchableIds = $this->searchableIdsFor(query: $query, scopes: $scopes);
 		if (empty($searchableIds) === true) {
 			return null;
 		}
@@ -739,7 +843,22 @@ class ObjectsProvider implements IFilteringProvider {
 			query: $query,
 			scopes: $scopes
 		);
-	}//end resolveSchemaTarget()
+	}//end searchableSchemasTarget()
+
+	/**
+	 * The searchable schema ids, narrowed by the scopes and by the provider identity the query names.
+	 *
+	 * @param ISearchQuery $query  The search query, for its provider filter.
+	 * @param SearchScopes $scopes The parsed scopes.
+	 *
+	 * @return array<int, int> The schema ids.
+	 */
+	private function searchableIdsFor(ISearchQuery $query, SearchScopes $scopes): array {
+		return $this->narrowedToIdentity(
+			schemaIds: $this->narrowedSearchableIds(scopes: $scopes),
+			identity: $query->getFilter('provider')?->get()
+		);
+	}//end searchableIdsFor()
 
 	/**
 	 * The searchable schemas the object arm opens: the ones the search index says can hold a hit.
@@ -790,18 +909,29 @@ class ObjectsProvider implements IFilteringProvider {
 		}
 
 		if ($register !== '' && $registerFilter === null && $this->fileHits !== null) {
-			$inRegister = [];
-			foreach ($this->describeSearchableSchemas() as $row) {
-				if (strtolower((string)$row['register']) === strtolower($register)) {
-					$inRegister[] = (int)$row['id'];
-				}
-			}
-
-			$schemaIds = array_values(array_intersect($schemaIds, $inRegister));
+			$schemaIds = array_values(array_intersect($schemaIds, $this->schemaIdsInRegister(registerSlug: $register)));
 		}
 
 		return ['chunks' => $chunks, 'schema' => $schema, 'schemaIds' => $schemaIds, 'register' => $registerFilter, 'filesOnly' => $scopes->filesOnly];
 	}//end target()
+
+	/**
+	 * The searchable schema ids in the register a slug names.
+	 *
+	 * @param string $registerSlug The register slug, compared case-insensitively.
+	 *
+	 * @return list<int> The schema ids.
+	 */
+	private function schemaIdsInRegister(string $registerSlug): array {
+		$inRegister = [];
+		foreach ($this->describeSearchableSchemas() as $row) {
+			if (strtolower((string)$row['register']) === strtolower($registerSlug)) {
+				$inRegister[] = (int)$row['id'];
+			}
+		}
+
+		return $inRegister;
+	}//end schemaIdsInRegister()
 
 	/**
 	 * The searchable schema ids, narrowed by the declared scopes.
@@ -942,16 +1072,11 @@ class ObjectsProvider implements IFilteringProvider {
 			$searchQuery['@self']['created'] = ['$gte' => $since];
 		}
 
-		if ($until === null) {
-			return $searchQuery;
-		}
-
-		if (($searchQuery['@self']['created'] ?? null) !== null) {
+		// Added to the range when there is one, else the range on its own.
+		if ($until !== null) {
 			$searchQuery['@self']['created']['$lte'] = $until;
-			return $searchQuery;
 		}
 
-		$searchQuery['@self']['created'] = ['$lte' => $until];
 		return $searchQuery;
 	}//end withCreatedRange()
 
@@ -1007,7 +1132,24 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function searchChunks(ListQuery $query, array $schemaChunks): array {
 		$chunkCount = count($schemaChunks);
-		$fetch = $this->fetchWindow(query: $query, chunkCount: $chunkCount);
+		$searched = $this->searchEachChunk(fetch: $this->fetchWindow(query: $query, chunkCount: $chunkCount), schemaChunks: $schemaChunks);
+		if ($chunkCount === 1) {
+			return $searched;
+		}
+
+		return ['results' => $this->mergedPage(rows: $searched['results'], query: $query), 'total' => $searched['total']];
+	}//end searchChunks()
+
+	/**
+	 * Every chunk's rows, in chunk order, and the summed total.
+	 *
+	 * @param ListQuery              $fetch        The window each chunk is asked for.
+	 * @param array<int, int[]|null> $schemaChunks Schema-id chunks.
+	 *
+	 * @return array{results: array<int, mixed>, total: int} The rows and the total.
+	 */
+	private function searchEachChunk(ListQuery $fetch, array $schemaChunks): array {
+		$chunkCount = count($schemaChunks);
 		$rows = [];
 		$total = 0;
 
@@ -1016,19 +1158,13 @@ class ObjectsProvider implements IFilteringProvider {
 				chunkQuery: $this->chunkQuery(fetch: $fetch, chunk: $chunk),
 				where: ['chunk' => ($index + 1), 'chunks' => $chunkCount, 'schemas' => $chunk]
 			);
-			foreach (($page['results'] ?? []) as $row) {
-				$rows[] = $row;
-			}
+			$rows = array_merge($rows, array_values($page['results'] ?? []));
 
 			$total += (int)($page['total'] ?? 0);
 		}
 
-		if ($chunkCount === 1) {
-			return ['results' => $rows, 'total' => $total];
-		}
-
-		return ['results' => $this->mergedPage(rows: $rows, query: $query), 'total' => $total];
-	}//end searchChunks()
+		return ['results' => $rows, 'total' => $total];
+	}//end searchEachChunk()
 
 	/**
 	 * The window each chunk is asked for.
@@ -1159,6 +1295,22 @@ class ObjectsProvider implements IFilteringProvider {
 			$row = $row->jsonSerialize();
 		}
 
+		$schemaId = self::rowSchemaId(row: $row);
+		if ($schemaId === null) {
+			return null;
+		}
+
+		return $this->output->declarations->forSchema(schemaId: $schemaId)?->orderDate(object: $row);
+	}//end declaredOrderDate()
+
+	/**
+	 * The schema id under a rendered row's `@self`, or null when the row carries none.
+	 *
+	 * @param mixed $row A rendered row.
+	 *
+	 * @return int|null The schema id.
+	 */
+	private static function rowSchemaId(mixed $row): ?int {
 		if (is_array($row) === false) {
 			return null;
 		}
@@ -1173,8 +1325,8 @@ class ObjectsProvider implements IFilteringProvider {
 			return null;
 		}
 
-		return $this->output->declarations->forSchema(schemaId: (int)$schema)?->orderDate(object: $row);
-	}//end declaredOrderDate()
+		return (int)$schema;
+	}//end rowSchemaId()
 
 	/**
 	 * The (relevance, uuid) pair a row is ordered on.
