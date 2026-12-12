@@ -375,6 +375,59 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		$this->assertSame([], $mapper->findChildrenChain('o1'));
 	}
 
+	public function testTheChainQueriesKeepTheirExactSqlLineForLine(): void {
+		$this->preparedQueue = [['p1'], ['c1']];
+		$mapper = $this->mapper();
+		$mapper->findParentChain('o1');
+		$mapper->findChildrenChain('o1');
+
+		$parent = [
+			'',
+			'WITH RECURSIVE org_hierarchy AS (',
+			'-- Base case: the organisation itself',
+			'SELECT uuid, parent, 0 as level',
+			'FROM nc_openregister_organisations',
+			'WHERE uuid = :org_uuid',
+			'',
+			'UNION ALL',
+			'',
+			'-- Recursive case: get parent organisations',
+			'SELECT o.uuid, o.parent, oh.level + 1',
+			'FROM nc_openregister_organisations o',
+			'INNER JOIN org_hierarchy oh ON o.uuid = oh.parent',
+			'WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels',
+			')',
+			'SELECT uuid',
+			'FROM org_hierarchy',
+			'WHERE level > 0',
+			'ORDER BY level ASC',
+			'',
+		];
+		$children = [
+			'',
+			'WITH RECURSIVE org_hierarchy AS (',
+			'-- Base case: direct children',
+			'SELECT uuid, parent, 0 as level',
+			'FROM nc_openregister_organisations',
+			'WHERE parent = :org_uuid',
+			'',
+			'UNION ALL',
+			'',
+			'-- Recursive case: children of children',
+			'SELECT o.uuid, o.parent, oh.level + 1',
+			'FROM nc_openregister_organisations o',
+			'INNER JOIN org_hierarchy oh ON o.parent = oh.uuid',
+			'WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels',
+			')',
+			'SELECT uuid',
+			'FROM org_hierarchy',
+			'ORDER BY level ASC',
+			'',
+		];
+		$this->assertSame($parent, array_map('trim', explode("\n", $this->preparedSql[0])));
+		$this->assertSame($children, array_map('trim', explode("\n", $this->preparedSql[1])));
+	}
+
 	public function testChildrenChainReadsDirectAndDeeperChildren(): void {
 		$this->preparedQueue = [['c1', 'c2']];
 		$this->assertSame(['c1', 'c2'], $this->mapper()->findChildrenChain('o1'));
