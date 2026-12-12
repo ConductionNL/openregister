@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How an assembled upload becomes a file on its object.
+ * What an assembled upload passes through on its way to the object: the scan, then the file writer.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,14 +26,14 @@ use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 
 /**
- * Bundles the file writer and the malware check the assembled bytes pass first.
+ * Bundles the file writer and the malware check an assembled upload goes through.
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
-final class ChunkedUploadWriter {
+final class ChunkedUploadOutput {
 
 	/**
-	 * Bundle the services.
+	 * Bundle the writer and the check.
 	 *
 	 * @param FileWriterInterface              $files        Creates the assembled file on the object.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the assembled file before it is written; without it the upload is refused.

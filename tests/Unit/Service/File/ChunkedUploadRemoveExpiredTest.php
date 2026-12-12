@@ -35,8 +35,6 @@ use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Service\File\ChunkedUploadService;
-use OCA\OpenRegister\Service\File\ChunkedUploadStorage;
-use OCA\OpenRegister\Service\File\ChunkedUploadWriter;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
@@ -174,8 +172,8 @@ class ChunkedUploadRemoveExpiredTest extends TestCase {
 		};
 
 		return new ChunkedUploadService(
-			new ChunkedUploadStorage($sessions, $factory, $this->createMock(UploadSettingsReaderInterface::class), $clock),
-			new ChunkedUploadWriter($this->createMock(FileWriterInterface::class)),
+			new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(sessions: $sessions, appDataFactory: $factory, settings: $this->createMock(UploadSettingsReaderInterface::class), clock: $clock),
+			new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class)),
 			$logger
 		);
 	}//end service()

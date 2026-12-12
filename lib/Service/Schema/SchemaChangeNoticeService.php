@@ -84,13 +84,17 @@ class SchemaChangeNoticeService {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaChangeNoticeServices $services Who builds on a schema, who may read it, the lookup and the delivery.
-	 * @param LoggerInterface            $logger   The log.
+	 * @param SchemaNoticeAudience $audience The caller record, the followers, and whether a user exists and may read a schema.
+	 * @param SchemaNoticeLookup   $lookup   The schemas, and the registers that hold one.
+	 * @param SchemaNoticeDelivery $delivery The changelog, the job queue and the notification channel.
+	 * @param LoggerInterface      $logger   The log.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaChangeNoticeServices $services,
+		private readonly SchemaNoticeAudience $audience,
+		private readonly SchemaNoticeLookup $lookup,
+		private readonly SchemaNoticeDelivery $delivery,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -105,8 +109,8 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function reach(Schema $schema): array {
-		$followers = $this->services->audience->followers->countFollowers(schemaId: (int)$schema->getId());
-		if ($this->services->audience->callers->isRecording() === false) {
+		$followers = $this->audience->followers->countFollowers(schemaId: (int)$schema->getId());
+		if ($this->audience->callers->isRecording() === false) {
 			return [
 				'affectedCallers' => [
 					'recorded' => false,
@@ -121,14 +125,14 @@ class SchemaChangeNoticeService {
 		return [
 			'affectedCallers' => [
 				'recorded' => true,
-				'count' => $this->services->audience->callers->countCallersOf(window: $window),
+				'count' => $this->audience->callers->countCallersOf(window: $window),
 				'top' => array_map(
 					static fn (array $caller): array => [
 						'principal' => $caller['principal'],
 						'calls' => $caller['calls'],
 						'lastSeen' => $caller['lastSeen'],
 					],
-					$this->services->audience->callers->callersOf(window: $window, limit: self::TOP)
+					$this->audience->callers->callersOf(window: $window, limit: self::TOP)
 				),
 			],
 			'followers' => $followers,
@@ -161,7 +165,7 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function queue(SchemaChangelog $entry, ?string $note): void {
-		$this->services->delivery->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
+		$this->delivery->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
 	}//end queue()
 
 	/**
@@ -175,8 +179,8 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function send(int $changelogId, ?string $note): int {
-		$entry = $this->services->delivery->changelog->find($changelogId);
-		$schema = $this->services->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
+		$entry = $this->delivery->changelog->find($changelogId);
+		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
 		$message = new SchemaChangeNoticeMessage(schema: $schema, entry: $entry, note: $note);
 		$told    = 0;
@@ -186,7 +190,7 @@ class SchemaChangeNoticeService {
 			}
 		}
 
-		$this->services->delivery->changelog->recordNotice(entry: $entry, count: $told);
+		$this->delivery->changelog->recordNotice(entry: $entry, count: $told);
 
 		return $told;
 	}//end send()
@@ -203,8 +207,8 @@ class SchemaChangeNoticeService {
 	 */
 	public function recipients(Schema $schema): array {
 		$candidates = [];
-		if ($this->services->audience->callers->isRecording() === true) {
-			$callers = $this->services->audience->callers->callersOf(
+		if ($this->audience->callers->isRecording() === true) {
+			$callers = $this->audience->callers->callersOf(
 				window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
 				limit: self::RECIPIENT_CAP
 			);
@@ -213,7 +217,7 @@ class SchemaChangeNoticeService {
 			}
 		}
 
-		foreach ($this->services->audience->followers->findUids(schemaId: (int)$schema->getId()) as $uid) {
+		foreach ($this->audience->followers->findUids(schemaId: (int)$schema->getId()) as $uid) {
 			$candidates[] = $uid;
 		}
 
@@ -250,9 +254,9 @@ class SchemaChangeNoticeService {
 
 		// A register named by id is recorded as `{id}`.
 		$suffixes = ['{id}/' . $schemaSlug];
-		foreach ($this->services->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->services->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$registerSlug = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}
@@ -281,12 +285,12 @@ class SchemaChangeNoticeService {
 	 * @return bool True when they may read it.
 	 */
 	private function mayRead(string $uid, Schema $schema): bool {
-		if ($this->services->access->users->userExists($uid) === false) {
+		if ($this->audience->users->userExists($uid) === false) {
 			return false;
 		}
 
 		try {
-			return $this->services->access->permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))
+			return $this->audience->permissions->hasPermission(ask: (new PermissionAsk(schema: $schema, action: 'read'))
 				->askedBy(userId: $uid, objectOwner: null));
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -307,13 +311,13 @@ class SchemaChangeNoticeService {
 	 */
 	private function notify(string $uid, SchemaChangeNoticeMessage $message): bool {
 		try {
-			$notification = $this->services->delivery->notifications->createNotification();
+			$notification = $this->delivery->notifications->createNotification();
 			$notification->setApp('openregister')
 				->setUser($uid)
 				->setDateTime(new DateTime())
 				->setObject('schema_changelog', $message->objectId())
 				->setSubject(self::SUBJECT, $message->parameters());
-			$this->services->delivery->notifications->notify($notification);
+			$this->delivery->notifications->notify($notification);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] A breaking-change notice could not be sent',

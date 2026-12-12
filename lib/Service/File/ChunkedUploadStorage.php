@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Where upload sessions and their parts are kept, and how long they live.
+ * Where an upload session and its parts are kept, and how long they live.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,14 +28,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
 
 /**
- * Bundles the sessions table, the app data store, the upload settings and the clock.
+ * Bundles the sessions table, the app data store the parts live in, the part size and lifetime, and the clock.
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 final class ChunkedUploadStorage {
 
 	/**
-	 * Bundle the services.
+	 * Bundle the stores.
 	 *
 	 * @param UploadSessionMapper           $sessions       The sessions table.
 	 * @param IAppDataFactory               $appDataFactory The app data store's factory.

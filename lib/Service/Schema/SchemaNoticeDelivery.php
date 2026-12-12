@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Where a schema change notice is queued, sent and recorded.
+ * The changelog, job queue and notification channel a schema change notice goes out through.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -27,25 +27,25 @@ use OCP\BackgroundJob\IJobList;
 use OCP\Notification\IManager;
 
 /**
- * Bundles the changelog the notice is about and records its count on, the notification channel and the job queue.
+ * Bundles where a notice is queued, sent and recorded.
  *
  * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
  */
 final class SchemaNoticeDelivery {
 
 	/**
-	 * Bundle the services.
+	 * Bundle the channels.
 	 *
-	 * @param SchemaChangelogMapperInterface $changelog     The changelog.
-	 * @param IManager                       $notifications The notification channel.
+	 * @param SchemaChangelogMapperInterface $changelog     The changelog, which records how many were told.
 	 * @param IJobList                       $jobs          The job queue.
+	 * @param IManager                       $notifications The notification channel.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaChangelogMapperInterface $changelog,
-		public readonly IManager $notifications,
 		public readonly IJobList $jobs,
+		public readonly IManager $notifications,
 	) {
 	}//end __construct()
 }//end class

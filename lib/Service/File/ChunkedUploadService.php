@@ -28,16 +28,10 @@ use DateInterval;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\UploadSession;
-use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
-use OCA\OpenRegister\Service\FileWriterInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\File;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
@@ -89,13 +83,13 @@ class ChunkedUploadService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ChunkedUploadStorage $storage The sessions table, app data store, upload settings and clock.
-	 * @param ChunkedUploadWriter  $writer  The file writer and the malware check of the assembled file.
+	 * @param ChunkedUploadStorage $storage The sessions table, the app data store, the part size and lifetime, and the clock.
+	 * @param ChunkedUploadOutput  $output  The malware check and the file writer the assembled file goes through.
 	 * @param LoggerInterface      $logger  Logger.
 	 */
 	public function __construct(
 		private readonly ChunkedUploadStorage $storage,
-		private readonly ChunkedUploadWriter $writer,
+		private readonly ChunkedUploadOutput $output,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -271,9 +265,9 @@ class ChunkedUploadService {
 
 			rewind($assembled['stream']);
 			// REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
-			$check = ($this->writer->malwareCheck ?? throw new UploadScanUnavailable());
+			$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
 			$verdict = $check->scanPosted(fileName: $session->getName(), content: $assembled['stream']);
-			$file = $this->writer->files->addFile(
+			$file = $this->output->files->addFile(
 				target: new FileTarget(object: $object),
 				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
 			);

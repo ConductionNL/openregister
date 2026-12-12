@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex
  * @uses   \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectRecords
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
  * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectMatch

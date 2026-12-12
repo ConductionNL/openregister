@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\IdentifierSchemeMigrationRequest;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationService;
 use OCP\AppFramework\Controller;
@@ -93,13 +94,7 @@ class IdentifierSchemeMigrationsController extends Controller {
 		}
 
 		try {
-			$run = $this->migrations->start(
-				registerId: (int)$this->request->getParam('register', 0),
-				schemaId: $id,
-				property: trim((string)$this->request->getParam('property', '')),
-				previousFormat: (string)$this->request->getParam('previousFormat', ''),
-				startedBy: $this->userSession->getUser()?->getUID()
-			);
+			$run = $this->migrations->start($this->migrationRequest(schemaId: $id));
 		} catch (IdentifierSchemeMigrationRunningException $e) {
 			return new JSONResponse(['error' => $e->getMessage(), 'running' => $e->getRunning()], Http::STATUS_CONFLICT);
 		} catch (DoesNotExistException) {
@@ -110,6 +105,23 @@ class IdentifierSchemeMigrationsController extends Controller {
 
 		return new JSONResponse($run, Http::STATUS_ACCEPTED);
 	}//end create()
+
+	/**
+	 * The migration the request asks for on one schema, started by the current user.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return IdentifierSchemeMigrationRequest
+	 */
+	private function migrationRequest(int $schemaId): IdentifierSchemeMigrationRequest {
+		return new IdentifierSchemeMigrationRequest(
+			registerId: (int)$this->request->getParam('register', 0),
+			schemaId: $schemaId,
+			property: trim((string)$this->request->getParam('property', '')),
+			previousFormat: (string)$this->request->getParam('previousFormat', ''),
+			startedBy: $this->userSession->getUser()?->getUID()
+		);
+	}//end migrationRequest()
 
 	/**
 	 * One migration and its progress.

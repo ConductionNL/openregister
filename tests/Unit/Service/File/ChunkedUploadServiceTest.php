@@ -25,12 +25,10 @@ use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Service\File\ChunkedUploadService;
-use OCA\OpenRegister\Service\File\ChunkedUploadStorage;
-use OCA\OpenRegister\Service\File\ChunkedUploadWriter;
-use OCA\OpenRegister\Service\File\UploadCaller;
-use OCA\OpenRegister\Service\File\UploadPart;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
+use OCA\OpenRegister\Service\File\UploadCaller;
+use OCA\OpenRegister\Service\File\UploadPart;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -138,13 +136,13 @@ class ChunkedUploadServiceTest extends TestCase {
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
 
 		return new ChunkedUploadService(
-			storage: new ChunkedUploadStorage(
+			storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
 				sessions: $this->sessions,
 				appDataFactory: $factory,
 				settings: new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules()),
 				clock: $clock
 			),
-			writer: new ChunkedUploadWriter(files: $this->files, malwareCheck: ($this->malwareCheck ?? new PassingUploadMalwareCheck())),
+			output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->files, malwareCheck: ($this->malwareCheck ?? new PassingUploadMalwareCheck())),
 			logger: new NullLogger()
 		);
 	}//end service()

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassPeople;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -150,12 +152,8 @@ class BreakGlassServiceTest extends TestCase {
 
 		return new BreakGlassService(
 			trail: $this->trail(),
-			userSession: $session,
-			groupManager: $groupManager,
-			notifications: $this->notifier(),
-			appConfig: $appConfig,
-			clock: $clock,
-			logger: new NullLogger()
+			people: new BreakGlassPeople(userSession: $session, groupManager: $groupManager, notifications: $this->notifier()),
+			runtime: new BreakGlassRuntime(appConfig: $appConfig, clock: $clock, logger: new NullLogger())
 		);
 	}//end serviceFor()
 
