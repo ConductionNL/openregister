@@ -129,7 +129,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Exception\EncryptedFieldFilterException
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
@@ -154,6 +154,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 

@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * One blob-migration run: collaborators from the container, progress in prefixed app config.
  *
  * @covers \OCA\OpenRegister\BackgroundJob\BlobMigrationRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class BlobMigrationRunTest extends TestCase {
 
