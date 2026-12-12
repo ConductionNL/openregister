@@ -469,6 +469,57 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The calculation, configuration, contact, deleted-object, flow, mapping, message
+	 * dispatch, names, OpenAPI, purpose, quality audit and record export refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowMappingDispatchAndAuditRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "calculation" object carrying an "expression" is required.',
+			'A purpose with that code already exists',
+			'Both `inputObject` and `mapping` are required',
+			'Could not create share',
+			'Failed to fetch configuration details',
+			'Failed to fetch configurations',
+			'Flow operations are configured by administrators',
+			'Invalid app ID.',
+			'Invalid request: ids array is required in request body',
+			'Mapping error',
+			'Missing required field: id',
+			'Missing required parameter: subject',
+			'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.',
+			'No valid IDs provided in request',
+			'Quality audit not found',
+			'Quality audit run not found',
+			'The OpenAPI document is not installed',
+			'The audit trail for this object could not be read',
+			'The conformance report is not available',
+			'The dry run could not be completed.',
+			'The record could not be exported.',
+			'Use POST /contacts to link an existing contact',
+			'_includeDestroyed needs deletedSince, an ISO 8601 date-time such as 2026-10-05T00:00:00+00:00',
+			'deletedSince must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00',
+			'object must name register, schema and id',
+			'replyTo must be an e-mail address',
+			'rows must be a list',
+			'to must be an e-mail address or a list of them',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowMappingDispatchAndAuditRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The notification, search, tag, access link, export, keyed write and relation
 	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
 	 *
