@@ -1,0 +1,294 @@
+{
+    "Adapters/Berichtenbox/BerichtenboxClientHttp.php": [
+        229
+    ],
+    "Adapters/Berichtenbox/BerichtenboxValidatieClient.php": [
+        294
+    ],
+    "Adapters/Berichtenbox/LogiusSchema.php": [
+        101
+    ],
+    "AppInfo/Application.php": [
+        100,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        339,
+        340,
+        367,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        428
+    ],
+    "Auth/Idp/Adapter/SamlServiceProviderAdapter.php": [
+        148
+    ],
+    "Auth/Idp/SubjectEnvelopeService.php": [
+        115,
+        119,
+        120,
+        121
+    ],
+    "Connectors/PdokConnector.php": [
+        592,
+        850,
+        887
+    ],
+    "Controller/CatalogController.php": [
+        330
+    ],
+    "Controller/OwnershipController.php": [
+        240
+    ],
+    "Controller/ScimController.php": [
+        650
+    ],
+    "Controller/SynchronizationContractsController.php": [
+        292,
+        293
+    ],
+    "Controller/XMLResponse.php": [
+        97
+    ],
+    "Directory/ScimProvisioningService.php": [
+        483
+    ],
+    "EventListener/NextcloudCalendarEventListener.php": [
+        139,
+        140,
+        141,
+        142,
+        143,
+        184
+    ],
+    "EventListener/NextcloudFormsEventListener.php": [
+        164,
+        180
+    ],
+    "EventListener/ObjectCreatedEventListener.php": [
+        66
+    ],
+    "EventListener/ObjectDeletedEventListener.php": [
+        66
+    ],
+    "EventListener/ObjectUpdatedEventListener.php": [
+        66
+    ],
+    "Flow/SourceCallNode.php": [
+        1178,
+        1202
+    ],
+    "Intake/IntakeChannelSourceResolver.php": [
+        134
+    ],
+    "Middleware/Support/ApiPathAliases.php": [
+        106,
+        107,
+        240,
+        241,
+        242
+    ],
+    "Outbound/BodyRedactor.php": [
+        219
+    ],
+    "Outbound/Call/CallReplayService.php": [
+        613
+    ],
+    "Repair/MigrateEolSchemaSlugs.php": [
+        393
+    ],
+    "Repair/MigrateStoredJobClasses.php": [
+        436
+    ],
+    "Repair/RenameDutchColumns.php": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+    ],
+    "Service/Adapter/DataInfra/Database/DbalDatabaseConnectionFactory.php": [
+        84
+    ],
+    "Service/Adapter/DataInfra/RemoteFiles/PickedFileRecords.php": [
+        332
+    ],
+    "Service/AuthenticationService.php": [
+        230,
+        373,
+        375,
+        376,
+        379,
+        407,
+        409,
+        410,
+        413,
+        561
+    ],
+    "Service/Call/SourcePacer.php": [
+        396,
+        397
+    ],
+    "Service/CallService.php": [
+        1496,
+        1497,
+        1498,
+        2778
+    ],
+    "Service/CatalogRegistryService.php": [
+        827
+    ],
+    "Service/ConfigurationService.php": [
+        324,
+        343,
+        507
+    ],
+    "Service/Consumer/ConsumerScopeCheck.php": [
+        158
+    ],
+    "Service/Consumer/OpenRegisterCredentialBridge.php": [
+        478,
+        479,
+        480,
+        481,
+        482,
+        483
+    ],
+    "Service/Digipoort/WusDigipoortProvider.php": [
+        176,
+        181,
+        204,
+        209
+    ],
+    "Service/Dso/DsoAttachmentFetcher.php": [
+        370
+    ],
+    "Service/Endpoint/UpstreamRequest.php": [
+        57
+    ],
+    "Service/EndpointCacheService.php": [
+        282,
+        283,
+        284
+    ],
+    "Service/EndpointService.php": [
+        4815
+    ],
+    "Service/Exchange/ExchangeRejectionService.php": [
+        507
+    ],
+    "Service/Exchange/ExchangeTargetDispatcher.php": [
+        548
+    ],
+    "Service/Format/ArrayToXml.php": [
+        68,
+        79
+    ],
+    "Service/Format/XmlElementBuilder.php": [
+        151,
+        172
+    ],
+    "Service/IwmoIjwSyncService.php": [
+        472
+    ],
+    "Service/JobCalendarSchedule.php": [
+        413,
+        520
+    ],
+    "Service/Kiss/CallerLookup.php": [
+        175
+    ],
+    "Service/Kiss/ConfiguredCallerSearch.php": [
+        171
+    ],
+    "Service/Kiss/CtiSourceResolver.php": [
+        118
+    ],
+    "Service/MessageValidation/XsdChecker.php": [
+        214,
+        249
+    ],
+    "Service/NotificatiesSubscriberService.php": [
+        768,
+        785
+    ],
+    "Service/Objecten/ObjectWriteHandler.php": [
+        388
+    ],
+    "Service/Security/AuthenticationConfigRemover.php": [
+        228
+    ],
+    "Service/Security/ConnectionHandoverService.php": [
+        423
+    ],
+    "Service/Security/InlineSecretMigrationExecutor.php": [
+        831,
+        832
+    ],
+    "Service/Security/InlineSecretMigrationPlanner.php": [
+        277
+    ],
+    "Service/Security/StructuredSecretRedactor.php": [
+        205
+    ],
+    "Service/SoftwareCatalogueService.php": [
+        163,
+        235,
+        236
+    ],
+    "Service/SourceTestService.php": [
+        111
+    ],
+    "Service/StUFZKNService.php": [
+        347
+    ],
+    "Service/Stuf/StufXmlParser.php": [
+        79,
+        80,
+        81,
+        82
+    ],
+    "Service/StufZkn/StufProviderOperationMapper.php": [
+        211
+    ],
+    "Service/StufZkn/StufProviderRequestReader.php": [
+        200
+    ],
+    "Service/StufZknSyncService.php": [
+        572
+    ],
+    "Service/Synchronization/BrokerSigningGuard.php": [
+        120,
+        121,
+        122,
+        125
+    ],
+    "Service/SynchronizationService.php": [
+        2606,
+        2607,
+        6234,
+        9526,
+        13428
+    ],
+    "Service/VerzuimloketService.php": [
+        387
+    ],
+    "Service/WebhookSignatureService.php": [
+        257
+    ]
+}
