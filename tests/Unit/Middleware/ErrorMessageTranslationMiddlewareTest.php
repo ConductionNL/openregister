@@ -64,6 +64,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
 					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
 					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
@@ -2155,4 +2156,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheImportRefusalsAreInEveryCatalogue()
+	/**
+	 * A flow progress, credential identity, draft pin, organisation halt or
+	 * selectielijst import refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowOrHaltRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A halt carries a reason.'], 400));
+		$this->assertSame('Een stilzetting heeft een reden.', $out->getData()['error']);
+	}//end testAFlowOrHaltRefusalIsTranslated()
+
+	/**
+	 * The flow progress, credential identity, draft pin, organisation halt and
+	 * selectielijst import refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowAndHaltRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Parameter "from" must not be after "to".',
+			'credentialIdentity must be "runner" or "owner".',
+			'Pins must be a JSON object of step id to items.',
+			'A halt needs an actor, and there is no session.',
+			'Releasing a halt needs an actor, and there is no session.',
+			'A halt names the app whose work stops.',
+			'A halt carries a reason.',
+			'The selectielijst file holds no rows',
+			'The selectielijst CSV has no header row',
+			'A selectielijst import names the version it is, so the rows it writes can be told from the ones already here',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowAndHaltRefusalsAreInEveryCatalogue()
 }//end class
