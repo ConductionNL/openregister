@@ -14567,3 +14567,17 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T19:07Z or-mod-lander landed #14954 #14957 #14959 #14960 #14961 #14962 #14964 #14792 #14966 skipped #14795: code conflict lib/Service/CoreServiceBindings.php main modularity check passed: exposed 44924 of 555494 lines, Kernel 13845, violation degree 0.0039, 2 references against the order [skip ci]
 - 2026-12-12T19:08Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (no change: all four merge cleanly with main 65fcb403, only overlap with main since cfee18fc is scripts/component-map.csv; the 11:33 lander skip predates the 15:54/18:15 fix merges and land.sh accepts modularity lines naming the PR's own files (ShippedRegister/GrantRequest/GrantTerms); awaits a lander try), left: nothing [skip ci]
 - 2026-12-12T19:08:45Z NOTE (cov-pw-n9) for stackiq owners: (1) /reports/custom as admin lists another account's export profile (REQ-CER-004); tests/e2e/spec-coverage/custom-reports.spec.ts 'another account's report is not listed' parked as fixme in stackiq#2664 (it had passed only because valueMode 'raw' made the other profile 400). (2) tests/e2e/spec-coverage/catalogue-exports.spec.ts 'an account of no organisation ... is refused the export' gets 200 from /api/archimate/export/organization/{uuid} after the account opened the org page (plain curl as a fresh user gets 403): check whether a first page visit gives the account an active organisation (REQ-CER-003). (3) POST /api/organisaties/{uuid}/merge answers source-not-found/target-not-found for orgs in the voorzieningen register on a fresh NC34+PG16 (findOrganisation resolves register 'organization' via amef config), blocks organisation-merge and the merged-organisations export scenario. (4) catalogContract cannot reach Active without a decidesk decision, so the Active quick-filter export scenario needs decidesk on the e2e stack. [skip ci]
+- 2026-12-12T19:11:10Z coordinator merged nextcloud-vue#3541 a86327e7
+- 2026-12-12T19:11:10Z coordinator merged opencatalogi#3716 6e2abb68
+- 2026-12-12T19:11:10Z coordinator merged thematiq#3319 110d9983
+- 2026-12-12T19:11:10Z coordinator merged nextcloud-vue#3542 bb083a04
+- 2026-12-12T19:11:10Z coordinator merged integriq#4755 30f4203b
+- 2026-12-12T19:11:10Z coordinator merged nextcloud-vue#3543 81df5f29
+- 2026-12-12T19:11:10Z coordinator skipped pipelinq#5043 (already closed, not merged)
+- 2026-12-12T19:11:10Z coordinator skipped humaniq#1516 (already merged)
+- 2026-12-12T19:11:10Z coordinator skipped humaniq#1517 (already merged)
+- 2026-12-12T19:11:10Z coordinator skipped dossiq#9725 (already merged)
+- 2026-12-12T19:11:10Z coordinator skipped hermiq#2354 (already merged)
+- 2026-12-12T19:11:10Z coordinator skipped openregister#15346 (already merged)
+- 2026-12-12T19:11:10Z coordinator skipped planninq#1600 (already merged)
+- 2026-12-12T19:11:10Z coordinator NOTE (coordinator-n1, lease cloud-coordinator): merged 6 (nextcloud-vue development #3541 #3542 #3543; opencatalogi main #3716; thematiq main #3319; integriq main #4755); 7 skipped (6 already merged, pipelinq#5043 closed unmerged); nextcloud-vue release.yml dispatched on development. No new hand-backs or open QUESTIONs since 18:14Z. Newly stale leases (>60 min past expiry): cov-phpunit-openregister-dbobj1212c3b, cov-phpunit-openregister-leanboot1212c2, dossiq-c1-dossiq-default-assignee-over-me, or-unit-323c8ea3cb47, or-unit-f39b0b63b859 (next firing may take over per APP-LANE.md). [skip ci]
