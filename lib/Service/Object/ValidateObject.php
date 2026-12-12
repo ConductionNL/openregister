@@ -1374,6 +1374,8 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @param Schema|int|null $schema The schema or schema ID to validate against.
 	 * @param object $schemaObject A custom schema object for validation.
 	 * @param array<string, string> $notSupplied Properties recorded as not supplied, mapped to their reason codes.
+	 * @param string|null $uuid The uuid of the stored object an update writes, which the unique-field check leaves
+	 *                          out of its count; null on a create.
 	 *
 	 * @return ValidationResult The result of the validation.
 	 *
@@ -1386,18 +1388,20 @@ class ValidateObject implements ValidateObjectInterface {
 		Schema|int|string|null $schema = null,
 		object $schemaObject = new stdClass(),
 		array $notSupplied = [],
+		?string $uuid = null,
 	): ValidationResult {
 		$schema = $this->schemaEntity(schema: $schema);
 		$target = $this->validationTarget(schema: $schema, given: ['schemaObject' => $schemaObject, 'notSupplied' => $notSupplied]);
 
-		return $this->validateAgainst(object: $object, target: (['schema' => $schema] + $target));
+		return $this->validateAgainst(object: $object, target: (['schema' => $schema, 'uuid' => $uuid] + $target));
 	}//end validateObject()
 
 	/**
 	 * Validate an object against a resolved target: the field rules Opis does not check, then the prepared schema.
 	 *
-	 * @param array                                                                $object The object to validate.
-	 * @param array{schema: Schema|null, schemaObject: object, cacheKey: string|null} $target The schema entity, the schema object and its cache key.
+	 * @param array                                                                         $object The object to validate.
+	 * @param array{schema: ?Schema, uuid: ?string, schemaObject: object, cacheKey: ?string} $target The schema entity, the updated object's uuid,
+	 *                                                                                               the schema object and its cache key.
 	 *
 	 * @return ValidationResult The result of the validation.
 	 *
@@ -1405,7 +1409,10 @@ class ValidateObject implements ValidateObjectInterface {
 	 */
 	private function validateAgainst(array $object, array $target): ValidationResult {
 		$schema = $target['schema'];
-		$this->checkFieldRules(object: $object, target: ['schema' => $schema, 'schemaObject' => $target['schemaObject']]);
+		$this->checkFieldRules(
+			object: $object,
+			target: ['schema' => $schema, 'uuid' => $target['uuid'], 'schemaObject' => $target['schemaObject']]
+		);
 
 		// The per-schema preparation pipeline (transform, clean, computed strip,
 		// null-type widening) is memoized per schemaId:version, so bulk
@@ -1439,8 +1446,8 @@ class ValidateObject implements ValidateObjectInterface {
 	 * Extended field types (color, recurrence) are read from the original,
 	 * un-transformed schema so the declared `type`/`format` annotations are intact.
 	 *
-	 * @param array                                         $object The object data.
-	 * @param array{schema: ?Schema, schemaObject: object} $target What it is validated against.
+	 * @param array                                                        $object The object data.
+	 * @param array{schema: ?Schema, uuid: ?string, schemaObject: object} $target What it is validated against, and the updated object's uuid.
 	 *
 	 * @return void
 	 *
@@ -1448,7 +1455,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 */
 	private function checkFieldRules(array $object, array $target): void {
 		if ($target['schema'] instanceof Schema) {
-			$this->validateUniqueFields(object: $object, schema: $target['schema']);
+			$this->validateUniqueFields(object: $object, schema: $target['schema'], uuid: $target['uuid']);
 		}
 
 		(new ExtendedFieldCheck(object: $object))->assertValid(schemaObject: $target['schemaObject']);
@@ -2259,8 +2266,12 @@ class ValidateObject implements ValidateObjectInterface {
 	 * Check of the value of a parameter, or a combination of parameters, is unique within the organisation
 	 * the write lands in (see UniqueFieldScope)
 	 *
+	 * On an update the stored object being written is left out of the count: it holds the
+	 * values it already had, and counting it refused every update that kept them.
+	 *
 	 * @param array $object The object to check
 	 * @param Schema $schema The schema of the object
+	 * @param string|null $uuid The uuid of the stored object an update writes, null on a create
 	 *
 	 * @return void
 	 * @throws CustomValidationException
@@ -2269,7 +2280,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the process-wide system-operation scope
 	 */
-	private function validateUniqueFields(array $object, Schema $schema): void {
+	private function validateUniqueFields(array $object, Schema $schema, ?string $uuid = null): void {
 		$uniqueFields = ($schema->getConfiguration()['unique'] ?? null);
 		if (empty($uniqueFields) === true) {
 			return;
@@ -2277,13 +2288,14 @@ class ValidateObject implements ValidateObjectInterface {
 
 		$scope   = new UniqueFieldScope(organisations: $this->lookups->organisations());
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
-		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
+		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique, exceptUuid: $uuid);
+		$orgless = $scope->organisationlessFilters(uniqueFilters: $unique, exceptUuid: $uuid);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
 		$existing = SystemOperationContext::run(
-			function () use ($scope, $unique, $filters, $schema): int {
+			function () use ($scope, $orgless, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
-					$count = $this->lookups->objectMapper->countOrganisationless(filters: $unique, schema: $schema);
+					$count = $this->lookups->objectMapper->countOrganisationless(filters: $orgless, schema: $schema);
 				}
 
 				return $count;
