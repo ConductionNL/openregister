@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Il \"runAs\" dal trigger da webhook entrant designescha \"%s\", che n'è betg in conto d'utilisader existent.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Il \"runAs\" dal trigger d'urari designescha \"%s\", che n'è betg in conto d'utilisader existent. In'execuziun che na po betg determinar l'identitad cun la quala ella agescha vegn refusada empè da vegnir lantschada.",
         "The schema \"%s\" has no property \"%s\".": "Il schema \"%s\" n'ha nagina proprietad \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Il trigger da webhook \"%s\" declera ina resposta, ma il flux vegn exequì asincronamain, uschia ch'il clamader na la retschavess mai. Definai il modus d'execuziun dal flux sin \"sync\" u allontanai la resposta."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Il trigger da webhook \"%s\" declera ina resposta, ma il flux vegn exequì asincronamain, uschia ch'il clamader na la retschavess mai. Definai il modus d'execuziun dal flux sin \"sync\" u allontanai la resposta.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "In trigger d'object sto numnar in sulet \"%s\". In trigger senza %s na correspunda a nagut e na vegn mai activà, u correspunda a tut — ed omadus restan nunobservads.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "In filter \"transition\" è in object da glistas: {\"actions\": [..], \"from\": [..], \"to\": [..]}. In object vid lantscha il flux a mintga transiziun.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "In filter \"transition\" n'ha nagina glista \"%s\"; el cuntegna: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrescha mo %s; quest trigger numna \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" sto esser ina glista da nums betg vida. Laschai ora quai per acceptar mintga valur.",
+        "\"%s\" holds only non-blank names.": "\"%s\" dastga cuntegnair mo nums betg vids.",
+        "An object trigger must name an \"event\" — one of: %s": "In trigger d'object sto numnar in \"event\" — in da: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Eveniment da trigger nunenconuschent \"%s\". Il motor lantscha: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "La sfera d'in trigger d'object numna ina suletta \"property\" ed ina suletta \"value\" scalara, per exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

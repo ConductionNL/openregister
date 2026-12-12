@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "För utlösaren för inkommande webhooks anger \"runAs\" värdet \"%s\", som inte är ett befintligt användarkonto.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Den schemalagda utlösarens \"runAs\" anger \"%s\", som inte är ett befintligt användarkonto. En körning som inte kan fastställa sin utförande identitet avvisas i stället för att startas.",
         "The schema \"%s\" has no property \"%s\".": "Schemat \"%s\" har ingen egenskap \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-utlösaren \"%s\" deklarerar ett svar, men flödet körs asynkront, så anroparen skulle aldrig få det. Ställ in flödets körningsläge på \"sync\" eller ta bort svaret."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-utlösaren \"%s\" deklarerar ett svar, men flödet körs asynkront, så anroparen skulle aldrig få det. Ställ in flödets körningsläge på \"sync\" eller ta bort svaret.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "En objektutlösare måste ange exakt en \"%s\". En utlösare utan %s matchar antingen ingenting och utlöses aldrig, eller matchar allt — och båda sker obemärkt.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Ett \"transition\"-filter är ett objekt av listor: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Ett tomt objekt startar flödet vid varje övergång.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Ett \"transition\"-filter har ingen lista \"%s\"; det innehåller: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrerar endast %s; denna utlösare anger \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" måste vara en icke-tom lista med namn. Utelämna den för att matcha alla värden.",
+        "\"%s\" holds only non-blank names.": "\"%s\" får endast innehålla namn som inte är tomma.",
+        "An object trigger must name an \"event\" — one of: %s": "En objektutlösare måste ange en \"event\" — en av: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Okänd utlösarhändelse \"%s\". Motorn utlöser: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ett omfång för en objektutlösare anger en \"property\" och ett skalärt \"value\", till exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

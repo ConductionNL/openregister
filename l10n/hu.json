@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "A bejövő webhookos eseményindító \"runAs\" mezője a(z) \"%s\" felhasználót nevezi meg, amely nem létező felhasználói fiók.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Az ütemezett eseményindító \"runAs\" mezője a(z) \"%s\" felhasználót nevezi meg, amely nem létező felhasználói fiók. Az a futtatás, amely nem tudja meghatározni, kinek a nevében jár el, elindítás helyett elutasításra kerül.",
         "The schema \"%s\" has no property \"%s\".": "A(z) \"%s\" sémának nincs \"%s\" tulajdonsága.",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "A(z) \"%s\" webhookos eseményindító választ deklarál, de a folyamat aszinkron módon fut, így a hívó soha nem kapná meg. Állítsa a folyamat végrehajtási módját \"sync\" értékre, vagy távolítsa el a választ."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "A(z) \"%s\" webhookos eseményindító választ deklarál, de a folyamat aszinkron módon fut, így a hívó soha nem kapná meg. Állítsa a folyamat végrehajtási módját \"sync\" értékre, vagy távolítsa el a választ.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Egy objektum-eseményindítónak pontosan egy \"%s\" értéket kell megadnia. Egy %s nélküli eseményindító vagy semmire sem illeszkedik és sosem indul el, vagy mindenre illeszkedik — és mindkettő észrevétlenül történik.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "A \"transition\" szűrő listákból álló objektum: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Egy üres objektum minden átmenetnél elindítja a folyamatot.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "A \"transition\" szűrőnek nincs \"%s\" listája; a következőket tartalmazza: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "A(z) \"%s\" csak a(z) %s eseményt szűri; ez az eseményindító a(z) \"%s\" eseményt adja meg.",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "A(z) \"%s\" értékének nem üres névlistának kell lennie. Hagyja el, ha minden értéket el szeretne fogadni.",
+        "\"%s\" holds only non-blank names.": "A(z) \"%s\" csak nem üres neveket tartalmazhat.",
+        "An object trigger must name an \"event\" — one of: %s": "Egy objektum-eseményindítónak meg kell adnia egy \"event\" értéket — a következők egyikét: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Ismeretlen eseményindító-esemény: \"%s\". A motor ezeket váltja ki: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Egy objektum-eseményindító hatóköre pontosan egy \"property\" és egy skaláris \"value\" értéket ad meg, például {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

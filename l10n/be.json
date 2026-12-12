@@ -4323,7 +4323,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Параметр \"runAs\" трыгера ўваходнага вэб-хука ўказвае \"%s\", але такога ўліковага запісу карыстальніка не існуе.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Параметр \"runAs\" трыгера раскладу ўказвае \"%s\", але такога ўліковага запісу карыстальніка не існуе. Запуск, для якога не ўдаецца вызначыць дзейную ідэнтычнасць, адхіляецца, а не пачынаецца.",
         "The schema \"%s\" has no property \"%s\".": "Схема \"%s\" не мае ўласцівасці \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Трыгер вэб-хука \"%s\" аб'яўляе адказ, але паток выконваецца асінхронна, таму бок, які выклікае, ніколі яго не атрымае. Усталюйце рэжым выканання патоку \"sync\" або выдаліце адказ."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Трыгер вэб-хука \"%s\" аб'яўляе адказ, але паток выконваецца асінхронна, таму бок, які выклікае, ніколі яго не атрымае. Усталюйце рэжым выканання патоку \"sync\" або выдаліце адказ.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Трыгер аб’екта павінен указваць роўна адзін \"%s\". Трыгер без %s або нічому не адпавядае і ніколі не спрацоўвае, або адпавядае ўсяму — і абодва выпадкі праходзяць незаўважна.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Фільтр \"transition\" — гэта аб’ект са спісаў: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Пусты аб’ект запускае паток пры кожным пераходзе.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "У фільтры \"transition\" няма спіса \"%s\"; ён змяшчае: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" фільтруе толькі %s; гэты трыгер указвае \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" павінен быць непустым спісам імёнаў. Не ўказвайце яго, каб падыходзіла любое значэнне.",
+        "\"%s\" holds only non-blank names.": "\"%s\" можа змяшчаць толькі непустыя імёны.",
+        "An object trigger must name an \"event\" — one of: %s": "Трыгер аб’екта павінен указваць \"event\" — адну з: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Невядомая падзея трыгера \"%s\". Рухавік генеруе: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Вобласць трыгера аб’екта ўказвае адно \"property\" і адно скалярнае \"value\", напрыклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {
