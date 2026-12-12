@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
@@ -4076,18 +4077,34 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				continue;
 			}
 
-			try {
-				$slot   = new TranslationSlot(objectUuid: $uuid, property: $property, language: $entry['served']);
-				$status = $this->enrichers->translations->translationMapper->rowStatus(slot: $slot);
-			} catch (\Throwable $e) {
-				$status = null;
-			}
-
-			$languageMeta[$property]['status'] = $status ?? 'missing';
+			$slot = new TranslationSlot(objectUuid: $uuid, property: $property, language: $entry['served']);
+			$languageMeta[$property]['status'] = $this->sidecarStatusOf(slot: $slot);
 		}
 
 		return $languageMeta;
 	}//end withSidecarStatus()
+
+	/**
+	 * The sidecar status of one slot: from the page memo when the page asked it, else from its own row.
+	 *
+	 * @param TranslationSlot $slot The object, property and served language.
+	 *
+	 * @return string The row's status, or 'missing' when there is no row or it cannot be read.
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private function sidecarStatusOf(TranslationSlot $slot): string {
+		$primed = $this->memo()->sidecarStatuses;
+		if ($primed !== null && $primed['language'] === $slot->language && array_key_exists($slot->objectUuid, $primed['rows']) === true) {
+			return ($primed['rows'][$slot->objectUuid][$slot->property] ?? 'missing');
+		}
+
+		try {
+			return ($this->enrichers->translations->translationMapper->rowStatus(slot: $slot) ?? 'missing');
+		} catch (\Throwable $e) {
+			return 'missing';
+		}
+	}//end sidecarStatusOf()
 
 	/**
 	 * Resolve the source language for a single property from object override
@@ -5415,6 +5432,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$this->prefetchPageTranslationCompleteness(entities: $entities);
 		$this->prefetchPageRegistryStates(entities: $entities);
+		$this->prefetchPageSidecarStatuses(entities: $entities);
 	}//end preloadPage()
 
 	/**
@@ -5509,6 +5527,56 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$schema = $this->getSchema(id: $schemaId);
 		return ($schema !== null && $registrySubscriptions->annotationFor(schema: $schema) !== null);
 	}//end declaresRegistry()
+
+	/**
+	 * Ask the translation sidecar statuses of a page's rows in one query, when the caller asked for the language meta.
+	 *
+	 * One query for the page instead of one per row and translatable property
+	 * served outside its source language. A failure, or a status reader without
+	 * the batch contract, leaves the rows to ask per property.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private function prefetchPageSidecarStatuses(array $entities): void {
+		$statusReader = $this->enrichers->translations->translationMapper;
+		$uuids        = self::pageUuids(entities: $entities);
+		if ($statusReader instanceof TranslationRowStatusBatchInterface === false || $uuids === [] || $this->shouldAttachLanguageMeta() === false) {
+			return;
+		}
+
+		try {
+			$language = $this->enrichers->translations->languageService->getPreferredLanguage();
+			$statuses = $statusReader->rowStatusesFor($uuids, $language);
+		} catch (\Throwable $e) {
+			$this->logRenderFailure(failure: 'page translation status lookup failed; rows ask one by one', error: $e);
+			return;
+		}
+
+		$this->memo()->sidecarStatuses = ['language' => $language, 'rows' => self::statusesPerRow(uuids: $uuids, statuses: $statuses)];
+	}//end prefetchPageSidecarStatuses()
+
+	/**
+	 * Every page row's sidecar statuses, empty for a row without stored translations.
+	 *
+	 * @param list<string>                         $uuids    The page's object uuids.
+	 * @param array<string, array<string, string>> $statuses The statuses found, by uuid and property.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private static function statusesPerRow(array $uuids, array $statuses): array {
+		$rows = [];
+		foreach ($uuids as $uuid) {
+			$rows[$uuid] = ($statuses[$uuid] ?? []);
+		}
+
+		return $rows;
+	}//end statusesPerRow()
 
 	/**
 	 * Ask the translation completeness of a page's rows once per schema, when the completeness service can.
