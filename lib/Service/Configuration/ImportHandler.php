@@ -1333,56 +1333,79 @@ class ImportHandler {
 			return null;
 		}
 
-		// Associate mapping with the configuration.
+		// Associate mapping with the configuration, and settle the version the
+		// mapping is written with: its own, else the configuration's, else 0.0.1.
 		$data['configurations'] = [$run->configuration->getUuid()];
-		$version = $run->version;
+		$data['version'] = $data['version'] ?? $run->version ?? '0.0.1';
 
-		// Check if mapping already exists by slug.
-		$existingMapping = null;
-		if (isset($run->slugsAndIdsMap[$slug]) === true) {
-			try {
-				$existingMapping = $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
-			} catch (Exception $e) {
-				$this->logger->debug(
-					message: '[ImportHandler] Existing mapping lookup failed, will create new',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'slug' => $slug,
-						'error' => $e->getMessage(),
-					]
-				);
-			}
+		$existingMapping = $this->existingMappingFor(run: $run, slug: $slug);
+		if ($existingMapping === null) {
+			return $this->mappingMapper->createFromArray(data: $data);
 		}
 
-		if ($existingMapping !== null) {
-			// Version check: only update if imported version is higher.
-			$importedVersion = $data['version'] ?? $version ?? '0.0.1';
-			$existingVersion = $existingMapping->getVersion() ?? '0.0.0';
-
-			if ($run->force === false && version_compare($importedVersion, $existingVersion, '<=') === true) {
-				$this->logger->debug(
-					message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return $existingMapping;
-			}
-
-			// Update existing mapping.
-			$data['version'] = $importedVersion;
-			return $this->mappingMapper->updateFromArray(
-				id: $existingMapping->getId(),
-				data: $data
-			);
+		// Version check: only update if imported version is higher.
+		if ($run->force === false && $this->mappingIsCurrent(existing: $existingMapping, data: $data) === true) {
+			return $existingMapping;
 		}
 
-		// Create new mapping.
-		if (isset($data['version']) === false) {
-			$data['version'] = $version ?? '0.0.1';
-		}
-
-		return $this->mappingMapper->createFromArray(data: $data);
+		return $this->mappingMapper->updateFromArray(
+			id: $existingMapping->getId(),
+			data: $data
+		);
 	}//end importMapping()
+
+	/**
+	 * The mapping this configuration imported before under the slug, null when there is none.
+	 *
+	 * @param ImportRun $run  The import: its slug-to-ID map.
+	 * @param string    $slug The mapping's slug (or name).
+	 *
+	 * @return Mapping|null
+	 */
+	private function existingMappingFor(ImportRun $run, string $slug): ?Mapping {
+		if (isset($run->slugsAndIdsMap[$slug]) === false) {
+			return null;
+		}
+
+		try {
+			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+		} catch (Exception $e) {
+			$this->logger->debug(
+				message: '[ImportHandler] Existing mapping lookup failed, will create new',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'slug' => $slug,
+					'error' => $e->getMessage(),
+				]
+			);
+			return null;
+		}
+	}//end existingMappingFor()
+
+	/**
+	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
+	 *
+	 * @param Mapping $existing The stored mapping.
+	 * @param array   $data     The imported mapping data, its version settled.
+	 *
+	 * @return bool
+	 */
+	private function mappingIsCurrent(Mapping $existing, array $data): bool {
+		$slug            = $data['slug'] ?? $data['name'];
+		$importedVersion = $data['version'];
+		$existingVersion = $existing->getVersion() ?? '0.0.0';
+
+		if (version_compare($importedVersion, $existingVersion, '<=') === false) {
+			return false;
+		}
+
+		$this->logger->debug(
+			message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return true;
+	}//end mappingIsCurrent()
 
 	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
@@ -3903,26 +3926,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function existingListedObject(ListedSeed $seed): mixed {
-		$registerId = $seed->register->getId();
-		$schemaId = $seed->schema->getId();
-		$slug = $seed->slug;
-		$search = [
-			'@self' => [
-				'register' => (int)$registerId,
-				'schema' => (int)$schemaId,
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-		$this->logger->debug(
-			message: '[ImportHandler] Import object search filter',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
-		);
-		$this->logger->debug(
-			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
+		$search = $this->listedObjectSearch(seed: $seed);
 		$results = $this->objectService->searchObjects(query: $search, _rbac: false, _multitenancy: false);
 		$resultCount = 0;
 		if (is_array($results) === true) {
@@ -3945,14 +3949,45 @@ class ImportHandler {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'registerId' => $registerId,
-				'schemaId' => $schemaId,
-				'slug' => $slug,
+				'registerId' => $seed->register->getId(),
+				'schemaId' => $seed->schema->getId(),
+				'slug' => $seed->slug,
 			]
 		);
 
 		return null;
 	}//end existingListedObject()
+
+	/**
+	 * The search for the stored object with a listed object's register, schema and slug.
+	 *
+	 * @param ListedSeed $seed The listed object's target.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function listedObjectSearch(ListedSeed $seed): array {
+		$registerId = $seed->register->getId();
+		$schemaId = $seed->schema->getId();
+		$slug = $seed->slug;
+		$search = [
+			'@self' => [
+				'register' => (int)$registerId,
+				'schema' => (int)$schemaId,
+				'slug' => $slug,
+			],
+			'_limit' => 1,
+		];
+		$this->logger->debug(
+			message: '[ImportHandler] Import object search filter',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
+		);
+		$this->logger->debug(
+			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		return $search;
+	}//end listedObjectSearch()
 
 	/**
 	 * Save a listed object into its register and schema.
