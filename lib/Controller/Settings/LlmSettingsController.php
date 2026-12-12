@@ -137,6 +137,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated LLM settings
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateLLMSettings(): JSONResponse {
 		try {
@@ -187,6 +190,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patchLLMSettings(): JSONResponse {
 		return $this->updateLLMSettings();
@@ -203,6 +209,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse JSON response with embedding test result
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testEmbedding(): JSONResponse {
 		try {
@@ -238,6 +247,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testChat(): JSONResponse {
 		try {
@@ -534,6 +546,9 @@ class LlmSettingsController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAllEmbeddings(): JSONResponse {
 		try {

@@ -264,7 +264,6 @@ A journey MAY declare `mode: update` with a target schema. It SHALL then be star
 - **GIVEN** the same link and journey, and an object field `status` the journey does not declare
 - **WHEN** a client submits `status: afgehandeld` through the run
 - **THEN** the answer is refused and `status` keeps its value
-- @e2e exclude {specified only; covered by JourneyRunServiceTest in task 6.2}
 
 ### Requirement: A journey write MAY repeat per list item, each item to its own target (REQ-FJR-009)
 
