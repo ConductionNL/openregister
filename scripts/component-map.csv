@@ -5536,6 +5536,11 @@ Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionEventScope.php,,Service,,,,,Processes
 Service/Observability/RequestMetricSources.php,,Service,,,,,Integrations
 Service/Observability/WebhookMetricSources.php,,Service,,,,,Integrations
+Service/Observability/JobMetricSources.php,,Service,,,,,Integrations
+Service/Observability/LookupMetricSources.php,,Service,,,,,Integrations
+Service/Observability/StoreMetricSources.php,,Service,,,,,Integrations
+Service/Observability/TrafficMetricSources.php,,Service,,,,,Integrations
+Service/Observability/VolumeMetricSources.php,,Service,,,,,Integrations
 Service/Import/BaseImportExtras.php,,Service,,,,,Configuration
 Service/Schema/SchemaNoticeLookup.php,,Service,,,,,Core
 Controller/Support/FlowWebhookCallReaders.php,,Controller,,,,,Processes
