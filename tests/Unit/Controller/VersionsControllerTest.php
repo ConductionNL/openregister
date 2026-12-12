@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -77,6 +78,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\VersionsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
  * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
+ * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Exception\CustomValidationException
  */
 class VersionsControllerTest extends TestCase {
 
@@ -423,4 +426,31 @@ class VersionsControllerTest extends TestCase {
 		$this->assertSame('2030-01-01T00:00:00+00:00', $minted->terms->expiresAt);
 		$this->assertSame('Preview herziening', $minted->terms->label);
 	}//end testPreviewPassesTheGivenExpiryAndLabelsTheLink()
+
+	/**
+	 * A promotion the save refuses on validation answers whatever the object
+	 * layer makes of that refusal, for both validation exception kinds.
+	 *
+	 * @return void
+	 */
+	public function testAPromotionRefusedOnValidationAnswersTheValidationResponse(): void {
+		$controller = $this->controller();
+		$this->drafts->method('find')->willReturn(self::draft('a'));
+		$schemaRefusal = new ValidationException(message: 'titel is verplicht');
+		$customRefusal = new CustomValidationException(message: 'status ongeldig', errors: ['status' => 'ongeldig']);
+		$this->promoter->method('promote')->willReturnOnConsecutiveCalls(
+			$this->throwException($schemaRefusal),
+			$this->throwException($customRefusal)
+		);
+		$this->objects->expects($this->exactly(2))->method('handleValidationException')
+			->willReturnCallback(
+				static fn (ValidationException|CustomValidationException $refusal): JSONResponse => new JSONResponse(['message' => $refusal->getMessage()], 400)
+			);
+
+		$first = $controller->promote('r', 's', 'melding-1', 'a');
+		$this->assertSame(400, $first->getStatus());
+		$this->assertSame(['message' => 'titel is verplicht'], $first->getData());
+		$second = $controller->promote('r', 's', 'melding-1', 'a');
+		$this->assertSame(['message' => 'status ongeldig'], $second->getData());
+	}//end testAPromotionRefusedOnValidationAnswersTheValidationResponse()
 }//end class

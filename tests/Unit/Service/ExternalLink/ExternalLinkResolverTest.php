@@ -281,4 +281,26 @@ class ExternalLinkResolverTest extends TestCase {
 		);
 		$this->assertSame([], ExternalLinkResolver::placeholdersIn(template: 'https://x.test/plain'));
 	}//end testPlaceholdersInReadsTheTemplate()
+
+	public function testAConditionThatIsNotAMapHidesTheLink(): void {
+		$resolver = new ExternalLinkResolver();
+		$object = ['status' => 'open'];
+
+		foreach (['open', true, 1] as $condition) {
+			$this->assertSame(
+				[],
+				$resolver->resolve(
+					declarations: [['title' => 'X', 'url' => 'https://example.test/', 'condition' => $condition]],
+					object: $object,
+				),
+				'A condition that is not a map of property to value cannot hold: ' . var_export($condition, true)
+			);
+		}
+
+		$this->assertCount(
+			1,
+			$resolver->resolve(declarations: [['title' => 'X', 'url' => 'https://example.test/', 'condition' => []]], object: $object),
+			'An empty condition is no condition.'
+		);
+	}//end testAConditionThatIsNotAMapHidesTheLink()
 }//end class
