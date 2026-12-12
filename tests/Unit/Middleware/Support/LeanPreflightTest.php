@@ -204,4 +204,31 @@ class LeanPreflightTest extends TestCase {
 
 		$this->assertSame(['installed' => true], $config);
 	}//end testReadConfigSurvivesAFailingGlob()
+	/**
+	 * A config file that needs Nextcloud loaded (the official image's apps.config.php reads OC::$SERVERROOT)
+	 * is not fatal: the config is marked unreadable and the read takes the normal boot.
+	 *
+	 * @return void
+	 */
+	public function testConfigThatNeedsNextcloudTakesTheNormalBoot(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		$config = self::config();
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = " . var_export($config, true) . ";\n");
+		file_put_contents($dir . 'apps.config.php', "<?php\n\$CONFIG = ['apps_paths' => [['path' => \\OCA\\NoSuchApp\\Root::\$PATH . '/apps']]];\n");
+
+		try {
+			$read = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame('apps.config.php', $read[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+		$this->assertTrue($read['installed'] ?? false);
+		$this->assertSame(
+			'config needs Nextcloud loaded',
+			LeanPreflight::reason(request: ['config' => $read, 'ocVersion' => self::VERSION, 'host' => 'registers.example.nl', 'baseSource' => self::BASE])
+		);
+	}//end testConfigThatNeedsNextcloudTakesTheNormalBoot()
 }//end class
