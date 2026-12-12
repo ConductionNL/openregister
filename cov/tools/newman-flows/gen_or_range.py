@@ -28,7 +28,7 @@ def req(name, method, path, tests, who=ADMIN, **kw):
     return _req(name, method, path, tests, who=who, **kw)
 
 
-def out_of_range(value):
+def out_of_range(value, problem=True):
     return status(400) + t(
         'a problem body names the parameter and its range',
         'const b = pm.response.json();',
@@ -37,7 +37,7 @@ def out_of_range(value):
         f'pm.expect(b.value).to.eql({value});',
         'pm.expect(b.min).to.eql(1);',
         'pm.expect(b.max).to.eql(500);',
-        'pm.expect(b.status).to.eql(400);',
+        *(['pm.expect(b.status).to.eql(400);'] if problem else []),
     ) + t('JSON (problem details), not the HTML error page', "pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/(problem\\+)?json/);")
 
 
