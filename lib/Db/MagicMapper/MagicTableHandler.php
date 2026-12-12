@@ -183,7 +183,55 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @throws Exception If table creation/update fails
 	 */
 	private function ensureTable(MagicTableTarget $target, bool $force): bool {
-		// Check if table exists using cached method.
+		if ($force === false && $this->isUsable(target: $target) === true) {
+			return true;
+		}
+
+		// Creating or syncing: one request at a time per table, and whoever
+		// waited decides again from the database, not from what it saw before.
+		return (new MagicTableBuildLock(sql: $this->sql))->hold(
+			table: $target->tableName,
+			work: function () use ($target, $force): bool {
+				$this->forgetTableState(target: $target);
+				return $this->buildTable(target: $target, force: $force);
+			}
+		);
+	}//end ensureTable()
+
+	/**
+	 * Whether the table exists with its current schema version and verified columns, so it needs no DDL.
+	 *
+	 * @param MagicTableTarget $target The table, with its name and cache key.
+	 *
+	 * @return bool True when the table can be used as it is.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	private function isUsable(MagicTableTarget $target): bool {
+		if ($this->tableExistsForRegisterSchema(register: $target->register, schema: $target->schema) === false) {
+			return false;
+		}
+
+		if ($this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === true) {
+			return false;
+		}
+
+		return MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true || $this->verifyColumns(target: $target) === true;
+	}//end isUsable()
+
+	/**
+	 * Use an existing table, recreate it when forced, or create it; called under the build lock.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param bool             $force  Whether an existing table is dropped and recreated.
+	 *
+	 * @return bool True when the table is ready to use.
+	 *
+	 * @throws Exception If table creation/update fails
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	private function buildTable(MagicTableTarget $target, bool $force): bool {
 		if ($this->tableExistsForRegisterSchema(register: $target->register, schema: $target->schema) === true) {
 			if ($force === false) {
 				return $this->handleExistingTable(target: $target);
@@ -194,8 +242,47 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
 		}
 
-		return $this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
-	}//end ensureTable()
+		return $this->createTable(target: $target);
+	}//end buildTable()
+
+	/**
+	 * Create the table, or use it when another process created it first.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 *
+	 * @return bool True when the table is ready to use.
+	 *
+	 * @throws Exception If table creation fails for another reason
+	 */
+	private function createTable(MagicTableTarget $target): bool {
+		try {
+			return $this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
+		} catch (Exception $e) {
+			// Another process created it without the lock (an older node, or a
+			// platform without one): use the table it made.
+			if (MagicTableAlreadyExists::isCause(failure: $e) === false) {
+				throw $e;
+			}
+
+			$this->forgetTableState(target: $target);
+			return $this->handleExistingTable(target: $target);
+		}//end try
+	}//end createTable()
+
+	/**
+	 * Drop what this process remembers about the table, so the next check reads the database.
+	 *
+	 * @param MagicTableTarget $target The table, with its cache key.
+	 *
+	 * @return void
+	 */
+	private function forgetTableState(MagicTableTarget $target): void {
+		$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
+		$this->magicMapper->invalidateTableMemos();
+		// The stored schema version lives in app config, which this process
+		// may have read before the request that built the table stored it.
+		$this->appConfig->clearCache();
+	}//end forgetTableState()
 
 	/**
 	 * Log a failed ensure and wrap the cause in an exception naming the register and schema.
