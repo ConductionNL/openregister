@@ -112,7 +112,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
