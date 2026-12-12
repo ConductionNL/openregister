@@ -250,7 +250,7 @@ class DoriathApplicationRegistrarResolutionTest extends TestCase {
 		$asked = [];
 		FunctionShadow::override(
 			'class_exists',
-			static fn (string $class, bool $autoload=true): bool => str_ends_with($class, '\\Service\\ApplicationService') === false && \class_exists($class, $autoload)
+			static fn (array $args, callable $real): bool => str_ends_with((string)$args[0], '\\Service\\ApplicationService') === false && $real(...$args) === true
 		);
 		\OC::$server = new class($asked) extends \OC_FakeServer {
 			/**
