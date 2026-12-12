@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class SubjectObjectLoaderScopeTest extends TestCase {
 
