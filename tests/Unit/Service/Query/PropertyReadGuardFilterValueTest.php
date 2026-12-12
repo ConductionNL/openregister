@@ -1,0 +1,165 @@
+<?php
+
+/**
+ * A filter on one exact value the read rule would show the caller.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Query
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Query;
+
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
+use OCA\OpenRegister\Service\PropertyAccessRequest;
+use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\Query\PropertyReadGuard;
+use OCA\OpenRegister\Service\Query\RelatedRowAccess;
+use OCA\OpenRegister\Service\Query\RelatedRowLookups;
+use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
+use OCA\OpenRegister\Service\SchemaProperty;
+use OCP\IDBConnection;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
+
+/**
+ * `PropertyReadGuard::mayFilterOnValue()` and the applier that asks it.
+ *
+ * @covers \OCA\OpenRegister\Service\Query\PropertyReadGuard
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
+ */
+class PropertyReadGuardFilterValueTest extends TestCase {
+
+	/**
+	 * A character schema whose ownerUid is shown to game masters, and to a player on their own rows.
+	 *
+	 * @param array<mixed> $match The player rule's match.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schema(array $match = ['ownerUid' => '$userId']): Schema {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'name'     => ['type' => 'string'],
+				'ownerUid' => [
+					'type'          => 'string',
+					'authorization' => ['read' => ['gamemasters', ['group' => 'larpers', 'match' => $match]]],
+				],
+			]
+		);
+
+		return $schema;
+	}//end schema()
+
+	/**
+	 * A guard whose read rule admits `ownerUid` only on a row holding 'anna' (the caller).
+	 *
+	 * @param int|null $asked How many times the handler is expected to be asked; null when it does not matter.
+	 *
+	 * @return PropertyReadGuard The guard.
+	 */
+	private function guard(?int $asked): PropertyReadGuard {
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac->expects($asked === null ? $this->any() : $this->exactly($asked))->method('canReadProperty')->willReturnCallback(
+			static fn (SchemaProperty $read, PropertyAccessRequest $request): bool => ($request->object[$read->name] ?? null) === 'anna'
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(PropertyRbacHandler::class)->willReturn($rbac);
+
+		return new PropertyReadGuard(container: $container, logger: new NullLogger());
+	}//end guard()
+
+	/**
+	 * The caller's own value is admitted; another value is not.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersOwnValueIsAdmitted(): void {
+		$guard = $this->guard(asked: 2);
+
+		$this->assertTrue($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna'));
+		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'bob'));
+	}//end testTheCallersOwnValueIsAdmitted()
+
+	/**
+	 * A rule that also looks at another field, a list or operator value, or plain group rules, are refused unasked.
+	 *
+	 * @return void
+	 */
+	public function testWhatTheValueCannotDecideIsRefusedUnasked(): void {
+		$guard = $this->guard(asked: 0);
+
+		$this->assertFalse(
+			$guard->mayFilterOnValue(schema: $this->schema(match: ['ownerUid' => '$userId', 'approved' => 'approved']), property: 'ownerUid', value: 'anna')
+		);
+		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: ['anna', 'bob']));
+		$this->assertFalse($guard->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: ['like' => '%a%']));
+
+		$plain = new Schema();
+		$plain->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => ['gamemasters']]]]);
+		$this->assertFalse($guard->mayFilterOnValue(schema: $plain, property: 'ownerUid', value: 'anna'));
+	}//end testWhatTheValueCannotDecideIsRefusedUnasked()
+
+	/**
+	 * Fails closed without a container or with a handler that throws.
+	 *
+	 * @return void
+	 */
+	public function testItFailsClosed(): void {
+		$this->assertFalse(
+			(new PropertyReadGuard(container: null, logger: new NullLogger()))->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna')
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no handler'));
+
+		$this->assertFalse(
+			(new PropertyReadGuard(container: $container, logger: new NullLogger()))->mayFilterOnValue(schema: $this->schema(), property: 'ownerUid', value: 'anna')
+		);
+	}//end testItFailsClosed()
+
+	/**
+	 * The applier admits the caller's own value as a filter, and still refuses a sort or another value.
+	 *
+	 * @return void
+	 */
+	public function testTheApplierAdmitsTheOwnValueFilterOnly(): void {
+		$guard   = $this->guard(asked: null);
+		$applier = new RelatedRowQueryApplier(
+			lookups: new RelatedRowLookups(schemaMapper: $this->createMock(SchemaMapper::class), tableHandler: $this->createMock(MagicTableHandler::class)),
+			db: $this->createMock(IDBConnection::class),
+			logger: new NullLogger(),
+			access: new RelatedRowAccess(rbac: $this->createMock(MagicRbacHandler::class), logger: new NullLogger(), guard: $guard)
+		);
+
+		$applier->refuseUnreadableFilterOrSort(query: ['ownerUid' => 'anna'], schema: $this->schema());
+
+		foreach ([['ownerUid' => 'bob'], ['ownerUid' => 'anna', '_order' => ['ownerUid' => 'ASC']]] as $query) {
+			try {
+				$applier->refuseUnreadableFilterOrSort(query: $query, schema: $this->schema());
+				$this->fail('refused expected for '.json_encode($query));
+			} catch (ExplicitRevealQueryException $e) {
+				$this->assertStringContainsString('ownerUid', $e->getMessage());
+			}
+		}
+	}//end testTheApplierAdmitsTheOwnValueFilterOnly()
+}//end class

@@ -133,6 +133,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The preview, or a refusal with its reason.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewConversion(int $id): JSONResponse {
 		$conversions = $this->domain->conversions;
@@ -231,6 +234,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The created run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function revalidate(int $id): JSONResponse {
 		$registerId = $this->registerIdFor(id: $id);
@@ -324,6 +330,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse Before/after pairs, or a plan-validation error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewMigration(int $id): JSONResponse {
 		$plan = $this->requestedPlan(id: $id);
@@ -378,6 +387,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The created run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function migrate(int $id): JSONResponse {
 		$plan = $this->requestedPlan(id: $id);
@@ -447,6 +459,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The rolled-back run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rollback(int $id, int $run): JSONResponse {
 		$entity = $this->runOfSchema(id: $id, run: $run);

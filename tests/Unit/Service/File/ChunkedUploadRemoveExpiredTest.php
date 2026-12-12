@@ -172,11 +172,8 @@ class ChunkedUploadRemoveExpiredTest extends TestCase {
 		};
 
 		return new ChunkedUploadService(
-			$sessions,
-			$factory,
-			$this->createMock(UploadSettingsReaderInterface::class),
-			$this->createMock(FileWriterInterface::class),
-			$clock,
+			new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(sessions: $sessions, appDataFactory: $factory, settings: $this->createMock(UploadSettingsReaderInterface::class), clock: $clock),
+			new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class)),
 			$logger
 		);
 	}//end service()

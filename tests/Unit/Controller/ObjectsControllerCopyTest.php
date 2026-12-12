@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\Object\CopyObject;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -162,8 +163,9 @@ class ObjectsControllerCopyTest extends TestCase {
 		$links      = ['relationRows' => [['id' => 'r1', 'title' => 'Conduction', 'outcome' => 'copied', 'reason' => null]], 'incoming' => []];
 		$controller = $this->controller(params: ['include' => ['relationRows', 'incoming']], rights: ['create'], links: $links);
 		$this->copyObject->expects($this->once())->method('links')->with(
-			$this->callback(static fn (ObjectEntity $source): bool => $source->getUuid() === 'u-1'),
-			$this->callback(static fn (ObjectEntity $copy): bool => $copy->getUuid() === 'u-2'),
+			$this->callback(
+				static fn (ObjectCopyLinks $pair): bool => $pair->source->getUuid() === 'u-1' && $pair->copy->getUuid() === 'u-2'
+			),
 			['relationRows', 'incoming']
 		);
 

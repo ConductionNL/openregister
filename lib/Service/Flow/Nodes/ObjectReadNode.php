@@ -200,48 +200,93 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 */
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'register',
-				'label' => $this->presentation->l10n->t('Register'),
-				'type' => 'select',
-				'help' => $this->presentation->l10n->t('The register the objects are read from.'),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/registers',
-			],
-			[
-				'key' => 'schema',
-				'label' => $this->presentation->l10n->t('Schema'),
-				'type' => 'select',
-				'help' => $this->presentation->l10n->t(
-					'The schema of the objects to read. The filters are edited in the JSON pane as property/value pairs; '
-						. 'placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.'
-				),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/schemas',
-			],
-			[
-				'key' => 'fanOut',
-				'label' => $this->presentation->l10n->t('One item per object'),
-				'type' => 'boolean',
-				'help' => $this->presentation->l10n->t(
-					'Emit each object as its own item, so the next steps act on every one. Off, the matches land as one '
-						. 'list on the item.'
-				),
-			],
-			[
-				'key' => 'limit',
-				'label' => $this->presentation->l10n->t('At most this many objects'),
-				'type' => 'number',
-				'help' => $this->presentation->l10n->t('Defaults to 100, and is capped at 1000.'),
-			],
-			[
-				'key' => 'output',
-				'label' => $this->presentation->l10n->t('Put the list under'),
-				'type' => 'text',
-				'help' => $this->presentation->l10n->t('Without "One item per object": the item field the list lands in. Defaults to "objects".'),
-			],
+			$this->registerField(),
+			$this->schemaField(),
+			$this->fanOutField(),
+			$this->limitField(),
+			$this->outputField(),
 		];
 	}//end configForm()
+
+	/**
+	 * The form field naming the register the objects are read from.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function registerField(): array {
+		return [
+			'key' => 'register',
+			'label' => $this->presentation->l10n->t('Register'),
+			'type' => 'select',
+			'help' => $this->presentation->l10n->t('The register the objects are read from.'),
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/registers',
+		];
+	}//end registerField()
+
+	/**
+	 * The form field naming the schema of the objects to read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schemaField(): array {
+		return [
+			'key' => 'schema',
+			'label' => $this->presentation->l10n->t('Schema'),
+			'type' => 'select',
+			'help' => $this->presentation->l10n->t(
+				'The schema of the objects to read. The filters are edited in the JSON pane as property/value pairs; '
+					. 'placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.'
+			),
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/schemas',
+		];
+	}//end schemaField()
+
+	/**
+	 * The form field switching between one item per object and one list on the item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function fanOutField(): array {
+		return [
+			'key' => 'fanOut',
+			'label' => $this->presentation->l10n->t('One item per object'),
+			'type' => 'boolean',
+			'help' => $this->presentation->l10n->t(
+				'Emit each object as its own item, so the next steps act on every one. Off, the matches land as one '
+					. 'list on the item.'
+			),
+		];
+	}//end fanOutField()
+
+	/**
+	 * The form field capping how many objects one read returns.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function limitField(): array {
+		return [
+			'key' => 'limit',
+			'label' => $this->presentation->l10n->t('At most this many objects'),
+			'type' => 'number',
+			'help' => $this->presentation->l10n->t('Defaults to 100, and is capped at 1000.'),
+		];
+	}//end limitField()
+
+	/**
+	 * The form field naming the item key a non-fan-out list lands under.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function outputField(): array {
+		return [
+			'key' => 'output',
+			'label' => $this->presentation->l10n->t('Put the list under'),
+			'type' => 'text',
+			'help' => $this->presentation->l10n->t('Without "One item per object": the item field the list lands in. Defaults to "objects".'),
+		];
+	}//end outputField()
 
 	/**
 	 * Refuse a step that cannot name what it reads.
@@ -308,15 +353,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		}
 
 		$this->validateConfig(config: $step->config);
-
-		$owner    = $this->resolveOwner(context: $step->context);
-		$register = $this->resolveRegister(config: $step->config);
-		$run      = new ObjectReadRun(
-			step: $step,
-			owner: $owner,
-			register: $register,
-			schema: $this->resolveSchema(config: $step->config, register: $register)
-		);
+		$run = $this->readRun(step: $step);
 
 		$out = [];
 		foreach (array_keys($step->items) as $index) {
@@ -325,6 +362,27 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 
 		return $out;
 	}//end readEach()
+
+	/**
+	 * The step's run: its owner, register and schema, resolved once for every item.
+	 *
+	 * @param NodeInvocation $step The items, the step configuration and the run metadata.
+	 *
+	 * @return ObjectReadRun
+	 *
+	 * @throws RuntimeException When the run has no resolvable owner.
+	 * @throws UnexpectedValueException When the register or schema does not resolve.
+	 */
+	private function readRun(NodeInvocation $step): ObjectReadRun {
+		$owner    = $this->resolveOwner(context: $step->context);
+		$register = $this->resolveRegister(config: $step->config);
+		return new ObjectReadRun(
+			step: $step,
+			owner: $owner,
+			register: $register,
+			schema: $this->resolveSchema(config: $step->config, register: $register)
+		);
+	}//end readRun()
 
 	/**
 	 * One item's read: its results on the item, or one item per object on a fan-out.
@@ -339,14 +397,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	private function itemsFor(ObjectReadRun $run, int|string $index): array {
 		$item    = $run->step->items[$index];
 		$json    = (array)($item[FlowItems::JSON] ?? []);
-		$binary  = (array)($item[FlowItems::BINARY] ?? []);
-		$query   = new ObjectReadQuery(
-			register: $run->register,
-			schema: $run->schema,
-			filters: $this->renderFilters(config: $run->step->config, json: $json),
-			limit: $this->limitFrom(config: $run->step->config)
-		);
-		$records = $this->read(query: $query, owner: $run->owner);
+		$options = new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index);
+		$records = $this->read(query: $this->queryFor(run: $run, json: $json), owner: $run->owner);
 
 		// FAN-OUT: one item per object, rather than one item holding a list.
 		//
@@ -366,25 +418,39 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		// The list stays the DEFAULT because it is the right shape for the
 		// other half of the uses — "how many are there", "is there any" —
 		// where fanning out would turn one decision into N.
+		//
+		// No matches means no items, which ends the branch — the same
+		// contract `openregister.loop` has for an empty input. It is
+		// not an error: "nothing to reap" is the ordinary case.
 		if (($run->step->config['fanOut'] ?? false) === true) {
-			// No matches means no items, which ends the branch — the same
-			// contract `openregister.loop` has for an empty input. It is
-			// not an error: "nothing to reap" is the ordinary case.
 			return array_values(
-				array_map(
-					static fn (array $record): array => FlowItems::item(
-						json: array_merge($json, $record),
-						options: new FlowItemOptions(binary: $binary, fromItemIndex: (int)$index)
-					),
-					$records
-				)
+				array_map(static fn (array $record): array => FlowItems::item(json: array_merge($json, $record), options: $options), $records)
 			);
 		}
 
 		$json[$this->outputKey(config: $run->step->config)] = $records;
 
-		return [FlowItems::item(json: $json, options: new FlowItemOptions(binary: $binary, fromItemIndex: (int)$index))];
+		return [FlowItems::item(json: $json, options: $options)];
 	}//end itemsFor()
+
+	/**
+	 * One item's query: the run's register and schema, the filters rendered from the item, and the cap.
+	 *
+	 * @param ObjectReadRun $run  The step's run.
+	 * @param array         $json The item's record.
+	 *
+	 * @return ObjectReadQuery
+	 *
+	 * @throws RuntimeException When a filter placeholder renders empty.
+	 */
+	private function queryFor(ObjectReadRun $run, array $json): ObjectReadQuery {
+		return new ObjectReadQuery(
+			register: $run->register,
+			schema: $run->schema,
+			filters: $this->renderFilters(config: $run->step->config, json: $json),
+			limit: $this->limitFrom(config: $run->step->config)
+		);
+	}//end queryFor()
 
 	/**
 	 * The item key a non-fan-out read lands under: `output`, or the default.
@@ -449,17 +515,28 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		);
 
 		if ($rendered['unresolved'] !== []) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'The object-read step\'s filter could not be rendered: %s resolved to nothing on this item. '
-					. 'A filter that renders empty matches nothing, so the step would report success having read no objects.',
-					[implode(', ', $rendered['unresolved'])]
-				)
-			);
+			throw $this->unrenderedFilter(unresolved: $rendered['unresolved']);
 		}
 
 		return (array)$rendered['value'];
 	}//end renderFilters()
+
+	/**
+	 * The refusal for filter placeholders that rendered empty.
+	 *
+	 * @param array<int, string> $unresolved The placeholder paths that resolved to nothing.
+	 *
+	 * @return RuntimeException
+	 */
+	private function unrenderedFilter(array $unresolved): RuntimeException {
+		return new RuntimeException(
+			$this->presentation->l10n->t(
+				'The object-read step\'s filter could not be rendered: %s resolved to nothing on this item. '
+				. 'A filter that renders empty matches nothing, so the step would report success having read no objects.',
+				[implode(', ', $unresolved)]
+			)
+		);
+	}//end unrenderedFilter()
 
 	/**
 	 * Perform one read as the run owner.
@@ -491,13 +568,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			// its chain, so the subject is set for the duration of the call and
 			// restored afterwards. See ObjectService::runAs() for why that is
 			// the seam rather than threading a user through the query layer.
-			$found = $this->sources->objects->runAs(
-				$owner,
-				fn (): array => $this->sources->objects
-					->setRegister($query->register)
-					->setSchema($query->schema)
-					->findAll(config: ['filters' => $query->filters, 'limit' => $query->limit])
-			);
+			$found = $this->sources->objects->runAs($owner, fn (): array => $this->findAll(query: $query));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				$this->presentation->l10n->t('The object-read step could not read from the register: %s', [$e->getMessage()]),
@@ -506,6 +577,31 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}//end try
 
+		return $this->recordsOf(found: $found);
+	}//end read()
+
+	/**
+	 * The query's objects, read under whatever subject is current.
+	 *
+	 * @param ObjectReadQuery $query The resolved register and schema, the rendered filters and the cap.
+	 *
+	 * @return array The found objects.
+	 */
+	private function findAll(ObjectReadQuery $query): array {
+		return $this->sources->objects
+			->setRegister($query->register)
+			->setSchema($query->schema)
+			->findAll(config: ['filters' => $query->filters, 'limit' => $query->limit]);
+	}//end findAll()
+
+	/**
+	 * The found objects as plain records, each carrying its uuid; anything else is skipped.
+	 *
+	 * @param array $found The read's result.
+	 *
+	 * @return array<int, array> The records.
+	 */
+	private function recordsOf(array $found): array {
 		$records = [];
 		foreach ($found as $object) {
 			if (($object instanceof ObjectEntity) === false) {
@@ -521,7 +617,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		}
 
 		return $records;
-	}//end read()
+	}//end recordsOf()
 
 	/**
 	 * The bounded result cap for one read.
@@ -549,6 +645,31 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws RuntimeException When the run carries no resolvable owner.
 	 */
 	private function resolveOwner(array $context): IUser {
+		$uid  = $this->ownerUid(context: $context);
+		$user = $this->userManager->get($uid);
+		if ($user === null) {
+			throw new RuntimeException(
+				$this->presentation->l10n->t(
+					'This flow run\'s acting identity "%s" (runAs) is not a user account; an object read must be attributable.',
+					[$uid]
+				)
+			);
+		}
+
+		$this->assertEnabled(user: $user, uid: $uid);
+		return $user;
+	}//end resolveOwner()
+
+	/**
+	 * The run's acting identity, trimmed.
+	 *
+	 * @param array $context Run-level metadata.
+	 *
+	 * @return string The uid.
+	 *
+	 * @throws RuntimeException When the run carries no acting identity.
+	 */
+	private function ownerUid(array $context): string {
 		// `runAs`, not `triggeredBy`. The two answer different questions and
 		// this one is the ACCESS decision: `triggeredBy` records who caused the
 		// run and is provenance, while `runAs` names whose rights its steps use.
@@ -562,34 +683,37 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}
 
-		$user = $this->userManager->get(trim($uid));
-		if ($user === null) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not a user account; an object read must be attributable.',
-					[trim($uid)]
-				)
-			);
-		}
+		return trim($uid);
+	}//end ownerUid()
 
-		// A DISABLED account is not an identity work may proceed under, and
-		// `IUserManager::get()` still returns one. Rights are re-resolved at the
-		// moment work runs precisely so that a departure takes effect: a run
-		// parked for three weeks must not resume with the rights of somebody who
-		// has since been offboarded. Checking only for existence would let the
-		// most common revocation there is — disabling the account — pass
-		// unnoticed for as long as the run lives.
+	/**
+	 * Refuse a disabled acting account.
+	 *
+	 * A DISABLED account is not an identity work may proceed under, and
+	 * `IUserManager::get()` still returns one. Rights are re-resolved at the
+	 * moment work runs precisely so that a departure takes effect: a run
+	 * parked for three weeks must not resume with the rights of somebody who
+	 * has since been offboarded. Checking only for existence would let the
+	 * most common revocation there is — disabling the account — pass
+	 * unnoticed for as long as the run lives.
+	 *
+	 * @param IUser  $user The acting account.
+	 * @param string $uid  Its uid, as the run named it.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the account is disabled.
+	 */
+	private function assertEnabled(IUser $user, string $uid): void {
 		if ($user->isEnabled() === false) {
 			throw new RuntimeException(
 				$this->presentation->l10n->t(
 					'This flow run\'s acting identity "%s" (runAs) is a disabled account; an object read is refused rather than performed on their behalf.',
-					[trim($uid)]
+					[$uid]
 				)
 			);
 		}
-
-		return $user;
-	}//end resolveOwner()
+	}//end assertEnabled()
 
 	/**
 	 * Resolve the configured register from a slug, uuid or id.
@@ -639,24 +763,49 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		// register holds no objects", so the flow would report success over a
 		// silently unreachable dataset.
 		if (is_numeric($identifier) === false) {
-			$registerSchemaIds = (array)($register->getSchemas());
-			$scoped            = $this->sources->schemas->findBySlugInIds(
-				slug: $identifier,
-				schemaIds: $registerSchemaIds
-			);
-			if ($scoped !== null) {
-				return $scoped;
-			}
-
-			throw new SchemaNotInRegisterException(
-				schemaSlug: $identifier,
-				registerId: $register->getId(),
-				registerSlug: $register->getSlug(),
-				candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
-				registerSchemaCount: count($registerSchemaIds)
-			);
+			return $this->schemaInRegister(identifier: $identifier, register: $register);
 		}
 
+		return $this->schemaById(identifier: $identifier);
+
+	}//end resolveSchema()
+
+	/**
+	 * Resolve a schema slug among the register's own schemas only.
+	 *
+	 * @param string   $identifier The schema slug.
+	 * @param Register $register   The resolved register.
+	 *
+	 * @return Schema
+	 *
+	 * @throws SchemaNotInRegisterException When the register holds no schema with that slug.
+	 */
+	private function schemaInRegister(string $identifier, Register $register): Schema {
+		$registerSchemaIds = (array)($register->getSchemas());
+		$scoped            = $this->sources->schemas->findBySlugInIds(slug: $identifier, schemaIds: $registerSchemaIds);
+		if ($scoped !== null) {
+			return $scoped;
+		}
+
+		throw new SchemaNotInRegisterException(
+			schemaSlug: $identifier,
+			registerId: $register->getId(),
+			registerSlug: $register->getSlug(),
+			candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
+			registerSchemaCount: count($registerSchemaIds)
+		);
+	}//end schemaInRegister()
+
+	/**
+	 * Resolve a schema by its numeric id.
+	 *
+	 * @param string $identifier The schema id.
+	 *
+	 * @return Schema
+	 *
+	 * @throws UnexpectedValueException When it does not resolve.
+	 */
+	private function schemaById(string $identifier): Schema {
 		try {
 			return $this->sources->schemas->find(id: $identifier, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
@@ -667,5 +816,5 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}
 
-	}//end resolveSchema()
+	}//end schemaById()
 }//end class

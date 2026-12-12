@@ -660,14 +660,14 @@ exactly when a save of it would be refused for a rule.
 - **WHEN** buildiq calls `POST /api/objects/{register}/aanvraag/validate` with a sample whose `gemeente` is "Atlantis"
 - **THEN** the answer is 200 with `valid` false and one error on `gemeente` with rule `coded-value`
 - **AND** no `aanvraag` object, audit entry or event was created
-- @e2e exclude {specified only; task 3.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: validate and save agree
 
 - **GIVEN** the same sample
 - **WHEN** it is saved through `POST /api/objects/{register}/aanvraag`
 - **THEN** the save is refused with 422 naming `gemeente`, the property validate named
-- @e2e exclude {specified only; task 3.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: A refused save names the field that broke the rule (REQ-MSR-001)
 

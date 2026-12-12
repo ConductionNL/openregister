@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -71,10 +72,12 @@ class ExportHandlerObjectNodesTest extends TestCase {
 		$schemaMapper->method('getIdToSlugMap')->willReturn(['11' => 'item', '12' => 'person']);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			configurationMapper: $this->createMock(ConfigurationMapper::class),
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $this->createMock(MagicMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
 			mappingMapper: $this->createMock(MappingMapper::class),
 			logger: $this->createMock(LoggerInterface::class)
 		);
