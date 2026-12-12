@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Потрібна причина юридичного утримання",
         "A reason for releasing the legal hold is required": "Потрібна причина зняття юридичного утримання",
         "objectId or schemaId is required": "Потрібен objectId або schemaId",
-        "registerId is required for a schema-wide legal hold": "Для юридичного утримання всієї схеми потрібен registerId"
+        "registerId is required for a schema-wide legal hold": "Для юридичного утримання всієї схеми потрібен registerId",
+        "Audit trail entries cannot be deleted": "Записи журналу аудиту не можна видаляти",
+        "Audit trail entries cannot be modified": "Записи журналу аудиту не можна змінювати",
+        "Audit trail not found": "Журнал аудиту не знайдено",
+        "identifier parameter is required": "Потрібен параметр identifier",
+        "Invalid register ID. Must be numeric.": "Неправильний ID реєстру. Він має бути числом.",
+        "Invalid schema ID. Must be numeric.": "Неправильний ID схеми. Він має бути числом.",
+        "Invalid input. \"uuids\" array is required.": "Неправильні дані. Потрібен масив \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Неправильні дані. Потрібен масив \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Користувач не має права масово записувати об'єкти в цій схемі",
+        "Deleting every object of a schema or register is for administrators.": "Видаляти всі об'єкти схеми або реєстру можуть лише адміністратори.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Потокове масове збереження лише для адміністраторів. Надішліть пакет без \"stream\".",
+        "No such bulk job": "Немає такого масового завдання",
+        "Object is not deleted": "Об'єкт не видалено",
+        "User does not have permission to restore this object": "Користувач не має права відновлювати цей об'єкт",
+        "No object IDs provided": "ID об'єктів не передано"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

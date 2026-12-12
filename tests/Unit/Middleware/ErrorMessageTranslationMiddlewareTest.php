@@ -422,6 +422,43 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The audit trail, bulk write, bulk job and deleted-object refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuditBulkAndDeletedRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Audit trail entries cannot be deleted',
+			'Audit trail entries cannot be modified',
+			'Audit trail not found',
+			'identifier parameter is required',
+			'Invalid register ID. Must be numeric.',
+			'Invalid schema ID. Must be numeric.',
+			'Invalid input. "uuids" array is required.',
+			'Invalid input. "objects" array is required.',
+			'User does not have permission to bulk-write objects on this schema',
+			'Deleting every object of a schema or register is for administrators.',
+			'Streaming bulk saves are for administrators. Send the batch without "stream".',
+			'No such bulk job',
+			'Object is not deleted',
+			'User does not have permission to restore this object',
+			'No object IDs provided',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuditBulkAndDeletedRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The archival and selectielijst refusals were Dutch literals for every caller; they are
 	 * English keys now, present in every backend locale and translated everywhere but English (#1904).
 	 *

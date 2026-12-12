@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Ástæða fyrir lagalegri varðveislu er nauðsynleg",
         "A reason for releasing the legal hold is required": "Ástæða fyrir afléttingu lagalegrar varðveislu er nauðsynleg",
         "objectId or schemaId is required": "objectId eða schemaId er nauðsynlegt",
-        "registerId is required for a schema-wide legal hold": "registerId er nauðsynlegt fyrir lagalega varðveislu á öllu skemanu"
+        "registerId is required for a schema-wide legal hold": "registerId er nauðsynlegt fyrir lagalega varðveislu á öllu skemanu",
+        "Audit trail entries cannot be deleted": "Ekki er hægt að eyða færslum úr endurskoðunarslóð",
+        "Audit trail entries cannot be modified": "Ekki er hægt að breyta færslum í endurskoðunarslóð",
+        "Audit trail not found": "Endurskoðunarslóð fannst ekki",
+        "identifier parameter is required": "Færibreytan identifier er nauðsynleg",
+        "Invalid register ID. Must be numeric.": "Ógilt auðkenni skrár. Það verður að vera tala.",
+        "Invalid schema ID. Must be numeric.": "Ógilt auðkenni skema. Það verður að vera tala.",
+        "Invalid input. \"uuids\" array is required.": "Ógilt inntak. Fylkið \"uuids\" er nauðsynlegt.",
+        "Invalid input. \"objects\" array is required.": "Ógilt inntak. Fylkið \"objects\" er nauðsynlegt.",
+        "User does not have permission to bulk-write objects on this schema": "Notandinn hefur ekki heimild til að fjöldaskrifa hluti í þetta skema",
+        "Deleting every object of a schema or register is for administrators.": "Aðeins kerfisstjórar mega eyða öllum hlutum skema eða skrár.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Fjöldavistun í streymi er fyrir kerfisstjóra. Sendu lotuna án \"stream\".",
+        "No such bulk job": "Ekkert slíkt fjöldaverk",
+        "Object is not deleted": "Hluturinn er ekki eyddur",
+        "User does not have permission to restore this object": "Notandinn hefur ekki heimild til að endurheimta þennan hlut",
+        "No object IDs provided": "Engin auðkenni hluta gefin"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

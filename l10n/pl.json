@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Blokada prawna wymaga uzasadnienia",
         "A reason for releasing the legal hold is required": "Zniesienie blokady prawnej wymaga uzasadnienia",
         "objectId or schemaId is required": "objectId lub schemaId jest wymagany",
-        "registerId is required for a schema-wide legal hold": "Blokada prawna całego schematu wymaga registerId"
+        "registerId is required for a schema-wide legal hold": "Blokada prawna całego schematu wymaga registerId",
+        "Audit trail entries cannot be deleted": "Wpisów dziennika audytu nie można usuwać",
+        "Audit trail entries cannot be modified": "Wpisów dziennika audytu nie można zmieniać",
+        "Audit trail not found": "Nie znaleziono dziennika audytu",
+        "identifier parameter is required": "Parametr identifier jest wymagany",
+        "Invalid register ID. Must be numeric.": "Nieprawidłowy ID rejestru. Musi być liczbą.",
+        "Invalid schema ID. Must be numeric.": "Nieprawidłowy ID schematu. Musi być liczbą.",
+        "Invalid input. \"uuids\" array is required.": "Nieprawidłowe dane. Wymagana jest tablica \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Nieprawidłowe dane. Wymagana jest tablica \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Użytkownik nie ma uprawnień do zbiorczego zapisu obiektów w tym schemacie",
+        "Deleting every object of a schema or register is for administrators.": "Usuwanie wszystkich obiektów schematu lub rejestru jest dla administratorów.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Strumieniowe zapisy zbiorcze są dla administratorów. Wyślij partię bez \"stream\".",
+        "No such bulk job": "Nie ma takiego zadania zbiorczego",
+        "Object is not deleted": "Obiekt nie jest usunięty",
+        "User does not have permission to restore this object": "Użytkownik nie ma uprawnień do przywrócenia tego obiektu",
+        "No object IDs provided": "Nie podano ID obiektów"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

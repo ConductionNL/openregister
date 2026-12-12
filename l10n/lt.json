@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "Teisiniam sulaikymui reikia priežasties",
         "A reason for releasing the legal hold is required": "Teisinio sulaikymo panaikinimui reikia priežasties",
         "objectId or schemaId is required": "objectId arba schemaId yra privalomas",
-        "registerId is required for a schema-wide legal hold": "Visos schemos teisiniam sulaikymui reikia registerId"
+        "registerId is required for a schema-wide legal hold": "Visos schemos teisiniam sulaikymui reikia registerId",
+        "Audit trail entries cannot be deleted": "Audito žurnalo įrašų negalima ištrinti",
+        "Audit trail entries cannot be modified": "Audito žurnalo įrašų negalima keisti",
+        "Audit trail not found": "Audito žurnalas nerastas",
+        "identifier parameter is required": "Parametras identifier yra privalomas",
+        "Invalid register ID. Must be numeric.": "Neteisingas registro ID. Jis turi būti skaičius.",
+        "Invalid schema ID. Must be numeric.": "Neteisingas schemos ID. Jis turi būti skaičius.",
+        "Invalid input. \"uuids\" array is required.": "Neteisinga įvestis. Reikia masyvo \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Neteisinga įvestis. Reikia masyvo \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Naudotojas neturi teisės masiškai rašyti objektų į šią schemą",
+        "Deleting every object of a schema or register is for administrators.": "Ištrinti visus schemos ar registro objektus gali tik administratoriai.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Srautiniai masiniai įrašymai skirti administratoriams. Siųskite paketą be \"stream\".",
+        "No such bulk job": "Tokios masinės užduoties nėra",
+        "Object is not deleted": "Objektas nėra ištrintas",
+        "User does not have permission to restore this object": "Naudotojas neturi teisės atkurti šio objekto",
+        "No object IDs provided": "Nepateikta objektų ID"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

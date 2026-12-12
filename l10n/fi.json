@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Oikeudelliselle säilytykselle vaaditaan peruste",
         "A reason for releasing the legal hold is required": "Oikeudellisen säilytyksen purkamiselle vaaditaan peruste",
         "objectId or schemaId is required": "objectId tai schemaId vaaditaan",
-        "registerId is required for a schema-wide legal hold": "Koko skeeman oikeudellinen säilytys vaatii registerId:n"
+        "registerId is required for a schema-wide legal hold": "Koko skeeman oikeudellinen säilytys vaatii registerId:n",
+        "Audit trail entries cannot be deleted": "Kirjausketjun merkintöjä ei voi poistaa",
+        "Audit trail entries cannot be modified": "Kirjausketjun merkintöjä ei voi muuttaa",
+        "Audit trail not found": "Kirjausketjua ei löytynyt",
+        "identifier parameter is required": "Parametri identifier vaaditaan",
+        "Invalid register ID. Must be numeric.": "Virheellinen rekisterin ID. Sen on oltava numero.",
+        "Invalid schema ID. Must be numeric.": "Virheellinen skeeman ID. Sen on oltava numero.",
+        "Invalid input. \"uuids\" array is required.": "Virheellinen syöte. Taulukko \"uuids\" vaaditaan.",
+        "Invalid input. \"objects\" array is required.": "Virheellinen syöte. Taulukko \"objects\" vaaditaan.",
+        "User does not have permission to bulk-write objects on this schema": "Käyttäjällä ei ole oikeutta kirjoittaa objekteja joukkona tähän skeemaan",
+        "Deleting every object of a schema or register is for administrators.": "Skeeman tai rekisterin kaikkien objektien poistaminen on ylläpitäjille.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Virtaavat joukkotallennukset ovat ylläpitäjille. Lähetä erä ilman \"stream\"-arvoa.",
+        "No such bulk job": "Tällaista joukkotyötä ei ole",
+        "Object is not deleted": "Objektia ei ole poistettu",
+        "User does not have permission to restore this object": "Käyttäjällä ei ole oikeutta palauttaa tätä objektia",
+        "No object IDs provided": "Objektien ID:itä ei annettu"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

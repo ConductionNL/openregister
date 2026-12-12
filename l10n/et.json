@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Õiguslikuks säilitamiseks on vaja põhjust",
         "A reason for releasing the legal hold is required": "Õigusliku säilitamise lõpetamiseks on vaja põhjust",
         "objectId or schemaId is required": "objectId või schemaId on kohustuslik",
-        "registerId is required for a schema-wide legal hold": "Kogu skeemi õiguslikuks säilitamiseks on vaja registerId-d"
+        "registerId is required for a schema-wide legal hold": "Kogu skeemi õiguslikuks säilitamiseks on vaja registerId-d",
+        "Audit trail entries cannot be deleted": "Auditijälje kirjeid ei saa kustutada",
+        "Audit trail entries cannot be modified": "Auditijälje kirjeid ei saa muuta",
+        "Audit trail not found": "Auditijälge ei leitud",
+        "identifier parameter is required": "Parameeter identifier on kohustuslik",
+        "Invalid register ID. Must be numeric.": "Vigane registri ID. See peab olema number.",
+        "Invalid schema ID. Must be numeric.": "Vigane skeemi ID. See peab olema number.",
+        "Invalid input. \"uuids\" array is required.": "Vigane sisend. Massiiv \"uuids\" on kohustuslik.",
+        "Invalid input. \"objects\" array is required.": "Vigane sisend. Massiiv \"objects\" on kohustuslik.",
+        "User does not have permission to bulk-write objects on this schema": "Kasutajal pole õigust selles skeemis objekte hulgi kirjutada",
+        "Deleting every object of a schema or register is for administrators.": "Skeemi või registri kõigi objektide kustutamine on administraatoritele.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Voogedastusega hulgisalvestused on administraatoritele. Saada pakk ilma \"stream\"-ita.",
+        "No such bulk job": "Sellist hulgitööd pole",
+        "Object is not deleted": "Objekt ei ole kustutatud",
+        "User does not have permission to restore this object": "Kasutajal pole õigust seda objekti taastada",
+        "No object IDs provided": "Objektide ID-sid ei antud"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

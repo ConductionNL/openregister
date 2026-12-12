@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Hemm bżonn raġuni għaż-żamma legali",
         "A reason for releasing the legal hold is required": "Hemm bżonn raġuni biex titneħħa ż-żamma legali",
         "objectId or schemaId is required": "objectId jew schemaId huwa meħtieġ",
-        "registerId is required for a schema-wide legal hold": "registerId huwa meħtieġ għal żamma legali fuq l-iskema kollha"
+        "registerId is required for a schema-wide legal hold": "registerId huwa meħtieġ għal żamma legali fuq l-iskema kollha",
+        "Audit trail entries cannot be deleted": "L-entrati tat-traċċa tal-verifika ma jistgħux jitħassru",
+        "Audit trail entries cannot be modified": "L-entrati tat-traċċa tal-verifika ma jistgħux jinbidlu",
+        "Audit trail not found": "It-traċċa tal-verifika ma nstabitx",
+        "identifier parameter is required": "Il-parametru identifier huwa meħtieġ",
+        "Invalid register ID. Must be numeric.": "ID tar-reġistru mhux validu. Irid ikun numru.",
+        "Invalid schema ID. Must be numeric.": "ID tal-iskema mhux validu. Irid ikun numru.",
+        "Invalid input. \"uuids\" array is required.": "Input mhux validu. L-array \"uuids\" huwa meħtieġ.",
+        "Invalid input. \"objects\" array is required.": "Input mhux validu. L-array \"objects\" huwa meħtieġ.",
+        "User does not have permission to bulk-write objects on this schema": "L-utent m'għandux permess jikteb oġġetti bl-ingrossa f'din l-iskema",
+        "Deleting every object of a schema or register is for administrators.": "It-tħassir tal-oġġetti kollha ta' skema jew reġistru huwa għall-amministraturi.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Is-salvataġġi bl-ingrossa bi streaming huma għall-amministraturi. Ibgħat il-lott mingħajr \"stream\".",
+        "No such bulk job": "M'hemmx xogħol bl-ingrossa bħal dan",
+        "Object is not deleted": "L-oġġett mhuwiex imħassar",
+        "User does not have permission to restore this object": "L-utent m'għandux permess jirrestawra dan l-oġġett",
+        "No object IDs provided": "Ma ngħata l-ebda ID ta' oġġett"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

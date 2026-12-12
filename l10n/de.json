@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Ein Grund für die Aufbewahrungssperre ist erforderlich",
         "A reason for releasing the legal hold is required": "Ein Grund für die Aufhebung der Aufbewahrungssperre ist erforderlich",
         "objectId or schemaId is required": "objectId oder schemaId ist erforderlich",
-        "registerId is required for a schema-wide legal hold": "registerId ist für eine schemaweite Aufbewahrungssperre erforderlich"
+        "registerId is required for a schema-wide legal hold": "registerId ist für eine schemaweite Aufbewahrungssperre erforderlich",
+        "Audit trail entries cannot be deleted": "Einträge im Prüfprotokoll können nicht gelöscht werden",
+        "Audit trail entries cannot be modified": "Einträge im Prüfprotokoll können nicht geändert werden",
+        "Audit trail not found": "Prüfprotokoll nicht gefunden",
+        "identifier parameter is required": "Der Parameter identifier ist erforderlich",
+        "Invalid register ID. Must be numeric.": "Ungültige Register-ID. Sie muss numerisch sein.",
+        "Invalid schema ID. Must be numeric.": "Ungültige Schema-ID. Sie muss numerisch sein.",
+        "Invalid input. \"uuids\" array is required.": "Ungültige Eingabe. Das Array \"uuids\" ist erforderlich.",
+        "Invalid input. \"objects\" array is required.": "Ungültige Eingabe. Das Array \"objects\" ist erforderlich.",
+        "User does not have permission to bulk-write objects on this schema": "Der Benutzer darf in diesem Schema keine Objekte im Stapel schreiben",
+        "Deleting every object of a schema or register is for administrators.": "Das Löschen aller Objekte eines Schemas oder Registers ist Administratoren vorbehalten.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Gestreamte Stapelspeicherungen sind Administratoren vorbehalten. Senden Sie den Stapel ohne \"stream\".",
+        "No such bulk job": "Kein solcher Stapelauftrag",
+        "Object is not deleted": "Das Objekt ist nicht gelöscht",
+        "User does not have permission to restore this object": "Der Benutzer darf dieses Objekt nicht wiederherstellen",
+        "No object IDs provided": "Keine Objekt-IDs angegeben"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

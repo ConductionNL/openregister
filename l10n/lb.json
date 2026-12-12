@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "E Grond fir d'juristesch Openthalung ass erfuerderlech",
         "A reason for releasing the legal hold is required": "E Grond fir d'Ophiewe vun der juristescher Openthalung ass erfuerderlech",
         "objectId or schemaId is required": "objectId oder schemaId ass erfuerderlech",
-        "registerId is required for a schema-wide legal hold": "registerId ass fir eng juristesch Openthalung vum ganze Schema erfuerderlech"
+        "registerId is required for a schema-wide legal hold": "registerId ass fir eng juristesch Openthalung vum ganze Schema erfuerderlech",
+        "Audit trail entries cannot be deleted": "Agäng am Auditprotokoll kënnen net geläscht ginn",
+        "Audit trail entries cannot be modified": "Agäng am Auditprotokoll kënnen net geännert ginn",
+        "Audit trail not found": "Auditprotokoll net fonnt",
+        "identifier parameter is required": "De Parameter identifier ass obligatoresch",
+        "Invalid register ID. Must be numeric.": "Ongëlteg Register-ID. Se muss numeresch sinn.",
+        "Invalid schema ID. Must be numeric.": "Ongëlteg Schema-ID. Se muss numeresch sinn.",
+        "Invalid input. \"uuids\" array is required.": "Ongëltegen Input. D'Array \"uuids\" ass obligatoresch.",
+        "Invalid input. \"objects\" array is required.": "Ongëltegen Input. D'Array \"objects\" ass obligatoresch.",
+        "User does not have permission to bulk-write objects on this schema": "De Benotzer däerf an dësem Schema keng Objeten am Bulk schreiwen",
+        "Deleting every object of a schema or register is for administrators.": "All Objete vun engem Schema oder Register läschen ass fir Administrateuren.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Gestreamte Bulk-Späicherunge sinn fir Administrateuren. Schéckt de Paket ouni \"stream\".",
+        "No such bulk job": "Kee sou e Bulk-Job",
+        "Object is not deleted": "Den Objet ass net geläscht",
+        "User does not have permission to restore this object": "De Benotzer däerf dësen Objet net restauréieren",
+        "No object IDs provided": "Keng Objet-IDen uginn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

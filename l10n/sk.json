@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Vyžaduje sa dôvod právneho pozastavenia",
         "A reason for releasing the legal hold is required": "Vyžaduje sa dôvod zrušenia právneho pozastavenia",
         "objectId or schemaId is required": "objectId alebo schemaId je povinné",
-        "registerId is required for a schema-wide legal hold": "Na právne pozastavenie celej schémy sa vyžaduje registerId"
+        "registerId is required for a schema-wide legal hold": "Na právne pozastavenie celej schémy sa vyžaduje registerId",
+        "Audit trail entries cannot be deleted": "Záznamy auditnej stopy nemožno mazať",
+        "Audit trail entries cannot be modified": "Záznamy auditnej stopy nemožno meniť",
+        "Audit trail not found": "Auditná stopa sa nenašla",
+        "identifier parameter is required": "Parameter identifier je povinný",
+        "Invalid register ID. Must be numeric.": "Neplatné ID registra. Musí to byť číslo.",
+        "Invalid schema ID. Must be numeric.": "Neplatné ID schémy. Musí to byť číslo.",
+        "Invalid input. \"uuids\" array is required.": "Neplatný vstup. Vyžaduje sa pole \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Neplatný vstup. Vyžaduje sa pole \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Používateľ nemá oprávnenie hromadne zapisovať objekty v tejto schéme",
+        "Deleting every object of a schema or register is for administrators.": "Mazanie všetkých objektov schémy alebo registra je pre správcov.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Prúdové hromadné ukladanie je pre správcov. Pošlite dávku bez \"stream\".",
+        "No such bulk job": "Taká hromadná úloha neexistuje",
+        "Object is not deleted": "Objekt nie je vymazaný",
+        "User does not have permission to restore this object": "Používateľ nemá oprávnenie obnoviť tento objekt",
+        "No object IDs provided": "Neboli zadané žiadne ID objektov"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {
