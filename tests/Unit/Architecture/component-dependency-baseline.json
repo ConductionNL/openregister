@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "c606b3c280d5",
+ "generated_on": "677c97a235f8",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -269,7 +269,6 @@
   "lib/Controller/AnalyticsLinksController.php -> lib/Controller/Support/LinkedSourceActions.php",
   "lib/Controller/AnalyticsLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/AnalyticsLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
-  "lib/Controller/ApiCallersController.php -> lib/Service/ApiVersion/ApiVersionCatalogueInterface.php",
   "lib/Controller/ArchivalController.php -> lib/Db/AuditTrail/ObjectAuditEvent.php",
   "lib/Controller/ArchivalController.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Controller/ArchivalController.php -> lib/Db/MagicMapperInterface.php",
@@ -399,7 +398,6 @@
   "lib/Controller/Support/AgentsControllerServices.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/Support/AnonymisationBackendControllerServices.php -> lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/ApiCallersControllerServices.php -> lib/Controller/Support/ControllerSession.php",
-  "lib/Controller/Support/ApiCallersControllerServices.php -> lib/Service/ApiVersion/ApiVersionCatalogueInterface.php",
   "lib/Controller/Support/ArchivalControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/ArchivalMappers.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/Support/AuditQueryControllerServices.php -> lib/Controller/Support/SessionPrincipal.php",
