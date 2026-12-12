@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.063821, 0.001317, 0.0], "unit_interfacing": [0.037937, 0.002569, 0.0], "unit_size": [0.051703, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.075012, 0.001177, 0.0], "unit_interfacing": [0.107679, 0.011928, 0.00205], "unit_size": [0.211718, 0.022236, 0.000143]},
+  "php": {"unit_complexity": [0.074725, 0.001121, 0.0], "unit_interfacing": [0.107634, 0.011889, 0.002049], "unit_size": [0.211514, 0.022163, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.036896, 0.00129, 0.0], "unit_interfacing": [0.004836, 0.0, 0.0], "unit_size": [0.068957, 0.0, 0.0]}
  },
@@ -8241,12 +8241,12 @@
   "lib/Service/RecordTemplate/TemplateChange.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "9f6ad0df31d9"},
   "lib/Service/RecordTemplate/TemplateListOptions.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "32214c4252cc"},
   "lib/Service/RecordUpdate.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "35dac5b5f1d4"},
-  "lib/Service/RedactionPolicy/AlwaysMatchOverride.php": {"c": [25, 25, 0], "i": [25, 25, 0], "lang": "php", "loc": 47, "s": [25, 0, 0], "sha": "0763c2927bd8"},
+  "lib/Service/RedactionPolicy/AlwaysMatchOverride.php": {"c": [0, 0, 0], "i": [8, 8, 0], "lang": "php", "loc": 64, "s": [0, 0, 0], "sha": "55dccb7bc067"},
   "lib/Service/RedactionPolicy/DetectionPatternRunner.php": {"c": [16, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 74, "s": [32, 0, 0], "sha": "85e03b4204e8"},
   "lib/Service/RedactionPolicy/DetectionPatternSourceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "87fddf0cc635"},
   "lib/Service/RedactionPolicy/DetectionPatternValidator.php": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 52, "s": [0, 0, 0], "sha": "9c74578d3e08"},
   "lib/Service/RedactionPolicy/DetectionPolicy.php": {"c": [63, 0, 0], "i": [76, 0, 0], "lang": "php", "loc": 121, "s": [90, 34, 0], "sha": "12e10a427751"},
-  "lib/Service/RedactionPolicy/FilinqPolicyImporter.php": {"c": [101, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 183, "s": [126, 32, 0], "sha": "f4fad8ba55e5"},
+  "lib/Service/RedactionPolicy/FilinqPolicyImporter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 195, "s": [66, 0, 0], "sha": "b06d91763855"},
   "lib/Service/RedactionPolicy/ObjectTermRuleSource.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 42, "s": [22, 0, 0], "sha": "291825bfe4a4"},
   "lib/Service/RedactionPolicy/PolicyIndex.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 50, "s": [0, 0, 0], "sha": "45e1ebe3be41"},
   "lib/Service/RedactionPolicy/PolicyIndexCache.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 44, "s": [0, 0, 0], "sha": "8c53e3e8c0d4"},
