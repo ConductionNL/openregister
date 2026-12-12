@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf
+ * @package  OCA\OpenRegister\Tests\Unit\Support\Pdf
  * @author   Conduction Development Team <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.OpenRegister.app
@@ -18,14 +18,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
+namespace OCA\OpenRegister\Tests\Unit\Support\Pdf;
 
 use ddn\sapp\PDFDoc;
-use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
+use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
+ * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  */
 class PdfPageTreeGuardTest extends TestCase {
 
