@@ -3865,7 +3865,14 @@
         "Failed to list webhooks": "Impossibile elencare i webhook",
         "Failed to retrieve webhook logs": "Impossibile recuperare i log dei webhook",
         "Configuration is not from a remote source": "La configurazione non proviene da una fonte remota",
-        "Configuration has no source URL": "La configurazione non ha un URL di origine"
+        "Configuration has no source URL": "La configurazione non ha un URL di origine",
+        "Too many requests": "Troppe richieste",
+        "resolutions must be a list of {recordId, action}": "resolutions deve essere un elenco di {recordId, action}",
+        "This source has no such record": "Questa fonte non ha un record simile",
+        "No OAuth authorization server is configured for the MCP endpoint": "Nessun server di autorizzazione OAuth è configurato per l'endpoint MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Caricamento rifiutato: impossibile analizzare il membro dell'archivio \"%s\" (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Caricamento rifiutato: malware trovato in \"%s\" (%s)",
+        "No %s token provided": "Nessun token %s fornito"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

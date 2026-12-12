@@ -3865,7 +3865,14 @@
         "Failed to list webhooks": "Izlistavanje webhookova nije uspjelo",
         "Failed to retrieve webhook logs": "Preuzimanje zapisnika webhookova nije uspjelo",
         "Configuration is not from a remote source": "Konfiguracija ne potiče iz udaljenog izvora",
-        "Configuration has no source URL": "Konfiguracija nema izvorni URL"
+        "Configuration has no source URL": "Konfiguracija nema izvorni URL",
+        "Too many requests": "Previše zahtjeva",
+        "resolutions must be a list of {recordId, action}": "resolutions mora biti lista {recordId, action}",
+        "This source has no such record": "Ovaj izvor nema takav zapis",
+        "No OAuth authorization server is configured for the MCP endpoint": "Za MCP krajnju tačku nije konfigurisan OAuth server za autorizaciju",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Otpremanje odbijeno: član arhive \"%s\" nije bilo moguće skenirati (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Otpremanje odbijeno: pronađen zlonamjerni softver u \"%s\" (%s)",
+        "No %s token provided": "Nije naveden %s token"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

@@ -3868,7 +3868,14 @@
         "Failed to list webhooks": "Webhooky sa nepodarilo vypísať",
         "Failed to retrieve webhook logs": "Záznamy webhookov sa nepodarilo načítať",
         "Configuration is not from a remote source": "Konfigurácia nepochádza zo vzdialeného zdroja",
-        "Configuration has no source URL": "Konfigurácia nemá zdrojovú URL"
+        "Configuration has no source URL": "Konfigurácia nemá zdrojovú URL",
+        "Too many requests": "Príliš veľa požiadaviek",
+        "resolutions must be a list of {recordId, action}": "resolutions musí byť zoznam {recordId, action}",
+        "This source has no such record": "Tento zdroj taký záznam nemá",
+        "No OAuth authorization server is configured for the MCP endpoint": "Pre koncový bod MCP nie je nastavený žiadny autorizačný server OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Nahranie odmietnuté: položku archívu „%s“ nebolo možné skontrolovať (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Nahranie odmietnuté: v „%s“ sa našiel malvér (%s)",
+        "No %s token provided": "Nebol zadaný token %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

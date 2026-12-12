@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Набројувањето на webhook-овите не успеа",
         "Failed to retrieve webhook logs": "Преземањето на дневниците на webhook-овите не успеа",
         "Configuration is not from a remote source": "Конфигурацијата не потекнува од оддалечен извор",
-        "Configuration has no source URL": "Конфигурацијата нема изворен URL"
+        "Configuration has no source URL": "Конфигурацијата нема изворен URL",
+        "Too many requests": "Премногу барања",
+        "resolutions must be a list of {recordId, action}": "resolutions мора да биде листа од {recordId, action}",
+        "This source has no such record": "Овој извор нема таков запис",
+        "No OAuth authorization server is configured for the MCP endpoint": "За MCP крајната точка не е конфигуриран OAuth сервер за авторизација",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Прикачувањето е одбиено: членот на архивата „%s“ не можеше да се скенира (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Прикачувањето е одбиено: пронајден е малициозен софтвер во „%s“ (%s)",
+        "No %s token provided": "Не е наведен %s токен"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

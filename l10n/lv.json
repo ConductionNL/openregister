@@ -3865,7 +3865,14 @@
         "Failed to list webhooks": "Neizdevās uzskaitīt tīmekļa āķus",
         "Failed to retrieve webhook logs": "Neizdevās iegūt tīmekļa āķu žurnālus",
         "Configuration is not from a remote source": "Konfigurācija nav no attāla avota",
-        "Configuration has no source URL": "Konfigurācijai nav avota URL"
+        "Configuration has no source URL": "Konfigurācijai nav avota URL",
+        "Too many requests": "Pārāk daudz pieprasījumu",
+        "resolutions must be a list of {recordId, action}": "resolutions jābūt sarakstam ar {recordId, action}",
+        "This source has no such record": "Šim avotam nav šāda ieraksta",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP galapunktam nav konfigurēts OAuth autorizācijas serveris",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Augšupielāde noraidīta: arhīva dalībnieku \"%s\" nevarēja skenēt (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Augšupielāde noraidīta: failā \"%s\" atrasta ļaunprogrammatūra (%s)",
+        "No %s token provided": "Nav norādīts %s marķieris"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

@@ -3868,7 +3868,14 @@
         "Failed to list webhooks": "Spletnih kljuk ni bilo mogoče našteti",
         "Failed to retrieve webhook logs": "Dnevnikov spletnih kljuk ni bilo mogoče pridobiti",
         "Configuration is not from a remote source": "Konfiguracija ne izvira iz oddaljenega vira",
-        "Configuration has no source URL": "Konfiguracija nima izvornega URL-ja"
+        "Configuration has no source URL": "Konfiguracija nima izvornega URL-ja",
+        "Too many requests": "Preveč zahtev",
+        "resolutions must be a list of {recordId, action}": "resolutions mora biti seznam {recordId, action}",
+        "This source has no such record": "Ta vir nima takega zapisa",
+        "No OAuth authorization server is configured for the MCP endpoint": "Za končno točko MCP ni nastavljen noben strežnik za avtorizacijo OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Nalaganje zavrnjeno: člana arhiva »%s« ni bilo mogoče pregledati (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Nalaganje zavrnjeno: v »%s« je bila najdena zlonamerna programska oprema (%s)",
+        "No %s token provided": "Žeton %s ni bil podan"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {
