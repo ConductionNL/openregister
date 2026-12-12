@@ -390,6 +390,7 @@ class MagicSearchHandler {
 	 *                                                           passes it
 	 * @param TextSearchConfiguration|null $textSearch The configuration an operator-free `_search` is also matched with
 	 *                                                 on PostgreSQL (stemmed); none keeps the substring match alone
+	 * @param \OCP\ICache|null            $probeCache Keeps the catalogue probes' present answers across requests; null asks every request
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) All parameters are DI-injected dependencies
 	 */
@@ -407,6 +408,7 @@ class MagicSearchHandler {
 		private readonly ?IAppConfig $appConfig = null,
 		private readonly ?PropertySearchProfileInterface $searchProfile = null,
 		private readonly ?TextSearchConfiguration $textSearch = null,
+		private readonly ?\OCP\ICache $probeCache = null,
 	) {
 		$this->termParser = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
@@ -423,7 +425,7 @@ class MagicSearchHandler {
 	 * @return bool True if pg_trgm is available, false otherwise.
 	 */
 	public function hasPgTrgmExtension(): bool {
-		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger);
+		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
 
 		return $this->trgmProbe->available();
 	}//end hasPgTrgmExtension()
@@ -459,7 +461,7 @@ class MagicSearchHandler {
 				return null;
 			}
 
-			$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
+			$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
 			$folding = $this->unaccentProbe->folding(wanted: true);
 		} catch (\Throwable $e) {
 			return null;

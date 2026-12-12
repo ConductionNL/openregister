@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Exception;
+use OCP\ICache;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -56,14 +57,28 @@ final class MagicUnaccentProbe {
 	private ?string $reason = null;
 
 	/**
+	 * How long a "present" answer is kept across requests, in seconds.
+	 *
+	 * @var int
+	 */
+	public const PRESENT_TTL = 300;
+
+	/**
 	 * Build the probe.
+	 *
+	 * The cache keeps only a "present" answer, for {@see self::PRESENT_TTL}
+	 * seconds, so a search does not ask the catalogue on every request; an
+	 * absent function or extension is asked again each time, so one created
+	 * later is seen at once.
 	 *
 	 * @param IDBConnection   $db     The connection.
 	 * @param LoggerInterface $logger Receives a failed check.
+	 * @param ICache|null     $cache  Keeps a present answer across requests; null asks every request.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly ?ICache $cache = null,
 	) {
 	}//end __construct()
 
@@ -129,11 +144,17 @@ final class MagicUnaccentProbe {
 			return self::REASON_UNSUPPORTED;
 		}
 
+		$cacheKey = 'unaccent_present';
+		if ($this->cache?->get($cacheKey) === true) {
+			return '';
+		}
+
 		try {
 			$stmt = $this->db->prepare(
 				"SELECT COUNT(*) FROM pg_proc WHERE proname = '" . SearchFolding::FOLD_FUNCTION . "'"
 			);
 			if ((int)$stmt->execute()->fetchOne() > 0) {
+				$this->cache?->set($cacheKey, true, self::PRESENT_TTL);
 				return '';
 			}
 		} catch (Exception $e) {
