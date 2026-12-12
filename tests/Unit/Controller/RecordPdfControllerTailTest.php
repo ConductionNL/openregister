@@ -23,6 +23,7 @@ use OCA\OpenRegister\Controller\RecordPdfController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCA\OpenRegister\Service\ExportService;
@@ -72,5 +73,32 @@ final class RecordPdfControllerTailTest extends TestCase {
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$this->assertStringContainsString('filename=zaak-42-a.pdf', $response->getHeaders()['Content-Disposition']);
+	}
+
+	/**
+	 * An unknown register answers 404 and is not logged as a failed export.
+	 */
+	public function testAnUnknownRegisterIs404WithoutAnErrorLog(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('setRegister')->willThrowException(new RegisterNotFoundException('elders'));
+		$objects->expects($this->never())->method('find');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$controller = new RecordPdfController(
+			request: $this->createMock(IRequest::class),
+			userSession: $session,
+			objectService: $objects,
+			exportService: $this->createMock(ExportService::class),
+			exportGate: $this->createMock(ExportGateInterface::class),
+			logger: $logger
+		);
+
+		$response = $controller->show(register: 'elders', schema: 'zaak', id: 'uuid-42');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Record not found'], $response->getData());
 	}
 }
