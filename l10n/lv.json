@@ -3881,7 +3881,10 @@
         "Failed to generate import template: %s": "Neizdevās izveidot importa veidni: %s",
         "URL is not allowed: %s": "URL nav atļauts: %s",
         "The view cannot be shared this way: %s": "Skatu nevar kopīgot šādā veidā: %s",
-        "You may not change these fields on this view: %s": "Jūs nedrīkstat mainīt šos šī skata laukus: %s"
+        "You may not change these fields on this view: %s": "Jūs nedrīkstat mainīt šos šī skata laukus: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts jābūt { register, schema, filter? } ierakstu masīvam",
+        "object query param must be in the form {register}/{schema}/{id}": "Vaicājuma parametram object jābūt formā {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET izsaukums uz URL neizdevās: %s %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

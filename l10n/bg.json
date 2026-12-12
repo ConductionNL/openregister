@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Шаблонът за импорт не можа да бъде създаден: %s",
         "URL is not allowed: %s": "URL адресът не е разрешен: %s",
         "The view cannot be shared this way: %s": "Изгледът не може да бъде споделен по този начин: %s",
-        "You may not change these fields on this view: %s": "Не можете да променяте тези полета на този изглед: %s"
+        "You may not change these fields on this view: %s": "Не можете да променяте тези полета на този изглед: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts трябва да е масив от записи { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Параметърът на заявката object трябва да е във вида {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET извикването към URL адреса не успя: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -825,7 +825,6 @@ SHALL NOT fire a schema webhook. A real change SHALL still do all three.
 - **GIVEN** the stored `lead` schema
 - **WHEN** an import adds the property `stage`
 - **THEN** exactly one `SchemaUpdatedEvent` is dispatched, carrying the old and the new schema
-- @e2e exclude {covered by SchemaMapperUpdateEventTest}
 
 ### Requirement: An import of an unchanged schema still installs what it declares
 
@@ -847,7 +846,6 @@ run them again.
 - **GIVEN** an import whose save dispatched a `SchemaUpdatedEvent`
 - **WHEN** the import finishes
 - **THEN** the import itself installs nothing, because the listeners already did
-- @e2e exclude {covered by ImportHandlerUnchangedSchemaInstallsTest}
 
 ### Requirement: Object CRUD fires object events only
 
@@ -873,7 +871,6 @@ locale map unchanged.
 - **GIVEN** a lead whose translatable `title` is stored as `{"nl": "[Demo] Webshop"}`
 - **WHEN** the client PATCHes only `stage`
 - **THEN** the title is still `{"nl": "[Demo] Webshop"}`, not the string `'{"nl":"[Demo] Webshop"}'`
-- @e2e exclude {covered by SchemaTypeConverterTest::testAnUntouchedTranslatablePropertyKeepsItsLocaleMap}
 
 ### Requirement: A deferred listener chunk fits the job argument limit
 
@@ -889,20 +886,17 @@ The listener deferral service SHALL enqueue a buffered chunk as one or more back
 - GIVEN an update whose previous data alone makes its entry longer than the active limit
 - WHEN the buffer is flushed
 - THEN the entry is enqueued without `oldData`, and the log names its uuid and says that conditioned `updated` rules and `calculatedChange` rules are skipped for this object
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnOversizedUpdateIsKeptWithoutItsOldData`
 
 #### Scenario: One entry too large for any job
 - GIVEN three updates of which the middle one is larger than a job may carry
 - WHEN the buffer is flushed
 - THEN all three are enqueued in order, the middle one as a reference to the whole entry stored aside
 - AND the job that runs them gets the whole middle entry back, and the store no longer holds it
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo` and `ActorForwardedJobTest::testAnEntryStoredAsideIsPutBackInItsPlace`
 
 #### Scenario: An entry that cannot be stored aside
 - GIVEN three updates of which the middle one is larger than a job may carry, and the app's data folder refuses the write
 - WHEN the buffer is flushed
 - THEN the other two are enqueued and the log names the uuid of the one left out
-- @e2e exclude pinned by `DeferredChunksFitTheJobLimitTest::testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo`
 
 ### Requirement: Object text extraction in background mode is deferred in chunks
 
@@ -932,21 +926,18 @@ and "A deferred listener chunk fits the job argument limit" in this spec.
 - WHEN one process saves 250 objects one by one
 - THEN 3 chunk jobs MUST be queued, holding objects 1–100, 101–200 and 201–250
 - AND no per-object extraction job MUST be queued
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testObjectsOfOneProcessAreQueuedInChunks`; measured on a rig in openregister#4241
 
 #### Scenario: The chunk size is configurable
 
 - GIVEN `textExtractionChunkSize` set to 25
 - WHEN one process saves 60 objects
 - THEN 3 chunk jobs MUST be queued, holding 25, 25 and 10 objects
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheChunkSizeIsTheAppConfig`
 
 #### Scenario: An invalid chunk size falls back to the default
 
 - GIVEN `textExtractionChunkSize` set to 0
 - WHEN one process saves 150 objects
 - THEN 2 chunk jobs MUST be queued, holding 100 and 50 objects
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnInvalidChunkSizeFallsBackToTheDefault`
 
 #### Scenario: A chunk of 100 fits the smallest job argument limit
 
@@ -954,14 +945,12 @@ and "A deferred listener chunk fits the job argument limit" in this spec.
 - WHEN the buffer is flushed
 - THEN one job MUST be queued
 - AND its JSON argument MUST be at most 4,000 characters
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAChunkOfOneHundredFitsTheSmallestJobArgumentLimit`
 
 #### Scenario: An object saved twice within one chunk is queued once
 
 - GIVEN one process that creates object 7 and then updates it
 - WHEN the buffer is flushed
 - THEN one chunk job MUST be queued, holding object 7 once
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testAnObjectSavedTwiceWithinOneChunkIsQueuedOnce`
 
 #### Scenario: A failure on one object does not stop the chunk
 
@@ -969,14 +958,12 @@ and "A deferred listener chunk fits the job argument limit" in this spec.
 - WHEN the job runs
 - THEN objects 1, 2 and 3 MUST each be attempted once, in that order
 - AND the failure MUST be logged with the object id
-- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testAFailureOnOneObjectDoesNotStopTheChunk`
 
 #### Scenario: Object extraction switched off makes a chunk a no-op
 
 - GIVEN `objectManagement.objectExtractionMode` set to `none`
 - WHEN a chunk job runs
 - THEN no object MUST be extracted
-- @e2e exclude pinned by `ObjectTextExtractionChunkJobTest::testNothingIsExtractedWhenObjectExtractionIsOff`
 
 #### Scenario: The kill switch restores one job per object
 
@@ -984,7 +971,6 @@ and "A deferred listener chunk fits the job argument limit" in this spec.
 - WHEN one process saves 5 objects
 - THEN 5 per-object extraction jobs MUST be queued
 - AND no chunk job MUST be queued
-- @e2e exclude pinned by `ObjectTextExtractionInChunksTest::testTheKillSwitchQueuesOneJobPerObject`
 
 ### Requirement: Post-event object listeners MUST defer heavy work through the existing deferral contract
 

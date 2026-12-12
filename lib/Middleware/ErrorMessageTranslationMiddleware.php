@@ -164,6 +164,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'URL is not allowed: %s',
 		'The view cannot be shared this way: %s',
 		'You may not change these fields on this view: %s',
+		'Failed to do a GET api-call on url: %s %s',
 	];
 
 	/**

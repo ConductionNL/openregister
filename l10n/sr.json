@@ -3881,7 +3881,10 @@
         "Failed to generate import template: %s": "Прављење шаблона за увоз није успело: %s",
         "URL is not allowed: %s": "URL није дозвољен: %s",
         "The view cannot be shared this way: %s": "Приказ не може да се дели на овај начин: %s",
-        "You may not change these fields on this view: %s": "Не смете да мењате ова поља овог приказа: %s"
+        "You may not change these fields on this view: %s": "Не смете да мењате ова поља овог приказа: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts мора бити низ уноса { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Параметар упита object мора имати облик {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET позив на URL није успео: %s %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

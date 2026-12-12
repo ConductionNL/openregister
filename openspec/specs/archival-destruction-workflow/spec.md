@@ -368,7 +368,6 @@ be read as one hold owned by `openregister:manual`.
 - **WHEN** the audit's hold is released with its owner key
 - **THEN** the object MUST still have an active legal hold with the lawsuit's reason
 - **AND** `history` MUST hold exactly the released audit hold with its release reason
-- @e2e exclude covered by LegalHoldPerMatterTest (real LegalHoldService over a real ObjectEntity)
 
 #### Scenario: a stored single-slot hold stays valid
 
@@ -376,7 +375,6 @@ be read as one hold owned by `openregister:manual`.
 - **WHEN** a matter places and then releases its own hold
 - **THEN** the stored hold MUST still be active with its original reason
 - **AND** a release naming no owner MUST lift it
-- @e2e exclude covered by LegalHoldPerMatterTest
 
 ### Requirement: Another app can create a destruction list for objects OpenRegister finds eligible
 
@@ -388,14 +386,12 @@ be read as one hold owned by `openregister:manual`.
 - **WHEN** an archivist posts both uuids
 - **THEN** the response is 201 and the stored list holds only the object without a hold
 - **AND** `refused` names the held object with reason `legal_hold`
-- @e2e exclude {asserted over the real RetentionService in tests/Unit/Service/Archival/DestructionListCreatorTest.php}
 
 #### Scenario: nothing eligible creates nothing
 
 - **GIVEN** an object nominated to be kept
 - **WHEN** its uuid is posted
 - **THEN** the response is 422, no list is saved, and `refused` names it with reason `not_nominated_for_destruction`
-- @e2e exclude {asserted in tests/Unit/Service/Archival/DestructionListCreatorTest.php and tests/Unit/Controller/ArchivalCertificatesTest.php}
 
 ### Requirement: The certificates route returns the stored destruction certificates
 
@@ -406,7 +402,6 @@ be read as one hold owned by `openregister:manual`.
 - **GIVEN** an executed destruction list whose `certificateUuid` points at a stored `verklaring_van_vernietiging`
 - **WHEN** an archivist reads the certificates
 - **THEN** the result holds that certificate with its `destructionListUuid` and `totalDestroyed`
-- @e2e exclude {asserted over the real DestructionListRepository in tests/Unit/Controller/ArchivalCertificatesTest.php}
 
 ### Requirement: An app's register import can ship selectielijst categories
 
@@ -417,14 +412,12 @@ An app's register import SHALL accept `components.selectionLists` entries with `
 - **GIVEN** an app import carrying category `2.1` with action `vernietigen` and 10 retention years
 - **WHEN** the import runs twice
 - **THEN** exactly one selectielijst row exists for `2.1`, with `bewaartermijn` `P10Y`, and the second run reports it unchanged
-- @e2e exclude {asserted in tests/Unit/Service/Archival/SelectionListSeederTest.php}
 
 #### Scenario: a category shipped by an app drives retention
 
 - **GIVEN** the row written for category `2.1`
 - **WHEN** retention resolves a schema whose `archive.classification` is `2.1`
 - **THEN** it applies `vernietigen` and `P10Y`
-- @e2e exclude {asserted with the real SelectielijstResolver in tests/Unit/Service/Archival/SelectionListSeederTest.php}
 
 ### Requirement: The selectielijst category is declared on the schema and can be overridden per object
 
@@ -435,21 +428,18 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** a schema with `archive.classification` `1.1` and `classificationProperty` `selectielijstCategorie`
 - **WHEN** an object is created without a value for `selectielijstCategorie`
 - **THEN** its `retention.classification` is `1.1` and its retention period is row `1.1`'s
-- @e2e exclude {asserted over the real SelectielijstResolver in tests/Unit/Service/RetentionClassificationOverrideTest.php}
 
 #### Scenario: an object with an override takes its own category
 
 - **GIVEN** the same schema and a selectielijst holding rows `1.1` (P5Y, destroy) and `2.3` (P20Y, retain)
 - **WHEN** an object is created with `selectielijstCategorie` `2.3`
 - **THEN** its `retention.classification` is `2.3`, its nomination and retention period are row `2.3`'s, and the nomination at its terminal state names row `2.3`
-- @e2e exclude {asserted in tests/Unit/Service/RetentionClassificationOverrideTest.php and tests/Unit/Service/Archival/ArchivalNominationServiceTest.php}
 
 #### Scenario: an invalid category is refused
 
 - **GIVEN** the same schema
 - **WHEN** an object is saved with `selectielijstCategorie` `9.9`, which no selectielijst row has
 - **THEN** the save is refused with a validation error naming `9.9`
-- @e2e exclude {asserted in tests/Unit/Service/RetentionClassificationOverrideTest.php}
 
 #### Scenario: routing reads the effective category
 
@@ -457,7 +447,6 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **WHEN** it is updated with `selectielijstCategorie` `2.3`
 - **THEN** its `retention.classification`, nomination and action date are re-derived from row `2.3`, which is what the destruction sweep and the destruction certificate read
 - **AND** the same change on an object already nominated at its terminal state is refused with 409
-- @e2e exclude {asserted in tests/Unit/Service/RetentionClassificationOverrideTest.php}
 
 ### Requirement: An archivist sets one record's selectielijst category through the API
 
@@ -469,20 +458,17 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **WHEN** an archivist sends `{"classification": "2.3", "reason": "besluit 12"}`
 - **THEN** the answer is 200 with the category and the new nomination, which names row `2.3` and trigger `reclassify`
 - **AND** the record's retention holds `classificationAssignment.classification` `2.3`, a later nomination at its terminal state still names row `2.3`, and the audit trail has `archival.classification_changed` with the reason
-- @e2e exclude {asserted in tests/Unit/Controller/ArchivalClassifyTest.php and tests/Unit/Service/Archival/ArchivalNominationServiceTest.php}
 
 #### Scenario: what is refused
 
 - **WHEN** the caller is not an archivist or admin (403), is not signed in (401), sends no reason (400), sends a category that is not text (400), names a record that does not exist (404), or names a category without a selectielijst row (400, naming it)
 - **THEN** nothing is written
 - **AND** a record whose schema declares no archiving answers 409 and keeps its retention block as it was
-- @e2e exclude {asserted in tests/Unit/Controller/ArchivalClassifyTest.php}
 
 #### Scenario: removing the assignment
 
 - **WHEN** an archivist sends `{"classification": null, "reason": "teruggedraaid"}`
 - **THEN** the assignment is removed and the nomination is derived again from the record's override property or the schema's category
-- @e2e exclude {asserted in tests/Unit/Service/Archival/ArchivalNominationServiceTest.php}
 
 ### Requirement: An archivist lists the records under an active legal hold
 
@@ -498,14 +484,12 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 `GET /api/archival/overview` SHALL answer, for an archivist or an admin, `counts` (`destructionLists`, `awaitingApproval`, `legalHolds`, `transfers`, `selectionListVersions`), `destructionLists` (each with `uuid`, `title`, `summary`, `createdBy`, `createdByName`, `status`, `statusLabel`, `entryCount`, `excludedCount`), `legalHolds` (each record with an active hold: `uuid`, `title`, `reason`, `placedBy`, `placedDate`) with `legalHoldsTruncated`, `heldOffLists` (the records left off the open lists), `transfers`, `edepot` (the last completed transfer, its record count and package format, and the last failed attempt) and `selectionList` (the version in force and its category count). It SHALL refuse anybody else with 403 and an anonymous caller with 401. When no destruction list register is configured it SHALL say so with `configured: false` rather than answer an empty list.
 
 #### Scenario: an archivist reads the overview
-<!-- @e2e exclude Needs an archivist account and seeded lists; covered by PHPUnit ArchivalOverviewServiceTest and ArchivalOverviewControllerTest. -->
 
 - **GIVEN** two destruction lists, one in review and one completed, and one record with an active legal hold
 - **WHEN** an archivist calls `GET /api/archival/overview`
 - **THEN** `counts.destructionLists` is 2, `counts.awaitingApproval` is 1, `counts.legalHolds` is 1 and each list carries a title and a translated status
 
 #### Scenario: somebody who is not an archivist is refused
-<!-- @e2e exclude Role check; covered by PHPUnit ArchivalOverviewControllerTest::testANonArchivistIsRefused. -->
 
 - **GIVEN** a signed-in user outside the `archivaris` group who is not an admin
 - **WHEN** they call `GET /api/archival/overview`
@@ -516,7 +500,6 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 OpenRegister SHALL declare a page `Archival` at `/archival`, in the Administration menu group, as board `OrArchivering` draws it: a header with the primary action, tabs for destruction lists, legal holds, e-Depot transfers and the selection list, a notice for records held off a list, and fact cards for the e-Depot and the selection list. Every widget SHALL read `GET /api/archival/overview`; approve and reject on a destruction list SHALL call the existing approve and reject endpoints.
 
 #### Scenario: the page is in the menu and reads the overview
-<!-- @e2e exclude Manifest declaration; covered by vitest src/tests/archival-overview-page.spec.js. -->
 
 - **GIVEN** the merged manifest
 - **WHEN** the navigation is built
@@ -527,14 +510,12 @@ OpenRegister SHALL declare a page `Archival` at `/archival`, in the Administrati
 `POST /api/archival/destruction-lists/draw-up` SHALL draw up a destruction list now from every record the daily destruction sweep would put on one (eligible today and not on an open list), through the same creator as `POST /api/archival/destruction-lists`. It SHALL answer 201 with the list's `uuid`, `status` and `entryCount`, 422 when nothing may be destroyed now, 409 when no destruction list register is configured, and refuse anybody but an archivist or an admin. The page's primary action "Create destruction list" SHALL call it.
 
 #### Scenario: an archivist draws up a list
-<!-- @e2e exclude Needs records past their disposal date; covered by PHPUnit ArchivalOverviewServiceTest::testDrawingUpAListNamesEveryEligibleRecord and ArchivalOverviewControllerTest. -->
 
 - **GIVEN** two records past their disposal date, one of them already on an open list
 - **WHEN** an archivist presses "Create destruction list"
 - **THEN** a list is drawn up holding the other record, and the page reads again
 
 #### Scenario: nothing is eligible
-<!-- @e2e exclude Covered by PHPUnit ArchivalOverviewControllerTest::testNothingEligibleIsA422. -->
 
 - **GIVEN** no record past its disposal date
 - **WHEN** an archivist presses "Create destruction list"
@@ -555,14 +536,12 @@ When a destruction list is created, each entry SHALL carry `linkConflicts`: the 
 - **GIVEN** a sub-case whose schema derives its brondatum with method `hoofdzaak` from the case on the list, and which is not on the list itself
 - **WHEN** a records officer reads the list
 - **THEN** the case's entry carries a conflict of kind `linked-derives-date-from-this` naming the sub-case
-- @e2e exclude {not in tests/e2e/ci/destruction-linked-conflict.spec.ts, which covers the kept-permanently path; covered by LinkedRetentionConflictFinderTest}
 
 #### Scenario: records destroyed together do not warn about each other
 
 - **GIVEN** a case and its only linked document on the same destruction list, with the same archive date
 - **WHEN** a records officer reads the list
 - **THEN** neither entry carries a conflict about the other
-- @e2e exclude {specified only; task 1.1 covers it in tests/Unit/Service/Archival/LinkedRetentionConflictFinderTest.php}
 
 ### Requirement: Conflicts are current when a reviewer reads them
 
@@ -598,4 +577,3 @@ When a destruction list is created, each entry SHALL carry `linkConflicts`: the 
 - **GIVEN** the same entry
 - **WHEN** the records officer answers `retain` with a new date and a reason
 - **THEN** the answer is recorded without `acknowledgeConflicts`
-- @e2e exclude {specified only; task 3.1 covers it in tests/Unit/Service/Archival/DestructionReviewConflictTest.php}

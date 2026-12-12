@@ -69,4 +69,3 @@ type default.
 - **GIVEN** a file whose only detected entity is a `LICENSE_PLATE`
 - **WHEN** its risk level is computed and shown in the Files sidebar
 - **THEN** the risk level is `medium`
-- @e2e exclude {specified only; task 2.1 adds the RiskLevelServiceTest case, task 4.1 adds tests/e2e/ci/licence-plate-detection.spec.ts}

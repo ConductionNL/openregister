@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Nem sikerült létrehozni az importsablont: %s",
         "URL is not allowed: %s": "Az URL nem engedélyezett: %s",
         "The view cannot be shared this way: %s": "A nézet így nem osztható meg: %s",
-        "You may not change these fields on this view: %s": "Ennek a nézetnek ezeket a mezőit nem módosíthatja: %s"
+        "You may not change these fields on this view: %s": "Ennek a nézetnek ezeket a mezőit nem módosíthatja: %s",
+        "counts must be an array of { register, schema, filter? } entries": "A counts értékének { register, schema, filter? } bejegyzésekből álló tömbnek kell lennie",
+        "object query param must be in the form {register}/{schema}/{id}": "Az object lekérdezési paraméternek {register}/{schema}/{id} alakúnak kell lennie",
+        "Failed to do a GET api-call on url: %s %s": "Nem sikerült a GET-hívás az URL-re: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

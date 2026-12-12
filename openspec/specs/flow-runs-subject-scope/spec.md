@@ -59,7 +59,6 @@ contain.
 - **GIVEN** live runs across several subjects in the caller's organisation
 - **WHEN** the live runs are read without `subject`
 - **THEN** the result MUST equal the unfiltered org-scoped read
-- @e2e exclude regression covered by the existing active-runs tests
 
 ### Requirement: A completed-runs read answers what already ran on this subject
 
@@ -93,7 +92,6 @@ identically.
 - **WHEN** the completed-runs read is requested without a subject
 - **THEN** the request MUST be refused with an error naming the missing
   parameter
-- @e2e exclude covered by controller unit tests
 
 #### Scenario: A failed run is history too
 
@@ -125,11 +123,9 @@ deep link to it.
 - **WHEN** the subject-filtered live runs are read
 - **THEN** its row MUST carry uuid, flow name, step, status and the
   started-at timestamp
-- @e2e exclude covered by controller unit tests over the summarised shape
 
 #### Scenario: The row stays light
 
 - **GIVEN** a completed run with items and a step log
 - **WHEN** the completed runs are read for its subject
 - **THEN** its row MUST NOT contain the marking, the items or the step log
-- @e2e exclude covered by controller unit tests over the summarised shape

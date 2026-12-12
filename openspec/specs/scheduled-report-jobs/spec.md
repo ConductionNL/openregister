@@ -132,7 +132,6 @@ When `ExportService` throws `ExportTooLargeException` (or any other exception) d
 - **THEN** `ExportTooLargeException` is caught, `lastStatus` is set to `failed` with a `lastError` mentioning the row count and limit
 - **AND** the owner receives a failure notification
 - **AND** the job does not immediately re-attempt the same report in the same pass
-- @e2e exclude {needs more rows than ExportService::MAX_PDF_EXPORT_ROWS, too many to seed in a browser run; asserted by ScheduledReportServiceRunOneTest::testExportTooLargeMarksFailedAndNotifiesWithoutThrowing}
 
 #### Scenario: One report's failure does not block the others
 - **GIVEN** two enabled, due scheduled reports, A and B, where executing A raises an unexpected exception
@@ -205,14 +204,12 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is written to the owner's Files as a fallback (even though `deliveryMode` is `email` only)
 - **AND** the delivery email is sent without the export attached, its body noting the size and referencing the Files location
 - **AND** `lastStatus` is set to `success`
-- @e2e exclude {needs an export over the 10MB attachment cap, too large to seed in a browser run; asserted by ScheduledReportServiceEmailDeliveryTest::testEmailModeOversizeFallsBackToFilesWithoutAttachment}
 
 #### Scenario: Both-mode oversize export does not double-write Files
 - **GIVEN** a scheduled report with `deliveryMode: "both"` whose rendered export exceeds the 10MB attachment cap
 - **WHEN** the report runs
 - **THEN** the export is written to Files exactly once (by the Files leg; the email leg's fallback is skipped since it was already delivered)
 - **AND** the delivery email is sent without the export attached
-- @e2e exclude {needs an export over the 10MB attachment cap, too large to seed in a browser run; asserted by ScheduledReportServiceEmailDeliveryTest::testBothModeOversizeDoesNotDoubleWriteFiles}
 
 #### Scenario: Email leg failure under both mode is isolated from a successful Files leg
 - **GIVEN** a scheduled report with `deliveryMode: "both"` and `IMailer::send()` throwing (e.g. SMTP unreachable)
@@ -261,14 +258,12 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **GIVEN** a functional administrator on the Connections page at `/settings/connections` with integriq installed
 - **WHEN** they choose "Daily report by e-mail", pick "All administrators" and 07:00, and save
 - **THEN** a scheduled report of kind `connection-health` exists with schedule `daily` and recipients `@admins`
-- @e2e exclude {specified only; task 5.2 adds tests/e2e/ci/connection-report.spec.ts}
 
 #### Scenario: a caseworker cannot create the kind
 
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/scheduled-reports` with `kind` `connection-health`
 - **THEN** the response is 403 and no report is created
-- @e2e exclude {specified only; task 1.1 covers it with a Newman request}
 
 #### Scenario: no integriq, no false all clear
 
@@ -276,7 +271,6 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **WHEN** the report runs
 - **THEN** the run is recorded as failed with "integriq is not installed, so there are no connection rows to report on"
 - **AND** no mail is sent
-- @e2e exclude {specified only; task 2.1 covers it in tests/Unit/Service/Connection/ConnectionHealthReportBuilderTest.php}
 
 ### Requirement: The report says what needs attention and what each source delivered
 
@@ -289,7 +283,6 @@ The connection report mail SHALL list first what needs attention: a connection w
 - **THEN** the administrators receive "Connection report {date}: 2 need attention"
 - **AND** the first part lists the failing synchronization with its message and the `llm` connection with its status message
 - **AND** the runs table shows 24 runs, 22 succeeded and 2 failed for that source, with the attached CSV holding the same rows
-- @e2e exclude {specified only; task 2.2 covers the mail content in tests/Unit/Service/ScheduledReportConnectionHealthRunTest.php}
 
 ### Requirement: A quiet day can stay quiet
 
@@ -300,7 +293,6 @@ With the option `onlyWhenAttention`, a connection report run with nothing needin
 - **GIVEN** a connection report with "Only when something needs attention" on, and a day where every connection is configured and every run succeeded
 - **WHEN** the report runs
 - **THEN** no mail is sent and the run record says nothing needed attention
-- @e2e exclude {specified only; task 2.2 covers it in tests/Unit/Service/ScheduledReportConnectionHealthRunTest.php}
 
 ### Requirement: A report can go to all administrators
 
@@ -311,4 +303,3 @@ A scheduled report's recipients SHALL accept the token `@admins`, which SHALL ex
 - **GIVEN** a connection report addressed to `@admins`, and an administrator added to the `admin` group yesterday
 - **WHEN** the report runs today
 - **THEN** that administrator receives the mail
-- @e2e exclude {specified only; task 3.1 covers it in tests/Unit/Service/ScheduledReportRecipientsTest.php}
