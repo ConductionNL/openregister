@@ -60,6 +60,34 @@ class LensResolver {
 	];
 
 	/**
+	 * The most entries a per-request memo keeps before it starts over.
+	 *
+	 * A web request renders one page; a long-running process (a job, an
+	 * export) may render many, and must neither grow without bound nor keep
+	 * an answer for long.
+	 *
+	 * @var int
+	 */
+	private const MEMO_LIMIT = 256;
+
+	/**
+	 * The referenced objects this request already read, by reference; false when the read failed.
+	 *
+	 * Rows of one page often point at the same record (one besluit behind many
+	 * rows), and the read is a lookup across every object table.
+	 *
+	 * @var array<string, ObjectEntity|false>
+	 */
+	private array $referencedMemo = [];
+
+	/**
+	 * The read verdicts this request already reached, by caller and referenced object.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $verdictMemo = [];
+
+	/**
 	 * Wire the lookups a lens resolves through.
 	 *
 	 * @param LensLookups                $lookups           The object storage and the schema lookup.
@@ -184,22 +212,8 @@ class LensResolver {
 
 		$reference = $target->reference;
 
-		try {
-			// Read the referenced object WITHOUT the access filter, then decide.
-			// A filtered read cannot tell "there is no besluit" from "you may not
-			// see it", and rendering those two the same way is the defect D-3
-			// exists to prevent. Nothing but the one declared property leaves this
-			// method, and only after mayRead() says so.
-			$finder     = $this->objectFinder();
-			$referenced = $finder->find(
-				identifier: $reference,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				sprintf('[LensResolver] Referenced object "%s" could not be read: %s', $reference, $e->getMessage())
-			);
+		$referenced = $this->referenced(reference: $reference);
+		if ($referenced === null) {
 			return null;
 		}
 
@@ -209,6 +223,57 @@ class LensResolver {
 
 		return $this->readPath(data: $referenced->getObject(), path: $target->property);
 	}//end resolveOne()
+
+	/**
+	 * The referenced object, read once per request, or null when it cannot be read.
+	 *
+	 * @param string $reference The reference the lens follows.
+	 *
+	 * @return ObjectEntity|null The referenced object, or null.
+	 */
+	private function referenced(string $reference): ?ObjectEntity {
+		if (array_key_exists($reference, $this->referencedMemo) === false) {
+			if (count($this->referencedMemo) >= self::MEMO_LIMIT) {
+				$this->referencedMemo = [];
+			}
+
+			$this->referencedMemo[$reference] = $this->readReferenced(reference: $reference);
+		}
+
+		$referenced = $this->referencedMemo[$reference];
+		if ($referenced === false) {
+			return null;
+		}
+
+		return $referenced;
+	}//end referenced()
+
+	/**
+	 * Read the referenced object, or false when it cannot be read.
+	 *
+	 * @param string $reference The reference the lens follows.
+	 *
+	 * @return ObjectEntity|false The referenced object, or false.
+	 */
+	private function readReferenced(string $reference): ObjectEntity|false {
+		try {
+			// Read the referenced object WITHOUT the access filter, then decide.
+			// A filtered read cannot tell "there is no besluit" from "you may not
+			// see it", and rendering those two the same way is the defect D-3
+			// exists to prevent. Nothing but the one declared property leaves
+			// resolveOne(), and only after mayRead() says so.
+			return $this->objectFinder()->find(
+				identifier: $reference,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				sprintf('[LensResolver] Referenced object "%s" could not be read: %s', $reference, $e->getMessage())
+			);
+			return false;
+		}
+	}//end readReferenced()
 
 	/**
 	 * Whether the caller may read the referenced object.
@@ -226,6 +291,28 @@ class LensResolver {
 			return true;
 		}
 
+		$userId = $this->userSession->getUser()?->getUID();
+		$key = ($userId ?? '') . '|' . ($referenced->getUuid() ?? spl_object_id($referenced));
+		if (array_key_exists($key, $this->verdictMemo) === false) {
+			if (count($this->verdictMemo) >= self::MEMO_LIMIT) {
+				$this->verdictMemo = [];
+			}
+
+			$this->verdictMemo[$key] = $this->decideRead(referenced: $referenced, userId: $userId);
+		}
+
+		return $this->verdictMemo[$key];
+	}//end mayRead()
+
+	/**
+	 * Run the read check of the referenced object's schema for the caller.
+	 *
+	 * @param ObjectEntity $referenced The referenced object.
+	 * @param string|null  $userId     The caller, null when anonymous.
+	 *
+	 * @return bool True when the caller may read it.
+	 */
+	private function decideRead(ObjectEntity $referenced, ?string $userId): bool {
 		try {
 			$schema = $this->lookups->schemaMapper->find(
 				id: $referenced->getSchema(),
@@ -239,19 +326,13 @@ class LensResolver {
 			return false;
 		}
 
-		$userId = null;
-		$user = $this->userSession->getUser();
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
 		return $this->permissionHandler->hasPermission(
 			ask: (new PermissionAsk(schema: $schema, action: 'read'))
 				->askedBy(userId: $userId, objectOwner: $referenced->getOwner())
 				->about(object: $referenced, register: null),
 			_rbac: true
 		);
-	}//end mayRead()
+	}//end decideRead()
 
 	/**
 	 * The object storage the referenced record is read from.
