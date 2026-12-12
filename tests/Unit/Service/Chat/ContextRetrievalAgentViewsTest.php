@@ -267,4 +267,49 @@ class ContextRetrievalAgentViewsTest extends TestCase {
 		$this->assertSame([], $this->objectUuids(context: $context));
 		$this->assertStringContainsString('memo.pdf', json_encode($context['sources']));
 	}//end testAViewSearchAnsweringACountAdmitsNoObject()
+
+	/**
+	 * An agent without views bounds the search by the views the chat picked.
+	 *
+	 * @return void
+	 */
+	public function testAnAgentWithoutViewsUsesTheChatsViews(): void {
+		$context = $this->retrieve(agent: $this->agent(views: []), selectedViews: ['open-cases']);
+
+		$this->assertSame(['in-view'], $this->objectUuids(context: $context));
+		$this->assertSame(['open-cases'], $this->scopedCalls[0]['views']);
+	}//end testAnAgentWithoutViewsUsesTheChatsViews()
+
+	/**
+	 * A chat picking views the agent holds narrows the search to the views both name.
+	 *
+	 * @return void
+	 */
+	public function testPickedViewsNarrowTheAgentsViews(): void {
+		$context = $this->retrieve(agent: $this->agent(views: ['open-cases', 'archive']), selectedViews: ['other-view', 'open-cases']);
+
+		$this->assertSame(['in-view'], $this->objectUuids(context: $context));
+		$this->assertSame(['open-cases'], $this->scopedCalls[0]['views']);
+	}//end testPickedViewsNarrowTheAgentsViews()
+
+	/**
+	 * An agent with views and no pick in the chat searches all of the agent's views, asking once per uuid.
+	 *
+	 * @return void
+	 */
+	public function testAnUnpickedChatUsesAllAgentViewsAndAsksEachUuidOnce(): void {
+		$vectors = $this->createMock(VectorEmbeddings::class);
+		$vectors->method('semanticSearch')->willReturn(
+			[
+				$this->hit(uuid: 'in-view', title: 'Open case'),
+				$this->hit(uuid: 'in-view', title: 'Open case, second chunk'),
+			]
+		);
+		$this->vectors = $vectors;
+
+		$this->retrieve(agent: $this->agent(views: ['open-cases', 'archive']));
+
+		$this->assertSame(['in-view'], $this->scopedCalls[0]['ids']);
+		$this->assertSame(['open-cases', 'archive'], $this->scopedCalls[0]['views']);
+	}//end testAnUnpickedChatUsesAllAgentViewsAndAsksEachUuidOnce()
 }//end class
