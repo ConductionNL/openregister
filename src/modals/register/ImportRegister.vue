@@ -888,6 +888,11 @@ export default {
 				(status) => {
 					this.heartbeatStatus = status
 				},
+				{
+					includeObjects: this.includeObjects,
+					validation: this.validation,
+					events: this.events,
+				},
 			)
 			const summary = result?.responseData?.summary || result?.summary || null
 			this.importSummary = summary

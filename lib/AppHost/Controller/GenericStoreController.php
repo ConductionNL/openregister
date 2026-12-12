@@ -335,6 +335,9 @@ class GenericStoreController extends Controller {
 	 * @return JSONResponse 200 with a per-component report; 400 bad slug; 403 non-admin; 404 unresolved.
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-must-refuse-every-schema-the-manifest-does-not-allow
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: installRefusal() refuses (403) unless the app's declared install posture admits the caller, and an
+	 *   unenforceable posture is refused, never downgraded; every gate runs before anything is resolved or written.
 	 */
 	#[NoAdminRequired]
 	public function install(string $slug): JSONResponse {
