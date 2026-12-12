@@ -116,6 +116,25 @@ final class MapperEntityEventsTest extends TestCase {
 		);
 	}
 
+	public function testAnApplicationOrSourceInsertedWithoutAUuidGetsOneAndOneWithAUuidKeepsIt(): void {
+		$applications = new ApplicationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$sources = new SourceMapper($this->connection(), $this->tenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
+		$v4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
+
+		$application = $this->given(new Application(), ['organisation' => 'org-1']);
+		$applications->insert($application);
+		$this->assertMatchesRegularExpression($v4, (string)$application->getUuid());
+
+		$source = $this->given(new Source(), ['organisation' => 'org-1']);
+		$sources->insert($source);
+		$this->assertMatchesRegularExpression($v4, (string)$source->getUuid());
+		$this->assertNotSame($application->getUuid(), $source->getUuid());
+
+		$kept = $this->given(new Source(), ['uuid' => 's-1', 'organisation' => 'org-1']);
+		$sources->insert($kept);
+		$this->assertSame('s-1', $kept->getUuid());
+	}
+
 	public function testConfigurationMapperAnnouncesInsertUpdateAndDelete(): void {
 		$mapper = new ConfigurationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
 
