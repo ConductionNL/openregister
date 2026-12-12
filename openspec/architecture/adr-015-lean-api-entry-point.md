@@ -236,6 +236,10 @@ any enable, disable or upgrade, until a normal request records again). Creates h
   objects, so a controller's dependency graph is no longer constructed in full on every request.
 - A lean answer carries `X-OpenRegister-Entry: lean`, so operators and the comparison test can tell which
   entry point answered.
+- Every answer that did not take the minimal boot carries `X-OpenRegister-Lean-Reason: <first failed check>`
+  (`LeanGate::reasonHeader`), so a benchmark or an operator can count why requests fell back: to step 1 (with
+  `X-OpenRegister-Entry: lean`) or to the normal stack (no entry header). The reasons are fixed strings listed
+  in the install guide; the header carries no request data.
 
 ### Out of scope
 
