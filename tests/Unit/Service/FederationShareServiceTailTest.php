@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\Federation\ShareLifetime;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock;
@@ -60,10 +60,10 @@ class FederationShareServiceTailTest extends TestCase {
 
 		$service = new FederationShareService(
 			$mapper,
-			$this->createMock(ShareGrantor::class),
+			$this->createMock(FederationShareGrantorInterface::class),
 			$this->createMock(ISecureRandom::class),
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(ShareCreatorCheck::class),
+			$this->createMock(FederationShareCreatorCheckInterface::class),
 			(new FixedClock($this))->lifetime()
 		);
 

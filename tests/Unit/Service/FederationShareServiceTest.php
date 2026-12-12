@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,7 +45,7 @@ class FederationShareServiceTest extends TestCase {
 	/**
 	 * The grantor mock.
 	 *
-	 * @var ShareGrantor
+	 * @var FederationShareGrantorInterface
 	 */
 	private $grantor;
 
@@ -91,7 +91,7 @@ class FederationShareServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
-		$this->grantor = $this->createMock(ShareGrantor::class);
+		$this->grantor = $this->createMock(FederationShareGrantorInterface::class);
 		$this->refusal = static fn (FederatedShare $share): ?string => null;
 		$this->grantor->method('userId')->willReturn('alice');
 		$this->grantor->method('organisation')->willReturn('org-a');
@@ -111,7 +111,7 @@ class FederationShareServiceTest extends TestCase {
 			$this->grantor,
 			$this->secureRandom,
 			$this->logger,
-			$this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class),
 			(new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()
 		);
 	}//end setUp()
@@ -484,7 +484,7 @@ class FederationShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingOrganisationLookupLeavesNoOrganisation(): void {
-		$grantor = $this->createMock(ShareGrantor::class);
+		$grantor = $this->createMock(FederationShareGrantorInterface::class);
 		$grantor->method('organisation')->willThrowException(new \RuntimeException('down'));
 		$grantor->method('refusal')->willReturn(null);
 		$captured = null;
@@ -494,7 +494,7 @@ class FederationShareServiceTest extends TestCase {
 				return new FederatedShare();
 			}
 		);
-		$service = new FederationShareService($this->shareMapper, $grantor, $this->secureRandom, $this->createMock(LoggerInterface::class), $this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class), (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime());
+		$service = new FederationShareService($this->shareMapper, $grantor, $this->secureRandom, $this->createMock(LoggerInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime());
 
 		$service->createOutgoingShare(['scope' => 'schema', 'schema' => 'zaak', 'permissions' => 'read']);
 

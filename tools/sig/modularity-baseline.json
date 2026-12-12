@@ -466,6 +466,9 @@
   "lib/Kernel/Contracts/Core/ExpressionEvaluatorInterface.php",
   "lib/Kernel/Contracts/Core/FacetResultCacheClearerInterface.php",
   "lib/Kernel/Contracts/Core/FederatedShareInterface.php",
+  "lib/Kernel/Contracts/Core/FederationShareCreatorCheckInterface.php",
+  "lib/Kernel/Contracts/Core/FederationShareGrantorInterface.php",
+  "lib/Kernel/Contracts/Core/FederationShareLifetimeInterface.php",
   "lib/Kernel/Contracts/Core/FieldRulesSourceInterface.php",
   "lib/Kernel/Contracts/Core/FileAccountInterface.php",
   "lib/Kernel/Contracts/Core/FileNodeLookupInterface.php",
@@ -1030,7 +1033,6 @@
   "lib/Service/FailedAttempt.php",
   "lib/Service/Federation/CreatorPropertyFilter.php",
   "lib/Service/Federation/ShareCreatorCheck.php",
-  "lib/Service/Federation/ShareGrantor.php",
   "lib/Service/Federation/ShareGrantorInterface.php",
   "lib/Service/Federation/ShareLifetime.php",
   "lib/Service/File/DangerousFileExtensions.php",
@@ -1283,13 +1285,13 @@
  "exposed_loc": {
   "Compliance": 2250,
   "Configuration": 540,
-  "Core": 24584,
+  "Core": 24497,
   "Files": 279,
   "Integrations": 3138,
   "Kernel": 11493,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 686,
+  "Processes": 687,
   "Search": 669
  },
  "kernel_files": [
@@ -1908,6 +1910,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13583,
- "total_loc": 549978,
+ "total_loc": 549979,
  "violation_degree": 0.0037
 }
