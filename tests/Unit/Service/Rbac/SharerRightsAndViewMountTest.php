@@ -22,6 +22,7 @@ use OCP\Files\Config\IMountProviderCollection;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\Mount\IMountManager;
+use OCP\Files\Mount\IMountPoint;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -95,10 +96,58 @@ class SharerRightsAndViewMountTest extends TestCase {
 		$mount->mountFor(uid: 'alice', folder: $this->createMock(Folder::class));
 	}//end testAViewIsMountedOnlyForAKnownHolder()
 
+	/**
+	 * Only a mount of the object's folder that the request has not set up yet is added; a mount of
+	 * another folder, and one already set up at its mount point, are left alone.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheFoldersMountThatIsNotSetUpYetIsAdded(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('get')->willReturn($user);
+
+		$point = function (int $root, string $at): IMountPoint {
+			$mount = $this->createMock(originalClassName: IMountPoint::class);
+			$mount->method('getStorageRootId')->willReturn($root);
+			$mount->method('getMountPoint')->willReturn($at);
+			return $mount;
+		};
+		$new   = $point(42, '/alice/files/Shared/new/');
+		$set   = $point(42, '/alice/files/Shared/set/');
+		$other = $point(7, '/alice/files/Shared/other/');
+
+		$providers = $this->createMock(originalClassName: IMountProviderCollection::class);
+		$providers->method('getMountsForUser')->willReturn([$new, $set, $other]);
+		$manager = $this->createMock(originalClassName: IMountManager::class);
+		$manager->method('find')->willReturnCallback(
+			static fn (string $path): ?IMountPoint => match ($path) {
+				'/alice/files/Shared/set/' => $set,
+				'/alice/files/Shared/new/' => $point(1, '/alice/files/'),
+				default => null,
+			}
+		);
+		$added = [];
+		$manager->method('addMount')->willReturnCallback(
+			static function (IMountPoint $mount) use (&$added): void {
+				$added[] = $mount->getMountPoint();
+			}
+		);
+		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder->method('getId')->willReturn(42);
+
+		(new SharerViewMount(
+			userManager: $users,
+			mounts: new MountRefresh(providers: $providers, cache: $this->createMock(originalClassName: IUserMountCache::class), manager: $manager)
+		))->mountFor(uid: 'alice', folder: $folder);
+
+		$this->assertSame(['/alice/files/Shared/new/'], $added);
+	}//end testOnlyTheFoldersMountThatIsNotSetUpYetIsAdded()
+
 	private function rights(ObjectFileRightsInterface $files, IUserManager $users): SharerRights {
 		return new SharerRights(
 			fileAccess: $files,
-			grantManage: $this->createMock(GrantManageGuard::class),
+			grantManage: $this->createMock(originalClassName: GrantManageGuard::class),
 			userManager: $users,
 			groupManager: $this->createMock(IGroupManager::class)
 		);
