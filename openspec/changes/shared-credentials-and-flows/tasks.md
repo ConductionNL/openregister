@@ -128,6 +128,14 @@
   > Leaf apps, each its own change in its own repository; outside this lane.
 
 - [ ] 10.1 doriath — credential share UI and "shared with me"
+  > 12 Dec 2026 (or-c1): built where the credential page lives. doriath is now keepiq, whose own share
+  > dialog shares vault secrets, not broker credentials; the broker credential page of every app (and of
+  > OpenRegister's personal settings) is nextcloud-vue `CnCredentials`. nextcloud-vue#3523 adds a Share button
+  > per own credential (`CnCredentialSharePanel` against `GET|PUT /api/credentials/{id}/shares`, every entry
+  > written as `use`, the list replaced as a whole) and a "Shared with you" section from
+  > `GET /api/credentials/shared-with-me` (owner and allowed apps, read only). Left: openregister picks up the
+  > next nextcloud-vue -dev, then the live check (owner shares with a user, the user sees it under Shared with
+  > you and a broker call as that user is admitted, owner removes the share, the call is refused).
 - [x] 10.2 hermiq — flow share UI plus the owner-only `credentialIdentity` control
   > Blocked 5 Dec 2026 (or-11): hermiq's flow page is the shared nextcloud-vue `flow` page type (CnFlowEditorPage + CnFlowSidebar), so the control belongs in nextcloud-vue for every app, and no design-system board draws a flow share panel or the credential-identity choice (screens-src/zuiddrecht HmFlow, OrFlowHeader). Needs a board first. The API is there: `GET|PUT /api/flows/{id}/shares`, `credentialIdentity` on the flow.
   > Unblocked 7 Dec 2026 (ovf-1, OVERFLOW): the board is drawn. design-system#1415 adds `openregister/OrFlowSharePanel` (screens-src/zuiddrecht/OrFlowSharePanel.dc.html, a shared flow part beside OrFlowTestRunCard, 420 px): the owner row, who the flow is shared with and what each may do (gebruiken or aanpassen), adding a person or group, and the key choice only the owner makes (the key of whoever starts the flow, or the owner's own), which a user with use rights reads as a locked line. What is left is the build, in this order: the panel in nextcloud-vue's `CnFlowSidebar` against `GET|PUT /api/flows/{id}/shares` and `credentialIdentity`, then hermiq's flow page picks it up with the next -dev.
