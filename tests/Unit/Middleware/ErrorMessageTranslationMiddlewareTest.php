@@ -1815,4 +1815,57 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheNamedServiceRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The BPMN strict import, provider decision, graph transfer, query export, import cancel,
+	 * random sequence, repair, reindex, purpose read, connector, federation, Talk, GraphQL time
+	 * limit, provenance, engine task calendar and chunked upload refusals services throw are
+	 * keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheRemainingNamedServiceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The file contains constructs this importer refuses, and strict was requested, so no flow was created.',
+			'A decision needs the deciding administrator.',
+			'The declaration is invalid; there is nothing to decide on.',
+			'The declaration narrows a reviewed provider and is admitted without a decision.',
+			'A transfer runs only on an approved preview: send the preview\'s digest as approval',
+			'The graph or the policies changed since the approved preview: preview again and approve the new plan',
+			'The relation walk stopped before it reached every object; a transfer of part of the graph is refused',
+			'Name the organisation the object moves to (targetOrganisation)',
+			'The result has no list to download. A download needs a query that returns a list of records.',
+			'The import was cancelled from its bulk job.',
+			'The random sequence has issued every code it has.',
+			'This repair queues extractions, and no extraction queue is available to queue them on.',
+			'The stored reindex selection names no known kind.',
+			'Only a stored register and schema can be read for a purpose.',
+			'The connector cannot record a call without its bodies, so the call is not made.',
+			'OpenConnector app is not installed or enabled.',
+			'The share could not be delivered to the other instance',
+			'Talk posting is unavailable: no server container to reach the Talk app.',
+			'The query exceeded its time limit before this part could run.',
+			'The provenance ledger is not available.',
+			'An engine task cannot be created through the object task endpoint; only OpenRegister projects engine tasks into a calendar.',
+			'This calendar entry projects an engine task and the write-back gate is unavailable, so the change was not applied.',
+			'size must be a positive whole number of bytes',
+			'sha256 must be the 64 hex digit SHA-256 of the file',
+			'A file name without a slash is required',
+			'File source must hold a url',
+			'Send the rows under \'files\'.',
+			'The match key @provenance needs a migration record with a provider and a source identifier.',
+			'Only a stored schema can be checked.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRemainingNamedServiceRefusalsAreInEveryCatalogue()
 }//end class
