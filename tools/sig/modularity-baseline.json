@@ -1288,10 +1288,10 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24606,
+  "Core": 24583,
   "Files": 279,
   "Integrations": 3124,
-  "Kernel": 11713,
+  "Kernel": 11746,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1917,7 +1917,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13809,
- "total_loc": 552476,
+ "kernel_loc": 13842,
+ "total_loc": 552841,
  "violation_degree": 0.0039
 }
