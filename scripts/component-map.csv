@@ -5401,6 +5401,7 @@ Service/Archival/DestructionCopies.php,,Service,,,,,Compliance
 Service/Archival/DestructionCopy.php,,Service,,,,,Compliance
 Service/Archival/DestructionCopyTarget.php,,Service,,,,,Compliance
 Service/Flow/Timer/TimerCalendarSwitch.php,,Service,,,,,Processes
+Service/Flow/Timer/TimerSuccession.php,,Service,,,,,Processes
 Kernel/Contracts/AdministratorCheck.php,63,Kernel,Kernel,Kernel/Contracts/AdministratorCheck.php,0,,Kernel
 Migration/Version1Date20261125013000.php,,Migration,,,,,Platform
 Migration/Version1Date20261126090000.php,,Migration,,,,,Platform
@@ -5737,3 +5738,4 @@ Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
+Db/RegisterListing.php,,Db,,,,,Core
