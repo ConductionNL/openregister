@@ -39,7 +39,7 @@ final class DeletedControllerCsrfTest extends TestCase {
 	 * @return array<string, array{0: string, 1: string}>
 	 */
 	public static function routes(): array {
-		$routes = require __DIR__.'/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__.'/../../../appinfo/routes.php');
 		$cases  = [];
 		foreach ($routes['routes'] as $route) {
 			if (str_starts_with($route['name'], 'deleted#') === true) {
