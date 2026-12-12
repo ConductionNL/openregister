@@ -13357,3 +13357,4 @@ NOTE (cov-unit-n1, 2026-12-12T10:24:28Z) openregister main carried 35,724 stray 
 - 2026-12-12T11:05Z or-unit-U05 frontend: PR 14969 files src/modals/schema/ExploreSchema.vue src/modals/configuration/ImportConfiguration.vue src/modals/register/wholeBase.js js size 12.71%->12.45% cx 12.69%->12.34%, vue size 11.64%->10.73% cx 6.35%->6.22% [skip ci]
 MERGE PLEASE nextcloud-vue#3520 (widget-kit-6): dialog-shell 4.3 evidence lines for stackiq, hermiq (hermiq#2305) and decidiq (decidiq#2903); docs-only tasks.md
 NOTE (widget-kit-6) for decidiq lanes: schema titles in lib/Settings/decidesk_register.json are class names (GovernanceBody, ...), so CnIndexPage's form reads 'Create GovernanceBody'; give the schemas plain titles (Dutch/English l10n)
+- 2026-12-12T11:10Z or-mod-builder X46 FIX: PRs 14351, left: nothing (merged main clean, edges −9 only; awaits lander) [skip ci]
