@@ -1335,54 +1335,89 @@ class ImportHandler {
 
 		// Associate mapping with the configuration.
 		$data['configurations'] = [$run->configuration->getUuid()];
-		$version = $run->version;
 
-		// Check if mapping already exists by slug.
-		$existingMapping = null;
-		if (isset($run->slugsAndIdsMap[$slug]) === true) {
-			try {
-				$existingMapping = $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
-			} catch (Exception $e) {
-				$this->logger->debug(
-					message: '[ImportHandler] Existing mapping lookup failed, will create new',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'slug' => $slug,
-						'error' => $e->getMessage(),
-					]
-				);
-			}
+		return $this->upgradeImportedMapping(run: $run, data: $data) ?? $this->createImportedMapping(run: $run, data: $data);
+	}//end importMapping()
+
+	/**
+	 * Update the mapping this import already installed, unless it is not newer.
+	 *
+	 * @param ImportRun $run  The import: its slug-to-ID map, version and force flag.
+	 * @param array     $data The mapping data, with a slug or name and its configuration.
+	 *
+	 * @return Mapping|null The updated or the up-to-date mapping, or null when none is installed.
+	 *
+	 * @throws Exception If the update fails.
+	 */
+	private function upgradeImportedMapping(ImportRun $run, array $data): ?Mapping {
+		$slug            = $data['slug'] ?? $data['name'];
+		$existingMapping = $this->findImportedMapping(run: $run, slug: $slug);
+		if ($existingMapping === null) {
+			return null;
 		}
 
-		if ($existingMapping !== null) {
-			// Version check: only update if imported version is higher.
-			$importedVersion = $data['version'] ?? $version ?? '0.0.1';
-			$existingVersion = $existingMapping->getVersion() ?? '0.0.0';
+		// Version check: only update if imported version is higher.
+		$importedVersion = $data['version'] ?? $run->version ?? '0.0.1';
+		$existingVersion = $existingMapping->getVersion() ?? '0.0.0';
 
-			if ($run->force === false && version_compare($importedVersion, $existingVersion, '<=') === true) {
-				$this->logger->debug(
-					message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return $existingMapping;
-			}
-
-			// Update existing mapping.
-			$data['version'] = $importedVersion;
-			return $this->mappingMapper->updateFromArray(
-				id: $existingMapping->getId(),
-				data: $data
+		if ($run->force === false && version_compare($importedVersion, $existingVersion, '<=') === true) {
+			$this->logger->debug(
+				message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
+				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
+			return $existingMapping;
 		}
 
-		// Create new mapping.
+		$data['version'] = $importedVersion;
+		return $this->mappingMapper->updateFromArray(id: $existingMapping->getId(), data: $data);
+	}//end upgradeImportedMapping()
+
+	/**
+	 * The mapping the run's slug map points at, or null when there is none or it cannot be read.
+	 *
+	 * @param ImportRun $run  The import: its slug-to-ID map.
+	 * @param mixed     $slug The mapping's slug or name.
+	 *
+	 * @return Mapping|null The installed mapping.
+	 */
+	private function findImportedMapping(ImportRun $run, mixed $slug): ?Mapping {
+		if (isset($run->slugsAndIdsMap[$slug]) === false) {
+			return null;
+		}
+
+		try {
+			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
+		} catch (Exception $e) {
+			$this->logger->debug(
+				message: '[ImportHandler] Existing mapping lookup failed, will create new',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'slug' => $slug,
+					'error' => $e->getMessage(),
+				]
+			);
+			return null;
+		}
+	}//end findImportedMapping()
+
+	/**
+	 * Create a mapping this import has not installed yet.
+	 *
+	 * @param ImportRun $run  The import: its version.
+	 * @param array     $data The mapping data.
+	 *
+	 * @return Mapping The created mapping.
+	 *
+	 * @throws Exception If the create fails.
+	 */
+	private function createImportedMapping(ImportRun $run, array $data): Mapping {
 		if (isset($data['version']) === false) {
-			$data['version'] = $version ?? '0.0.1';
+			$data['version'] = $run->version ?? '0.0.1';
 		}
 
 		return $this->mappingMapper->createFromArray(data: $data);
-	}//end importMapping()
+	}//end createImportedMapping()
 
 	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
@@ -3903,25 +3938,8 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function existingListedObject(ListedSeed $seed): mixed {
-		$registerId = $seed->register->getId();
-		$schemaId = $seed->schema->getId();
-		$slug = $seed->slug;
-		$search = [
-			'@self' => [
-				'register' => (int)$registerId,
-				'schema' => (int)$schemaId,
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-		$this->logger->debug(
-			message: '[ImportHandler] Import object search filter',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
-		);
-		$this->logger->debug(
-			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
+		$search = self::listedObjectSearch(seed: $seed);
+		$this->logListedObjectSearch(seed: $seed, search: $search);
 
 		$results = $this->objectService->searchObjects(query: $search, _rbac: false, _multitenancy: false);
 		$resultCount = 0;
@@ -3937,22 +3955,73 @@ class ImportHandler {
 			return $results[0];
 		}
 
-		// Debug: fires once PER OBJECT during an import, and says only that
-		// the normal path was taken. The import's per-phase summaries are the
-		// info-level story.
+		$this->logNoListedObject(seed: $seed);
+		return null;
+	}//end existingListedObject()
+
+	/**
+	 * The search filter for the stored object with a listed object's register, schema and slug.
+	 *
+	 * @param ListedSeed $seed The listed object's target.
+	 *
+	 * @return array<string, mixed> The search query.
+	 */
+	private static function listedObjectSearch(ListedSeed $seed): array {
+		return [
+			'@self' => [
+				'register' => (int)$seed->register->getId(),
+				'schema' => (int)$seed->schema->getId(),
+				'slug' => $seed->slug,
+			],
+			'_limit' => 1,
+		];
+	}//end listedObjectSearch()
+
+	/**
+	 * Log the search for a listed object's stored counterpart.
+	 *
+	 * @param ListedSeed           $seed   The listed object's target.
+	 * @param array<string, mixed> $search The search query.
+	 *
+	 * @return void
+	 */
+	private function logListedObjectSearch(ListedSeed $seed, array $search): void {
+		$registerId = $seed->register->getId();
+		$schemaId   = $seed->schema->getId();
+		$slug       = $seed->slug;
+		$this->logger->debug(
+			message: '[ImportHandler] Import object search filter',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
+		);
+		$this->logger->debug(
+			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logListedObjectSearch()
+
+	/**
+	 * Log that a listed object has no stored counterpart and will be created.
+	 *
+	 * Debug: fires once PER OBJECT during an import, and says only that the
+	 * normal path was taken. The import's per-phase summaries are the
+	 * info-level story.
+	 *
+	 * @param ListedSeed $seed The listed object's target.
+	 *
+	 * @return void
+	 */
+	private function logNoListedObject(ListedSeed $seed): void {
 		$this->logger->debug(
 			message: '[ImportHandler] No existing object found - will create new object',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'registerId' => $registerId,
-				'schemaId' => $schemaId,
-				'slug' => $slug,
+				'registerId' => $seed->register->getId(),
+				'schemaId' => $seed->schema->getId(),
+				'slug' => $seed->slug,
 			]
 		);
-
-		return null;
-	}//end existingListedObject()
+	}//end logNoListedObject()
 
 	/**
 	 * Save a listed object into its register and schema.
@@ -5690,6 +5759,36 @@ class ImportHandler {
 	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
 	 */
 	private function findSuffixedSeed(SeedDataObject $object, Register $register): ?ObjectEntity {
+		$candidate = $this->suffixedSeedCandidate(object: $object);
+		if ($candidate === null) {
+			return null;
+		}
+
+		// `<base>-` of a suffixed variant, the base being cut to fit the column.
+		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
+		$table  = new RegisterSchema(register: $register, schema: $object->schema);
+		foreach ($this->routingMapper->findSlugsByPrefix(table: $table, prefix: $prefix) as $match) {
+			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
+				continue;
+			}
+
+			$found = $this->findLiveSeed(uuid: $match['uuid'], table: $table);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end findSuffixedSeed()
+
+	/**
+	 * The slug a uuid-less seed would have been stored under before its suffix, when its schema suffixes slugs.
+	 *
+	 * @param SeedDataObject $object The seed object, with the schema it is imported into.
+	 *
+	 * @return string|null The candidate slug, or null when the schema does not manage suffixed slugs or the seed has no slug source.
+	 */
+	private function suffixedSeedCandidate(SeedDataObject $object): ?string {
 		$objectData = $object->data;
 		$schema = $object->schema;
 		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
@@ -5698,38 +5797,35 @@ class ImportHandler {
 			return null;
 		}
 
-		$candidate = $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
+		return $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
 			?? $this->slugHandler->candidate(
 				objectData: $this->withoutSeedMetadataKeys(objectData: $objectData, schema: $schema),
 				schema: $schema
 			);
-		if ($candidate === null) {
+	}//end suffixedSeedCandidate()
+
+	/**
+	 * The live object with this uuid in a register's schema table, whatever the caller may see.
+	 *
+	 * @param string         $uuid  The object's uuid.
+	 * @param RegisterSchema $table The register and schema it is stored in.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is gone.
+	 */
+	private function findLiveSeed(string $uuid, RegisterSchema $table): ?ObjectEntity {
+		try {
+			return $this->routingMapper->find(
+				identifier: $uuid,
+				register: $table->register,
+				schema: $table->schema,
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return null;
 		}
-
-		// `<base>-` of a suffixed variant, the base being cut to fit the column.
-		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
-		foreach ($this->routingMapper->findSlugsByPrefix(table: new RegisterSchema(register: $register, schema: $schema), prefix: $prefix) as $match) {
-			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
-				continue;
-			}
-
-			try {
-				return $this->routingMapper->find(
-					identifier: $match['uuid'],
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				continue;
-			}
-		}
-
-		return null;
-	}//end findSuffixedSeed()
+	}//end findLiveSeed()
 
 	/**
 	 * The slug to look a uuid-less seed object up by.

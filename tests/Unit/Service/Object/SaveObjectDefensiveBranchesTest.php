@@ -375,6 +375,28 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		);
 	}
 
+	public function testARefusalThatCannotBeAuditedIsLoggedByCauseAndSwallowed(): void {
+		$this->auditTrailMapper->method('recordSharedMasterDataRefusal')
+			->willThrowException(new \RuntimeException('audit table gone'));
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [$message, ($context['cause'] ?? null)];
+			}
+		);
+
+		$this->call(
+			'recordSharedMasterDataRefusal',
+			new SharedMasterDataWriteException(holderUuid: 'holder-org'),
+			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: null)
+		);
+
+		self::assertContains(
+			['[SaveObject] Could not record a shared master data refusal on the audit trail', \RuntimeException::class],
+			$warnings
+		);
+	}
+
 	public function testAnExpressionDefaultsPortBoundToTheWrongClassIsALogicError(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ExpressionDefaultsInterface::class)->willReturn(new \stdClass());
