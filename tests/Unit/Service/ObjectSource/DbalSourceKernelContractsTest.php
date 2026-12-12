@@ -70,7 +70,7 @@ final class DbalSourceKernelContractsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(7, $checked);
+		$this->assertSame(8, $checked);
 	}
 
 	public function testOnlyADatabaseSourceIsAccepted(): void {
