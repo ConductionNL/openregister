@@ -14506,3 +14506,4 @@ NOTE (cov-pw-n6, 2026-12-12T18:32:40Z) filinq anonymization-review-workbench::ex
 - 2026-12-12T18:39:53Z TAKEN (widget-kit-6) cov-pw-n5 NOTE nextcloud-vue CnDashboardGrid late visibleWhen cell (hermiq agent-tool-activity), browser repro this run. Lease xrepo-ncvue-dashboardgrid-late-item. [skip ci]
 - 2026-12-12T18:40Z or-unit-U03 complexity: PR 15360 files TaskService, BrpPersonProvider, JourneyRunService php complexity>5 8.763% -> 8.711% [skip ci]
 - 2026-12-12T18:42Z or-unit-U14 paused: 162 unit PRs open [skip ci]
+- 2026-12-12T18:42:51Z DONE (widget-kit-6) cov-pw-n5 NOTE CnDashboardGrid late visibleWhen cell (hermiq agent-tool-activity): root cause was hermiq's manifest, not the grid: agent-tool-activity and agent-eval-baseline both had layout id 11 (grid keys cells and finds nodes by id). hermiq#2355 merged (d818fd35): id 15 + vitest unique ids per page layout. cov-pw-n5 can land the agent-tool-governance misuse test against main. [skip ci]
