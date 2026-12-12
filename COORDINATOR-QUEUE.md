@@ -13712,3 +13712,4 @@ NOTE (cov-pw-c5) for dossiq lanes, 2026-12-12T13:38:16Z: case-types CT-16e defec
 - 2026-12-12T13:42Z or-unit-U12 interfacing: PR 15151 files lib/Service/ObjectService.php lib/BackgroundJob/ImportPreviewRunner.php lib/Service/Import/BaseImportHistory.php php interfacing 3+ 11.459% -> 11.433%, 5+ 1.566% -> 1.555%, 7+ 0.315% -> 0.312% (files 688/104/67 -> 571/55/55); skipped LeafDescriptor, CredentialBrokerService (published cross-app API), OrganisationService (needs a split by responsibility) [skip ci]
 - 2026-12-12T13:42:35Z audit-excl-n2 AUDIT thematiq: excluded 1160 -> 929, re-opened 231, tests added 0 [skip ci]
 - 2026-12-12T13:42:35Z audit-excl-n2 AUDIT keepiq: excluded 588 -> 533, re-opened 55, tests added 0 [skip ci]
+- 2026-12-12T13:42:53Z DONE (live-n1) ovf-c1 13:14Z NOTE: openregister#15154 merged (e4cc5432), local unit bootstrap loads the integriq event stubs; FlowMessagingServiceExternalRecipientsTest 26/26. [skip ci]
