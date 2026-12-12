@@ -775,6 +775,29 @@ class WebhookServiceTest extends TestCase {
 		$this->assertSame([2], $enqueued, 'the refusal is contained to the one delivery');
 	}
 
+	/**
+	 * Characterisation: a broadcast whose job is refused logs the webhook, event,
+	 * payload length and error under the broadcast message.
+	 */
+	public function testARefusedBroadcastJobLogsThePayloadLength(): void {
+		$this->webhookMapper->method('findForEvent')->willReturn([$this->createTestWebhook(id: 1)]);
+		$this->jobList->method('add')->willThrowException(new \InvalidArgumentException('too long'));
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$this->service->dispatchEvent('SomeEvent', ['test' => 'x']);
+
+		$this->assertCount(1, $logged);
+		$this->assertSame('[WebhookService] A webhook delivery could not be enqueued and was not sent', $logged[0][0]);
+		$this->assertSame(['file', 'line', 'webhook_id', 'event', 'payload_length', 'error'], array_keys($logged[0][1]));
+		$this->assertSame(strlen((string)json_encode(['test' => 'x'])), $logged[0][1]['payload_length']);
+		$this->assertSame('too long', $logged[0][1]['error']);
+	}
+
 	// ─── deliverWebhook tests ────────────────────────────────────────
 
 	public function testDeliverWebhookReturnsFalseWhenDisabled(): void {

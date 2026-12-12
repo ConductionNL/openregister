@@ -400,7 +400,53 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileId = $this->sourceFileId(node: $node);
 		$this->runProfile = $request->options->profile;
 
-		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
+		$replacements   = $this->replacementsForRequest(request: $request, fileId: $fileId);
+		$anonymizedFile = $this->writeAnonymizedCopy(request: $request, replacements: $replacements);
+
+		// THE VERDICT IS TAKEN ON THE BYTES ACTUALLY WRITTEN, AFTER EVERY
+		// OTHER STEP, so nothing a later step adds escapes it (REQ-RRS-001).
+		$this->verifyWrittenCopy(output: $anonymizedFile, replacements: $replacements);
+
+		// Flip the source's EntityRelation rows to `anonymized = 1` so the
+		// anonymised state is queryable downstream. Skip-aware (rows where
+		// `skip_anonymization = 1` are preserved per the
+		// `entity-relation-grondslagen` contract). Each relation's
+		// `anonymized_value` is set to the EXACT placeholder emitted for its
+		// entity (scope-local number + localized label, from
+		// `lastPlaceholderMap`) — the only durable record of the scope-local
+		// number, which isn't recoverable from the stored rows later. This
+		// lets the grondslagen-summary render the same placeholder the
+		// document carries without re-deriving from the global id. The
+		// persistence lives exactly as long as the relation (overwritten on
+		// re-anonymise, gone on delete). Relations whose entity is absent from
+		// the map keep the legacy "[REDACTED]" marker.
+		if ($fileId > 0 && empty($replacements) === false) {
+			$this->markAnonymized(fileId: $fileId);
+		}
+
+		// Persist a per-run anonymisation log row carrying the sanitisation
+		// report when a sanitisable Office document was processed. PDF /
+		// plain-text runs intentionally leave `sanitization = null` per
+		// spec `office-document-sanitization`. The log write is best-effort
+		// — a persistence failure MUST NOT mask a successful redaction.
+		$this->persistAnonymisationLog(node: $node, replacements: count($replacements));
+
+		return $anonymizedFile;
+	}//end anonymize()
+
+	/**
+	 * Write the anonymised copy of a request's node: text replaced, an Office document sanitised,
+	 * embedded images burned. The original file is untouched.
+	 *
+	 * @param DocumentAnonymisationRequest $request      The node and the options.
+	 * @param array<string, string>        $replacements The substitution map.
+	 *
+	 * @return File The anonymised copy.
+	 *
+	 * @throws Exception If anonymisation fails.
+	 */
+	private function writeAnonymizedCopy(DocumentAnonymisationRequest $request, array $replacements): File {
+		$node = $request->node;
 		$anonymizedFileName = $this->anonymizedNameFor(node: $node);
 
 		// Office (DOCX / ODT) documents carry PII in non-text structures the
@@ -439,36 +485,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->burnEmbeddedImages(source: $node, output: $anonymizedFile);
 		}
 
-		// THE VERDICT IS TAKEN ON THE BYTES ACTUALLY WRITTEN, AFTER EVERY
-		// OTHER STEP, so nothing a later step adds escapes it (REQ-RRS-001).
-		$this->verifyWrittenCopy(output: $anonymizedFile, replacements: $replacements);
-
-		// Flip the source's EntityRelation rows to `anonymized = 1` so the
-		// anonymised state is queryable downstream. Skip-aware (rows where
-		// `skip_anonymization = 1` are preserved per the
-		// `entity-relation-grondslagen` contract). Each relation's
-		// `anonymized_value` is set to the EXACT placeholder emitted for its
-		// entity (scope-local number + localized label, from
-		// `lastPlaceholderMap`) — the only durable record of the scope-local
-		// number, which isn't recoverable from the stored rows later. This
-		// lets the grondslagen-summary render the same placeholder the
-		// document carries without re-deriving from the global id. The
-		// persistence lives exactly as long as the relation (overwritten on
-		// re-anonymise, gone on delete). Relations whose entity is absent from
-		// the map keep the legacy "[REDACTED]" marker.
-		if ($fileId > 0 && empty($replacements) === false) {
-			$this->markAnonymized(fileId: $fileId);
-		}
-
-		// Persist a per-run anonymisation log row carrying the sanitisation
-		// report when a sanitisable Office document was processed. PDF /
-		// plain-text runs intentionally leave `sanitization = null` per
-		// spec `office-document-sanitization`. The log write is best-effort
-		// — a persistence failure MUST NOT mask a successful redaction.
-		$this->persistAnonymisationLog(node: $node, replacements: count($replacements));
-
 		return $anonymizedFile;
-	}//end anonymize()
+	}//end writeAnonymizedCopy()
 
 	/**
 	 * Anonymise an e-mail message (`message/rfc822`) into a redacted structure.
@@ -540,15 +558,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/eml-anonymisation/spec.md#requirement-each-attachment-must-be-redacted-by-the-matching-existing-per-format-redactor-on-its-decoded-bytes
 	 */
 	private function redactAttachmentBytes(File $message, EmlAttachment $attachment, array $replacements, int $index): ?string {
-		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
-		if ($extension === '') {
-			$extension = 'pdf';
-			if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
-				$extension = 'docx';
-			}
-		}
-
-		$stem = '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
+		$extension = $this->attachmentExtension(attachment: $attachment);
+		$stem      = '.eml-attachment-' . $message->getId() . '-' . $index . '-' . bin2hex(random_bytes(4));
 		$folder = $message->getParent();
 		$source = null;
 		$output = null;
@@ -565,18 +576,50 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 			return $content;
 		} finally {
-			foreach ([$output, $source] as $temporary) {
-				try {
-					$temporary?->delete();
-				} catch (Throwable $e) {
-					$this->logger->warning(
-						message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
-						context: ['index' => $index, 'error' => $e::class]
-					);
-				}
-			}
+			$this->removeTemporaryAttachmentFiles(files: [$output, $source], index: $index);
 		}
 	}//end redactAttachmentBytes()
+
+	/**
+	 * The extension an attachment is redacted under: its own, else docx for a Word type, else pdf.
+	 *
+	 * @param EmlAttachment $attachment The attachment.
+	 *
+	 * @return string The extension.
+	 */
+	private function attachmentExtension(EmlAttachment $attachment): string {
+		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
+		if ($extension !== '') {
+			return $extension;
+		}
+
+		if (str_contains(strtolower($attachment->mimeType), 'word') === true) {
+			return 'docx';
+		}
+
+		return 'pdf';
+	}//end attachmentExtension()
+
+	/**
+	 * Remove the temporary files of one attachment, logging any that cannot be removed.
+	 *
+	 * @param array<int, File|null> $files The files; null where none was written.
+	 * @param int                   $index The attachment's position.
+	 *
+	 * @return void
+	 */
+	private function removeTemporaryAttachmentFiles(array $files, int $index): void {
+		foreach ($files as $temporary) {
+			try {
+				$temporary?->delete();
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					message: '[DocumentProcessingHandler] A temporary attachment file could not be removed',
+					context: ['index' => $index, 'error' => $e::class]
+				);
+			}
+		}
+	}//end removeTemporaryAttachmentFiles()
 
 	/**
 	 * Whether a node is an e-mail message: its MIME type, else its `.eml` extension.
@@ -1316,16 +1359,51 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return;
 		}
 
-		$fileId = $this->sourceFileId(node: $node);
+		$entity = $this->anonymisationLogEntry(node: $node, replacements: $replacements);
+
+		try {
+			$this->redaction->anonymisationLogs->insert(entity: $entity);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'DocumentProcessingHandler: AnonymisationLog persistence failed',
+				['fileId' => $entity->getFileId(), 'error' => $e->getMessage()]
+			);
+		}
+	}//end persistAnonymisationLog()
+
+	/**
+	 * The log row of this run: the source, its engine, the substitution count and what ran.
+	 *
+	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
+	 * @param int  $replacements The number of substitutions applied, or of regions burned.
+	 *
+	 * @return AnonymisationLog The unsaved row.
+	 */
+	private function anonymisationLogEntry(Node $node, int $replacements): AnonymisationLog {
 		$entity = new AnonymisationLog();
-		$entity->setFileId($fileId);
+		$entity->setFileId($this->sourceFileId(node: $node));
 
 		$mimeType = $this->logMimeType(node: $node);
 		$entity->setMimeType($mimeType);
 		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
 		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
 		$entity->setReplacements($replacements);
+		$this->setRunDiagnostics(entity: $entity, mimeType: $mimeType);
+		$this->setRunRecords(entity: $entity);
+		$entity->setCreated(new DateTime());
 
+		return $entity;
+	}//end anonymisationLogEntry()
+
+	/**
+	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
+	 *
+	 * @param AnonymisationLog $entity   The row.
+	 * @param string           $mimeType The logged MIME type.
+	 *
+	 * @return void
+	 */
+	private function setRunDiagnostics(AnonymisationLog $entity, string $mimeType): void {
 		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
 		$steps = json_encode((new PipelineSteps())->outcomes(ran: $this->stepsRan, mimeType: $mimeType));
 		if (is_string($steps) === true) {
@@ -1344,20 +1422,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 				$entity->setSanitization($encoded);
 			}
 		}
-
-		$this->setRunRecords(entity: $entity);
-
-		$entity->setCreated(new DateTime());
-
-		try {
-			$this->redaction->anonymisationLogs->insert(entity: $entity);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: AnonymisationLog persistence failed',
-				['fileId' => $fileId, 'error' => $e->getMessage()]
-			);
-		}
-	}//end persistAnonymisationLog()
+	}//end setRunDiagnostics()
 
 	/**
 	 * The version record of the detection backend in effect, as JSON, with the
@@ -1566,19 +1631,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// visible text. A spreadsheet's text is in its shared strings and, as
 		// inline strings, in its sheets; a presentation's is in its slides.
 		// Apply replacements to the text-bearing parts.
-		foreach (self::containerTextParts(zip: $zip) as $part) {
-			$xml = $zip->getFromName($part);
-			if ($xml === false) {
-				continue;
-			}
-
-			foreach ($job->replacements as $original => $replacement) {
-				$xml = str_ireplace((string)$original, $replacement, $xml);
-			}
-
-			$zip->addFromString($part, $xml);
-		}
-
+		self::replaceInContainerParts(zip: $zip, replacements: $job->replacements);
 		$zip->close();
 
 		$this->removeExistingOutput(job: $job);
@@ -1602,6 +1655,29 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $newFile;
 	}//end replaceWordsInOfficeContainer()
+
+	/**
+	 * Apply a substitution map, case-insensitively, to every text-bearing part of an open container.
+	 *
+	 * @param ZipArchive            $zip          The open container.
+	 * @param array<string, string> $replacements The substitution map.
+	 *
+	 * @return void
+	 */
+	private static function replaceInContainerParts(ZipArchive $zip, array $replacements): void {
+		foreach (self::containerTextParts(zip: $zip) as $part) {
+			$xml = $zip->getFromName($part);
+			if ($xml === false) {
+				continue;
+			}
+
+			foreach ($replacements as $original => $replacement) {
+				$xml = str_ireplace((string)$original, $replacement, $xml);
+			}
+
+			$zip->addFromString($part, $xml);
+		}
+	}//end replaceInContainerParts()
 
 	/**
 	 * Delete an existing file with the run's output name next to the source.
@@ -1639,31 +1715,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 
 		try {
-			if ($job->sanitizedSourcePath() === null) {
-				$this->copyNodeTo(node: $job->node, target: $tempFile);
-			} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
-				throw new Exception('Failed to copy sanitised source for processing');
-			}
-
-			(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
-
-			$this->removeExistingOutput(job: $job);
-
-			// Nextcloud closes the stream once the file is written.
-			$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
-
-			$this->logger->debug(
-				message: '[DocumentProcessingHandler] Words replaced in Word document',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'originalFile' => $job->node->getPath(),
-					'outputFile' => $newFile->getPath(),
-					'replacements' => count($job->replacements),
-				]
-			);
-
-			return $newFile;
+			return $this->replaceInWordCopy(job: $job, tempFile: $tempFile);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[DocumentProcessingHandler] Failed to replace words in Word document: ' . $e->getMessage(),
@@ -1681,6 +1733,44 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			}
 		}//end try
 	}//end replaceWordsInWordDocument()
+
+	/**
+	 * Fill a local copy with the run's source, replace its words and save it as the run's output.
+	 *
+	 * @param DocumentReplacement $job      The run.
+	 * @param string              $tempFile The local copy to work on.
+	 *
+	 * @return File The new file node with replaced content.
+	 *
+	 * @throws Exception If the source cannot be copied.
+	 */
+	private function replaceInWordCopy(DocumentReplacement $job, string $tempFile): File {
+		if ($job->sanitizedSourcePath() === null) {
+			$this->copyNodeTo(node: $job->node, target: $tempFile);
+		} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
+			throw new Exception('Failed to copy sanitised source for processing');
+		}
+
+		(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
+
+		$this->removeExistingOutput(job: $job);
+
+		// Nextcloud closes the stream once the file is written.
+		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
+
+		$this->logger->debug(
+			message: '[DocumentProcessingHandler] Words replaced in Word document',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'originalFile' => $job->node->getPath(),
+				'outputFile' => $newFile->getPath(),
+				'replacements' => count($job->replacements),
+			]
+		);
+
+		return $newFile;
+	}//end replaceInWordCopy()
 
 	/**
 	 * Copy a file node's bytes into a local file.
@@ -1779,12 +1869,45 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
 	private function replaceWordsInPdfDocument(DocumentReplacement $job): File {
+		$replacer      = new PdfTextReplacer(logger: $this->logger);
+		$redactedBytes = $this->replacePdfText(job: $job, replacer: $replacer);
+
+		$replacedBytes = $this->sanitizePdfMetadata(replacer: $replacer, pdfBytes: $redactedBytes, mask: $job->metadataMask());
+		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
+		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
+
+		$this->removeExistingOutput(job: $job);
+		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $replacedBytes);
+
+		$this->logger->info(
+			message: '[DocumentProcessingHandler] PDF anonymised via SAPP',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'originalFile' => $job->node->getPath(),
+				'outputFile' => $newFile->getPath(),
+				'replacements' => count($job->replacements),
+			]
+		);
+
+		return $newFile;
+	}//end replaceWordsInPdfDocument()
+
+	/**
+	 * Replace the run's text in its PDF and record the structure measurement and the residual entities.
+	 *
+	 * @param DocumentReplacement $job      The run.
+	 * @param PdfTextReplacer     $replacer The replacer.
+	 *
+	 * @return string The PDF bytes with the text replaced.
+	 *
+	 * @throws PdfAnonymisationException On an encrypted PDF, a missing text layer or an unreadable strict output.
+	 */
+	private function replacePdfText(DocumentReplacement $job, PdfTextReplacer $replacer): string {
 		// File::getContent() returns the content string and throws on failure
 		// (NotPermitted/Locked) — it never returns false.
 		$content = $job->node->getContent();
 		$this->assertPdfTextLayer(content: $content);
-
-		$replacer = new PdfTextReplacer(logger: $this->logger);
 
 		// Run text replacement first; metadata sanitisation operates on
 		// the result so /Info / XMP changes survive the rebuild.
@@ -1816,26 +1939,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			);
 		}
 
-		$replacedBytes = $this->sanitizePdfMetadata(replacer: $replacer, pdfBytes: $redaction->bytes, mask: $job->metadataMask());
-		$this->markStepRan(step: PipelineSteps::PDF_METADATA_SANITISER);
-		$this->reportUnmaskablePdfFields(mask: $job->metadataMask());
-
-		$this->removeExistingOutput(job: $job);
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $replacedBytes);
-
-		$this->logger->info(
-			message: '[DocumentProcessingHandler] PDF anonymised via SAPP',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'originalFile' => $job->node->getPath(),
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
-		);
-
-		return $newFile;
-	}//end replaceWordsInPdfDocument()
+		return $redaction->bytes;
+	}//end replacePdfText()
 
 	/**
 	 * Refuse PDFs that cannot be anonymised by byte replacement.

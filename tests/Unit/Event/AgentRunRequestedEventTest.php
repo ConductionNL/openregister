@@ -84,4 +84,33 @@ class AgentRunRequestedEventTest extends TestCase {
 		$this->assertNull($event->getSkill());
 		$this->assertNull($event->getPayload()['skill']);
 	}
+
+	public function testPositionalStringsMixWithValueObjects(): void {
+		$event = new AgentRunRequestedEvent(
+			'u-9',
+			'reg-9',
+			new AgentRunDispatch(requiresApproval: true, mode: 'async', flowName: 'f'),
+			agent: 'a',
+			prompt: 'p',
+			resultField: 'r',
+			subjectSchema: 'schema-9'
+		);
+
+		$this->assertSame(['u-9', 'reg-9', 'schema-9'], [$event->getSubjectUuid(), $event->getSubjectRegister(), $event->getSubjectSchema()]);
+		$this->assertSame(['a', null, 'p', 'r'], [$event->getAgent(), $event->getSkill(), $event->getPrompt(), $event->getResultField()]);
+		$this->assertSame([true, 'async', 'f'], [$event->isRequiresApproval(), $event->getMode(), $event->getFlowName()]);
+	}
+
+	public function testNamedReleaseValueWinsOverPositionalString(): void {
+		$event = new AgentRunRequestedEvent('positional', subjectUuid: 'named');
+
+		$this->assertSame('named', $event->getSubjectUuid());
+		$this->assertSame(['', '', '', false, ''], [$event->getSubjectRegister(), $event->getSubjectSchema(), $event->getAgent(), $event->isRequiresApproval(), $event->getMode()]);
+	}
+
+	public function testValueObjectSubjectIgnoresStringsInLaterSlots(): void {
+		$event = new AgentRunRequestedEvent(new ObjectRef(register: 'R', schema: 'S', id: 'I'), 'ignored-register', 'ignored-schema');
+
+		$this->assertSame(['I', 'R', 'S'], [$event->getSubjectUuid(), $event->getSubjectRegister(), $event->getSubjectSchema()]);
+	}
 }

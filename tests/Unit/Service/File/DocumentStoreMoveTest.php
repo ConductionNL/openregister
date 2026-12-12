@@ -60,6 +60,9 @@ use RuntimeException;
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

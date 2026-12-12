@@ -72,6 +72,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 		\OCA\OpenRegister\Middleware\UnknownMetadataFieldMiddleware::class,
 		\OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware::class,
 		\OCA\OpenRegister\Middleware\MaintenanceModeMiddleware::class,
+		\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class,
 		\OCA\OpenRegister\Middleware\ApiVersionMiddleware::class,
 		\OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware::class,
 		\OCA\OpenRegister\Middleware\ApiCallerMiddleware::class,

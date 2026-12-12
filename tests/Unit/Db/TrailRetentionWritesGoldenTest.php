@@ -146,6 +146,21 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	}//end testClearAllLogsOnAnEmptyTrailSaysNothingWent()
 
 	/**
+	 * Clearing the search trail's expired rows deletes only rows whose expiry has passed, and says whether any went.
+	 *
+	 * @return void
+	 */
+	public function testClearingExpiredSearchLogsSaysWhetherAnyWent(): void {
+		$this->affectedRows = 3;
+		$this->assertTrue($this->mapper(kind: 'search')->clearLogs());
+		$this->assertContains('#1 delete(openregister_search_trails, NULL)', $this->queryLog);
+		$this->assertContains('#1 executeStatement()', $this->queryLog);
+
+		$this->affectedRows = 0;
+		$this->assertFalse($this->mapper(kind: 'search')->clearLogs());
+	}//end testClearingExpiredSearchLogsSaysWhetherAnyWent()
+
+	/**
 	 * The expiry stamp is created plus the retention in seconds, spelled for MySQL.
 	 *
 	 * @param string $kind  The mapper.

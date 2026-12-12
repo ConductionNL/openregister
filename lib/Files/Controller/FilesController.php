@@ -777,19 +777,33 @@ class FilesController extends Controller {
 	/**
 	 * A stored upload's answer: its verdict kept on the file and returned under `metadata`.
 	 *
-	 * @param File                 $file      The stored file.
-	 * @param array<string, mixed> $formatted The formatted file.
-	 * @param array<string, mixed> $verdict   The scan's verdict.
+	 * @param File                 $file    The stored file.
+	 * @param array<string, mixed> $verdict The scan's verdict.
 	 *
-	 * @return JSONResponse The file.
+	 * @return JSONResponse The formatted file.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
-	private function scannedUpload(File $file, array $formatted, array $verdict): JSONResponse {
+	private function scannedUpload(File $file, array $verdict): JSONResponse {
+		$formatted = $this->fileService->formatFile($file);
+		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
+	}//end scannedUpload()
+
+	/**
+	 * The malware check, once it has kept a stored upload's verdict on the file.
+	 *
+	 * @param File                 $file    The stored file.
+	 * @param array<string, mixed> $verdict The scan's verdict.
+	 *
+	 * @return UploadMalwareCheck The check, to put the verdict on the answer.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function recordedCheck(File $file, array $verdict): UploadMalwareCheck {
 		$check = $this->malwareCheck();
 		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
-		return new JSONResponse(data: $check->withVerdict(formatted: $formatted, verdict: $verdict));
-	}//end scannedUpload()
+		return $check;
+	}//end recordedCheck()
 
 	/**
 	 * Answer a failed action where a missing object answers 404, not its message.
@@ -930,7 +944,8 @@ class FilesController extends Controller {
 			return $page;
 		}
 
-		return $this->withOfficeUrls(route: $route, object: $object, page: $page);
+		$objectRoute = new FileObjectRoute(register: $route->register, schema: $route->schema, id: (string)($object?->getUuid() ?? $route->id));
+		return $this->withOfficeUrls(route: $objectRoute, page: $page);
 	}//end listedFiles()
 
 	/**
@@ -938,20 +953,19 @@ class FilesController extends Controller {
 	 * that opens it, which runs its own read and update checks. A file of
 	 * another type, or every file when Office is not available, gets none.
 	 *
-	 * @param FileObjectRoute      $route  The object, as the route names it.
-	 * @param ObjectEntity|null    $object The object the access check resolved.
-	 * @param array<string, mixed> $page   The formatted page of files.
+	 * @param FileObjectRoute      $route The object: the route's register and schema, and the
+	 *                                    uuid of the resolved object (else the routed id).
+	 * @param array<string, mixed> $page  The formatted page of files.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
-	private function withOfficeUrls(FileObjectRoute $route, ?ObjectEntity $object, array $page): array {
+	private function withOfficeUrls(FileObjectRoute $route, array $page): array {
 		if ($this->officeSessionService === null || is_array(($page['results'] ?? null)) === false) {
 			return $page;
 		}
 
-		$objectId = (string)($object?->getUuid() ?? $route->id);
 		foreach ($page['results'] as $index => $file) {
 			if (is_array($file) === false) {
 				continue;
@@ -960,7 +974,7 @@ class FilesController extends Controller {
 			$url = $this->officeSessionService->officePageUrl(
 				register: $route->register,
 				schema: $route->schema,
-				objectId: $objectId,
+				objectId: $route->id,
 				fileId: (int)($file['id'] ?? 0),
 				mimeType: (string)($file['type'] ?? '')
 			);
@@ -1306,28 +1320,23 @@ class FilesController extends Controller {
 	 */
 	private function addPostedFile(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
-		$fileName = $this->postedFileName(data: $data);
-		$share = $this->parseBool(value: $data['share'] ?? false);
-		$tags = $this->normalizeTags(tags: $data['tags'] ?? []);
+		$content = (string)($data['content'] ?? '');
+		$posted = new FileUpload(
+			fileName: $this->postedFileName(data: $data),
+			content: $content,
+			share: $this->parseBool(value: $data['share'] ?? false),
+			tags: $this->normalizeTags(tags: $data['tags'] ?? [])
+		);
 
 		if (array_key_exists('source', $data) === true) {
-			return $this->addFetchedFile(object: $object, fileName: $fileName, url: $this->postedSourceUrl(data: $data), share: $share, tags: $tags);
+			return $this->addFetchedFile(object: $object, posted: $posted);
 		}
 
-		$content = (string)$data['content'];
-		$verdict = $this->malwareCheck()->scanPosted(fileName: $fileName, content: $content);
-		$file = $this->fileService->addFile(
-			target: new FileTarget(object: $object),
-			upload: new FileUpload(
-				fileName: $fileName,
-				content: $content,
-				share: $share,
-				tags: $tags
-			)
-		);
+		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $content);
+		$file = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
 		$this->dispatchFileAdded(object: $object, file: $file);
 
-		return $this->scannedUpload(file: $file, formatted: $this->fileService->formatFile($file), verdict: $verdict);
+		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end addPostedFile()
 
 	/**
@@ -1364,40 +1373,37 @@ class FilesController extends Controller {
 	/**
 	 * Fetch the bytes at a URL and add them as a file, with where they came from.
 	 *
-	 * A failed fetch or a failed upload check throws before anything is written.
+	 * The URL is the request's `source`; the name, share flag and tags are the
+	 * posted ones. A failed fetch or a failed upload check throws before anything is written.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $fileName The file name.
-	 * @param string       $url      The source URL.
-	 * @param bool         $share    Whether to share the file.
-	 * @param array        $tags     The tags.
+	 * @param ObjectEntity $object The object.
+	 * @param FileUpload   $posted The posted name, share flag and tags; its content is not used.
 	 *
 	 * @return JSONResponse The added file, its provenance under `metadata`.
 	 *
-	 * @throws UrlFetchRefused When the URL produced no bytes.
+	 * @throws FileActionRefusal With 400 when `source` holds no URL or fetching is not available.
+	 * @throws UrlFetchRefused   When the URL produced no bytes.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	private function addFetchedFile(ObjectEntity $object, string $fileName, string $url, bool $share, array $tags): JSONResponse {
+	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
+		$url = $this->postedSourceUrl(data: $this->request->getParams());
 		if ($this->urlFileSource === null) {
 			throw new FileActionRefusal(message: 'Creating a file from a URL is not available', code: 400);
 		}
 
-		$fetched = $this->urlFileSource->fetch(url: $url, fileName: $fileName);
-		$verdict = $this->malwareCheck()->scanBytes(fileName: $fileName, bytes: $fetched->bytes);
+		$fetched = $this->urlFileSource->fetch(url: $url, fileName: $posted->fileName);
+		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
 		$file = $this->fileService->addFile(
 			target: new FileTarget(object: $object),
-			upload: new FileUpload(fileName: $fileName, content: $fetched->stream(), share: $share, tags: $tags)
+			upload: new FileUpload(fileName: $posted->fileName, content: $fetched->stream(), share: $posted->share, tags: $posted->tags)
 		);
 		$this->urlFileSource->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->guards->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
 
-		return $this->scannedUpload(
-			file: $file,
-			formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched),
-			verdict: $verdict
-		);
+		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
+		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
 
 	/**
@@ -1538,7 +1544,7 @@ class FilesController extends Controller {
 			)
 		);
 
-		return $this->scannedUpload(file: $file, formatted: $this->fileService->formatFile($file), verdict: $verdict);
+		return $this->scannedUpload(file: $file, verdict: $verdict);
 	}//end savePostedFile()
 
 	/**
@@ -2006,7 +2012,7 @@ class FilesController extends Controller {
 		);
 
 		if ($verdict !== null) {
-			return $this->scannedUpload(file: $result, formatted: $this->fileService->formatFile($result), verdict: $verdict);
+			return $this->scannedUpload(file: $result, verdict: $verdict);
 		}
 
 		return new JSONResponse(data: $this->fileService->formatFile($result));

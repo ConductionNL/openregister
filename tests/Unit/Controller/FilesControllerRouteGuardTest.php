@@ -43,7 +43,7 @@ class FilesControllerRouteGuardTest extends TestCase {
 	private const GUARDS = ['$this->ensureObjectAccess(', '$this->openOfficeSession('];
 
 	public function testEveryObjectFileRouteRunsTheGuard(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$checked = 0;
 		$missing = [];
 

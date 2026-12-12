@@ -106,6 +106,9 @@ class TranslationSettingsController extends Controller {
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A request field Nextcloud binds by name; it is stored, not a behaviour switch.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function update(string $provider=IdentityTranslationProvider::IDENTIFIER, bool $allowExternal=false): JSONResponse {
 		$known = [IdentityTranslationProvider::IDENTIFIER, TaskProcessingTranslationProvider::IDENTIFIER];

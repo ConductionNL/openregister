@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend OAS validation — covered by PHPUnit
 Ensure that `OasService::createOas()` produces valid OpenAPI 3.1.0 JSON that passes Redocly CLI lint without errors. The current output may contain invalid property structures, broken `$ref` references, or non-compliant schema compositions that cause tools like Redocly, Swagger UI, and Swagger Editor to fail.
 
 ## Requirements
@@ -15,6 +14,7 @@ Ensure that `OasService::createOas()` produces valid OpenAPI 3.1.0 JSON that pas
 The system MUST produce output that conforms to the OpenAPI Specification 3.1.0 standard. The generated JSON MUST pass `redocly lint` with zero errors. The existing `validateOasIntegrity()` method in `OasService` provides internal validation; this requirement mandates external tool validation as the acceptance criterion.
 
 #### Scenario: Single register OAS passes Redocly lint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a register with one or more schemas
 - WHEN `GET /api/registers/{id}/oas` is called
 - THEN the response MUST be valid JSON
@@ -23,12 +23,14 @@ The system MUST produce output that conforms to the OpenAPI Specification 3.1.0 
 - AND running `redocly lint` MUST produce zero warnings for structural rules (info-contact, no-empty-servers, operation-operationId-unique)
 
 #### Scenario: All-registers OAS passes Redocly lint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN multiple registers exist with various schemas
 - WHEN `GET /api/registers/oas` is called
 - THEN the response MUST pass `redocly lint` with zero errors
 - AND operationId values generated with `$operationIdPrefix` (from `pascalCase()` of register title) MUST be globally unique
 
 #### Scenario: Empty register produces valid minimal spec
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a register with zero schemas assigned
 - WHEN `GET /api/registers/{id}/oas` is called
 - THEN the response MUST be a valid OpenAPI 3.1.0 document
@@ -37,6 +39,7 @@ The system MUST produce output that conforms to the OpenAPI Specification 3.1.0 
 - AND `redocly lint` MUST produce zero errors on this minimal document
 
 #### Scenario: OAS with 50+ schemas passes validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register with 50 or more schemas (stress test)
 - WHEN OAS is generated
 - THEN the output MUST still pass `redocly lint` with zero errors
@@ -46,6 +49,7 @@ The system MUST produce output that conforms to the OpenAPI Specification 3.1.0 
 The system MUST ensure all `$ref` references in the generated OAS point to existing components. No dangling references SHALL exist. The existing `validateSchemaReferences()` method performs recursive `$ref` checking; this requirement extends it to cover all reference contexts.
 
 #### Scenario: Schema references resolve correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register with schemas "Module" and "Organisatie"
 - WHEN OAS is generated for the register
 - THEN every `$ref` in paths and response schemas MUST point to an entry in `components.schemas`
@@ -53,6 +57,7 @@ The system MUST ensure all `$ref` references in the generated OAS point to exist
 - AND `#/components/schemas/PaginatedResponse`, `#/components/schemas/Error`, and `#/components/schemas/_self` MUST exist
 
 #### Scenario: Schema names are OpenAPI-compliant
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema with title "Module Versie" (contains spaces)
 - WHEN OAS is generated
 - THEN `sanitizeSchemaName()` MUST produce a name matching the pattern `^[a-zA-Z0-9._-]+$`
@@ -60,12 +65,14 @@ The system MUST ensure all `$ref` references in the generated OAS point to exist
 - AND no `$ref` in the document SHALL contain spaces or special characters outside `[a-zA-Z0-9._-/]`
 
 #### Scenario: Bare $ref values are normalized to component paths
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a property definition with `"$ref": "vestiging"` (bare name, not a full JSON Pointer)
 - WHEN `sanitizePropertyDefinition()` processes it
 - THEN the `$ref` MUST be normalized to `"#/components/schemas/vestiging"` (or its sanitized equivalent)
 - AND if `vestiging` does not exist in `components.schemas`, the `$ref` MUST be removed or a warning logged
 
 #### Scenario: Cross-register $ref deduplication
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN two registers both containing schema ID 5 with title "Adres"
 - WHEN combined OAS is generated via `GET /api/registers/oas`
 - THEN `components.schemas` MUST contain exactly one `Adres` definition (not duplicated)
@@ -75,18 +82,21 @@ The system MUST ensure all `$ref` references in the generated OAS point to exist
 Each property in a schema component MUST have at minimum a `type` or `$ref` field. Composition keywords (`allOf`, `anyOf`, `oneOf`) MUST contain at least one item when present. The `sanitizePropertyDefinition()` method enforces this via an allowed-keywords whitelist and recursive cleanup.
 
 #### Scenario: Properties with missing type get a default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property definition that has no `type` and no `$ref`
 - WHEN OAS is generated
 - THEN the property MUST be assigned `"type": "string"` as fallback
 - AND a `"description": "Property value"` MUST be added
 
 #### Scenario: Empty composition arrays are removed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property with `"allOf": []` (empty array)
 - WHEN OAS is generated
 - THEN the `allOf` key MUST NOT appear in the output
 - AND the same rule applies to `"anyOf": []` and `"oneOf": []`
 
 #### Scenario: Invalid allOf items are filtered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property with `"allOf": [{"$ref": ""}, {"type": "object", "properties": {"name": {"type": "string"}}}]`
 - WHEN OAS is generated
 - THEN the empty `$ref` item MUST be removed
@@ -94,23 +104,27 @@ Each property in a schema component MUST have at minimum a `type` or `$ref` fiel
 - AND if all items are invalid, the `allOf` key MUST be removed entirely
 
 #### Scenario: Invalid type values are corrected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a property with `"type": "datetime"` (not a valid OpenAPI 3.1 type)
 - WHEN `sanitizePropertyDefinition()` processes it
 - THEN the type MUST be corrected to `"string"`
 - AND the only valid types are: `object`, `array`, `string`, `number`, `integer`, `boolean`, `null`
 
 #### Scenario: Boolean required field is stripped
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a property with `"required": true` (boolean instead of array)
 - WHEN OAS is generated
 - THEN the `required` field MUST be removed (OpenAPI requires `required` to be an array of property names at the object level, not a boolean on individual properties)
 
 #### Scenario: Internal fields are stripped from output
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a property definition containing internal keys: `objectConfiguration`, `inversedBy`, `authorization`, `defaultBehavior`, `cascadeDelete`
 - WHEN OAS is generated
 - THEN only standard OpenAPI schema keywords from the `$allowedKeywords` whitelist MUST appear
 - AND all internal/non-OAS keys MUST be removed
 
 #### Scenario: Array type without items gets default items
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a property with `"type": "array"` but no `items` definition
 - WHEN OAS is generated
 - THEN `items` MUST be set to `{"type": "string"}` as a safe default
@@ -120,17 +134,20 @@ Each property in a schema component MUST have at minimum a `type` or `$ref` fiel
 Collection endpoint parameters MUST conform to OpenAPI parameter schema rules. Array-type parameters MUST include an `items` definition. Parameters generated by `createCommonQueryParameters()` and dynamic filter parameters from schema properties MUST all be valid.
 
 #### Scenario: Array query parameter has items definition
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a schema with a property of type "array"
 - WHEN OAS is generated for the collection GET endpoint
 - THEN the query parameter for that property MUST have `"schema": {"type": "array", "items": {"type": "string"}}`
 
 #### Scenario: Common query parameters are valid
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN any schema with a collection endpoint
 - WHEN OAS is generated
 - THEN the `_extend`, `_filter`, `_unset`, and `_search` parameters MUST each have a valid `schema` with `type` defined
 - AND `_search` MUST only appear on collection endpoints (GET list), not on single-resource endpoints
 
 #### Scenario: Dynamic filter parameters match property types
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema with property `status` of type `string` with enum `["open", "closed"]`
 - WHEN OAS is generated
 - THEN the collection endpoint MUST include a query parameter `status` with `schema: {type: "string", enum: ["open", "closed"]}`
@@ -139,6 +156,7 @@ Collection endpoint parameters MUST conform to OpenAPI parameter schema rules. A
 The `servers[0].url` field MUST be an absolute URL pointing to the actual Nextcloud instance, not the relative path from `BaseOas.json`. The `IURLGenerator::getAbsoluteURL()` call in `createOas()` step 5 handles this transformation.
 
 #### Scenario: Server URL uses instance base URL
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the Nextcloud instance is running at `https://example.com`
 - WHEN OAS is generated
 - THEN `servers[0].url` MUST be `https://example.com/apps/openregister/api`
@@ -146,6 +164,7 @@ The `servers[0].url` field MUST be an absolute URL pointing to the actual Nextcl
 - AND the URL MUST start with `http://` or `https://` (not a relative path like `/apps/...`)
 
 #### Scenario: Server URL in local development
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the Nextcloud instance is running at `http://localhost:8080`
 - WHEN OAS is generated
 - THEN `servers[0].url` MUST be `http://localhost:8080/apps/openregister/api`
@@ -154,18 +173,21 @@ The `servers[0].url` field MUST be an absolute URL pointing to the actual Nextcl
 Every operation in the generated OAS MUST have a unique `operationId`. No two operations SHALL share the same `operationId`. For multi-register specs, `operationId` values are prefixed with `pascalCase()` of the register title.
 
 #### Scenario: Multi-schema register produces unique operationIds
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register with schemas "Module" and "Organisatie"
 - WHEN OAS is generated for that single register
 - THEN `operationId` values MUST be unique across all operations
 - AND the operationId for GET collection of Module MUST differ from GET collection of Organisatie (e.g., `GetAllModule` vs `GetAllOrganisatie`)
 
 #### Scenario: Multi-register spec produces prefixed operationIds
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN registers "Zaken" and "Archief" both with schema "Documenten"
 - WHEN combined OAS is generated via `GET /api/registers/oas`
 - THEN operationIds MUST be prefixed: `ZakenGetAllDocumenten` vs `ArchiefGetAllDocumenten`
 - AND all 5 CRUD operationIds per schema MUST be unique across the entire spec
 
 #### Scenario: OperationId collision detection
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a configuration that would produce duplicate operationIds (e.g., two schemas with identical slugs in the same register)
 - WHEN OAS is generated
 - THEN `validateOasIntegrity()` MUST detect the collision
@@ -175,6 +197,7 @@ Every operation in the generated OAS MUST have a unique `operationId`. No two op
 Every tag referenced in path operations MUST be defined in the top-level `tags` array. The tag name MUST match the schema title (original, not sanitized), and a description MUST be present.
 
 #### Scenario: Schema tags are defined
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register with schema "Module"
 - WHEN OAS is generated
 - THEN the top-level `tags` array MUST contain an entry with `"name": "Module"`
@@ -182,6 +205,7 @@ Every tag referenced in path operations MUST be defined in the top-level `tags` 
 - AND all operations tagged "Module" in paths MUST reference this existing tag name
 
 #### Scenario: No orphaned tags
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN OAS has been generated
 - WHEN the document is validated
 - THEN every tag name used in any operation's `tags` array MUST appear in the top-level `tags` array
@@ -191,17 +215,20 @@ Every tag referenced in path operations MUST be defined in the top-level `tags` 
 API consumers SHOULD be able to use the generated OAS to validate their request payloads before sending them. The generated schema components MUST be complete enough for client-side validation libraries (e.g., ajv, opis/json-schema) to validate request bodies.
 
 #### Scenario: POST request body validates against generated schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN the generated OAS defines schema `Meldingen` with required property `title` (type: string)
 - WHEN a consumer submits `{"title": "Test"}` to `POST /objects/zaken/meldingen`
 - THEN the request body MUST pass validation against `#/components/schemas/Meldingen`
 
 #### Scenario: Invalid POST request body fails validation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN the generated OAS defines schema `Meldingen` with required property `title` (type: string)
 - WHEN a consumer submits `{"count": 42}` (missing required `title`) to `POST /objects/zaken/meldingen`
 - THEN the request body MUST fail validation against the schema
 - AND the generated OAS MUST include enough constraints (required array, type definitions) to detect this
 
 #### Scenario: Response body conforms to documented schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the generated OAS documents a 200 response for `GET /objects/zaken/meldingen/{id}`
 - WHEN the actual API returns an object
 - THEN the response MUST conform to the schema referenced in the OAS response definition
@@ -211,6 +238,7 @@ API consumers SHOULD be able to use the generated OAS to validate their request 
 The generated OAS MUST be verifiable against NL API Design Rules (Forum Standaardisatie). Validation checks MUST cover structural rules that can be verified from the OAS document alone, without executing API calls.
 
 #### Scenario: Standard HTTP methods documented (API-01)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN any schema's CRUD paths
 - WHEN OAS is generated
 - THEN only standard HTTP methods MUST be used: GET (list, read), POST (create), PUT (update), PATCH (partial update), DELETE (delete), and the RFC 9110 methods HEAD and OPTIONS
@@ -219,6 +247,7 @@ The generated OAS MUST be verifiable against NL API Design Rules (Forum Standaar
 - NOTE: the published rule is `/core/http-methods` (numbered API-03 in the 1.0 ruleset, not API-01, which is about safety and idempotency); the scenario heading keeps its old name so existing `@spec` anchors resolve
 
 #### Scenario: Standard HTTP status codes used (API-03)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - NOTE: the published rule is `/core/http-response-code`; the heading keeps its old name so existing `@spec` anchors resolve
 - GIVEN any operation in the generated OAS
 - WHEN response codes are validated
@@ -226,12 +255,14 @@ The generated OAS MUST be verifiable against NL API Design Rules (Forum Standaar
 - AND no non-standard or extension status codes SHALL appear
 
 #### Scenario: Pagination structure follows API-42
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a collection endpoint response schema
 - WHEN OAS is generated
 - THEN the `PaginatedResponse` component MUST include `page` (integer), `pages` (integer), `total` (integer), `limit` (integer), and `offset` (integer) fields
 - AND these field names MUST match the NL API Design Rules pagination convention
 
 #### Scenario: Error responses include problem details (API-46 / RFC 7807)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN an error response (400, 403, 404)
 - WHEN the Error schema in `BaseOas.json` is validated
 - THEN the Error schema SHOULD include at minimum `error` (string) and `code` (integer)
@@ -241,23 +272,27 @@ The generated OAS MUST be verifiable against NL API Design Rules (Forum Standaar
 When `validateOasIntegrity()` detects issues in the generated OAS, errors MUST be reported in a structured format that identifies the exact location of the problem. Errors MUST NOT silently produce invalid output.
 
 #### Scenario: Dangling $ref is reported with context
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a schema property references `#/components/schemas/NonExistent` which does not exist
 - WHEN `validateSchemaReferences()` processes this property
 - THEN the error MUST include the JSON Pointer path to the invalid reference (e.g., `components.schemas.Meldingen.properties.related.$ref`)
 - AND the error MUST identify the target that could not be resolved
 
 #### Scenario: Invalid allOf in path response is reported
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a path response schema contains `allOf: [{}]` (empty object item)
 - WHEN `validateOasIntegrity()` processes path responses
 - THEN the error MUST include the path context (e.g., `path:/objects/zaken/meldingen:get:response:200`)
 
 #### Scenario: Validation errors are logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN `validateOasIntegrity()` finds one or more issues
 - WHEN the issues are detected
 - THEN each issue MUST be logged via `LoggerInterface::warning()` with the context path
 - AND the generated OAS MUST still be returned (best-effort output) but with issues auto-corrected where possible (e.g., removing dangling `$ref`, stripping empty `allOf`)
 
 #### Scenario: Validation summary is available
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN `GET /api/registers/{id}/oas?validate=true` is called
 - WHEN OAS is generated and validated
 - THEN the response SHOULD include an `x-validation-summary` extension field with:
@@ -269,6 +304,7 @@ When `validateOasIntegrity()` detects issues in the generated OAS, errors MUST b
 The OAS generation MUST support two validation modes: strict mode that rejects invalid schemas and lenient mode that auto-corrects issues. The default MUST be lenient mode to maintain backwards compatibility.
 
 #### Scenario: Lenient mode auto-corrects issues (default)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property has `"type": "datetime"` (invalid)
 - WHEN OAS is generated in lenient mode (default)
 - THEN the type MUST be silently corrected to `"string"`
@@ -276,12 +312,14 @@ The OAS generation MUST support two validation modes: strict mode that rejects i
 - AND a warning MUST be logged for the auto-correction
 
 #### Scenario: Strict mode rejects invalid schemas
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property has `"type": "datetime"` (invalid)
 - WHEN OAS is generated with `?strict=true` query parameter
 - THEN the response MUST return HTTP 422 with a detailed error listing all validation failures
 - AND the error response MUST include the property path and the specific violation
 
 #### Scenario: Strict mode validates all $ref targets exist
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema property references another schema that does not exist in the register
 - WHEN OAS is generated in strict mode
 - THEN the system MUST return an error identifying the unresolvable `$ref`
@@ -291,18 +329,21 @@ The OAS generation MUST support two validation modes: strict mode that rejects i
 OAS validation MUST NOT significantly degrade API response times. The `validateOasIntegrity()` method performs recursive traversal of all schemas and paths; this MUST remain performant even for large registers.
 
 #### Scenario: OAS generation with validation completes within time budget
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a register with 20 schemas, each having 15 properties
 - WHEN `GET /api/registers/{id}/oas` is called
 - THEN the total response time (generation + validation) MUST be under 2 seconds
 - AND `validateOasIntegrity()` MUST account for less than 20% of the total generation time
 
 #### Scenario: Validation does not cause memory exhaustion
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register with 100 schemas with deeply nested property structures (3+ levels of nesting)
 - WHEN OAS is generated and validated
 - THEN memory usage MUST NOT exceed 128MB above baseline
 - AND recursive `validateSchemaReferences()` calls MUST not cause stack overflow
 
 #### Scenario: Cached validation results for unchanged schemas
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN OAS was generated and validated for register ID 5 at timestamp T1
 - AND no schemas in register 5 have been modified since T1
 - WHEN `GET /api/registers/5/oas` is called again at T2
@@ -313,6 +354,7 @@ OAS validation MUST NOT significantly degrade API response times. The `validateO
 The OAS validation MUST be runnable as part of CI/CD pipelines to catch regressions in OAS output quality. A PHPUnit test suite MUST verify that generated OAS passes both internal validation and external Redocly lint.
 
 #### Scenario: PHPUnit test validates OAS output structure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the test suite runs `OasService::createOas()` with a test register containing representative schemas
 - WHEN the test executes
 - THEN the test MUST assert `openapi` key equals `"3.1.0"`
@@ -322,12 +364,14 @@ The OAS validation MUST be runnable as part of CI/CD pipelines to catch regressi
 - AND the test MUST assert all tag names in operations exist in the top-level `tags` array
 
 #### Scenario: CI runs Redocly lint on generated output
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a CI pipeline step generates OAS output to a temporary JSON file
 - WHEN `npx @redocly/cli lint --extends=recommended output.json` is executed
 - THEN the command MUST exit with code 0 (no errors)
 - AND the CI step MUST fail the build if any errors are detected
 
 #### Scenario: Regression test for known OAS issues
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the test suite includes test cases for previously fixed OAS bugs:
   - Empty `allOf` arrays
   - Boolean `required` fields
@@ -338,6 +382,7 @@ The OAS validation MUST be runnable as part of CI/CD pipelines to catch regressi
 - THEN all regression test cases MUST pass, confirming that `sanitizePropertyDefinition()` and `sanitizeSchemaName()` continue to handle these edge cases
 
 #### Scenario: Snapshot testing for OAS stability
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a baseline OAS output snapshot exists for a known register configuration
 - WHEN the test generates OAS for the same configuration
 - THEN the structural keys (paths, components.schemas keys, operationIds, tags) MUST match the snapshot
@@ -348,12 +393,14 @@ The OAS validation MUST be runnable as part of CI/CD pipelines to catch regressi
 When schemas are imported from external sources (via `ImportHandler` or `ConfigurationService`), the schema definition MUST be validated for OAS compatibility before being stored. This prevents invalid schemas from producing broken OAS output downstream.
 
 #### Scenario: Imported schema with valid properties passes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema JSON is imported with properties containing valid types, formats, and `$ref` references
 - WHEN the import is processed
 - THEN the schema MUST be stored without modification
 - AND the schema MUST produce valid OAS output when `createOas()` is called
 
 #### Scenario: Imported schema with invalid types gets warning
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema JSON is imported with a property having `"type": "timestamp"` (not a valid JSON Schema / OAS type)
 - WHEN the import is processed in lenient mode
 - THEN the schema MUST be stored (for data preservation)
@@ -361,6 +408,7 @@ When schemas are imported from external sources (via `ImportHandler` or `Configu
 - AND when OAS is generated, `sanitizePropertyDefinition()` MUST correct the type to `"string"`
 
 #### Scenario: Imported schema with circular $ref is detected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a schema has property A referencing schema B, and schema B has a property referencing schema A
 - WHEN OAS is generated
 - THEN `validateSchemaReferences()` MUST detect the circular reference
@@ -371,12 +419,14 @@ When schemas are imported from external sources (via `ImportHandler` or `Configu
 The security schemes in the generated OAS MUST be structurally valid and consistent with the RBAC configuration. OAuth2 scopes generated by `extractSchemaGroups()` MUST be referenced correctly.
 
 #### Scenario: OAuth2 scopes match RBAC groups
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schemas with authorization rules referencing groups "medewerkers", "admin", and "public"
 - WHEN OAS is generated
 - THEN `components.securitySchemes.oauth2.flows.authorizationCode.scopes` MUST contain exactly these groups plus "admin" (always included)
 - AND each scope MUST have a non-empty description from `getScopeDescription()`
 
 #### Scenario: 403 responses reference valid scopes
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a POST operation with RBAC restricting create to group "medewerkers"
 - WHEN `applyRbacToOperation()` processes the operation
 - THEN the operation description MUST end with `**Required scopes:** \`admin\`, \`medewerkers\``
@@ -384,6 +434,7 @@ The security schemes in the generated OAS MUST be structurally valid and consist
 - AND the 403 response MUST reference the `Error` schema
 
 #### Scenario: Security schemes from BaseOas.json are preserved
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN the `BaseOas.json` template defines `basicAuth` and `oauth2` security schemes
 - WHEN OAS is generated
 - THEN both security schemes MUST be present in the output
@@ -401,6 +452,7 @@ schema in `BaseOas.json` MUST document these fields, retaining the legacy
 `error` and `code` aliases for backward compatibility.
 
 #### Scenario: Validation failure returns an RFC 7807 422 document
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a request fails OAS schema validation
 - **WHEN** `ProblemDetailsBuilder::validationFailed()` builds the response
 - **THEN** the payload MUST include `type: "about:blank"`, `title: "Validation failed"`, and `status: 422`
@@ -408,6 +460,7 @@ schema in `BaseOas.json` MUST document these fields, retaining the legacy
 - **AND** the response MUST be sent with `Content-Type: application/problem+json`
 
 #### Scenario: Not-found error carries problem-details shape
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object lookup misses
 - **WHEN** `ProblemDetailsBuilder::notFound()` builds the response
 - **THEN** the payload MUST include `title: "Not found"` and `status: 404`
@@ -444,6 +497,7 @@ The OAS generator SHALL check every `document` rule of the catalogue during vali
 - **AND** its finding names the path `info.version` and the value `1.0`
 
 #### Scenario: a trailing slash is named with its path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema whose extended path is documented as `/objects/zaken/meldingen/`
 - **WHEN** the document is generated with `GET /api/registers/zaken/oas?validate=true`
@@ -493,6 +547,7 @@ A functional administrator SHALL be able to probe the response rules against the
 The repository SHALL pin a copy of the official NLGov Spectral ruleset and SHALL lint a document generated by a running instance with it on every pull request to `development`. Declared deviations SHALL be the only rules turned off, each by name with a comment naming its reason.
 
 #### Scenario: a developer adds a path with a trailing slash
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pull request that makes the generator emit `/objects/zaken/meldingen/`
 - **WHEN** the `api-test-coverage` workflow runs

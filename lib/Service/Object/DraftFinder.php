@@ -103,7 +103,7 @@ class DraftFinder implements ObjectDraftsInterface {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
 	public function createDraftVersion(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
-		return $this->draftService()->create(object: $object, key: $key, name: $name, changes: $changes, actor: $actor);
+		return $this->draftService()->create(object: $object, new: new NewDraft(key: $key, name: $name, changes: $changes, actor: $actor));
 	}//end createDraftVersion()
 
 	/**

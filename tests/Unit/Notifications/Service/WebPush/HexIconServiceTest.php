@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\WebPush;
 
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
 use OCP\Files\IAppData;
@@ -54,6 +55,12 @@ final class HexIconServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->root = sys_get_temp_dir() . '/hexicon-' . bin2hex(random_bytes(4));
 		mkdir($this->root);
+		// Without Imagick the service serves the raw app.svg; shadow it away so
+		// these fallback paths run whether or not the measuring PHP has Imagick.
+		FunctionShadow::override(
+			'extension_loaded',
+			static fn (array $args, callable $real): bool => $args[0] !== 'imagick' && $real(...$args)
+		);
 	}
 
 	protected function tearDown(): void {
@@ -63,6 +70,7 @@ final class HexIconServiceTest extends TestCase {
 			rmdir(dirname($file, 2));
 		}
 		rmdir($this->root);
+		FunctionShadow::reset();
 		parent::tearDown();
 	}
 
@@ -100,23 +108,20 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testCacheMissWithoutImagickFallsBackToTheRawAppSvg(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
-		$appPath = $this->makeApp('myapp', '<svg id="myapp"/>');
+		// A glyph Imagick could render: without Imagick it is served raw and nothing is cached.
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>';
+		$appPath = $this->makeApp('myapp', $svg);
 		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(false);
 		$folder->expects($this->never())->method('newFile');
 		$this->appData->method('getFolder')->willReturn($folder);
 		$this->appManager->method('getAppPath')->with('myapp')->willReturn($appPath);
+		$this->logger->expects($this->never())->method('warning');
 
-		$this->assertSame(['body' => '<svg id="myapp"/>', 'mime' => 'image/svg+xml'], $this->service()->getIcon('myapp'));
+		$this->assertSame(['body' => $svg, 'mime' => 'image/svg+xml'], $this->service()->getIcon('myapp'));
 	}
 
 	public function testCacheReadFailureIsLoggedAndFallsThroughToTheSvg(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$appPath = $this->makeApp('myapp', '<svg id="fresh"/>');
 		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(true);
@@ -130,9 +135,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testMissingCacheFolderIsCreated(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$appPath = $this->makeApp('myapp', '<svg id="a"/>');
 		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('fileExists')->willReturn(false);
@@ -144,9 +146,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testUnavailableAppDataIsLoggedAndTheIconStillResolves(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$appPath = $this->makeApp('myapp', '<svg id="b"/>');
 		$this->appData->method('getFolder')->willThrowException(new NotFoundException());
 		$this->appData->method('newFolder')->willThrowException(new \RuntimeException('ro fs'));
@@ -158,9 +157,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testUnknownAppFallsBackToTheOpenregisterGlyph(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$orPath = $this->makeApp('openregister', '<svg id="or"/>');
 		$this->appData->method('getFolder')->willThrowException(new \RuntimeException('x'));
 		$this->appManager->method('getAppPath')->willReturnCallback(
@@ -176,9 +172,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testAppPathWithoutSvgAlsoFallsBackToTheOpenregisterGlyph(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$orPath = $this->makeApp('openregister', '<svg id="or2"/>');
 		$this->appData->method('getFolder')->willThrowException(new \RuntimeException('x'));
 		$this->appManager->method('getAppPath')->willReturnMap(
@@ -192,9 +185,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testNoGlyphAnywhereYieldsTheOnePixelSvgAndLogsTheMissingFallback(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$this->appData->method('getFolder')->willThrowException(new \RuntimeException('x'));
 		$this->appManager->method('getAppPath')->willThrowException(new AppPathNotFoundException('none'));
 		$debug = [];
@@ -212,9 +202,6 @@ final class HexIconServiceTest extends TestCase {
 	}
 
 	public function testOpenregisterPathWithoutSvgYieldsTheOnePixelSvg(): void {
-		if (extension_loaded('imagick') === true) {
-			$this->markTestSkipped('Imagick installed: the composite path runs instead of the SVG fallback.');
-		}
 		$this->appData->method('getFolder')->willThrowException(new \RuntimeException('x'));
 		$this->appManager->method('getAppPath')->willReturn($this->root . '/nowhere');
 
