@@ -42,6 +42,9 @@ def t_codes(codes, label):
 CASES = [
     ('colleague activity', [('GET', 'api/colleague-activity?limit=abc', None, 400, 'b.error === "limit_not_a_number"', 'a limit that is no number is a 400 (was a framework 500 page)')],
      ([400], 'the non-admin gets the same 400')),
+    ('work packages', [('GET', 'api/work-packages?limit=1000', None, 400, 'b.error === "parameter_out_of_range" && b.parameter === "limit" && b.min === 1 && b.max === 500', 'a limit above 500 is a 400 naming the range (was a framework 500 page)'),
+                       ('GET', 'api/work-packages?limit=abc', None, 400, 'b.error === "parameter_out_of_range" && b.value === 0', 'a limit that is no number is a 400 (was a framework 500 page)')],
+     ([400], 'the non-admin gets the same 400')),
     ('people', [('GET', 'api/people?limit=-1', None, 400, 'typeof b.error === "string" && b.error.indexOf("limit must be between") === 0', 'the error names the allowed range')],
      ([400], 'the non-admin gets the same 400')),
     ('widget picker', [('POST', 'api/widget-picker/proposal', {}, 400, 'b.message === "Describe what you need"', 'the message asks for a description')],
