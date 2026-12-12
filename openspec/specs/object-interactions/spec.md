@@ -1447,7 +1447,6 @@ that raw HTML is escaped. When the Nextcloud Text app is present the leaf
 SHALL offer its editor; otherwise a Markdown textarea.
 
 #### Scenario: a heading renders and a script tag does not
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
 - **WHEN** the note is rendered on the object

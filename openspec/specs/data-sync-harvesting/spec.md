@@ -199,7 +199,6 @@ Each sync source MUST reference a `Mapping` entity (`lib/Db/Mapping.php`) that d
 - **THEN** the imported object MUST have `price` as float `19.95`, `quantity` as integer `100`, `isActive` as boolean `true`
 
 #### Scenario: Auto-generate mapping proposal from source schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source of type `rest-api` with a discoverable schema (OpenAPI spec, JSON Schema, or OData metadata)
 - **WHEN** the admin creates or edits the sync source
 - **THEN** the system MUST offer to auto-generate a `Mapping` entity by matching source field names to target schema property names
