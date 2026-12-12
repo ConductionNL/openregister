@@ -56,6 +56,37 @@ final class LeanGate {
 	}//end isBearerJwt()
 
 	/**
+	 * The Authorization header of this request, wherever the web server put it.
+	 *
+	 * Under mod_php Apache does not hand the header to PHP; Nextcloud's own `.htaccess` copies it into
+	 * `HTTP_AUTHORIZATION`, but a rule that ends rewriting before that line (as the lean rule must) skips the
+	 * copy. The header is then only in `apache_request_headers()`. Without it a consumer's JWT call would fall
+	 * back and be answered as anonymous: a 200 with no results instead of the consumer's objects.
+	 *
+	 * @param array<string, mixed>  $server  The `$_SERVER` array.
+	 * @param array<string, string> $headers The request headers the SAPI reports (`apache_request_headers()`), or [].
+	 *
+	 * @return string The header value, '' when the request carries none.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function authorization(array $server, array $headers): string {
+		foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION'] as $key) {
+			if (is_string($server[$key] ?? null) === true && $server[$key] !== '') {
+				return $server[$key];
+			}
+		}
+
+		foreach ($headers as $name => $value) {
+			if (strcasecmp((string)$name, 'Authorization') === 0) {
+				return (string)$value;
+			}
+		}
+
+		return '';
+	}//end authorization()
+
+	/**
 	 * Decide.
 	 *
 	 * @param LeanRoute                $route The matched route.

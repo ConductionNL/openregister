@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -356,7 +357,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		try {
 			$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
 			$method->setAccessible(true);
-			$outcome['rows'] = $method->invoke($mapper, $query, $pairs);
+			$outcome['rows'] = $method->invoke($mapper, new MagicUnionBatch(query: $query, registerSchemaPairs: $pairs));
 		} catch (\Throwable $e) {
 			$outcome['thrown'] = get_class($e) . ': ' . $e->getMessage();
 		}
@@ -379,7 +380,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
 
 		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
-		$rows   = $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 2, '_offset' => 4], $pairs, [], true);
+		$rows   = $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 2, '_offset' => 4], registerSchemaPairs: $pairs, withTotal: true));
 
 		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
 		$this->assertCount(1, $prepared);
@@ -402,14 +403,14 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
 		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
 
-		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20], $pairs, [], true));
+		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20], registerSchemaPairs: $pairs, withTotal: true)));
 		$this->assertSame(0, $this->unionRowTotal(mapper: $mapper));
 
-		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], $pairs, [], true));
+		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], registerSchemaPairs: $pairs, withTotal: true)));
 		$this->assertNull($this->unionRowTotal(mapper: $mapper));
 
 		$this->events = [];
-		$method->invoke($mapper, ['_search' => 'zaak'], $pairs);
+		$method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak'], registerSchemaPairs: $pairs));
 		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
 		$this->assertStringNotContainsString('OVER ()', $prepared[0]);
 		$this->assertStringStartsWith('SELECT unioned.* FROM (SELECT ', $prepared[0]);

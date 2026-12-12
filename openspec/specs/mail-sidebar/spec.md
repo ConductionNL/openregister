@@ -402,7 +402,6 @@ Each item the open mail is connected to SHALL offer three actions under its stat
 The panel SHALL learn which schemas it offers by asking the schema list for `linkedType=mail` (`GET /api/v1/schemas?linkedType=mail`), which the server SHALL answer with only the schemas whose `configuration.linkedTypes` holds `mail`, the page parameters applying to those. It SHALL then ask the register list for just the registers holding those schemas (`GET /api/v1/registers?schema[]=<id>`), which the server SHALL answer with only the registers whose schema list holds one of the given ids. With no mail-linked schema the panel SHALL read no register. A Mail page SHALL therefore not download every schema and register of the instance.
 
 #### Scenario: an instance with many schemas, two linked to mail
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
 - **WHEN** a person opens a mail and the panel loads
 - **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
