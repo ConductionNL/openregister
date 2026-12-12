@@ -110,6 +110,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		$this->byName->forget();
 		return parent::delete(entity: $entity);
