@@ -20,3 +20,4 @@
 - 2026-12-12T08:29:37Z MERGED openregister#14899 (Refs #1904: archival/held-back/overview/selectielijst refusals were Dutch literals for every caller; now English source, 2 existing + 6 new keys in all 37 catalogues; unit goldens + 2 Newman collections follow; 1149 tests green) [skip ci]
 - 2026-12-12T08:32:51Z MERGED openregister#14901 (Refs #1904: 15 audit-trail/bulk/restore 4xx refusals in all 37 catalogues; middleware test 30 green) [skip ci]
 - 2026-12-12T08:35:53Z MERGED openregister#14904 (Refs #1904: 17 configuration/federation-share/mapping/import 4xx refusals in all 37 catalogues; middleware test 31 green) [skip ci]
+- 2026-12-12T08:39:27Z MERGED openregister#14911 (Refs #1904: 18 object-API 4xx refusals - rights, identity keys, upsert, locks, copy/move/merge, whole-schema validation - in all 37 catalogues; branch name or-issues-16-1904-dsar; middleware test 32 green) [skip ci]
