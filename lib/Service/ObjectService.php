@@ -4444,13 +4444,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_retentionSweep=false
     ): bool {
         $request = new ObjectDeleteRequest(
-            uuid: $deletion->uuid,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            retentionSweep: $_retentionSweep,
-            currentUser: $deletion->currentUser,
-            scoped: $deletion->isScoped(),
-            reach: $deletion->reach
+            deletion: $deletion,
+            access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
+            retentionSweep: $_retentionSweep
         );
         return $this->preservingScope(operation: function () use ($request, $deletion): bool {
             $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);

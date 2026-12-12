@@ -189,7 +189,7 @@ class GrantManageSpecialRightTest extends TestCase {
 				folders: $folders,
 				shareManager: $this->shareManager,
 				sharerAccess: $this->sharerAccess,
-				holderCeiling: new GrantHolderCeiling(schemas: $schemas, permissions: $this->rules)
+				grants: new \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts(holderCeiling: new GrantHolderCeiling(schemas: $schemas, permissions: $this->rules))
 			),
 			records: new \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords(authorizationWriter: $this->authorizationWriter, scopeResolver: new ObjectScopeResolver(), grantResolver: $this->createMock(ObjectGrantResolver::class), inheritedGrants: $this->createMock(InheritedGrantLister::class)),
 			context: new \OCA\OpenRegister\Service\Rbac\ObjectSharingContext(userSession: $this->userSession, groupManager: $this->groupManager, logger: new NullLogger(), auditor: $auditor),

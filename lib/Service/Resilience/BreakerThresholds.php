@@ -30,26 +30,96 @@ namespace OCA\OpenRegister\Service\Resilience;
 final class BreakerThresholds {
 
 	/**
+	 * Calls in the window before a breaker may open.
+	 *
+	 * @var integer
+	 */
+	public readonly int $minCalls;
+
+	/**
+	 * Failures in the window before a breaker may open.
+	 *
+	 * @var integer
+	 */
+	public readonly int $minFailures;
+
+	/**
+	 * The share of failures, in percent, at which it opens.
+	 *
+	 * @var integer
+	 */
+	public readonly int $failurePercent;
+
+	/**
+	 * The first cool-down in seconds.
+	 *
+	 * @var integer
+	 */
+	public readonly int $coolDown;
+
+	/**
+	 * The longest cool-down in seconds, after doubling.
+	 *
+	 * @var integer
+	 */
+	public readonly int $maxCoolDown;
+
+	/**
+	 * The window the counts cover, in seconds.
+	 *
+	 * @var integer
+	 */
+	public readonly int $window;
+
+	/**
+	 * The size of one counting bucket, in seconds.
+	 *
+	 * @var integer
+	 */
+	public readonly int $bucket;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int $minCalls       Calls in the window before a breaker may open.
-	 * @param int $minFailures    Failures in the window before a breaker may open.
-	 * @param int $failurePercent The share of failures, in percent, at which it opens.
-	 * @param int $coolDown       The first cool-down in seconds.
-	 * @param int $maxCoolDown    The longest cool-down in seconds, after doubling.
-	 * @param int $window         The window the counts cover, in seconds.
-	 * @param int $bucket         The size of one counting bucket, in seconds.
+	 * @param BreakerTrip    $trip    When the breaker opens.
+	 * @param BreakerBackoff $backoff How long it waits once open.
+	 * @param BreakerWindow  $counts  The window the calls and failures are counted in.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		public readonly int $minCalls = 10,
-		public readonly int $minFailures = 5,
-		public readonly int $failurePercent = 50,
-		public readonly int $coolDown = 30,
-		public readonly int $maxCoolDown = 300,
-		public readonly int $window = 60,
-		public readonly int $bucket = 10,
+		BreakerTrip $trip=new BreakerTrip(),
+		BreakerBackoff $backoff=new BreakerBackoff(),
+		BreakerWindow $counts=new BreakerWindow(),
 	) {
+		$this->adoptTrip(trip: $trip);
+		$this->adoptBackoff(backoff: $backoff);
+		$this->window = $counts->window;
+		$this->bucket = $counts->bucket;
 	}//end __construct()
+
+	/**
+	 * Take the counts at which the breaker opens.
+	 *
+	 * @param BreakerTrip $trip When the breaker opens.
+	 *
+	 * @return void
+	 */
+	private function adoptTrip(BreakerTrip $trip): void {
+		$this->minCalls       = $trip->minCalls;
+		$this->minFailures    = $trip->minFailures;
+		$this->failurePercent = $trip->failurePercent;
+	}//end adoptTrip()
+
+	/**
+	 * Take how long the breaker waits once open.
+	 *
+	 * @param BreakerBackoff $backoff The first and the longest cool-down.
+	 *
+	 * @return void
+	 */
+	private function adoptBackoff(BreakerBackoff $backoff): void {
+		$this->coolDown    = $backoff->coolDown;
+		$this->maxCoolDown = $backoff->maxCoolDown;
+	}//end adoptBackoff()
 }//end class

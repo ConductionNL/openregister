@@ -5720,3 +5720,7 @@ Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Service/Resilience/BreakerTrip.php,,Service,,,,,Platform
+Service/Resilience/BreakerBackoff.php,,Service,,,,,Platform
+Service/Resilience/BreakerWindow.php,,Service,,,,,Platform
+Service/Rbac/ObjectShareGrantParts.php,,Service,,,,,Core
