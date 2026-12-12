@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -57,7 +58,7 @@ class TaskInboxDeliveryStateGoldenTest extends TestCase {
 	public function testNoStoreAnswersNotRecordedSilently(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
-		$service = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: $logger, objects: null, deliveries: null);
+		$service = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: $logger);
 
 		$this->assertSame(self::NOT_RECORDED, $service->deliveryState(task: $this->task()));
 	}//end testNoStoreAnswersNotRecordedSilently()
@@ -77,7 +78,7 @@ class TaskInboxDeliveryStateGoldenTest extends TestCase {
 		);
 		$broken = $this->createMock(PortalTaskDeliveryMapper::class);
 		$broken->method('findForTask')->willThrowException(new RuntimeException('db gone'));
-		$service = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: $logger, objects: null, deliveries: $broken);
+		$service = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: $logger, subjects: new TaskInboxSubjectSources(deliveries: $broken));
 
 		$this->assertSame(self::NOT_RECORDED, $service->deliveryState(task: $this->task()));
 		$this->assertSame([['[TaskInboxService] Could not read delivery state: db gone', ['task' => 't-9']]], $calls);

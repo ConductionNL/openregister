@@ -5712,3 +5712,5 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Dashboard/OperationsFigures.php,,Dashboard,,,,,Integrations
+Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations

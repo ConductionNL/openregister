@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -81,7 +82,7 @@ class TaskInboxAbsenceTest extends TestCase {
 				? ['id' => '42', 'start' => '2026-10-05', 'end' => '2026-10-16', 'replacement' => 'chris']
 				: null
 		);
-		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), substitution: $substitution);
+		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), flags: new TaskInboxRowFlags(substitution: $substitution));
 
 		$anna = $inbox->row(task: $this->task(assignee: 'anna'), listing: $this->listing());
 		$again = $inbox->row(task: $this->task(assignee: 'anna'), listing: $this->listing());
@@ -102,7 +103,7 @@ class TaskInboxAbsenceTest extends TestCase {
 	public function testGroupTasksAndNoServiceCarryNoAbsence(): void {
 		$substitution = $this->createMock(TaskSubstitution::class);
 		$substitution->expects($this->never())->method('absenceOf');
-		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), substitution: $substitution);
+		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), flags: new TaskInboxRowFlags(substitution: $substitution));
 
 		$group = $inbox->row(task: $this->task(assignee: 'reviewers', type: 'group'), listing: $this->listing());
 		$this->assertFalse($group['assigneeAbsent']);
