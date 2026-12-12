@@ -47,48 +47,82 @@ final class DetectorEvaluation implements JsonSerializable {
 	private const TYPE_ALIASES = ['SSN' => 'BSN'];
 
 	/**
+	 * The backend method that was measured.
+	 *
+	 * @var string
+	 */
+	public readonly string $method;
+
+	/**
+	 * The detector version record it was measured on.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $detector;
+
+	/**
+	 * When, as ISO 8601.
+	 *
+	 * @var string
+	 */
+	public readonly string $measuredAt;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $method        The backend method that was measured.
-	 * @param string $corpus        The corpus name.
-	 * @param string $corpusVersion The corpus version.
-	 * @param array<string, mixed> $detector      The detector version record it was measured on.
-	 * @param string $measuredAt    When, as ISO 8601.
-	 * @param array<string, array<string, mixed>> $types The figures per entity type: precision and recall (null
-	 *                                                   when undefined), support and the three counts.
+	 * @param DetectorMeasurement                 $measured      Which backend and detector version, and when.
+	 * @param string                              $corpus        The corpus name.
+	 * @param string                              $corpusVersion The corpus version.
+	 * @param array<string, array<string, mixed>> $types         The figures per entity type: precision and recall (null
+	 *                                                           when undefined), support and the three counts.
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public function __construct(
-		public readonly string $method,
+		DetectorMeasurement $measured,
 		public readonly string $corpus,
 		public readonly string $corpusVersion,
-		public readonly array $detector,
-		public readonly string $measuredAt,
 		public readonly array $types,
 	) {
+		$this->method     = $measured->method;
+		$this->detector   = $measured->detector;
+		$this->measuredAt = $measured->measuredAt;
 	}//end __construct()
 
 	/**
 	 * Score the detections of each corpus document against its gold annotations.
 	 *
-	 * @param EvaluationCorpus $corpus     The corpus.
-	 * @param array<string, array<int, array>>       $detections Per document id, the detected entities (type, position_start, position_end).
-	 * @param string $method     The backend method.
-	 * @param DetectorVersion $detector   The detector version record.
-	 * @param string $measuredAt When, as ISO 8601.
+	 * @param EvaluationCorpus                 $corpus     The corpus.
+	 * @param array<string, array<int, array>> $detections Per document id, the detected entities (type, position_start, position_end).
+	 * @param DetectorMeasurement              $measured   Which backend and detector version, and when.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
-	public static function score(
-		EvaluationCorpus $corpus,
-		array $detections,
-		string $method,
-		DetectorVersion $detector,
-		string $measuredAt
-	): self {
+	public static function score(EvaluationCorpus $corpus, array $detections, DetectorMeasurement $measured): self {
+		$types = array_map(
+			static fn (array $count): array => self::figures(count: $count),
+			self::tally(corpus: $corpus, detections: $detections)
+		);
+
+		return new self(
+			measured: $measured,
+			corpus: $corpus->name,
+			corpusVersion: $corpus->version,
+			types: $types
+		);
+	}//end score()
+
+	/**
+	 * The true and false positives, false negatives and support per corpus type.
+	 *
+	 * @param EvaluationCorpus                 $corpus     The corpus.
+	 * @param array<string, array<int, array>> $detections Per document id, the detected entities.
+	 *
+	 * @return array<string, array{tp: int, fp: int, fn: int, support: int}>
+	 */
+	private static function tally(EvaluationCorpus $corpus, array $detections): array {
 		$counts = array_fill_keys($corpus->types, ['tp' => 0, 'fp' => 0, 'fn' => 0, 'support' => 0]);
 		foreach ($corpus->documents as $document) {
 			$found = self::spansOf(entities: ($detections[$document['id']] ?? []), types: $corpus->types);
@@ -102,27 +136,26 @@ final class DetectorEvaluation implements JsonSerializable {
 			}
 		}
 
-		$types = [];
-		foreach ($counts as $type => $count) {
-			$types[$type] = [
-				'precision' => self::ratio(part: $count['tp'], whole: ($count['tp'] + $count['fp'])),
-				'recall' => self::ratio(part: $count['tp'], whole: $count['support']),
-				'support' => $count['support'],
-				'truePositives' => $count['tp'],
-				'falsePositives' => $count['fp'],
-				'falseNegatives' => $count['fn'],
-			];
-		}
+		return $counts;
+	}//end tally()
 
-		return new self(
-			method: $method,
-			corpus: $corpus->name,
-			corpusVersion: $corpus->version,
-			detector: $detector->jsonSerialize(),
-			measuredAt: $measuredAt,
-			types: $types
-		);
-	}//end score()
+	/**
+	 * The published figures of one type's counts.
+	 *
+	 * @param array{tp: int, fp: int, fn: int, support: int} $count The counts.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function figures(array $count): array {
+		return [
+			'precision' => self::ratio(part: $count['tp'], whole: ($count['tp'] + $count['fp'])),
+			'recall' => self::ratio(part: $count['tp'], whole: $count['support']),
+			'support' => $count['support'],
+			'truePositives' => $count['tp'],
+			'falsePositives' => $count['fp'],
+			'falseNegatives' => $count['fn'],
+		];
+	}//end figures()
 
 	/**
 	 * A stored evaluation, or null when the stored value is not one.
@@ -141,11 +174,13 @@ final class DetectorEvaluation implements JsonSerializable {
 		}
 
 		return new self(
-			method: (string) ($stored['method'] ?? ''),
+			measured: new DetectorMeasurement(
+				method: (string) ($stored['method'] ?? ''),
+				detector: $stored['detector'],
+				measuredAt: (string) ($stored['measuredAt'] ?? '')
+			),
 			corpus: (string) ($stored['corpus'] ?? ''),
 			corpusVersion: (string) ($stored['corpusVersion'] ?? ''),
-			detector: $stored['detector'],
-			measuredAt: (string) ($stored['measuredAt'] ?? ''),
 			types: $stored['types']
 		);
 	}//end fromStored()

@@ -93,9 +93,11 @@ class DetectorEvaluationService {
 		$evaluation = DetectorEvaluation::score(
 			corpus: $corpus,
 			detections: $detections,
-			method: $method,
-			detector: ($backend->detector ?? new DetectorVersion(fields: [])),
-			measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
+			measured: new DetectorMeasurement(
+				method: $method,
+				detector: ($backend->detector ?? new DetectorVersion(fields: []))->jsonSerialize(),
+				measuredAt: $this->time->getDateTime()->format(DATE_ATOM)
+			)
 		);
 		(new DetectorEvaluationStore(appConfig: $this->appConfig))->save(evaluation: $evaluation);
 
