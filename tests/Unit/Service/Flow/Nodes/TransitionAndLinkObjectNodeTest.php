@@ -199,4 +199,25 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 		$node->validateConfig(['handoff' => 'x']);
 		$node->validateConfig(['register' => 'r', 'schema' => 's']);
 	}//end testALinkStepNamesExactlyOneMode()
+
+	public function testALinkStepRefusesDataThatIsNotAnObject(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('"data" must be an object.');
+
+		$this->link()->validateConfig(['register' => 'r', 'schema' => 's', 'data' => 'text']);
+	}//end testALinkStepRefusesDataThatIsNotAnObject()
+
+	public function testTheLinkStepForm(): void {
+		$form = $this->link()->configForm();
+
+		$this->assertSame(['register', 'schema', 'relation', 'handoff'], array_column($form, 'key'));
+		$this->assertSame(['select', 'select', 'text', 'text'], array_column($form, 'type'));
+		$this->assertSame(
+			['/apps/openregister/api/v1/registers', '/apps/openregister/api/v1/schemas'],
+			array_column($form, 'optionsFrom')
+		);
+		$this->assertSame(['Register', 'Schema', 'Link through property', 'Handoff'], array_column($form, 'label'));
+		$this->assertStringStartsWith('Create mode: the register', $form[0]['help']);
+		$this->assertStringEndsWith('fails the step.', $form[3]['help']);
+	}//end testTheLinkStepForm()
 }//end class
