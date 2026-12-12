@@ -259,7 +259,7 @@ test.beforeAll(async () => {
 	registerId = String(regBody.id)
 
 
-	const shapes: Record<string, { properties: Record<string, unknown>, required?: string[] }> = {
+	const shapes: Record<string, { properties: Record<string, unknown>, required?: string[], appendOnly?: boolean }> = {
 		item: {
 			properties: {
 				title: { type: 'string' },
@@ -282,10 +282,14 @@ test.beforeAll(async () => {
 		named: {
 			properties: { name: { type: 'string' }, label: { type: 'string' } },
 		},
+		ledger: {
+			properties: { entry: { type: 'string' } },
+			appendOnly: true,
+		},
 	}
 	for (const [key, shape] of Object.entries(shapes)) {
 		const sch = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e ${key} ${RUN}`, description: 'e2e', properties: shape.properties, required: shape.required ?? [] },
+			data: { title: `e2e ${key} ${RUN}`, description: 'e2e', properties: shape.properties, required: shape.required ?? [], appendOnly: shape.appendOnly ?? false },
 		})
 		expect(sch.ok(), `schema ${key} create failed: ${await sch.text()}`).toBeTruthy()
 		const body = await sch.json()
@@ -726,5 +730,59 @@ test.describe('flow-object-write-node: the write cap, read on the run page', () 
 		expect(await errorOf(row)).toContain('write cap of 1')
 		expect(await read('item', first)).toBeNull()
 		expect(await read('item', second), 'the second delete was over the cap').not.toBeNull()
+	})
+})
+
+test.describe('flow-object-write-node: guards that hold whatever the step says', () => {
+	// @e2e flow-object-write-node::an-append-only-schema-refuses-the-delete
+	test('a guarded delete on an append-only schema fails with the append-only refusal and the entry stays', async ({ page }) => {
+		const entry = await create('ledger', { entry: `kept ${RUN}` })
+		const run = await runFlow('append-only', [
+			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('ledger', { operation: 'delete', confirmDelete: true, match: [{ property: 'uuid', value: '{{uuid}}' }] }) },
+		], [{ uuid: entry }])
+
+		const row = await openRun(page, run)
+		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		expect(await errorOf(row)).toMatch(/append-only/i)
+		expect((await read('ledger', entry))?.entry, 'the entry is unchanged').toBe(`kept ${RUN}`)
+	})
+
+	// @e2e flow-object-write-node::a-silent-key-does-not-suppress-the-audit-trail
+	test('silent true in a step config still leaves the audit entry', async ({ page }) => {
+		const tag = `silent-${RUN}`
+		const run = await runFlow('silent', [
+			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', silent: true, fields: { title: 'quiet', sourceId: tag } }) },
+		], [{ any: 'thing' }])
+
+		const row = await openRun(page, run)
+		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		const json = jsonOf((await itemsOf(row))[0])
+		const id = String(json.uuid ?? json?.['@self']?.id ?? '')
+		expect(id).toMatch(/^[0-9a-f-]{36}$/)
+
+		const trail = await admin.get(`${API}/objects/${registerId}/${schemas.item}/${id}/audit-trails`)
+		expect(trail.ok(), await trail.text()).toBeTruthy()
+		const actions = (((await trail.json()).results ?? []) as Array<Record<string, any>>).map((entry) => String(entry.action))
+		expect(actions, 'silent did not suppress the audit trail').toContain('create')
+	})
+
+	// @e2e flow-object-write-node::the-default-applies-when-no-cap-is-configured
+	test('with no maxWrites on the step, the instance default cap stops the step', async ({ page }) => {
+		const key = `/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister/flowObjectWriteMaxWrites?format=json`
+		const set = await admin.post(key, { form: { value: '2' } })
+		expect(set.ok(), `setting the instance cap failed: ${await set.text()}`).toBeTruthy()
+		try {
+			const tag = `default-cap-${RUN}`
+			const run = await runFlow('default-cap', [
+				{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', fields: { title: '{{n}}', sourceId: tag } }) },
+			], [{ n: '1' }, { n: '2' }, { n: '3' }])
+
+			const row = await openRun(page, run)
+			await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+			expect(await errorOf(row)).toContain('write cap of 2')
+			expect(await find('item', 'sourceId', tag)).toHaveLength(2)
+		} finally {
+			await admin.delete(key)
+		}
 	})
 })
