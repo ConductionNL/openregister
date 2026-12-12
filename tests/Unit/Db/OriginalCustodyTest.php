@@ -73,6 +73,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
  */
 class OriginalCustodyTest extends TestCase {
 	use PassThroughDigestsTrait;
