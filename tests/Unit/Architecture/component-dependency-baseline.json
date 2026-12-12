@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "61b3e5a8ed86",
+ "generated_on": "750d02d10db0",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -748,8 +748,6 @@
   "lib/Listener/ArchivalDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Listener/ArchivalNominationListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/ChangeGateListener.php -> lib/Db/DraftVersion.php",
-  "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEnvelopeEvaluatorInterface.php",
-  "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEnvelopeEvaluators.php",
   "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentEvidenceSource.php",
   "lib/Listener/ConsentEnvelopeOnSaveListener.php -> lib/Service/Consent/ConsentPropertyWrite.php",
   "lib/Listener/ContentReportRemovalListener.php -> lib/Listener/Support/HandlesObjectDeletion.php",
@@ -1077,7 +1075,6 @@
   "lib/Service/BulkTranslationService.php -> lib/Service/BulkTranslationServiceInterface.php",
   "lib/Service/BulkTranslationService.php -> lib/Service/ObjectTranslationRequest.php",
   "lib/Service/Calculation/AggregateReferenceResolver.php -> lib/Service/Aggregation/AggregationRunner.php",
-  "lib/Service/Calculation/CalculationEvaluator.php -> lib/Search/Service/Search/PlaceholderResolverInterface.php",
   "lib/Service/Calculation/CalculationPayloadBuilder.php -> lib/Service/Calculation/CalculationPayload.php",
   "lib/Service/Calculation/CalculationRematerialiser.php -> lib/Service/Calculation/CalculationPayload.php",
   "lib/Service/Calculation/ReferenceResolver.php -> lib/Service/Calculation/CalculationPayload.php",
@@ -1448,7 +1445,6 @@
   "lib/Service/RegisterDescriptorService.php -> lib/Service/ShippedRegister.php",
   "lib/Service/RegisterImporters.php -> lib/Service/AppConfigurationImporterInterface.php",
   "lib/Service/RetentionService.php -> lib/Service/RecordUpdate.php",
-  "lib/Service/Rules/ExpressionDefaults.php -> lib/Search/Service/Search/PlaceholderResolvers.php",
   "lib/Service/Rules/RuleTargets.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/ScheduledReportExporters.php -> lib/Service/Connection/ConnectionReportKind.php",
   "lib/Service/ScheduledReportRun.php -> lib/Notifications/Db/ScheduledReport.php",

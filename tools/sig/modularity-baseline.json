@@ -451,6 +451,7 @@
   "lib/Kernel/Contracts/Core/BundleImport.php",
   "lib/Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php",
   "lib/Kernel/Contracts/Core/CascadeRetentionCheckInterface.php",
+  "lib/Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php",
   "lib/Kernel/Contracts/Core/ContactMatchCacheInterface.php",
   "lib/Kernel/Contracts/Core/CredentialSecretReaderInterface.php",
   "lib/Kernel/Contracts/Core/CurrentFlowRunInterface.php",
@@ -474,6 +475,7 @@
   "lib/Kernel/Contracts/Core/FileSettingsReaderInterface.php",
   "lib/Kernel/Contracts/Core/FileSizeTotalsInterface.php",
   "lib/Kernel/Contracts/Core/FileTagCatalogueInterface.php",
+  "lib/Kernel/Contracts/Core/FilterPlaceholdersInterface.php",
   "lib/Kernel/Contracts/Core/FollowTableInterface.php",
   "lib/Kernel/Contracts/Core/HeldChangeCodes.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
@@ -929,8 +931,6 @@
   "lib/Search/Service/Aggregation/AggregationSlot.php",
   "lib/Search/Service/Aggregation/CrossSchemaTarget.php",
   "lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface.php",
-  "lib/Search/Service/Search/PlaceholderResolverInterface.php",
-  "lib/Search/Service/Search/PlaceholderResolvers.php",
   "lib/Search/Service/Vectorization/EmbeddingProbe.php",
   "lib/Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php",
   "lib/Search/Service/Vectorization/HybridSearchRequest.php",
@@ -992,8 +992,6 @@
   "lib/Service/Connection/ConnectionReportForbiddenException.php",
   "lib/Service/Connection/ConnectionReportKind.php",
   "lib/Service/Connection/ConnectionReporterInterface.php",
-  "lib/Service/Consent/ConsentEnvelopeEvaluatorInterface.php",
-  "lib/Service/Consent/ConsentEnvelopeEvaluators.php",
   "lib/Service/Consent/ConsentEvidenceSource.php",
   "lib/Service/Consent/ConsentPropertyWrite.php",
   "lib/Service/ContractBindingsRegistrar.php",
@@ -1288,7 +1286,7 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24629,
+  "Core": 24614,
   "Files": 279,
   "Integrations": 3123,
   "Kernel": 11746,
@@ -1918,6 +1916,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13842,
- "total_loc": 554298,
+ "total_loc": 554320,
  "violation_degree": 0.0039
 }

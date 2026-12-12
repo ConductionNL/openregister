@@ -183,9 +183,10 @@ function rowId(row) {
 }
 
 /**
- * The marker title of an object row, as text: the name OpenRegister derived
- * from the schema's objectNameField (`@self.name`), else title, name or id.
- * A `@self.name` that is only the row's id (no objectNameField) is skipped.
+ * The marker title of an object row, as text: the record's metadata name
+ * (`@self.name`, which OpenRegister fills from the schema's objectNameField),
+ * else its own title, name or id. A metadata name that only repeats the id
+ * is no name, so the row's own fields win over it.
  *
  * @param {object} row The object row.
  * @return {string} The title.
@@ -194,9 +195,10 @@ function rowId(row) {
  */
 function rowTitle(row) {
 	const self = row['@self']
-	const selfName = self && typeof self === 'object' ? self.name : null
-	if (typeof selfName === 'string' && selfName !== '' && selfName !== String(rowId(row)) && selfName !== self.uuid) {
-		return selfName
+	const metaName = self && typeof self === 'object' ? self.name : undefined
+	const id = rowId(row)
+	if (typeof metaName === 'string' && metaName !== '' && metaName !== String(id) && metaName !== String(self.uuid ?? '')) {
+		return metaName
 	}
 	return String(row.title ?? row.name ?? row.id ?? '')
 }

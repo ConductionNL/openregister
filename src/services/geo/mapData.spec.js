@@ -113,15 +113,21 @@ describe('buildMarkers', () => {
 		expect(buildMarkers(null)).toEqual([])
 	})
 
-	it('labels a record by the name its schema derives (@self.name)', () => {
-		const geo = { type: 'Point', coordinates: [5, 52] }
-		const uuid = '0b6c3e0e-1111-4a2b-9c3d-123456789abc'
+	it('labels a record by its objectNameField name (@self.name), not its uuid', () => {
+		const uuid = '0b6f3c1e-1111-4222-8333-944455556666'
 		const markers = buildMarkers([
-			{ id: uuid, naam: 'Stadhuis', '@self': { id: uuid, uuid, name: 'Stadhuis' }, geo },
-			{ id: uuid, title: 'Kantoor', '@self': { id: uuid, uuid, name: uuid }, geo },
-			{ id: uuid, '@self': { id: uuid, uuid, name: '' }, geo },
+			{ id: uuid, '@self': { id: uuid, name: 'Stadhuis Zuiddrecht' }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
 		])
-		expect(markers.map((m) => m.title)).toEqual(['Stadhuis', 'Kantoor', uuid])
+		expect(markers[0].title).toBe('Stadhuis Zuiddrecht')
+	})
+
+	it('falls back to the row\'s own fields when @self.name only repeats the id or uuid', () => {
+		const uuid = '0b6f3c1e-1111-4222-8333-944455556666'
+		const markers = buildMarkers([
+			{ id: uuid, title: 'Bibliotheek', '@self': { id: uuid, uuid, name: uuid }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
+			{ id: 5, '@self': { id: 5, name: '' }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
+		])
+		expect(markers.map((m) => m.title)).toEqual(['Bibliotheek', '5'])
 	})
 })
 
