@@ -114,6 +114,13 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
+	/**
+	 * Schemas find() returns by id instead of the renderer's own schema.
+	 *
+	 * @var array<string, Schema>
+	 */
+	private array $otherSchemas = [];
+
 	private function schemaWithWriteOnlySecrets(): Schema {
 		$schema = new Schema();
 		$ref = new ReflectionClass($schema);
@@ -148,7 +155,9 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		?\OCA\OpenRegister\Service\Object\RenderReadExtensions $extensions = null
 	): RenderObject {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($schema);
+		$schemaMapper->method('find')->willReturnCallback(
+			fn (int|string $id): Schema => ($this->otherSchemas[(string) $id] ?? $schema)
+		);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -437,6 +446,25 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAPageMixingSchemasRedactsEachRowByItsOwnSchema(): void {
+		$plain = new Schema();
+		$plain->setId(214);
+		$plain->setSlug('plain');
+		$plain->setProperties(['name' => ['type' => 'string'], 'apiKey' => ['type' => 'string']]);
+		$this->otherSchemas = ['214' => $plain];
+
+		$row = static fn (int $schema): array => [
+			'name' => 'n',
+			'apiKey' => 'KEY',
+			'@self' => ['schema' => $schema, 'relations' => []],
+		];
+		$rows = [$row(213), $row(213), $row(214), $row(214), $row(213)];
+
+		$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame([false, false, true, true, false], array_map(static fn (array $r): bool => array_key_exists('apiKey', $r), $rows));
+	}
+
 	public function testCheapPathRowRedactionStripsWriteOnlyFromArrayRows(): void {
 		$rows = [
 			[
