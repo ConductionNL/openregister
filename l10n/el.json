@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Το \"runAs\" του ενεργοποιητή εισερχόμενου webhook ορίζει το \"%s\", το οποίο δεν είναι υπάρχων λογαριασμός χρήστη.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Το \"runAs\" του ενεργοποιητή χρονοπρογράμματος ορίζει το \"%s\", το οποίο δεν είναι υπάρχων λογαριασμός χρήστη. Μια εκτέλεση που δεν μπορεί να προσδιορίσει την ταυτότητα με την οποία ενεργεί απορρίπτεται αντί να ξεκινήσει.",
         "The schema \"%s\" has no property \"%s\".": "Το σχήμα \"%s\" δεν έχει ιδιότητα \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Ο ενεργοποιητής webhook \"%s\" δηλώνει απόκριση, αλλά η ροή εκτελείται ασύγχρονα, οπότε ο καλών δεν θα τη λάβει ποτέ. Ορίστε τη λειτουργία εκτέλεσης της ροής σε \"sync\" ή αφαιρέστε την απόκριση."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Ο ενεργοποιητής webhook \"%s\" δηλώνει απόκριση, αλλά η ροή εκτελείται ασύγχρονα, οπότε ο καλών δεν θα τη λάβει ποτέ. Ορίστε τη λειτουργία εκτέλεσης της ροής σε \"sync\" ή αφαιρέστε την απόκριση.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Ένας ενεργοποιητής αντικειμένου πρέπει να ορίζει ακριβώς ένα \"%s\". Ένας ενεργοποιητής χωρίς %s είτε δεν ταιριάζει με τίποτα και δεν ενεργοποιείται ποτέ, είτε ταιριάζει με τα πάντα — και τα δύο περνούν απαρατήρητα.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Ένα φίλτρο \"transition\" είναι ένα αντικείμενο από λίστες: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Ένα κενό αντικείμενο ξεκινά τη ροή σε κάθε μετάβαση.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Ένα φίλτρο \"transition\" δεν έχει λίστα \"%s\"· περιέχει: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "Το \"%s\" φιλτράρει μόνο το %s· αυτός ο ενεργοποιητής ορίζει \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "Το \"%s\" πρέπει να είναι μια μη κενή λίστα ονομάτων. Παραλείψτε το για να ταιριάζει με κάθε τιμή.",
+        "\"%s\" holds only non-blank names.": "Το \"%s\" μπορεί να περιέχει μόνο μη κενά ονόματα.",
+        "An object trigger must name an \"event\" — one of: %s": "Ένας ενεργοποιητής αντικειμένου πρέπει να ορίζει ένα \"event\" — ένα από: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Άγνωστο συμβάν ενεργοποιητή \"%s\". Η μηχανή εκπέμπει: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Το εύρος ενός ενεργοποιητή αντικειμένου ορίζει μία \"property\" και μία βαθμωτή \"value\", για παράδειγμα {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
