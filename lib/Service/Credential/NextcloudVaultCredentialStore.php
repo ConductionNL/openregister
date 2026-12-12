@@ -46,7 +46,7 @@ use OCP\Security\ICredentialsManager;
  *
  * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
-class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader {
+class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader, OwnerVaultSecretReader {
 	/**
 	 * Vault key prefix for a credential secret (namespaced under the app).
 	 *
@@ -125,6 +125,28 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 
 		return null;
 	}//end get()
+
+	/**
+	 * The secret stored for a personal credential in its owner's vault.
+	 *
+	 * @param string $uuid     The credential object's UUID (the vault key).
+	 * @param string $ownerUid The user id that owns the credential.
+	 *
+	 * @return string|null The secret, or null when nothing is stored.
+	 */
+	public function getForOwner(string $uuid, string $ownerUid): ?string {
+		// A blank owner is the system identity, which holds organisation secrets only.
+		if (trim($ownerUid) === '') {
+			return null;
+		}
+
+		$value = $this->credentialsManager->retrieve($ownerUid, self::KEY_PREFIX . $uuid);
+		if (is_string($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end getForOwner()
 
 	/**
 	 * The vault holds one opaque string per credential, so its only field is `key`.
