@@ -14467,3 +14467,8 @@ MERGE PLEASE hermiq#2354 (cov-pw-n5, 2026-12-12T18:10:08Z): moves identical-repo
 MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e/ci/records-map-markers.spec.ts, geo-metadata-kaart display-objects-as-map-markers (+ on-pdok-base-map) + map-accessibility-compliance. 2/2 x2 under CI config on NC34+PG16, 3 bundle mutations fail. gate-19 openregister covered 817 -> 820. Merge with [skip ci].
 - 2026-12-12T18:19Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed 18:15Z by previous run against cfee18fc; main 417e5c71 adds 6 commits touching no X49 file, top of stack merges clean), left: nothing, awaiting lander [skip ci]
 - 2026-12-12T18:20:08Z TAKEN (dossiq-n1) local-pw-local-1 16:20:34Z NOTE dossiq case-type-create-as-draft (full profile) + integrations-page missing-required-app. Lease dossiq-n1-dossiq-e2e-full-profile. [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT openregister: excluded 7341 -> 7323, re-opened 18, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT integriq: excluded 1399 -> 1382, re-opened 17, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT shillinq: excluded 663 -> 661, re-opened 2, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT pipelinq: excluded 864 -> 818, re-opened 45, tests added 0 [skip ci]
+- 2026-12-12T18:21:16Z audit-excl-n1 AUDIT dossiq: excluded 1569 -> 1531, re-opened 38 (incl. 18 from the dossiq-app-scaffold '### Requirement N:' heading trap that made gate-19 read one scenario exclude as whole-spec), tests added 0 [skip ci]
