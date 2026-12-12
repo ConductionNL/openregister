@@ -1,0 +1,8 @@
+Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine. You are cloud app lane LANE=dossiq-d1, REPO=dossiq (develops on main since 11 Dec). In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then read ~/st/APP-LANE-START.md and follow it exactly with LANE=dossiq-d1 and REPO=dossiq, and read ~/st/LANES.md. Your work list, in this order: (1) ~/st/issues/DOSSIQ-FIXES.md batches from the top (one batch = one PR into main; `Fixes #n` only for rubenvdlinde's issues, `Refs #n` for anyone else's; lease leases/dq-issues-<batch>.lease; never take a live lease; never touch another developer's PR); (2) the dossiq items Ruben answered in ~/st/decisions/RUBEN-DECISIONS.md; (3) CLOUD rows of ~/st/TASK-TRIAGE.md for dossiq. Leave the performance work leased by the laptop's perf lanes (leases/perf-*) alone. Decide everything yourself; never ask.
+
+PRODUCT GAPS FOUND BY BROWSER TESTS (local agent pw-local-1, 12 Dec; queue NOTEs): add these to your work list after your current batch, one small PR each into main with a test.
+1. A fresh case's Registered custody holding starts after it ends (`from` lies after `until`). A data bug in the custody start.
+2. A case with `externalApplication` set still offers the next transition, and Finish is enabled.
+3. Finish is disabled without a result, but nothing on screen names the missing result.
+4. CM-07b: the stage strip shows no dates.
+5. CM-05a/b: the Cases list has no quick status dropdown. Check the spec and the board before building it.
