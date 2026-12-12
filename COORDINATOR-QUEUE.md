@@ -13492,3 +13492,12 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:12:15Z MAJOR BUMP nextcloud-vue#3385 @babel/preset-env 7.29.7->8.1.5 parked for Ruben
 - 2026-12-12T12:12:15Z MAJOR BUMP openregister#14766 node 22-bookworm-slim->25-bookworm-slim (exapps/flow-code-runner) parked for Ruben
 - 2026-12-12T12:12Z or-unit-U14 interfacing: PR 15037 files lib/Service/Object/DraftService.php (+DraftAccess, NewDraft; callers VersionsController, DraftFinder, DraftPromoter, DraftVersionRead) php interfacing 3+ 11.478%->11.464%, 5+ 1.564%->1.557%; skipped as cross-app public API: CredentialBrokerService::request, DeepLinkRegistrationEvent::register, RegisterService::findAll [skip ci]
+- 2026-12-12T12:34:17Z merge-c1 merged openregister#14775 b5f5e1e4 (Dependabot smalot/pdfparser 2.14->2.15 + polyfill-mbstring 1.44.1; full composer install blocked here by github.com dist auth, so verified with a throwaway manifest: PdfScanPageDirect, PdfTextLayerWords, PdfExtractor unit tests 21 green) [skip ci]
+- 2026-12-12T12:34:17Z merge-c1 merged portaliq#4289 e6986d0e, #4290 a46d2846 (perf-portaliq-n1 MERGE PLEASE; development merged in clean, php -l on changed files, SchemaIdMemoTest + tests/Unit/Listener 178 OK, HostRootRedirectTest + tests/Unit/AppInfo OK; the remaining reds in Service/Tenancy are classes absent from the throwaway vendor, same on development) [skip ci]
+- 2026-12-12T12:34:17Z merge-c1 merged versioniq#990 541b03c6, #989 6518d315, #988 bc6965b0, #987 a0facfe0, #984 6c3dd2be, #983 b71c8f2c into development (Dependabot; build + vitest 3530 green; composer install + phpunit unit 3570/3573, the 3 reds (External/SelectedReleaseInstallGolden, VersionedRoutes) red on development too) [skip ci]
+- 2026-12-12T12:34:17Z merge-c1 merged dossiq#9538 fe27075c, pipelinq#4984 22308420, #4983 4c01331e (Dependabot, after Dependabot rebased them; build green; dossiq vitest 4 reds in addAssignmentDialog.coverage.spec.js are red on main c892ee92 too; pipelinq's 1 red is the known pipelineBoardLeftovers one) [skip ci]
+- 2026-12-12T12:34:17Z MAJOR BUMP versioniq#986 stylelint-config-recommended-scss 17.0.1->18.0.0 parked for Ruben
+- 2026-12-12T12:34:17Z MAJOR BUMP planninq#1528 @nextcloud/dialogs 7.5.0->8 parked for Ruben
+- 2026-12-12T12:34:17Z MAJOR BUMP planninq#1523 pinia 3.0.4->4 parked for Ruben
+- 2026-12-12T12:34:17Z MAJOR BUMP humaniq#1477 webpack-cli 6.0.1->7 parked for Ruben
+- 2026-12-12T12:34:17Z MAJOR BUMP humaniq#1475 stylelint 17.15.0->18 parked for Ruben
