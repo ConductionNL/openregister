@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Il corp è pli grond che 1 MB.",
         "A test run needs a flowId.": "Ina execuziun da test dovra in flowId.",
         "Send either ids or filters, not both": "Trametta ids u filters, betg omadus",
-        "A scope is required": "In champ d'applicaziun è obligatori"
+        "A scope is required": "In champ d'applicaziun è obligatori",
+        "Webhook not found": "Webhook betg chattà",
+        "Webhook log not found": "Protocol dal webhook betg chattà",
+        "Cannot retry a successful webhook delivery": "Ina furniziun da webhook reussida na po betg vegnir repetida",
+        "No payload available for retry": "Naginas datas per repeter",
+        "Administrator privileges are required to manage webhooks": "Per administrar webhooks dovras ti dretgs d'administratur",
+        "Name and URL are required": "Num ed URL èn obligatorics",
+        "Unknown broadcast": "Communicaziun nunenconuschenta",
+        "Unknown group": "Gruppa nunenconuschenta",
+        "Not a member of that group": "Ti n'es betg commember da quella gruppa",
+        "You do not administer that group": "Ti n'administreschas betg quella gruppa",
+        "Administrator required": "Administratur necessari",
+        "Scheduled report not found": "Rapport planisà betg chattà",
+        "View not found": "Vista betg chattada",
+        "A rejection needs a reason.": "In refus dovra ina motivaziun."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Тялото е по-голямо от 1 MB.",
         "A test run needs a flowId.": "Пробното изпълнение се нуждае от flowId.",
         "Send either ids or filters, not both": "Изпратете ids или filters, не и двете",
-        "A scope is required": "Обхватът е задължителен"
+        "A scope is required": "Обхватът е задължителен",
+        "Webhook not found": "Уебхукът не е намерен",
+        "Webhook log not found": "Журналът на уебхука не е намерен",
+        "Cannot retry a successful webhook delivery": "Успешна доставка на уебхук не може да се повтори",
+        "No payload available for retry": "Няма данни за повторение",
+        "Administrator privileges are required to manage webhooks": "За управление на уебхукове са нужни администраторски права",
+        "Name and URL are required": "Име и URL са задължителни",
+        "Unknown broadcast": "Непознато съобщение за разпращане",
+        "Unknown group": "Непозната група",
+        "Not a member of that group": "Не сте член на тази група",
+        "You do not administer that group": "Не администрирате тази група",
+        "Administrator required": "Нужен е администратор",
+        "Scheduled report not found": "Планираният отчет не е намерен",
+        "View not found": "Изгледът не е намерен",
+        "A rejection needs a reason.": "Отказът изисква причина."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -422,6 +422,43 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The webhook, notification broadcast, group preference, template, scheduled report,
+	 * view and transfer refusals are keys in every backend locale, translated everywhere
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Webhook not found',
+			'Webhook log not found',
+			'Cannot retry a successful webhook delivery',
+			'No payload available for retry',
+			'Administrator privileges are required to manage webhooks',
+			'Name and URL are required',
+			'Unknown broadcast',
+			'Unknown group',
+			'Not a member of that group',
+			'You do not administer that group',
+			'Administrator required',
+			'Scheduled report not found',
+			'View not found',
+			'A rejection needs a reason.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The OAuth connection, configuration store, schema migration, suspended-run signal,
 	 * timeline admin, task note, duplicate reversal and session refusals are keys in every
 	 * backend locale, translated everywhere but English (#1904).

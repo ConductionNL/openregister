@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Treść jest większa niż 1 MB.",
         "A test run needs a flowId.": "Uruchomienie testowe wymaga flowId.",
         "Send either ids or filters, not both": "Wyślij ids albo filters, nie oba",
-        "A scope is required": "Zakres jest wymagany"
+        "A scope is required": "Zakres jest wymagany",
+        "Webhook not found": "Nie znaleziono webhooka",
+        "Webhook log not found": "Nie znaleziono dziennika webhooka",
+        "Cannot retry a successful webhook delivery": "Nie można ponowić udanego dostarczenia webhooka",
+        "No payload available for retry": "Brak danych do ponowienia",
+        "Administrator privileges are required to manage webhooks": "Do zarządzania webhookami potrzebne są uprawnienia administratora",
+        "Name and URL are required": "Nazwa i URL są wymagane",
+        "Unknown broadcast": "Nieznany komunikat",
+        "Unknown group": "Nieznana grupa",
+        "Not a member of that group": "Nie jesteś członkiem tej grupy",
+        "You do not administer that group": "Nie administrujesz tą grupą",
+        "Administrator required": "Wymagany administrator",
+        "Scheduled report not found": "Nie znaleziono zaplanowanego raportu",
+        "View not found": "Nie znaleziono widoku",
+        "A rejection needs a reason.": "Odrzucenie wymaga uzasadnienia."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

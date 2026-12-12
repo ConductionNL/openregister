@@ -3618,7 +3618,21 @@
         "The body is larger than 1 MB.": "Turinys didesnis nei 1 MB.",
         "A test run needs a flowId.": "Bandomajam vykdymui reikia flowId.",
         "Send either ids or filters, not both": "Siųskite arba ids, arba filters, ne abu",
-        "A scope is required": "Aprėptis yra privaloma"
+        "A scope is required": "Aprėptis yra privaloma",
+        "Webhook not found": "Žiniatinklio kabliukas nerastas",
+        "Webhook log not found": "Žiniatinklio kabliuko žurnalas nerastas",
+        "Cannot retry a successful webhook delivery": "Sėkmingo žiniatinklio kabliuko pristatymo pakartoti negalima",
+        "No payload available for retry": "Nėra duomenų pakartojimui",
+        "Administrator privileges are required to manage webhooks": "Žiniatinklio kabliukams valdyti reikia administratoriaus teisių",
+        "Name and URL are required": "Pavadinimas ir URL yra privalomi",
+        "Unknown broadcast": "Nežinomas pranešimas",
+        "Unknown group": "Nežinoma grupė",
+        "Not a member of that group": "Jūs nesate šios grupės narys",
+        "You do not administer that group": "Jūs neadministruojate šios grupės",
+        "Administrator required": "Reikia administratoriaus",
+        "Scheduled report not found": "Suplanuota ataskaita nerasta",
+        "View not found": "Rodinys nerastas",
+        "A rejection needs a reason.": "Atmetimui reikia priežasties."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

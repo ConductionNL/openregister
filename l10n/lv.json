@@ -3618,7 +3618,21 @@
         "The body is larger than 1 MB.": "Pamatteksts pārsniedz 1 MB.",
         "A test run needs a flowId.": "Testa izpildei vajadzīgs flowId.",
         "Send either ids or filters, not both": "Sūtiet vai nu ids, vai filters, ne abus",
-        "A scope is required": "Darbības joma ir obligāta"
+        "A scope is required": "Darbības joma ir obligāta",
+        "Webhook not found": "Tīmekļa āķis nav atrasts",
+        "Webhook log not found": "Tīmekļa āķa žurnāls nav atrasts",
+        "Cannot retry a successful webhook delivery": "Veiksmīgu tīmekļa āķa piegādi nevar atkārtot",
+        "No payload available for retry": "Nav datu atkārtošanai",
+        "Administrator privileges are required to manage webhooks": "Tīmekļa āķu pārvaldībai vajadzīgas administratora tiesības",
+        "Name and URL are required": "Nosaukums un URL ir obligāti",
+        "Unknown broadcast": "Nezināms paziņojums",
+        "Unknown group": "Nezināma grupa",
+        "Not a member of that group": "Jūs neesat šīs grupas dalībnieks",
+        "You do not administer that group": "Jūs nepārvaldāt šo grupu",
+        "Administrator required": "Vajadzīgs administrators",
+        "Scheduled report not found": "Ieplānotais pārskats nav atrasts",
+        "View not found": "Skats nav atrasts",
+        "A rejection needs a reason.": "Noraidījumam vajadzīgs iemesls."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

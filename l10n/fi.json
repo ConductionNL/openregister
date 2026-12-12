@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Runko on suurempi kuin 1 Mt.",
         "A test run needs a flowId.": "Testiajo tarvitsee flowId-arvon.",
         "Send either ids or filters, not both": "Lähetä joko ids tai filters, ei molempia",
-        "A scope is required": "Laajuus vaaditaan"
+        "A scope is required": "Laajuus vaaditaan",
+        "Webhook not found": "Webhookia ei löytynyt",
+        "Webhook log not found": "Webhookin lokia ei löytynyt",
+        "Cannot retry a successful webhook delivery": "Onnistunutta webhook-toimitusta ei voi yrittää uudelleen",
+        "No payload available for retry": "Uudelleenyritykseen ei ole tietoja",
+        "Administrator privileges are required to manage webhooks": "Webhookien hallinta vaatii ylläpitäjän oikeudet",
+        "Name and URL are required": "Nimi ja URL vaaditaan",
+        "Unknown broadcast": "Tuntematon tiedote",
+        "Unknown group": "Tuntematon ryhmä",
+        "Not a member of that group": "Et ole sen ryhmän jäsen",
+        "You do not administer that group": "Et ylläpidä sitä ryhmää",
+        "Administrator required": "Ylläpitäjä vaaditaan",
+        "Scheduled report not found": "Ajastettua raporttia ei löytynyt",
+        "View not found": "Näkymää ei löytynyt",
+        "A rejection needs a reason.": "Hylkäys vaatii perustelun."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
