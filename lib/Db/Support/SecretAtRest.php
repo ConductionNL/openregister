@@ -114,14 +114,20 @@ final class SecretAtRest {
 			return $value;
 		}
 
-		$remembered = $this->memo?->get(sealed: (string)$value);
-		if ($remembered !== null) {
-			return $remembered;
-		}
+		return ($this->memo?->get(sealed: (string)$value) ?? $this->decrypt(sealed: (string)$value));
+	}//end open()
 
+	/**
+	 * Decrypt a sealed value and remember the result; null (logged) when it cannot be opened.
+	 *
+	 * @param string $sealed The sealed value.
+	 *
+	 * @return string|null The plain value, or null.
+	 */
+	private function decrypt(string $sealed): ?string {
 		try {
-			$opened = $this->crypto->decrypt(substr((string)$value, strlen(self::PREFIX)));
-			$this->memo?->put(sealed: (string)$value, opened: $opened);
+			$opened = $this->crypto->decrypt(substr($sealed, strlen(self::PREFIX)));
+			$this->memo?->put(sealed: $sealed, opened: $opened);
 			return $opened;
 		} catch (Throwable $e) {
 			$this->logger?->error(
@@ -130,7 +136,7 @@ final class SecretAtRest {
 			);
 			return null;
 		}
-	}//end open()
+	}//end decrypt()
 
 	/**
 	 * A consumer's authorization configuration with its secret values sealed.

@@ -35,12 +35,12 @@ class ConsumerMapperIssuerCacheTest extends TestCase
     /** @var array<string, mixed> */
     private array $store = [];
 
-    private function mapper(): ConsumerMapper
+    private function mapper(bool $inTransaction = false): ConsumerMapper
     {
         $this->queryLog = [];
         $db = $this->createStub(IDBConnection::class);
         $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
-        $db->method('inTransaction')->willReturn(false);
+        $db->method('inTransaction')->willReturn($inTransaction);
         $crypto = $this->createStub(ICrypto::class);
         $crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'E(' . $plain . ')');
         $crypto->method('decrypt')->willReturnCallback(static fn (string $cipher): string => substr($cipher, 2, -1));
@@ -80,6 +80,21 @@ class ConsumerMapperIssuerCacheTest extends TestCase
         $this->assertSame(['publicKey' => 's-4'], $second[0]->getAuthorizationConfiguration());
         $this->assertStringContainsString('orenc:v1:E(s-4)', json_encode($this->store));
         $this->assertStringNotContainsString('"s-4"', json_encode($this->store));
+    }
+
+    public function testInsideATransactionTheDatabaseAnswersAndNothingIsHeld(): void
+    {
+        $mapper = $this->mapper(inTransaction: true);
+        $this->queuedRows = [
+            [['id' => 4, 'name' => 'Portaal', 'authorization_configuration' => '{}']],
+            [['id' => 4, 'name' => 'Portaal', 'authorization_configuration' => '{}']],
+        ];
+
+        $mapper->findAll(filters: ['name' => 'Portaal']);
+        $mapper->findAll(filters: ['name' => 'Portaal']);
+
+        $this->assertSame(2, $this->queries());
+        $this->assertSame([], $this->store);
     }
 
     public function testAWriteForgetsTheIssuer(): void

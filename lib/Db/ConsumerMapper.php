@@ -191,12 +191,24 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 * @spec exclude Persistence primitive: builds the ListQuery and delegates to findPage().
 	 */
 	public function findAll(?int $limit = null, ?int $offset = null, ?array $filters = []): array {
-		if ($limit === null && $offset === null && is_string($filters['name'] ?? null) === true && count($filters) === 1) {
+		if (self::isIssuerLookup(page: [$limit, $offset], filters: ($filters ?? [])) === true) {
 			return $this->findByName(name: $filters['name']);
 		}
 
 		return $this->findPage(query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])));
 	}//end findAll()
+
+	/**
+	 * Whether a findAll() call is the issuer lookup: every row, filtered by name only.
+	 *
+	 * @param array{0: int|null, 1: int|null} $page    The limit and the offset.
+	 * @param array<string, mixed>            $filters The filters.
+	 *
+	 * @return bool True for the issuer lookup.
+	 */
+	private static function isIssuerLookup(array $page, array $filters): bool {
+		return [$page, array_keys($filters)] === [[null, null], ['name']] && is_string($filters['name']) === true;
+	}//end isIssuerLookup()
 
 	/**
 	 * The consumers with this name: the issuer lookup of every consumer-token request.
@@ -211,20 +223,8 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function findByName(string $name): array {
-		$rows = $this->byName->rows(
-			name: $name,
-			load: function () use ($name): array {
-				$qb = $this->db->getQueryBuilder();
-				$qb->select('*')
-					->from('openregister_consumers')
-					->where($qb->expr()->eq('name', $qb->createNamedParameter($name)));
-				$result = $qb->executeQuery();
-				$rows   = $result->fetchAll();
-				$result->closeCursor();
-				return $rows;
-			},
-			inTransaction: $this->db->inTransaction()
-		);
+		// Inside a transaction the database is read directly and nothing is held.
+		$rows = $this->loadByName(name: $name, cached: $this->db->inTransaction() === false);
 
 		$consumers = [];
 		foreach ($rows as $row) {
@@ -236,6 +236,31 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 
 		return $consumers;
 	}//end findByName()
+
+	/**
+	 * The stored rows of the consumers with this name, through the cache when asked.
+	 *
+	 * @param string $name   The consumer name.
+	 * @param bool   $cached Whether the cross-request cache may answer and hold them.
+	 *
+	 * @return array<int, array<string, mixed>> The rows as stored.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Outside a transaction only, decided by the caller.
+	 */
+	private function loadByName(string $name, bool $cached): array {
+		if ($cached === true) {
+			return $this->byName->rows(name: $name, load: fn (): array => $this->loadByName(name: $name, cached: false));
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_consumers')
+			->where($qb->expr()->eq('name', $qb->createNamedParameter($name)));
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+		return $rows;
+	}//end loadByName()
 
 	/**
 	 * One page of Consumers, narrowed by column filters.

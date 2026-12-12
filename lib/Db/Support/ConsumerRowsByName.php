@@ -83,15 +83,17 @@ class ConsumerRowsByName {
 	/**
 	 * The stored rows of the consumers with this name, held or loaded.
 	 *
-	 * @param string                                     $name          The consumer name (a JWT's issuer).
-	 * @param callable(): array<int, array<string,mixed>> $load          Reads the rows from the database.
-	 * @param bool                                       $inTransaction Whether the connection is inside a transaction.
+	 * The caller reads the database itself inside a transaction (nothing read
+	 * there is held).
+	 *
+	 * @param string                                      $name The consumer name (a JWT's issuer).
+	 * @param callable(): array<int, array<string,mixed>> $load Reads the rows from the database.
 	 *
 	 * @return array<int, array<string, mixed>> The rows as stored.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public function rows(string $name, callable $load, bool $inTransaction): array {
+	public function rows(string $name, callable $load): array {
 		$key  = hash('sha256', $name);
 		$held = $this->held(key: $key);
 		if ($held !== null) {
@@ -99,7 +101,7 @@ class ConsumerRowsByName {
 		}
 
 		$rows = $load();
-		if ($rows !== [] && $inTransaction === false) {
+		if ($rows !== []) {
 			$this->hold(key: $key, rows: $rows);
 		}
 
