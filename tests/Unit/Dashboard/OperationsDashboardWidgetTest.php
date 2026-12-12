@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Dashboard\OperationsDashboardWidget;
+use OCA\OpenRegister\Dashboard\OperationsFigures;
+use OCA\OpenRegister\Dashboard\OperationsViewer;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\DB\IResult;
@@ -202,12 +204,13 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		return new OperationsDashboardWidget(
 			l10n: $l10n,
 			urls: $urls,
-			session: $session,
-			groups: $groups,
-			db: $this->db(),
-			objects: $objects,
-			windows: $windows,
-			logger: $this->logger ?? $this->createMock(LoggerInterface::class)
+			viewer: new OperationsViewer(session: $session, groups: $groups),
+			figures: new OperationsFigures(
+				db: $this->db(),
+				objects: $objects,
+				windows: $windows,
+				logger: $this->logger ?? $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end widget()
 
