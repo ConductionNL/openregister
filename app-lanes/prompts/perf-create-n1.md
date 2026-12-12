@@ -36,3 +36,12 @@ WORK ITEMS FROM THE CPU PROFILE (local-lab-or, 12 Dec; see its queue NOTEs):
 1. The ObjectCreatedEvent fan-out (21 listeners) is the largest part of MagicMapper::insertWith: activity publish, webhook lookup, flow lookup, translation projection, metrics, facet and aggregation cache bumps. Cache "this schema has no webhooks, flows or translations" across requests, and skip listener work that does not apply to the schema.
 2. The pre-save dispatch and ObjectIndexMapper::record on create.
 3. 2 of 1,000 seed creates hit the 30 s timeout in the very first concurrent burst: the first-create race may not be fully gone after #14996. Reproduce it with PgBouncer in transaction pooling and fix it.
+
+
+PRIORITY CHECK (checker run on main 417e5c71, 12 Dec evening): the last trims of the read path (#15312, #15316, #15322: the save path, import/export and FileService no longer built on a read) did NOT move the default path measurably. Those were not on the hot path. Default throughput per CPU is flat. From now on, work strictly in the order of the CPU profile (local-lab-or NOTEs, 12 Dec):
+1. No session writes by OpenRegister on token requests (TenantQuotaMiddleware -> getActiveOrganisation).
+2. Consumer lookup cached by issuer instead of ConsumerMapper::findAll per request.
+3. OpenRegister register() rebuilding about 1,500 service aliases and 335 listeners per request: make it a cached or compiled map.
+4. The read audit as one insert.
+5. Create listener fan-out skipped per schema.
+Before each PR, check with a CPU-time measurement (getrusage, or SPX in CPU mode) on the default path that the change reduces CPU per request. Skip trims that only show in wall time at 1 user.

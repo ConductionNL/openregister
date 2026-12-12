@@ -100,3 +100,12 @@ TWO LEAN FINDINGS FROM THE CHECKER (run on main d05f21c9, 12 Dec evening). Settl
 2. **Apps with listeners: is the fallback by design?** With dossiq installed, the v2 probe answered WITHOUT an X-OpenRegister-Entry header. dossiq's objects go to the full stack, probably through the listener-manifest fallback.
    - If that is by design, the fallback path must still send X-OpenRegister-Lean-Reason (and an Entry header saying 'full'), so it is visible.
    - Decide and document whether apps that listen to OpenRegister events can take the lean path at all (#15236 registers listening apps in the minimal boot), and make the behaviour match.
+
+
+PRIORITY CHECK (checker run on main 417e5c71, 12 Dec evening): the last trims of the read path (#15312, #15316, #15322: the save path, import/export and FileService no longer built on a read) did NOT move the default path measurably. Those were not on the hot path. Default throughput per CPU is flat. From now on, work strictly in the order of the CPU profile (local-lab-or NOTEs, 12 Dec):
+1. No session writes by OpenRegister on token requests (TenantQuotaMiddleware -> getActiveOrganisation).
+2. Consumer lookup cached by issuer instead of ConsumerMapper::findAll per request.
+3. OpenRegister register() rebuilding about 1,500 service aliases and 335 listeners per request: make it a cached or compiled map.
+4. The read audit as one insert.
+5. Create listener fan-out skipped per schema.
+Before each PR, check with a CPU-time measurement (getrusage, or SPX in CPU mode) on the default path that the change reduces CPU per request. Skip trims that only show in wall time at 1 user.
