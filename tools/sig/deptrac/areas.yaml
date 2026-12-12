@@ -4910,6 +4910,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportHistory[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportOptions[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportPass[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseImportPlanner[.]php$'
@@ -4918,7 +4920,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseImportRun[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseImportRunServices[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportUpload[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseImportViews[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseImportWriters[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseSchemaProposer[.]php$'
         - type: directory
@@ -5013,6 +5021,8 @@ deptrac:
           value: 'lib/Service/Import/NocoDbBaseReader[.]php$'
         - type: directory
           value: 'lib/Service/Import/NocoDbConnection[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/NocoDbSession[.]php$'
         - type: directory
           value: 'lib/Service/Import/Provenance[.]php$'
         - type: directory
