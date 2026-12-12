@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The index reads every object event makes are held until a write through the mapper.
  *
  * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
 final class FlowTriggerMapperHeldReadsTest extends TestCase {
 	use RecordsQueries;
