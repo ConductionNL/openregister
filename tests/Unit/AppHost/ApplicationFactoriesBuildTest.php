@@ -202,7 +202,7 @@ class ApplicationFactoriesBuildTest extends TestCase
         (new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($this->context);
 
         $aliases = array_column($this->context->aliases, 'target', 'alias');
-        $routes  = require dirname(__DIR__, 3).'/appinfo/routes.php';
+        $routes  = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3).'/appinfo/routes.php');
         $names   = array_merge(array_column(($routes['routes'] ?? []), 'name'), array_column(($routes['ocs'] ?? []), 'name'));
         foreach (array_keys(($routes['resources'] ?? [])) as $resource) {
             foreach (['index', 'show', 'create', 'update', 'destroy'] as $action) {

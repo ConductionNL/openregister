@@ -2444,4 +2444,32 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(['active'], $response->getData()['validTransitions']);
 	}
+
+	public function testAFailureLogsTheClassPrefixFileAndCallerDetailsInOrder(): void {
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willThrowException(new Exception('Not in DB'));
+
+		$this->logger->expects($this->once())->method('error')->with(
+			'[OrganisationController] Failed to get organisation',
+			$this->callback(static function (array $context): bool {
+				return array_keys($context) === ['file', 'line', 'uuid', 'error']
+					&& str_ends_with($context['file'], 'OrganisationController.php') === true
+					&& $context['uuid'] === 'uuid-x'
+					&& $context['error'] === 'Not in DB';
+			})
+		);
+
+		$result = $this->controller->show('uuid-x');
+
+		$this->assertSame(['error' => 'Organisation not found'], $result->getData());
+	}
+
+	public function testCreateRefusesAWhitespaceNameWithoutCallingTheService(): void {
+		$this->organisationService->expects($this->never())->method('createOrganisation');
+
+		$result = $this->controller->create('   ');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertSame(['error' => 'Organisation name is required'], $result->getData());
+	}
 }

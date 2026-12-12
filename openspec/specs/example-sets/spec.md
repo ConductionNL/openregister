@@ -122,7 +122,6 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
-- @e2e exclude {console output; covered by ExampleSetLiveCheckTest}
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance

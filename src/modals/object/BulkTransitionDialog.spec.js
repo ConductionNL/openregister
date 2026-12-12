@@ -8,7 +8,7 @@
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
-import BulkTransitionDialog, { transitionsOf } from './BulkTransitionDialog.vue'
+import BulkTransitionDialog, { filledInputs, refusalOf, toTransition, transitionsOf } from './BulkTransitionDialog.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
@@ -41,6 +41,28 @@ describe('transitionsOf', () => {
 	it('lists each transition once, leaving other kinds of action out', () => {
 		const list = transitionsOf([[START, { key: 'publish', kind: 'flow' }], [START, CLOSE], null])
 		expect(list.map((a) => a.key)).toEqual(['start', 'close'])
+	})
+})
+
+describe('toTransition', () => {
+	it('falls back to the key for the label and to no inputs', () => {
+		expect(toTransition({ key: 5 })).toEqual({ key: '5', label: '5', inputs: {} })
+	})
+})
+
+describe('filledInputs', () => {
+	it('keeps only the declared inputs that were filled in', () => {
+		const inputs = [{ key: 'a' }, { key: 'b' }, { key: 'c' }]
+		expect(filledInputs(inputs, { a: 'x', b: '', d: 'y' })).toEqual({ a: 'x' })
+	})
+})
+
+describe('refusalOf', () => {
+	it('prefers the server message, then its error, then the error message', () => {
+		expect(refusalOf({ response: { data: { message: 'm', error: 'e' } }, message: 'x' })).toBe('m')
+		expect(refusalOf({ response: { data: { error: 'e' } }, message: 'x' })).toBe('e')
+		expect(refusalOf({ message: 'x' })).toBe('x')
+		expect(refusalOf(undefined)).toBe('')
 	})
 })
 
@@ -98,6 +120,12 @@ describe('BulkTransitionDialog', () => {
 		await flushPromises()
 
 		expect(axios.post.mock.calls[0][1].parameters).toEqual({ action: 'close', data: { reden: 'Afgehandeld' } })
+	})
+
+	it('does not start a job while no action is picked', async () => {
+		const wrapper = await dialogWith([START, CLOSE])
+		await wrapper.vm.preview()
+		expect(axios.post).not.toHaveBeenCalled()
 	})
 
 	it('shows a refused job in the server words and stays on the form', async () => {

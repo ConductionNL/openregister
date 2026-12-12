@@ -89,9 +89,9 @@ class AnnotationNotifierBehaviourTest extends TestCase
 
         $this->assertSame(
             [
-                'action-0' => ['Open', 'https://elsewhere.example/a', 'GET', false],
+                'action-0' => ['Open', 'https://elsewhere.example/a', 'WEB', false],
                 'action-1' => ['Goedkeuren', self::BASE.'/apps/x/approve', 'POST', true],
-                'action-2' => ['Ablehnen', self::BASE.'/apps/x/reject', 'GET', false],
+                'action-2' => ['Ablehnen', self::BASE.'/apps/x/reject', 'WEB', false],
             ],
             $this->actions
         );
