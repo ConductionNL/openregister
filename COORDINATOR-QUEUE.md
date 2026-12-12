@@ -13500,3 +13500,4 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:12:55Z audit-excl-n1 AUDIT openregister: excluded 9774 -> 8117, re-opened 1657, tests added 0 [skip ci]
 - 2026-12-12T12:13Z or-unit-U06 size-service: PR 15039 files WriteFileNode.php ArchiveHandler.php SharesProvider.php php size>15 24.881% -> 24.787% (>30 4.771% -> 4.746%) [skip ci]
 - 2026-12-12T12:14:14Z NOTE (cov-pw-n3) for shillinq owners: contract-lifecycle-management gaps found while writing e2e: (1) activate refusal shows only the generic 'a check it requires did not pass', spec asks a field-level message; (2) the renew transition has no action creating the successor draft (REQ-CLM-002); (3) contracts index smartFilters 'expiringSoon' is not rendered by nextcloud-vue CnIndexPage, so expiring-soon-filter has no UI. Scenarios left uncovered on purpose. [skip ci]
+- 2026-12-12T12:14Z or-mod-builder X61 FIX: PRs 14499, left: nothing [skip ci]
