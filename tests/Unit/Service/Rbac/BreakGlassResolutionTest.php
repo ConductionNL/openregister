@@ -105,6 +105,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
  */
 class BreakGlassResolutionTest extends TestCase {
 
