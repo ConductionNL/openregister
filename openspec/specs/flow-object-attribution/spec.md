@@ -36,7 +36,7 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 - **THEN** each write produces its own audit-trail row naming its own run and node
 - **AND** neither row's attribution is overwritten by the other
 
-### Requirement: A run reports the objects it touched, grouped by node @e2e exclude read surface covered by controller tests; the UI consuming it is specified under flow-engine
+### Requirement: A run reports the objects it touched, grouped by node
 
 The system SHALL expose the objects a run touched, addressed by run uuid, grouped by the node that touched each. Each entry SHALL name the object, the action performed on it, the node, and the step sequence, so a reader can reconstruct the order in which the run changed things.
 
@@ -60,7 +60,7 @@ The response SHALL be scoped by the same visibility rule that governs reading th
 - **THEN** the objects touched by the steps already executed are reported
 - **AND** the result is not withheld until the run completes
 
-### Requirement: An object reports the flow runs that touched it @e2e exclude query-layer filter; asserted by audit-trail query tests
+### Requirement: An object reports the flow runs that touched it
 
 The audit-trail query SHALL accept a run uuid as a filter, and audit-trail records SHALL expose their run, node and step values to readers permitted to read them. Reading the history of a single object SHALL therefore answer which run and which node caused each change, without a separate lookup.
 
@@ -77,7 +77,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 - **THEN** the run, node and step values are present
 - **AND** no attribution is disclosed for records the caller may not read
 
-### Requirement: Attribution outlives the run record but never claims more than it knows @e2e exclude retention interaction; asserted by retention job tests
+### Requirement: Attribution outlives the run record but never claims more than it knows
 
 The attribution SHALL be stored as a plain identifier stamp rather than a referential link, so that pruning a run under retention does not alter, delete, or invalidate the audit rows it caused. A stamp naming a run that no longer exists SHALL remain readable as a historical fact.
 

@@ -88,6 +88,9 @@ class CrossRegisterReportController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: CrossRegisterReport computes the metric over the register/schema pairs the caller may read only;
+	 *   no caller-supplied object id.
 	 */
 	public function aggregate(): JSONResponse {
 		$metric = strtolower(trim((string)$this->request->getParam('metric', AggregationQuery::METRIC_COUNT)));
