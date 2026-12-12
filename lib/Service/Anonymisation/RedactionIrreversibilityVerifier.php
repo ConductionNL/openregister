@@ -92,16 +92,27 @@ class RedactionIrreversibilityVerifier {
 
 		$regions = $this->regionsFor(bytes: $bytes, outputMode: $outputMode);
 		if ($regions === null) {
-			$readAs = $outputMode;
-			if ($readAs === '') {
-				$readAs = 'any known output mode';
-			}
-
-			return $this->unverifiable(outputMode: $outputMode, why: sprintf('the written copy could not be read as %s', $readAs));
+			return $this->unreadable(outputMode: $outputMode);
 		}
 
 		return $this->scan(regions: $regions, needles: $needles, outputMode: $outputMode);
 	}//end verify()
+
+	/**
+	 * The result for a copy its mode's reader could not parse, or whose mode is unknown.
+	 *
+	 * @param string $outputMode The mode.
+	 *
+	 * @return array<string, mixed> The unverifiable result.
+	 */
+	private function unreadable(string $outputMode): array {
+		$readAs = $outputMode;
+		if ($readAs === '') {
+			$readAs = 'any known output mode';
+		}
+
+		return $this->unverifiable(outputMode: $outputMode, why: sprintf('the written copy could not be read as %s', $readAs));
+	}//end unreadable()
 
 	/**
 	 * Whether a verification result permits publication.
@@ -139,37 +150,46 @@ class RedactionIrreversibilityVerifier {
 			return $result;
 		}
 
-		$findings = [];
-		foreach (($result['findings'] ?? []) as $finding) {
-			if (is_array($finding) === true && ($finding['route'] ?? '') !== RedactionLeakRoute::TEXT_UNDER_MARK) {
-				$findings[] = $finding;
-			}
-		}
-
-		$textCount = $residualCount;
-		foreach (($result['findings'] ?? []) as $finding) {
-			if (is_array($finding) === true && ($finding['route'] ?? '') === RedactionLeakRoute::TEXT_UNDER_MARK) {
-				$textCount = max($textCount, (int)($finding['count'] ?? 0));
-			}
-		}
-
-		array_unshift(
-			$findings,
-			[
-				'route' => RedactionLeakRoute::TEXT_UNDER_MARK,
-				'description' => RedactionLeakRoute::DESCRIPTIONS[RedactionLeakRoute::TEXT_UNDER_MARK],
-				'count' => $textCount,
-			]
-		);
+		$findings = array_filter((array)($result['findings'] ?? []), 'is_array');
+		$others   = array_filter($findings, static fn (array $finding): bool => ($finding['route'] ?? '') !== RedactionLeakRoute::TEXT_UNDER_MARK);
+		$textCount = $this->largestCount(findings: array_diff_key($findings, $others), atLeast: $residualCount);
 
 		return [
 			'verdict' => self::LEAKING,
 			'outputMode' => ($result['outputMode'] ?? ''),
 			'routesChecked' => $this->routesWithTextUnderMark(routes: ($result['routesChecked'] ?? [])),
-			'findings' => $findings,
+			'findings' => [$this->textUnderMarkFinding(count: $textCount), ...array_values($others)],
 			'mayBePublished' => false,
 		];
 	}//end withResiduals()
+
+	/**
+	 * The largest count among findings, and never less than a floor.
+	 *
+	 * @param array<array-key, array<string, mixed>> $findings The findings.
+	 * @param int                                    $atLeast  The floor.
+	 *
+	 * @return int The largest count.
+	 */
+	private function largestCount(array $findings, int $atLeast): int {
+		$counts = array_map(static fn (array $finding): int => (int)($finding['count'] ?? 0), array_values($findings));
+		return max([$atLeast, ...$counts]);
+	}//end largestCount()
+
+	/**
+	 * The finding for values left as text under a mark.
+	 *
+	 * @param int $count How many values were left.
+	 *
+	 * @return array{route: string, description: string, count: int} The finding.
+	 */
+	private function textUnderMarkFinding(int $count): array {
+		return [
+			'route' => RedactionLeakRoute::TEXT_UNDER_MARK,
+			'description' => RedactionLeakRoute::DESCRIPTIONS[RedactionLeakRoute::TEXT_UNDER_MARK],
+			'count' => $count,
+		];
+	}//end textUnderMarkFinding()
 
 	/**
 	 * The checked routes of a result, with the text-under-mark route added once.
@@ -229,41 +249,71 @@ class RedactionIrreversibilityVerifier {
 	 * @return array<string, mixed> The result.
 	 */
 	private function scan(array $regions, array $needles, string $outputMode): array {
-		$checked  = [];
-		$findings = [];
-		foreach (RedactionLeakRoute::ALL as $route) {
-			if (array_key_exists($route, $regions) === false) {
-				continue;
-			}
-
-			$checked[] = $route;
-			$count     = $this->countFound(haystack: $regions[$route], needles: $needles);
-			if ($count > 0) {
-				$findings[] = ['route' => $route, 'description' => RedactionLeakRoute::DESCRIPTIONS[$route], 'count' => $count];
-			}
+		$checked  = array_values(array_intersect(RedactionLeakRoute::ALL, array_keys($regions)));
+		$findings = $this->findingsOn(regions: $regions, needles: $needles);
+		if ($findings === [] && count($checked) < count(RedactionLeakRoute::ALL)) {
+			return $this->partlyExamined(checked: $checked, outputMode: $outputMode);
 		}
 
-		$unchecked = array_values(array_diff(RedactionLeakRoute::ALL, $checked));
-		if ($findings === [] && $unchecked !== []) {
-			$result = $this->unverifiable(outputMode: $outputMode, why: 'not every route could be examined: ' . implode(', ', $unchecked));
-			$result['routesChecked'] = $checked;
-			return $result;
-		}
-
-		$clean   = ($findings === []);
-		$verdict = self::LEAKING;
-		if ($clean === true) {
-			$verdict = self::CLEAN;
-		}
-
+		$clean = ($findings === []);
 		return [
-			'verdict' => $verdict,
+			'verdict' => $this->verdictFor(clean: $clean),
 			'outputMode' => $outputMode,
 			'routesChecked' => $checked,
 			'findings' => $findings,
 			'mayBePublished' => $clean,
 		];
 	}//end scan()
+
+	/**
+	 * The result for a copy on which nothing was found but not every route could be examined.
+	 *
+	 * @param list<string> $checked    The routes that were examined.
+	 * @param string       $outputMode The mode.
+	 *
+	 * @return array<string, mixed> The unverifiable result, naming the routes left unexamined.
+	 */
+	private function partlyExamined(array $checked, string $outputMode): array {
+		$unchecked = array_values(array_diff(RedactionLeakRoute::ALL, $checked));
+		$result    = $this->unverifiable(outputMode: $outputMode, why: 'not every route could be examined: ' . implode(', ', $unchecked));
+		$result['routesChecked'] = $checked;
+		return $result;
+	}//end partlyExamined()
+
+	/**
+	 * A finding for every examined route on which a value was found, in route order.
+	 *
+	 * @param array<string, string>       $regions The region of each route that could be examined.
+	 * @param array<string, list<string>> $needles Each value's search forms.
+	 *
+	 * @return list<array{route: string, description: string, count: int}> The findings.
+	 */
+	private function findingsOn(array $regions, array $needles): array {
+		$findings = [];
+		foreach (array_intersect(RedactionLeakRoute::ALL, array_keys($regions)) as $route) {
+			$count = $this->countFound(haystack: $regions[$route], needles: $needles);
+			if ($count > 0) {
+				$findings[] = ['route' => $route, 'description' => RedactionLeakRoute::DESCRIPTIONS[$route], 'count' => $count];
+			}
+		}
+
+		return $findings;
+	}//end findingsOn()
+
+	/**
+	 * The verdict of a fully examined copy.
+	 *
+	 * @param bool $clean Whether nothing was found.
+	 *
+	 * @return string CLEAN or LEAKING.
+	 */
+	private function verdictFor(bool $clean): string {
+		if ($clean === true) {
+			return self::CLEAN;
+		}
+
+		return self::LEAKING;
+	}//end verdictFor()
 
 	/**
 	 * How many of the values appear in a region.
