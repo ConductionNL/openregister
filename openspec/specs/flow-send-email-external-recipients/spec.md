@@ -34,7 +34,6 @@ SHALL count toward the recipient bound and the rate limiter like users.
 - **THEN** no email MUST be sent to that address
 - **AND** the run report MUST list it under `refusedRecipients` with reason
   `external-recipients-off`
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest
 
 #### Scenario: The object mode sends only to addresses on the item
 
@@ -43,7 +42,6 @@ SHALL count toward the recipient bound and the rate limiter like users.
 - **WHEN** the recipients are `{{ contacts }}` and the literal `b@example.org`
 - **THEN** an email MUST be sent to `a@example.org`
 - **AND** `b@example.org` MUST be refused with reason `not-on-item`
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest
 
 #### Scenario: The any mode sends to a valid address and refuses a malformed one
 
@@ -52,14 +50,12 @@ SHALL count toward the recipient bound and the rate limiter like users.
   field holds `not an @ address`
 - **THEN** an email MUST be sent to `x@example.org`
 - **AND** the malformed value MUST be refused with reason `invalid-address`
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest
 
 #### Scenario: An unknown config value is refused at save time
 
 - **GIVEN** a send-email step with `externalRecipients` set to `everyone`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be refused with a message naming the accepted values
-- @e2e exclude covered by SendMessagingNodesTest
 
 ### Requirement: Every sent email is announced to listeners
 
@@ -90,14 +86,12 @@ The run context SHALL carry the run's flow id under `flowId`.
 - **AND** both MUST carry register `5`, schema `9`, object uuid `obj-1`, the
   rendered subject and body, the flow id, the run id, the step name and the
   acting user
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest
 
 #### Scenario: A failed send is not announced
 
 - **GIVEN** a mailer that throws on send
 - **WHEN** a send-email step runs
 - **THEN** no `FlowEmailSentEvent` MUST be dispatched
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest
 
 ### Requirement: A send-notification step reads role fields on the item
 
@@ -115,4 +109,3 @@ single object only its `uid` / `userId` / `user_id` SHALL be read.
 - **WHEN** a send-notification step addresses each field
 - **THEN** it MUST notify the uids named and only those
 - **AND** the single object's display name MUST NOT be read as a uid
-- @e2e exclude covered by FlowMessagingServiceExternalRecipientsTest

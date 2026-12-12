@@ -401,6 +401,99 @@ const ROUTE_FIELDS = {
 
 const RANGE_FILTERS = Object.keys(ROUTE_FIELDS)
 
+/**
+ * The statistics panels the sidebar reads in one go, in the order they are
+ * shown: the method that reads one panel alone, and how the one read's answer
+ * is shown on the sidebar.
+ */
+const SIDEBAR_PANELS = {
+	statistics: {
+		loader: 'loadStatistics',
+		show: (vm) => Object.assign(vm, searchStatisticsOf(searchTrailStore.statistics)),
+	},
+	popularTerms: {
+		loader: 'loadPopularTerms',
+		show: (vm) => { vm.popularTerms = searchTrailStore.popularTerms || [] },
+	},
+	registerSchemaStats: {
+		loader: 'loadRegisterSchemaStats',
+		show: (vm) => { vm.registerSchemaStats = searchTrailStore.registerSchemaStats || [] },
+	},
+	userAgentStats: {
+		loader: 'loadUserAgentStats',
+		show: (vm) => { vm.userAgentStats = searchTrailStore.userAgentStats || [] },
+	},
+	activity: {
+		loader: 'loadActivityData',
+		show: (vm, period) => {
+			vm.currentActivityData = searchTrailStore.activity[period] || []
+			vm.updateRouteQueryFromState()
+		},
+	},
+}
+
+/**
+ * The query complexity levels the distribution shows, in order: per level its
+ * label and the explanation shown on hover.
+ *
+ * @spec exclude Presentational labels of the complexity bars.
+ */
+const COMPLEXITY_LEVELS = {
+	simple: () => ({
+		label: t('openregister', 'Simple'),
+		title: t(
+			'openregister',
+			'Simple queries: basic text searches with minimal parameters (e.g., single search term, no advanced filters)',
+		),
+	}),
+	medium: () => ({
+		label: t('openregister', 'Medium'),
+		title: t(
+			'openregister',
+			'Medium queries: searches with some filtering or multiple parameters (e.g., date ranges, specific registers/schemas)',
+		),
+	}),
+	complex: () => ({
+		label: t('openregister', 'Complex'),
+		title: t(
+			'openregister',
+			'Complex queries: advanced searches with multiple filters, operators, and complex parameter combinations',
+		),
+	}),
+}
+
+// Store filters taken as typed or picked: filter key and the sidebar field that holds it.
+const VALUE_FILTERS = { dateFrom: 'dateFrom', dateTo: 'dateTo', ...ROUTE_FIELDS }
+
+/**
+ * The store filters the sidebar's fields and scope choose.
+ *
+ * @param {object} fields The sidebar's filter fields
+ * @return {object} The filters, one key per chosen field
+ */
+function chosenFilters(fields) {
+	const filters = {}
+	if (fields.selectedSuccessStatus) {
+		filters.success = fields.selectedSuccessStatus.value
+	}
+	addScopeIds(filters, selectedScope())
+	addJoinedValues(filters, ['user', fields.selectedUsers])
+	addPresent(filters, Object.entries(VALUE_FILTERS).map(([key, field]) => [key, fields[field]]))
+	return filters
+}
+
+/**
+ * Add the register and schema the stores hold to a route query.
+ *
+ * @param {object} query The query being built
+ */
+function addStoreScope(query) {
+	if (registerStore.registerItem)
+		query.register = String(registerStore.registerItem.id)
+	if (schemaStore.schemaItem)
+		query.schema = String(schemaStore.schemaItem.id)
+}
+
 export default {
 	name: 'SearchTrailSideBar',
 	components: {
@@ -447,32 +540,7 @@ export default {
 		 * @return {Array<{key: string, label: string, title: string}>} The levels
 		 */
 		complexityLevels() {
-			return [
-				{
-					key: 'simple',
-					label: t('openregister', 'Simple'),
-					title: t(
-						'openregister',
-						'Simple queries: basic text searches with minimal parameters (e.g., single search term, no advanced filters)',
-					),
-				},
-				{
-					key: 'medium',
-					label: t('openregister', 'Medium'),
-					title: t(
-						'openregister',
-						'Medium queries: searches with some filtering or multiple parameters (e.g., date ranges, specific registers/schemas)',
-					),
-				},
-				{
-					key: 'complex',
-					label: t('openregister', 'Complex'),
-					title: t(
-						'openregister',
-						'Complex queries: advanced searches with multiple filters, operators, and complex parameter combinations',
-					),
-				},
-			]
+			return Object.entries(COMPLEXITY_LEVELS).map(([key, level]) => ({ key, ...level() }))
 		},
 	},
 
@@ -544,16 +612,7 @@ export default {
 		 * @return {void}
 		 */
 		clearAllFilters() {
-			// Clear component state
-			this.selectedSuccessStatus = null
-			this.selectedUsers = []
-			this.dateFrom = null
-			this.dateTo = null
-			this.searchTermFilter = ''
-			this.executionTimeFrom = ''
-			this.executionTimeTo = ''
-			this.resultCountFrom = ''
-			this.resultCountTo = ''
+			this.resetFilterFields()
 
 			// Clear global stores
 			registerStore.setRegisterItem(null)
@@ -567,6 +626,24 @@ export default {
 
 			// Reflect cleared filters in URL
 			this.updateRouteQueryFromState()
+		},
+
+		/**
+		 * Empty every filter field of the sidebar.
+		 *
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
+		 * @return {void}
+		 */
+		resetFilterFields() {
+			this.selectedSuccessStatus = null
+			this.selectedUsers = []
+			this.dateFrom = null
+			this.dateTo = null
+			this.searchTermFilter = ''
+			this.executionTimeFrom = ''
+			this.executionTimeTo = ''
+			this.resultCountFrom = ''
+			this.resultCountTo = ''
 		},
 
 
@@ -609,21 +686,7 @@ export default {
 		 * @return {void}
 		 */
 		applyFilters() {
-			const filters = {}
-			if (this.selectedSuccessStatus) {
-				filters.success = this.selectedSuccessStatus.value
-			}
-			addScopeIds(filters, selectedScope())
-			addJoinedValues(filters, ['user', this.selectedUsers])
-			addPresent(filters, [
-				['dateFrom', this.dateFrom],
-				['dateTo', this.dateTo],
-				['searchTerm', this.searchTermFilter],
-				['executionTimeFrom', this.executionTimeFrom],
-				['executionTimeTo', this.executionTimeTo],
-				['resultCountFrom', this.resultCountFrom],
-				['resultCountTo', this.resultCountTo],
-			])
+			const filters = chosenFilters(this)
 
 			// Set filters in store and refresh data
 			searchTrailStore.setSearchTrailFilters(filters)
@@ -635,6 +698,7 @@ export default {
 			// Reflect filters in URL
 			this.updateRouteQueryFromState()
 		},
+
 
 
 		/**
@@ -661,36 +725,28 @@ export default {
 			const period = this.selectedActivityPeriod.value
 			// Set at once, so the route scope applied during mount does not read it again.
 			this.panelsActivityPeriod = period
-			const loaders = {
-				statistics: () => this.loadStatistics(),
-				popularTerms: () => this.loadPopularTerms(),
-				registerSchemaStats: () => this.loadRegisterSchemaStats(),
-				userAgentStats: () => this.loadUserAgentStats(),
-				activity: () => this.loadActivityData(),
+			const failed = await this.fetchPanels(period)
+			for (const [panel, { show }] of Object.entries(SIDEBAR_PANELS)) {
+				if (!failed.includes(panel)) {
+					show(this, period)
+				}
 			}
-			let failed
+			await Promise.all(failed.map((panel) => this[SIDEBAR_PANELS[panel].loader]()))
+		},
+
+		/**
+		 * Read every statistics panel in one go.
+		 *
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+		 * @param {string} period The activity period to read
+		 * @return {Promise<Array<string>>} The panels that did not answer, every panel when the read fails
+		 */
+		async fetchPanels(period) {
 			try {
-				failed = await searchTrailStore.fetchSidebarPanels(period)
+				return await searchTrailStore.fetchSidebarPanels(period)
 			} catch {
-				failed = Object.keys(loaders)
+				return Object.keys(SIDEBAR_PANELS)
 			}
-			if (!failed.includes('statistics')) {
-				Object.assign(this, searchStatisticsOf(searchTrailStore.statistics))
-			}
-			if (!failed.includes('popularTerms')) {
-				this.popularTerms = searchTrailStore.popularTerms || []
-			}
-			if (!failed.includes('registerSchemaStats')) {
-				this.registerSchemaStats = searchTrailStore.registerSchemaStats || []
-			}
-			if (!failed.includes('userAgentStats')) {
-				this.userAgentStats = searchTrailStore.userAgentStats || []
-			}
-			if (!failed.includes('activity')) {
-				this.currentActivityData = searchTrailStore.activity[period] || []
-				this.updateRouteQueryFromState()
-			}
-			await Promise.all(failed.map((panel) => loaders[panel]()))
 		},
 
 		/**
@@ -851,10 +907,7 @@ export default {
 		 */
 		buildQueryFromState() {
 			const query = {}
-			if (registerStore.registerItem)
-				query.register = String(registerStore.registerItem.id)
-			if (schemaStore.schemaItem)
-				query.schema = String(schemaStore.schemaItem.id)
+			addStoreScope(query)
 			addSelections(query, this)
 			addDateRange(query, this)
 			if (this.searchTermFilter) query.searchTerm = this.searchTermFilter
@@ -864,6 +917,10 @@ export default {
 				['resultCountFrom', this.resultCountFrom],
 				['resultCountTo', this.resultCountTo],
 			])
+			// The activity period travels in the URL too, so a reload or a shared
+			// link opens the same bucketing; daily is the default and stays out.
+			const period = this.selectedActivityPeriod?.value
+			if (period && period !== 'daily') query.period = period
 			return query
 		},
 
@@ -887,6 +944,8 @@ export default {
 			this.dateFrom = routeDate(q.dateFrom)
 			this.dateTo = routeDate(q.dateTo)
 			this.applyRangeFilters(q)
+			const period = this.activityPeriodOptions.find((option) => option.value === q.period)
+			if (period) this.selectedActivityPeriod = period
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
