@@ -127,7 +127,6 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 **Analytics**: `ChatController::getChatStats` returns aggregate counts of agents, conversations, and messages for administrative dashboards. The counts MUST be scoped to the caller's active organisation, and zero when none resolves (see "Usage statistics are organisation-scoped, never instance-wide").
 
 #### Scenario: Duplicate feedback is updated, not duplicated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A has already submitted negative feedback on message 42
 - **WHEN** user A submits positive feedback on the same message
 - **THEN** the existing feedback record MUST be updated to `type: positive`
