@@ -5762,12 +5762,6 @@ Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
-Service/Schema/SchemaNoticeAudience.php,,Service,,,,,Core
-Service/Schema/SchemaNoticeDelivery.php,,Service,,,,,Core
-Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
-Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
-Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
-Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
 Db/FlowReadCache.php,,Db,,,,,Processes
 Service/Query/ReferencedField.php,,Service,,,,,Core
 Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
@@ -5778,3 +5772,9 @@ Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
+Service/Schema/SchemaNoticeAudience.php,,Service,,,,,Core
+Service/Schema/SchemaNoticeDelivery.php,,Service,,,,,Core
+Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
+Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
+Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
+Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search

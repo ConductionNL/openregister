@@ -6366,7 +6366,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ArchiveWalk[.]php$'
         - type: directory
+          value: 'lib/Service/File/ChunkedUploadOutput[.]php$'
+        - type: directory
           value: 'lib/Service/File/ChunkedUploadService[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ChunkedUploadStorage[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileHandler[.]php$'
         - type: directory
