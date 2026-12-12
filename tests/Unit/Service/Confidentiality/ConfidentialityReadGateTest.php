@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  *
  * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk
  */
 final class ConfidentialityReadGateTest extends TestCase {
 

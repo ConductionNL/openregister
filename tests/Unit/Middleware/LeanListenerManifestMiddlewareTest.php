@@ -33,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
  * @uses \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
+ * @uses \OCA\OpenRegister\Middleware\Support\LeanMinimalPlan
  */
 class LeanListenerManifestMiddlewareTest extends TestCase {
 
