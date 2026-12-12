@@ -422,6 +422,53 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The data subject request, endpoint, export, file, hardening, inbound message,
+	 * application, audit report, content report and note refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Object not found, not authorised, or immutable',
+			'Invalid, expired, or already-used download token.',
+			'Not found or not authorised.',
+			'Authentication required.',
+			'You are not authorised to act on this case.',
+			'Object not found or update failed',
+			'Admin privileges required to drive DSAR operations',
+			'Endpoint not found',
+			'Name and endpoint path are required',
+			'Export profile not found',
+			'The file of this export could not be opened.',
+			'You may not read this file',
+			'No such account.',
+			'This account is not barred.',
+			'That password was not confirmed.',
+			'No such held grant.',
+			'The message could not be read.',
+			'Application not found',
+			'Only administrators may generate audit reports.',
+			'Reading reported content requires the reviewer group',
+			'Visibility must be either internal or public',
+			'This instance cannot restrict a note to groups',
+			'File not found.',
+			'No text has been extracted from this file yet.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The object API refusals (create and update rights, key lookups, upserts, locks, copy,
 	 * move, merge and whole-schema validation) are keys in every backend locale, translated
 	 * everywhere but English (#1904).
