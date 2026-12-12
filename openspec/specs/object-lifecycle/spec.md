@@ -1274,7 +1274,6 @@ lifecycle does not declare, and a transition `inputs` entry naming a field
 - **GIVEN** a lifecycle whose state `open` requires field `outcome` and a schema without `outcome`
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming `outcome` and `open`
-- @e2e exclude {asserted in tests/Unit/Service/Lifecycle/LifecycleStateFieldValidationTest.php::testAnUnknownFieldIsRefusedAtSchemaSave; the HTTP half rides tests/e2e/ci/field-rules-by-state.spec.ts}
 
 ### Requirement: A state declares entry and exit conditions
 
@@ -1297,14 +1296,12 @@ condition naming a property the schema does not declare.
 - **GIVEN** an entry condition grouping two clauses with and
 - **WHEN** the second clause is false
 - **THEN** the refusal names the second clause
-- @e2e exclude {asserted in tests/Unit/Service/Lifecycle/StateConditionEvaluatorTest.php::testTheFailingClauseOfAnAndIsNamed}
 
 #### Scenario: a condition on an undeclared property is refused at schema save
 
 - **GIVEN** an exit condition naming a property the schema does not declare
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the property
-- @e2e exclude {asserted in tests/Unit/Service/Lifecycle/LifecycleStateFieldValidationTest.php::testAConditionOnAnUndeclaredPropertyIsRefused}
 
 ### Requirement: Referential-integrity CASCADE deletions MUST be batched
 
@@ -1371,7 +1368,6 @@ filter on the lifecycle save, and nothing else.
 - **GIVEN** a draft object the session user may not read or update
 - **WHEN** the user's request runs the transition through `transition()`
 - **THEN** the transition is refused and nothing is written
-- @e2e exclude {engine-level contract, covered by TransitionEngineAsSystemTest}
 
 #### Scenario: the same caller succeeds through the system entry point
 
@@ -1385,7 +1381,6 @@ filter on the lifecycle save, and nothing else.
 
 - **WHEN** `transitionAsSystem()` is called with an empty app id
 - **THEN** it is refused before the object is read
-- @e2e exclude {argument check, covered by TransitionEngineAsSystemTest}
 
 ### Requirement: What a transition declares still runs on the system path (REQ-TAS-002)
 
@@ -1424,14 +1419,12 @@ the app, the caller, the object and the action.
 - **GIVEN** an app runs a transition through `transitionAsSystem()` for user `learner-1`
 - **WHEN** the audit row of that write is built
 - **THEN** its user is `learner-1` and its change set carries `transitionAsSystem` with the app id
-- @e2e exclude {audit row builder, covered by TransitionEngineAsSystemTest}
 
 #### Scenario: the mark does not outlive the write
 
 - **GIVEN** a system transition that finished, or was refused
 - **WHEN** the same object is saved again in the same request
 - **THEN** that save carries no system mark
-- @e2e exclude {request-scoped state, covered by TransitionEngineAsSystemTest}
 
 ### Requirement: The HTTP API cannot reach the system path (REQ-TAS-004)
 
@@ -1443,13 +1436,11 @@ transition payload SHALL select the system path.
 - **GIVEN** a caller without rights on the object
 - **WHEN** the transition endpoint is called with `_rbac`, `asSystem` or `app` in the payload
 - **THEN** the transition is refused as for any caller without rights
-- @e2e exclude {engine-level contract, covered by TransitionEngineAsSystemTest}
 
 #### Scenario: no controller calls it
 
 - **WHEN** the source under `lib/` is searched for calls to `transitionAsSystem()`
 - **THEN** none is found under `lib/Controller`
-- @e2e exclude {structural assertion, covered by TransitionEngineAsSystemTest}
 
 ### Requirement: A transition MAY declare `inputs[]` bounding the payload it accepts
 
@@ -1591,7 +1582,6 @@ automatic move on seed data has no one to act as.
 - **AND** no transition MUST be applied
 
 #### Scenario: A transition without autoWhen never fires automatically
-@e2e exclude regression guard on an unchanged path, covered by the existing lifecycle PHPUnit suite
 - **GIVEN** a transition declaring no `autoWhen`
 - **WHEN** an object in its `from` state is saved
 - **THEN** no transition MUST be applied and the lifecycle value MUST be unchanged
@@ -1603,7 +1593,6 @@ automatic move on seed data has no one to act as.
 - **THEN** that transition MUST NOT fire
 
 #### Scenario: A write inside a system operation fires no automatic transition
-@e2e exclude system operations have no HTTP surface, covered by PHPUnit
 - **GIVEN** a transition whose `autoWhen` holds
 - **WHEN** the object is written inside a system operation
 - **THEN** no automatic transition MUST be applied
@@ -1633,20 +1622,17 @@ carries no payload. That declaration is refused at schema-save time; see the val
 - **AND** no transition MUST be applied
 
 #### Scenario: An automatic transition refused by its authorization list is not applied
-@e2e exclude needs a second non-admin principal per run, covered by PHPUnit
 - **GIVEN** a transition with an `autoWhen` that holds and an `authorization` list naming a group the saving user is not in
 - **WHEN** that user saves the object
 - **THEN** the save MUST succeed and the transition MUST NOT be applied
 - **AND** a warning MUST be logged carrying the code `lifecycle-transition-unauthorized`
 
 #### Scenario: A denying guard stops the automatic transition
-@e2e exclude guard resolution is backend wiring, covered by PHPUnit
 - **GIVEN** a transition with an `autoWhen` that holds and a `requires` guard that denies
 - **WHEN** the object is saved
 - **THEN** the transition MUST NOT be applied and a warning MUST be logged carrying the code `lifecycle-guard-denied`
 
 #### Scenario: An automatic transition runs its declared actions
-@e2e exclude action handlers are backend wiring, covered by PHPUnit
 - **GIVEN** a transition with an `autoWhen` that holds and a declared `actions[]` entry
 - **WHEN** the automatic transition is applied
 - **THEN** that action MUST run exactly as it runs for the same transition fired by name
@@ -1674,7 +1660,6 @@ the order they happened.
 - **THEN** the response MUST carry the lifecycle value `in-beoordeling`
 
 #### Scenario: The triggering write's audit row precedes the automatic one
-@e2e exclude audit ordering is a backend invariant, covered by PHPUnit
 - **GIVEN** a save that makes an automatic transition hold
 - **WHEN** both writes have been applied
 - **THEN** the audit row of the triggering save MUST precede the audit row of the automatic transition
@@ -1686,13 +1671,11 @@ the order they happened.
 - **THEN** the stored lifecycle value MUST be the one the automatic transition reached
 
 #### Scenario: The named transition's event precedes the automatic transition's event
-@e2e exclude event order is a backend invariant, covered by PHPUnit
 - **GIVEN** a named transition whose save makes an automatic transition hold
 - **WHEN** both have been applied
 - **THEN** `ObjectTransitionedEvent` for the named transition MUST be dispatched before `ObjectTransitionedEvent` for the automatic one
 
 #### Scenario: An exception while applying an automatic transition does not fail the request
-@e2e exclude provoking an engine exception needs a broken fixture, covered by PHPUnit
 - **GIVEN** a transition with an `autoWhen` that holds, whose application raises an exception
 - **WHEN** the object is saved
 - **THEN** the save MUST answer with the status it would have had without the automatic transition
@@ -1787,7 +1770,6 @@ the cap by crossing into a background job.
 - **AND** the response MUST carry the lifecycle value `s10`
 
 #### Scenario: A cut is logged at error level with the chain
-@e2e exclude log output is not browser-observable, covered by PHPUnit
 - **GIVEN** a pass cut by either limit
 - **WHEN** the cut happens
 - **THEN** one error-level log line MUST name the schema, the object, the limit and the transitions applied
@@ -1874,7 +1856,6 @@ actions, not the automatic transition's. OpenRegister SHALL log a warning naming
 
 ### Requirement: An automatic transition acts as the caller whose write triggered it
 
-@e2e exclude identity plumbing, covered by PHPUnit
 
 A `sync` automatic transition SHALL act as the identity that made the triggering write. Its
 `authorization` list, its object `update` permission, the `user` key of its `condition` and `autoWhen`,
@@ -1910,7 +1891,6 @@ SHALL act as no one, and any gate that requires an identity SHALL refuse it.
 
 ### Requirement: An automatic transition MUST be recorded as automatic
 
-@e2e exclude event and audit fields are backend contracts, covered by PHPUnit
 
 The `ObjectTransitionedEvent` of an automatic transition SHALL say it was automatic; the event for a
 manual transition SHALL say it was not. The flag SHALL be additive and default to not automatic, so
@@ -1939,7 +1919,6 @@ for from a move a rule made on that user's write.
 
 ### Requirement: A malformed or unsupported automatic transition MUST be refused at schema-save time
 
-@e2e exclude schema-save validation, covered by PHPUnit
 
 At schema-save time OpenRegister SHALL validate every transition that declares `autoWhen` or
 `executionMode`, and SHALL refuse the schema save, not merely warn, when any of these holds:
@@ -2486,7 +2465,6 @@ SHALL both succeed.
 - **WHEN** a user lists the objects of its schema
 - **THEN** the three columns are added to the table
 - **AND** the list answers with the table's objects instead of an SQL error
-- @e2e exclude {needs a table altered underneath the app; covered by the SQLite unit test through existsTableForRegisterSchema()}
 
 #### Scenario: a complete table is not inspected on every request
 
@@ -2517,7 +2495,6 @@ rows and the archived-only lens SHALL show none.
 - **WHEN** its objects are listed three times
 - **THEN** one warning is logged
 - **AND** each list answers with the table's rows
-- @e2e exclude {needs a database user without ALTER; covered by unit tests}
 
 ### Requirement: Reconcile reports and repairs missing metadata columns (REQ-MTH-003)
 
@@ -2659,7 +2636,6 @@ path added later without an entry fails.
 - **GIVEN** the enumerated write paths and their assertions
 - **WHEN** a write path is added that bypasses the save pipeline
 - **THEN** the enumeration test fails and names the path
-- @e2e exclude {test-suite invariant, covered by the enumeration unit test}
 
 ### Requirement: A property's allowed values may follow another property (REQ-REO-005)
 
@@ -2681,7 +2657,6 @@ controlling value SHALL be refused with 422, naming both properties.
 - **GIVEN** a table whose controlling property is not declared by the schema
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the missing property
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A property default may be an expression (REQ-REO-006)
 
@@ -2701,7 +2676,6 @@ property, never fall back to an empty value.
 - **GIVEN** the same property and a create without `ontvangstdatum`
 - **WHEN** the object is created
 - **THEN** the create fails and the message names `uiterlijkeDatum`
-- @e2e exclude {evaluator behaviour, covered by unit tests}
 
 ### Requirement: Schema configuration MUST accept and persist the object-slug keys
 
@@ -3232,7 +3206,6 @@ its configuration.
 
 - **WHEN** a schema is saved with `configuration.fireEventsOnBulkWrites: true`
 - **THEN** reading the schema back returns `fireEventsOnBulkWrites: true`
-- @e2e exclude {entity round trip; covered by `BulkWriteEventsTest::testTheSchemaKeepsTheSetting`}
 
 ### Requirement: A bulk write with events on runs each row's pre-save event and refuses only the stopped row
 
@@ -3268,7 +3241,6 @@ preview and the flow `ObjectWriteNode`.
 - **GIVEN** a schema with `fireEventsOnBulkWrites: false` and the same stopping listener
 - **WHEN** the caller sends the same batch
 - **THEN** both rows are written and no pre-save event is dispatched
-- @e2e exclude {covered by `BulkWriteEventsTest::testEventsOffWritesEveryRow`}
 
 ### Requirement: A bulk row is screened against the register and schema it is written to
 
@@ -3293,7 +3265,6 @@ written to.
 - **GIVEN** a call naming schema 7, and a caller who may not create in schema 7
 - **WHEN** a row carries `@self.schema: 8`
 - **THEN** the row is refused for schema 7, the schema it would be written to
-- @e2e exclude {covered by the `row names its own schema` case of `SaveObjectsBulkSafeguardsGoldenTest`; the `mixed batch row names its schema` case pins that `@self.schema` still decides without a call schema}
 
 ### Requirement: A refused create over a taken identifier is judged as an update
 
@@ -3377,7 +3348,6 @@ With RBAC off the stored row SHALL NOT be looked up.
 - **GIVEN** an object owned by `agent` that `mallory` cannot read
 - **WHEN** `mallory` saves to its uuid
 - **THEN** the save is checked with action `create` on the incoming data and with action `update` against owner `agent` and the stored row, and is refused when either refuses
-- @e2e exclude {covered by `ObjectServiceHiddenRowWriteTest::testAStoredRowTheCallerCannotSeeMustPassCreateAndUpdate` and `testAStoredRowTheCallerMayNotUpdateIsNotWritten`}
 
 ### Requirement: A seed object is inserted once
 
@@ -3445,7 +3415,6 @@ the stored object.
 - **GIVEN** a soft-deleted object owned by `agent`
 - **WHEN** `mallory` saves to its uuid
 - **THEN** the save is checked with action `create` and with action `update` against owner `agent` and the stored object
-- @e2e exclude {covered by `ObjectServiceHiddenRowWriteTest::testASoftDeletedRowIsJudgedAgainstTheStoredObject`}
 
 ### Requirement: A transition input MAY name a field inside an object property
 
@@ -3467,19 +3436,16 @@ the property `child` inside the object property `parent`.
 - **WHEN** it is applied with `{"feedback": {"route": "mas", "note": "n"}}`
 - **THEN** the write MUST carry `feedback.route` and `feedback.note` with the state change
 - **AND** fields already stored under `feedback` MUST be kept
-- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputAcceptsTheNestedPayload`}
 
 #### Scenario: A required child is checked inside its parent
 - **GIVEN** the same transition
 - **WHEN** it is applied with `{"feedback": {}}`
 - **THEN** the call MUST be refused naming `feedback.route` as missing
-- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
 
 #### Scenario: An undeclared child is refused by its path
 - **GIVEN** the same transition
 - **WHEN** it is applied with `{"feedback": {"other": "x"}}`
 - **THEN** the call MUST be refused naming `feedback.other` as undeclared
-- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
 
 ### Requirement: Someone who opens a locked record sees who holds the lock
 
@@ -3516,7 +3482,6 @@ table without an unexpired entry SHALL be answered from its own keys as before.
 - **GIVEN** a table in the healthy entry
 - **WHEN** the table is forgotten
 - **THEN** it SHALL be taken out of the entry as stored at that moment, and the next request SHALL inspect it again
-- @e2e exclude {covered by MagicMetadataColumnHealerMapTest}
 
 ### Requirement: A transition carries a form whose values save with the move
 
@@ -3539,7 +3504,6 @@ field, and the transition's audit entry SHALL list them.
 - **GIVEN** the same case
 - **WHEN** the handler applies the move without `result`
 - **THEN** the transition is refused with 422 naming `result` and the status is unchanged
-- @e2e exclude {form validation is covered by unit tests on TransitionEngine}
 
 ### Requirement: Side moves set a second field and freeze the graph while set
 
@@ -3576,7 +3540,6 @@ before.
 - **GIVEN** the same closed case and a user with `update` only
 - **WHEN** they list available actions
 - **THEN** the list is empty
-- @e2e exclude {the guard is covered by unit tests on TransitionEngine}
 
 ### Requirement: A conditionally required field is enforced on every save
 
@@ -3595,21 +3558,19 @@ schema does not declare.
 - **WHEN** a client that skips the form calls `POST /api/objects/{register}/verzoek` with `requestType: "Klacht"` and no `complaintCategory`
 - **THEN** the answer is 422 naming `complaintCategory` and the condition on `requestType`
 - **AND** the same payload with a `complaintCategory` is created
-- @e2e exclude {specified only; task 2.2 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: the rule does not apply when its condition does not hold
 
 - **GIVEN** the same schema
 - **WHEN** the client creates a `verzoek` with `requestType: "Vraag"` and no `complaintCategory`
 - **THEN** the object is created
-- @e2e exclude {specified only; covered by RequiredWhenListenerTest in task 2.1}
 
 #### Scenario: a condition on an undeclared field is refused at schema save
 
 - **GIVEN** an administrator editing schema `verzoek`
 - **WHEN** the administrator saves a property with `x-openregister-required-when: { "field": "soort", "op": "eq", "value": "x" }` while the schema has no `soort`
 - **THEN** the schema save is refused with 422 naming the property and `soort`
-- @e2e exclude {API contract; covered by PropertyValidatorHandlerTest in task 1.2}
 
 ### Requirement: The object list MUST offer a deleted lens shaped like the archive lens
 
@@ -3653,7 +3614,6 @@ Lifecycle action records SHALL be readable through `GET /api/automation-records`
 - **GIVEN** a `succeeded` record of a `set-fields` action declared with `key` `aut-91c0`
 - **WHEN** the caller, who may read the object, reads `GET /api/automation-records?kind=lifecycle-action&key=aut-9`
 - **THEN** that record is returned and no notification record is
-- @e2e exclude {backend; covered by the Newman collection of task 3.1}
 
 ### Requirement: A failed or rolled-back transition leaves no succeeded action record
 
@@ -3665,7 +3625,6 @@ A handler that throws SHALL record `failed` with its message, and the executor S
 - **WHEN** an object attempts the transition
 - **THEN** the transition is refused as today
 - **AND** the first action's record is not `succeeded`, and the second's is `failed` with the handler's message
-- @e2e exclude {backend; covered by a unit test on LifecycleActionExecutor}
 
 ### Requirement: A preservation regime sits between active and transferred (REQ-APS-006)
 
@@ -3718,14 +3677,12 @@ requirement ends.
 - **GIVEN** a schema whose lifecycle field references a status schema, declaring `final` as `{ from: statusType, field: isFinal }`
 - **WHEN** an object reaches a status whose row carries `isFinal: true`
 - **THEN** the state is terminal and the object is nominated
-- @e2e exclude {resolution against a referenced row, covered by unit tests}
 
 #### Scenario: a status row that is not an end leaves the case open
 
 - **GIVEN** the same schema
 - **WHEN** an object reaches a status whose row carries `isFinal: false`
 - **THEN** the state is not terminal and nothing is nominated
-- @e2e exclude {resolution against a referenced row, covered by unit tests}
 
 #### Scenario: a state nobody can resolve is reported, not treated as an end
 
@@ -3733,7 +3690,6 @@ requirement ends.
 - **WHEN** an object reaches a value that resolves to no row, or to a row in another schema
 - **THEN** the state is not terminal
 - **AND** the reason is written to the log naming the value and the declared schema
-- @e2e exclude {log assertion, covered by unit tests}
 
 #### Scenario: half a reference is refused at schema save
 
@@ -3741,21 +3697,18 @@ requirement ends.
 - **WHEN** the schema is saved
 - **THEN** the save is refused with `lifecycle-final-malformed`
 - **AND** the message names the two keys the reference form needs
-- @e2e exclude {schema-save validation, covered by unit tests}
 
 #### Scenario: a graph block already names the end and is read there
 
 - **GIVEN** a schema whose lifecycle declares `graph.schema` and `graph.finalField` and no `final`
 - **WHEN** an object reaches a state whose row carries that property as true
 - **THEN** the state is terminal, without the schema declaring the same thing twice
-- @e2e exclude {resolution against a referenced row, covered by unit tests}
 
 #### Scenario: a static list of states still decides
 
 - **GIVEN** a schema declaring `final` as a list of state values
 - **WHEN** an object reaches one of them
 - **THEN** the state is terminal, and no row is read
-- @e2e exclude {resolution against a referenced row, covered by unit tests}
 
 ### Requirement: An administrator adds a validation with its own message (REQ-RCT-004)
 
@@ -3786,7 +3739,6 @@ refused at schema save.
 - **GIVEN** a validation declaring a condition and no message
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the validation
-- @e2e exclude {annotation validator, covered by unit tests}
 
 #### Scenario: the message is translatable content
 
@@ -3813,7 +3765,6 @@ skips them fails.
 - **GIVEN** the enumerated write paths
 - **WHEN** a write path is added that bypasses the save pipeline
 - **THEN** the enumeration test fails and names the path
-- @e2e exclude {test-suite invariant, covered by the enumeration unit test}
 
 ### Requirement: A bulk job can move selected records through one lifecycle action
 
@@ -3836,14 +3787,12 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
 - **WHEN** the job runs
 - **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
-- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2 and Newman in task 2.1}
 
 #### Scenario: the preview shows what would move
 
 - **GIVEN** the same selection
 - **WHEN** the handler previews the job before committing
 - **THEN** each record is listed as available or not for `start`, and nothing changes
-- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2}
 
 ### Requirement: A transition guard can judge the stored object
 
@@ -3934,14 +3883,12 @@ Without the flag, every row SHALL be checked as an ordinary create.
 - **GIVEN** an administrator and a CSV whose rows are in later states
 - **WHEN** the administrator imports it with `historic=true`
 - **THEN** the rows keep their states, and the import does not run inside `SystemOperationContext`
-- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAnAdminsHistoricImportKeepsTheRowsStates` and `LifecycleInitialStateListenerTest::testAHistoricImportKeepsTheState`}
 
 #### Scenario: a register manager asks for a historic import
 
 - **GIVEN** a user who may manage the register but is not an administrator
 - **WHEN** the user imports with `historic=true`
 - **THEN** the answer is 403 and nothing is imported
-- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAHistoricImportIsRefusedForSomebodyWhoIsNotAnAdmin`}
 
 ### Requirement: A consuming app asks which moves an object may make
 
@@ -3952,7 +3899,6 @@ OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId
 - **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
 - **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
 - **THEN** the answer SHALL hold one action whose `to` is `sent`
-- @e2e exclude {asserted in tests/Unit/Kernel/LifecycleActionsBindingTest.php; the answer is TransitionEngine::availableActions, covered with the transitions endpoint}
 
 ### Requirement: A refused write rule names its property and rule
 
@@ -3963,7 +3909,6 @@ An update refused because it changes a `readOnly` or an `immutable` property SHA
 - **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
 - **WHEN** an update changes `caseNumber`
 - **THEN** the refusal SHALL be a `WriteRuleRefusedException` whose violations hold `{property: caseNumber, rule: immutable}`
-- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceReadOnlySystemOperationTest.php::testTheRefusalNamesEachPropertyAndItsRule}
 
 ### Requirement: A lifecycle state may refuse delete
 
@@ -3999,7 +3944,6 @@ both with HTTP 422.
 - **THEN** `@self.archived` names that user, the time and the reason
 - **AND** the object's data and its two versions are unchanged
 - **AND** it has five audit entries
-- @e2e exclude {audit and version assertions, covered by unit tests}
 
 #### Scenario: restoring brings it back into the working set
 
@@ -4013,14 +3957,12 @@ both with HTTP 422.
 - **GIVEN** a schema without `x-openregister-archive`
 - **WHEN** the archive endpoint is called on one of its objects
 - **THEN** the response is HTTP 422 and nothing is written
-- @e2e exclude {annotation validator, covered by unit tests}
 
 #### Scenario: a caller with read only cannot archive
 
 - **GIVEN** a user who may read but not update the object
 - **WHEN** they call the archive endpoint
 - **THEN** the response is a refusal and `@self.archived` is absent
-- @e2e exclude {RBAC guard, covered by unit tests}
 
 ### Requirement: An archived object refuses writes to its data (REQ-OAS-002)
 
@@ -4050,14 +3992,12 @@ the date SHALL behave exactly as on an open object.
 - **GIVEN** a running flow that writes to an object archived after the run started
 - **WHEN** the write step executes
 - **THEN** it is refused with the same message and the run records it
-- @e2e exclude {flow interaction, covered by unit tests}
 
 #### Scenario: retention still reaches an archived object
 
 - **GIVEN** an archived object with an `archiefactiedatum` in the past
 - **WHEN** the destruction job runs
 - **THEN** the object is placed on the destruction list exactly as an open object would be
-- @e2e exclude {retention job, covered by PHPUnit}
 
 ### Requirement: Archived objects leave the working views and search (REQ-OAS-003)
 
@@ -4085,14 +4025,12 @@ when another object points at it.
 - **GIVEN** the same ten objects
 - **WHEN** the aggregation endpoint counts them without an `_archived` parameter
 - **THEN** the count is seven
-- @e2e exclude {aggregation default, covered by unit tests}
 
 #### Scenario: search does not find an archived object
 
 - **GIVEN** an archived object whose title contains "Bouwvergunning"
 - **WHEN** a user searches for that word
 - **THEN** the archived object is not in the results
-- @e2e exclude {search provider default, covered by unit tests}
 
 #### Scenario: a reference into an archived object still resolves
 
@@ -4183,7 +4121,6 @@ Every write to a file attached to a frozen or archived object SHALL be refused: 
 - **AND** the attachment can still be downloaded
 
 #### Scenario: the object-folder endpoints refuse a frozen object
-<!-- @e2e exclude Covered by PHPUnit ObjectFolderControllerTest::testEveryChangeOnAFrozenOrArchivedObjectIs409. -->
 
 - **GIVEN** a frozen or archived object and a person who may update it
 - **WHEN** they create a folder, upload, rename or delete in its object folder through the folder endpoints
@@ -4198,7 +4135,6 @@ Every write to a file attached to a frozen or archived object SHALL be refused: 
 - **THEN** the request fails and the file's bytes are unchanged
 
 #### Scenario: unfreezing lifts the refusal
-<!-- @e2e exclude Covered by PHPUnit FileWriteGuardTest::testAnUnfrozenObjectAcceptsFileWritesAgain. -->
 
 - **GIVEN** a frozen object that is then unfrozen
 - **WHEN** a file is uploaded to it
@@ -4591,14 +4527,11 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 - **GIVEN** a schema whose `isPublished` is system-owned and a stored decision with `isPublished: false`
 - **WHEN** an administrator updates the decision through the object API with `isPublished: true`
 - **THEN** the write MUST be refused with 400 and a `systemOwned` violation on `isPublished`
-- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
 
 #### Scenario: A client sends the object back unchanged
 - **WHEN** a client updates the title and sends `isPublished` with its stored value
 - **THEN** the write MUST succeed
-- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}
 
 #### Scenario: A flow publishes the decision
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
-- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceSystemOwnedTest.php}

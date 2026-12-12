@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
@@ -27,7 +28,9 @@ require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
  * could run (scalars and the operators equals, notEquals, withinNext and
  * olderThan, no list and no combinator) must select exactly the same objects
  * today, over objects built from the filter's own values, values beside them,
- * null, a missing field and dates around now.
+ * null, a missing field and dates around now, except where the type-aware
+ * comparison of notification-created-filter-type-aware-comparison (9 Dec 2026,
+ * task 2.1) reads a value differently from `===`: those rules are named.
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
@@ -94,6 +97,7 @@ final class ScheduledFilterCensusReplayTest extends TestCase {
 		$current  = new ScheduledFilterEvaluator();
 		$replayed = 0;
 		$differ   = [];
+		$changed  = [];
 		$matched  = 0;
 		$compared = 0;
 		foreach (self::census() as $entry) {
@@ -107,16 +111,74 @@ final class ScheduledFilterCensusReplayTest extends TestCase {
 				$after  = $current->matchesTarget($entry['filter'], new ScheduledFilterTarget(objectData: $object, now: $now));
 				$matched += (int)$before;
 				$compared++;
-				if ($before !== $after) {
-					$differ[] = $entry['repo'] . ' ' . $entry['rule'] . ' on ' . json_encode($object) . ': before ' . var_export($before, true) . ', after ' . var_export($after, true);
+				if ($before === $after) {
+					continue;
 				}
+
+				if ($this->typeAwareReading(filter: $entry['filter'], object: $object) === true) {
+					$changed[$entry['repo'] . ' ' . $entry['rule']] = true;
+					continue;
+				}
+
+				$differ[] = $entry['repo'] . ' ' . $entry['rule'] . ' on ' . json_encode($object) . ': before ' . var_export($before, true) . ', after ' . var_export($after, true);
 			}
 		}
 
 		$this->assertGreaterThanOrEqual(49, $replayed, 'the entries the old evaluator could run');
 		$this->assertGreaterThan(0, $matched, 'some objects match, so the comparison is not all misses');
 		$this->assertGreaterThan($matched, $compared, 'some objects do not match either');
-		$this->assertSame([], array_slice($differ, 0, 20), 'today\'s evaluator selects what the old one did');
+		$this->assertSame([], array_slice($differ, 0, 20), 'today\'s evaluator selects what the old one did, apart from the type-aware reading');
+
+		// The rules the type-aware comparison changes on these objects: a `true`
+		// filter value now matches 1 and '1', a `false` one 0, '' and a missing
+		// or null field (both sides compare as text when one is not a boolean).
+		$changed = array_keys($changed);
+		sort($changed);
+		$this->assertSame(
+			[
+				'decidesk herbenoemingsrappel3Maanden',
+				'decidesk herbenoemingsrappel6Maanden',
+				'decidesk urgentRatificationDue',
+				'decidiq herbenoemingsrappel3Maanden',
+				'decidiq herbenoemingsrappel6Maanden',
+				'decidiq urgentRatificationDue',
+				'learniq dueReminder',
+				'learniq overdue',
+				'learniq reminder',
+				'shillinq filingDeadlineApproaching',
+				'shillinq onOverdue',
+				'shillinq onProfileEndingSoon',
+			],
+			$changed,
+			'every rule whose selection the type-aware comparison changes is named'
+		);
+	}
+
+	/**
+	 * Whether the type-aware comparison reads one of the object's values against
+	 * an equality entry of the filter differently from `===`.
+	 *
+	 * @param array<string, mixed> $filter The filter.
+	 * @param array<string, mixed> $object The object.
+	 */
+	private function typeAwareReading(array $filter, array $object): bool {
+		$comparison = new FilterValueComparison();
+		foreach ($filter as $field => $spec) {
+			if (is_array($spec) === true && in_array($spec['operator'] ?? null, ['equals', 'notEquals'], true) === false) {
+				continue;
+			}
+
+			$value  = is_array($spec) === true ? ($spec['value'] ?? null) : $spec;
+			$actual = ($object[$field] ?? null);
+			if (is_array($value) === false
+				&& is_array($actual) === false
+				&& $comparison->same(actual: $actual, expected: $value, type: $comparison->typeOf(value: $value)) !== ($actual === $value)
+			) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
