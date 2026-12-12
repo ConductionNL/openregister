@@ -88,6 +88,17 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			return [];
 		}
 
+		return array_map(fn (View $view): array => $this->portable(view: $view), $this->owned(userId: $userId));
+		}//end export()
+
+	/**
+	 * The views a user owns, oldest first, read straight from the table.
+	 *
+	 * @param string $userId The owner.
+	 *
+	 * @return list<View>
+	 */
+	private function owned(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from(self::TABLE)
@@ -95,15 +106,15 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			->orderBy('id', 'ASC');
 
 		$result = $qb->executeQuery();
-		$rows = [];
+		$views  = [];
 		while (($row = $result->fetch()) !== false) {
-			$rows[] = $this->portable(view: View::fromRow($row));
+			$views[] = View::fromRow($row);
 		}
 
 		$result->closeCursor();
 
-		return $rows;
-	}//end export()
+		return $views;
+	}//end owned()
 
 	/**
 	 * Restore one view for the user, private; false when a reference is not on this instance or the insert fails.
@@ -116,33 +127,13 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function restore(string $userId, array $row): bool {
-		$query = self::arrayOrNull(value: ($row['query'] ?? null)) ?? [];
-		foreach (self::REFERENCE_KEYS as $key => $kind) {
-			if (is_array($query[$key] ?? null) === false) {
-				continue;
-			}
-
-			$local = [];
-			foreach (array_values($query[$key]) as $reference) {
-				$id = $this->local(kind: $kind, reference: self::reference(value: $reference));
-				if ($id === null) {
-					return false;
-				}
-
-				$local[] = $id;
-			}
-
-			$query[$key] = $local;
+		$query = $this->localQuery(query: (self::arrayOrNull(value: ($row['query'] ?? null)) ?? []));
+		if ($query === null) {
+			return false;
 		}
 
-		$view = new View();
-		$view->setName((string)($row['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
-		$view->setOwner($userId);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($row['isDefault'] ?? false) === true);
+		$view = $this->privateView(userId: $userId, row: $row);
 		$view->setQuery($query);
-		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
 
 		try {
 			$this->views->insert($view);
@@ -154,6 +145,72 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	}//end restore()
 
 	/**
+	 * The archived query with its register and schema slugs back to local ids, or null when one is not here.
+	 *
+	 * @param array<mixed> $query The query as export() wrote it.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function localQuery(array $query): ?array {
+		foreach (self::REFERENCE_KEYS as $key => $kind) {
+			if (is_array($query[$key] ?? null) === false) {
+				continue;
+			}
+
+			$local = $this->localIds(kind: $kind, references: $query[$key]);
+			if ($local === null) {
+				return null;
+			}
+
+			$query[$key] = $local;
+		}
+
+		return $query;
+	}//end localQuery()
+
+	/**
+	 * The local ids of archived references of one kind, or null at the first one this instance does not hold.
+	 *
+	 * @param string       $kind       'register' or 'schema'.
+	 * @param array<mixed> $references The references as export() wrote them.
+	 *
+	 * @return list<string>|null
+	 */
+	private function localIds(string $kind, array $references): ?array {
+		$local = [];
+		foreach (array_values($references) as $reference) {
+			$id = $this->local(kind: $kind, reference: self::reference(value: $reference));
+			if ($id === null) {
+				return null;
+			}
+
+			$local[] = $id;
+		}
+
+		return $local;
+	}//end localIds()
+
+	/**
+	 * A new private view owned by the user, from an archived row; the caller sets its localised query.
+	 *
+	 * @param string               $userId The owner on this instance.
+	 * @param array<string, mixed> $row    The view as export() wrote it.
+	 *
+	 * @return View
+	 */
+	private function privateView(string $userId, array $row): View {
+		$view = new View();
+		$view->setName((string)($row['name'] ?? ''));
+		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
+		$view->setOwner($userId);
+		$view->setIsPublic(false);
+		$view->setIsDefault(($row['isDefault'] ?? false) === true);
+		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
+
+		return $view;
+	}//end privateView()
+
+	/**
 	 * A view as the archive holds it, its register and schema references as slugs.
 	 *
 	 * @param View $view The view.
@@ -161,7 +218,23 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 * @return array<string, mixed>
 	 */
 	private function portable(View $view): array {
-		$query = ($view->getQuery() ?? []);
+		return [
+			'name' => $view->getName(),
+			'description' => $view->getDescription(),
+			'isDefault' => $view->getIsDefault(),
+			'query' => $this->portableQuery(query: ($view->getQuery() ?? [])),
+			'presentation' => $view->getPresentation(),
+		];
+	}//end portable()
+
+	/**
+	 * A view's query with its register and schema references as slugs.
+	 *
+	 * @param array<mixed> $query The query as stored.
+	 *
+	 * @return array<mixed>
+	 */
+	private function portableQuery(array $query): array {
 		foreach (self::REFERENCE_KEYS as $key => $kind) {
 			if (is_array($query[$key] ?? null) === true) {
 				$query[$key] = array_map(
@@ -171,14 +244,8 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			}
 		}
 
-		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $query,
-			'presentation' => $view->getPresentation(),
-		];
-	}//end portable()
+		return $query;
+	}//end portableQuery()
 
 	/**
 	 * The slug of a register or schema, or the reference as it was when this instance cannot resolve it.
