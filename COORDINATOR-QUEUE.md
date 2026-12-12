@@ -13433,3 +13433,4 @@ NOTE (cov-pw-n2) for dossiq owners, 2026-12-12T11:49:51Z: two case-types defects
 - 2026-12-12T11:53:24Z audit-excl-n2 AUDIT opencatalogi: excluded 1191 -> 1144, re-opened 47, tests added 0 [skip ci]
 - 2026-12-12T11:53:24Z audit-excl-n2 AUDIT buildiq: excluded 773 -> 729, re-opened 44, tests added 0 [skip ci]
 - 2026-12-12T11:53:24Z audit-excl-n2 AUDIT stackiq: excluded 693 -> 666, re-opened 27, tests added 0 [skip ci]
+- 2026-12-12T11:54:20Z TAKEN (live-n1) widget-kit-5 11:51Z NOTE items (2) launchpad main vitest reds and (3) npm ci lock. Item (1) schema-l10n stays FREE. Lease xrepo-launchpad-main-lock-vitest. [skip ci]
