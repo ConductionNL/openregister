@@ -37,6 +37,7 @@ use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -110,7 +111,14 @@ class WooReportController extends Controller {
 			}
 
 			$fields = WooReportFields::fromParams(params: $this->request->getParams());
-			return $this->answer(register: $register, schema: $schema, year: (int)$year, format: $format, fields: $fields);
+			$report = new WooReportRequest(
+				registerRef: $register,
+				schemaRef: $schema,
+				year: (int)$year,
+				fields: $fields,
+				today: new DateTimeImmutable('now')
+			);
+			return $this->answer(request: $report, format: $format);
 		} catch (\Throwable $e) {
 			return $this->failures->response(templateId: 'woo-compliance', error: $e);
 		}
@@ -119,31 +127,21 @@ class WooReportController extends Controller {
 	/**
 	 * The answer in the asked format.
 	 *
-	 * @param string          $register The register's slug or id.
-	 * @param string          $schema   The schema's slug or id, or empty.
-	 * @param int             $year     The year.
-	 * @param string          $format   The format.
-	 * @param WooReportFields $fields   The field names.
+	 * @param WooReportRequest $request The register, schema, year, field names and today.
+	 * @param string           $format  The format.
 	 *
 	 * @return JSONResponse|DataDownloadResponse
 	 *
 	 * @throws InvalidArgumentException On an unknown format.
 	 */
-	private function answer(string $register, string $schema, int $year, string $format, WooReportFields $fields): JSONResponse|DataDownloadResponse {
-		$today = new DateTimeImmutable('now');
+	private function answer(WooReportRequest $request, string $format): JSONResponse|DataDownloadResponse {
 		if ($format === 'json') {
-			return new JSONResponse(
-				$this->report->compliance(registerRef: $register, schemaRef: $schema, year: $year, fields: $fields, today: $today)
-			);
+			return new JSONResponse($this->report->compliance(request: $request));
 		}
 
 		if ($format === 'plooi') {
 			$package = $this->report->publicationPackage(
-				registerRef: $register,
-				schemaRef: $schema,
-				year: $year,
-				fields: $fields,
-				today: $today,
+				request: $request,
 				reference: fn (string $reg, string $sch, string $id): string => $this->urls->linkToRouteAbsolute(
 					AppIdentity::APP_ID.'.objects.show',
 					['register' => $reg, 'schema' => $sch, 'id' => $id]
@@ -152,7 +150,7 @@ class WooReportController extends Controller {
 
 			return new DataDownloadResponse(
 				data: (string)json_encode($package, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
-				filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $year),
+				filename: sprintf('woo-publicatie_%s_%d.json', $package['register'], $request->year),
 				contentType: 'application/json'
 			);
 		}
@@ -161,7 +159,7 @@ class WooReportController extends Controller {
 			throw new InvalidArgumentException('`format` must be one of json, plooi, '.implode(', ', self::REPORT_FORMATS));
 		}
 
-		$content = $this->report->annualContent(registerRef: $register, schemaRef: $schema, year: $year, fields: $fields, today: $today);
+		$content = $this->report->annualContent(request: $request);
 		$rendered = $this->render->renderContent(content: $content, format: $format);
 
 		return new DataDownloadResponse(data: $rendered['bytes'], filename: $rendered['filename'], contentType: $rendered['mime']);

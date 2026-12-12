@@ -5,7 +5,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend URN/URL resolver — covered by PHPUnit
 
 Implement bidirectional URN-URL mapping for system-independent resource identification, enabling Dutch government organisations to address register objects across multi-vendor environments without coupling to specific system URLs or database identifiers. Every register object MUST support a URN identifier following RFC 8141 syntax that can be resolved to an API URL and vice versa, ensuring stable addressing across system migrations, domain changes, and federated deployments. This spec covers URN format definition, resolution APIs, cross-instance federation, NL government identifier mapping, event integration, and human-readable aliases.
 
@@ -20,6 +19,7 @@ Implement bidirectional URN-URL mapping for system-independent resource identifi
 Every register object MUST have an auto-generated URN following the pattern `urn:{organisation}:{system}:{component}:{resource}:{uuid}` where each segment maps to register and schema metadata. The URN MUST conform to RFC 8141 (Uniform Resource Names) syntax rules: the NID (Namespace Identifier) is the organisation slug, and the NSS (Namespace Specific String) encodes the system, component (register slug), resource (schema slug), and object UUID. Characters in each segment MUST be limited to RFC 8141 allowed characters: unreserved characters (A-Z, a-z, 0-9, `-`, `.`, `_`, `~`) and percent-encoded characters. The URN MUST be generated at object creation time and stored persistently on the `ObjectEntity`.
 
 #### Scenario: Auto-generate URN on object creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register `zaken` with organisation `gemeente-utrecht` and system `openregister`
 - **AND** schema `meldingen` in that register
 - **WHEN** a new melding object with UUID `550e8400-e29b-41d4-a716-446655440000` is created
@@ -28,6 +28,7 @@ Every register object MUST have an auto-generated URN following the pattern `urn
 - **AND** the URN MUST be returned in the `@self` metadata block of API responses
 
 #### Scenario: Reject invalid URN segment characters
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register with organisation name `gemeente utrecht` (contains a space)
 - **WHEN** a new object is created
 - **THEN** the system MUST sanitize the organisation name to `gemeente-utrecht` (replacing spaces with hyphens)
@@ -35,18 +36,21 @@ Every register object MUST have an auto-generated URN following the pattern `urn
 - **AND** if sanitization is not possible (e.g., all invalid characters), the system MUST reject the operation with a 422 error
 
 #### Scenario: URN includes version-independent base
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register object with version `3.2.1`
 - **WHEN** the URN is generated
 - **THEN** the base URN MUST NOT include the version number
 - **AND** the base URN `urn:gemeente-utrecht:openregister:zaken:meldingen:{uuid}` MUST remain stable across all versions of the object
 
 #### Scenario: URN uniqueness enforcement
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object A already exists with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **WHEN** an attempt is made to create or import another object with the same URN
 - **THEN** the system MUST reject the operation with a 409 Conflict response
 - **AND** the error message MUST include the conflicting URN and the existing object's UUID
 
 #### Scenario: URN persists through object updates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an existing object with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **WHEN** the object's data properties are updated (name, description, custom fields)
 - **THEN** the URN MUST remain unchanged
@@ -57,6 +61,7 @@ Every register object MUST have an auto-generated URN following the pattern `urn
 Administrators MUST be able to configure URN patterns at the register level. The register entity MUST store the organisation identifier, system name (defaults to `openregister`), and an optional custom component override. This configuration determines the URN prefix for all objects in that register. The configuration MUST be stored in the `Register` entity metadata (via `IAppConfig` or register properties) and MUST be editable through the admin UI and API.
 
 #### Scenario: Configure URN pattern per register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin configures register `producten` with:
   - Organisation: `gemeente-utrecht`
   - System: `openregister`
@@ -65,12 +70,14 @@ Administrators MUST be able to configure URN patterns at the register level. The
 - **THEN** all objects MUST use URN pattern: `urn:gemeente-utrecht:openregister:pdc:{schema-slug}:{uuid}`
 
 #### Scenario: Default URN configuration when not explicitly set
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register `zaken` without explicit URN configuration
 - **WHEN** an object is created
 - **THEN** the system MUST use defaults: organisation from register's `organisation` field, system `openregister`, component from register's `slug` field
 - **AND** the resulting URN pattern MUST be `urn:{register.organisation}:openregister:{register.slug}:{schema.slug}:{object.uuid}`
 
 #### Scenario: Update URN configuration does not change existing URNs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` has 500 objects with URNs using organisation `gemeente-utrecht`
 - **WHEN** the admin changes the organisation to `gemeente-amersfoort`
 - **THEN** existing objects MUST retain their original URNs
@@ -82,6 +89,7 @@ Administrators MUST be able to configure URN patterns at the register level. The
 A dedicated resolution endpoint MUST translate URNs to the corresponding API URLs and object metadata. The endpoint MUST be registered in `routes.php` as `GET /api/urn/resolve` and accept a `urn` query parameter. The response MUST include the resolved URL (generated via `IURLGenerator::linkToRouteAbsolute()`), object UUID, register slug, schema slug, and object existence status. For external URN mappings, the endpoint MUST also check the `UrnMapping` table.
 
 #### Scenario: Resolve internal URN to URL and metadata
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **AND** the corresponding object exists in the database
 - **WHEN** `GET /api/urn/resolve?urn=urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123` is called
@@ -99,6 +107,7 @@ A dedicated resolution endpoint MUST translate URNs to the corresponding API URL
   ```
 
 #### Scenario: Resolve non-existent URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a URN `urn:gemeente-utrecht:openregister:zaken:meldingen:does-not-exist`
 - **AND** no object or external mapping matches this URN
 - **WHEN** the resolution endpoint is queried
@@ -112,17 +121,20 @@ A dedicated resolution endpoint MUST translate URNs to the corresponding API URL
   ```
 
 #### Scenario: Resolve URN with malformed syntax
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a URN `not-a-valid-urn`
 - **WHEN** the resolution endpoint is queried
 - **THEN** the response MUST return HTTP 400 with a descriptive error indicating the URN does not conform to RFC 8141 syntax
 - **AND** the error MUST specify which part of the URN is invalid
 
 #### Scenario: Resolve external URN via mapping table
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external URN mapping exists for `urn:gemeente-utrecht:zaaksysteem:zaken:zaak:xyz-789` pointing to `https://zaaksysteem.gemeente-utrecht.nl/api/zaken/xyz-789`
 - **WHEN** the resolution endpoint is queried with this URN
 - **THEN** the response MUST return the mapped URL with `"external": true` and `"exists": null` (existence not verified for external resources)
 
 #### Scenario: Resolution endpoint supports content negotiation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid URN for an existing object
 - **WHEN** the resolution endpoint is called with `Accept: text/uri-list`
 - **THEN** the response MUST return only the resolved URL as plain text
@@ -133,6 +145,7 @@ A dedicated resolution endpoint MUST translate URNs to the corresponding API URL
 A reverse resolution endpoint MUST translate API URLs back to URN identifiers. The endpoint MUST be registered as `GET /api/urn/reverse` and accept a `url` query parameter. The reverse resolver MUST parse the URL to extract register slug, schema slug, and object UUID, then construct the corresponding URN using the register's URN configuration.
 
 #### Scenario: Reverse resolve URL to URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` exists in register `zaken`, schema `meldingen`
 - **AND** the register has organisation `gemeente-utrecht`
 - **WHEN** `GET /api/urn/reverse?url=https://gemeente-utrecht.nl/index.php/apps/openregister/api/objects/zaken/meldingen/abc-123` is called
@@ -145,12 +158,14 @@ A reverse resolution endpoint MUST translate API URLs back to URN identifiers. T
   ```
 
 #### Scenario: Reverse resolve non-OpenRegister URL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a URL `https://example.com/some-other-api/resource/123`
 - **AND** no external URN mapping exists for this URL
 - **WHEN** the reverse endpoint is queried
 - **THEN** the response MUST return HTTP 404 with a message indicating no URN mapping exists for the given URL
 
 #### Scenario: Reverse resolve external mapped URL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external URN mapping for URL `https://zaaksysteem.gemeente-utrecht.nl/api/zaken/xyz-789`
 - **WHEN** the reverse endpoint is queried with this URL
 - **THEN** the response MUST return the mapped URN: `urn:gemeente-utrecht:zaaksysteem:zaken:zaak:xyz-789`
@@ -160,6 +175,7 @@ A reverse resolution endpoint MUST translate API URLs back to URN identifiers. T
 The system MUST support registering URN-URL mappings for resources that live outside of OpenRegister. External mappings MUST be stored in a dedicated `UrnMapping` entity with fields: `urn` (indexed, unique), `url`, `label`, `sourceSystem`, `metadata` (JSON), `createdAt`, and `updatedAt`. The entity MUST follow Nextcloud's Entity/Mapper pattern and be managed via a `UrnMappingMapper`.
 
 #### Scenario: Register external URN mapping via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external system hosts resource `urn:gemeente-utrecht:zaaksysteem:zaken:zaak:xyz-789`
 - **WHEN** `POST /api/urn/mappings` is called with:
   ```json
@@ -174,6 +190,7 @@ The system MUST support registering URN-URL mappings for resources that live out
 - **AND** the mapping MUST be queryable via the resolution endpoint
 
 #### Scenario: Bulk import external mappings from CSV
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a CSV file with 1000 URN-URL pairs from an external system with columns: `urn`, `url`, `label`, `sourceSystem`
 - **WHEN** the admin uploads via `POST /api/urn/mappings/import`
 - **THEN** the import MUST be processed as a `QueuedJob` to avoid HTTP timeout
@@ -182,12 +199,14 @@ The system MUST support registering URN-URL mappings for resources that live out
 - **AND** the job result MUST include counts: `created`, `skipped`, `errors`
 
 #### Scenario: Delete external URN mapping
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external mapping for `urn:gemeente-utrecht:zaaksysteem:zaken:zaak:xyz-789`
 - **WHEN** `DELETE /api/urn/mappings/{id}` is called
 - **THEN** the mapping MUST be removed from the database
 - **AND** subsequent resolution of this URN MUST return 404
 
 #### Scenario: List all external mappings with filtering
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 50 external URN mappings from 3 different source systems
 - **WHEN** `GET /api/urn/mappings?sourceSystem=zaaksysteem&_limit=20` is called
 - **THEN** the response MUST return only mappings from `zaaksysteem`, paginated to 20 results
@@ -198,6 +217,7 @@ The system MUST support registering URN-URL mappings for resources that live out
 URN identifiers MUST remain valid even if the underlying URL, domain, or system infrastructure changes. The URN is the permanent identifier; the URL is the current location. The system MUST support updating URL mappings without changing URNs. Old URLs SHOULD return HTTP 301 redirects to new URLs when the redirect mapping is configured.
 
 #### Scenario: Update URL for existing URN after domain migration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123` mapped to `https://old-server.nl/index.php/apps/openregister/api/objects/zaken/meldingen/abc-123`
 - **WHEN** the system migrates to `https://new-server.nl`
 - **THEN** the URN MUST remain unchanged: `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
@@ -205,6 +225,7 @@ URN identifiers MUST remain valid even if the underlying URL, domain, or system 
 - **AND** the `@self.urn` field on objects MUST remain identical
 
 #### Scenario: URN survives register slug change
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` is renamed to `zaakregistratie` (slug change)
 - **AND** 200 objects exist with URNs containing `zaken` as the component segment
 - **WHEN** the slug change is saved
@@ -213,6 +234,7 @@ URN identifiers MUST remain valid even if the underlying URL, domain, or system 
 - **AND** both old and new URNs MUST be resolvable
 
 #### Scenario: Export URN-URL mapping for migration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a register with 10,000 objects, each with a URN
 - **WHEN** `GET /api/urn/export?register=zaken&format=csv` is called
 - **THEN** the response MUST stream a CSV file with columns: `urn`, `url`, `objectUuid`, `register`, `schema`, `created`
@@ -223,6 +245,7 @@ URN identifiers MUST remain valid even if the underlying URL, domain, or system 
 All API responses that return objects MUST include the URN in the `@self` metadata block. The `@self` block already contains `id` (UUID), `slug`, `register`, and `schema`; the URN MUST be added as an additional field. This applies to single object responses, collection responses, and search results. The URN provides a system-independent identifier alongside the URL-dependent `id`.
 
 #### Scenario: Single object response includes URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **WHEN** `GET /api/objects/zaken/meldingen/abc-123` is called
 - **THEN** the response `@self` block MUST include:
@@ -239,12 +262,14 @@ All API responses that return objects MUST include the URN in the `@self` metada
   ```
 
 #### Scenario: Collection response includes URN per object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a collection of 25 objects in register `zaken`, schema `meldingen`
 - **WHEN** `GET /api/objects/zaken/meldingen` is called
 - **THEN** each object in the `results` array MUST include `@self.urn`
 - **AND** the URN MUST be unique per object in the response
 
 #### Scenario: Search results include URN
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a unified search query matches 5 objects across 3 schemas
 - **WHEN** the search results are returned (via `ObjectsProvider`)
 - **THEN** each search result MUST include the URN in its metadata
@@ -255,6 +280,7 @@ All API responses that return objects MUST include the URN in the `@self` metada
 The schema property type system MUST support a `urn` property type for cross-system linking. When a property is defined as type `urn`, the system MUST validate that the value conforms to RFC 8141 URN syntax. The UI MUST attempt to resolve the URN and display the resource name (if resolvable) with a clickable link to the resolved URL.
 
 #### Scenario: Define a URN reference property on a schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vergunningen` with property definition:
   ```json
   {
@@ -269,6 +295,7 @@ The schema property type system MUST support a `urn` property type for cross-sys
 - **THEN** the property MUST accept URN values and reject non-URN strings
 
 #### Scenario: Validate URN format on property save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vergunningen` with property `bronZaak` of type `urn`
 - **WHEN** the user sets `bronZaak` to `not-a-urn`
 - **THEN** the system MUST reject the value with a validation error: "Value must be a valid URN (RFC 8141)"
@@ -293,6 +320,7 @@ The schema property type system MUST support a `urn` property type for cross-sys
 The resolution endpoint MUST support resolving multiple URNs in a single request to avoid N+1 API calls when rendering views with many cross-references. The bulk endpoint MUST accept up to 100 URNs per request and return a map of URN to resolution result.
 
 #### Scenario: Bulk resolve multiple URNs
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 10 URNs, 8 of which resolve to existing objects and 2 are not found
 - **WHEN** `POST /api/urn/resolve` is called with:
   ```json
@@ -322,11 +350,13 @@ The resolution endpoint MUST support resolving multiple URNs in a single request
   ```
 
 #### Scenario: Bulk resolution respects rate limits
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a request with 150 URNs (exceeding the 100 limit)
 - **WHEN** the bulk endpoint is called
 - **THEN** the response MUST return HTTP 400 with an error: "Maximum 100 URNs per request"
 
 #### Scenario: Bulk resolution includes mixed internal and external URNs
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 5 internal URNs and 3 external URN mappings
 - **WHEN** bulk resolution is called
 - **THEN** the response MUST resolve both internal and external URNs
@@ -337,6 +367,7 @@ The resolution endpoint MUST support resolving multiple URNs in a single request
 When webhooks fire for object lifecycle events (created, updated, deleted), the CloudEvent payload MUST include the object's URN in the event data. The existing `CloudEventFormatter` MUST be extended to include the URN alongside the object UUID and other metadata. This ensures event consumers can identify resources using system-independent URNs rather than relying on URLs or internal IDs.
 
 #### Scenario: Object creation event includes URN
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook is configured for `object.created` events
 - **AND** a new object is created with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **WHEN** the webhook fires
@@ -351,12 +382,14 @@ When webhooks fire for object lifecycle events (created, updated, deleted), the 
   ```
 
 #### Scenario: Object update event includes URN
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook configured for `object.updated` events
 - **WHEN** an existing object is updated
 - **THEN** the CloudEvent payload MUST include the unchanged URN
 - **AND** the `subject` field of the CloudEvent SHOULD be set to the URN
 
 #### Scenario: Object deletion event includes URN for traceability
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a webhook configured for `object.deleted` events
 - **WHEN** an object with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123` is deleted
 - **THEN** the CloudEvent payload MUST include the URN even though the object no longer exists
@@ -367,6 +400,7 @@ When webhooks fire for object lifecycle events (created, updated, deleted), the 
 For federated deployments where multiple OpenRegister instances sync data via harvesting (see data-sync-harvesting spec), URN resolution MUST support cross-instance lookups. When a local resolution fails, the system MUST optionally query known federated instances. Federation endpoints MUST be configurable per register and MUST follow the same resolution API contract.
 
 #### Scenario: Resolve URN from federated instance
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** local instance `gemeente-utrecht.nl` cannot resolve URN `urn:gemeente-amersfoort:openregister:zaken:meldingen:xyz-789`
 - **AND** `gemeente-amersfoort.nl` is configured as a federated peer in the register's sync sources
 - **WHEN** `GET /api/urn/resolve?urn=...&federated=true` is called
@@ -375,12 +409,14 @@ For federated deployments where multiple OpenRegister instances sync data via ha
 - **AND** the remote resolution MUST respect a configurable timeout (default 5 seconds)
 
 #### Scenario: Cache federated URN resolution results
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a federated URN was resolved from `gemeente-amersfoort.nl`
 - **WHEN** the same URN is resolved again within 1 hour
 - **THEN** the cached result MUST be returned without querying the remote instance
 - **AND** the response MUST include `"cached": true` and `"cachedAt": "2026-03-19T10:00:00+01:00"`
 
 #### Scenario: Federated resolution disabled by default
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a URN that does not match any local object or mapping
 - **AND** the `federated` query parameter is not set or is `false`
 - **WHEN** the resolution endpoint is called
@@ -392,6 +428,7 @@ For federated deployments where multiple OpenRegister instances sync data via ha
 The system MUST support mapping Dutch government identifiers (OIN - Organisatie Identificatie Nummer, RSIN - Rechtspersonen Samenwerkingsverbanden Informatienummer, KVK - Kamer van Koophandel nummer) to URN organisation segments. This enables interoperability with Dutch government registries (Handelsregister, BRP, BAG) that use these identifiers. The mapping MUST be configurable at the register level.
 
 #### Scenario: Map OIN to URN organisation segment
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` is configured with:
   - Organisation slug: `gemeente-utrecht`
   - OIN: `00000001001299757000`
@@ -402,12 +439,14 @@ The system MUST support mapping Dutch government identifiers (OIN - Organisatie 
 - **AND** a lookup by OIN MUST resolve to the same register (e.g., `GET /api/urn/organisations?oin=00000001001299757000`)
 
 #### Scenario: Resolve URN by alternative identifier
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register configured with OIN `00000001001299757000` and slug `gemeente-utrecht`
 - **WHEN** an external system queries with a URN using the OIN as organisation: `urn:00000001001299757000:openregister:zaken:meldingen:abc-123`
 - **THEN** the system MUST recognize the OIN and resolve it as equivalent to `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **AND** the canonical URN (using the slug) MUST be returned in the response
 
 #### Scenario: KVK number for non-government organisations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a private organisation uses OpenRegister with KVK number `12345678`
 - **AND** the register is configured with organisation slug `bedrijf-x` and KVK `12345678`
 - **WHEN** a URN lookup includes `kvk=12345678`
@@ -418,18 +457,21 @@ The system MUST support mapping Dutch government identifiers (OIN - Organisatie 
 The system MUST support searching for objects by URN or partial URN. The existing search infrastructure (MagicMapper, ObjectsProvider) MUST be extended to index and query URN fields. This enables users to paste a URN into the search bar and find the corresponding object.
 
 #### Scenario: Find object by exact URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with URN `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123`
 - **WHEN** `GET /api/objects?_search=urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123` is called
 - **THEN** the object MUST be returned as the sole result
 - **AND** the match MUST be exact (not fuzzy)
 
 #### Scenario: Find objects by partial URN (wildcard)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 50 objects in register `zaken`, schema `meldingen`
 - **WHEN** `GET /api/objects?urn=urn:gemeente-utrecht:openregister:zaken:meldingen:*` is called
 - **THEN** all 50 objects MUST be returned (matching the URN prefix)
 - **AND** pagination MUST apply normally
 
 #### Scenario: Unified search finds by URN
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user types `urn:gemeente-utrecht:openregister:zaken:meldingen:abc-123` in the Nextcloud unified search bar
 - **WHEN** the `ObjectsProvider` processes the search query
 - **THEN** the object MUST appear in the search results
@@ -440,6 +482,7 @@ The system MUST support searching for objects by URN or partial URN. The existin
 Objects MUST support optional human-readable URN aliases alongside their canonical UUID-based URN. An alias replaces the UUID segment with a slug or meaningful identifier (e.g., `urn:gemeente-utrecht:openregister:pdc:producten:paspoort-aanvragen`). Aliases MUST be unique within the same register and schema scope. Both the canonical URN and the alias MUST resolve to the same object.
 
 #### Scenario: Create object with human-readable alias
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `pdc` with schema `producten`
 - **WHEN** an object is created with slug `paspoort-aanvragen`
 - **THEN** two URNs MUST be resolvable:
@@ -447,12 +490,14 @@ Objects MUST support optional human-readable URN aliases alongside their canonic
   - Alias: `urn:gemeente-utrecht:openregister:pdc:producten:paspoort-aanvragen`
 
 #### Scenario: Alias uniqueness conflict
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an existing object with alias URN `urn:gemeente-utrecht:openregister:pdc:producten:paspoort-aanvragen`
 - **WHEN** a second object in the same register and schema is created with slug `paspoort-aanvragen`
 - **THEN** the system MUST reject the duplicate slug (existing behavior via slug uniqueness)
 - **AND** the canonical UUID-based URN MUST still be generated
 
 #### Scenario: Alias changes when slug changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with slug `paspoort-aanvragen` and corresponding alias URN
 - **WHEN** the slug is updated to `paspoort-verlengen`
 - **THEN** the alias URN MUST change to `urn:gemeente-utrecht:openregister:pdc:producten:paspoort-verlengen`
@@ -464,17 +509,20 @@ Objects MUST support optional human-readable URN aliases alongside their canonic
 For objects that use content versioning, URNs MUST support an optional version qualifier appended as a query component (per RFC 8141 q-component). The base URN (without version) MUST always resolve to the latest version. Version-specific URNs MUST resolve to the exact version requested.
 
 #### Scenario: Resolve version-specific URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with 3 versions (1.0, 2.0, 3.0) and base URN `urn:gemeente-utrecht:openregister:pdc:producten:abc-123`
 - **WHEN** `GET /api/urn/resolve?urn=urn:gemeente-utrecht:openregister:pdc:producten:abc-123?=version:2.0` is called (using RFC 8141 q-component syntax)
 - **THEN** the response MUST resolve to version 2.0 of the object
 - **AND** the URL MUST include the version parameter: `.../abc-123?_version=2.0`
 
 #### Scenario: Base URN resolves to latest version
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same object with 3 versions
 - **WHEN** the base URN `urn:gemeente-utrecht:openregister:pdc:producten:abc-123` is resolved (without version qualifier)
 - **THEN** the response MUST resolve to version 3.0 (latest)
 
 #### Scenario: Resolve non-existent version
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with versions 1.0 and 2.0
 - **WHEN** version `5.0` is requested via URN version qualifier
 - **THEN** the response MUST return HTTP 404 with: `"error": "Version 5.0 not found for this object"`
@@ -485,6 +533,7 @@ For objects that use content versioning, URNs MUST support an optional version q
 The URN resolution endpoint availability, configured URN namespace, and supported features MUST be exposed via `ICapability` in Nextcloud's capabilities API (`/ocs/v2.php/cloud/capabilities`). This enables clients and federated instances to discover URN support programmatically.
 
 #### Scenario: Capabilities response includes URN configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** `GET /ocs/v2.php/cloud/capabilities` is called
 - **THEN** the response MUST include:
   ```json
@@ -504,12 +553,14 @@ The URN resolution endpoint availability, configured URN namespace, and supporte
   ```
 
 #### Scenario: Federated instance discovers URN support
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `gemeente-amersfoort.nl` wants to check if `gemeente-utrecht.nl` supports URN resolution
 - **WHEN** the capabilities endpoint is queried
 - **THEN** the presence of `openregister.urn.supported: true` confirms URN resolution is available
 - **AND** the `resolveEndpoint` path can be used to construct the full resolution URL
 
 #### Scenario: Capabilities reflect disabled features
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** URN federation is disabled in the admin configuration
 - **WHEN** capabilities are queried
 - **THEN** `federationSupported` MUST be `false`
@@ -523,26 +574,31 @@ grammar is `urn:<DEFAULT_NID>:<instance>:<register>:<schema>:<uuid>` where `<DEF
 `UrnService::DEFAULT_NID` constant (`nl-or`).
 
 #### Scenario: Resolve a URN to its canonical URL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a syntactically valid URN whose register/schema exist on this instance
 - **WHEN** `GET /api/urn/resolve?urn=<urn>` is called
 - **THEN** the response MUST return HTTP 200 with `{ urn, url, instance, register, schema, uuid }` where `url` is produced by `UrnService::resolveUrl()` and the segment fields come from `UrnService::parse()`
 
 #### Scenario: Missing urn parameter
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no `urn` query parameter (null or empty)
 - **WHEN** the resolve endpoint is called
 - **THEN** the response MUST return HTTP 400 with `{ "error": "urn parameter is required" }`
 
 #### Scenario: Malformed URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a `urn` value that `UrnService::parse()` cannot parse
 - **WHEN** the resolve endpoint is called
 - **THEN** the response MUST return HTTP 400 with an error describing the expected `urn:<nid>:<instance>:<register>:<schema>:<uuid>` shape
 
 #### Scenario: Parsable URN that does not resolve on this instance
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a well-formed URN whose register/schema/object is not present on this instance
 - **WHEN** the resolve endpoint is called
 - **THEN** the response MUST return HTTP 404 with `{ "error": "URN does not resolve on this instance", "urn": ..., "parts": ... }`
 
 #### Scenario: Reverse lookup URL to URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object URL
 - **WHEN** `GET /api/urn/lookup?url=<url>` is called
 - **THEN** the response MUST return HTTP 200 with `{ url, urn }` where `urn` is produced by `UrnService::urnFromUrl()`
@@ -550,12 +606,14 @@ grammar is `urn:<DEFAULT_NID>:<instance>:<register>:<schema>:<uuid>` where `<DEF
 - **AND** a URL that is not an OpenRegister object reference MUST return HTTP 404 with `{ "error": "URL is not an OpenRegister object reference", "url": ... }`
 
 #### Scenario: Bulk resolution returns a urn→url map
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a POST body `{ "urns": ["urn:nl-or:...", ...] }`
 - **WHEN** `POST /api/urn/bulk` is called
 - **THEN** the response MUST return HTTP 200 with `{ "count": <n>, "resolved": { <urn>: <url-or-null>, ... } }` from `UrnService::resolveBulk()`
 - **AND** a missing/empty/non-array `urns` MUST return HTTP 400 with `{ "error": "urns array is required" }`
 
 #### Scenario: Bulk resolution enforces a hard input cap
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a POST body with more than 1000 URNs
 - **WHEN** `POST /api/urn/bulk` is called
 - **THEN** the response MUST return HTTP 422 with `{ "error": "Too many URNs (max 1000 per request)", "count": <n> }`
@@ -570,17 +628,20 @@ grammar is `urn:<DEFAULT_NID>:<instance>:<register>:<schema>:<uuid>` where `<DEF
 - `getInstanceSlug()` MUST resolve the instance slug in order: (1) the `openregister.urn_instance` app-config value when non-empty, (2) the sanitised host portion of the absolute base URL, (3) the literal `localhost` as a final fallback. Sanitisation MUST lower-case and replace runs of non-alphanumeric characters with single hyphens, trimming leading/trailing hyphens.
 
 #### Scenario: Build a URN from explicit parts
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** register slug `decidesk`, schema slug `meeting`, and uuid `1C1C970F-D50C-4943-8128-78999E240EEC`
 - **WHEN** `build()` is called
 - **THEN** the result MUST be `urn:nl-or:{instance}:decidesk:meeting:1c1c970f-d50c-4943-8128-78999e240eec` with all three trailing segments lower-cased
 - **AND** the `{instance}` segment MUST equal the value returned by `getInstanceSlug()`
 
 #### Scenario: Build for an object with incomplete identity returns null
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `ObjectEntity` with a null or empty UUID, OR whose register/schema reference does not resolve to a slug
 - **WHEN** `buildForObject()` is called
 - **THEN** the method MUST return `null` rather than emitting a partial URN
 
 #### Scenario: Instance slug honours config override then host then localhost
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `openregister.urn_instance` is set to `My Stable ID`
 - **WHEN** `getInstanceSlug()` is called
 - **THEN** it MUST return the sanitised slug `my-stable-id`
@@ -596,28 +657,33 @@ grammar is `urn:<DEFAULT_NID>:<instance>:<register>:<schema>:<uuid>` where `<DEF
 - `resolveBulk(urns)` MUST return a `{urn => url|null}` map preserving input order, skipping non-string / empty entries, by delegating each entry to `resolveUrl()`. The shipped method imposes no per-request URN cap.
 
 #### Scenario: Parse rejects a foreign NID
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a string `urn:isbn:0451450523`
 - **WHEN** `parse()` is called
 - **THEN** it MUST return `null` because the NID is not `nl-or`
 - **AND** a well-formed `urn:nl-or:{instance}:{register}:{schema}:{uuid}` MUST parse into its four named parts
 
 #### Scenario: Resolve a local URN to its API URL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a URN whose instance segment equals the local instance slug and whose register/schema resolve
 - **WHEN** `resolveUrl()` is called
 - **THEN** the result MUST be the absolute `/apps/openregister/api/objects/{register}/{schema}/{uuid}` URL with `rawurlencode`d segments
 
 #### Scenario: Cross-instance or unresolvable URN returns null
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a URN whose instance segment differs from the local instance slug, OR whose register/schema cannot be found
 - **WHEN** `resolveUrl()` is called
 - **THEN** it MUST return `null` (federation is out of scope for the shipped service)
 
 #### Scenario: Reverse-resolve a Smart Picker URL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an OpenRegister object URL in the hash-routed, API, or direct shape
 - **WHEN** `urnFromUrl()` is called and the register/schema resolve
 - **THEN** the method MUST return the canonical `urn:nl-or:{instance}:{register-slug}:{schema-slug}:{uuid}` URN
 - **AND** a non-OpenRegister URL MUST yield `null`
 
 #### Scenario: Bulk resolve preserves order and maps misses to null
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a list mixing resolvable and unresolvable URNs plus a non-string entry
 - **WHEN** `resolveBulk()` is called
 - **THEN** the result MUST be a `{urn => url|null}` map where resolvable URNs map to their URL and unresolvable ones map to `null`
@@ -630,10 +696,10 @@ moves to another register or schema. Resolving the URN the record had before the
 SHALL return the record at its new address.
 
 #### Scenario: a moved record is still found by its URN
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a record is moved to another schema and a client resolves the URN it had before the move
 - **THEN** the resolver returns the record's new URL, and the record keeps its uuid
-- @e2e exclude {backend resolver, covered by a unit test in task 2.1}
 
 ## Current Implementation Status
 

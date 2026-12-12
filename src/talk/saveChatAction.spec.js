@@ -128,8 +128,74 @@ describe('fetchConversationMessages', () => {
 	})
 })
 
+describe('fetchConversationMessages stops', () => {
+	it('after a short page, without asking again', async () => {
+		mockGet.mockResolvedValueOnce(page([talkMessage(2), talkMessage(1)]))
+
+		await expect(fetchConversationMessages('tok1')).resolves.toHaveLength(2)
+		expect(mockGet).toHaveBeenCalledTimes(1)
+		expect(mockGet.mock.calls[0][1].params).toEqual({ lookIntoFuture: 0, limit: PAGE_SIZE, setReadMarker: 0 })
+	})
+
+	it('on an empty or malformed page', async () => {
+		mockGet.mockResolvedValueOnce(page([]))
+		await expect(fetchConversationMessages('tok1')).resolves.toEqual([])
+
+		mockGet.mockResolvedValueOnce({ data: { ocs: { data: { not: 'a list' } } } })
+		await expect(fetchConversationMessages('tok1')).resolves.toEqual([])
+
+		mockGet.mockResolvedValueOnce({})
+		await expect(fetchConversationMessages('tok1')).resolves.toEqual([])
+	})
+
+	it('when a full page carries no usable ids, or the same oldest id again', async () => {
+		mockGet.mockResolvedValueOnce(page(Array.from({ length: PAGE_SIZE }, () => talkMessage(NaN))))
+		await expect(fetchConversationMessages('tok1')).resolves.toHaveLength(PAGE_SIZE)
+		expect(mockGet).toHaveBeenCalledTimes(1)
+
+		mockGet.mockReset()
+		const same = Array.from({ length: PAGE_SIZE }, (_, i) => talkMessage(500 + i))
+		mockGet.mockResolvedValueOnce(page(same)).mockResolvedValueOnce(page(same))
+		await expect(fetchConversationMessages('tok1')).resolves.toHaveLength(2 * PAGE_SIZE)
+		expect(mockGet).toHaveBeenCalledTimes(2)
+	})
+
+	it('at MAX_MESSAGES, keeping no more than that', async () => {
+		const { MAX_MESSAGES } = require('./saveChatAction.js')
+		let next = 100000
+		mockGet.mockImplementation(() => Promise.resolve(page(Array.from({ length: PAGE_SIZE }, () => talkMessage(next--)))))
+
+		const messages = await fetchConversationMessages('tok1')
+
+		expect(mockGet).toHaveBeenCalledTimes(Math.ceil(MAX_MESSAGES / PAGE_SIZE))
+		expect(messages).toHaveLength(MAX_MESSAGES)
+		mockGet.mockReset()
+	})
+
+	it('fills in a missing timestamp, actor and text', async () => {
+		mockGet.mockResolvedValueOnce(page([{ id: 1 }]))
+
+		await expect(fetchConversationMessages('tok1')).resolves.toEqual([{ timestamp: 0, actorDisplayName: '', message: '' }])
+	})
+})
+
 describe('saveChat', () => {
 	const metadata = { token: 'tok1', displayName: 'Case 12 intake' }
+
+	it('reports a pick that attached nothing, and names the conversation by its name without a display name', async () => {
+		mockGet.mockResolvedValueOnce(page([talkMessage(1)]))
+		mockSpawn.mockResolvedValue({ object: { title: 'Case 12' }, attached: [], skipped: 1 })
+
+		await expect(saveChat({ metadata: { token: 'tok1', name: 'room' } })).resolves.toBe(false)
+
+		expect(mockSpawn.mock.calls[0][1].chat.conversation).toBe('room')
+		expect(mockError).toHaveBeenCalledWith('The file could not be added to the object.')
+		expect(mockSuccess).not.toHaveBeenCalled()
+	})
+
+	it('does nothing when Talk hands it no context', async () => {
+		await expect(saveChat()).resolves.toBeNull()
+	})
 
 	it('hands the picker the conversation name and its messages and names the object it was saved to', async () => {
 		mockGet.mockResolvedValueOnce(page([talkMessage(1)]))
