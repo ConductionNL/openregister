@@ -34,7 +34,8 @@ namespace OCA\OpenRegister\Exception;
 final class DatabaseConstraintMessages {
 
 	/**
-	 * Rules for a duplicate-entry error (MySQL/MariaDB "Duplicate entry ... for key ...").
+	 * Rules for a duplicate-entry error (MySQL/MariaDB "Duplicate entry ... for key ...",
+	 * PostgreSQL "duplicate key value violates unique constraint ...").
 	 *
 	 * BOTH index names are matched, old and new: Version1Date20260723000000
 	 * renamed `schemas_organisation_slug_unique` to `schemas_org_app_slug_unique`
@@ -99,12 +100,27 @@ final class DatabaseConstraintMessages {
 	 */
 	public static function forMessage(string $dbMessage, string $entityType): string {
 		$template = self::template(dbMessage: $dbMessage, table: self::GENERAL);
-		if (str_contains($dbMessage, 'Duplicate entry') === true && str_contains($dbMessage, 'for key') === true) {
+		if (self::isDuplicate(dbMessage: $dbMessage) === true) {
 			$template = self::template(dbMessage: $dbMessage, table: self::DUPLICATE);
 		}
 
 		return str_replace('{type}', $entityType, $template);
 	}//end forMessage()
+
+	/**
+	 * Whether the message is a duplicate-entry error, in MySQL/MariaDB's or PostgreSQL's wording.
+	 *
+	 * @param string $dbMessage The database error message.
+	 *
+	 * @return bool True for a duplicate entry.
+	 */
+	private static function isDuplicate(string $dbMessage): bool {
+		if (str_contains($dbMessage, 'Duplicate entry') === true && str_contains($dbMessage, 'for key') === true) {
+			return true;
+		}
+
+		return str_contains($dbMessage, 'duplicate key value violates unique constraint');
+	}//end isDuplicate()
 
 	/**
 	 * The sentence of the first rule with a needle in the message.

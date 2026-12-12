@@ -89,6 +89,20 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	public const DEFAULT_RETENTION_DAYS = 30;
 
 	/**
+	 * How many batches are open; evaluations are held while this is above zero.
+	 *
+	 * @var integer
+	 */
+	private int $batchDepth = 0;
+
+	/**
+	 * The evaluations held by the open batch, in the order they were recorded.
+	 *
+	 * @var array<int, array{run: RuleRun, trace: RuleTrace}>
+	 */
+	private array $held = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RuleRunStores $stores The rule run rows and their summaries.
@@ -118,8 +132,111 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(RuleRunSubject $subject, RuleTrace $trace, ?DateTime $moment = null): void {
-		$this->recordRun(run: $this->runOf(subject: $subject, moment: ($moment ?? new DateTime())), trace: $trace);
+		$run = $this->runOf(subject: $subject, moment: ($moment ?? new DateTime()));
+		if ($this->batchDepth > 0) {
+			$this->held[] = ['run' => $run, 'trace' => $trace];
+			return;
+		}
+
+		$this->recordRun(run: $run, trace: $trace);
 	}//end record()
+
+	/**
+	 * Hold the evaluations recorded from now on until the matching endBatch().
+	 *
+	 * One save evaluates every calculation of its schema; held together, their
+	 * summaries are read in one query instead of one per calculation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function beginBatch(): void {
+		$this->batchDepth++;
+	}//end beginBatch()
+
+	/**
+	 * Close a batch; the outermost one writes every held evaluation, in order.
+	 *
+	 * Each evaluation is written exactly as record() writes it outside a batch:
+	 * the same summary throttle, the same detail row. Only the summary reads
+	 * are combined.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function endBatch(): void {
+		$this->batchDepth = max(0, ($this->batchDepth - 1));
+		if ($this->batchDepth > 0 || $this->held === []) {
+			return;
+		}
+
+		$held = $this->held;
+		$this->held = [];
+		$known = $this->knownSummaries(held: $held);
+		foreach ($held as $entry) {
+			$this->recordHeld(run: $entry['run'], trace: $entry['trace'], known: $known);
+		}
+	}//end endBatch()
+
+	/**
+	 * The stored summaries of the held evaluations' rules, or null when they could not be read.
+	 *
+	 * @param array<int, array{run: RuleRun, trace: RuleTrace}> $held The held evaluations.
+	 *
+	 * @return array<string, \OCA\OpenRegister\Db\RuleRunSummary>|null The summaries by rule id, or null.
+	 */
+	private function knownSummaries(array $held): ?array {
+		$ruleIds = [];
+		foreach ($held as $entry) {
+			$ruleIds[] = (string)$entry['run']->getRuleId();
+		}
+
+		try {
+			return $this->stores->summaries->findByRules(ruleIds: $ruleIds);
+		} catch (Throwable $e) {
+			$this->warn(what: 'read the summaries of ' . count($ruleIds) . ' rules at once', failure: $e);
+			return null;
+		}
+	}//end knownSummaries()
+
+	/**
+	 * Write one held evaluation: its summary onto the one read for the batch, then its detail row.
+	 *
+	 * Without a batch read (null) the summary is written as record() writes it.
+	 *
+	 * @param RuleRun    $run   The run row.
+	 * @param RuleTrace  $trace The verdict.
+	 * @param array|null $known The batch's summaries by rule id, updated as they are written; null when unread.
+	 *
+	 * @return void
+	 */
+	private function recordHeld(RuleRun $run, RuleTrace $trace, ?array &$known): void {
+		if ($known === null) {
+			$this->recordRun(run: $run, trace: $trace);
+			return;
+		}
+
+		$ruleId = (string)$run->getRuleId();
+		try {
+			$known[$ruleId] = $this->stores->summaries->recordOnto(
+				known: ($known[$ruleId] ?? null),
+				run: $run,
+				evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+			);
+		} catch (Throwable $e) {
+			// The stored state is unknown now: the rest of the batch reads per rule, as record() does.
+			$known = null;
+			$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+		}
+
+		if ($this->detailEnabled() === true) {
+			$this->recordDetail(run: $run, trace: $trace);
+		}
+	}//end recordHeld()
 
 	/**
 	 * The run row for one evaluation, before its verdict is known.
