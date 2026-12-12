@@ -16,3 +16,10 @@ GRADE TARGETS (the checker grades every run now):
 - Today openregister grades below Open Klant on load. Aim for 5 response-time stars (every operation within 50 ms at 1 user) and at least Open Klant's load grade, which means a p50 at 10 users within 200 ms.
 - On 2 CPUs that means less CPU per request. Under load the token path still opens a PHP session per request; removing that is part of the work.
 - The laptop coordinator relays exact figures privately; never write them in public text.
+
+5XX UNDER LOAD (checker coordinator, 12 Dec fleet run): several OpenRegister-based apps (buildiq, decidiq, integriq, larpinq, opencatalogi, pipelinq, planninq) return a few 5xx responses at 10 and 50 concurrent users. The cause is probably shared, in OpenRegister. Reproduce it with concurrent creates and reads against one app schema on a stack with PgBouncer in TRANSACTION pooling mode, as the benchmark runs.
+Suspects:
+- session-level state that transaction pooling breaks: advisory locks (check the per-table build lock from #14996), SET without LOCAL, prepared statements, temporary tables;
+- deadlocks between concurrent saves (audit, search index, relation writes);
+- lock-wait timeouts.
+Log the exception behind each 5xx and fix the cause in small PRs with tests. A save failure stays 5xx or 409, but concurrency must not produce failures at all.
