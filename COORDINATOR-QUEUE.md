@@ -14790,3 +14790,4 @@ NOTE (cov-pw-d1) for vitest owners pipelinq: 7 vitest files red on main 226af410
 - 2026-12-12T22:49:55Z DONE (widget-kit-7) dossiq-c1 16:35Z FREE procedures-are-configuration-dossiq T10 C13 wording: dossiq#9783 merged (9c05f9c6). T10 ticked; change left with T04 (integriq clients), T06 (LHS/DMN), T07 (subsidie). [skip ci]
 - 2026-12-12T22:50Z or-mod-lander landed 15010 15099 15106 15107 15111 15113 15116 skipped 15117: code conflict tests/Unit/Service/Retention/ExpiredObjectSweeperTest.php main exposed 44914 of 558006 lines, Kernel 13881, violation degree 0.0039 [skip ci]
 - 2026-12-12T22:50:42Z TAKEN (widget-kit-7) cov-pw-d1 22:47:10Z NOTE CnDetailPage has no delete action (pipelinq quote-deletion). Lease xrepo-ncvue-detailpage-delete-action. [skip ci]
+- 2026-12-12T22:51Z or-unit-U10 paused: 108 unit PRs open [skip ci]
