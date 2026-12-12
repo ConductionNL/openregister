@@ -258,18 +258,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 */
 	public function recordHeartbeatRecovery(Task $task): void {
 		try {
-			$this->tasks->record(
-				entry: new TaskAuditEntry(
-					uuid: (string)$task->getUuid(),
-					action: 'heartbeat-recovered',
-					actor: $task->getCompletedBy(),
-					reason: sprintf(
-						'The completion signal never reached run %s; the heartbeat re-read this task and applied its outcome.',
-						(string)$task->getRunUuid()
-					)
-				)
-			);
-
+			$this->tasks->record(entry: self::heartbeatRecoveryEntry(task: $task));
 			$this->logger->info(
 				message: '[FlowTaskBridge] Heartbeat recovered a missed completion signal',
 				context: [
@@ -289,6 +278,28 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			);
 		}//end try
 	}//end recordHeartbeatRecovery()
+
+	/**
+	 * The audit row saying the heartbeat, not the completion signal, delivered a task's outcome.
+	 * Attributed to whoever completed the task.
+	 *
+	 * @param Task $task The terminal task whose outcome the heartbeat applied.
+	 *
+	 * @return TaskAuditEntry The audit row.
+	 *
+	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
+	 */
+	private static function heartbeatRecoveryEntry(Task $task): TaskAuditEntry {
+		return new TaskAuditEntry(
+			uuid: (string)$task->getUuid(),
+			action: 'heartbeat-recovered',
+			actor: $task->getCompletedBy(),
+			reason: sprintf(
+				'The completion signal never reached run %s; the heartbeat re-read this task and applied its outcome.',
+				(string)$task->getRunUuid()
+			)
+		);
+	}//end heartbeatRecoveryEntry()
 
 	/**
 	 * The task a node's resume slot points at, or null when it is gone.
@@ -398,19 +409,8 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
 	public function continueRun(Task $task): ?FlowRun {
-		$runUuid = trim((string)$task->getRunUuid());
-		if ($runUuid === '') {
-			return null;
-		}
-
-		try {
-			$run = $this->runs->findByUuid(uuid: $runUuid);
-		} catch (DoesNotExistException) {
-			$this->logger->warning(
-				message: '[FlowTaskBridge] Task ' . $task->getUuid() . ' names run ' . $runUuid . ', which no longer exists.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
+		$run = $this->suspendedRunOf(task: $task);
+		if ($run === null) {
 			return null;
 		}
 
@@ -420,36 +420,64 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
-		$nodeId = (string)$task->getNodeId();
-		$budget = $this->budgetFor(run: $woken, nodeId: $nodeId);
+		return $this->advanceInRequest(task: $task, woken: $woken);
+	}//end continueRun()
+
+	/**
+	 * The run a terminal task names, or null when it names none or the run no longer exists.
+	 *
+	 * @param Task $task The task as persisted in its terminal state.
+	 *
+	 * @return FlowRun|null The run, or null.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
+	 */
+	private function suspendedRunOf(Task $task): ?FlowRun {
+		$runUuid = trim((string)$task->getRunUuid());
+		if ($runUuid === '') {
+			return null;
+		}
+
+		try {
+			return $this->runs->findByUuid(uuid: $runUuid);
+		} catch (DoesNotExistException) {
+			$this->logger->warning(
+				message: '[FlowTaskBridge] Task ' . $task->getUuid() . ' names run ' . $runUuid . ', which no longer exists.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+
+			return null;
+		}
+	}//end suspendedRunOf()
+
+	/**
+	 * Continue the stream parked on the task's node in this request, as far as the node's budget
+	 * allows. Every way this cannot happen returns the woken run, which is due for the worker.
+	 *
+	 * @param Task    $task  The task as persisted in its terminal state.
+	 * @param FlowRun $woken The run the completion signal woke.
+	 *
+	 * @return FlowRun The run after this call.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
+	 */
+	private function advanceInRequest(Task $task, FlowRun $woken): FlowRun {
+		$runUuid = trim((string)$task->getRunUuid());
+		$budget = $this->budgetFor(run: $woken, nodeId: (string)$task->getNodeId());
 		if ($budget->advancesInRequest() === false) {
 			return $woken;
 		}
 
-		$streamId = $this->streamParkedOn(runUuid: $runUuid, nodeId: $nodeId);
+		$streamId = $this->streamParkedOnTaskNode(task: $task);
 		if ($streamId === null) {
-			$this->logger->info(
-				message: '[FlowTaskBridge] No stream of run ' . $runUuid . ' stands on node ' . $nodeId
-					. '; the run is due and the worker continues it.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
 			return $woken;
-		}
-
-		// The node's own re-entry is the first firing of the resumed stream and
-		// is the completion LANDING, not the run being pushed. `N` transitions
-		// past the node is therefore N + 1 firings; "all" is passed through.
-		$firings = $budget->toStored();
-		if ($budget->isUnlimited() === false) {
-			$firings = ((int)$budget->transitions() + 1);
 		}
 
 		try {
 			return $this->container->get(FlowRunAdvancer::class)->advanceStream(
 				run: $woken,
 				streamId: $streamId,
-				budget: $firings
+				budget: self::firingsFor(budget: $budget)
 			);
 		} catch (Throwable $failure) {
 			// The budget is an optimisation. Its failure mode is the default:
@@ -462,8 +490,52 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			);
 
 			return $woken;
+		}//end try
+	}//end advanceInRequest()
+
+	/**
+	 * The live stream parked on the task's node, or null (logged) when none stands there: a run
+	 * whose stream rows predate the node is left due for the worker.
+	 *
+	 * @param Task $task The task as persisted in its terminal state.
+	 *
+	 * @return string|null The stream id, or null.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
+	 */
+	private function streamParkedOnTaskNode(Task $task): ?string {
+		$runUuid = trim((string)$task->getRunUuid());
+		$nodeId = (string)$task->getNodeId();
+		$streamId = $this->streamParkedOn(runUuid: $runUuid, nodeId: $nodeId);
+		if ($streamId === null) {
+			$this->logger->info(
+				message: '[FlowTaskBridge] No stream of run ' . $runUuid . ' stands on node ' . $nodeId
+					. '; the run is due and the worker continues it.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
 		}
-	}//end continueRun()
+
+		return $streamId;
+	}//end streamParkedOnTaskNode()
+
+	/**
+	 * The firings a budget allows. The node's own re-entry is the first firing of the resumed
+	 * stream and is the completion LANDING, not the run being pushed: `N` transitions past the
+	 * node is therefore N + 1 firings; "all" is passed through.
+	 *
+	 * @param FlowAdvanceBudget $budget The node's budget.
+	 *
+	 * @return int|string The firings, or the stored unlimited value.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
+	 */
+	private static function firingsFor(FlowAdvanceBudget $budget): int|string {
+		if ($budget->isUnlimited() === true) {
+			return $budget->toStored();
+		}
+
+		return ((int)$budget->transitions() + 1);
+	}//end firingsFor()
 
 	/**
 	 * The live stream whose token stands on a node's input place, if any.

@@ -26,14 +26,12 @@ as duration unknown, not averaged as zero.
 - **WHEN** the lead calls `GET /api/flows/{id}/progress`
 - **THEN** the response is 200 and the "Legal review" step reads open 2, overdue 1
 - **AND** the step carries a `tasksHref` that lists exactly that overdue task for an administrator
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}
 
 #### Scenario: a window that is too long is refused
 
 - **GIVEN** the same lead
 - **WHEN** they call `GET /api/flows/{id}/progress?from=2025-01-01&to=2026-09-01`
 - **THEN** the response is 400 and its message names `from`
-- @e2e exclude {specified only; task 2.1 adds the controller test, task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}
 
 ### Requirement: The report respects organisations and shows no content
 
@@ -48,7 +46,6 @@ only, never task titles, assignees or subjects.
 - **GIVEN** a user in organisation A and a flow owned by organisation B
 - **WHEN** the user calls `GET /api/flows/{id}/progress` for that flow
 - **THEN** the response is 404
-- @e2e exclude {specified only; task 2.1 adds the controller test, task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}
 
 ### Requirement: All flows can be compared on one list
 
@@ -61,7 +58,6 @@ counts by status and the open and overdue task totals, paginated with
 - **GIVEN** a manager in an organisation with 60 flows
 - **WHEN** they call `GET /api/flows/progress?_limit=50`
 - **THEN** the response lists 50 flows with their totals and `total` 60
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}
 
 ### Requirement: A person sees the report on the flow
 
@@ -74,7 +70,6 @@ the matching tasks in the task inbox.
 - **GIVEN** the team lead on the permit flow's detail page
 - **WHEN** they choose "Workflow progress" and then the overdue count on "Legal review"
 - **THEN** the task inbox opens filtered to that flow and step, showing the overdue task
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}
 
 ### Requirement: Operators can chart open and overdue work per flow
 
@@ -86,4 +81,3 @@ flow, for at most 100 flows, with the remainder summed under one label.
 - **GIVEN** an instance with open tasks in 120 flows
 - **WHEN** an administrator reads `GET /api/metrics`
 - **THEN** `openregister_tasks_open_by_flow` has 101 series, the last labelled `flow="other"`
-- @e2e exclude {specified only; task 3.1 adds TaskMetricsProviderTest, task 4.2 adds tests/e2e/ci/flow-progress.spec.ts}

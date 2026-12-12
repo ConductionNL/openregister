@@ -114,4 +114,22 @@ class AnonymousEvaluationContextTest extends TestCase {
 		$this->assertSame(['isActive', 'run'], $public);
 		$this->assertFalse($reflection->getConstructor()?->isPublic() ?? true, 'not instantiable');
 	}//end testTheScopeHasNoSettableSurface()
+
+	/**
+	 * A static scope: its constructor is private, so it cannot be built from
+	 * outside, and running it on a bare instance does nothing.
+	 *
+	 * @return void
+	 */
+	public function testItIsAStaticScopeThatCannotBeConstructed(): void {
+		$reflection = new ReflectionClass(AnonymousEvaluationContext::class);
+		$constructor = $reflection->getConstructor();
+		$this->assertNotNull($constructor);
+		$this->assertTrue($constructor->isPrivate());
+		$this->assertNull($constructor->invoke($reflection->newInstanceWithoutConstructor()));
+
+		$this->expectException(\Error::class);
+		$this->expectExceptionMessage('private OCA\OpenRegister\Service\AnonymousEvaluationContext::__construct()');
+		new AnonymousEvaluationContext();
+	}//end testItIsAStaticScopeThatCannotBeConstructed()
 }//end class
