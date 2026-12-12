@@ -85,7 +85,7 @@ class SubscriptionService {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function pushEvent(string $action, ObjectEntity $object): void {
-		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+		if (self::apcuAvailable() === false) {
 			return;
 		}
 
@@ -94,8 +94,36 @@ class SubscriptionService {
 			return;
 		}
 
+		// One key per event: a push never reads or rewrites the rest of the buffer,
+		// so its cost does not grow with the write rate and concurrent pushes cannot
+		// overwrite each other's event. The event that falls out of the window goes.
+		$event = ['id' => 'gql_'.$sequence.'_'.uniqid('', true)] + self::eventBody(action: $action, object: $object);
+		apcu_store(self::EVENT_KEY_PREFIX.$sequence, $event, self::EVENT_TTL);
+		if ($sequence > self::MAX_BUFFER_SIZE) {
+			apcu_delete(self::EVENT_KEY_PREFIX.($sequence - self::MAX_BUFFER_SIZE));
+		}
+
+	}//end pushEvent()
+
+	/**
+	 * Whether APCu is loaded and enabled, so the buffer can be used.
+	 *
+	 * @return bool
+	 */
+	private static function apcuAvailable(): bool {
+		return function_exists('apcu_enabled') === true && apcu_enabled() === true;
+	}//end apcuAvailable()
+
+	/**
+	 * The buffered form of one object event without its id; the object data is left out of a delete.
+	 *
+	 * @param string       $action The action (create, update, delete).
+	 * @param ObjectEntity $object The affected object.
+	 *
+	 * @return array<string, mixed> The event's action, timestamp and object.
+	 */
+	private static function eventBody(string $action, ObjectEntity $object): array {
 		$event = [
-			'id' => 'gql_'.$sequence.'_'.uniqid('', true),
 			'action' => $action,
 			'timestamp' => time(),
 			'object' => [
@@ -111,15 +139,8 @@ class SubscriptionService {
 			$event['object']['data'] = $object->getObject();
 		}
 
-		// One key per event: a push never reads or rewrites the rest of the buffer,
-		// so its cost does not grow with the write rate and concurrent pushes cannot
-		// overwrite each other's event. The event that falls out of the window goes.
-		apcu_store(self::EVENT_KEY_PREFIX.$sequence, $event, self::EVENT_TTL);
-		if ($sequence > self::MAX_BUFFER_SIZE) {
-			apcu_delete(self::EVENT_KEY_PREFIX.($sequence - self::MAX_BUFFER_SIZE));
-		}
-
-	}//end pushEvent()
+		return $event;
+	}//end eventBody()
 
 	/**
 	 * The next event sequence number, counted atomically in APCu.
@@ -170,7 +191,7 @@ class SubscriptionService {
 	 * @return array<array<string, mixed>> The buffered events.
 	 */
 	private function bufferedEvents(?string $lastEventId = null): array {
-		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+		if (self::apcuAvailable() === false) {
 			return [];
 		}
 
@@ -179,12 +200,37 @@ class SubscriptionService {
 			return [];
 		}
 
+		return self::liveEventsBetween(from: $this->resumeSequence(lastEventId: $lastEventId, newest: $newest), newest: $newest);
+	}//end bufferedEvents()
+
+	/**
+	 * The first sequence number to read: the client's last event when it lies inside
+	 * the window of the last MAX_BUFFER_SIZE events, else the start of that window.
+	 *
+	 * @param string|null $lastEventId The last event id the client received.
+	 * @param int         $newest      The newest sequence number.
+	 *
+	 * @return int The sequence number to start at.
+	 */
+	private function resumeSequence(?string $lastEventId, int $newest): int {
 		$from   = max(1, ($newest - self::MAX_BUFFER_SIZE + 1));
 		$resume = $this->sequenceOf(eventId: $lastEventId);
-		if ($resume !== null && $resume >= $from && $resume <= $newest) {
-			$from = $resume;
+		if ($resume === null || $resume < $from || $resume > $newest) {
+			return $from;
 		}
 
+		return $resume;
+	}//end resumeSequence()
+
+	/**
+	 * The unexpired buffered events from one sequence number up to the newest, in push order.
+	 *
+	 * @param int $from   The first sequence number.
+	 * @param int $newest The last sequence number.
+	 *
+	 * @return array<array<string, mixed>> The events.
+	 */
+	private static function liveEventsBetween(int $from, int $newest): array {
 		$cutoff = (time() - self::EVENT_TTL);
 		$events = [];
 		for ($sequence = $from; $sequence <= $newest; $sequence++) {
@@ -195,7 +241,7 @@ class SubscriptionService {
 		}
 
 		return $events;
-	}//end bufferedEvents()
+	}//end liveEventsBetween()
 
 	/**
 	 * The sequence number an event id carries.

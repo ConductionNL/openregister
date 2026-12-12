@@ -361,6 +361,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			$buffer = $this->bufferContents();
 			$this->assertSame([1], array_keys($buffer));
 			$event = $buffer[1];
+			$this->assertSame(['id', 'action', 'timestamp', 'object'], array_keys($event));
 			$this->assertStringStartsWith('gql_1_', $event['id']);
 			$this->assertSame('create', $event['action']);
 			$this->assertGreaterThanOrEqual($before, $event['timestamp']);
