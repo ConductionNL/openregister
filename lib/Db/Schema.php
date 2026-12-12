@@ -2033,23 +2033,41 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	}//end foldTopLevelAnnotations()
 
 	/**
-	 * Drop every key that is not the exact name of a property.
+	 * Drop every key that is not the exact name of an entity field.
 	 *
 	 * The setter call below resolves `Authorization` to setAuthorization() too,
 	 * and every check on a schema body reads the exact key, so another spelling
-	 * would be stored unchecked.
+	 * would be stored unchecked. A key naming one of this class's private
+	 * properties (`authUnchecked`, `droppedKeys`, ...) or the entity's internal
+	 * `_`-prefixed state is dropped too: property_exists() ignores visibility,
+	 * and the setter would then throw an uncaught Error (a 500 on the write).
 	 *
 	 * @param array<int|string, mixed> $object The hydrate input.
 	 *
-	 * @return array<string, mixed> The input with only exact property names as keys.
+	 * @return array<string, mixed> The input with only exact field names as keys.
 	 */
 	private function withExactKeysOnly(array $object): array {
 		return array_filter(
 			$object,
-			fn (int|string $key): bool => is_string($key) === true && property_exists($this, $key) === true,
+			fn (int|string $key): bool => is_string($key) === true && $this->isHydratableField(key: $key) === true,
 			ARRAY_FILTER_USE_KEY
 		);
 	}//end withExactKeysOnly()
+
+	/**
+	 * Whether a key is the exact name of a non-private, non-internal property.
+	 *
+	 * @param string $key The hydrate key.
+	 *
+	 * @return bool True when hydrate may set it.
+	 */
+	private function isHydratableField(string $key): bool {
+		if ($key === '' || $key[0] === '_' || property_exists($this, $key) === false) {
+			return false;
+		}
+
+		return (new \ReflectionProperty($this, $key))->isPrivate() === false;
+	}//end isHydratableField()
 
 	/**
 	 * Fold a top-level `exportable` into `configuration.exportable`.
