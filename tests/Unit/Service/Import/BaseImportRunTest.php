@@ -35,7 +35,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportOptions;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\BaseImportRunServices;
+use OCA\OpenRegister\Service\Import\BaseImportUpload;
+use OCA\OpenRegister\Service\Import\BaseImportWriters;
 use OCA\OpenRegister\Service\Import\BaserowBaseReader;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReader;
@@ -160,13 +164,12 @@ final class BaseImportRunTest extends TestCase {
 		);
 
 		return new BaseImportRun(
-			$this->records,
-			$jobList,
-			new BaseImportPlanner(reader: new BaseSetReader(new BaserowBaseReader()), proposer: new BaseSchemaProposer()),
-			$transfer,
-			$configurations,
-			$service,
-			$rowMapper,
+			new BaseImportRunServices(
+				records: $this->records,
+				jobList: $jobList,
+				planner: new BaseImportPlanner(reader: new BaseSetReader(new BaserowBaseReader()), proposer: new BaseSchemaProposer()),
+				writers: new BaseImportWriters(transfer: $transfer, configurations: $configurations, previews: $service, rows: $rowMapper)
+			),
 			new \OCA\OpenRegister\Service\Import\BaseImportExtras(views: $views, files: $files, history: $history)
 		);
 	}
@@ -175,7 +178,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, $overrides, $policy, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: $overrides, policy: $policy, trial: false, views: false));
 		unlink($upload);
 
 		return $run->run($run->runnable($job['id']), null);
@@ -185,7 +188,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 
-		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $this->baseRun()->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 		@unlink($job['selection']['path']);
 
@@ -203,7 +206,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, true, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: true, views: false));
 		unlink($upload);
 
 		$this->assertTrue($job['parameters']['trial']);
@@ -228,7 +231,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun(views: $views);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, true);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: true));
 		unlink($upload);
 
 		$this->assertTrue($job['parameters']['views']);
@@ -243,7 +246,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun(views: $views);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 
 		$done = $run->run($run->runnable($job['id']), null);
@@ -254,7 +257,7 @@ final class BaseImportRunTest extends TestCase {
 	public function testAFullImportIsNoTrial(): void {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
-		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $this->baseRun()->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 		@unlink($job['selection']['path']);
 
@@ -272,7 +275,7 @@ final class BaseImportRunTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The base export could not be staged for the import.');
 		try {
-			$this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
+			$this->baseRun()->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		} finally {
 			FunctionShadow::reset();
 			unlink($upload);
@@ -284,7 +287,7 @@ final class BaseImportRunTest extends TestCase {
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {
 		$this->expectException(InvalidArgumentException::class);
 		try {
-			$this->baseRun()->queue('beheer', 'grist', self::FIXTURE, [], null, false, false);
+			$this->baseRun()->queue(new BaseImportUpload(uid: 'beheer', format: 'grist', filePath: self::FIXTURE), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		} finally {
 			$this->assertSame([], $this->queued);
 			$this->assertSame([], $this->records->records);
@@ -346,7 +349,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -397,7 +400,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		file_put_contents($upload, json_encode($base));
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, ['schemas' => ['Projecten' => ['slug' => 'project']]], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: ['schemas' => ['Projecten' => ['slug' => 'project']]], policy: null, trial: false, views: false));
 		unlink($upload);
 
 		$run->run($job, null);
@@ -412,7 +415,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		file_put_contents($upload, json_encode($base));
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -442,7 +445,7 @@ final class BaseImportRunTest extends TestCase {
 		);
 
 		$run = $this->baseRun(files: $files);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 		$done = $run->run($run->runnable($job['id']), null);
 
@@ -469,7 +472,7 @@ final class BaseImportRunTest extends TestCase {
 		);
 
 		$run = $this->baseRun(history: $history);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
+		$job = $run->queue(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: $upload), new BaseImportOptions(overrides: [], policy: null, trial: false, views: false));
 		unlink($upload);
 		$done = $run->run($run->runnable($job['id']), null);
 

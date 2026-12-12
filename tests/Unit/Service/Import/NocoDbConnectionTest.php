@@ -267,6 +267,37 @@ final class NocoDbConnectionTest extends TestCase {
 		$this->assertSame([['Id' => 1]], $document['tables'][1]['records'][0]['Wijk']);
 	}
 
+	public function testLinkPagesAreReadUntilTheLastAfterEveryRecordPageInTableOrder(): void {
+		$answers = $this->base();
+		$first   = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0';
+		$second  = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=1';
+		$answers[$first]  = [200, ['list' => [['Id' => 1]], 'pageInfo' => ['isLastPage' => false]]];
+		$answers[$second] = [200, ['list' => [['Id' => 2]], 'pageInfo' => ['isLastPage' => true]]];
+
+		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+		try {
+			$document = json_decode((string) file_get_contents($path), true);
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([['Id' => 1], ['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
+		$this->assertSame(
+			[
+				'/api/v2/meta/bases/pbase1',
+				'/api/v2/meta/bases/pbase1/tables',
+				'/api/v2/meta/tables/mwijk',
+				'/api/v2/tables/mwijk/records?limit=1000&offset=0',
+				'/api/v2/meta/tables/mmeld',
+				'/api/v2/tables/mmeld/records?limit=1000&offset=0',
+				'/api/v2/tables/mmeld/links/d3/records/1?limit=1000&offset=0',
+				$first,
+				$second,
+			],
+			$this->asked
+		);
+	}
+
 	public function testABaseThatCannotBeKeptIsRefused(): void {
 		$kept = [];
 		FunctionShadow::override(

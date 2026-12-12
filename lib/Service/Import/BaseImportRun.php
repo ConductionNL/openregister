@@ -90,6 +90,55 @@ class BaseImportRun {
 	private const FILE_SKIPS_REPORTED = 50;
 
 	/**
+	 * The bulk job records.
+	 *
+	 * @var RunRecordsInterface
+	 */
+	private readonly RunRecordsInterface $records;
+
+	/**
+	 * The background job queue.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobList;
+
+	/**
+	 * Reads, proposes and orders the base.
+	 *
+	 * @var BaseImportPlanner
+	 */
+	private readonly BaseImportPlanner $planner;
+
+	/**
+	 * Writes the register and schemas.
+	 *
+	 * @var ConfigurationTransferInterface
+	 */
+	private readonly ConfigurationTransferInterface $transfer;
+
+	/**
+	 * Tracks what the import wrote.
+	 *
+	 * @var ConfigurationMapperInterface
+	 */
+	private readonly ConfigurationMapperInterface $configurations;
+
+	/**
+	 * Previews and commits each table.
+	 *
+	 * @var ImportPreviewServiceInterface
+	 */
+	private readonly ImportPreviewServiceInterface $previews;
+
+	/**
+	 * Reads which object each row became.
+	 *
+	 * @var ImportPreviewRowMapperInterface
+	 */
+	private readonly ImportPreviewRowMapperInterface $rows;
+
+	/**
 	 * Saves the base's record views, or null where a test built the run without it.
 	 *
 	 * @var BaseImportViews|null
@@ -113,40 +162,28 @@ class BaseImportRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param RunRecordsInterface             $records        The bulk job records.
-	 * @param IJobList                        $jobList        The background job queue.
-	 * @param BaseImportPlanner               $planner        Reads, proposes and orders the base.
-	 * @param ConfigurationTransferInterface  $transfer       Writes the register and schemas.
-	 * @param ConfigurationMapperInterface    $configurations Tracks what the import wrote.
-	 * @param ImportPreviewServiceInterface   $previews       Previews and commits each table.
-	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
-	 * @param BaseImportExtras|null           $extras         Views, attachments and history writers; null where a test built the run without them.
+	 * @param BaseImportRunServices $services The job records, the queue, the planner and the writers.
+	 * @param BaseImportExtras|null $extras   Views, attachments and history writers; null where a test built the run without them.
 	 */
-	public function __construct(
-		private readonly RunRecordsInterface $records,
-		private readonly IJobList $jobList,
-		private readonly BaseImportPlanner $planner,
-		private readonly ConfigurationTransferInterface $transfer,
-		private readonly ConfigurationMapperInterface $configurations,
-		private readonly ImportPreviewServiceInterface $previews,
-		private readonly ImportPreviewRowMapperInterface $rows,
-		?BaseImportExtras $extras=null,
-	) {
-		$this->views   = $extras?->views;
-		$this->files   = $extras?->files;
-		$this->history = $extras?->history;
+	public function __construct(BaseImportRunServices $services, ?BaseImportExtras $extras=null) {
+		$this->records        = $services->records;
+		$this->jobList        = $services->jobList;
+		$this->planner        = $services->planner;
+		$this->transfer       = $services->writers->transfer;
+		$this->configurations = $services->writers->configurations;
+		$this->previews       = $services->writers->previews;
+		$this->rows           = $services->writers->rows;
+		$this->views          = $extras?->views;
+		$this->files          = $extras?->files;
+		$this->history        = $extras?->history;
 	}//end __construct()
 
 	/**
 	 * Check the upload reads, stage it and queue the import.
 	 *
-	 * @param string               $uid       The administrator confirming.
-	 * @param string               $format    The product format.
-	 * @param string               $filePath  The uploaded export's temp path.
-	 * @param array<string, mixed> $overrides Changes to the proposal: `register` {title, slug}, `schemas` {table: {title, slug}}.
-	 * @param string|null          $policy    The conflict policy; upsert when null.
-	 * @param bool                 $trial     Whether only the first TRIAL_ROWS rows of each table are imported.
-	 * @param bool                 $views     Whether the base's record views become saved views.
+	 * @param BaseImportUpload  $upload  The administrator confirming, the product format and the uploaded export's temp path.
+	 * @param BaseImportOptions $options The proposal changes, the conflict policy (upsert when null), and whether
+	 *                                   the import is a trial of TRIAL_ROWS rows per table and the views become saved views.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
@@ -156,18 +193,11 @@ class BaseImportRun {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
-	public function queue(
-		string $uid,
-		string $format,
-		string $filePath,
-		array $overrides,
-		?string $policy,
-		bool $trial,
-		bool $views
-	): array {
-		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
-		$tables = $plan['tables'];
-		if ($trial === true) {
+	public function queue(BaseImportUpload $upload, BaseImportOptions $options): array {
+		$filePath = $upload->filePath;
+		$plan     = $this->planner->plan(format: $upload->format, filePath: $filePath);
+		$tables   = $plan['tables'];
+		if ($options->trial === true) {
 			$tables = array_map(static fn (int $rows): int => min($rows, self::TRIAL_ROWS), $tables);
 		}
 
@@ -181,16 +211,16 @@ class BaseImportRun {
 				'action'        => self::ACTION,
 				'parameters'    => [
 					'format'    => $plan['format'],
-					'overrides' => $overrides,
-					'policy'    => ConflictPolicy::resolve(policy: $policy),
-					'trial'     => $trial,
-					'views'     => $views,
+					'overrides' => $options->overrides,
+					'policy'    => ConflictPolicy::resolve(policy: $options->policy),
+					'trial'     => $options->trial,
+					'views'     => $options->views,
 				],
 				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
 				'selection'     => ['path' => $staged, 'tables' => $tables],
 				'state'         => RunRecordsInterface::STATE_RUNNING,
 				'total'         => array_sum($tables),
-				'startedBy'     => $uid,
+				'startedBy'     => $upload->uid,
 			]
 		);
 
