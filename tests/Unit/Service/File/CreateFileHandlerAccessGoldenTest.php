@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\CreateFileSources;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Service\File\CreateFileHandler;
@@ -63,7 +63,7 @@ class CreateFileHandlerAccessGoldenTest extends TestCase {
 	/** @var FileAccountInterface&MockObject */
 	private $ownership;
 
-	/** @var MagicMapperInterface&MockObject */
+	/** @var ObjectReaderInterface&MockObject */
 	private $objects;
 
 	/** @var FileService&MockObject */
@@ -83,7 +83,7 @@ class CreateFileHandlerAccessGoldenTest extends TestCase {
 		$this->folders = $this->createMock(FolderManagementHandler::class);
 		$this->validation = $this->createMock(FileValidationHandler::class);
 		$this->ownership = $this->createMock(FileAccountInterface::class);
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->fileService = $this->createMock(FileService::class);
 		$this->folder = $this->createMock(Folder::class);
 		$this->file = $this->createMock(File::class);
