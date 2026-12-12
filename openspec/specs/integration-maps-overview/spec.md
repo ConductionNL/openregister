@@ -23,19 +23,16 @@ point selection is owned by the leaf; OpenRegister owns the render contract.
 - **WHEN** `MapsOverviewService::registerOverview('cases-on-map', register, schema, ...)` is called
 - **THEN** a page widget `maps-overview:cases-on-map` of type `map` MUST be registered
 - **AND** its config MUST carry the register / schema scope and a declarative base layer
-- `@e2e exclude` Backend render-surface contract consumed by the procest "cases on map" leaf; covered by `MapsOverviewServiceTest`. No OR-side UI flow.
 
 #### Scenario: Empty key or missing scope is rejected
 - **GIVEN** an authenticated user
 - **WHEN** an overview is registered with an empty key, register or schema
 - **THEN** the system MUST throw an `InvalidArgumentException`
-- `@e2e exclude` Backend validation; covered by `MapsOverviewServiceTest`.
 
 #### Scenario: Anonymous user cannot register
 - **GIVEN** no logged-in user
 - **WHEN** `MapsOverviewService::ensureCanRegister()` is called
 - **THEN** the system MUST throw an `InvalidArgumentException` (fail-closed write)
-- `@e2e exclude` Backend fail-closed guard; covered by `MapsOverviewServiceTest`.
 
 ### Requirement: Query the map marker point set RBAC-scoped
 
@@ -54,18 +51,15 @@ uniform point list (empty when nothing is readable), never an enumeration oracle
 - **WHEN** `MapsOverviewService::queryPoints(register, schema)` is called
 - **THEN** each geometry-bearing object MUST yield a `{id,label,lat,lng,...}` marker
 - **AND** geometry-less objects MUST be skipped
-- `@e2e exclude` Backend marker extraction; covered by `MapsOverviewServiceTest`.
 
 #### Scenario: Non-admin / anonymous read is RBAC-scoped
 - **GIVEN** a non-admin or anonymous caller
 - **WHEN** `queryPoints()` runs
 - **THEN** the read MUST delegate to the OR read path with `_rbac: true`
 - **AND** only objects the caller may read can appear as markers (fail-closed)
-- `@e2e exclude` Backend RBAC read; covered by `MapsOverviewServiceTest`.
 
 #### Scenario: Scope keys cannot be spoofed
 - **GIVEN** a caller that supplies `register` / `schema` inside the filter bag
 - **WHEN** `queryPoints(register, schema, filters)` runs
 - **THEN** the service-supplied register/schema scope MUST win over the filter values
-- `@e2e exclude` Backend IDOR guard; covered by `MapsOverviewServiceTest`.
 

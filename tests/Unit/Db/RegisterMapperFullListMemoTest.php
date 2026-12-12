@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 final class RegisterMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -9,9 +9,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
+use OCA\OpenRegister\Search\Service\ViewService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -27,7 +30,8 @@ class ExampleSetViewsEngineAnswersTest extends TestCase {
 
 	private function views(?ViewMapperInterface $mapper = null): ExampleSetViews {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ViewMapperInterface::class)->willReturn($mapper ?? $this->createMock(ViewMapperInterface::class));
+		$seeding   = new ViewSeeding(service: $this->createMock(ViewService::class), mapper: ($mapper ?? $this->createMock(ViewMapperInterface::class)));
+		$container->method('get')->with(ViewSeedInterface::class)->willReturn($seeding);
 		return new ExampleSetViews($container);
 	}//end views()
 
@@ -61,7 +65,8 @@ class ExampleSetViewsEngineAnswersTest extends TestCase {
 	public function testRevertDeletesTheViewItFinds(): void {
 		$view = new View();
 		$mapper = $this->createMock(ViewMapperInterface::class);
-		$mapper->expects($this->once())->method('find')->with('v-1', false, false)->willReturn($view);
+		// Once to learn the owner it deletes as, once by the port's remove, both without rbac or tenancy.
+		$mapper->expects($this->exactly(2))->method('find')->with('v-1', false, false)->willReturn($view);
 		$mapper->expects($this->once())->method('delete')->with($view)->willReturn($view);
 
 		$this->assertSame('removed', $this->views($mapper)->revert(['uuid' => 'v-1']));
