@@ -91,6 +91,9 @@ class TalkLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->talkLinkService->getLinkedRooms($object->getUuid()));
@@ -112,6 +115,10 @@ class TalkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); TalkLinkService::requireRoom uses TalkGateway::findRoomForUser (no raw-token fallback), so only a room the caller
+	 *   is in is linked (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->linkRoom(...);
@@ -133,6 +140,9 @@ class TalkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the room is created in Talk with the session user as its owner.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->createRoom(...);
@@ -153,6 +163,9 @@ class TalkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $roomToken): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->unlink(

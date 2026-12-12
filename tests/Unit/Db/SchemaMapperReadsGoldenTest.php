@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads
  * @uses \OCA\OpenRegister\Db\MappingMapper
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
@@ -183,6 +184,31 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 		$this->assertSame($runs[0], $runs[1]);
 		$this->assertSame($runs[0], $runs[2]);
 	}//end testTheReleaseFormsOfFindBySlugRunTheSameQuery()
+
+	/**
+	 * A positional call whose third argument is a flag, not an offset, reads the first page under the release's tenancy flag.
+	 */
+	public function testAPositionalFlagInTheOffsetSlotKeepsTheFirstPage(): void {
+		$forms = [
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 0)),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', 2, false, false),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug(slug: 'seven', limit: 2),
+		];
+
+		$runs = [];
+		foreach ($forms as $read) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [[self::ROW, self::TWIN]];
+			$outcome = $read($this->makeMapper());
+			$runs[] = ['outcome' => $this->render($outcome), 'queries' => $this->queryLog];
+		}
+
+		$this->assertSame(['schema 7', 'schema 9'], $runs[0]['outcome']);
+		$this->assertSame($runs[0], $runs[1]);
+		$this->assertSame($runs[0], $runs[2]);
+	}//end testAPositionalFlagInTheOffsetSlotKeepsTheFirstPage()
 
 	/**
 	 * Which schema ids an outcome carries, or the scalar or map itself.
