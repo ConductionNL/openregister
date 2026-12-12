@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.077749, 0.009743, 0.0], "unit_interfacing": [0.04368, 0.002585, 0.0], "unit_size": [0.060582, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.081713, 0.001234, 0.0], "unit_interfacing": [0.10916, 0.01286, 0.002349], "unit_size": [0.222542, 0.025838, 0.000144]},
+  "php": {"unit_complexity": [0.081711, 0.001234, 0.0], "unit_interfacing": [0.109113, 0.012752, 0.002349], "unit_size": [0.222492, 0.02575, 0.000144]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.050388, 0.001292, 0.0], "unit_interfacing": [0.005204, 0.0, 0.0], "unit_size": [0.087819, 0.0, 0.0]}
  },
@@ -4347,9 +4347,10 @@
   "lib/Service/Anonymisation/BackendState.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 19, "s": [0, 0, 0], "sha": "47ead6941c1f"},
   "lib/Service/Anonymisation/CapacitySuggester.php": {"c": [13, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 32, "s": [0, 0, 0], "sha": "6609ecf10543"},
   "lib/Service/Anonymisation/ContentPipelineReport.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 27, "s": [0, 0, 0], "sha": "fc2ed12b3098"},
-  "lib/Service/Anonymisation/DetectorEvaluation.php": {"c": [0, 0, 0], "i": [48, 48, 0], "lang": "php", "loc": 115, "s": [39, 39, 0], "sha": "2b832f99ecbe"},
-  "lib/Service/Anonymisation/DetectorEvaluationService.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 29, "s": [19, 0, 0], "sha": "14036c2669d5"},
+  "lib/Service/Anonymisation/DetectorEvaluation.php": {"c": [0, 0, 0], "i": [22, 0, 0], "lang": "php", "loc": 116, "s": [17, 0, 0], "sha": "5a95feacafa2"},
+  "lib/Service/Anonymisation/DetectorEvaluationService.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 31, "s": [21, 0, 0], "sha": "b41c35371564"},
   "lib/Service/Anonymisation/DetectorEvaluationStore.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 15, "s": [0, 0, 0], "sha": "95e7d60706e0"},
+  "lib/Service/Anonymisation/DetectorMeasurement.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "cf7b42398c4a"},
   "lib/Service/Anonymisation/DetectorRecord.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 16, "s": [0, 0, 0], "sha": "d642e3de84b2"},
   "lib/Service/Anonymisation/DetectorVersion.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 55, "s": [16, 0, 0], "sha": "f64cdeae826d"},
   "lib/Service/Anonymisation/DetectorVersionHistory.php": {"c": [21, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 43, "s": [21, 0, 0], "sha": "0b6a770df0d0"},

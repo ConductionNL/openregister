@@ -2708,6 +2708,7 @@ components:
       - ".*/lib/Service/Anonymisation/DetectorEvaluation[.]php"
       - ".*/lib/Service/Anonymisation/DetectorEvaluationService[.]php"
       - ".*/lib/Service/Anonymisation/DetectorEvaluationStore[.]php"
+      - ".*/lib/Service/Anonymisation/DetectorMeasurement[.]php"
       - ".*/lib/Service/Anonymisation/DetectorRecord[.]php"
       - ".*/lib/Service/Anonymisation/DetectorVersion[.]php"
       - ".*/lib/Service/Anonymisation/DetectorVersionHistory[.]php"
