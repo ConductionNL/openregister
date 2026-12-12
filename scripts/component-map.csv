@@ -5711,3 +5711,5 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ShareListGrantsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ShareExpiryInterface.php,,Kernel,,,,,Core
+Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
+Controller/FlowPinController.php,,Controller,,,,,Processes

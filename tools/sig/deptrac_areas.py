@@ -57,6 +57,11 @@ def render():
     if not comps:
         raise SystemExit(f"no components: block in {SOURCE}")
     out = [HEADER + "deptrac:", "  paths:", "    - ./lib", "  exclude_files:", "    - '#/lib/Migration/#'", "  layers:"]
+    # deptrac reads lib/ only: the patterns outside it (appinfo/, templates/, the frontend) are left out,
+    # and so is a component with no pattern in lib/.
+    comps = [(name, [p for p in include if "/lib/" in p.pattern], [p for p in exclude if "/lib/" in p.pattern])
+             for name, include, exclude in comps]
+    comps = [c for c in comps if c[1]]
     for name, include, exclude in comps:
         out += [f"    - name: {name}", "      collectors:"]
         if exclude:
