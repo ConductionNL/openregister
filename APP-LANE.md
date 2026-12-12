@@ -2,9 +2,13 @@
 
 Ruben, 5 December 2026: "build all remaining features on all our apps, one lane per app, without respinning containers; a single run per phase; get everything done today." The coordinator decides everything else; you decide everything inside your lane. Nothing waits for Ruben.
 
-## Apps that develop on main (ADR-122; updated 11 Dec 2026)
+## Apps that develop on main (ADR-122; updated 12 Dec 2026)
 
-openregister, thematiq, launchpad, pipelinq and dossiq: PRs go to `main` (never `development`, which is locked), released lines live on `stableX.Y` (thematiq stable1.2, launchpad stable1.1, pipelinq stable0.5, dossiq stable0.4, openregister stable2.1). Fixes for a released line land on main first, then `/backport to stableX.Y` on the PR. Every other app still uses `development`. The list of record is `main-branch` in ConductionNL/.github fleet-apps.json.
+openregister, thematiq, launchpad, pipelinq, dossiq, versioniq, keepiq, larpinq, planninq and buildiq: PRs go to `main` (never `development`, which is locked). Released lines live on `stableX.Y`:
+- thematiq stable1.2, launchpad stable1.1, pipelinq stable0.5, dossiq stable0.4, openregister stable2.1;
+- versioniq stable1.6, keepiq stable0.3, larpinq stable0.3, planninq stable0.1, buildiq stable0.7.
+
+Fixes for a released line land on main first, then `/backport to stableX.Y` on the PR. Ruben decided on 12 Dec that every other app moves too, in two more batches: (2) hermiq, learniq, shillinq, stackiq, humaniq; (3) opencatalogi, integriq, filinq, portaliq, decidiq. Until an app is listed here it still uses `development`. nextcloud-vue stays on development. The list of record is `main-branch` in ConductionNL/.github fleet-apps.json.
 
 ## Never close another person's issue (Ruben, 10 Dec 2026)
 
