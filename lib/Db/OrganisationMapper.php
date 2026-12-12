@@ -1102,7 +1102,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		}
 
 		try {
-			$activeOrgUuid = $this->readConfigValue(qb: $this->activeOrganisationQuery(userId: $userId));
+			$activeOrgUuid = $this->storedActiveOrganisation(userId: $userId);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1119,43 +1119,27 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	}//end getActiveOrganisationUuidForUser()
 
 	/**
-	 * The preferences query for a user's active organisation.
+	 * A user's stored active organisation, read through Nextcloud's user configuration.
+	 *
+	 * IConfig loads all of a user's preferences in one query and keeps them for the
+	 * request; core has usually loaded this user's already (language, timezone), so
+	 * this read costs no query of its own, where a raw SELECT on `preferences` cost
+	 * one per request. The setter writes through IConfig too.
 	 *
 	 * @param string $userId The user ID.
 	 *
-	 * @return IQueryBuilder The query.
+	 * @return string|null The organisation UUID, or null when none is stored.
+	 *
+	 * @throws Exception If the read fails.
 	 */
-	private function activeOrganisationQuery(string $userId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('configvalue')
-			->from('preferences')
-			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-
-		return $qb;
-	}//end activeOrganisationQuery()
-
-	/**
-	 * Run a preference query and return its configvalue, or null when there is none
-	 *
-	 * @param IQueryBuilder $qb The prepared preferences query
-	 *
-	 * @return mixed The stored configvalue, or null
-	 *
-	 * @throws \Exception If the query fails
-	 */
-	private function readConfigValue(IQueryBuilder $qb): mixed {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		if ($row !== false && isset($row['configvalue']) === true) {
-			return $row['configvalue'];
+	private function storedActiveOrganisation(string $userId): ?string {
+		$value = $this->config->getUserValue($userId, 'openregister', 'active_organisation', '');
+		if (is_string($value) === false || $value === '') {
+			return null;
 		}
 
-		return null;
-	}//end readConfigValue()
+		return $value;
+	}//end storedActiveOrganisation()
 
 	/**
 	 * Get active organisation with fallback to default and set on session
