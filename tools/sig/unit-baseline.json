@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.063821, 0.001317, 0.0], "unit_interfacing": [0.037937, 0.002569, 0.0], "unit_size": [0.051703, 0.0, 0.0]},
   "php": {"unit_complexity": [0.075012, 0.001177, 0.0], "unit_interfacing": [0.107679, 0.011928, 0.00205], "unit_size": [0.211718, 0.022236, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.040011, 0.001291, 0.0], "unit_interfacing": [0.00484, 0.0, 0.0], "unit_size": [0.074573, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.036896, 0.00129, 0.0], "unit_interfacing": [0.004836, 0.0, 0.0], "unit_size": [0.068957, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9118,7 +9118,7 @@
   "src/components/access-links/refusalMessage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 4, "s": [0, 0, 0], "sha": "0f7a4d67d6e2"},
   "src/components/audit/EntityChangesList.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [17, 0, 0], "sha": "d583695acb31"},
   "src/components/cards/ConfigurationCard.vue": {"c": [22, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 366, "s": [0, 0, 0], "sha": "35a67086c895"},
-  "src/components/cards/RegisterSchemaCard.vue": {"c": [47, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 604, "s": [35, 0, 0], "sha": "f5ca687b4609"},
+  "src/components/cards/RegisterSchemaCard.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 618, "s": [0, 0, 0], "sha": "b2c34163ba5b"},
   "src/components/files-sidebar/ExtractNowButton.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "ac1ad24737d0"},
   "src/components/files-sidebar/ExtractionTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 62, "s": [0, 0, 0], "sha": "f9b59f8f1c6f"},
   "src/components/files-sidebar/MailMessageTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 61, "s": [0, 0, 0], "sha": "71501b184941"},
@@ -9336,7 +9336,7 @@
   "src/modals/file/FileAccessLinksModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 3, "s": [0, 0, 0], "sha": "e5fab63071f0"},
   "src/modals/file/UploadFiles.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 221, "s": [19, 0, 0], "sha": "68ce48d0c0ae"},
   "src/modals/file/UploadNotice.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "3e23ea3bc524"},
-  "src/modals/github/PublishToGithub.vue": {"c": [19, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 223, "s": [61, 0, 0], "sha": "f42fab2d0f44"},
+  "src/modals/github/PublishToGithub.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 232, "s": [0, 0, 0], "sha": "668aea097b1f"},
   "src/modals/gitlab/PublishToGitlab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 53, "s": [27, 0, 0], "sha": "286e83f6d08e"},
   "src/modals/logs/AuditActionBadge.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "2394e9a36275"},
   "src/modals/logs/AuditTrailChanges.vue": {"c": [12, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 59, "s": [0, 0, 0], "sha": "d80832c038fc"},
@@ -9705,7 +9705,7 @@
   "src/views/settings/sections/DocumentStoreStatus.vue": {"c": [14, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 33, "s": [0, 0, 0], "sha": "d45099ecffbe"},
   "src/views/settings/sections/EdepotHostKeyConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 37, "s": [0, 0, 0], "sha": "b911f32e1807"},
   "src/views/settings/sections/ExportKeysConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 72, "s": [17, 0, 0], "sha": "ba825128839c"},
-  "src/views/settings/sections/FederatedTrustConfiguration.vue": {"c": [20, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 95, "s": [59, 0, 0], "sha": "99ee957b9726"},
+  "src/views/settings/sections/FederatedTrustConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 96, "s": [0, 0, 0], "sha": "4bf0bd571302"},
   "src/views/settings/sections/FileConfiguration.vue": {"c": [33, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 212, "s": [16, 0, 0], "sha": "862e0f2bbe92"},
   "src/views/settings/sections/FlowConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 25, "s": [0, 0, 0], "sha": "df3844fcea7e"},
   "src/views/settings/sections/IntegrationRegistry.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 32, "s": [0, 0, 0], "sha": "7d451bac68ed"},
