@@ -658,6 +658,35 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The trash recovery-window, register template, redaction review/custody, record template
+	 * and anonymisation refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Administrator privileges are required to access anonymisation backend settings',
+			'Administrator privileges are required to read the anonymisation pipeline',
+			'Invalid method; expected one of: %s',
+			'Only a signed-in person can check a document.',
+			'Register or schema not found: %s',
+			'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
+			'You cannot read this file.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
 	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
 	 *
