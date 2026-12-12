@@ -2,7 +2,6 @@
 
 ## Purpose
 
-@e2e exclude backend file pipeline — covered by PHPUnit
 The file actions on an object: creating, replacing, renaming, moving and deleting the files attached to it, through one pipeline that validates, writes, sets ownership and tags.
 
 ## Requirements
@@ -41,6 +40,7 @@ delegate to `addFile()`. Both methods MUST wrap failures and rethrow as
 `"Failed to create file <name>"` / `"Cannot save file <name>"` prefix.
 
 #### Scenario: Add a new file to an object
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `ObjectEntity` with a resolvable object folder and a non-empty filename
 - **WHEN** `CreateFileHandler::addFile(object, "report.pdf", content)` is called
 - **THEN** the handler MUST block executable content, create the node, write content, leave ownership following the folder (re-owning to the system user only as a fallback), and attach an `object:<uuid>` tag
@@ -52,16 +52,19 @@ delegate to `addFile()`. Both methods MUST wrap failures and rethrow as
 - **THEN** the handler MUST strip the data-URI prefix and write the decoded bytes when the base64 round-trip is exact
 
 #### Scenario: Empty filename is rejected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an empty string filename
 - **WHEN** `addFile()` is called
 - **THEN** the handler MUST throw an `Exception` naming the object id and MUST NOT create a node
 
 #### Scenario: Upsert updates an existing file
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object that already has a file named `data.json`
 - **WHEN** `saveFile(object, "data.json", newContent)` is called
 - **THEN** the handler MUST delegate to `FileService::updateFile()` for the existing node rather than creating a duplicate
 
 #### Scenario: Upsert creates a missing file
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object with no file named `data.json`
 - **WHEN** `saveFile(object, "data.json", content)` is called
 - **THEN** the handler MUST delegate to `addFile()`
@@ -98,26 +101,31 @@ MUST project Nextcloud nodes into the public metadata shape.
   upper limit ceiling.
 
 #### Scenario: Resolve a file by numeric id
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `getFile(object, 42)` or `getFile(object, "42")`
 - **WHEN** the handler resolves the file
 - **THEN** it MUST treat the value as a Nextcloud file ID, check ownership, and return the `File` or `null`
 
 #### Scenario: Resolve a file by name within the object folder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `getFile(object, "report.pdf")`
 - **WHEN** the bare filename is not found
 - **THEN** the handler MUST retry with the full cleaned path before returning `null`
 
 #### Scenario: Listing filters by OR-side category
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `getFiles(object, false, "invoice")` with a wired `FileMapper`
 - **WHEN** the object has files with and without an `invoice` OR-side category
 - **THEN** only nodes whose OR-side row category equals `"invoice"` MUST be returned
 
 #### Scenario: Locked file in a listing does not break the page
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a listing where one node raises `LockedException` during formatting
 - **WHEN** `formatFiles()` runs
 - **THEN** that entry MUST be replaced by a minimal stub `{id, title, error: "locked"}` and the remaining files MUST still be returned
 
 #### Scenario: Lock and OR-side fields are gated on authentication
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an anonymous caller formatting a file
 - **WHEN** `formatFile()` builds the metadata
 - **THEN** the `locked`/`lock`/`downloadCount`/`orLock` fields MUST be omitted
@@ -154,31 +162,37 @@ another user, and lock-state reads MUST go through `FileLockHandler::getLockInfo
 which defensively clears malformed or expired entries and returns `null`.
 
 #### Scenario: Content is written only when it changed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an `updateFile()` call whose new content md5 equals the node's current hash
 - **WHEN** the handler evaluates the content branch
 - **THEN** it MUST skip the write
 
 #### Scenario: Object tags survive a tag update
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file carrying `object:abc` plus user tags `["draft"]`
 - **WHEN** `updateFile(..., tags: ["final"])` is called
 - **THEN** the resulting tag set MUST retain `object:abc` and replace `draft` with `final`
 
 #### Scenario: Metadata update requires a wired FileMapper
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `updateFileMetadata()` on a handler with no `FileMapper`
 - **WHEN** it is called
 - **THEN** it MUST throw `"FileMapper is not wired; cannot update OR-side metadata"`
 
 #### Scenario: Partial metadata update leaves unset fields untouched
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `updateFileMetadata(fileId, description: "x", category: null, labels: null)`
 - **WHEN** the handler runs
 - **THEN** only the description MUST be written; category and labels MUST be unchanged
 
 #### Scenario: Document anonymisation produces a new node
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `.docx` node and a list of detected entities
 - **WHEN** `anonymizeDocument()` runs
 - **THEN** a new `<base>_anonymized.docx` sibling MUST be created with `[TYPE: key]` replacements, leaving the source intact
 
 #### Scenario: Write to a file locked by another user is blocked
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file locked by user `bob`
 - **WHEN** the current user `alice` triggers a write and `assertCanModify(fileId)` is reached
 - **THEN** the guard MUST throw an `Exception` naming `bob`
@@ -233,41 +247,49 @@ OpenRegister system user.
   underlying file operation still succeeds.
 
 #### Scenario: Publish writes the share via FileMapper
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a resolvable file under an object
 - **WHEN** `publishFile(object, fileId)` runs
 - **THEN** the share MUST be created through `FileMapper::publishFile()` and the `File` returned
 
 #### Scenario: Unpublish with no existing shares is not an error
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file with no public shares
 - **WHEN** `unpublishFile(object, fileId)` runs
 - **THEN** `FileMapper::depublishFile()` MUST be called and a zero deleted-shares result MUST NOT raise
 
 #### Scenario: ZIP export skips non-file nodes
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object folder containing a sub-folder and two files
 - **WHEN** `createObjectFilesZip(object)` runs
 - **THEN** the two files MUST be added and the folder skipped, returning a `application/zip` descriptor
 
 #### Scenario: Folder share to a missing user returns null
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `shareFolderWithUser(folder, "ghost")` where `ghost` does not exist
 - **WHEN** the method runs
 - **THEN** it MUST return `null` without throwing
 
 #### Scenario: Batch rejects oversized requests
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `executeBatch(object, "delete", fileIds)` with 101 IDs
 - **WHEN** the method runs
 - **THEN** it MUST throw before performing any deletion
 
 #### Scenario: Batch continues past per-file failures
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a 3-file `delete` batch where the middle file fails
 - **WHEN** `executeBatch()` runs
 - **THEN** the result MUST report `succeeded: 2, failed: 1` with a per-file error entry for the failure
 
 #### Scenario: Owned file the user can write is not re-owned
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a node the current session user owns and can write (`isUpdateable()` is true)
 - **WHEN** `transferFileOwnershipIfNeeded(file)` runs
 - **THEN** it MUST return without changing ownership and MUST NOT create a share-back
 
 #### Scenario: A save into a managed folder shares nothing back
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a signed-in person with `update` on an object
 - **WHEN** they add a file to the object's folder
 - **THEN** the folder and the file MUST stay owned by the `openregister` account
@@ -302,26 +324,31 @@ gate file access on readability without forcing content reads.
   ownership-management flows, never as a side effect of an access check.
 
 #### Scenario: Executable extension is rejected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `payload.exe`
 - **WHEN** `blockExecutableFile("payload.exe", content)` runs
 - **THEN** it MUST throw an `Exception` identifying the executable extension before any node is created
 
 #### Scenario: Renamed executable is caught by magic bytes
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `notes.txt` whose content begins with `MZ`
 - **WHEN** `blockExecutableFile()` runs
 - **THEN** `detectExecutableMagicBytes()` MUST throw because the content signature is a Windows executable
 
 #### Scenario: PHP content is rejected regardless of name
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** content beginning with `<?php`
 - **WHEN** `detectExecutableMagicBytes()` runs
 - **THEN** it MUST throw, blocking the upload
 
 #### Scenario: Unreadable node is refused
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a node where `isReadable()` returns false
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT attempt ownership repair
 
 #### Scenario: Readable node owned by another user is allowed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a readable node whose owner is a different user (e.g. reached via a file share) or `null`
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST return without error and MUST NOT call `ownFile()` / `setFileOwnership()`
@@ -331,6 +358,7 @@ gate file access on readability without forcing content reads.
 The system SHALL support renaming files attached to objects without re-uploading content. The rename operation MUST update the file name in Nextcloud's filesystem via `OCP\Files\File::move()` (moving within the same folder with a new name) and update any cached references. The operation MUST preserve the file's ID, share links, tags, and version history.
 
 #### Scenario: Rename a file successfully
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has a file with ID 42 named `scan_001.pdf`
 - **WHEN** a PUT request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/rename` with body `{"name": "Inkomende_brief_2026-03-15.pdf"}`
 - **THEN** the file MUST be renamed in the Nextcloud filesystem
@@ -339,27 +367,32 @@ The system SHALL support renaming files attached to objects without re-uploading
 - **AND** existing share links MUST continue to work
 
 #### Scenario: Rename with duplicate name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `abc-123` has files `rapport.pdf` (ID 42) and `rapport.pdf` (ID 43) would create a conflict
 - **WHEN** a rename to `rapport.pdf` is attempted for file ID 42 when that name already exists in the folder
 - **THEN** the system MUST return HTTP 409 with `{"error": "A file with name 'rapport.pdf' already exists for this object"}`
 
 #### Scenario: Rename with empty name
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid file attached to an object
 - **WHEN** a rename request is sent with `{"name": ""}`
 - **THEN** the system MUST return HTTP 400 with `{"error": "File name is required"}`
 
 #### Scenario: Rename with invalid characters
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid file attached to an object
 - **WHEN** a rename request includes characters forbidden by Nextcloud (`/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`)
 - **THEN** the system MUST return HTTP 400 with `{"error": "File name contains invalid characters"}`
 
 #### Scenario: Rename preserves file extension
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a file `document.pdf` attached to an object
 - **WHEN** renamed to `document.docx`
 - **THEN** the rename MUST succeed (extension changes are allowed)
 - **AND** the MIME type in the formatted response MUST reflect the actual file content, not the new extension
 
 #### Scenario: Rename generates audit trail entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` renames file `scan.pdf` to `besluit.pdf`
 - **WHEN** the rename succeeds
 - **THEN** an audit trail entry MUST be created with `action: "file.renamed"` and data containing `{"oldName": "scan.pdf", "newName": "besluit.pdf", "fileId": 42}`
@@ -369,6 +402,7 @@ The system SHALL support renaming files attached to objects without re-uploading
 The system SHALL support copying a file from one object to another within the same register or across registers. The copy operation MUST create an independent copy of the file content in the target object's folder. The source file MUST remain unchanged.
 
 #### Scenario: Copy a file to another object in the same register
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has file `contract.pdf` (ID 42) in register `zaak-register`, schema `zaken`
 - **AND** object `def-456` exists in the same register and schema
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/copy` with body `{"targetObjectId": "def-456"}`
@@ -377,6 +411,7 @@ The system SHALL support copying a file from one object to another within the sa
 - **AND** the source file MUST remain untouched on object `abc-123`
 
 #### Scenario: Copy a file to an object in a different register
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `bijlage.pdf` on object `abc-123` in register `intake`, schema `aanvragen`
 - **AND** object `xyz-789` exists in register `archief`, schema `dossiers`
 - **WHEN** a copy request is sent with `{"targetObjectId": "xyz-789", "targetRegister": "archief", "targetSchema": "dossiers"}`
@@ -384,17 +419,20 @@ The system SHALL support copying a file from one object to another within the sa
 - **AND** the response MUST return HTTP 201 with the new file metadata
 
 #### Scenario: Copy with name conflict resolution
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** target object `def-456` already has a file named `contract.pdf`
 - **WHEN** a copy of `contract.pdf` from another object is requested
 - **THEN** the system MUST auto-rename the copy to `contract (1).pdf`
 - **AND** the response MUST include the resolved name
 
 #### Scenario: Copy file to non-existent object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid source file
 - **WHEN** a copy request targets `targetObjectId: "nonexistent"`
 - **THEN** the system MUST return HTTP 404 with `{"error": "Target object not found"}`
 
 #### Scenario: Copy generates audit trail entries on both objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a file copy from object A to object B
 - **WHEN** the copy succeeds
 - **THEN** object A MUST get an audit entry `action: "file.copied_from"` with target details
@@ -405,6 +443,7 @@ The system SHALL support copying a file from one object to another within the sa
 The system SHALL support moving a file from one object to another. Unlike copy, the move operation MUST remove the file from the source object and place it in the target object's folder. This is equivalent to a copy followed by a delete, but MUST be atomic (both operations succeed or neither does).
 
 #### Scenario: Move a file to another object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has file `rapport.pdf` (ID 42)
 - **AND** object `def-456` exists in the same register
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/move` with body `{"targetObjectId": "def-456"}`
@@ -413,15 +452,18 @@ The system SHALL support moving a file from one object to another. Unlike copy, 
 - **AND** the response MUST return HTTP 200 with the file's new metadata (new path, same file ID if Nextcloud preserves it, or new ID if a copy+delete is needed)
 
 #### Scenario: Move with name conflict
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** target object already has a file with the same name
 - **WHEN** a move is requested
 - **THEN** the system MUST auto-rename with a numeric suffix, same as copy
 
 #### Scenario: Move to non-existent object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a move targets a non-existent object
 - **THEN** the system MUST return HTTP 404 and the source file MUST remain unchanged
 
 #### Scenario: Move generates audit trail entries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file `rapport.pdf` is moved from object A to object B
 - **WHEN** the move succeeds
 - **THEN** object A MUST get audit entry `action: "file.moved_from"` with target details
@@ -432,6 +474,7 @@ The system SHALL support moving a file from one object to another. Unlike copy, 
 The system SHALL expose Nextcloud's file versioning capabilities through a JSON API. Users MUST be able to list all versions of a file and restore a specific version. Version listing requires the `files_versions` app to be enabled.
 
 #### Scenario: List file versions
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `rapport.pdf` (ID 42) on object `abc-123` has been updated 3 times
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/versions`
 - **THEN** the response MUST return a JSON array of version objects, each containing: `versionId`, `timestamp` (ISO 8601), `size` (bytes), `author` (user ID), `authorDisplayName`, `label` (if set)
@@ -439,6 +482,7 @@ The system SHALL expose Nextcloud's file versioning capabilities through a JSON 
 - **AND** the current version MUST be included as the first entry with `isCurrent: true`
 
 #### Scenario: Restore a previous version
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `rapport.pdf` has version `v-1710892800` from 2 days ago
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/versions/v-1710892800/restore`
 - **THEN** the file content MUST be replaced with the content from that version
@@ -447,11 +491,13 @@ The system SHALL expose Nextcloud's file versioning capabilities through a JSON 
 - **AND** an audit trail entry MUST be created with `action: "file.version_restored"` and `data: {"versionId": "v-1710892800", "fileId": 42}`
 
 #### Scenario: List versions when files_versions is disabled
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the `files_versions` Nextcloud app is not enabled
 - **WHEN** a version listing is requested
 - **THEN** the system MUST return HTTP 200 with an empty array and a `warning` field: `"File versioning is not enabled on this instance"`
 
 #### Scenario: Restore non-existent version
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid file
 - **WHEN** a restore request specifies a version ID that does not exist
 - **THEN** the system MUST return HTTP 404 with `{"error": "Version not found"}`
@@ -461,6 +507,7 @@ The system SHALL expose Nextcloud's file versioning capabilities through a JSON 
 The system SHALL provide file-level locking to prevent concurrent modifications. Locks are advisory -- they signal to other users that a file is being worked on. Locks MUST have a configurable TTL (default: 30 minutes) and support force-release by admins.
 
 #### Scenario: Lock a file
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `contract.pdf` (ID 42) on object `abc-123` is unlocked
 - **WHEN** user `behandelaar-1` sends POST to `/api/objects/{register}/{schema}/abc-123/files/42/lock`
 - **THEN** the file MUST be marked as locked
@@ -468,39 +515,46 @@ The system SHALL provide file-level locking to prevent concurrent modifications.
 - **AND** the file metadata in list/show responses MUST include the lock information
 
 #### Scenario: Attempt to lock an already-locked file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** user `behandelaar-2` attempts to lock the same file
 - **THEN** the system MUST return HTTP 423 (Locked) with `{"error": "File is locked by Jan de Vries", "lockedBy": "behandelaar-1", "lockedAt": "...", "expiresAt": "..."}`
 
 #### Scenario: Unlock a file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** user `behandelaar-1` sends POST to `.../files/42/unlock`
 - **THEN** the lock MUST be released
 - **AND** the response MUST return HTTP 200 with `{"locked": false}`
 
 #### Scenario: Unlock by a different user (denied)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** user `behandelaar-2` (non-admin) attempts to unlock
 - **THEN** the system MUST return HTTP 403 with `{"error": "Only the lock owner or an admin can unlock this file"}`
 
 #### Scenario: Admin force-unlock
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** an admin user sends POST to `.../files/42/unlock` with `{"force": true}`
 - **THEN** the lock MUST be released regardless of lock owner
 - **AND** an audit trail entry MUST be created with `action: "file.force_unlocked"`
 
 #### Scenario: Lock expires automatically
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 was locked 31 minutes ago with default TTL of 30 minutes
 - **WHEN** any user attempts to modify or lock the file
 - **THEN** the expired lock MUST be automatically cleared
 - **AND** the operation MUST proceed as if the file were unlocked
 
 #### Scenario: Modify locked file (blocked)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** user `behandelaar-2` attempts to update, rename, move, or delete the file
 - **THEN** the system MUST return HTTP 423 (Locked) with `{"error": "File is locked by Jan de Vries"}`
 
 #### Scenario: Lock owner can modify locked file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is locked by `behandelaar-1`
 - **WHEN** user `behandelaar-1` updates the file content
 - **THEN** the operation MUST succeed
@@ -511,30 +565,35 @@ The system SHALL provide file-level locking to prevent concurrent modifications.
 The system SHALL provide a single batch endpoint for performing publish, depublish, delete, and label operations on multiple files at once. This replaces the current frontend pattern of N sequential HTTP requests.
 
 #### Scenario: Batch publish files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has files with IDs [42, 43, 44], none published
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files/batch` with body `{"action": "publish", "fileIds": [42, 43, 44]}`
 - **THEN** all 3 files MUST be published via `FilePublishingHandler`
 - **AND** the response MUST return HTTP 200 with per-file results: `{"results": [{"fileId": 42, "success": true}, {"fileId": 43, "success": true}, {"fileId": 44, "success": true}], "summary": {"total": 3, "succeeded": 3, "failed": 0}}`
 
 #### Scenario: Batch depublish files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 3 published files
 - **WHEN** a batch depublish request is sent
 - **THEN** all share links MUST be removed for those files
 - **AND** the response MUST follow the same per-file result format
 
 #### Scenario: Batch delete files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 3 files attached to an object
 - **WHEN** a batch delete request is sent with `{"action": "delete", "fileIds": [42, 43, 44]}`
 - **THEN** all 3 files MUST be deleted from the filesystem and their metadata removed
 - **AND** the response MUST include per-file success/failure
 
 #### Scenario: Batch label (tag) files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 3 files attached to an object
 - **WHEN** a batch request is sent with `{"action": "label", "fileIds": [42, 43, 44], "labels": ["vertrouwelijk", "definitief"]}`
 - **THEN** the specified labels MUST be applied to all 3 files
 - **AND** existing labels on those files MUST be replaced (not merged) with the specified labels
 
 #### Scenario: Batch with partial failure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a batch delete of files [42, 43, 44] where file 43 is locked by another user
 - **WHEN** the batch processes each file
 - **THEN** files 42 and 44 MUST be deleted successfully
@@ -542,11 +601,13 @@ The system SHALL provide a single batch endpoint for performing publish, depubli
 - **AND** the response MUST be HTTP 207 (Multi-Status) with per-file results and summary `{"succeeded": 2, "failed": 1}`
 
 #### Scenario: Batch size limit
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a batch request with more than 100 file IDs
 - **WHEN** the request is validated
 - **THEN** the system MUST return HTTP 400 with `{"error": "Batch operations are limited to 100 files per request"}`
 
 #### Scenario: Batch with invalid action
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a batch request with `{"action": "archive"}`
 - **WHEN** the request is validated
 - **THEN** the system MUST return HTTP 400 with `{"error": "Invalid batch action. Allowed: publish, depublish, delete, label"}`
@@ -556,6 +617,7 @@ The system SHALL provide a single batch endpoint for performing publish, depubli
 The system SHALL provide preview/thumbnail generation for files via Nextcloud's `OCP\IPreview` interface. Previews MUST be served with appropriate cache headers and support configurable dimensions.
 
 #### Scenario: Get file preview
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `foto.jpg` (ID 42) on object `abc-123`
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/preview`
 - **THEN** the response MUST be a StreamResponse with the preview image
@@ -563,22 +625,26 @@ The system SHALL provide preview/thumbnail generation for files via Nextcloud's 
 - **AND** Cache-Control MUST include `max-age=3600` for client caching
 
 #### Scenario: Preview with custom dimensions
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a valid file
 - **WHEN** a preview request includes query parameters `?width=256&height=256`
 - **THEN** the preview MUST be generated at the requested dimensions (or the closest supported size)
 
 #### Scenario: Default preview dimensions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a preview request without dimension parameters
 - **WHEN** the preview is generated
 - **THEN** default dimensions of 256x256 pixels MUST be used
 
 #### Scenario: Preview for unsupported file type
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `data.csv` (ID 42) for which `IPreview` cannot generate a preview
 - **WHEN** a preview request is made
 - **THEN** the system MUST return HTTP 404 with `{"error": "Preview not available for this file type"}`
 - **AND** the response SHOULD include a `fallbackIcon` field with the MIME-type-specific icon URL
 
 #### Scenario: Preview for public (anonymous) access
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file 42 is published (has a public share)
 - **WHEN** a preview is requested without authentication via the public endpoint
 - **THEN** the preview MUST be served if the file is published
@@ -589,6 +655,7 @@ The system SHALL provide preview/thumbnail generation for files via Nextcloud's 
 The system SHALL support rich metadata on files beyond the basic tags. Files MUST support labels (tags), a description field, and a category field. The label editing functionality in the UI MUST be fully implemented.
 
 #### Scenario: Update file labels
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `contract.pdf` (ID 42) on object `abc-123` currently has no labels
 - **WHEN** a PUT request is sent to `/api/objects/{register}/{schema}/abc-123/files/42/labels` with body `{"labels": ["definitief", "ondertekend"]}`
 - **THEN** the file MUST be tagged with the specified labels via `TaggingHandler`
@@ -596,18 +663,21 @@ The system SHALL support rich metadata on files beyond the basic tags. Files MUS
 - **AND** previously existing labels MUST be replaced (set semantics, not merge)
 
 #### Scenario: Clear all labels from a file
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file 42 has labels `["concept", "vertrouwelijk"]`
 - **WHEN** a PUT request is sent with `{"labels": []}`
 - **THEN** all labels MUST be removed from the file
 - **AND** the response MUST return the file with an empty labels array
 
 #### Scenario: Update file description
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `contract.pdf` (ID 42) on object `abc-123`
 - **WHEN** a PUT request is sent to `/api/objects/{register}/{schema}/abc-123/files/42` (existing update endpoint) with body `{"description": "Getekend contract met leverancier XYZ d.d. 2026-03-15"}`
 - **THEN** the file description MUST be stored in the OpenRegister file metadata (via `oc_openregister_files` table)
 - **AND** the description MUST be returned in all file listing and detail responses
 
 #### Scenario: Update file category
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file `contract.pdf` (ID 42)
 - **WHEN** a PUT request includes `{"category": "overeenkomst"}`
 - **THEN** the category MUST be stored in the file metadata
@@ -631,6 +701,7 @@ The system SHALL support rich metadata on files beyond the basic tags. Files MUS
 The system SHALL log all file download events to the audit trail for compliance and analytics. Every download of a file (via the show, downloadById, or new download endpoint) MUST create an audit trail entry.
 
 #### Scenario: Authenticated download logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` downloads file `rapport.pdf` (ID 42) from object `abc-123`
 - **WHEN** the file is streamed to the client
 - **THEN** an audit trail entry MUST be created with:
@@ -640,17 +711,20 @@ The system SHALL log all file download events to the audit trail for compliance 
   - `data: {"fileId": 42, "fileName": "rapport.pdf", "fileSize": 245760, "mimeType": "application/pdf"}`
 
 #### Scenario: Anonymous download logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is published and accessed via a public endpoint
 - **WHEN** the file is downloaded without authentication
 - **THEN** an audit trail entry MUST be created with `userId: "anonymous"` and `data` including the remote IP address and user-agent
 
 #### Scenario: Download count in file metadata
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file 42 has been downloaded 15 times
 - **WHEN** the file metadata is returned in any listing or detail endpoint
 - **THEN** the response SHOULD include `downloadCount: 15` computed from audit trail entries
 - **AND** the count SHOULD be cached and refreshed periodically (not computed per request)
 
 #### Scenario: Bulk download (ZIP archive) logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a download of all files for object `abc-123` as a ZIP archive
 - **WHEN** the archive is generated and streamed
 - **THEN** ONE audit trail entry MUST be created with `action: "file.bulk_downloaded"` and `data` listing all included file IDs and names
@@ -660,24 +734,29 @@ The system SHALL log all file download events to the audit trail for compliance 
 All new file actions (rename, copy, move, lock, unlock, version restore) MUST dispatch Nextcloud events via `OCP\EventDispatcher\IEventDispatcher` following the existing event-driven architecture patterns. Events enable external workflows (n8n) and webhook integrations.
 
 #### Scenario: Rename dispatches event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a file is renamed
 - **WHEN** the rename succeeds
 - **THEN** an event `nl.openregister.object.file.renamed` MUST be dispatched with payload including object UUID, file ID, old name, new name
 
 #### Scenario: Copy dispatches event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a file is copied to another object
 - **WHEN** the copy succeeds
 - **THEN** an event `nl.openregister.object.file.copied` MUST be dispatched with source and target details
 
 #### Scenario: Move dispatches event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a file move succeeds
 - **THEN** an event `nl.openregister.object.file.moved` MUST be dispatched
 
 #### Scenario: Lock/unlock dispatches events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a file is locked or unlocked
 - **THEN** events `nl.openregister.object.file.locked` and `nl.openregister.object.file.unlocked` MUST be dispatched respectively
 
 #### Scenario: Version restore dispatches event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a file version is restored
 - **THEN** an event `nl.openregister.object.file.version_restored` MUST be dispatched with the version ID and file ID
 
@@ -695,16 +774,19 @@ with a clear `NotPermittedException` rather than an opaque storage error.
   session lacks delete permission.
 
 #### Scenario: Update without write permission is refused
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a readable file the session may NOT write (`isUpdateable()` is false)
 - **WHEN** `UpdateFileHandler` updates its content
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT call `putContent()`
 
 #### Scenario: Delete without delete permission is refused
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a readable file the session may NOT delete (`isDeletable()` is false)
 - **WHEN** `DeleteFileHandler` deletes it
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT call `delete()`
 
 #### Scenario: Writable file is updated
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file the session may write (`isUpdateable()` is true)
 - **WHEN** `UpdateFileHandler` updates its content
 - **THEN** `File::putContent()` MUST be called with the new content
@@ -734,27 +816,32 @@ is a facade over `FolderManagementHandler`.
   caller can set the folder ID and persist the object in a single save.
 
 #### Scenario: Register and object dispatch to their own provisioning paths
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a `Register` and an `ObjectEntity`
 - **WHEN** `createEntityFolder()` is called with each in turn
 - **THEN** the `Register` MUST be routed to `createRegisterFolderById()` and the `ObjectEntity` to `createObjectFolderById()`
 
 #### Scenario: A folder access denial is not swallowed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `createObjectFolderById()` throws `FolderAccessDeniedException`
 - **WHEN** `createEntityFolder()` handles it
 - **THEN** the exception MUST propagate unchanged
 - **AND** the method MUST NOT return `null`
 
 #### Scenario: Any other provisioning failure degrades to null
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the underlying provisioning throws a generic `Exception`
 - **WHEN** `createEntityFolder()` handles it
 - **THEN** the failure MUST be logged and `null` MUST be returned
 
 #### Scenario: Creating an existing folder returns the existing node
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a folder already exists at `$folderPath`
 - **WHEN** `createFolder($folderPath)` is called
 - **THEN** the existing folder node MUST be returned and MUST NOT be replaced
 
 #### Scenario: Folder ID is returned without mutating the entity
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `ObjectEntity` with no folder yet
 - **WHEN** `createObjectFolderWithoutUpdate()` provisions its folder
 - **THEN** the new folder ID MUST be returned
@@ -795,12 +882,12 @@ Listing or reading the files of an object SHALL NOT run save-time logic on that 
 - @e2e exclude {backend read path with no OpenRegister UI; PHPUnit drives the real handler with a fake root in FolderManagementHandlerObjectFolderBookkeepingTest}
 
 #### Scenario: A legacy folder path is replaced without a save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object whose folder field holds a legacy path instead of a node id
 - **WHEN** the object's files are listed
 - **THEN** the path is replaced by the new folder id, only while it is still the stored value
 - **AND** the object is not saved
-- @e2e exclude {legacy data shape, covered by PHPUnit in FolderManagementHandlerObjectFolderBookkeepingTest}
 
 ### Requirement: An app-imported register has its Files folder when the import returns (REQ-RFAI-001)
 
@@ -815,19 +902,19 @@ When an app configuration import (`ConfigurationService::importFromApp()`) creat
 - @e2e exclude {backend provisioning during app install with no OpenRegister UI; covered by PHPUnit on ImportHandler::importFromApp and RegisterFolderProvisioner}
 
 #### Scenario: Re-importing leaves an existing folder alone
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a register whose recorded folder still resolves
 - **WHEN** the app import runs again
 - **THEN** no new folder is created and the recorded folder id is unchanged
-- @e2e exclude {backend idempotency, covered by PHPUnit}
 
 #### Scenario: A folder that cannot be made does not fail the import
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an app import whose folder provisioning fails for a register
 - **WHEN** the import runs
 - **THEN** the import still returns its result
 - **AND** the failure is logged with the register id
-- @e2e exclude {failure injection is a unit concern, covered by PHPUnit}
 
 ### Requirement: A repair step provisions folders for registers imported earlier (REQ-RFAI-002)
 
@@ -842,11 +929,11 @@ A post-migration repair step SHALL ensure a Files folder for every register on t
 - @e2e exclude {runs from occ upgrade; covered by PHPUnit on CreateMissingRegisterFolders}
 
 #### Scenario: The repair step skips when its services are unavailable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a container that cannot build the register mapper or the provisioner
 - **WHEN** the repair step runs
 - **THEN** it reports that it skipped and does not throw
-- @e2e exclude {container failure, covered by PHPUnit}
 
 ### Requirement: A register's folder is created on its first upload, by whoever uploads (REQ-RFFU-001)
 
@@ -863,12 +950,12 @@ When a file is added to an object whose register has no folder yet, the system S
 - @e2e exclude {backend folder provisioning with no OpenRegister UI; PHPUnit drives it with a fake root, and portaliq's portal-document-download e2e runs it live once its exclusion is lifted}
 
 #### Scenario: A second upload reuses the recorded folder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a register whose folder was created and recorded by an earlier upload
 - **WHEN** a file is added to another object in that register
 - **THEN** no new register folder is created
 - **AND** the recorded folder id is not written again
-- @e2e exclude {backend folder reuse, covered by PHPUnit with a fake root}
 
 #### Scenario: Two first uploads racing share one folder
 
@@ -883,21 +970,21 @@ When a file is added to an object whose register has no folder yet, the system S
 Recording the folder id SHALL change only the register's folder field, on the register the upload resolved. It SHALL NOT change any other field, SHALL NOT change the register's version, and SHALL NOT dispatch a register-updated event, so no activity entry, webhook or notification says the register was edited. It SHALL only take effect while the stored folder field is still empty or holds the value read before the folder was made, so it never overwrites a folder id another request recorded first.
 
 #### Scenario: Only the folder field is written, and no update event fires
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a register with no folder
 - **WHEN** its folder id is recorded
 - **THEN** only the folder field of that register changes
 - **AND** no register-updated event is dispatched
-- @e2e exclude {write shape and event absence, covered by PHPUnit}
 
 #### Scenario: A folder id recorded by another request is left alone
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a request that read the register while it had no folder
 - **AND** another request recorded a folder id since
 - **WHEN** this request records its folder id
 - **THEN** the stored folder id stays the one the other request recorded
 - **AND** this request's upload still succeeds
-- @e2e exclude {compare-and-set write, covered by PHPUnit}
 
 ### Requirement: A file link points at the host the visitor used
 
@@ -911,18 +998,18 @@ base. The address SHALL NOT take its host from an entry of `trusted_domains`,
 and the order of that list SHALL NOT change any address.
 
 #### Scenario: a visitor on localhost gets a localhost link
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance whose `trusted_domains` are `localhost` and `nextcloud`
 - **WHEN** a visitor on `http://localhost:8080` asks for the share link of token `abc123`
 - **THEN** the link is `http://localhost:8080/index.php/s/abc123`
-- @e2e exclude {host resolution is unit-tested in tests/Unit/Service/File/ShareUrlBuilderTest.php; e2e runs on one host}
 
 #### Scenario: a visitor on the public host gets that host
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance that answers on `zuiddrecht.nl` and `cloud.zuiddrecht.nl`, with `overwrite.cli.url` set to `https://cloud.zuiddrecht.nl`
 - **WHEN** a visitor on `https://zuiddrecht.nl` asks for the share link of token `abc123`
 - **THEN** the link is `https://zuiddrecht.nl/index.php/s/abc123`
-- @e2e exclude {host resolution is unit-tested in tests/Unit/Service/File/ShareUrlBuilderTest.php; e2e runs on one host}
 
 #### Scenario: without a request the link uses the CLI URL
 
@@ -932,37 +1019,37 @@ and the order of that list SHALL NOT change any address.
 - @e2e exclude {no browser takes part in a cron run; unit-tested in tests/Unit/Service/File/ShareUrlBuilderTest.php}
 
 #### Scenario: the order of trusted domains is irrelevant
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** any order of `trusted_domains`, including an empty list or a single entry
 - **WHEN** a visitor on `http://localhost:8080` asks for the share link of token `abc123`
 - **THEN** the link is `http://localhost:8080/index.php/s/abc123` every time
-- @e2e exclude {configuration permutations are unit-tested in tests/Unit/Service/File/ShareUrlBuilderTest.php}
 
 ### Requirement: A schema can grant file rights apart from object rights
 
 The permission catalogue SHALL publish `readFiles`, `addFiles` and `deleteFiles`, and the matrix SHALL accept them. When an effective authorization block names any of them, file actions on an object SHALL require `read` on the object and the file verb of the action (design D-4). When a block names none of them, file actions SHALL follow the object rule as before.
 
 #### Scenario: a reader of files cannot add one
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** schema `case` whose authorization grants group `inspectors` `read` and `readFiles`
 - **WHEN** a member of `inspectors` lists a case's files and then uploads one
 - **THEN** the list answers 200 with the files
 - **AND** the upload answers 403
-- @e2e exclude {covered by PHPUnit through FilesController with a real PermissionHandler}
 
 #### Scenario: adding is not deleting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** group `intakers` with `read`, `readFiles` and `addFiles`
 - **WHEN** a member uploads a file and then deletes it
 - **THEN** the upload succeeds and the delete answers 403
-- @e2e exclude {covered by PHPUnit through FilesController}
 
 #### Scenario: a schema without file verbs keeps today's rule
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema granting `read` and `update` and no file verb
 - **WHEN** a member with `update` uploads a file
 - **THEN** the upload succeeds as it does today
-- @e2e exclude {covered by the existing object-files-follow-object-access tests}
 
 ### Requirement: A file in an object's folder can carry a read restriction (REQ-PFRR-001)
 
@@ -973,15 +1060,18 @@ non-empty reason; the service SHALL record who set it and when. `restrictionOf(f
 restriction or null.
 
 #### Scenario: A restriction is stored with who and when
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `pieter` is signed in
 - **WHEN** an app restricts file 42 to user `pieter` and group `woo-team` with reason "Commercially sensitive prices"
 - **THEN** `restrictionOf(42)` answers users `[pieter]`, groups `[woo-team]`, that reason, `setBy` `pieter` and the time
 
 #### Scenario: A restriction without principals or reason is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an app restricts a file with no users and no groups, or with an empty reason
 - **THEN** the service throws `InvalidArgumentException` and stores nothing
 
 #### Scenario: Lifting answers what was there
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an app lifts the restriction of file 42
 - **THEN** the stored restriction is removed and the previous one is returned
 
@@ -993,21 +1083,25 @@ by a listener of `FileRestrictionAdmitEvent`. It SHALL answer false for an anony
 cannot be read.
 
 #### Scenario: A caller not listed is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is restricted to user `pieter` and group `woo-team`
 - **WHEN** user `anna`, in neither, asks
 - **THEN** the guard answers false
 
 #### Scenario: A listed user, a group member and an admin are admitted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 is restricted to user `pieter` and group `woo-team`
 - **WHEN** `pieter`, a member of `woo-team`, or a member of `admin` asks
 - **THEN** the guard answers true
 
 #### Scenario: An app admits a caller through the event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** file 42 is restricted and `anna` is not listed
 - **WHEN** a listener of `FileRestrictionAdmitEvent` admits `anna` for file 42
 - **THEN** the guard answers true for `anna`
 
 #### Scenario: A lookup failure refuses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** reading the restriction throws
 - **THEN** the guard answers false
 
@@ -1018,47 +1112,58 @@ returns the file. A refused file SHALL be absent from a listing and SHALL answer
 caller cannot tell a restricted file from a missing one.
 
 #### Scenario: The object folder listing leaves the file out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a case folder holding `Offerte.pdf` (restricted) and `Brief.pdf`
 - **WHEN** a reader of the case who is not admitted lists the folder
 - **THEN** the listing holds `Brief.pdf` only
 
 #### Scenario: A rename or delete through the folder browser answers 404
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** that reader renames or deletes `Offerte.pdf` by node id
 - **THEN** the browser throws NotFoundException (404)
 
 #### Scenario: The files list leaves the file out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** that reader asks `GET /api/objects/{r}/{s}/{id}/files`
 - **THEN** the restricted file is not in the result
 
 #### Scenario: A per-file endpoint answers 404
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** that reader asks show, preview, versions, Office or any other per-file endpoint for the restricted file
 - **THEN** the answer is 404
 
 #### Scenario: Download by file id answers 404
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** that reader asks `GET /api/files/{fileId}/download` for the restricted file
 - **THEN** the answer is 404
 
 #### Scenario: The ZIP download leaves the file out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** that reader downloads the object's files as a ZIP
 - **THEN** the restricted file is not in the archive
 
 #### Scenario: Search leaves the file out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a file search hit points at the restricted file
 - **THEN** `FileReadScope` drops it for that reader
 
 #### Scenario: The integration files leaf leaves the file out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the files integration provider lists the object's files for that reader
 - **THEN** the restricted file is not in the rows
 
 #### Scenario: The rendered object leaves the file out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** that reader reads the object with its files, or a file-typed property names the restricted file
 - **THEN** `@self.files` does not hold it and the property does not hydrate it
 
 #### Scenario: An access link never describes it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an access link to the object names the restricted file
 - **THEN** no file descriptor is returned
 
 #### Scenario: An admitted reader sees and opens the file on every path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a listed user does any of the above
 - **THEN** the file is listed and returned as it is today
 
@@ -1069,11 +1174,13 @@ while the restriction exists. Native Nextcloud paths (Files, WebDAV, `/f/<id>`, 
 guarantee; an object folder whose files may be restricted SHALL NOT be shared natively.
 
 #### Scenario: Restricting revokes the public link
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** file 42 has a public link
 - **WHEN** it is restricted
 - **THEN** the public link share is deleted
 
 #### Scenario: Publishing a restricted file is refused
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a caller publishes file 42 while it is restricted
 - **THEN** the publish throws and no share is created
 
@@ -1082,6 +1189,7 @@ guarantee; an object folder whose files may be restricted SHALL NOT be shared na
 The `file.downloaded` audit row SHALL carry the file's name in its data (`fileName`) beside its id.
 
 #### Scenario: A medical report is opened
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a reader opens "Medisch verslag.pdf" on a case
 - **THEN** the case's audit trail has a `file.downloaded` row whose `changed.data.fileName` is "Medisch verslag.pdf"
@@ -1114,27 +1222,30 @@ return that checksum, and a fixity check MUST report a mismatch when the content
 longer matches it.
 
 #### Scenario: an uploaded file can be proven unchanged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a user uploads a file to a record and later asks for a fixity check on it
 - **THEN** the file metadata carries the SHA-256 computed at upload, and the check reports the file as unchanged
-- @e2e exclude {backend file pipeline, covered by unit tests in tasks 3.1 and 3.2}
 
 ### Requirement: A file property refuses a file outside its declared types or size
 
 A file property MAY declare the file types it accepts and a largest size. The system MUST refuse an upload to that property whose type is not on the list or whose size is above the limit, before the file is stored, with a message that names the property and the types it accepts or the limit. A property without a list or a limit accepts any type and size the instance allows, apart from executables.
 
 #### Scenario: A file of the wrong type is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose property `bijlage` accepts only `application/pdf`
 - **WHEN** a user saves an object with a PNG image in `bijlage`
 - **THEN** the save is refused with a message that names `bijlage`, the type `image/png` and the accepted type `application/pdf`
 - **AND** no file is stored
 
 #### Scenario: A file above the size limit is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same property with a largest size of 5 MB
 - **WHEN** a user saves an object with a 12 MB PDF in `bijlage`
 - **THEN** the save is refused with a message that names the limit and the file's size
 
 #### Scenario: A property without a list accepts any safe file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a file property that declares no types and no size
 - **WHEN** a user saves an object with a spreadsheet in it
 - **THEN** the file is stored
@@ -1153,14 +1264,12 @@ an uploaded file would be.
 - **GIVEN** a user who may write objects of schema `case` and a file in their Files
 - **WHEN** they run "Add to object" on the file and pick a case by its title
 - **THEN** the file appears on the case's files leaf and an audit entry names the user and the file
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/files-leaf-save-to-object.spec.ts when the plugin ships}
 
 #### Scenario: the picker offers only writable objects
 
 - **GIVEN** a user with read scope on register `archive` and write scope on register `cases`
 - **WHEN** they open the picker
 - **THEN** objects of `archive` are absent from the results
-- @e2e exclude {the writable filter is the RBAC layer's and is covered by unit tests}
 
 ### Requirement: A Talk action saves a conversation to a register object
 
@@ -1169,11 +1278,11 @@ object", that exports the conversation's messages as a text file and attaches
 that file to the chosen object through the same pipeline as the Files action.
 
 #### Scenario: a chat becomes a file on the object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Talk conversation with three messages and a user who may write to schema `case`
 - **WHEN** they run "Save chat to object" and pick a case
 - **THEN** a text file holding the three messages with their authors and times appears on the case's files leaf
-- @e2e exclude {Talk is not installed on the CI instance; covered by a unit test on the exporter and a manual check}
 
 ### Requirement: A reader can browse an object's folder without a share that outlives the read rule
 
@@ -1192,6 +1301,7 @@ the reader after the rule that admitted them stops doing so.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: access ends on the next request
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `bea` could browse the case folder
 - **WHEN** the rule that admitted her no longer does
@@ -1199,6 +1309,7 @@ the reader after the rule that admitted them stops doing so.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: no mirror share
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** any reader listing any object's folder
 - **WHEN** the listing answers
@@ -1219,6 +1330,7 @@ backslash or a NUL SHALL be refused with 400 before any lookup, and a `path` tha
 is not a folder of the object SHALL answer 404.
 
 #### Scenario: a reader lists a subfolder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a case whose folder holds a file and a subfolder `Bijlagen` with one file, and `bea` may read but not update the case
 - **WHEN** `bea` lists the folder, then lists `path=Bijlagen`
@@ -1226,6 +1338,7 @@ is not a folder of the object SHALL answer 404.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a person who may not read the case gets 404
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user who may not read the case
 - **WHEN** they list its folder or any subfolder
@@ -1233,6 +1346,7 @@ is not a folder of the object SHALL answer 404.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a path cannot leave the object folder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reader of the case
 - **WHEN** they list `path=../<another object>` or `path=Bijlagen/../..`
@@ -1259,6 +1373,7 @@ by someone else SHALL answer 409.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a reader may not change the folder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `bea` may read but not update the case
 - **WHEN** she creates a folder, uploads a file, renames or deletes a node
@@ -1266,6 +1381,7 @@ by someone else SHALL answer 409.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a taken name is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the case folder holds `Bijlagen`
 - **WHEN** an updater creates another folder `Bijlagen` or renames a file to `Bijlagen`
@@ -1273,6 +1389,7 @@ by someone else SHALL answer 409.
 - @e2e tests/e2e/ci/object-folder-browser.spec.ts
 
 #### Scenario: a node of another object is not reachable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an updater of case A and the id of a file in case B's folder
 - **WHEN** they rename or delete that id through case A
@@ -1311,14 +1428,14 @@ When a write has no Nextcloud user (a token-authorised anonymous caller), openre
 When a file is added to an object through the files API (`files#create` with content or with a `source` URL, and `files#createMultipart`), OpenRegister MUST dispatch `OCA\OpenRegister\Event\FileAddedEvent` after the file is stored, once per stored file, carrying the object uuid, the file id and the data `fileName`, `register` and `schema`. A listener that throws MUST NOT fail the add or change its answer. A failed add MUST NOT dispatch.
 
 #### Scenario: Posting a file dispatches the event
-<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testCreatingAFileDispatchesFileAdded, which fails on main because no event is dispatched. -->
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an object `obj-1` in register 5, schema 9
 - **WHEN** `besluit.pdf` is posted to its files
 - **THEN** one `FileAddedEvent` is dispatched after the add, with object `obj-1`, the new file id and data `{fileName: besluit.pdf, register: 5, schema: 9}`
 
 #### Scenario: A multipart upload dispatches per file
-<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testEveryUploadedFileDispatchesFileAdded. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** two files are uploaded in one multipart request
 - **THEN** two `FileAddedEvent`s are dispatched, each after its own add
@@ -1335,20 +1452,21 @@ When a file is added to an object through the files API (`files#create` with con
 The setting `textExtraction.maxBytes` (default 104857600, the 100 MB of today's unread `maxFileSizeMB`) SHALL be returned by `GET /api/settings/files` and shown on the file configuration page. `TextExtractionService::extractFile()` SHALL compare the file size to it before reading content. A file above it SHALL NOT be read; it SHALL get the metadata chunk only, an extraction status `skipped-too-large` with the ceiling that applied, and SHALL remain findable through file search by name and by its object's metadata. Every search hit and every `GET /api/files/{fileId}/extraction-status` response for such a file SHALL carry `textSearched: false`.
 
 #### Scenario: a large scan is findable by its name, and says it was not text-searched
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `textExtraction.maxBytes` of 50 MB and a 300 MB PDF `raadsdossier-2024.pdf` attached to an object
 - **WHEN** extraction runs and an officer searches files for `raadsdossier`
 - **THEN** the file is in the results with `textSearched: false`
 - **AND** its extraction status reads `skipped-too-large` with the 50 MB ceiling
 
 #### Scenario: the ceiling is stated
-<!-- @e2e exclude Settings read; covered by PHPUnit FileSettingsCeilingTest::testTheCeilingIsReturnedAndMigrated. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an instance upgraded with `maxFileSizeMB` 100
 - **WHEN** a caller reads `GET /api/settings/files`
 - **THEN** the body holds `textExtraction.maxBytes` 104857600, and `maxFileSize` and `maxFileSizeMB` are gone
 
 #### Scenario: content of a file over the ceiling is never read
-<!-- @e2e exclude Covered by PHPUnit ExtractionCeilingTest::testAFileOverTheCeilingIsNotOpened with a File double whose getContent fails the test. -->
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file one byte over the ceiling
 - **WHEN** `extractFile()` runs
@@ -1359,20 +1477,21 @@ The setting `textExtraction.maxBytes` (default 104857600, the 100 MB of today's 
 `POST /api/objects/{register}/{schema}/{id}/uploads` with `{name, size, sha256}` SHALL open an upload session after the same object access check as a file upload, and SHALL answer `{uploadId, partSize, partCount, parts: [{n, start, end}], expiresAt}`, with `partSize` from `upload.partSizeBytes` (default 10485760). `PUT .../uploads/{uploadId}/parts/{n}` SHALL store part n and SHALL refuse with 400 a part whose byte length differs from its stated range. A session SHALL be usable only by the user who opened it. Parts SHALL be stored in the app's data store, not in the object's folder.
 
 #### Scenario: an integrator uploads a 95 MB mail export in parts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object the integrator may update and `upload.partSizeBytes` 10 MiB
 - **WHEN** it opens a session for a 95 MB file
 - **THEN** the answer states ten parts with their byte ranges, the last one shorter
 - **AND** ten `PUT` requests with those ranges are each accepted
 
 #### Scenario: a wrongly sized part is refused
-<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAPartOfTheWrongLengthIsRefused. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an open session whose part 3 spans 10485760 bytes
 - **WHEN** a part 3 of 9000000 bytes is sent
 - **THEN** the response is 400 naming the expected length and nothing is stored
 
 #### Scenario: another user cannot write into the session
-<!-- @e2e exclude Covered by PHPUnit ChunkedUploadControllerTest::testAnotherUserGets404OnTheSession. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a session opened by user A
 - **WHEN** user B sends a part for it
@@ -1383,13 +1502,14 @@ The setting `textExtraction.maxBytes` (default 104857600, the 100 MB of today's 
 `GET .../uploads/{uploadId}` SHALL return `received`, `missing` and `complete`. `POST .../uploads/{uploadId}/complete` SHALL refuse with 409, naming the missing parts or the mismatch, when any part is missing, the assembled size differs from the declared size or the SHA-256 differs; it SHALL then create no file. On success it SHALL run the shared upload checks on the assembled bytes, create the file through the same path as `files#create`, delete the parts and return the file. An unfinished session SHALL be removed after `upload.sessionTtl` (default `PT24H`) by a background job.
 
 #### Scenario: a broken connection resumes from the last received part
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a ten part upload whose connection broke after part 6
 - **WHEN** the client reads the session
 - **THEN** it reads parts 1 to 6 received, 7 to 10 missing and `complete: false`
 - **AND** after sending 7 to 10 and completing, the file is on the object with the declared SHA-256
 
 #### Scenario: a mismatched checksum creates nothing
-<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAChecksumMismatchCreatesNoFile. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** all parts received but one part's bytes altered in transit
 - **WHEN** the client completes
@@ -1418,7 +1538,7 @@ root that already holds managed folders of another installation SHALL be refused
 - **THEN** the register and object folders SHALL be created under `Documents` and the file's bytes SHALL be on the mount's storage
 
 #### Scenario: Unset means today's behaviour
-<!-- @e2e exclude Unit level: DocumentStoreTest asserts the default; every existing upload e2e test already runs on it. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** no `document_store_root` set
 - **WHEN** a file is uploaded
 - **THEN** it SHALL land under `Open Registers` as it does today
@@ -1449,7 +1569,7 @@ No code in `lib/` that reads or writes a managed file SHALL use a local filesyst
 configuration cache's `appdata_openregister` path is the one named exception, because it holds no documents.
 
 #### Scenario: A local path shortcut is caught
-<!-- @e2e exclude Static check: DocumentBytePathTest scans lib/; there is no runtime behaviour to drive. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a change that reads a managed file with `getLocalFile()`
 - **WHEN** the unit suite runs
 - **THEN** `DocumentBytePathTest` SHALL fail naming the file and line
@@ -1479,13 +1599,13 @@ only when every file in it maps to a verified copy, and SHALL otherwise delete n
 - **THEN** the register SHALL NOT be switched, every reference SHALL still point at the old ids, the old tree SHALL be untouched, and the report SHALL name that file
 
 #### Scenario: A password-protected publication stops its register
-<!-- @e2e exclude Unit level: DocumentStoreMoveTest with a password-protected share double; the outcome is a refusal in the command report. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register with a file published through a password-protected link share
 - **WHEN** the move runs
 - **THEN** that register SHALL NOT be switched and the report SHALL name the file and the reason
 
 #### Scenario: Uploads wait while a register moves
-<!-- @e2e exclude Unit level: FilesControllerMoveGuardTest drives the controller with the move flag set; holding a move open during a browser test is not reproducible. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register being moved
 - **WHEN** an integrator posts a file to one of its objects
 - **THEN** the response SHALL be 503 with error `document-store-move` and nothing SHALL be written, and a read of an existing file SHALL still return its bytes
@@ -1519,96 +1639,96 @@ The system SHALL create every register folder and every object folder it manages
 - @e2e exclude {backend storage placement with no UI of its own; covered by PHPUnit against a real FolderManagementHandler with a fake root}
 
 #### Scenario: The saving account holds no private copy
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `of-intake` saved a submission with two attachments
 - **WHEN** the home of `of-intake` is listed over WebDAV
 - **THEN** it contains no `Open Registers` folder and no copy of either attachment
 - **AND** no share of the object folder names `of-intake`
-- @e2e exclude {WebDAV listing of another account's home; covered by an integration test on the Nextcloud test image}
 
 #### Scenario: A folder bound outside the managed tree keeps its owner
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** user `alice` binds an object to folder `42` in her own home with `@self.folder`
 - **WHEN** a file is added to that object
 - **THEN** the file is created in folder `42`, owned by `alice`
 - **AND** the `self-folder-access-control` rules still apply to the bind
-- @e2e exclude {bind path covered by the self-folder-access-control PHPUnit suite}
 
 ### Requirement: Reading an object's files follows the object's read rule (REQ-OFOA-002)
 
 Every file read of an object SHALL require read on that object, decided by the same rule that decides reading the object. File reads are: list, show, download, download by file id, preview, versions, ZIP export, extracted text and file search hits. A caller who may not read the object SHALL get HTTP 404 and SHALL receive no file content, no file metadata and no file count. After the check, the system SHALL read the file as the `openregister` account, so the caller needs no Nextcloud access to the file itself.
 
 #### Scenario: A handler group member reads the intake's attachments
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a submission saved by `of-intake` with two attachments
 - **AND** user `behandelaar` is a member of `openformulieren-behandelaars`, which the schema grants `read`
 - **WHEN** `behandelaar` lists the files of the submission
 - **THEN** the response lists both attachments
 - **AND** `behandelaar` can download each of them with its original bytes
-- @e2e exclude {needs two signed-in accounts and a configured intake schema; covered by an API test on the Nextcloud test image}
 
 #### Scenario: A user outside the authorized groups is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same submission
 - **AND** user `gewoon` is in no group the schema grants `read`, and is not the object's owner
 - **WHEN** `gewoon` lists the files of the submission
 - **THEN** the response is HTTP 404, as reading the object is
 - **AND** the response carries no file name, no file id and no file count
-- @e2e exclude {needs two signed-in accounts; covered by an API test on the Nextcloud test image}
 
 #### Scenario: A user outside the authorized groups cannot fetch a file by id
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same submission and user `gewoon`
 - **AND** `gewoon` knows the file id of one attachment
 - **WHEN** `gewoon` downloads that file id through the download-by-id endpoint
 - **THEN** the response is HTTP 404
 - **AND** no file content is returned
-- @e2e exclude {id-guessing path; covered by an API test on the Nextcloud test image}
 
 #### Scenario: An admin reads the attachments
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same submission
 - **AND** user `admin` is a member of the `admin` group
 - **WHEN** `admin` lists and downloads the files of the submission
 - **THEN** both attachments are listed and downloaded
-- @e2e exclude {admin read through the API; covered by an API test on the Nextcloud test image}
 
 #### Scenario: The saving account reads through the object rule
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same submission, owned by `of-intake`
 - **WHEN** `of-intake` lists the files of the submission
 - **THEN** both attachments are listed, because the owner rule lets `of-intake` read its own object
 - **AND** the files are read from the `openregister` account's home, not from the home of `of-intake`
-- @e2e exclude {owner-rule read through the API; covered by an API test on the Nextcloud test image}
 
 #### Scenario: File search shows hits only on readable objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** text extracted from an attachment of the submission
 - **WHEN** `behandelaar` and `gewoon` each search for a word in that text
 - **THEN** `behandelaar` gets the hit
 - **AND** `gewoon` does not
-- @e2e exclude {search scope filter; covered by PHPUnit on FileReadScope with real PermissionHandler decisions}
 
 ### Requirement: Changing an object's files follows the object's update rule (REQ-OFOA-003)
 
 Every change to an object's files SHALL require update on that object, decided by the same rule that decides updating the object. Changes are: create, save, multipart upload, update, rename, labels, metadata, lock, unlock, restore a version, batch and delete. A caller who may read the object but not update it SHALL get HTTP 403. Copying a file SHALL require read on the source object and update on the target object. Moving a file SHALL require update on both. After the check, the system SHALL write the file as the `openregister` account.
 
 #### Scenario: A handler copies the intake's attachments to the case
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a submission saved by `of-intake` with two attachments
 - **AND** a case object that `behandelaar` may update
 - **WHEN** the handoff copies both attachments from the submission to the case, acting as `behandelaar`
 - **THEN** both copies exist in the case's folder in the `openregister` account's home
 - **AND** each attachment is marked `copiedToCase: true`
-- @e2e exclude {integriq handoff path; covered by an integration test on the Nextcloud test image with integriq installed}
 
 #### Scenario: A reader who may not update cannot add a file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object that user `lezer` may read but not update
 - **WHEN** `lezer` uploads a file to it
 - **THEN** the response is HTTP 403
 - **AND** no file is created
-- @e2e exclude {needs a read-only account; covered by an API test on the Nextcloud test image}
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
@@ -1666,21 +1786,21 @@ On upgrade the system SHALL move every managed register and object folder that s
 - @e2e exclude {internal path rule; covered by PHPUnit on FolderManagementHandler and the repair step}
 
 #### Scenario: Migration on S3 primary storage moves the files and keeps their ids
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance whose primary storage is S3
 - **AND** managed folders sit in people's homes
 - **WHEN** the migration step runs
 - **THEN** every managed folder moves into the `openregister` account's home
 - **AND** every moved file keeps its file id
-- @e2e exclude {storage backend; covered by PHPUnit on ObjectFileMigration with an object-store double, live check in tasks 2.1}
 
 #### Scenario: Migration with server-side encryption on moves the files
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance with server-side encryption on
 - **AND** managed folders sit in people's homes
 - **WHEN** the migration step runs
 - **THEN** the files move into the `openregister` account's home, re-encrypted for that account, and keep their file ids
-- @e2e exclude {encryption backend; covered by PHPUnit on ObjectFileMigration, live check in tasks 2.1}
 
 #### Scenario: A storage that cannot be read refuses and explains
 
@@ -1703,11 +1823,11 @@ On upgrade the system SHALL move every managed register and object folder that s
 OpenRegister's audit trail SHALL record the acting person as the actor of every file action on an object, not the `openregister` account. The acting person is the session user, or the identity of an explicit run-as scope.
 
 #### Scenario: A handler's download is attributed to the handler
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `behandelaar` downloads an attachment of a submission
 - **WHEN** the audit trail of the submission is read
 - **THEN** the download entry names `behandelaar` as the actor
-- @e2e exclude {audit attribution; covered by PHPUnit on FileAuditHandler through the controller}
 
 ### Requirement: Nextcloud Office opens an object's document by the object rule (REQ-OFOA-006)
 
@@ -1721,7 +1841,6 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **THEN** `report.odt` keeps its file id and holds the new text
 - **AND** the file has one more version than before
 - **AND** the change is attributed to `behandelaar`
-- @e2e exclude {needs a Collabora server; covered by a live proof against Collabora CODE on the Nextcloud test image}
 
 #### Scenario: A read-only holder opens the document read-only
 
@@ -1730,7 +1849,6 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **WHEN** `lezer` opens `report.odt` in Office
 - **THEN** the document opens with write access off
 - **AND** a save attempt with that token is refused and the file does not change
-- @e2e exclude {needs a Collabora server; covered by an API test that drives the WOPI PutFile call with the issued token}
 
 #### Scenario: A person without access cannot open the document
 
@@ -1739,20 +1857,20 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **WHEN** `gewoon` asks to open `report.odt` in Office
 - **THEN** the response is HTTP 404
 - **AND** no WOPI token is created
-- @e2e exclude {token issuance refusal; covered by an API test on the Nextcloud test image}
 
 #### Scenario: Office is not installed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an instance without richdocuments enabled
 - **WHEN** a person who may read the case asks to open `report.odt` in Office
 - **THEN** the response is HTTP 409 with a message that Nextcloud Office is not available
-- @e2e exclude {integration absence; covered by PHPUnit on the Office service}
 
 ### Requirement: Every upload is scanned by files_antivirus, and without it nothing is accepted (REQ-UMS-001)
 
 Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before writing a file. When `files_antivirus` is not installed and enabled, or its scanner cannot be obtained, the upload SHALL be refused with 503 `{error: "malware-scan-unavailable", app: "files_antivirus"}` and nothing SHALL be written. A file whose scan reports infected SHALL be refused with 422 `{error: "malware-found", file, finding}` and nothing SHALL be written. A scan that errors or returns an unchecked status SHALL be refused like an unavailable scanner. A clean file SHALL carry `malwareScan` `{verdict: "clean", engine, scannedAt, members}` in its metadata. The scan state SHALL be returned by `GET /api/settings/files` and shown on the file configuration page.
 
 #### Scenario: an infected upload is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `files_antivirus` installed with a working scanner
 - **WHEN** an officer uploads the EICAR test file to a publication
 - **THEN** the upload is refused naming the file and the finding, and the publication has no new file
@@ -1763,14 +1881,14 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 - **THEN** the response is 503 naming `files_antivirus`, nothing is written, and the file configuration page says uploads are refused until it is installed
 
 #### Scenario: a clean file says it was scanned
-<!-- @e2e exclude Covered by PHPUnit MalwareScanGateTest::testACleanFileRecordsItsVerdict through FilesController::create. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a clean PDF
 - **WHEN** it is uploaded
 - **THEN** its metadata carries `malwareScan.verdict` `clean`, the engine and the moment
 
 #### Scenario: a scanner error is not a pass
-<!-- @e2e exclude Covered by PHPUnit MalwareScanGateTest::testAnUncheckedStatusIsRefused. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a scanner that returns an unchecked status
 - **WHEN** a file is uploaded
@@ -1781,12 +1899,13 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnumerator` and scan each member's bytes. An infected member SHALL refuse the archive naming the member path. A member the enumerator lists as refused, encrypted or over a bound SHALL refuse the archive naming the member and the reason. The recorded verdict SHALL list the number of members scanned.
 
 #### Scenario: malware hidden in a zip is found
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a zip holding a clean PDF and, one level down, a nested zip holding the EICAR file
 - **WHEN** it is uploaded to an object
 - **THEN** the upload is refused naming the nested member's path
 
 #### Scenario: an encrypted member cannot pass unscanned
-<!-- @e2e exclude Covered by PHPUnit MalwareScanArchiveTest::testAnEncryptedMemberRefusesTheArchive. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a zip with one password-protected member
 - **WHEN** it is uploaded
@@ -1797,26 +1916,27 @@ For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnu
 `POST /api/objects/{register}/{schema}/{id}/files` SHALL accept either `content` or `source: {url}`, and SHALL refuse a request with both or neither with 400. For `source.url` the server SHALL fetch the bytes through the shared fetcher behind `SecurityService::assertSafeFetchUrl()`, with redirects disabled, a 30 second timeout and the file size ceiling enforced while reading. The created file SHALL carry `sourceUrl`, `fetchedAt` and `sha256` in its metadata, and the object's audit trail SHALL record the fetch. The same object-level access check as a content upload SHALL apply.
 
 #### Scenario: an integrator hands over a decision by URL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object the caller may update and a public PDF at `https://example.org/besluit.pdf`
 - **WHEN** the caller posts `{name: "besluit.pdf", source: {url: "https://example.org/besluit.pdf"}}`
 - **THEN** the file is created with the fetched bytes, and its metadata carries the URL, the moment and the SHA-256
 
 #### Scenario: an internal address is refused
-<!-- @e2e exclude SSRF guard; covered by PHPUnit FilesCreateFromUrlTest::testAPrivateAddressIsRefused. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `source.url` `http://169.254.169.254/latest/meta-data`
 - **WHEN** the caller posts it
 - **THEN** the response is 422 naming the refused address and no file is created
 
 #### Scenario: a redirect is not followed
-<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testARedirectIsNotFollowed with a stub HTTP client. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a URL that answers 302 to an internal address
 - **WHEN** the caller posts it
 - **THEN** the response is 422 and no second request is made
 
 #### Scenario: content and source together are ambiguous
-<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testContentAndSourceTogetherAreRefused. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a body with both `content` and `source`
 - **WHEN** it is posted
@@ -1827,7 +1947,7 @@ For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnu
 A fetch that times out, answers outside 2xx, exceeds the size ceiling or returns an empty body SHALL create no file and SHALL return 422 with `reason` (`timeout`, `status`, `too-large`, `empty`, `refused-address`). Fetched bytes SHALL pass the same upload checks as uploaded content before the file is written.
 
 #### Scenario: an oversized file is stopped while streaming
-<!-- @e2e exclude Covered by PHPUnit FilesCreateFromUrlTest::testTheCeilingStopsTheReadNotTheWrite. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a URL serving more bytes than the file size ceiling
 - **WHEN** it is fetched
@@ -1838,13 +1958,14 @@ A fetch that times out, answers outside 2xx, exceeds the size ceiling or returns
 When a file becomes public, through `FilePublishingHandler::publishFile()` or the opening of its publication window, OpenRegister SHALL compute its SHA-256 by streaming, SHALL store `file_id`, `sha256`, `size`, `etag` and `published_at` in `openregister_file_digests` and `published.sha256` in the file's metadata, and SHALL write an audit row with action `file.published` carrying the file id, the object uuid, the digest and the size through the sealing insert path. If the digest or the audit row cannot be written, the file SHALL NOT be made public. Unpublishing SHALL close the record; publishing again SHALL create a new one.
 
 #### Scenario: publishing seals the file's digest
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a decision PDF attached to a publication
 - **WHEN** an officer publishes it
 - **THEN** the file API returns `published.sha256` equal to the SHA-256 of the bytes, and the audit trail holds a `file.published` row with that digest
 - **AND** `GET /api/audit-trails/verify` reports the chain valid
 
 #### Scenario: no seal, no publication
-<!-- @e2e exclude Failure path; covered by PHPUnit PublishedDigestTest::testAFailedAuditWriteKeepsTheFilePrivate. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an audit insert that fails
 - **WHEN** the file is published
@@ -1855,19 +1976,19 @@ When a file becomes public, through `FilePublishingHandler::publishFile()` or th
 A public download SHALL send `Repr-Digest` with the recorded digest. When the file's etag or size differs from the record the digest SHALL be recomputed; a mismatch SHALL refuse the public download with 409, SHALL write an audit row `file.digest-mismatch`, and SHALL raise an operations alert. A nightly job SHALL recompute every public file's digest and report mismatches on the operations console. `GET /api/files/{fileId}/digest/verify`, for any caller who may read the file, SHALL return `{recorded, current, verdict: "identical"|"changed", auditRow: {uuid, hash, previousHash}}`.
 
 #### Scenario: a citizen proves the file is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file published a year ago
 - **WHEN** someone who downloaded it calls its verify endpoint
 - **THEN** the answer is `identical` with the recorded digest and the sealed audit row
 
 #### Scenario: a file changed behind the publication is not served
-<!-- @e2e exclude Covered by PHPUnit PublishedDigestReadTest::testAChangedFileIsRefusedAndAlerted, writing new bytes through the Node API behind the share. -->
 
 - **GIVEN** a published file whose bytes were replaced in Nextcloud Files
 - **WHEN** a visitor downloads it through the public share
 - **THEN** the download is refused, a `file.digest-mismatch` audit row is written and the operations console shows the alert
 
 #### Scenario: the public listing shows the digest
-<!-- @e2e exclude Covered by PHPUnit PublishedDigestApiTest::testListingsCarryTheDigest. -->
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a published file
 - **WHEN** a client lists the object's files or reads a public file listing
@@ -1895,21 +2016,21 @@ refuse the share, and SHALL remove an existing one
 at the next reconcile, with the reason logged (#4473).
 
 #### Scenario: an open register is shared read only
-<!-- @e2e exclude Files app share, not an OpenRegister screen; covered by PHPUnit RegisterFilesShareTest::testACoveredSettingCreatesOneShare and the live check in the archived change register-files-in-the-files-app 4.1. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a register whose schemas grant `read` to `authenticated`, and multitenancy off
 - **WHEN** an admin sets `filesShare` to `{ "group": "team", "permission": "read" }`
 - **THEN** the members of `team` see the register folder in their Files app, read only
 
 #### Scenario: a conditional rule refuses the share
-<!-- @e2e exclude Covered by PHPUnit RegisterFilesSharePolicyTest::testAnythingLessRefusesTheShare and RegisterFilesShareTest::testANarrowedRuleRemovesTheShare. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema of the register whose `read` rule for `team` carries a `match` condition
 - **WHEN** the share is switched on or reconciled
 - **THEN** no share exists and the refusal names the schema and the rule
 
 #### Scenario: switching off removes only OpenRegister's share
-<!-- @e2e exclude Covered by PHPUnit RegisterFilesShareTest::testSwitchingOffRemovesOurShare. -->
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a register shared with `team` and a user share an admin made by hand on the same folder
 - **WHEN** the setting is removed

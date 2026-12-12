@@ -48,7 +48,6 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntryOptions
  */
 class RetentionControllerDestructionListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/retention-destruction-list-golden.json';
