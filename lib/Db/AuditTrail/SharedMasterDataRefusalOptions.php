@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditTrail;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+
 /**
  * The optional parts of a shared-master-data refusal: context, target and actor.
  */
