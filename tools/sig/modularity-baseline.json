@@ -366,6 +366,7 @@
   "lib/Formats/LicensePlateNlFormat.php",
   "lib/Formats/RecurrenceWindow.php",
   "lib/Formats/UuidFormat.php",
+  "lib/Kernel/Compat/DirectServiceAliases.php",
   "lib/Kernel/Compat/ImplementationForm.php",
   "lib/Kernel/Contracts/AccessLinkInterface.php",
   "lib/Kernel/Contracts/AccessLinkNamesInterface.php",
@@ -1286,14 +1287,14 @@
  ],
  "exposed_loc": {
   "Compliance": 2251,
-  "Configuration": 540,
-  "Core": 24623,
-  "Files": 279,
-  "Integrations": 3123,
-  "Kernel": 11749,
+  "Configuration": 541,
+  "Core": 24686,
+  "Files": 280,
+  "Integrations": 3124,
+  "Kernel": 11767,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 693,
+  "Processes": 694,
   "Search": 402
  },
  "kernel_files": [
@@ -1549,6 +1550,7 @@
   "lib/Formats/UserFormat.php",
   "lib/Formats/UuidFormat.php",
   "lib/Formats/WebsiteFormat.php",
+  "lib/Kernel/Compat/DirectServiceAliases.php",
   "lib/Kernel/Compat/ImplementationForm.php",
   "lib/Kernel/Contracts/AccessLinkInterface.php",
   "lib/Kernel/Contracts/AccessLinkNamesInterface.php",
@@ -1916,7 +1918,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13845,
- "total_loc": 554548,
+ "kernel_loc": 13863,
+ "total_loc": 554785,
  "violation_degree": 0.0039
 }
