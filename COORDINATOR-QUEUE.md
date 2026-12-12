@@ -13372,3 +13372,4 @@ NOTE (widget-kit-6) for decidiq lanes: schema titles in lib/Settings/decidesk_re
 - 2026-12-12T11:18Z or-unit-U01 size-service: PR 14973 files FlowTriggerService, ObjectReadNode, HarvestPipelineService php size>15 24.860% -> 24.770% (>30 4.771% -> 4.732%), the three files 447 -> 0 lines above 15 [skip ci]
 - 2026-12-12T11:20Z or-unit-U11 complexity: PR 14974 files MagicRbacHandler.php TimelineEntriesController.php ReadRuleResolver.php php complexity>5 10.052% -> 10.017%, >10 0.35% -> 0.34% [skip ci]
 - 2026-12-12T11:21Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files: FormSubmitService, FormSubmitter, FormWriteContext, OwnedDraft) [skip ci]
+- 2026-12-12T11:21Z or-unit-U11 complexity: PR 14976 files lib/Service/Config/GitHubRepoRead.php lib/Service/Export/DocumentStyleReader.php lib/Service/Search/ObjectSearchResultFormatter.php php complexity>5 10.052% -> 10.011%; merged main into PR 14871 (lander conflict) [skip ci]
