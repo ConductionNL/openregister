@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerResolutionTest extends TestCase {
 
 	private static function region(): ImageRegion {

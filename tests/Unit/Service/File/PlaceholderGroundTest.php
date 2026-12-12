@@ -102,6 +102,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Service\File\FileListOptions
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  */
 class PlaceholderGroundTest extends TestCase {
 
