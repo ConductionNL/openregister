@@ -132,12 +132,10 @@ final class TextGroupsTest extends TestCase {
 		);
 
 		return new DuplicateDetectionService(
-			$this->createMock(ObjectOperationsInterface::class),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper), dismissals: $this->createMock(DismissedPairStore::class)),
 			$sources,
-			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper),
-			$this->createMock(DismissedPairStore::class),
-			$this->createMock(LoggerInterface::class),
-			$finder
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $finder),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end bareService()
 

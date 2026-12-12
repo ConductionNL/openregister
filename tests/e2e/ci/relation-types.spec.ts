@@ -10,14 +10,14 @@ import type { APIRequestContext } from '@playwright/test'
  * resolve once `openspec/changes/archive/2026-12-05-relation-types-with-inverses/specs/` is
  * archived into `openspec/specs/`:
  *
- * @e2e relation-types-with-inverses::a-symmetric-relation-with-an-inverse-label-is-refused
- * @e2e relation-types-with-inverses::the-far-side-reads-blocked-by
- * @e2e relation-types-with-inverses::one-melding-becomes-two-zaken-traceably
- * @e2e relation-types-with-inverses::a-sub-case-starts-with-the-parents-access-triad
- * @e2e relation-types-with-inverses::reclassifying-the-parent-does-not-reclassify-the-child
- * @e2e relation-types-with-inverses::a-link-to-another-system-is-part-of-the-record
- * @e2e relation-types-with-inverses::what-is-this-case-linked-to
- * @e2e relation-types-with-inverses::a-truncated-graph-says-so
+ * @e2e referential-integrity::a-symmetric-relation-with-an-inverse-label-is-refused
+ * @e2e referential-integrity::the-far-side-reads-blocked-by
+ * @e2e referential-integrity::one-melding-becomes-two-zaken-traceably
+ * @e2e referential-integrity::a-sub-case-starts-with-the-parents-access-triad
+ * @e2e referential-integrity::reclassifying-the-parent-does-not-reclassify-the-child
+ * @e2e referential-integrity::a-link-to-another-system-is-part-of-the-record
+ * @e2e referential-integrity::what-is-this-case-linked-to
+ * @e2e referential-integrity::a-truncated-graph-says-so
  *
  * WHAT THIS FILE PROVES, AND WHAT IT DELIBERATELY DOES NOT.
  *

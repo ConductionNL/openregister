@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -70,8 +71,7 @@ class TaskInboxDeliveryStateTest extends TestCase {
 		return new TaskInboxService(
 			tasks: $this->createMock(TaskMapper::class),
 			logger: new NullLogger(),
-			objects: null,
-			deliveries: $deliveries
+			subjects: new TaskInboxSubjectSources(deliveries: $deliveries)
 		);
 	}//end service()
 

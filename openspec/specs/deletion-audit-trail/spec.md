@@ -6,8 +6,6 @@ status: done
 # Deletion Audit Trail
 ## Purpose
 
-@e2e exclude backend audit/lifecycle service — covered by PHPUnit
-
 Provide a comprehensive audit and lifecycle management system for all deletion operations in OpenRegister, encompassing soft delete (marking objects as deleted without physical removal), configurable retention before permanent purge, restore from soft delete, cascade delete tracking, and full GDPR-compliant audit trail entries. The spec ensures that every deletion -- whether user-initiated, cascade-triggered, or system-scheduled -- is recorded with sufficient context to reconstruct what happened, why, and by whom, satisfying Dutch government compliance requirements (BIO, AVG/GDPR Article 30, Archiefwet 1995, NEN-ISO 16175-1:2020).
 
 This spec builds on the existing soft-delete infrastructure (`ObjectEntity.deleted`, `DeleteObject`, `DeletedController`) and integrates tightly with the immutable audit trail (`audit-trail-immutable` spec), archiving/destruction lifecycle (`archivering-vernietiging` spec), and referential integrity enforcement (`referential-integrity` spec).
@@ -19,6 +17,7 @@ This spec builds on the existing soft-delete infrastructure (`ObjectEntity.delet
 All delete operations via the API MUST perform a soft delete by setting the `deleted` JSON field on `ObjectEntity` with metadata about the deletion. The object MUST remain in the database and be excluded from normal queries but retrievable through the trash/deleted objects API.
 
 #### Scenario: User-initiated soft delete via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-1` exists in schema `meldingen` within register `gemeente`
 - **AND** user `behandelaar-1` is authenticated
 - **WHEN** `DELETE /api/objects/{register}/{schema}/melding-1` is called
@@ -31,12 +30,14 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 - **AND** `MagicMapper::update()` MUST persist the updated entity with register and schema context
 
 #### Scenario: Soft-deleted object excluded from normal queries
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-1` has been soft-deleted (its `deleted` field is non-null)
 - **WHEN** a user queries `GET /api/objects/{register}/{schema}` without the `_deleted` parameter
 - **THEN** `MagicMapper` MUST exclude `melding-1` from results via the `_deleted IS NULL` filter condition
 - **AND** the object MUST NOT appear in search results, facet counts, or collection responses
 
 #### Scenario: Soft-deleted object still accessible with includeDeleted flag
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` has been soft-deleted
 - **WHEN** `MagicMapper::find()` is called with `includeDeleted: true`
 - **THEN** the object MUST be returned with its `deleted` metadata intact
@@ -49,6 +50,7 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 - **AND** `organisation` MUST be set to `null` (no active organisation can be resolved)
 
 #### Scenario: Cache invalidation after soft delete
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` is soft-deleted
 - **WHEN** `CacheHandler::invalidateForObjectChange()` is called with `operation: 'soft_delete'`
 - **THEN** collection caches and facet caches for the object's register and schema MUST be invalidated
@@ -59,6 +61,7 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 Soft-deleted objects MUST have a configurable retention period after which they become eligible for permanent purge. The `ObjectEntity::delete()` method MUST calculate a `purgeDate` based on the configured retention period, and a background job MUST handle automated purging.
 
 #### Scenario: Purge date calculated from retention period
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the retention settings specify `objectDeleteRetention` of 30 days
 - **AND** user `admin` deletes object `zaak-100` on 2026-03-19
 - **WHEN** `ObjectEntity::delete()` is called with `retentionPeriod: 30`
@@ -89,6 +92,7 @@ Soft-deleted objects MUST have a configurable retention period after which they 
 The `DeletedController` MUST provide endpoints for listing, restoring, and permanently deleting soft-deleted objects. Restoration MUST clear the `deleted` metadata and make the object visible in normal queries again.
 
 #### Scenario: Restore a single soft-deleted object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-1` has been soft-deleted with `deleted.deletedBy: "admin"`
 - **WHEN** `POST /api/deleted/melding-1/restore` is called
 - **THEN** `DeletedController::restore()` MUST clear the `deleted` field by setting it to `null` via direct SQL update
@@ -96,27 +100,32 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **AND** the response MUST return `{"success": true, "message": "Object restored successfully"}`
 
 #### Scenario: Restore multiple soft-deleted objects in bulk
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `POST /api/deleted/restore` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::restoreMultiple()` MUST restore all three objects
 - **AND** the response MUST include `{"restored": 3, "failed": 0, "notFound": 0}`
 
 #### Scenario: Restore non-deleted object returns error
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-4` exists but is NOT soft-deleted
 - **WHEN** `POST /api/deleted/melding-4/restore` is called
 - **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
 
 #### Scenario: Restore object not found returns error
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no object with UUID `nonexistent-uuid` exists
 - **WHEN** `POST /api/deleted/nonexistent-uuid/restore` is called
 - **THEN** the response MUST return HTTP 500 with an appropriate error message
 
 #### Scenario: Bulk restore with partial failures
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 5 UUIDs are submitted for restoration, 3 are deleted, 1 is not deleted, 1 does not exist
 - **WHEN** `POST /api/deleted/restore` is called with the 5 UUIDs
 - **THEN** the response MUST include `{"restored": 3, "failed": 2, "notFound": 1}`
 
 #### Scenario: The trash routes that write ask for the request token
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user signed in to the web interface
 - **WHEN** `POST /api/deleted/{id}/restore`, `POST /api/deleted/restore`, `DELETE /api/deleted/{id}` or `DELETE /api/deleted` arrives with the session cookie but without a valid `requesttoken`
 - **THEN** Nextcloud refuses it before the controller runs
@@ -128,6 +137,7 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 Objects MUST only be permanently deletable (hard delete) after they have been soft-deleted. The `DeletedController::destroy()` endpoint MUST verify the object is in soft-deleted state before allowing permanent removal. Admin-only access SHOULD be enforced for permanent deletion.
 
 #### Scenario: Permanently delete a soft-deleted object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-1` is soft-deleted (has `deleted` metadata)
 - **WHEN** `DELETE /api/deleted/melding-1` is called by an authenticated user
 - **THEN** `DeletedController::destroy()` MUST verify that `$object->getDeleted()` is non-null
@@ -135,11 +145,13 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **AND** the response MUST return `{"success": true, "message": "Object permanently deleted"}`
 
 #### Scenario: Reject permanent deletion of non-deleted object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `melding-2` exists but is NOT soft-deleted
 - **WHEN** `DELETE /api/deleted/melding-2` is called
 - **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
 
 #### Scenario: Permanently delete multiple objects in bulk
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `DELETE /api/deleted` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::destroyMultiple()` MUST permanently delete all three
@@ -183,6 +195,7 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
 - **AND** a destruction whose scope declares `auditContent` MUST tombstone this entry like any other content-bearing row
 
 #### Scenario: Audit trail entry includes cascade context metadata
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `order-1` is deleted as part of a CASCADE operation triggered by deletion of `person-1`
 - **WHEN** `DeleteObject::delete()` is called with `cascadeContext` metadata
 - **THEN** the audit trail entry MUST have `action`: the cascade context's `action_type` (e.g., `referential_integrity.cascade_delete`)
@@ -194,6 +207,7 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
   - `cascadeContext.property`: the property name that created the reference
 
 #### Scenario: Audit trail for root deletion with referential integrity summary
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** deleting `person-1` triggers CASCADE on 3 orders, SET_NULL on 2 tasks, and SET_DEFAULT on 1 contract
 - **WHEN** `DeleteObject::delete()` is called with cascade context for the root object
 - **THEN** the root deletion audit entry MUST have `action_type`: `referential_integrity.root_delete`
@@ -299,6 +313,7 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
 - **AND** the RESTRICT audit entry MUST record all blocking schemas and their counts
 
 #### Scenario: Pre-flight deletion analysis
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** person `person-1` has complex referential integrity dependencies
 - **WHEN** `DeleteObject::canDelete($object)` is called (without actually deleting)
 - **THEN** `ReferentialIntegrityService::canDelete()` MUST return a `DeletionAnalysis` DTO with:
@@ -365,6 +380,7 @@ The API response for successful deletion operations MUST provide sufficient info
 The `DeletedController` MUST provide a full API for managing soft-deleted objects including paginated listing, filtering by schema/register, deletion statistics, and top deleter analytics.
 
 #### Scenario: List all soft-deleted objects with pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 50 soft-deleted objects exist across multiple schemas
 - **WHEN** `GET /api/deleted?_limit=20&_page=1` is called
 - **THEN** the response MUST include:
@@ -377,17 +393,20 @@ The `DeletedController` MUST provide a full API for managing soft-deleted object
 - **AND** results MUST be sorted by `updated DESC` by default (most recently deleted first)
 
 #### Scenario: Filter deleted objects by schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 30 deleted objects in schema `meldingen` and 20 in schema `taken`
 - **WHEN** `GET /api/deleted?schema={schemaId}` is called with the `meldingen` schema ID
 - **THEN** only the 30 deleted `meldingen` objects MUST be returned
 
 #### Scenario: Admin sees all deleted objects across organisations
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the current user is an admin (verified via `isCurrentUserAdmin()`)
 - **WHEN** `GET /api/deleted` is called
 - **THEN** multitenancy filtering MUST be disabled for admins
 - **AND** deleted objects from all organisations MUST be returned
 
 #### Scenario: Deletion statistics
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** various objects have been deleted over time
 - **WHEN** `GET /api/deleted/statistics` is called
 - **THEN** the response MUST include:
@@ -401,6 +420,7 @@ The `DeletedController` MUST provide a full API for managing soft-deleted object
 All normal object queries (list, search, faceted search) MUST exclude soft-deleted objects unless the caller explicitly requests their inclusion. This ensures deleted objects do not appear in user-facing search results.
 
 #### Scenario: Standard object listing excludes deleted objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `gemeente` contains 100 active objects and 10 soft-deleted objects
 - **WHEN** `GET /api/objects/{register}/{schema}` is called
 - **THEN** `MagicMapper` MUST apply the `_deleted IS NULL` filter (or `_deleted IS NULL OR _deleted = 'null'::jsonb` for PostgreSQL)
@@ -408,6 +428,7 @@ All normal object queries (list, search, faceted search) MUST exclude soft-delet
 - **AND** the `total` count MUST be 100 (excluding deleted)
 
 #### Scenario: Search excludes deleted objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a soft-deleted object `melding-1` with title `Geluidsoverlast`
 - **WHEN** `GET /api/objects/{register}/{schema}?_search=Geluidsoverlast` is called
 - **THEN** `melding-1` MUST NOT appear in search results
@@ -418,6 +439,7 @@ All normal object queries (list, search, faceted search) MUST exclude soft-delet
 - **THEN** the count for `afgehandeld` MUST be 3 (not 5)
 
 #### Scenario: Count queries exclude deleted objects
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** 100 total objects, 10 of which are soft-deleted
 - **WHEN** `MagicMapper::countAll()` is called without explicit deleted inclusion
 - **THEN** the count MUST return 90
@@ -652,6 +674,7 @@ run as one transaction and SHALL record one restore entry for the root and one
 per restored dependant naming the root.
 
 #### Scenario: a lead comes back with its activities
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a sales manager who deleted lead "Acme renewal", which cascaded to two activity objects and cleared the `lead` reference on one quote
 - **WHEN** the manager calls `POST /api/deleted/{leadUuid}/restore` inside the recovery window

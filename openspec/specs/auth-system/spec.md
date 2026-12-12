@@ -8,7 +8,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude authentication/authorization backend — covered by PHPUnit
 Define the authentication and authorization system for OpenRegister, supporting Nextcloud session auth, Basic Auth for API consumers, JWT bearer tokens for external systems, API key auth for MCP and service-to-service integration, and SSO integration via SAML/OIDC. The auth system MUST map all external identities to Nextcloud users via the Consumer entity and enforce consistent RBAC across every access method (REST, GraphQL, MCP, public endpoints), ensuring that a single identity model drives schema-level, property-level, and row-level security decisions.
 
 **Source**: Core OpenRegister capability; 67% of tenders require SSO/identity integration; 86% require RBAC per zaaktype.
@@ -19,12 +18,14 @@ Define the authentication and authorization system for OpenRegister, supporting 
 OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basic Auth, Bearer JWT tokens, OAuth2 bearer tokens, and API keys. All methods MUST resolve to a Nextcloud user identity (via `OCP\IUserSession::setUser()`) before any RBAC evaluation occurs, ensuring that authorization decisions are independent of the authentication method used.
 
 #### Scenario: Nextcloud session authentication for browser users
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user is logged into Nextcloud via browser session
 - **WHEN** they access OpenRegister pages or API endpoints
 - **THEN** the request MUST be authenticated using the Nextcloud session cookie via `IUserSession`
 - **AND** the user's Nextcloud identity and group memberships MUST be used for all subsequent RBAC checks
 
 #### Scenario: Basic Auth for API consumers
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an external system sends a request with `Authorization: Basic base64(user:pass)`
 - **WHEN** the credentials are validated against Nextcloud's user backend via `IUserManager::checkPassword()`
 - **THEN** the request MUST be authenticated as that Nextcloud user
@@ -32,11 +33,13 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **AND** if the credentials are invalid, an `AuthenticationException` MUST be thrown
 
 #### Scenario: JWT Bearer token for external systems
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an API consumer configured in OpenRegister with `authorizationType: jwt`
 - **WHEN** the consumer sends `Authorization: Bearer {jwt-token}`
 - **THEN** `AuthorizationService::authorizeJwt()` MUST parse the token, extract the `iss` claim, look up the matching Consumer via `ConsumerMapper::findAll(['name' => issuer])`, verify the HMAC signature (HS256/HS384/HS512) using the Consumer's `authorizationConfiguration.publicKey`, validate `iat` and `exp` claims, and call `$this->userSession->setUser()` with the Consumer's mapped Nextcloud user (`Consumer::getUserId()`)
 
 #### Scenario: A ZGW consumer's iat may lie up to 300 seconds ahead
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a token presented to a ZGW API (dossiq's ZGW endpoints), whose `iat` lies between 60 and 300 seconds after the moment it is checked (VNG's ZGW API test collections sign with `iat = now + 257 s`)
 - **WHEN** the serving app validates its claims with `AuthorizationService::validateZgwPayload()`
 - **THEN** the token MUST be accepted on its `iat` (`JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS` = 300)
@@ -45,12 +48,14 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **AND** every other consumer (`authorizeJwt()`, `validatePayload()`) MUST keep the 60 second skew
 
 #### Scenario: API key authentication for MCP and service-to-service calls
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an API consumer configured with `authorizationType: apiKey` and a map of valid keys to user IDs in `authorizationConfiguration`
 - **WHEN** a request includes the API key in the designated header
 - **THEN** `AuthorizationService::authorizeApiKey()` MUST look up the key, resolve it to a Nextcloud user via `IUserManager::get()`, and set the user session
 - **AND** if the key is not found or the mapped user does not exist, an `AuthenticationException` MUST be thrown
 
 #### Scenario: Reject invalid credentials with appropriate HTTP status
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a request with invalid Basic Auth credentials, an expired JWT, or an unrecognized API key
 - **THEN** the system MUST return HTTP 401 Unauthorized
 - **AND** the response body MUST NOT leak information about whether the username exists
@@ -60,6 +65,7 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 Administrators MUST be able to create, update, and revoke Consumer entities that define how external systems authenticate with OpenRegister. Each Consumer MUST map to exactly one Nextcloud user for RBAC resolution.
 
 #### Scenario: Create a JWT API consumer
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin navigates to OpenRegister consumer management
 - **WHEN** they create a consumer with:
   - `name`: `Zaaksysteem Extern` (also serves as JWT `iss` claim for matching)
@@ -73,23 +79,27 @@ Administrators MUST be able to create, update, and revoke Consumer entities that
 - **AND** subsequent JWT requests with `iss: "Zaaksysteem Extern"` MUST authenticate as `api-zaaksysteem`
 
 #### Scenario: Create an API key consumer
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the admin creates a consumer with `authorizationType: apiKey`
 - **WHEN** `authorizationConfiguration` contains `{ "keys": { "sk_live_abc123": "api-user-1" } }`
 - **THEN** requests with header matching `sk_live_abc123` MUST authenticate as Nextcloud user `api-user-1`
 
 #### Scenario: Revoke a consumer
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an active consumer `Zaaksysteem Extern`
 - **WHEN** the admin deletes the consumer via `ConsumersController`
 - **THEN** subsequent JWT requests with `iss: "Zaaksysteem Extern"` MUST fail with `AuthenticationException("The issuer was not found")`
 - **AND** the HTTP response MUST be 401 Unauthorized
 
 #### Scenario: Consumer with IP restrictions
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** consumer `Zaaksysteem Extern` has `ips: ["10.0.1.0/24"]`
 - **WHEN** a valid JWT request arrives from IP `192.168.1.50` (outside the allowed range)
 - **THEN** the system MUST reject the request with HTTP 403 Forbidden
 - **AND** a security event MUST be logged
 
 #### Scenario: Consumer with CORS domain restrictions
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** consumer `Zaaksysteem Extern` has `domains: ["zaaksysteem.gemeente.nl"]`
 - **WHEN** a cross-origin request arrives with `Origin: https://evil.example.com`
 - **THEN** `AuthorizationService::corsAfterController()` MUST NOT include `Access-Control-Allow-Origin` for the unauthorized origin
@@ -99,6 +109,7 @@ Administrators MUST be able to create, update, and revoke Consumer entities that
 Authorization MUST be evaluated at three levels: schema-level (can this user access this schema at all?), property-level (can this user see/modify specific fields?), and row-level (does this specific object match the user's access conditions?). All levels MUST use Nextcloud group memberships (`OCP\IGroupManager::getUserGroupIds()`) as the primary authorization primitive.
 
 #### Scenario: Schema-level RBAC denies access to unauthorized group
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `bezwaarschriften` has authorization: `{ "read": ["juridisch-team"], "create": ["juridisch-team"], "update": ["juridisch-team"], "delete": ["admin"] }`
 - **AND** user `medewerker-1` is in group `kcc-team` (not `juridisch-team`)
 - **WHEN** `medewerker-1` sends GET `/api/objects/{register}/bezwaarschriften`
@@ -107,6 +118,7 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 - **AND** the HTTP response MUST be 403 Forbidden
 
 #### Scenario: Property-level RBAC filters sensitive fields from API responses
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `inwoners` has property `bsn` with authorization: `{ "read": [{ "group": "bsn-geautoriseerd" }], "update": [{ "group": "bsn-geautoriseerd" }] }`
 - **AND** user `medewerker-1` is NOT in group `bsn-geautoriseerd`
 - **WHEN** `medewerker-1` reads an inwoner object
@@ -114,6 +126,7 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 - **AND** all other fields without property-level authorization MUST still be returned
 
 #### Scenario: Row-level RBAC with conditional matching filters query results at the database level
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user `jan` is in group `behandelaars` with active organisation `org-uuid-1`
 - **WHEN** `jan` lists meldingen
@@ -122,6 +135,7 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 - **AND** meldingen from other organisations MUST be filtered at the database query level (not post-fetch)
 
 #### Scenario: Combined schema + property + row-level RBAC
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `dossiers` with schema-level auth allowing `behandelaars`, property-level auth restricting `interneAantekening` to `redacteuren`, and row-level match on `_organisation`
 - **WHEN** user `jan` (in `behandelaars`, NOT in `redacteuren`, org `org-1`) reads a dossier from `org-1`
 - **THEN** schema-level check MUST pass (jan is in behandelaars)
@@ -129,12 +143,14 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 - **AND** property-level check MUST filter out `interneAantekening` from the response
 
 #### Scenario: Schema without authorization configuration allows all access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `tags` has no `authorization` array (empty or null)
 - **WHEN** any authenticated user performs CRUD operations on `tags`
 - **THEN** `PermissionHandler::hasGroupPermission()` MUST return `true` (no authorization = open access)
 
 
 #### Scenario: Resubmitting a protected property's stored value is no write (#1795)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a property whose `authorization.update` excludes user `bob`, and an object whose stored value of that property is `X`
 - **WHEN** `bob` updates the object and the body carries the property with the value `X` unchanged
@@ -146,6 +162,7 @@ Authorization MUST be evaluated at three levels: schema-level (can this user acc
 The system MUST support a clear role hierarchy: `admin` > object owner > named groups > `authenticated` > `public`. Each level MUST be consistently evaluated across all handlers.
 
 #### Scenario: Admin group bypasses all authorization checks
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user in the Nextcloud `admin` group
 - **WHEN** they access any schema, property, or object in OpenRegister
 - **THEN** `PermissionHandler::hasPermission()` MUST return `true` immediately after detecting admin group membership via `in_array('admin', $userGroups)`
@@ -153,6 +170,7 @@ The system MUST support a clear role hierarchy: `admin` > object owner > named g
 - **AND** `MagicRbacHandler::applyRbacFilters()` MUST return without adding any WHERE clauses
 
 #### Scenario: Object owner has full CRUD permissions on their own objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` created object `melding-1` (objectOwner = `jan`)
 - **AND** schema `meldingen` restricts write access to group `beheerders`
 - **AND** `jan` is NOT in group `beheerders`
@@ -161,6 +179,7 @@ The system MUST support a clear role hierarchy: `admin` > object owner > named g
 - **AND** `MagicRbacHandler` MUST include `t._owner = 'jan'` as an OR condition in SQL queries
 
 #### Scenario: Public access for unauthenticated requests
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `producten` has authorization: `{ "read": ["public"] }`
 - **WHEN** an unauthenticated request (no session, no auth header) reads producten objects
 - **THEN** `PermissionHandler::hasPermission()` MUST detect `$user === null` and check the `public` group
@@ -168,12 +187,14 @@ The system MUST support a clear role hierarchy: `admin` > object owner > named g
 - **AND** write operations MUST still require authentication (no `public` in create/update/delete rules)
 
 #### Scenario: Authenticated pseudo-group grants access to any logged-in user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `feedback` has authorization: `{ "create": ["authenticated"] }`
 - **WHEN** any logged-in Nextcloud user (regardless of specific group membership) creates a feedback object
 - **THEN** `PropertyRbacHandler::userQualifiesForGroup('authenticated')` MUST return `true` when `$userId !== null`
 - **AND** `MagicRbacHandler::processSimpleRule('authenticated')` MUST return `true` when `$userId !== null`
 
 #### Scenario: Logged-in users inherit public permissions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `producten` has `read: ["public"]`
 - **AND** user `jan` is logged in but not in any special group
 - **WHEN** `jan` reads producten
@@ -184,6 +205,7 @@ The system MUST support a clear role hierarchy: `admin` > object owner > named g
 Authorization rules MUST support conditional matching where access depends on both group membership AND runtime conditions evaluated against the object's data. The system MUST resolve dynamic variables including `$organisation`, `$userId`, and `$now`.
 
 #### Scenario: Organisation-scoped access via $organisation variable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `zaken` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user `jan` is in group `behandelaars` with active organisation UUID `abc-123`
 - **WHEN** `jan` queries zaken
@@ -192,6 +214,7 @@ Authorization rules MUST support conditional matching where access depends on bo
 - **AND** the resolved organisation UUID MUST be cached in `$this->cachedActiveOrg` for subsequent calls within the same request
 
 #### Scenario: User-scoped access via $userId variable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `taken` has authorization: `{ "read": [{ "group": "medewerkers", "match": { "assignedTo": "$userId" } }] }`
 - **AND** user `jan` (UID: `jan`) is in group `medewerkers`
 - **WHEN** `jan` queries taken
@@ -199,18 +222,21 @@ Authorization rules MUST support conditional matching where access depends on bo
 - **AND** only taken where `assigned_to = 'jan'` MUST be returned
 
 #### Scenario: Time-based access via $now variable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `publicaties` has authorization: `{ "read": [{ "group": "public", "match": { "publishDate": { "$lte": "$now" } } }] }`
 - **WHEN** an unauthenticated user queries publicaties
 - **THEN** `MagicRbacHandler::resolveDynamicValue('$now')` MUST return the current datetime in `Y-m-d H:i:s` format
 - **AND** only publicaties with `publish_date <= NOW()` MUST be returned
 
 #### Scenario: Multiple match conditions require AND logic
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a rule: `{ "group": "behandelaars", "match": { "_organisation": "$organisation", "status": "open" } }`
 - **WHEN** a user in `behandelaars` queries objects
 - **THEN** `MagicRbacHandler::buildMatchConditions()` MUST combine conditions with AND logic
 - **AND** both `_organisation` and `status` conditions MUST be satisfied for an object to be returned
 
 #### Scenario: Conditional rule on create operations skips organisation matching
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** property `interneAantekening` has authorization: `{ "update": [{ "group": "public", "match": { "_organisation": "$organisation" } }] }`
 - **WHEN** a user creates a new object (no existing object data yet)
 - **THEN** `PropertyRbacHandler::checkConditionalRule()` MUST call `$this->conditionMatcher->filterOrganisationMatchForCreate()` to remove `_organisation` from match conditions
@@ -220,6 +246,7 @@ Authorization rules MUST support conditional matching where access depends on bo
 The system MUST enforce organisation-level data isolation so that users only see objects belonging to their active organisation, unless RBAC rules explicitly grant cross-organisation access.
 
 #### Scenario: Organisation filtering in MagicMapper queries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** the register has multi-tenancy enabled
 - **WHEN** `jan` queries any schema in that register
@@ -227,6 +254,7 @@ The system MUST enforce organisation-level data isolation so that users only see
 - **AND** objects from `org-uuid-2` MUST NOT be returned
 
 #### Scenario: RBAC conditional rules can bypass multi-tenancy
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `catalogi` has RBAC rule: `{ "read": [{ "group": "catalogus-beheerders", "match": { "aanbieder": "$organisation" } }] }`
 - **AND** user `jan` is in `catalogus-beheerders`
 - **WHEN** `MagicRbacHandler::hasConditionalRulesBypassingMultitenancy()` evaluates the rules
@@ -243,6 +271,7 @@ The system MUST enforce organisation-level data isolation so that users only see
 Specific schemas and API endpoints MUST be configurable to allow unauthenticated read access using Nextcloud's `@PublicPage` annotation, while ensuring that write operations and private schemas remain protected.
 
 #### Scenario: Public read endpoint via @PublicPage annotation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the `ObjectsController` has methods annotated with `@PublicPage` for public object access
 - **WHEN** an unauthenticated request hits a public endpoint
 - **THEN** Nextcloud's middleware MUST skip the login check
@@ -250,12 +279,14 @@ Specific schemas and API endpoints MUST be configurable to allow unauthenticated
 - **AND** if the schema has `read: ["public"]`, the objects MUST be returned
 
 #### Scenario: Write operations on public endpoints still require authentication
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `producten` is marked as publicly readable (`read: ["public"]`)
 - **WHEN** an unauthenticated request attempts POST/PUT/DELETE on producten objects
 - **THEN** `PermissionHandler::hasPermission()` MUST check the `public` group for the write action
 - **AND** since `public` is not in create/update/delete rules, the request MUST be denied with HTTP 403
 
 #### Scenario: Mixed public/private schemas in the same register
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `catalogi` with schema `producten` (read: `["public"]`) and schema `interne-notities` (read: `["redacteuren"]`)
 - **WHEN** an unauthenticated request lists schemas or objects
 - **THEN** only `producten` MUST be accessible
@@ -266,6 +297,7 @@ Specific schemas and API endpoints MUST be configurable to allow unauthenticated
 OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, requiring no OpenRegister-specific SSO code. All SSO methods MUST result in a valid Nextcloud user session that OpenRegister can use for RBAC.
 
 #### Scenario: SAML authentication flow
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Nextcloud is configured with a SAML identity provider via the `user_saml` app
 - **WHEN** a user authenticates via SAML
 - **THEN** Nextcloud MUST create/map the user to a Nextcloud user account
@@ -273,18 +305,21 @@ OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, req
 - **AND** OpenRegister MUST use the resulting `IUserSession` identity for all RBAC checks without any additional mapping
 
 #### Scenario: OIDC authentication flow
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Nextcloud is configured with an OpenID Connect provider via the `user_oidc` app
 - **WHEN** a user authenticates via OIDC
 - **THEN** OIDC claims MUST be mapped to Nextcloud user attributes by Nextcloud's OIDC app
 - **AND** OpenRegister MUST use the mapped Nextcloud user identity from `IUserSession`
 
 #### Scenario: LDAP group synchronization
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Nextcloud is configured with LDAP backend for user and group management
 - **WHEN** LDAP groups are synchronized to Nextcloud
 - **THEN** the synchronized groups MUST be usable in OpenRegister schema authorization rules
 - **AND** RBAC checks via `IGroupManager::getUserGroupIds()` MUST reflect LDAP group memberships
 
 #### Scenario: DigiD/eHerkenning via SAML gateway
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Nextcloud's SAML app is configured with a DigiD/eHerkenning SAML gateway
 - **WHEN** a citizen authenticates via DigiD
 - **THEN** the citizen MUST be mapped to a Nextcloud user
@@ -295,6 +330,7 @@ OpenRegister MUST integrate with Nextcloud's SSO capabilities transparently, req
 The `SecurityService` MUST rate limit failed inbound-API authentication through the distributed cache, keyed on the identity and the trusted client address together, with a coarse per-address backstop. OpenRegister has no password login of its own: interactive sign-in is Nextcloud's, and Nextcloud's own brute-force throttler protects it.
 
 #### Scenario: Lock out an identity and address pair at the ceiling
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an inbound-API identity that failed authentication up to the administered ceiling from one trusted client address within the window
 - **WHEN** `SecurityService::recordFailedAuthAttempt()` records the next failure
 - **THEN** that identity and address pair MUST be locked out for the administered lockout duration
@@ -302,6 +338,7 @@ The `SecurityService` MUST rate limit failed inbound-API authentication through 
 - **AND** another client on the same address with a different identity MUST NOT be locked out
 
 #### Scenario: Successful authentication clears the pair's counters
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an identity and address pair with failures recorded
 - **WHEN** `SecurityService::recordSuccessfulAuth()` records a success
 - **THEN** the pair's attempt counter and lockout MUST be cleared
@@ -310,10 +347,12 @@ The `SecurityService` MUST rate limit failed inbound-API authentication through 
 Failed inbound-API authentication and its lockouts MUST be logged via `SecurityService::logSecurityEvent()` for security monitoring and compliance.
 
 #### Scenario: Log failed authentication
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an invalid credential is presented to the inbound API from IP `10.0.1.50`
 - **THEN** `SecurityService::recordFailedAuthAttempt()` MUST log event `failed_auth_attempt` with context: `identity`, `ip_address`, `reason`, `attempts`, `ip_attempts`, `lockout_triggered`
 
 #### Scenario: Log a lockout
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an identity and address pair reaches the ceiling
 - **THEN** `SecurityService` MUST log event `auth_locked_out` at WARNING level with context: `identity`, `ip_address`, `attempts`, `ip_attempts`, `lockout_until`
 
@@ -321,17 +360,20 @@ Failed inbound-API authentication and its lockouts MUST be logged via `SecurityS
 The system MUST cache frequently evaluated permission results to avoid repeated database queries and group lookups within the same request lifecycle.
 
 #### Scenario: MagicRbacHandler caches active organisation UUID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` with active organisation `org-uuid-1`
 - **WHEN** `MagicRbacHandler::getActiveOrganisationUuid()` is called multiple times within one request
 - **THEN** the first call MUST resolve via `OrganisationService::getActiveOrganisation()` and store in `$this->cachedActiveOrg`
 - **AND** subsequent calls MUST return the cached value without calling OrganisationService again
 
 #### Scenario: Group memberships are resolved once per request
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a request that triggers multiple RBAC checks across different schemas
 - **WHEN** `IGroupManager::getUserGroupIds()` is called
 - **THEN** the result SHOULD be cached at the service level to avoid repeated LDAP/database lookups within the same request
 
 #### Scenario: RBAC at SQL level avoids post-fetch filtering
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `meldingen` with RBAC rules
 - **WHEN** `MagicRbacHandler::applyRbacFilters()` adds WHERE clauses to the query
 - **THEN** filtering MUST happen at the database query level
@@ -342,11 +384,13 @@ The system MUST cache frequently evaluated permission results to avoid repeated 
 The `AuthorizationService::corsAfterController()` method MUST enforce CORS headers based on the request origin, and MUST prevent CSRF attacks by rejecting `Access-Control-Allow-Credentials: true`.
 
 #### Scenario: Add CORS headers for valid origin
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a cross-origin request with `Origin: https://zaaksysteem.gemeente.nl`
 - **WHEN** `AuthorizationService::corsAfterController()` processes the response
 - **THEN** the response MUST include `Access-Control-Allow-Origin: https://zaaksysteem.gemeente.nl`
 
 #### Scenario: Reject CSRF-unsafe CORS configuration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a response that includes `Access-Control-Allow-Credentials: true`
 - **WHEN** `AuthorizationService::corsAfterController()` inspects the response headers
 - **THEN** a `SecurityException` MUST be thrown with message "Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF"
@@ -355,12 +399,14 @@ The `AuthorizationService::corsAfterController()` method MUST enforce CORS heade
 The MCP server endpoint (`/api/mcp`) MUST require authentication via Nextcloud's standard mechanisms (session or Basic Auth) and MUST NOT implement a separate authentication layer.
 
 #### Scenario: MCP endpoint requires authentication
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the MCP endpoint at `/index.php/apps/openregister/api/mcp`
 - **WHEN** an unauthenticated request is sent
 - **THEN** Nextcloud's middleware MUST reject the request with HTTP 401
 - **AND** the `McpServerController` MUST NOT be invoked
 
 #### Scenario: MCP endpoint uses Basic Auth for programmatic access
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an MCP client configured with Basic Auth credentials (`admin:admin`)
 - **WHEN** the client sends a JSON-RPC 2.0 request to the MCP endpoint
 - **THEN** Nextcloud MUST authenticate the user via Basic Auth
@@ -368,6 +414,7 @@ The MCP server endpoint (`/api/mcp`) MUST require authentication via Nextcloud's
 - **AND** RBAC MUST apply to all register/schema/object operations performed via MCP tools
 
 #### Scenario: MCP session isolation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** two different MCP clients authenticated as different users
 - **WHEN** each client performs operations via the MCP endpoint
 - **THEN** each session MUST be isolated using the `Mcp-Session-Id` header
@@ -377,17 +424,20 @@ The MCP server endpoint (`/api/mcp`) MUST require authentication via Nextcloud's
 The `AuthenticationService` MUST generate outbound authentication tokens (OAuth2 access tokens, signed JWTs) for calls to external services configured as Sources, supporting multiple signing algorithms and OAuth2 grant types.
 
 #### Scenario: Generate OAuth2 client_credentials token for outbound call
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an external Source configured with OAuth2 client credentials
 - **WHEN** `AuthenticationService::fetchOAuthTokens()` is called with grant_type `client_credentials`
 - **THEN** the service MUST POST to the configured `tokenUrl` with `client_id` and `client_secret`
 - **AND** the resulting `access_token` MUST be returned for use in outbound API calls
 
 #### Scenario: Generate signed JWT for outbound call
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an external Source configured with JWT authentication
 - **WHEN** `AuthenticationService::fetchJWTToken()` is called
 - **THEN** the service MUST render the Twig payload template, sign it with the configured algorithm (HS256, HS384, HS512, RS256, RS384, RS512, PS256), and return the compact-serialized JWT
 
 #### Scenario: Generate JWT with x5t certificate thumbprint
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an external Source requiring x5t header in JWT
 - **WHEN** the configuration includes an `x5t` value
 - **THEN** the JWT header MUST include `{ "alg": "...", "typ": "JWT", "x5t": "..." }`
@@ -402,6 +452,7 @@ The command is implemented in `OCA\OpenRegister\Command\BackfillSystemOwnerComma
 On failure to resolve a register or schema, the command writes the error message to stderr in `<error>...</error>` tags and exits with `Command::FAILURE`. On success (including the no-op idempotent case) it exits with `Command::SUCCESS`. A final `<info>Done. Tables=N scanned=M updated=K (dry run — no writes performed)</info>` summary is always written; the `(dry run — no writes performed)` suffix is conditional on the `--dry-run` flag.
 
 #### Scenario: Run backfill across all tables
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an OpenRegister deployment with 3 magic tables, some carrying rows from before #1645 (i.e. `_owner = ''`)
 - **WHEN** an admin runs `occ openregister:backfill-system-owner`
 - **THEN** the command iterates every register × every schema in the register's `getSchemas()` allow-list
@@ -411,6 +462,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** the command exits with `Command::SUCCESS` (0)
 
 #### Scenario: Idempotent re-run on a fully backfilled deployment
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an OpenRegister deployment where the backfill command was already executed and every magic table now has `_owner != ''`
 - **WHEN** the admin re-runs `occ openregister:backfill-system-owner`
 - **THEN** every table's count query returns `scanned=0`
@@ -418,6 +470,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** the summary reports `Tables=<count> scanned=0 updated=0`
 
 #### Scenario: Scope to a single register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a deployment with 5 registers
 - **WHEN** the admin runs `occ openregister:backfill-system-owner --register=meldingen`
 - **THEN** `resolveRegisters()` returns the single register matching slug/uuid/id `meldingen` via `RegisterMapper::find()`
@@ -425,6 +478,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** unrelated registers are not touched
 
 #### Scenario: Dry-run reports counts without writing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a magic table with 100 rows where `_owner = ''`
 - **WHEN** the admin runs `occ openregister:backfill-system-owner --dry-run`
 - **THEN** `backfillTable()` runs the count query and returns `[100, 0]`
@@ -433,6 +487,7 @@ On failure to resolve a register or schema, the command writes the error message
 - **AND** the summary suffix is `(dry run — no writes performed)`
 
 #### Scenario: Register or schema lookup failure
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the admin runs `occ openregister:backfill-system-owner --register=does-not-exist`
 - **WHEN** `RegisterMapper::find('does-not-exist', _multitenancy: false)` throws (entity not found)
 - **THEN** the throwable's message is written to stderr wrapped in `<error>...</error>`
@@ -443,6 +498,7 @@ On failure to resolve a register or schema, the command writes the error message
 When an administrator limits OpenRegister to specific Nextcloud groups (the *"Limit app to groups"* setting, i.e. `occ app:enable openregister --groups <group>`), Nextcloud blocks every non-`#[PublicPage]` route for users outside those groups (dispatch is gated by `IAppManager::isEnabledForUser()`). Because OpenRegister's register, schema, and object **read** endpoints are consumed by other apps on behalf of every user, those read endpoints MUST be marked `#[PublicPage]` so they survive the app-group restriction. Write/management endpoints MUST remain non-public so that the same restriction continues to limit management to the group.
 
 #### Scenario: A user outside the restriction group can read registers and schemas
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** OpenRegister is enabled only for group `data-engineers`
 - **AND** user `alice` is authenticated but is **not** a member of `data-engineers`
 - **WHEN** `alice` calls `GET /api/registers` and `GET /api/schemas`
@@ -450,6 +506,7 @@ When an administrator limits OpenRegister to specific Nextcloud groups (the *"Li
 - **AND** `GET /api/objects/{register}/{schema}` MUST also succeed, scoped by `ObjectService` RBAC/multitenancy
 
 #### Scenario: A user outside the restriction group cannot manage registers or schemas
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** OpenRegister is enabled only for group `data-engineers`
 - **AND** user `alice` is authenticated but is **not** a member of `data-engineers`
 - **WHEN** `alice` calls `POST`, `PUT`, `PATCH`, or `DELETE` on `/api/registers` or `/api/schemas`
@@ -459,17 +516,20 @@ When an administrator limits OpenRegister to specific Nextcloud groups (the *"Li
 Creating or updating an object MUST be denied for an anonymous caller (no resolved Nextcloud user) unless the target schema's `authorization` explicitly grants the `public` group the requested write action. A schema with no `authorization` block, or no entry for the action, MUST NOT permit anonymous writes by default. Authenticated callers are out of scope of this requirement (their write authorization is governed by the existing schema RBAC rules).
 
 #### Scenario: Anonymous write to a schema with no authorization rule is denied
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema with no `authorization` block (or no `create`/`update` entry)
 - **WHEN** an anonymous caller sends `POST`/`PUT /api/objects/{register}/{schema}`
 - **THEN** the request MUST be rejected with HTTP 403
 - **AND** no object is created or modified
 
 #### Scenario: Anonymous write to a schema that declares public write is allowed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema whose `authorization` grants the `public` group the `create` action
 - **WHEN** an anonymous caller sends `POST /api/objects/{register}/{schema}`
 - **THEN** the request MUST be allowed (the schema opted in to public submissions)
 
 #### Scenario: Authenticated write behaviour is unchanged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an authenticated user
 - **WHEN** they create or update an object
 - **THEN** the authorization outcome MUST be identical to before this change (this requirement only constrains anonymous writes)
@@ -478,17 +538,20 @@ Creating or updating an object MUST be denied for an anonymous caller (no resolv
 When a schema `authorization` rule carries a `match` clause referencing a dynamic variable (e.g. `$organisation`, `$userId`, `$now`) that resolves to `null` for the current principal, the SQL/list-path evaluator MUST treat that match property as unsatisfiable (emit an impossible predicate, `1 = 0`) rather than dropping it. The list path and the single-object find path MUST produce identical authorization verdicts for the same rule and principal.
 
 #### Scenario: Multi-condition match with a null dynamic variable denies on both list and find
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a read rule `{ "group": "public", "match": { "name": "X", "organisation": "$organisation" } }`
 - **AND** a principal for whom `$organisation` resolves to `null`
 - **WHEN** the principal lists objects (`GET /api/objects/{register}/{schema}`) and fetches the single object (`GET /api/objects/{register}/{schema}/{uuid}`)
 - **THEN** BOTH requests MUST deny access to the object (the unresolved `organisation` predicate is not silently dropped on the list path)
 
 #### Scenario: Rules whose dynamic variables resolve are unaffected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same rule and a principal for whom `$organisation` resolves to a concrete value
 - **WHEN** the principal lists and finds objects
 - **THEN** access is granted exactly as before — the fail-closed change introduces no new denials for resolvable rules
 
 #### Scenario: Single-condition match parity is preserved
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a single-condition `match` rule on a dynamic variable that resolves to null
 - **WHEN** evaluated on the list and find paths
 - **THEN** both paths MUST deny (the SQL path no longer differs from the PHP path)
@@ -502,6 +565,7 @@ To eliminate inconsistent inheritance of the `_multitenancy: true` default, ever
 The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved: an unknown ref still results in `DoesNotExistException` regardless of the tenancy argument; nothing else about lookup semantics changes.
 
 #### Scenario: Tenant user lists schemas via the public catalog endpoint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schemas exist with `organisation = 'org-uuid-1'`, `organisation = 'org-uuid-2'`, and `organisation IS NULL`
 - **WHEN** `jan` calls `GET /api/schemas`
@@ -510,6 +574,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** `SchemaMapper::findAll(..., _multitenancy: false)` MUST be the underlying call
 
 #### Scenario: Admin without active organisation runs an aggregation that resolves a schema by ref
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an admin user (in the `admin` Nextcloud group) with NO active organisation set
 - **AND** a schema `meldingen` exists with `organisation = 'org-uuid-1'`
 - **WHEN** the admin calls an aggregation endpoint whose runner invokes `AggregationRunner::loadSchema(schemaRef: 'meldingen')`
@@ -518,6 +583,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** any object-row enumeration the runner performs subsequently MUST still be tenant-filtered by `MultiTenancyTrait` against `MagicMapper`, per the existing object-row multi-tenancy requirement
 
 #### Scenario: Background job (system actor) resolves a register for aggregation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a scheduled job running as the system actor (no Nextcloud session, no active organisation)
 - **AND** a register `zaken` exists with `organisation = 'org-uuid-2'`
 - **WHEN** the job invokes `AggregationRunner::loadRegister(registerRef: 'zaken')`
@@ -525,6 +591,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** the job MUST proceed without a `Register "zaken" not found.` 404
 
 #### Scenario: Tenant user reads a single schema (download, related, stats, publish/depublish lookups)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schema `producten` exists with `organisation = 'org-uuid-2'`
 - **WHEN** `jan` calls `GET /api/schemas/producten/download`, `/related`, `/stats`, or hits the GET lookup inside the publish/depublish flow
@@ -532,6 +599,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** the response MUST be HTTP 200 (subject to the existing read-accessibility published gate when the caller is anonymous)
 
 #### Scenario: Tenant user attempts to UPDATE a schema owned by another tenant
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schema `producten` exists with `organisation = 'org-uuid-2'`
 - **AND** `jan` does NOT have schema-manage permission on `producten`
@@ -541,6 +609,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** no schema record MUST be modified
 
 #### Scenario: Tenant user attempts to DELETE a schema owned by another tenant
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schema `interne-notities` exists with `organisation = 'org-uuid-2'`
 - **WHEN** `jan` calls `DELETE /api/schemas/interne-notities`
@@ -549,6 +618,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** no schema record MUST be deleted
 
 #### Scenario: Tenant user attempts to UPLOAD-AS-UPDATE a schema owned by another tenant
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schema `bezwaarschriften` exists with `organisation = 'org-uuid-2'`
 - **WHEN** `jan` calls `POST /api/schemas/bezwaarschriften/upload` with a JSON body
@@ -556,6 +626,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** the mutation MUST be rejected (the existing-schema branch fails to resolve, OR the manage-permission check denies)
 
 #### Scenario: Unknown schema ref returns 404 regardless of tenancy state
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no schema with ref `does-not-exist` is persisted
 - **WHEN** any caller (tenant user, admin, or background job) invokes `AggregationRunner::loadSchema(schemaRef: 'does-not-exist')`
 - **THEN** `SchemaMapper::find('does-not-exist', _multitenancy: false)` MUST throw `DoesNotExistException`
@@ -563,6 +634,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** `AggregationController` MUST translate that into HTTP 404
 
 #### Scenario: Object-row data remains tenant-isolated independently of metadata read
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `jan` has active organisation `org-uuid-1`
 - **AND** schema `meldingen` is resolvable to `jan` via the metadata-read bypass (regardless of the schema's own `organisation`)
 - **WHEN** `jan` lists objects under that schema (`GET /api/objects/{register}/meldingen`)
@@ -571,6 +643,7 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 - **AND** schema-definition metadata reads (now bypassing tenancy) MUST NOT widen object-row access in any way
 
 #### Scenario: The metadata-read bypass MUST NOT change the in-memory mapper default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a new caller is added that calls `SchemaMapper::find($id)` without specifying `_multitenancy`
 - **THEN** the call MUST continue to use the default `_multitenancy: true` (the safe-for-mutation default)
 - **AND** the new caller MUST explicitly opt into `_multitenancy: false` if it is a metadata-read path, per this requirement
@@ -580,16 +653,19 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 `UserSettingsController` MUST provide per-user GitHub PAT management, each endpoint requiring an authenticated session (HTTP 401 otherwise). `getGitHubTokenStatus` MUST report `{hasToken, isValid, message}` and MUST NOT return the token value itself; when a token exists it MUST be validated via `GitHubHandler::validateToken()`. `setGitHubToken` MUST require a non-empty `token`, validate it via `GitHubHandler` before considering it saved, and reject an invalid token with HTTP 400 ("Invalid GitHub token"). `removeGitHubToken` MUST clear the user's token. The token MUST be stored and validated per `userId` so one user's token is never resolvable by another.
 
 #### Scenario: Status never echoes the token
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the user has a stored GitHub token
 - **WHEN** `getGitHubTokenStatus` is called
 - **THEN** the response MUST contain only `{hasToken: true, isValid, message}` and MUST NOT contain the token string
 
 #### Scenario: Invalid token is rejected on save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `setGitHubToken` request whose token fails `GitHubHandler::validateToken()`
 - **THEN** the response MUST be HTTP 400 with `{error: "Invalid GitHub token"}`
 - **AND** an empty/missing token MUST return HTTP 400 with `{error: "Token is required"}`
 
 #### Scenario: Token operations require authentication
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** no authenticated session
 - **WHEN** any of `getGitHubTokenStatus`, `setGitHubToken`, `removeGitHubToken` is called
 - **THEN** the response MUST be HTTP 401 with `{error: "User not authenticated"}`
@@ -598,17 +674,20 @@ The `Schema "%s" not found.` / `Register "%s" not found.` 404 path is preserved:
 When an OpenRegister object is created via `ObjectService::saveObject()` and `IUserSession::getUser()` returns `null` (cron job, queue worker, internal service call), the system MUST set `_owner` on the new row to a configured system identifier instead of leaving it empty. The identifier is read from the `openregister.systemUserId` app-config key. The default value is `__system__`, which Nextcloud's user-ID validator rejects for real user creation, guaranteeing the identifier cannot collide with any logged-in user.
 
 #### Scenario: Cron-job write gets system owner
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a background job (no `IUserSession` user) calls `ObjectService::saveObject(...)` on a register/schema it is allowed to write
 - **WHEN** `SaveObject::prepareObjectForCreation()` runs
 - **THEN** the persisted `ObjectEntity` MUST have `_owner = '__system__'` (or the configured `openregister.systemUserId` value)
 - **AND** the object MUST still receive an `_organisation` value via the existing `OrganisationService::getOrganisationForNewEntity()` fallback to the default organisation
 
 #### Scenario: Logged-in writes are unchanged
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user `alice` is in the active `IUserSession`
 - **WHEN** `SaveObject::prepareObjectForCreation()` runs
 - **THEN** `_owner` MUST be set to `alice` (NOT the system identifier)
 
 #### Scenario: Operator can override the system identifier
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an operator sets `openregister.systemUserId` to `cron-bot` via OCC or app-config
 - **WHEN** a session-less write happens
 - **THEN** the persisted row MUST have `_owner = 'cron-bot'`
@@ -621,6 +700,7 @@ Both `MagicRbacHandler::applyRbacFilters()` and `MagicRbacHandler::buildRbacCond
 For other users, system-owned rows MUST remain subject to the usual RBAC rule evaluation. The organisation/multitenancy filter is NOT modified — system rows MUST carry an `_organisation` and tenant boundaries hold independently of this carve-out.
 
 #### Scenario: Admin lists call_log and sees system-written rows
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a `call_log` row exists with `_owner = '__system__'` and `_organisation = <default-org-uuid>`
 - **AND** admin user has the default-org-uuid as their active organisation
 - **WHEN** admin GETs `/api/objects/openregister/api/objects/openconnector/call_log`
@@ -628,6 +708,7 @@ For other users, system-owned rows MUST remain subject to the usual RBAC rule ev
 - **AND** the row MUST appear in `results[]`
 
 #### Scenario: Non-admin without reader group does not see system rows from other authorization rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `bob` is not in `admin` and not in any group listed in `openregister.systemReaderGroups`
 - **AND** the schema's `authorization.read` rule does NOT grant `bob` access by group
 - **AND** a row exists with `_owner = '__system__'`
@@ -641,6 +722,7 @@ For other users, system-owned rows MUST remain subject to the usual RBAC rule ev
 - **THEN** the system row MUST be visible
 
 #### Scenario: Cross-organisation isolation still holds
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** admin-of-org-A and a system-owned row exists in org-B
 - **AND** admin bypass is disabled (SaaS mode) so admin cannot see other orgs
 - **WHEN** admin-of-org-A lists the schema
@@ -650,11 +732,13 @@ For other users, system-owned rows MUST remain subject to the usual RBAC rule ev
 A dedicated service method MUST expose the system identifier so that both `SaveObject` and `MagicRbacHandler` read the same value. The method MUST read `openregister.systemUserId` via `IAppConfig`, falling back to the constant default `__system__` when the key is unset or empty. The companion method MUST return the configured reader groups as a normalised `string[]` (trimmed, no empty entries).
 
 #### Scenario: Default identifier when unset
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `openregister.systemUserId` is unset
 - **WHEN** the service method is called
 - **THEN** it MUST return `__system__`
 
 #### Scenario: Reader-groups parse
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `openregister.systemReaderGroups = " log-readers , audit-readers ,, "`
 - **WHEN** the reader-groups method is called
 - **THEN** it MUST return `['log-readers', 'audit-readers']` (trimmed, empties removed)
@@ -668,6 +752,7 @@ in the attacker-supplied JWT header. If the consumer configuration does not pin
 an algorithm, the token SHALL be rejected.
 
 #### Scenario: Algorithm-confusion attack is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a consumer is configured for an asymmetric algorithm (RS/PS) with an
   RSA public key, and no explicit `algorithm` override
@@ -676,12 +761,14 @@ an algorithm, the token SHALL be rejected.
 - **THEN** verification fails and the request is not authenticated
 
 #### Scenario: Header algorithm must match the pinned class
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the pinned algorithm class is asymmetric (RS/PS)
 - **AND** a presented token's header `alg` is an HMAC algorithm (or vice versa)
 - **THEN** the token is rejected before signature verification
 
 #### Scenario: Asymmetric tokens are verified asymmetrically
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a consumer is configured for RS256 with a valid RSA public key
 - **AND** a correctly RS256-signed token is presented
@@ -694,11 +781,13 @@ Parsing of an HTTP Basic authorization header SHALL guard against malformed
 base64 input and SHALL preserve passwords that contain a colon.
 
 #### Scenario: Malformed basic header fails cleanly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a Basic auth header contains invalid base64
 - **THEN** the request fails authentication without raising a runtime error
 
 #### Scenario: Colon in password is preserved
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a Basic auth credential's password contains one or more `:` characters
 - **THEN** the full password (after the first `:`) is used, not a truncated prefix
@@ -707,6 +796,7 @@ base64 input and SHALL preserve passwords that contain a colon.
 For external API consumers authenticating via OAuth2, the access token's `scope` claim MUST be translated into RBAC verdicts before the request reaches `PermissionHandler`. The token's scopes constrain the request to the intersection of (the Nextcloud-user's group-derived RBAC capability) AND (the scopes asserted on the token); a token with narrower scopes than the user's groups MUST NOT widen access, and an unknown scope MUST cause the request to be rejected with HTTP 401. The translation MUST be reversible: the OAS `security: [{ "oauth2": [groups] }, { "basicAuth": [] }]` block already emitted per operation by `OasService::applyRbacToOperation()` MUST be the authoritative scope catalog that token issuers and resource servers agree on.
 
 #### Scenario: OAuth2 token with full scope set authorizes against the user's RBAC capability
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a Nextcloud user `api-zaaksysteem` is in groups `[behandelaar, leesrechten]` and a Consumer is configured with `authorizationType: oauth2`
 - **AND** the user has read access to schema `meldingen` via the `behandelaar` group
 - **WHEN** an OAuth2 access token is presented with `scope: "behandelaar leesrechten"` against `GET /api/objects/zaken/meldingen`
@@ -714,17 +804,20 @@ For external API consumers authenticating via OAuth2, the access token's `scope`
 - **AND** the request MUST succeed with HTTP 200 and return the meldingen the user is authorized to read
 
 #### Scenario: OAuth2 token with narrowed scope reduces access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same user as above with groups `[behandelaar, leesrechten]`
 - **WHEN** an OAuth2 token is presented with `scope: "leesrechten"` only (no `behandelaar`)
 - **THEN** the request MUST be evaluated as if the user were ONLY in the `leesrechten` group, regardless of the user's broader Nextcloud group membership
 - **AND** any RBAC rule that requires `behandelaar` MUST be denied with HTTP 403 even though the underlying user qualifies
 
 #### Scenario: OAuth2 token with unknown scope is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an OAuth2 token presents `scope: "behandelaar admin-everything"` where `admin-everything` is not in the OAS-derived scope catalog
 - **THEN** the request MUST be rejected with HTTP 401
 - **AND** the response body MUST NOT leak which scopes are valid (return a generic `invalid_scope` per RFC 6750 §3.1)
 
 #### Scenario: Token-scope catalog matches the OAS security block
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `OasService::createOas()` has emitted `components.securitySchemes.oauth2.flows.authorizationCode.scopes` for a deployment
 - **WHEN** the auth-system bootstraps the token-scope translator
 - **THEN** the translator's accepted scope vocabulary MUST equal the keys of that scopes map
@@ -734,30 +827,35 @@ For external API consumers authenticating via OAuth2, the access token's `scope`
 Marking register/schema read endpoints `#[PublicPage]` also exposes them to fully anonymous callers. Register and schema **definitions** MUST NOT be served to anonymous callers unless the specific resource is made public through an RBAC authorization rule that grants the `public` group `read` access (optionally time-windowed via a `publicatiedatum`/`$now` match). The legacy `published`/`depublished` entity columns are removed; the anonymous-visibility gate MUST be derived from the RBAC rule evaluation, not from those columns. Authenticated users are unaffected and continue to receive results scoped by the existing RBAC / multitenancy rules.
 
 #### Scenario: Anonymous list returns only RBAC-public registers/schemas
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no Nextcloud user is resolved on the request (anonymous)
 - **WHEN** the caller requests `GET /api/registers` or `GET /api/schemas`
 - **THEN** the response MUST contain only resources whose authorization grants the `public` group `read` (and whose `publicatiedatum` match, if present, resolves true against `$now`)
 - **AND** resources without such a public RBAC grant MUST be absent from the result set
 
 #### Scenario: Anonymous show of a non-public resource is rejected
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no Nextcloud user is resolved on the request (anonymous)
 - **AND** register/schema `X` has no RBAC rule granting the `public` group `read`
 - **WHEN** the caller requests `GET /api/registers/X` or `GET /api/schemas/X`
 - **THEN** the response MUST be HTTP 401 (authentication required)
 
 #### Scenario: Anonymous show of an RBAC-public resource succeeds
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no Nextcloud user is resolved on the request (anonymous)
 - **AND** register/schema `Y` has an authorization rule `{"read": [{"group": "public"}]}` (or a `publicatiedatum` match that resolves true against `$now`)
 - **WHEN** the caller requests `GET /api/registers/Y` or `GET /api/schemas/Y`
 - **THEN** the response MUST be HTTP 200 with the resource definition
 
 #### Scenario: Time-windowed public visibility via publicatiedatum/$now
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register/schema `Z` has an authorization rule `{"read": [{"group": "public", "match": {"publicatiedatum": {"$lte": "$now"}}}]}`
 - **WHEN** an anonymous caller requests `Z` and its `publicatiedatum` is in the future
 - **THEN** the response MUST be HTTP 401
 - **AND** once `publicatiedatum` is in the past the same anonymous request MUST return HTTP 200
 
 #### Scenario: Authenticated read is unaffected by the public gate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `bob` is authenticated
 - **WHEN** `bob` reads registers/schemas
 - **THEN** the anonymous public gate MUST NOT apply — `bob` receives every resource permitted by his RBAC scope, public or not
@@ -766,6 +864,7 @@ Marking register/schema read endpoints `#[PublicPage]` also exposes them to full
 The decision to expose a register or schema to an anonymous caller MUST be derived from server-side evaluation of the persisted RBAC authorization rules, never from client-supplied request parameters. This prevents an anonymous caller from bypassing the gate by asserting visibility in the request.
 
 #### Scenario: Client cannot assert public state
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an anonymous caller requests a non-public register `X` with a query/body parameter claiming `published=true` or `public=true`
 - **WHEN** the read-visibility guard evaluates the request
 - **THEN** the guard MUST ignore the client-supplied value and evaluate the entity's persisted RBAC authorization rules
@@ -779,12 +878,14 @@ interactively. Its tokens SHALL follow every rule an ordinary token
 follows, including the end date.
 
 #### Scenario: an integration survives a leaver
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a service account owned by a team, whose creator leaves
 - **WHEN** the creator's account is disabled
 - **THEN** the service account and its tokens keep working
 
 #### Scenario: a service account cannot sign in
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a service account
 - **WHEN** an interactive sign-in is attempted with it
@@ -795,16 +896,19 @@ follows, including the end date.
 When `api.requireActingHuman` is `on`, or the target schema declares `x-openregister-acting-human: required`, a create, update or delete made through a token, a Consumer, a service account or a system caller SHALL be refused with 403 `{error: "acting-human-required"}` unless the request names a user in `X-OpenRegister-Acting-User` and `DelegationResolver::resolve(principal, actingAs, now, scope)` returns an allowed verdict for the calling principal acting as that user. A named user without such a grant SHALL be refused with 403 `{error: "acting-human-not-delegated", actingUser}`. An accepted write SHALL record `actingUser` and `actorVia` (the token or Consumer id) on its audit row. A session user acting in their own name SHALL NOT be affected, and reads SHALL NOT be affected.
 
 #### Scenario: an integration that names nobody is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `api.requireActingHuman` on and a Consumer with write rights on `publicatie`
 - **WHEN** the integration creates a publication without `X-OpenRegister-Acting-User`
 - **THEN** the response is 403 `acting-human-required` and nothing is stored
 
 #### Scenario: an integration acting for a consenting officer is accepted and recorded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** officer `m.jansen` granted the Consumer `zaaksysteem-koppeling` delegation to act for her
 - **WHEN** the integration creates a publication naming `m.jansen`
 - **THEN** it is stored and its audit row names `m.jansen` as acting user and the Consumer as `actorVia`
 
 #### Scenario: naming someone who did not consent is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no delegation grant from `p.bakker` to the Consumer
 - **WHEN** the integration writes naming `p.bakker`
@@ -820,12 +924,14 @@ When `api.requireActingHuman` is `on`, or the target schema declares `x-openregi
 - **THEN** the token is shown once, the list shows the owner, contact, grant and expiry, and after revoking a call with the token is refused with 401
 
 #### Scenario: a leaver does not break the integration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a service account provisioned by an administrator who then leaves
 - **WHEN** the administrator's account is disabled
 - **THEN** the service account's token keeps working until its end date
 
 #### Scenario: a service account cannot sign in
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a service account
 - **WHEN** an interactive sign-in is attempted with its user id
@@ -841,18 +947,21 @@ read, list, write and action, filtering lists at the SQL level. A grant
 wider than the issuer's own rights SHALL be refused at issue time.
 
 #### Scenario: a supplier reads only its own cases
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a token with grant `{schemas: ["case"], verbs: ["read"], match: {"supplier": "@self.tokenSubject"}}`
 - **WHEN** the token lists cases
 - **THEN** only cases whose `supplier` equals the token's subject are returned and a `PUT` is refused with 403
 
 #### Scenario: manage cannot be granted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user issuing a token
 - **WHEN** the grant names `manage`
 - **THEN** the issue is refused with 422
 
 #### Scenario: a shrunken user shrinks the token
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a token granting `update` on schema `case` issued by a user who later loses `update`
 - **WHEN** the token writes a case
@@ -865,6 +974,7 @@ and every audit entry written through a granted token or Consumer SHALL
 carry the token or Consumer id as `actorVia`.
 
 #### Scenario: an auditor sees which token wrote
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a write made through token T
 - **WHEN** the object's audit trail is read
@@ -878,12 +988,14 @@ warned before it lapses. Renewing SHALL be a deliberate act, recorded with
 the actor and the new end date.
 
 #### Scenario: a six week migration token does not last six years
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an issue request with no end date
 - **WHEN** it is submitted
 - **THEN** it is refused, naming the requirement
 
 #### Scenario: an expired token is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a token past its end date
 - **WHEN** it is used
@@ -911,6 +1023,7 @@ time, and a destination outside it SHALL be refused then, not at delivery.
 - @e2e exclude {rate over time, covered by unit tests with a clock fixture}
 
 #### Scenario: a bad destination fails while somebody is watching
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an administered outbound allowlist
 - **WHEN** a webhook is saved with a destination outside it
