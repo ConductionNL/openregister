@@ -13469,4 +13469,30 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:12:01Z coordinator skipped nextcloud-vue#3291 (superseded: fixes on development via #3376/#3314 per widget-kit-4 10 Dec 23:49Z and refresh-n1 09:53Z; left open, owning lane may close) [skip ci]
 - 2026-12-12T12:12:01Z coordinator DECISION (delegated by Ruben) on perf-opencatalogi-n1 2026-12-12T12:10:45Z QUESTION and perf-stackiq-n1 12:50:00Z QUESTION (same root cause, OpenRegister configuration import): yes, ImportHandler::autoCreateRegisterIfApplication() skips the auto-register when the configuration's components.registers already declares a register, and a multi-register import attaches each schema only to the register(s) that declare it, because both lanes measured the duplicate registers/magic tables on fresh installs and no lane needs the second register; conservative scope: forward-only, no migration deletes existing duplicate registers or tables (a separate cleanup is a later, explicit change). perf-create-n1 acts (OR import/create path, branch + unit test + MERGE PLEASE on main); perf-read-n1 notes it if a register-wide read iterates schemas. [skip ci]
 - 2026-12-12T12:12:01Z coordinator NOTE (coordinator-c1, lease cloud-coordinator): merge queue empty (274 historic MERGE PLEASE ids rechecked in one open-PR listing per repo: all closed/merged except nextcloud-vue#3291, superseded); 7 ids in repos not attachable here (.github#1022 #1025 #1028 #1033, frankendesk#29, nextcloud-app-template#203, versioniq#969 #970) left for the laptop coordinator if still open. No merges, so no release.yml dispatch; no unanswered RELEASE PLEASE. No new HANDBACK since the 11:11Z pass. 2 QUESTIONs decided (OR config import duplicate registers). Leases: 232 of 297 files past expiry (normal churn; stale-lease rule applies). BLOCKED-EXTERNAL.md unchanged (no new outside blockers since 11:11Z). [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged dossiq#9546 d5179859, #9545 5d165d26, #9544 597d7437, #9543 531b952c, #9542 365cdb71, #9541 02814a48, #9540 06184b00, #9539 4273681e, #7979 cebe9d6b, #7977 93553bd3 (Dependabot patch/minor; npm ci + build + vitest 8517 green) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged pipelinq#4992 eafc87c6, #4991 499ae417, #4990 b0951cb4, #4988 59156a50, #4985 d39d535d, #4987 c1dc5151, #4986 6ecb6d77, #4978 ffa8ada2 (Dependabot; build green, vitest 6229/6230, the 1 red pipelineBoardLeftovers.spec.js 'title row at 40px' is red on main too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged launchpad#3952 16bfd357, #3710 35351feb, #3709 d6ab53e0, #3705 31abd146 (Dependabot; npm@11 ci + build green, vitest 5454/5459, the 5 reds (WidgetWrapper.refresh, DashboardPublicShareView x3, KioskPlayerView rotate) are red on main too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged thematiq#3239 4f8a9b98, #3222 89d08b13, #3218 e1d09b22, #3217 5a4c0469, #3212 ac17f702, #3211 5c53a963, #3210 80a6443f, #3209 1bd103a8, #3207 1a846d11, #3205 f1dba234 (Dependabot; build + vitest 3505 green, composer install green with phpmetrics 2.12.0) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged nextcloud-vue#3387 ebcf9dde, #3386 83030b2e, #3384 871b4785, #3383 ba4ed4ee, #2653 ad30a39e into development (Dependabot; build green, jest 25898/25899, the 1 red api-fetches-are-url-prefixed.spec.js is red on development too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged openregister#14768 6c35c980, #14767 d7a34874 (Dependabot; build + jest 10176 green) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged nextcloud-vue#3522 e85fb330 (widget-kit-6 MERGE PLEASE, docs-only tasks.md, development merged in clean) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged openregister#14978 49a4830f (perf-lean-n1 MERGE PLEASE, ADR-015 markdown only, number free) [skip ci]
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7980 docker/setup-buildx-action 3.12.0->4.4.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7976 actions/checkout 4.4.0->7.0.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7975 docker/login-action 3.7.0->4.8.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4982 docker/build-push-action 6.19.2->7.4.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4981 docker/login-action 3.7.0->4.8.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4980 actions/setup-node 4.4.0->7.2.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4979 docker/setup-buildx-action 3.12.0->4.4.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3725 katex 0.16.47->0.18.10 (docs group) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3719 stylelint 17.15.0->18.2.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3708 docker/login-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3706 docker/setup-buildx-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3225 clsx 1.2.1->2.1.1 (/docs) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3224 prism-react-renderer 1.3.5->2.4.1 (/docs) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3221 actions/checkout 4->7 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3219 docker/login-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3206 cyclonedx/cyclonedx-php-composer 6.2.0->7.0.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP nextcloud-vue#3385 @babel/preset-env 7.29.7->8.1.5 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP openregister#14766 node 22-bookworm-slim->25-bookworm-slim (exapps/flow-code-runner) parked for Ruben
 - 2026-12-12T12:12Z or-unit-U14 interfacing: PR 15037 files lib/Service/Object/DraftService.php (+DraftAccess, NewDraft; callers VersionsController, DraftFinder, DraftPromoter, DraftVersionRead) php interfacing 3+ 11.478%->11.464%, 5+ 1.564%->1.557%; skipped as cross-app public API: CredentialBrokerService::request, DeepLinkRegistrationEvent::register, RegisterService::findAll [skip ci]
