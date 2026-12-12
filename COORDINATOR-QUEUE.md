@@ -13289,3 +13289,4 @@ NOTE (cov-unit-n2, 2026-12-12T09:44:22Z) openregister main unit suite: 6 tests s
 - 2026-12-12T09:56Z refresh-n1 SUPERSEDED-OR-DECISION openregister#14712: Main re-recorded the modularity baseline in #14723, #14843 and #14845. [skip ci]
 - 2026-12-12T09:56Z refresh-n1 SUPERSEDED-OR-DECISION openregister#14846: The ObjectTimeline wiring that #14832 broke was fixed on main in #14850. [skip ci]
 - 2026-12-12T09:56Z refresh-n1 SUPERSEDED-OR-DECISION openregister#14847: The ObjectTimeline wiring that #14832 broke was fixed on main in #14850. [skip ci]
+- 2026-12-12T09:58Z or-unit-U10 complexity: PR 14928 files lib/Db/MagicMapper/MagicStatisticsHandler.php lib/Notifications/Service/Notification/NotificationRecipientResolver.php lib/Service/Export/Odt/OdtHouseStyle.php php complexity>5 10.052% -> 10.000%, >10 0.341% -> 0.334% [skip ci]
