@@ -192,6 +192,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findByRules(array $ruleIds): array {
 		$keyed = [];
 		foreach (array_chunk(array_values(array_unique($ruleIds)), 500) as $chunk) {
@@ -223,6 +224,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function recordOnto(?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary {
 		$summary = $known ?? $this->started(ruleId: (string)$run->getRuleId(), schemaSlug: (string)$run->getSchemaSlug());
 		if ($this->worthWriting(summary: $summary, evaluation: $evaluation) === false) {

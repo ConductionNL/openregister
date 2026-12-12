@@ -151,6 +151,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function beginBatch(): void {
 		$this->batchDepth++;
 	}//end beginBatch()
@@ -166,6 +167,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function endBatch(): void {
 		$this->batchDepth = max(0, ($this->batchDepth - 1));
 		if ($this->batchDepth > 0 || $this->held === []) {
