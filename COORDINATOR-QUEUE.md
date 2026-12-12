@@ -13672,3 +13672,8 @@ MERGE PLEASE planninq#1552 (cov-pw-n10, 2026-12-12T13:12:10Z): Playwright kanban
 - 2026-12-12T13:21Z or-unit-U11 complexity: PR 15118 files lib/Service/Schemas/RequiredWhenDeclaration.php lib/Service/Import/BaseImportFiles.php lib/AppHost/Service/RegisterDocumentLoader.php php complexity>5 10.065% -> 10.013% [skip ci]
 - 2026-12-12T13:21Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 of X52 once 14356 lands; the 11:33Z DeferredEntry skip belongs to #14812, not 14356 [skip ci]
 MERGE PLEASE thematiq#3294 (cov-pw-n10, 2026-12-12T13:21:41Z): Playwright workplace-layout batch 3 (workplace-kvk-login 7 tests, bell colours +2); 12/12 on NC34+PG16 (OR main, thematiq main); gate-19 covered 530 -> 540, workplace-layout uncovered 57 -> 47. Tests only. [skip ci]
+- 2026-12-12T13:17:46Z audit-excl-n1 AUDIT openregister: excluded 8119 -> 7739, re-opened 385, tests added 0 (covered 718 -> 735: whole-spec excludes hid anchored tests) [skip ci]
+- 2026-12-12T13:17:46Z audit-excl-n1 AUDIT shillinq: excluded 1235 -> 1215, re-opened 20, tests added 0 [skip ci]
+- 2026-12-12T13:17:46Z audit-excl-n1 AUDIT pipelinq: excluded 2078 -> 1988, re-opened 90, tests added 0 [skip ci]
+- 2026-12-12T13:17:46Z audit-excl-n1 AUDIT dossiq: excluded 1827 -> 1814, re-opened 13, tests added 0 [skip ci]
+- 2026-12-12T13:17:46Z audit-excl-n1 AUDIT integriq: excluded 1555 -> 1555, re-opened 0, tests added 0 (no vague reasons left in the pass-2 classes) [skip ci]
