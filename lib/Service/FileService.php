@@ -1181,6 +1181,20 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		}
 
 		$request ??= new ShareLinkRequest(path: (string) $path, shareType: $shareType, permissions: $permissions);
+
+		return $this->shareLink(request: $request);
+	}//end createShareLink()
+
+	/**
+	 * Share a file or folder under the OpenRegister user folder and return its link.
+	 *
+	 * @param ShareLinkRequest $request The path (from root), the share type and the permissions.
+	 *
+	 * @throws Exception If creating the share fails.
+	 *
+	 * @return string The share link, or the reason no share was made.
+	 */
+	private function shareLink(ShareLinkRequest $request): string {
 		$path = trim(string: $request->path, characters: '/');
 
 		try {
@@ -1227,7 +1241,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			);
 			throw new Exception('Can\'t create share link.');
 		}
-	}//end createShareLink()
+	}//end shareLink()
 
 	/**
 	 * Creates a new folder in NextCloud, unless it already exists.
@@ -1425,25 +1439,67 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		ObjectEntity|string|null $objectEntity = null,
 		?string $fileName = null,
 	): File {
-		if ($target !== null && ($target instanceof FileTarget) === false) {
-			$objectEntity ??= $target;
-			$target = null;
-		}
-
-		if (is_string($upload) === true) {
-			$fileName ??= $upload;
-			$upload = null;
-		}
-
-		if (($target === null && $objectEntity === null) || ($upload === null && $fileName === null)) {
+		$target = self::fileTargetOf(target: $target, objectEntity: $objectEntity, registerId: $registerId);
+		$upload = self::fileUploadOf(
+			upload: $upload,
+			fileName: $fileName,
+			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+		);
+		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
 
-		$target ??= new FileTarget(object: $objectEntity, registerId: $registerId);
-		$upload ??= new FileUpload(fileName: (string) $fileName, content: $content, share: $share, tags: $tags);
-
 		return $this->createFileHandler->addFile(target: $target, upload: $upload);
 	}//end addFile()
+
+	/**
+	 * The FileTarget of an addFile() call: the one given, else the object (named before positional) and register.
+	 *
+	 * @param FileTarget|ObjectEntity|string|null $target       The FileTarget, or the release's positional object or id.
+	 * @param ObjectEntity|string|null            $objectEntity The object (or its id) passed by name.
+	 * @param int|string|null                     $registerId   The register, when the object does not name it.
+	 *
+	 * @return FileTarget|null Null when no object was given.
+	 */
+	private static function fileTargetOf(
+		FileTarget|ObjectEntity|string|null $target,
+		ObjectEntity|string|null $objectEntity,
+		int|string|null $registerId,
+	): ?FileTarget {
+		if ($target instanceof FileTarget) {
+			return $target;
+		}
+
+		$object = $objectEntity ?? $target;
+		if ($object === null) {
+			return null;
+		}
+
+		return new FileTarget(object: $object, registerId: $registerId);
+	}//end fileTargetOf()
+
+	/**
+	 * The FileUpload of an addFile() or saveFile() call: the one given, else the file name (named before
+	 * positional) with the published contract's content, share toggle and tags.
+	 *
+	 * @param FileUpload|string|null $upload   The FileUpload, or the release's positional file name.
+	 * @param string|null            $fileName The file name passed by name.
+	 * @param FileUpload             $unnamed  The content, share toggle and tags of the published contract.
+	 *
+	 * @return FileUpload|null Null when no file name was given.
+	 */
+	private static function fileUploadOf(FileUpload|string|null $upload, ?string $fileName, FileUpload $unnamed): ?FileUpload {
+		if ($upload instanceof FileUpload) {
+			return $upload;
+		}
+
+		$name = $fileName ?? $upload;
+		if ($name === null) {
+			return null;
+		}
+
+		return new FileUpload(fileName: $name, content: $unnamed->content, share: $unnamed->share, tags: $unnamed->tags);
+	}//end fileUploadOf()
 
 	/**
 	 * Save a file to an object's folder (create new or update existing).
@@ -1479,16 +1535,14 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		if (is_string($upload) === true) {
-			$fileName ??= $upload;
-			$upload = null;
-		}
-
-		if ($upload === null && $fileName === null) {
+		$upload = self::fileUploadOf(
+			upload: $upload,
+			fileName: $fileName,
+			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+		);
+		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
-
-		$upload ??= new FileUpload(fileName: (string) $fileName, content: $content, share: $share, tags: $tags);
 
 		return $this->createFileHandler->saveFile(objectEntity: $objectEntity, upload: $upload);
 	}//end saveFile()
@@ -1872,6 +1926,23 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			$anonymization = new DocumentAnonymization(entities: $entities, scope: $scope, fileKey: $fileKey, preserveStructure: $preserveStructure);
 		}
 
+		return $this->anonymize(node: $node, anonymization: $anonymization);
+	}//end anonymizeDocument()
+
+	/**
+	 * Anonymize a document once its review gate lets it through.
+	 *
+	 * @param Node                  $node          The file node to anonymize.
+	 * @param DocumentAnonymization $anonymization The entities, the placeholder scope and the PDF structure option.
+	 *
+	 * @throws Exception If anonymization fails.
+	 * @throws \OCA\OpenRegister\Exception\ReviewRequiredException When review is required and the file was not checked.
+	 *
+	 * @return Node The anonymized file node.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	private function anonymize(Node $node, DocumentAnonymization $anonymization): Node {
 		// NOTHING IS WRITTEN UNTIL A PERSON HAS CHECKED IT, whoever calls:
 		// the endpoint, another app or a batch path (REQ-RRS-002).
 		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
@@ -1887,7 +1958,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		return $this->documentProcessingHandler->anonymize(
 			request: new DocumentAnonymisationRequest(node: $node, entities: $anonymization->entities, options: $options)
 		);
-	}//end anonymizeDocument()
+	}//end anonymize()
 
 	/**
 	 * The mask forms a `mask` profile sets (`IBAN: last4`); null leaves the instance's own.
