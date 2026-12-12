@@ -469,6 +469,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The archival (destruction list, nomination, classification) and whole-base import
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheArchivalAndWholeBaseImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A reviewer is a user id, or null to unassign',
+			'Destruction list not found',
+			'None of the objects may be destroyed now, so no list was created.',
+			'Recomputing a nomination is recorded, so a reason is required',
+			'Record not found',
+			'The classification must be a selectielijst category (text) or null',
+			'This destruction list has no entry for that record',
+			'This entry has no reviewer; assign one before it can be answered',
+			'This entry is somebody else\'s to answer',
+			'This schema declares no archiving, so the record has no classification to set',
+			'This schema declares no archiving, so there is nothing to nominate',
+			'Importing a whole base is not available',
+			'Only administrators may create registers, so only they may import a whole base',
+			'Only administrators may import a whole base, so only they may roll one back',
+			'Rolling back a whole base is not available',
+			'The proposal changes are not valid JSON',
+			'The row detail of this import run was pruned by the retention pass',
+			'retryOf names an import run by its id',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheArchivalAndWholeBaseImportRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The schema, register and organisation management refusals (create, upload, delete,
 	 * publish, imports, promotion, parent and membership rights) are keys in every backend
 	 * locale, translated everywhere but English (#1904).
