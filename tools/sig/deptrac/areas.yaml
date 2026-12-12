@@ -193,6 +193,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/PermissionCheckInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Quality/QualityAuditPass[.]php$'
+            - type: directory
               value: 'lib/Service/Rbac/AppDeclaredVerbs[.]php$'
             - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
@@ -4542,7 +4544,7 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ConfigurationCheckServices[.]php$'
         - type: directory
-          value: 'lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportRun)[.]php$'
+          value: 'lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
         - type: directory
           value: 'lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php$'
         - type: directory
@@ -6114,7 +6116,7 @@ deptrac:
         - type: directory
           value: 'lib/Kernel/Contracts/Files/.*$'
         - type: directory
-          value: 'lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
+          value: 'lib/BackgroundJob/(OriginalRetentionJob|OriginalRetentionReads|OriginalRetentionWrites|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
         - type: directory
           value: 'lib/Controller/(AnonymiserEntityTypesController|ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
         - type: directory
@@ -7377,6 +7379,8 @@ deptrac:
           value: 'lib/Controller/Support/ConversationDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConversationFailure[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
         - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory

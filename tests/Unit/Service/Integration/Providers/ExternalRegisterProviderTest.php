@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider;
 use OCP\IL10N;
@@ -69,7 +70,7 @@ final class ExternalRegisterProviderTest extends TestCase {
 
 	public function testListReadsThePlacementInTheHostsRegister(): void {
 		$answer = ['state' => 'ok', 'record' => ['straat' => 'Dam']];
-		$this->lookup->expects($this->once())->method('read')->with('7', 'bag-adres', '0363', false)->willReturn($answer);
+		$this->lookup->expects($this->once())->method('read')->with(new ExternalRecordRef('7', 'bag-adres', '0363'), false)->willReturn($answer);
 
 		$rows = $this->provider()->list(new ObjectRef(7, 3, 'case-1'), ['schema' => 'bag-adres', 'key' => '0363']);
 
@@ -77,7 +78,7 @@ final class ExternalRegisterProviderTest extends TestCase {
 	}
 
 	public function testAPlacementMayNameAnotherRegisterAndAskForARefresh(): void {
-		$this->lookup->expects($this->once())->method('read')->with('basisregistraties', 'bag-adres', 'k', true)->willReturn(['state' => 'not-found']);
+		$this->lookup->expects($this->once())->method('read')->with(new ExternalRecordRef('basisregistraties', 'bag-adres', 'k'), true)->willReturn(['state' => 'not-found']);
 
 		$rows = $this->provider()->list(new ObjectRef(7, 3, 'case-1'), ['register' => 'basisregistraties', 'schema' => 'bag-adres', 'key' => 'k', '_refresh' => '1']);
 

@@ -111,6 +111,7 @@ components:
       - ".*/lib/Service/Object/PermissionAsk[.]php"
       - ".*/lib/Service/Object/PermissionCheck[.]php"
       - ".*/lib/Service/Object/PermissionCheckInterface[.]php"
+      - ".*/lib/Service/Quality/QualityAuditPass[.]php"
       - ".*/lib/Service/Rbac/AppDeclaredVerbs[.]php"
       - ".*/lib/Service/Registers/RegisterCacheHandlerInterface[.]php"
       - ".*/lib/Service/Resilience/Sheddable[.]php"
@@ -2289,7 +2290,7 @@ components:
       - ".*/lib/Kernel/Contracts/Configuration/.*"
       - ".*/lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php"
       - ".*/lib/BackgroundJob/Support/ConfigurationCheckServices[.]php"
-      - ".*/lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportRun)[.]php"
+      - ".*/lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php"
       - ".*/lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
       - ".*/lib/Command/Support/SchemaColumnDriftPass[.]php"
       - ".*/lib/Controller/(ApplicationsController|ConfigurationBundleController|ConfigurationController|ConfigurationDeploymentController|ConfigurationSeedController|ConfigurationsController|ExportKeysController|ExportProfilesController|ExportRunsController|FederatedConfigController|GitHubIssuesController|IconController|ImportPreviewController|InstanceSetController|ManifestController|MigrationController|MigrationPacksController|ObjectExportController|OperationsConsistencyController|OperationsConsoleController|OperationsDependenciesController|OperationsMaintenanceController|PreferencesController|RecordPdfController|RecordTemplatesController|RedactionPolicyLayersController|RegisterDescriptorController|SetupController|ShippedBaselineController|ShippedConflictController|TranslationController|UiController|UserSettingsController)[.]php"
@@ -3078,7 +3079,7 @@ components:
   - name: Files
     include:
       - ".*/lib/Kernel/Contracts/Files/.*"
-      - ".*/lib/BackgroundJob/(OriginalRetentionJob|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php"
+      - ".*/lib/BackgroundJob/(OriginalRetentionJob|OriginalRetentionReads|OriginalRetentionWrites|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php"
       - ".*/lib/Controller/(AnonymiserEntityTypesController|ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php"
       - ".*/lib/Db/(DecisionMetadataChange|EntityRelationMapper|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php"
       - ".*/lib/Event/(AbstractObjectFileEvent|FileAddedEvent|FileCopiedEvent|FileLockedEvent|FileMovedEvent|FileRenamedEvent|FileRestrictionAdmitEvent|FileUnlockedEvent|FileVersionRestoredEvent)[.]php"
@@ -3713,6 +3714,7 @@ components:
       - ".*/lib/Controller/Support/ConversationControllerServices[.]php"
       - ".*/lib/Controller/Support/ConversationDomain[.]php"
       - ".*/lib/Controller/Support/ConversationFailure[.]php"
+      - ".*/lib/Controller/Support/ObjectCollectionsControllerServices[.]php"
       - ".*/lib/Dashboard/IntegrationDashboardWidget[.]php"
       - ".*/lib/Db/(Feedback|FeedbackMapper|FeedbackMapperInterface|PlatformMapperBindings|PlatformMapperRegistrar)[.]php"
       - ".*/lib/Listener/(CollectionHint|ListenerBootstrap|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings|RecentlyActiveUsers|RegisterFlowWriteThroughListener)[.]php"
