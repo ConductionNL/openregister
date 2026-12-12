@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Consumer\ConsumerSecretMask
+ * @uses \OCA\OpenRegister\Db\Consumer
  */
 class ConsumerSecretMaskTest extends TestCase {
 	private function consumer(array $configuration): Consumer {
