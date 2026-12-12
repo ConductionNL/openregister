@@ -129,6 +129,11 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 */
 	private int $magicTableSelects = 0;
 
+	/**
+	 * Whether the phase-2 full-row fetch fails.
+	 */
+	private bool $failFullRowFetch = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -410,6 +415,9 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 				if ($selectedFullRow === true) {
 					$this->magicTableSelects++;
+					if ($this->failFullRowFetch === true) {
+						throw new \RuntimeException('row fetch failed');
+					}
 				}
 
 				foreach ($rows as $row) {
@@ -1205,4 +1213,34 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertSame('f', $found['object']->getUuid());
 		$this->assertNotSame([], $this->unionQueries());
 	}//end testAFailingIndexIsLoggedAndTheLookupScansInstead()
+
+	/**
+	 * A located row whose full fetch fails is logged with its table and is not found.
+	 *
+	 * @return void
+	 */
+	public function testALocatedRowWhoseFetchFailsIsLoggedAndNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 6, uuid: 'g', slug: 'fetch-fails', uri: 'u')]);
+		$this->failFullRowFetch = true;
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$logged): void {
+				$logged[$message] = $context;
+			}
+		);
+
+		try {
+			$this->makeMapper(logger: $logger)->findAcross(find: new MagicIdentifierFind(identifier: 'fetch-fails'));
+			$this->fail('A row that cannot be fetched is not found.');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertArrayHasKey('[MagicMapper] findAcrossAllMagicTables: Error fetching row', $logged);
+		$context = $logged['[MagicMapper] findAcrossAllMagicTables: Error fetching row'];
+		$this->assertStringContainsString('openregister_table_1_2', $context['table']);
+		$this->assertSame('row fetch failed', $context['error']);
+	}//end testALocatedRowWhoseFetchFailsIsLoggedAndNotFound()
 }//end class
