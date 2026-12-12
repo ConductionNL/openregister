@@ -13491,3 +13491,4 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3206 cyclonedx/cyclonedx-php-composer 6.2.0->7.0.0 parked for Ruben
 - 2026-12-12T12:12:15Z MAJOR BUMP nextcloud-vue#3385 @babel/preset-env 7.29.7->8.1.5 parked for Ruben
 - 2026-12-12T12:12:15Z MAJOR BUMP openregister#14766 node 22-bookworm-slim->25-bookworm-slim (exapps/flow-code-runner) parked for Ruben
+- 2026-12-12T12:12Z or-unit-U14 interfacing: PR 15037 files lib/Service/Object/DraftService.php (+DraftAccess, NewDraft; callers VersionsController, DraftFinder, DraftPromoter, DraftVersionRead) php interfacing 3+ 11.478%->11.464%, 5+ 1.564%->1.557%; skipped as cross-app public API: CredentialBrokerService::request, DeepLinkRegistrationEvent::register, RegisterService::findAll [skip ci]
