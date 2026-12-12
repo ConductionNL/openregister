@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -124,4 +125,51 @@ class ClassAliasStubTest extends TestCase {
 			'Old class names the test bootstrap does not resolve (is ClassAliasMap::aliasClasses() still called in tests/bootstrap*.php?)'
 		);
 	}//end testEveryOldNameResolvesInTests()
+
+	/**
+	 * The compiled map register() reads is current: same entries as the json, and the json's size.
+	 *
+	 * @return void
+	 */
+	public function testCompiledMapMatchesTheAliasMap(): void {
+		$compiled = ClassAliasMap::compiledEntries(jsonPath: ClassAliasMap::MAP_FILE, compiledPath: ClassAliasMap::COMPILED_FILE);
+
+		$this->assertNotNull(
+			$compiled,
+			'appinfo/class-aliases.php is missing or older than appinfo/class-aliases.json: run python3 scripts/class-alias-stubs.py'
+		);
+		$this->assertSame(
+			ClassAliasMap::fromJson(path: ClassAliasMap::MAP_FILE)->entries(),
+			$compiled,
+			'appinfo/class-aliases.php does not match appinfo/class-aliases.json: run python3 scripts/class-alias-stubs.py'
+		);
+		$this->assertSame($compiled, ClassAliasMap::fromFile()->entries(), 'the shipped map is read from the compiled copy');
+	}//end testCompiledMapMatchesTheAliasMap()
+
+	/**
+	 * A compiled map whose recorded size differs from the json is ignored, so a json edited without rerunning
+	 * the generator is still read from the json.
+	 *
+	 * @return void
+	 */
+	public function testStaleCompiledMapIsIgnored(): void {
+		$dir      = sys_get_temp_dir() . '/or-alias-' . bin2hex(random_bytes(4));
+		mkdir($dir);
+		$json     = $dir . '/map.json';
+		$compiled = $dir . '/map.php';
+		file_put_contents($json, '{"aliases": {}}');
+		$entries  = ['Old\\Name' => ['class' => 'New\\Name', 'eager' => false, 'service' => true]];
+		file_put_contents($compiled, '<?php return ' . var_export(['jsonSize' => filesize($json), 'entries' => $entries], true) . ';');
+
+		try {
+			$this->assertSame($entries, ClassAliasMap::compiledEntries(jsonPath: $json, compiledPath: $compiled));
+			file_put_contents($json, '{"aliases": {} }');
+			clearstatcache();
+			$this->assertNull(ClassAliasMap::compiledEntries(jsonPath: $json, compiledPath: $compiled));
+			$this->assertNull(ClassAliasMap::compiledEntries(jsonPath: $json, compiledPath: $dir . '/absent.php'));
+		} finally {
+			array_map('unlink', glob($dir . '/*') ?: []);
+			rmdir($dir);
+		}
+	}//end testStaleCompiledMapIsIgnored()
 }//end class
