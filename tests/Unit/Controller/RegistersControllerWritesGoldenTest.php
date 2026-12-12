@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ExportService;
@@ -146,6 +147,7 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 			'update constraint' => ['throw' => 'constraint'] + $root,
 			'update other failure' => ['throw' => 'other'] + $root,
 			'update cache failure' => ['cacheFails' => true] + $root,
+			'update held for a second administrator' => ['params' => $authorization, 'held' => true] + $root,
 			'patch' => ['action' => 'patch', 'params' => $authorization] + $root,
 			'patch by somebody else' => ['action' => 'patch', 'user' => 'other'],
 		];
@@ -227,6 +229,10 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 				}
 
 				return $groups;
+			}
+
+			if ($id === GrantHoldInterface::class && ($case['held'] ?? false) === true) {
+				return $this->grantHold();
 			}
 
 			if (($case['auditMissing'] ?? false) === true) {
@@ -311,6 +317,19 @@ class RegistersControllerWritesGoldenTest extends TestCase {
 		});
 
 		return $service;
+	}
+
+	/**
+	 * A grant hold that holds every edit: a grant reaching 60% of the register, over a 50% threshold.
+	 */
+	private function grantHold(): GrantHoldInterface {
+		$hold = $this->createMock(GrantHoldInterface::class);
+		$hold->method('hold')->willReturnCallback(function (Register $target, array $document, string $requestedBy): array {
+			$this->calls[] = ['hold', $target->getId(), $document, $requestedBy];
+			return ['share' => 60, 'threshold' => 50, 'grant' => 'owners'];
+		});
+
+		return $hold;
 	}
 
 	/**

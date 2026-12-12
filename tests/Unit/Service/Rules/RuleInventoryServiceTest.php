@@ -264,6 +264,31 @@ class RuleInventoryServiceTest extends TestCase {
 	}//end testAPropertyForwardedCalculationIsInventoriedOnce()
 
 	/**
+	 * A calculations annotation that is not a map is read as none; the
+	 * property-declared calculation is still inventoried.
+	 *
+	 * @return void
+	 */
+	public function testACalculationsAnnotationThatIsNoMapIsReadAsNone(): void {
+		$schema = new Schema();
+		$schema->setSlug('zaak');
+		$schema->setProperties(
+			[
+				'kenmerk' => [
+					'type' => 'string',
+					PropertyCalculations::PROPERTY_KEY => ['type' => 'string', 'expression' => ['prop' => 'nummer']],
+				],
+			]
+		);
+		$schema->setConfiguration(['x-openregister-calculations' => 'kenmerk']);
+
+		$rules = $this->service()->describe(schema: $schema);
+
+		$this->assertSame(['calculation:zaak:kenmerk'], array_map(static fn ($rule): string => $rule->getId(), $rules));
+
+	}//end testACalculationsAnnotationThatIsNoMapIsReadAsNone()
+
+	/**
 	 * A flow subscribed to two events is one rule, listing both.
 	 *
 	 * @return void

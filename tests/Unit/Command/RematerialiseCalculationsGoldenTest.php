@@ -31,7 +31,6 @@ use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -285,7 +284,7 @@ class RematerialiseCalculationsGoldenTest extends TestCase {
 		);
 
 		return new RematerialiseCalculationsCommand(
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation($evaluator, $references, $aggregates),
 			new SchemaTypeConverter()
 		);
