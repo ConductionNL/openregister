@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -368,4 +369,27 @@ final class TenancyIdentityTraitTest extends TestCase {
 		$host->call(method: 'warnRedacted', args: ['message' => 'denied', 'context' => ['actor' => 'anna']]);
 		$this->assertNull($host->call(method: 'tenancyAppConfig'));
 	}//end testWithoutALoggerNothingIsWritten()
+
+	/**
+	 * With an app config the redactor keys the actor pseudonym to the stored salt, so a line names the same actor across requests.
+	 *
+	 * @return void
+	 */
+	public function testTheRedactorUsesTheMapperAppConfigForTheSalt(): void {
+		$lines = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$lines): void {
+				$lines[] = $context;
+			}
+		);
+
+		$host = new TenancyIdentityHost(deps: ['logger' => $logger, 'appConfig' => $this->appConfig(values: [TenantLogRedactor::PSEUDONYM_SALT => 'stored-salt'])]);
+		$this->assertInstanceOf(IAppConfig::class, $host->call(method: 'tenancyAppConfig'));
+		$host->call(method: 'warnRedacted', args: ['message' => 'denied', 'context' => ['actor' => 'anna']]);
+
+		$this->assertCount(1, $lines);
+		$this->assertSame('actor:' . substr(hash_hmac('sha256', 'anna', 'stored-salt'), 0, 16), $lines[0]['actor']);
+		$this->assertNotSame((new TenantLogRedactor())->pseudonym(userId: 'anna'), $lines[0]['actor']);
+	}//end testTheRedactorUsesTheMapperAppConfigForTheSalt()
 }//end class
