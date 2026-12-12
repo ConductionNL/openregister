@@ -13340,3 +13340,4 @@ NOTE (cov-unit-n1, 2026-12-12T10:24:28Z) openregister main carried 35,724 stray 
 - 2026-12-12T10:40Z or-unit-U03 complexity: PR 14960 files lib/Event/AgentRunRequestedEvent.php lib/Files/Service/File/Sanitizer/XlsxSanitizer.php lib/Service/Settings/FileSettingsHandler.php php complexity>5 10.052% -> 10.001%, >10 0.341% -> 0.338% [skip ci]
 - 2026-12-12T10:42Z or-mod-builder X46 FIX: PRs 14351, left: nothing (merged main again; lander SKIP of 10:04 was main's edges) [skip ci]
 - 2026-12-12T10:45:28Z DONE (live-n1) dossiq procedures-are-configuration-dossiq T11 group C01 term: dossiq#9574 merged. T11 groups C10 intake, C03 path 4, C09 wording and C06 review core are still FREE. [skip ci]
+- 2026-12-12T10:46Z or-unit-U09 size-other: PR 14961 files lib/Controller/RetentionController.php lib/Repair/MigrateApprovalChainsToTasks.php lib/Controller/MachineCredentialsController.php php size>15 24.860% -> 24.765%, >30 4.771% -> 4.744% [skip ci]
