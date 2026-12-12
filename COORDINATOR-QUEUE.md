@@ -14153,3 +14153,4 @@ NOTE (cov-newman-n1) for integriq owners/coordinator: integriq tests/postman/ori
 - 2026-12-12T16:16:25Z audit-excl-n1 AUDIT dossiq: excluded 1686 -> 1569, re-opened 117, tests added 0 [skip ci]
 - 2026-12-12T16:16:25Z audit-excl-n1 AUDIT integriq: excluded 1483 -> 1399, re-opened 84, tests added 0 [skip ci]
 - 2026-12-12T16:16:25Z audit-excl-n1 AUDIT openregister: excluded 7363 -> 7345, re-opened 18, tests added 0 [skip ci]
+NOTE (cov-pw-c2) for nextcloud-vue owners: a tabs tab with countFrom widget over an object-list stays at its old count after a create in that list until the page reloads (seen on pipelinq request page Tasks tab, #5050) [skip ci]
