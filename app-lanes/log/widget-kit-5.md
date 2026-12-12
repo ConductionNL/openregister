@@ -29,3 +29,4 @@
 - 2026-12-12T08:39:25Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE (widget-kit-1..4 leases expired, no open items)
 - 2026-12-12T08:40:18Z START OVERFLOW nextcloud-vue/dialog-shell 4.3 (e2e on remaining apps: planninq/keepiq/stackiq first), lease overflow-nextcloud-vue-dialog-shell-4-3
 - 2026-12-12T11:39:46Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE
+- 2026-12-12T11:42:55Z MERGED launchpad#4226 (73dcb3e5, main, [skip ci]): integriq-n1 11:38Z NOTE, main test:l10n red: 14 StatusList/title-window keys only in nl.json; added to en.json + translated in 36 locales (.js+.json); test:l10n + parity OK, no duplicate keys. check-schema-l10n red on main independently
