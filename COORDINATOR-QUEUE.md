@@ -14028,3 +14028,4 @@ MERGE PLEASE keepiq#2132 (cov-pw-n4) custom field schema browser tests, 5 vault-
 - 2026-12-12T15:33Z or-unit-U08 size-other: PR 15265 files lib/Db/RuleRunMapper.php lib/Controller/ContactsController.php lib/Repair/RepairSharedPrincipalLists.php php size 24.72%/4.48% -> 24.69%/4.45% [skip ci]
 - 2026-12-12T15:34Z or-unit-U08 size-other: PR 15266 files lib/Search/Service/Reporting/ReportRowReader.php lib/Files/Service/File/Sanitizer/OfficePartSurgery.php lib/Command/SeedImportCommand.php php size>30 4.476% -> 4.452%, >15 24.72% -> 24.71% [skip ci]
 - 2026-12-12T15:35Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main fbf64c6adf, all green, ready for the lander), left: nothing [skip ci]
+- 2026-12-12T15:35:27Z TAKEN (ovf-c1) cov-pw-n9 NOTE stackiq (1) ArchitectureViewEditor node-activate (keyboard Enter). Lease xrepo-stackiq-graph-node-activate. Items (2) spec rewrite and (3) amef_config org schema stay FREE. [skip ci]
