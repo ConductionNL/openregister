@@ -280,42 +280,87 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 */
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'uuid',
-				'label' => $this->l10n->t('Object'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Which object to lock. Leave empty to lock the object the step receives.'),
-			],
-			[
-				'key' => 'duration',
-				'label' => $this->l10n->t('Hold for (seconds)'),
-				'type' => 'number',
-				'help' => $this->l10n->t('How long the lock survives if this run never releases it. Defaults to one hour.'),
-			],
-			[
-				'key' => 'waitSeconds',
-				'label' => $this->l10n->t('Wait at most (seconds)'),
-				'type' => 'number',
-				'help' => $this->l10n->t('How long to keep retrying while another run holds the object. Defaults to one hour.'),
-			],
-			[
-				'key' => 'process',
-				'label' => $this->l10n->t('Reason'),
-				'type' => 'text',
-				'help' => $this->l10n->t('What the lock is for. Shown to anyone whose write is refused.'),
-			],
-			[
-				'key' => 'subjectRole',
-				'label' => $this->l10n->t('Record the locked object as'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Your own word for what this object is to this flow, such as "case" or "besluit". '
-					.'A later step can then attach its task to it by that name. '
-					.'Leave it empty and the step records nothing.'
-				),
-			],
+			$this->objectField(),
+			$this->durationField(),
+			$this->waitField(),
+			$this->processField(),
+			$this->subjectRoleField(),
 		];
 	}//end configForm()
+
+	/**
+	 * The form field naming the object to lock.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function objectField(): array {
+		return [
+			'key' => 'uuid',
+			'label' => $this->l10n->t('Object'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Which object to lock. Leave empty to lock the object the step receives.'),
+		];
+	}//end objectField()
+
+	/**
+	 * The form field giving how long an unreleased lock survives.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function durationField(): array {
+		return [
+			'key' => 'duration',
+			'label' => $this->l10n->t('Hold for (seconds)'),
+			'type' => 'number',
+			'help' => $this->l10n->t('How long the lock survives if this run never releases it. Defaults to one hour.'),
+		];
+	}//end durationField()
+
+	/**
+	 * The form field giving the wait budget while another run holds the object.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function waitField(): array {
+		return [
+			'key' => 'waitSeconds',
+			'label' => $this->l10n->t('Wait at most (seconds)'),
+			'type' => 'number',
+			'help' => $this->l10n->t('How long to keep retrying while another run holds the object. Defaults to one hour.'),
+		];
+	}//end waitField()
+
+	/**
+	 * The form field giving the reason shown to anyone whose write is refused.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function processField(): array {
+		return [
+			'key' => 'process',
+			'label' => $this->l10n->t('Reason'),
+			'type' => 'text',
+			'help' => $this->l10n->t('What the lock is for. Shown to anyone whose write is refused.'),
+		];
+	}//end processField()
+
+	/**
+	 * The form field naming the role the locked object is recorded under.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function subjectRoleField(): array {
+		return [
+			'key' => 'subjectRole',
+			'label' => $this->l10n->t('Record the locked object as'),
+			'type' => 'text',
+			'help' => $this->l10n->t(
+				'Your own word for what this object is to this flow, such as "case" or "besluit". '
+				.'A later step can then attach its task to it by that name. '
+				.'Leave it empty and the step records nothing.'
+			),
+		];
+	}//end subjectRoleField()
 
 	/**
 	 * Refuse a configuration the run could not act on.
@@ -468,22 +513,30 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 * @throws RuntimeException When the budget is spent.
 	 */
 	private function lockOne(LockHold $hold, LockAttempt $attempt): void {
+		$request = self::lockRequest(hold: $hold, attempt: $attempt);
 		try {
-			$this->objects->runAs(
-				$hold->owner,
-				fn (): array => $this->objects->lockObject(
-					request: new LockRequest(
-						identifier: $attempt->uuid,
-						process: $hold->process,
-						duration: $hold->duration,
-						runStep: new LockRunStep(runUuid: $hold->runUuid, nodeId: $attempt->resume->nodeId())
-					)
-				)
-			);
+			$this->objects->runAs($hold->owner, fn (): array => $this->objects->lockObject(request: $request));
 		} catch (Throwable $e) {
 			$this->parkOrGiveUp(attempt: $attempt, cause: $e);
 		}
 	}//end lockOne()
+
+	/**
+	 * The lock request for one target, stamped with this run and step.
+	 *
+	 * @param LockHold    $hold    Who takes it, for which run and process, for how long.
+	 * @param LockAttempt $attempt The target and this node's resume slot.
+	 *
+	 * @return LockRequest The request.
+	 */
+	private static function lockRequest(LockHold $hold, LockAttempt $attempt): LockRequest {
+		return new LockRequest(
+			identifier: $attempt->uuid,
+			process: $hold->process,
+			duration: $hold->duration,
+			runStep: new LockRunStep(runUuid: $hold->runUuid, nodeId: $attempt->resume->nodeId())
+		);
+	}//end lockRequest()
 
 	/**
 	 * Record the locked object under the role its author named.
@@ -537,14 +590,7 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		if ($now >= $attempt->deadline) {
 			// Fail, naming the holder. Do NOT break the lock and do NOT
 			// proceed: proceeding is the data race the lock exists to stop.
-			throw new RuntimeException(
-				$this->l10n->t(
-					'Waited as long as allowed for object %s, and it is still locked: %s',
-					[$attempt->uuid, $cause->getMessage()]
-				),
-				0,
-				$cause
-			);
+			throw $this->budgetSpent(attempt: $attempt, cause: $cause);
 		}
 
 		$attempts = ((int)$attempt->resume->get(self::SLOT_ATTEMPTS, 0) + 1);
@@ -555,6 +601,25 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 			reason: sprintf('waiting for a lock on %s', $attempt->uuid)
 		);
 	}//end parkOrGiveUp()
+
+	/**
+	 * The failure for a lock that is still held when the wait budget is spent.
+	 *
+	 * @param LockAttempt $attempt The contended object.
+	 * @param Throwable   $cause   Why the last acquire failed; its message names the holder.
+	 *
+	 * @return RuntimeException The failure.
+	 */
+	private function budgetSpent(LockAttempt $attempt, Throwable $cause): RuntimeException {
+		return new RuntimeException(
+			$this->l10n->t(
+				'Waited as long as allowed for object %s, and it is still locked: %s',
+				[$attempt->uuid, $cause->getMessage()]
+			),
+			0,
+			$cause
+		);
+	}//end budgetSpent()
 
 	/**
 	 * When to wake for the next attempt.

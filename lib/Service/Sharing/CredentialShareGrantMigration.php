@@ -147,44 +147,90 @@ class CredentialShareGrantMigration {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	public function migrate(ObjectEntity $credential, bool $apply): array {
-		$entries = (new SharePrincipalDeriver())->validEntries(
-			sharedWith: ($credential->getObject()[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null)
-		);
+		$entries = self::shareEntries(credential: $credential);
 		if ($entries === []) {
 			return [];
 		}
 
 		$owner = (string)$credential->getOwner();
-		$lines = [];
-		foreach ($entries as $entry) {
-			$lines[] = ['principal' => $entry['type'].':'.$entry['id'], 'outcome' => ''];
-		}
-
-		if ($owner === '' || $this->users->get($owner) === null) {
-			return self::allOutcome(lines: $lines, outcome: 'skipped: the credential has no owner account to grant as');
+		if ($this->hasOwnerAccount(owner: $owner) === false) {
+			return self::allOutcome(lines: self::entryLines(entries: $entries), outcome: 'skipped: the credential has no owner account to grant as');
 		}
 
 		return $this->asOwner(
 			owner: $owner,
-			operation: function () use ($credential, $entries, $owner, $apply): array {
-				$present = $this->grantedPrincipals(credential: $credential);
-				$lines = [];
-				foreach ($entries as $entry) {
-					$lines[] = [
-						'principal' => $entry['type'].':'.$entry['id'],
-						'outcome' => $this->migrateEntry(
-							credential: $credential,
-							entry: $entry,
-							skip: self::skipReason(entry: $entry, owner: $owner, present: $present),
-							apply: $apply
-						),
-					];
-				}
-
-				return $lines;
-			}
+			operation: fn (): array => $this->grantEntries(pass: $this->pass(credential: $credential, apply: $apply), entries: $entries)
 		);
 	}//end migrate()
+
+	/**
+	 * The valid entries of a credential's share list.
+	 *
+	 * @param ObjectEntity $credential The credential.
+	 *
+	 * @return array<int, array{type: string, id: string, permission: string|null}> The entries.
+	 */
+	private static function shareEntries(ObjectEntity $credential): array {
+		return (new SharePrincipalDeriver())->validEntries(
+			sharedWith: ($credential->getObject()[SharePrincipalDeriver::PROP_SHARED_WITH] ?? null)
+		);
+	}//end shareEntries()
+
+	/**
+	 * A migration pass over one credential, reading what is already granted as the current account.
+	 *
+	 * @param ObjectEntity $credential The credential.
+	 * @param bool         $apply      Whether to write.
+	 *
+	 * @return CredentialGrantPass The pass.
+	 */
+	private function pass(ObjectEntity $credential, bool $apply): CredentialGrantPass {
+		return new CredentialGrantPass(
+			credential: $credential,
+			owner: (string)$credential->getOwner(),
+			present: $this->grantedPrincipals(credential: $credential),
+			apply: $apply
+		);
+	}//end pass()
+
+	/**
+	 * One line per share entry, with no outcome yet.
+	 *
+	 * @param array<int, array{type: string, id: string, permission: string|null}> $entries The share entries.
+	 *
+	 * @return array<int, array{principal: string, outcome: string}> The lines.
+	 */
+	private static function entryLines(array $entries): array {
+		return array_map(static fn (array $entry): array => ['principal' => $entry['type'].':'.$entry['id'], 'outcome' => ''], $entries);
+	}//end entryLines()
+
+	/**
+	 * Grant (or count) every entry, as the owner.
+	 *
+	 * @param CredentialGrantPass                                               $pass    The credential, its owner, what is granted and whether to write.
+	 * @param array<int, array{type: string, id: string, permission: string|null}> $entries The share entries.
+	 *
+	 * @return array<int, array{principal: string, outcome: string}> One line per entry.
+	 */
+	private function grantEntries(CredentialGrantPass $pass, array $entries): array {
+		$lines = [];
+		foreach ($entries as $entry) {
+			$lines[] = ['principal' => $entry['type'].':'.$entry['id'], 'outcome' => $this->migrateEntry(pass: $pass, entry: $entry)];
+		}
+
+		return $lines;
+	}//end grantEntries()
+
+	/**
+	 * Whether the owner names an existing account the migration can act as.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function hasOwnerAccount(string $owner): bool {
+		return $owner !== '' && $this->users->get($owner) !== null;
+	}//end hasOwnerAccount()
 
 	/**
 	 * Revoke (or with $apply false, count) the grants this migration made on one credential.
@@ -198,67 +244,106 @@ class CredentialShareGrantMigration {
 	 */
 	public function rollBack(ObjectEntity $credential, bool $apply): array {
 		$owner = (string)$credential->getOwner();
-		if ($owner === '' || $this->users->get($owner) === null) {
+		if ($this->hasOwnerAccount(owner: $owner) === false) {
 			return [];
 		}
 
 		return $this->asOwner(
 			owner: $owner,
-			operation: function () use ($credential, $apply): array {
-				$lines = [];
-				foreach ($this->sharing->listGrants(object: $credential) as $grant) {
-					if (($grant['note'] ?? null) !== self::NOTE || isset($grant['id']) === false) {
-						continue;
-					}
-
-					$principal = (string)($grant['type'] ?? '').':'.(string)($grant['sharedWith'] ?? '');
-					if ($apply === false) {
-						$lines[] = ['principal' => $principal, 'outcome' => 'would revoke'];
-						continue;
-					}
-
-					$lines[] = ['principal' => $principal, 'outcome' => $this->revokeOne(credential: $credential, shareId: (string)$grant['id'])];
-				}
-
-				return $lines;
-			}
+			operation: fn (): array => $this->revokeMigrated(credential: $credential, apply: $apply)
 		);
 	}//end rollBack()
 
 	/**
+	 * Revoke (or count) every grant this migration made on the credential, as the owner.
+	 *
+	 * @param ObjectEntity $credential The credential.
+	 * @param bool         $apply      Whether to write.
+	 *
+	 * @return array<int, array{principal: string, outcome: string}> One line per grant it made.
+	 */
+	private function revokeMigrated(ObjectEntity $credential, bool $apply): array {
+		$lines = [];
+		foreach ($this->migratedGrants(credential: $credential) as $grant) {
+			$outcome = 'would revoke';
+			if ($apply === true) {
+				$outcome = $this->revokeOne(credential: $credential, shareId: (string)$grant['id']);
+			}
+
+			$lines[] = ['principal' => self::principalOf(grant: $grant), 'outcome' => $outcome];
+		}
+
+		return $lines;
+	}//end revokeMigrated()
+
+	/**
+	 * The grants on the credential that carry this migration's note and an id.
+	 *
+	 * @param ObjectEntity $credential The credential.
+	 *
+	 * @return array<int, array<string, mixed>> The grants.
+	 */
+	private function migratedGrants(ObjectEntity $credential): array {
+		return array_values(
+			array_filter(
+				$this->sharing->listGrants(object: $credential),
+				static fn (array $grant): bool => ($grant['note'] ?? null) === self::NOTE && isset($grant['id']) === true
+			)
+		);
+	}//end migratedGrants()
+
+	/**
+	 * A grant's principal as `type:id`.
+	 *
+	 * @param array<string, mixed> $grant The grant.
+	 *
+	 * @return string The principal.
+	 */
+	private static function principalOf(array $grant): string {
+		return (string)($grant['type'] ?? '').':'.(string)($grant['sharedWith'] ?? '');
+	}//end principalOf()
+
+	/**
 	 * Grant one entry, or say why not.
 	 *
-	 * @param ObjectEntity                                            $credential The credential.
-	 * @param array{type: string, id: string, permission: string|null} $entry      The share entry.
-	 * @param string                                                  $skip       Why it is skipped, or ''.
-	 * @param bool                                                    $apply      Whether to write.
+	 * @param CredentialGrantPass                                     $pass  The credential, its owner, what is granted and whether to write.
+	 * @param array{type: string, id: string, permission: string|null} $entry The share entry.
 	 *
 	 * @return string The outcome.
 	 */
-	private function migrateEntry(ObjectEntity $credential, array $entry, string $skip, bool $apply): string {
+	private function migrateEntry(CredentialGrantPass $pass, array $entry): string {
+		$skip = $pass->skipReason(entry: $entry);
 		if ($skip !== '') {
 			return $skip;
 		}
 
-		if ($apply === false) {
+		if ($pass->apply === false) {
 			return 'would grant use';
 		}
 
 		try {
-			$this->sharing->grantWithTerms(
-				object: $credential,
-				request: new GrantRequest(
-					type: $entry['type'],
-					shareWith: $entry['id'],
-					terms: new GrantTerms(permissions: 1, verbs: ['use'], note: self::NOTE)
-				)
-			);
+			$this->sharing->grantWithTerms(object: $pass->credential, request: self::useRequest(entry: $entry));
 		} catch (Throwable $e) {
 			return 'failed: '.$e->getMessage();
 		}
 
 		return 'granted use';
 	}//end migrateEntry()
+
+	/**
+	 * The request granting `use` to one entry's principal, noted as this migration's.
+	 *
+	 * @param array{type: string, id: string, permission: string|null} $entry The share entry.
+	 *
+	 * @return GrantRequest The request.
+	 */
+	private static function useRequest(array $entry): GrantRequest {
+		return new GrantRequest(
+			type: $entry['type'],
+			shareWith: $entry['id'],
+			terms: new GrantTerms(permissions: 1, verbs: ['use'], note: self::NOTE)
+		);
+	}//end useRequest()
 
 	/**
 	 * Revoke one grant, or say why it failed.
@@ -292,32 +377,11 @@ class CredentialShareGrantMigration {
 				continue;
 			}
 
-			$present[(string)($grant['type'] ?? '').':'.(string)($grant['sharedWith'] ?? '')] = true;
+			$present[self::principalOf(grant: $grant)] = true;
 		}
 
 		return $present;
 	}//end grantedPrincipals()
-
-	/**
-	 * Why an entry needs no grant, or ''.
-	 *
-	 * @param array{type: string, id: string, permission: string|null} $entry   The share entry.
-	 * @param string                                                  $owner   The credential's owner.
-	 * @param array<string, true>                                     $present The principals already granted.
-	 *
-	 * @return string The reason, or ''.
-	 */
-	private static function skipReason(array $entry, string $owner, array $present): string {
-		if ($entry['type'] === SharePrincipalDeriver::TYPE_USER && $entry['id'] === $owner) {
-			return 'skipped: names the owner';
-		}
-
-		if (isset($present[$entry['type'].':'.$entry['id']]) === true) {
-			return 'present: a grant to this principal exists';
-		}
-
-		return '';
-	}//end skipReason()
 
 	/**
 	 * Every line with the same outcome.
