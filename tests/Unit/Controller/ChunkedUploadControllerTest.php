@@ -65,6 +65,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
+ * @uses   \OCA\OpenRegister\Service\File\UploadCaller
+ * @uses   \OCA\OpenRegister\Service\File\UploadPart
  */
 class ChunkedUploadControllerTest extends TestCase {
 
