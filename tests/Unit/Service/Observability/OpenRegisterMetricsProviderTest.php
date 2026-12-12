@@ -49,14 +49,14 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider
+ * @covers \OCA\OpenRegister\Service\Observability\JobMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\TrafficMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\LookupMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\StoreMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\VolumeMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\RequestMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\JobMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\TrafficMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\LookupMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\StoreMetricSources
- * @uses   \OCA\OpenRegister\Service\Observability\VolumeMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\SearchMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints

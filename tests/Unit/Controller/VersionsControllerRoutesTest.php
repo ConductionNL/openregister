@@ -75,6 +75,8 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
  * @uses \OCA\OpenRegister\Controller\Support\VersionsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
  * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
+ * @uses   \OCA\OpenRegister\Service\Object\NewDraft
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)

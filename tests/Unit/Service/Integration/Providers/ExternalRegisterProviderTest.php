@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses   \OCA\OpenRegister\Service\Integration\ExternalRecordRef
  */
 final class ExternalRegisterProviderTest extends TestCase {
 
