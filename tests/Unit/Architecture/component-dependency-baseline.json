@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "db0db32690d1",
+ "generated_on": "165e4dd400da",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1425,7 +1425,6 @@
   "lib/Service/Party/PartyRoleRecords.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Service/Party/PartyRoleService.php -> lib/Db/ContactLink.php",
   "lib/Service/Party/PartyRoleService.php -> lib/Db/Schema/VocabularyEntries.php",
-  "lib/Service/Party/PartyRoleService.php -> lib/Service/PersonLinkEvents.php",
   "lib/Service/Party/PartyRoleServiceInterface.php -> lib/Db/ContactLink.php",
   "lib/Service/Party/PartySearchService.php -> lib/Db/AuditTrail/PartyQueryRefusal.php",
   "lib/Service/Party/PartySearchService.php -> lib/Db/AuditTrailMapperInterface.php",
