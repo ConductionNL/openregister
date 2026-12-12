@@ -3300,6 +3300,7 @@ components:
       - ".*/lib/Search/Service/ViewNamingDocuments[.]php"
       - ".*/lib/Search/Service/ViewPersonalState[.]php"
       - ".*/lib/Search/Service/ViewPresentationService[.]php"
+      - ".*/lib/Search/Service/ViewSeeding[.]php"
       - ".*/lib/Search/Service/ViewService[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateChartData[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php"
