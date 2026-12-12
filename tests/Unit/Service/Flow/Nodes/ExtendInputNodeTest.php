@@ -125,7 +125,8 @@ class ExtendInputNodeTest extends TestCase {
 		$this->node = new ExtendInputNode(
 			objects: $this->objects,
 			userManager: $users,
-			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+			lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
 		);
 	}//end setUp()
 
