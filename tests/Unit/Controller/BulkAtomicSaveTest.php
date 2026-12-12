@@ -226,4 +226,20 @@ class BulkAtomicSaveTest extends TestCase {
 		$this->assertFalse($this->sqlite->isTransactionActive());
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 	}//end testAThrowingSaveRollsBack()
+
+	/**
+	 * `atomic` wins over `partial` and `stream`: a bad row still rolls the batch back with a 422.
+	 */
+	public function testAtomicWinsOverPartialAndStream(): void {
+		$this->request->method('getParams')->willReturn(
+			['atomic' => 'true', 'partial' => 'true', 'stream' => 'true', 'objects' => [['name' => 'order'], ['name' => '']]]
+		);
+		$this->objectService->expects($this->never())->method('saveObjectsStreaming');
+
+		$response = $this->controller->save('1', '2');
+
+		$this->assertSame(0, $this->stored());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertFalse($response->getData()['success']);
+	}//end testAtomicWinsOverPartialAndStream()
 }//end class
