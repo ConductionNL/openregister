@@ -79,6 +79,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
  * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class PortalTaskServiceTest extends TestCase {
 
