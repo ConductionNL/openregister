@@ -232,6 +232,37 @@ class LeanListenerManifestTest extends TestCase {
 	}//end testNoForeignListenersOnlyForARecordedEmptyList()
 
 	/**
+	 * A wrapped listener whose `class` is not a string has no owner that can be told.
+	 *
+	 * @return void
+	 */
+	public function testOwnerIsEmptyForANonStringWrappedClass(): void {
+		$wrapped = new class (['OCA\\Other\\Listener']) {
+			/**
+			 * @param array<int, string> $class Not a class name.
+			 */
+			public function __construct(private array $class) {
+			}
+		};
+		$this->assertSame('', LeanListenerManifest::owner(listener: $wrapped));
+	}//end testOwnerIsEmptyForANonStringWrappedClass()
+
+	/**
+	 * Recording the same foreign-event list again writes nothing; a changed list is written with the TTL.
+	 *
+	 * @return void
+	 */
+	public function testRecordForeignSkipsAnUnchangedList(): void {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->with('f')->willReturn(['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
+		$cache->expects($this->once())->method('set')->with('f', [], 86400);
+
+		$manifest = new LeanListenerManifest(cache: $cache);
+		$manifest->recordForeign(key: 'f', events: ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent']);
+		$manifest->recordForeign(key: 'f', events: []);
+	}//end testRecordForeignSkipsAnUnchangedList()
+
+	/**
 	 * An IEventDispatcher exposing a Symfony dispatcher, as Nextcloud's does.
 	 *
 	 * @param EventDispatcher $symfony The Symfony dispatcher.

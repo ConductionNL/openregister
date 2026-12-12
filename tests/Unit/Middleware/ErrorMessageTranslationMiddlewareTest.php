@@ -1903,6 +1903,34 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testAnAuthorizationRefusalTranslatesItsLocation()
 
 	/**
+	 * Locations nest at most four deep: a fifth nested location is kept as written, so a crafted message
+	 * cannot recurse without end.
+	 *
+	 * @return void
+	 */
+	public function testANestedLocationStopsTranslatingAtDepthFour(): void {
+		$message = "Authorization rules for action 'a' in action 'b' in action 'c' in action 'd' in action 'e' in schema must be an array";
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message], 400));
+		$this->assertSame(
+			"De autorisatieregels voor actie 'a' in actie 'b' in actie 'c' in actie 'd' in action 'e' in schema moeten een lijst zijn",
+			$out->getData()['error']
+		);
+	}//end testANestedLocationStopsTranslatingAtDepthFour()
+
+	/**
+	 * An empty message is no catalogue key: it stays empty without asking the translator.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyMessageNeverReachesTheTranslator(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->expects($this->never())->method('t');
+
+		$out = (new ErrorMessageTranslationMiddleware(l10n: $l10n))->afterController(null, 'x', new JSONResponse(['message' => '', 'code' => 'x'], 400));
+		$this->assertSame(['message' => '', 'code' => 'x'], $out->getData());
+	}//end testAnEmptyMessageNeverReachesTheTranslator()
+
+	/**
 	 * A `_registry` lens refusal reads Dutch, whole or with the states it lists (#1904).
 	 *
 	 * @return void
