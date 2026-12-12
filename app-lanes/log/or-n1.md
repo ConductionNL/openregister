@@ -9,3 +9,4 @@
 - 2026-12-12T11:21:23Z MERGED openregister#14975 (Refs #1904: 29 notification/search/tag/access-link/export/upsert/relation 4xx refusals in all 37 catalogues; middleware test 37 green) [skip ci]
 - 2026-12-12T11:22:33Z START #1904 controller refusals batch (28 keys: calculations, configuration, contacts, deleted, flows, mappings, message dispatch, names, oas, purposes, quality audit, record pdf), lease or-issues-16-1904-ctrl, branch app-lane/or-n1/or-issues-16-1904-ctrl [skip ci]
 - 2026-12-12T11:29:04Z MERGED openregister#14980 (Refs #1904: 28 flow/mapping/dispatch/configuration/audit 4xx refusals in all 37 catalogues; middleware test 38 green). Lease or-issues-16-1904-ctrl released [skip ci]
+- 2026-12-12T11:35:22Z MERGED openregister#14985 (Refs #1904: 21 object-API/schema-migration/settings/webhook/config-fetch 4xx refusals in all 37 catalogues; main merged in after or-c1's #14984; middleware test 40 green). Lease released [skip ci]
