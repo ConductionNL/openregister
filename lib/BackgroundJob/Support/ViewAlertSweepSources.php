@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Service\View\ViewObjectQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 
 /**
  * The saved views an alert sweep walks and the object query that counts each view.

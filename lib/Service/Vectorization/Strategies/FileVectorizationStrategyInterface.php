@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Vectorization\Strategies;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 
 /**
  * The file strategy under its own container key. VectorizationStrategyInterface

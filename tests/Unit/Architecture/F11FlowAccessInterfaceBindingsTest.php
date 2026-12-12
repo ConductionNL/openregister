@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
-use OCA\OpenRegister\Service\View\ViewObjectQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;

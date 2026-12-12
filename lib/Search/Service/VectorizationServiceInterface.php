@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service;
 
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
