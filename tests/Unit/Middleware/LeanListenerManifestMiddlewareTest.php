@@ -19,8 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
-use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
+use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICache;
@@ -28,7 +28,6 @@ use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
@@ -90,52 +89,6 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
 		$this->addToAssertionCount(1);
 	}//end testFailureIsSwallowed()
-	/**
-	 * Flag on, with a dispatcher that lists its listeners: the write-event counts and the OpenRegister events
-	 * another app listens to are stored under the keys of the installed app versions.
-	 *
-	 * @return void
-	 */
-	public function testRecordsCountsAndForeignEventsWhileFlagIsOn(): void {
-		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('1');
-		$versions   = ['openregister' => '2.2.0', 'core' => '34.0.7'];
-		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppInstalledVersions')->with(true)->willReturn($versions);
-
-		$symfony = new EventDispatcher();
-		$symfony->addListener(LeanListenerManifest::EVENTS[0], static fn () => null);
-		$symfony->addListener('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', [new \ArrayObject(), 'count']);
-
-		$stored = [];
-		$cache  = $this->createMock(ICache::class);
-		$cache->method('get')->willReturn(null);
-		$cache->method('set')->willReturnCallback(
-			static function (string $key, mixed $value) use (&$stored): bool {
-				$stored[$key] = $value;
-				return true;
-			}
-		);
-		$cacheFactory = $this->createMock(ICacheFactory::class);
-		$cacheFactory->expects($this->once())->method('createDistributed')->with('openregister_lean')->willReturn($cache);
-
-		$middleware = new LeanListenerManifestMiddleware(
-			appConfig: $appConfig,
-			container: $this->services(appManager: $appManager, dispatcher: $this->wrapping(symfony: $symfony), cacheFactory: $cacheFactory)
-		);
-		$middleware->beforeController(controller: 'ObjectsController', methodName: 'index');
-
-		$counts = array_fill_keys(LeanListenerManifest::EVENTS, 0);
-		$counts[LeanListenerManifest::EVENTS[0]] = 1;
-		$counts[LeanListenerManifest::EVENTS[2]] = 1;
-		$this->assertSame(
-			[
-				LeanListenerManifest::key(appVersions: $versions)        => $counts,
-				LeanListenerManifest::foreignKey(appVersions: $versions) => ['OCA\\OpenRegister\\Event\\ObjectCreatedEvent'],
-			],
-			$stored
-		);
-	}//end testRecordsCountsAndForeignEventsWhileFlagIsOn()
 
 	/**
 	 * On the lean entry point itself nothing is read or recorded: its listeners are not the full stack's.
@@ -158,25 +111,93 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 	}//end testDoesNothingOnTheLeanEntryPoint()
 
 	/**
-	 * An IEventDispatcher exposing a Symfony dispatcher, as Nextcloud's does.
+	 * Flag on with a listing dispatcher: the counts land in the distributed cache under the key of the
+	 * installed app versions, and the OpenRegister events another app listens to under the foreign key.
 	 *
-	 * @param EventDispatcher $symfony The Symfony dispatcher.
-	 *
-	 * @return IEventDispatcher The wrapper.
+	 * @return void
 	 */
-	private function wrapping(EventDispatcher $symfony): IEventDispatcher {
-		return new class ($symfony) implements IEventDispatcher {
+	public function testRecordsTheListenerCountsUnderTheAppVersionsKey(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('1');
+		$versions   = ['openregister' => '1.2.3', 'dossiq' => '0.9.0'];
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->expects($this->once())->method('getAppInstalledVersions')->with(true)->willReturn($versions);
+
+		$written = [];
+		$cache   = $this->createMock(ICache::class);
+		$cache->method('get')->willReturn(null);
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value, int $ttl) use (&$written): bool {
+				$written[$key] = [$value, $ttl];
+				return true;
+			}
+		);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->expects($this->once())->method('createDistributed')->with('openregister_lean')->willReturn($cache);
+
+		$middleware = new LeanListenerManifestMiddleware(
+			appConfig: $appConfig,
+			container: $this->services(appManager: $appManager, dispatcher: $this->listingDispatcher(), cacheFactory: $cacheFactory)
+		);
+		$middleware->beforeController(controller: 'ObjectsController', methodName: 'create');
+
+		$this->assertSame(
+			[
+				LeanListenerManifest::key(appVersions: $versions)        => [
+					[
+						LeanListenerManifest::EVENTS[0] => 0,
+						LeanListenerManifest::EVENTS[1] => 1,
+						LeanListenerManifest::EVENTS[2] => 1,
+					],
+					86400,
+				],
+				LeanListenerManifest::foreignKey(appVersions: $versions) => [[LeanListenerManifest::EVENTS[2]], 86400],
+			],
+			$written
+		);
+	}//end testRecordsTheListenerCountsUnderTheAppVersionsKey()
+
+	/**
+	 * A dispatcher whose Symfony listing has an own and a foreign listener on OpenRegister events.
+	 *
+	 * @return IEventDispatcher The dispatcher.
+	 */
+	private function listingDispatcher(): IEventDispatcher {
+		$listing = new class {
 			/**
-			 * @param EventDispatcher $symfony The Symfony dispatcher.
+			 * OpenRegister's own listener on the creating event, another app's on the created event and on a
+			 * Nextcloud event; all events when no name is given, as Symfony's dispatcher answers.
+			 *
+			 * @param string|null $event The event name, or null for every event.
+			 *
+			 * @return array<int|string, mixed>
 			 */
-			public function __construct(private EventDispatcher $symfony) {
+			public function getListeners(?string $event = null): array {
+				$all = [
+					LeanListenerManifest::EVENTS[1] => [['OCA\\OpenRegister\\Listener\\OwnListener', 'handle']],
+					LeanListenerManifest::EVENTS[2] => [['OCA\\Dossiq\\Listener\\CaseListener', 'handle']],
+					'OCP\\User\\Events\\UserCreatedEvent' => [['OCA\\Dossiq\\Listener\\UserListener', 'handle']],
+				];
+				if ($event === null) {
+					return $all;
+				}
+
+				return ($all[$event] ?? []);
+			}
+		};
+
+		return new class ($listing) implements IEventDispatcher {
+			/**
+			 * @param object $listing The listener listing.
+			 */
+			public function __construct(private object $listing) {
 			}
 
 			/**
-			 * @return EventDispatcher The Symfony dispatcher.
+			 * @return object The listing.
 			 */
-			public function getSymfonyDispatcher(): EventDispatcher {
-				return $this->symfony;
+			public function getSymfonyDispatcher(): object {
+				return $this->listing;
 			}
 
 			public function addListener(string $eventName, callable $listener, int $priority=0): void {
@@ -198,7 +219,7 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 			public function dispatchTyped(Event $event): void {
 			}
 		};
-	}//end wrapping()
+	}//end listingDispatcher()
 
 	/**
 	 * A container serving the three services the middleware resolves.

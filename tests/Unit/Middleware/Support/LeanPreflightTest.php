@@ -141,6 +141,38 @@ class LeanPreflightTest extends TestCase {
 	}//end testReadConfigMergesExtraConfigFiles()
 
 	/**
+	 * A host is trusted only through a trusted_domains list; any other shape trusts nothing.
+	 *
+	 * @return void
+	 */
+	public function testTrustedHostNeedsADomainList(): void {
+		$this->assertTrue(LeanPreflight::trustedHost(config: ['trusted_domains' => ['Example.org']], host: 'example.ORG'));
+		$this->assertFalse(LeanPreflight::trustedHost(config: ['trusted_domains' => 'example.org'], host: 'example.org'));
+		$this->assertFalse(LeanPreflight::trustedHost(config: [], host: 'example.org'));
+	}//end testTrustedHostNeedsADomainList()
+
+	/**
+	 * A config file that defines no $CONFIG array adds nothing; the files beside it still count.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigIgnoresAFileWithoutAConfigArray(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = 'not an array';\n");
+		file_put_contents($dir . 'extra.config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+
+		try {
+			$config = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true], $config);
+	}//end testReadConfigIgnoresAFileWithoutAConfigArray()
+
+	/**
 	 * Drop the glob override a test set.
 	 *
 	 * @return void
@@ -151,38 +183,25 @@ class LeanPreflightTest extends TestCase {
 	}//end tearDown()
 
 	/**
-	 * A trusted_domains value that is not a list trusts no host.
+	 * A failing glob still reads config.php; only the extra *.config.php files are skipped.
 	 *
 	 * @return void
 	 */
-	public function testTrustedHostRefusesANonListTrustedDomains(): void {
-		$this->assertFalse(LeanPreflight::trustedHost(config: ['trusted_domains' => 'localhost'], host: 'localhost'));
-		$this->assertTrue(LeanPreflight::trustedHost(config: ['trusted_domains' => ['LocalHost']], host: 'localhost'));
-	}//end testTrustedHostRefusesANonListTrustedDomains()
-
-	/**
-	 * A config file that sets no $CONFIG array adds nothing; a failing glob still reads config.php.
-	 *
-	 * @return void
-	 */
-	public function testReadConfigSkipsFilesWithoutAConfigArrayAndSurvivesAFailingGlob(): void {
+	public function testReadConfigSurvivesAFailingGlob(): void {
 		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
 		mkdir($dir);
 		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
-		file_put_contents($dir . 'empty.config.php', "<?php\n\$CONFIG = 'not an array';\n");
 		file_put_contents($dir . 'extra.config.php', "<?php\n\$CONFIG = ['version' => '34.0.7.2'];\n");
 
 		try {
-			$merged = LeanPreflight::readConfig(configDir: $dir);
 			FunctionShadow::override('glob', static fn (): bool => false);
-			$withoutGlob = LeanPreflight::readConfig(configDir: $dir);
+			$config = LeanPreflight::readConfig(configDir: $dir);
 		} finally {
 			FunctionShadow::reset();
 			array_map('unlink', (array)glob($dir . '*.php'));
 			rmdir($dir);
 		}
 
-		$this->assertSame(['installed' => true, 'version' => '34.0.7.2'], $merged);
-		$this->assertSame(['installed' => true], $withoutGlob);
-	}//end testReadConfigSkipsFilesWithoutAConfigArrayAndSurvivesAFailingGlob()
+		$this->assertSame(['installed' => true], $config);
+	}//end testReadConfigSurvivesAFailingGlob()
 }//end class

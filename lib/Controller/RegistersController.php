@@ -1341,6 +1341,9 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return JSONResponse JSON response with nodes and edges, or an error
 	 *
 	 * @spec openspec/specs/schema-diagram/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: RegisterServiceInterface::find loads the register under multitenancy (404 otherwise); the model is
+	 *   built from schema definitions only (no object rows), the same metadata registers#schemas answers.
 	 */
 	public function model(int|string $id): JSONResponse {
 		try {
@@ -1371,6 +1374,10 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-10
 	 * @spec openspec/specs/export-pdf-format/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: RegisterServiceInterface::find loads the register under multitenancy; objects are read through
+	 *   MagicMapper::searchObjectsInRegisterSchemaTable (MagicSearchHandler, RBAC + multitenancy) or the ExportService with the
+	 *   session user, and ReadableExportObjects projects each one to the properties the caller may read.
 	 */
 	public function export(int $id): JSONResponse|DataDownloadResponse {
 		try {

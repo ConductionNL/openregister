@@ -72,6 +72,9 @@ class SchemaChangeFollowersController extends Controller {
 	 * @return JSONResponse The follow state, or 404.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads through SchemaMapperInterface::find for the caller; the
+	 *   follow row is keyed to the session uid, so a caller only ever follows for themselves.
 	 */
 	#[NoAdminRequired]
 	public function follow(int $id): JSONResponse {
@@ -97,6 +100,9 @@ class SchemaChangeFollowersController extends Controller {
 	 * @return JSONResponse The follow state, or 404.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads for the caller; only the session
+	 *   uid's own follow row is removed.
 	 */
 	#[NoAdminRequired]
 	public function unfollow(int $id): JSONResponse {
