@@ -13505,3 +13505,4 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT shillinq: excluded 2517 -> 1235, re-opened 1282, tests added 0 [skip ci]
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT pipelinq: excluded 2960 -> 2078, re-opened 882, tests added 0 [skip ci]
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT dossiq: excluded 2868 -> 1827, re-opened 1041, tests added 0 [skip ci]
+- 2026-12-12T12:15Z or-mod-lander NOTE main red: ComponentDependencyRulesTest fails on lib/Service/Flow/Nodes/ExtendInputNode.php -> lib/Service/WriteCause.php (Processes -> Core), introduced by 553c8d42 (#14983); WriteCause is ambient state, not a pure value object, so the fix (a Processes-side contract like LinkObjectNode's route, or moving WriteCause to Kernel) needs a code decision; landed nothing this run [skip ci]
