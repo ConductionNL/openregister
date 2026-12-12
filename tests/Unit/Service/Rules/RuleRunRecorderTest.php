@@ -48,6 +48,13 @@ use RuntimeException;
 class RuleRunRecorderTest extends TestCase {
 
 	/**
+	 * The summary store of the last recorder built.
+	 *
+	 * @var RuleRunSummaryMapper&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $summaryMapper;
+
+	/**
 	 * Build a recorder over doubles, capturing what it wrote.
 	 *
 	 * @param string $logEnabled The configured value of the detail-log switch.
@@ -72,6 +79,19 @@ class RuleRunRecorderTest extends TestCase {
 		);
 
 		$summaryMapper = $this->createMock(RuleRunSummaryMapper::class);
+		$this->summaryMapper = $summaryMapper;
+		$summaryMapper->method('recordOnto')->willReturnCallback(
+			static function (?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation) use (&$summaries, $summaryThrows): RuleRunSummary {
+				if ($summaryThrows === true) {
+					throw new RuntimeException('the summary table is gone');
+				}
+
+				$summaries[] = ['ruleId' => $run->getRuleId(), 'verdict' => $evaluation->verdict, 'error' => $evaluation->error, 'known' => $known?->getId()];
+				$summary = new RuleRunSummary();
+				$summary->setId(($known?->getId() ?? 0) + 100);
+				return $summary;
+			}
+		);
 		$summaryMapper->method('record')->willReturnCallback(
 			static function (RuleRun $run, RuleEvaluation $evaluation) use (&$summaries, $summaryThrows): RuleRunSummary {
 				if ($summaryThrows === true) {
@@ -266,4 +286,77 @@ class RuleRunRecorderTest extends TestCase {
 		$this->assertSame(RuleRunRecorder::DEFAULT_RETENTION_DAYS, $recorder->retentionDays());
 
 	}//end testAnUnreadableRetentionPeriodFallsBackToTheDefault()
+	/**
+	 * One save's evaluations, batched: one summary read, then each written in order exactly as record() writes it.
+	 *
+	 * @return void
+	 */
+	public function testABatchReadsTheSummariesOnceAndWritesEveryEvaluationInOrder(): void {
+		$rows = [];
+		$summaries = [];
+		$recorder = $this->recorder(logEnabled: '', rows: $rows, summaries: $summaries);
+		$stored = new RuleRunSummary();
+		$stored->setId(5);
+		$this->summaryMapper->expects($this->once())->method('findByRules')
+			->with(['calculation:zaak:a', 'calculation:zaak:b'])
+			->willReturn(['calculation:zaak:b' => $stored]);
+		$this->summaryMapper->expects($this->never())->method('record');
+
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'calculation:zaak:a', schemaSlug: 'zaak', objectUuid: 'u1'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->record(new RuleRunSubject(ruleId: 'calculation:zaak:b', schemaSlug: 'zaak', objectUuid: 'u1'), new RuleTrace(verdict: RuleVocabulary::VERDICT_ERROR, message: 'boom'));
+		$this->assertSame([], $rows, 'nothing is written while the batch is open');
+		$recorder->endBatch();
+
+		$this->assertSame(['calculation:zaak:a', 'calculation:zaak:b'], array_map(static fn (RuleRun $r): string => $r->getRuleId(), $rows));
+		$this->assertSame([null, 5], array_column($summaries, 'known'));
+		$this->assertSame('boom', $summaries[1]['error']);
+	}//end testABatchReadsTheSummariesOnceAndWritesEveryEvaluationInOrder()
+
+	/**
+	 * A nested batch writes only when the outermost one closes.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheOutermostBatchWrites(): void {
+		$rows = [];
+		$summaries = [];
+		$recorder = $this->recorder(logEnabled: '', rows: $rows, summaries: $summaries);
+		$this->summaryMapper->method('findByRules')->willReturn([]);
+
+		$recorder->beginBatch();
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r1', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->endBatch();
+		$this->assertSame([], $rows);
+		$recorder->endBatch();
+		$this->assertCount(1, $rows);
+
+		// Outside a batch record() writes at once again; a stray endBatch() is harmless.
+		$recorder->endBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r2', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$this->assertCount(2, $rows);
+	}//end testOnlyTheOutermostBatchWrites()
+
+	/**
+	 * When the summaries cannot be read at once, each evaluation is recorded as record() does it.
+	 *
+	 * @return void
+	 */
+	public function testAFailedBatchReadFallsBackToOneReadPerRule(): void {
+		$rows = [];
+		$summaries = [];
+		$recorder = $this->recorder(logEnabled: '', rows: $rows, summaries: $summaries);
+		$this->summaryMapper->method('findByRules')->willThrowException(new RuntimeException('no IN today'));
+		$this->summaryMapper->expects($this->never())->method('recordOnto');
+
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r1', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->record(new RuleRunSubject(ruleId: 'r2', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->endBatch();
+
+		$this->assertCount(2, $rows);
+		$this->assertSame(['r1', 'r2'], array_column($summaries, 'ruleId'));
+	}//end testAFailedBatchReadFallsBackToOneReadPerRule()
+
 }//end class
