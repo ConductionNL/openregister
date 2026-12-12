@@ -2917,6 +2917,7 @@ components:
       - ".*/lib/Controller/Support/MappingsControllerServices[.]php"
       - ".*/lib/Controller/Support/OAuth2StartRequest[.]php"
       - ".*/lib/Controller/Support/OAuth2StartRun[.]php"
+      - ".*/lib/Controller/Support/ObjectIntegrationRoute[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsAccess[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectIntegrationsDomain[.]php"
