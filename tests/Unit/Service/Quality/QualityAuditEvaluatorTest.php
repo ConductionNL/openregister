@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
 use OCA\OpenRegister\Service\Quality\QualityAuditPass;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityScoreRun;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -230,6 +231,22 @@ class QualityAuditEvaluatorTest extends TestCase {
 		$this->assertSame("record,rules\naddress-3,\"required:postcode; house number present\"\n\"a,\"\"b\"\"\",x\n", $csv);
 		$this->assertSame("record,rules\n", $this->evaluator->failuresCsv(run: []));
 	}//end testTheFailuresExportAsCsv()
+
+	/**
+	 * Without a temp stream the export is empty instead of a broken CSV.
+	 *
+	 * @return void
+	 */
+	public function testTheFailuresExportIsEmptyWhenNoTempStreamOpens(): void {
+		FunctionShadow::override('fopen', static fn (array $args): bool => false);
+		try {
+			$csv = $this->evaluator->failuresCsv(run: ['failures' => [['record' => 'address-3', 'rules' => ['x']]]]);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(expected: '', actual: $csv);
+	}//end testTheFailuresExportIsEmptyWhenNoTempStreamOpens()
 
 	/**
 	 * A well-formed audit has no faults.
