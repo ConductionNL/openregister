@@ -54,6 +54,8 @@ def t_read(expr, label):
 CASES = [
     ('case archive', [('POST', 'api/case-archive/manifest', {}, 400, 'register, schema and id are required', 'detail'),
                       ('POST', 'api/case-archive/manifest', {'register': 'filinq', 'schema': 'document', 'id': ''}, 400, 'register, schema and id are required', 'detail')], [400], []),
+    ('signing folder limit (dispatcher range check)', [('GET', 'api/signing/folder?limit=1000', None, 400, 'parameter_out_of_range', 'detail'),
+                                                        ('GET', 'api/signing/folder?limit=abc', None, 400, 'parameter_out_of_range', 'detail')], [400], []),
     ('detection provider', [('PUT', 'api/detection-provider/settings', {'provider': 'bogus'}, 400, 'An organisation is required', 'detail')], [403], []),
 ]
 
