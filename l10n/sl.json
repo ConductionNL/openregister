@@ -4323,7 +4323,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Polje \"runAs\" sprožilca dohodnega webhooka navaja \"%s\", ki ni obstoječ uporabniški račun.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Polje \"runAs\" sprožilca po urniku navaja \"%s\", ki ni obstoječ uporabniški račun. Zagon, ki ne more določiti identitete, v imenu katere deluje, se zavrne, namesto da bi se začel.",
         "The schema \"%s\" has no property \"%s\".": "Shema \"%s\" nima lastnosti \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Sprožilec webhooka \"%s\" določa odgovor, vendar se tok izvaja asinhrono, zato ga klicatelj ne bi nikoli prejel. Način izvajanja toka nastavite na \"sync\" ali odstranite odgovor."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Sprožilec webhooka \"%s\" določa odgovor, vendar se tok izvaja asinhrono, zato ga klicatelj ne bi nikoli prejel. Način izvajanja toka nastavite na \"sync\" ali odstranite odgovor.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Sprožilec objekta mora navesti natanko en \"%s\". Sprožilec brez %s se bodisi ne ujema z ničimer in se nikoli ne sproži, bodisi se ujema z vsem — in oboje ostane neopaženo.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Filter \"transition\" je objekt seznamov: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Prazen objekt zažene tok ob vsakem prehodu.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Filter \"transition\" nima seznama \"%s\"; vsebuje: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrira samo %s; ta sprožilec navaja \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" mora biti neprazen seznam imen. Izpustite ga, da sprejmete vsako vrednost.",
+        "\"%s\" holds only non-blank names.": "\"%s\" sme vsebovati samo neprazna imena.",
+        "An object trigger must name an \"event\" — one of: %s": "Sprožilec objekta mora navesti \"event\" — enega od: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Neznan dogodek sprožilca \"%s\". Pogon sproža: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Obseg sprožilca objekta navaja eno \"property\" in eno skalarno \"value\", na primer {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

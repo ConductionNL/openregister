@@ -4323,7 +4323,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Il-parametru \"runAs\" tat-trigger tal-webhook dieħel jsemmi \"%s\", li mhuwiex kont ta' utent eżistenti.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Il-parametru \"runAs\" tat-trigger tal-iskedar jsemmi \"%s\", li mhuwiex kont ta' utent eżistenti. Tħaddim li ma jistax jiddetermina l-identità li f'isimha jaġixxi jiġi rrifjutat minflok ma jinbeda.",
         "The schema \"%s\" has no property \"%s\".": "L-iskema \"%s\" m'għandhiex proprjetà \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "It-trigger tal-webhook \"%s\" jiddikjara rispons, iżda l-fluss jaħdem b'mod asinkroniku, għalhekk min isejjaħ qatt ma jirċevih. Issettjaw il-mod ta' eżekuzzjoni tal-fluss għal \"sync\", jew neħħu r-rispons."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "It-trigger tal-webhook \"%s\" jiddikjara rispons, iżda l-fluss jaħdem b'mod asinkroniku, għalhekk min isejjaħ qatt ma jirċevih. Issettjaw il-mod ta' eżekuzzjoni tal-fluss għal \"sync\", jew neħħu r-rispons.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Trigger ta' oġġett għandu jsemmi eżattament \"%s\" wieħed. Trigger mingħajr %s jew ma jaqbel ma' xejn u qatt ma jinxtegħel, jew jaqbel ma' kollox — u ż-żewġ każijiet jgħaddu inosservati.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Filtru \"transition\" huwa oġġett ta' listi: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Oġġett vojt jibda l-fluss f'kull tranżizzjoni.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Filtru \"transition\" m'għandux lista \"%s\"; fih: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" jiffiltra biss %s; dan it-trigger isemmi \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" għandu jkun lista ta' ismijiet mhux vojta. Ħallih barra biex taqbel ma' kull valur.",
+        "\"%s\" holds only non-blank names.": "\"%s\" jista' jkun fih biss ismijiet mhux vojta.",
+        "An object trigger must name an \"event\" — one of: %s": "Trigger ta' oġġett għandu jsemmi \"event\" — wieħed minn: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Avveniment tat-trigger mhux magħruf \"%s\". Il-magna tniedi: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Il-kamp ta' trigger ta' oġġett isemmi \"property\" waħda u \"value\" skalari wieħed, pereżempju {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {
