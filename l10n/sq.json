@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Trupi është më i madh se 1 MB.",
         "A test run needs a flowId.": "Një ekzekutim prove ka nevojë për një flowId.",
         "Send either ids or filters, not both": "Dërgoni ose ids ose filters, jo të dyja",
-        "A scope is required": "Kërkohet një fushëveprim"
+        "A scope is required": "Kërkohet një fushëveprim",
+        "Webhook not found": "Webhook-u nuk u gjet",
+        "Webhook log not found": "Regjistri i webhook-ut nuk u gjet",
+        "Cannot retry a successful webhook delivery": "Një dorëzim i suksesshëm webhook nuk mund të riprovohet",
+        "No payload available for retry": "Nuk ka të dhëna për riprovim",
+        "Administrator privileges are required to manage webhooks": "Për të menaxhuar webhook-et nevojiten privilegje administratori",
+        "Name and URL are required": "Emri dhe URL-ja janë të detyrueshme",
+        "Unknown broadcast": "Njoftim i panjohur",
+        "Unknown group": "Grup i panjohur",
+        "Not a member of that group": "Nuk je anëtar i atij grupi",
+        "You do not administer that group": "Nuk e administron atë grup",
+        "Administrator required": "Kërkohet administrator",
+        "Scheduled report not found": "Raporti i planifikuar nuk u gjet",
+        "View not found": "Pamja nuk u gjet",
+        "A rejection needs a reason.": "Një refuzim ka nevojë për një arsye."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

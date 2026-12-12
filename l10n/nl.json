@@ -3895,7 +3895,21 @@
         "The body is larger than 1 MB.": "De body is groter dan 1 MB.",
         "A test run needs a flowId.": "Een testrun heeft een flowId nodig.",
         "Send either ids or filters, not both": "Stuur ids of filters, niet allebei",
-        "A scope is required": "Een scope is verplicht"
+        "A scope is required": "Een scope is verplicht",
+        "Webhook not found": "Webhook niet gevonden",
+        "Webhook log not found": "Webhooklog niet gevonden",
+        "Cannot retry a successful webhook delivery": "Een geslaagde webhookbezorging kan niet opnieuw worden geprobeerd",
+        "No payload available for retry": "Geen gegevens om opnieuw te proberen",
+        "Administrator privileges are required to manage webhooks": "Voor het beheren van webhooks zijn beheerdersrechten nodig",
+        "Name and URL are required": "Naam en URL zijn verplicht",
+        "Unknown broadcast": "Onbekende mededeling",
+        "Unknown group": "Onbekende groep",
+        "Not a member of that group": "Je bent geen lid van die groep",
+        "You do not administer that group": "Je beheert die groep niet",
+        "Administrator required": "Beheerder vereist",
+        "Scheduled report not found": "Geplande rapportage niet gevonden",
+        "View not found": "Weergave niet gevonden",
+        "A rejection needs a reason.": "Een afwijzing heeft een reden nodig."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3614,7 +3614,21 @@
         "The body is larger than 1 MB.": "The body is larger than 1 MB.",
         "A test run needs a flowId.": "A test run needs a flowId.",
         "Send either ids or filters, not both": "Send either ids or filters, not both",
-        "A scope is required": "A scope is required"
+        "A scope is required": "A scope is required",
+        "Webhook not found": "Webhook not found",
+        "Webhook log not found": "Webhook log not found",
+        "Cannot retry a successful webhook delivery": "Cannot retry a successful webhook delivery",
+        "No payload available for retry": "No payload available for retry",
+        "Administrator privileges are required to manage webhooks": "Administrator privileges are required to manage webhooks",
+        "Name and URL are required": "Name and URL are required",
+        "Unknown broadcast": "Unknown broadcast",
+        "Unknown group": "Unknown group",
+        "Not a member of that group": "Not a member of that group",
+        "You do not administer that group": "You do not administer that group",
+        "Administrator required": "Administrator required",
+        "Scheduled report not found": "Scheduled report not found",
+        "View not found": "View not found",
+        "A rejection needs a reason.": "A rejection needs a reason."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

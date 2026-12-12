@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Το σώμα είναι μεγαλύτερο από 1 MB.",
         "A test run needs a flowId.": "Μια δοκιμαστική εκτέλεση χρειάζεται flowId.",
         "Send either ids or filters, not both": "Στείλτε ids ή filters, όχι και τα δύο",
-        "A scope is required": "Απαιτείται εύρος"
+        "A scope is required": "Απαιτείται εύρος",
+        "Webhook not found": "Το webhook δεν βρέθηκε",
+        "Webhook log not found": "Το αρχείο καταγραφής του webhook δεν βρέθηκε",
+        "Cannot retry a successful webhook delivery": "Μια επιτυχημένη παράδοση webhook δεν μπορεί να επαναληφθεί",
+        "No payload available for retry": "Δεν υπάρχουν δεδομένα για επανάληψη",
+        "Administrator privileges are required to manage webhooks": "Απαιτούνται δικαιώματα διαχειριστή για τη διαχείριση webhooks",
+        "Name and URL are required": "Απαιτούνται όνομα και URL",
+        "Unknown broadcast": "Άγνωστη ανακοίνωση",
+        "Unknown group": "Άγνωστη ομάδα",
+        "Not a member of that group": "Δεν είστε μέλος αυτής της ομάδας",
+        "You do not administer that group": "Δεν διαχειρίζεστε αυτή την ομάδα",
+        "Administrator required": "Απαιτείται διαχειριστής",
+        "Scheduled report not found": "Η προγραμματισμένη αναφορά δεν βρέθηκε",
+        "View not found": "Η προβολή δεν βρέθηκε",
+        "A rejection needs a reason.": "Μια απόρριψη χρειάζεται αιτιολογία."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

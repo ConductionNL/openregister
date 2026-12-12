@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Meginmálið er stærra en 1 MB.",
         "A test run needs a flowId.": "Prufukeyrsla þarf flowId.",
         "Send either ids or filters, not both": "Sendu annaðhvort ids eða filters, ekki hvort tveggja",
-        "A scope is required": "Umfang er nauðsynlegt"
+        "A scope is required": "Umfang er nauðsynlegt",
+        "Webhook not found": "Vefkrókur fannst ekki",
+        "Webhook log not found": "Atvikaskrá vefkróks fannst ekki",
+        "Cannot retry a successful webhook delivery": "Ekki er hægt að endurtaka vel heppnaða sendingu vefkróks",
+        "No payload available for retry": "Engin gögn til að endurtaka",
+        "Administrator privileges are required to manage webhooks": "Kerfisstjóraréttindi þarf til að stjórna vefkrókum",
+        "Name and URL are required": "Heiti og URL eru nauðsynleg",
+        "Unknown broadcast": "Óþekkt tilkynning",
+        "Unknown group": "Óþekktur hópur",
+        "Not a member of that group": "Þú ert ekki í þessum hópi",
+        "You do not administer that group": "Þú stjórnar ekki þessum hópi",
+        "Administrator required": "Kerfisstjóra þarf",
+        "Scheduled report not found": "Áætluð skýrsla fannst ekki",
+        "View not found": "Yfirlit fannst ekki",
+        "A rejection needs a reason.": "Höfnun þarf ástæðu."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

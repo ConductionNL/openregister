@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Il-korp huwa akbar minn 1 MB.",
         "A test run needs a flowId.": "Tħaddim ta' prova jeħtieġ flowId.",
         "Send either ids or filters, not both": "Ibgħat jew ids jew filters, mhux it-tnejn",
-        "A scope is required": "Hija meħtieġa firxa"
+        "A scope is required": "Hija meħtieġa firxa",
+        "Webhook not found": "Il-webhook ma nstabx",
+        "Webhook log not found": "Il-log tal-webhook ma nstabx",
+        "Cannot retry a successful webhook delivery": "Kunsinna tal-webhook li rnexxiet ma tistax terġa' tiġi ppruvata",
+        "No payload available for retry": "M'hemmx data biex terġa' tipprova",
+        "Administrator privileges are required to manage webhooks": "Biex timmaniġġja l-webhooks hemm bżonn privileġġi ta' amministratur",
+        "Name and URL are required": "L-isem u l-URL huma meħtieġa",
+        "Unknown broadcast": "Avviż mhux magħruf",
+        "Unknown group": "Grupp mhux magħruf",
+        "Not a member of that group": "M'intix membru ta' dak il-grupp",
+        "You do not administer that group": "Ma tamministrax dak il-grupp",
+        "Administrator required": "Hemm bżonn amministratur",
+        "Scheduled report not found": "Ir-rapport skedat ma nstabx",
+        "View not found": "Il-veduta ma nstabitx",
+        "A rejection needs a reason.": "Rifjut għandu bżonn raġuni."
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

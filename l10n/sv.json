@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Innehållet är större än 1 MB.",
         "A test run needs a flowId.": "En testkörning behöver ett flowId.",
         "Send either ids or filters, not both": "Skicka antingen ids eller filters, inte båda",
-        "A scope is required": "Ett omfång krävs"
+        "A scope is required": "Ett omfång krävs",
+        "Webhook not found": "Webhooken hittades inte",
+        "Webhook log not found": "Webhookloggen hittades inte",
+        "Cannot retry a successful webhook delivery": "En lyckad webhookleverans kan inte försökas igen",
+        "No payload available for retry": "Inga data att försöka igen",
+        "Administrator privileges are required to manage webhooks": "Administratörsbehörighet krävs för att hantera webhooks",
+        "Name and URL are required": "Namn och URL krävs",
+        "Unknown broadcast": "Okänt utskick",
+        "Unknown group": "Okänd grupp",
+        "Not a member of that group": "Du är inte medlem i den gruppen",
+        "You do not administer that group": "Du administrerar inte den gruppen",
+        "Administrator required": "Administratör krävs",
+        "Scheduled report not found": "Schemalagd rapport hittades inte",
+        "View not found": "Vyn hittades inte",
+        "A rejection needs a reason.": "Ett avslag behöver en motivering."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

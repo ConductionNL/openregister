@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Sisu on suurem kui 1 MB.",
         "A test run needs a flowId.": "Testkäivitus vajab flowId väärtust.",
         "Send either ids or filters, not both": "Saada kas ids või filters, mitte mõlemad",
-        "A scope is required": "Ulatus on kohustuslik"
+        "A scope is required": "Ulatus on kohustuslik",
+        "Webhook not found": "Veebihaaki ei leitud",
+        "Webhook log not found": "Veebihaagi logi ei leitud",
+        "Cannot retry a successful webhook delivery": "Õnnestunud veebihaagi edastust ei saa korrata",
+        "No payload available for retry": "Kordamiseks pole andmeid",
+        "Administrator privileges are required to manage webhooks": "Veebihaakide haldamiseks on vaja administraatori õigusi",
+        "Name and URL are required": "Nimi ja URL on kohustuslikud",
+        "Unknown broadcast": "Tundmatu teavitus",
+        "Unknown group": "Tundmatu grupp",
+        "Not a member of that group": "Sa ei ole selle grupi liige",
+        "You do not administer that group": "Sa ei halda seda gruppi",
+        "Administrator required": "Vaja on administraatorit",
+        "Scheduled report not found": "Ajastatud aruannet ei leitud",
+        "View not found": "Vaadet ei leitud",
+        "A rejection needs a reason.": "Tagasilükkamiseks on vaja põhjust."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
