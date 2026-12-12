@@ -166,16 +166,7 @@ class PdfDocumentSanitizer {
 
 		return [
 			$clean,
-			new PdfSanitizationReport(
-				metadataFieldsScrubbed: (int) $metadata['info_fields_stripped'],
-				xmpScrubbed: (bool) $metadata['xmp_stripped'],
-				annotationsRemoved: $stripped['annotationsRemoved'],
-				embeddedFilesRemoved: $stripped['embeddedFilesRemoved'],
-				javascriptRemoved: $stripped['javascriptRemoved'],
-				openActionsRemoved: $stripped['openActionsRemoved'],
-				additionalActionsRemoved: $stripped['additionalActionsRemoved'],
-				preservedAttachments: $stripped['preservedAttachments'],
-			),
+			new PdfSanitizationReport(metadata: $metadata, payload: $stripped),
 		];
 
 	}//end sanitizeBytes()
