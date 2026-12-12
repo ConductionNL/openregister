@@ -56,6 +56,8 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExtendInputNodeTest extends TestCase {
@@ -123,7 +125,8 @@ class ExtendInputNodeTest extends TestCase {
 		$this->node = new ExtendInputNode(
 			objects: $this->objects,
 			userManager: $users,
-			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+			lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
 		);
 	}//end setUp()
 
@@ -168,6 +171,7 @@ class ExtendInputNodeTest extends TestCase {
 	public function testMetadataNamesTheParityNode(): void {
 		$this->assertSame('openregister.extend-input', $this->node->getId());
 		$this->assertSame('Extend references', $this->node->getDisplayName());
+		$this->assertSame('Replace the object references in chosen fields of the item with the objects they name.', $this->node->getDescription());
 		$this->assertSame('/core/img/actions/external.svg', $this->node->getIcon());
 		$this->assertSame(['properties'], $this->node->configKeys());
 		$this->assertSame(IFlowNodeTaxonomy::KIND_SERVICE_TASK, $this->node->getKind());

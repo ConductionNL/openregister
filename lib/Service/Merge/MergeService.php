@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
 use Exception;
@@ -757,31 +757,11 @@ class MergeService implements ObjectMergerInterface {
 			throw new RuntimeException('Merge operation not found.');
 		}
 
-		$operation = ($operationEntity->getObject() ?? []);
-		if ($this->isReversible(operation: $operation) === false) {
-			throw new RuntimeException('Reversal window has expired.');
-		}
-
-		$snapshot = ($operation['preMergeSnapshot'] ?? []);
-		if (is_array($snapshot) === false || empty($snapshot['objects']) === true) {
-			throw new RuntimeException('Merge operation has no restorable snapshot.');
-		}
-
-		$keptReferenceEdits = $this->restoreSnapshot(snapshot: $snapshot);
+		$operation          = ($operationEntity->getObject() ?? []);
+		$keptReferenceEdits = $this->restoreSnapshot(snapshot: $this->restorableSnapshot(operation: $operation));
 
 		// 4. Mark the operation reversed.
-		$now = new DateTimeImmutable();
-		$operation['reversedAt'] = $now->format(DATE_ATOM);
-		$operation['reversedBy'] = $reversedBy;
-		$operation['reversible'] = false;
-		$operationEntity->setObject($operation);
-		$savedOperation = $this->objectService->saveObject(
-			object: $operationEntity,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA),
-				uuid: $operationEntity->getUuid()
-			)
-		);
+		$savedOperation = $this->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
 
 		$this->logger->info(
 			'OpenRegister MDM: merge reversed',
@@ -803,6 +783,52 @@ class MergeService implements ObjectMergerInterface {
 
 		return $result;
 	}//end reverseMerge()
+
+	/**
+	 * The pre-merge snapshot of a merge operation that may still be reversed.
+	 *
+	 * @param array<string, mixed> $operation The `mergeOperation` row.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the reversal window has expired or there is nothing to restore.
+	 */
+	private function restorableSnapshot(array $operation): array {
+		if ($this->isReversible(operation: $operation) === false) {
+			throw new RuntimeException('Reversal window has expired.');
+		}
+
+		$snapshot = ($operation['preMergeSnapshot'] ?? []);
+		if (is_array($snapshot) === false || empty($snapshot['objects']) === true) {
+			throw new RuntimeException('Merge operation has no restorable snapshot.');
+		}
+
+		return $snapshot;
+	}//end restorableSnapshot()
+
+	/**
+	 * Mark a merge operation reversed (when, by whom, no longer reversible) and persist it.
+	 *
+	 * @param ObjectEntity $entity     The `mergeOperation` object.
+	 * @param string       $reversedBy Acting user uid.
+	 *
+	 * @return ObjectEntity The saved operation.
+	 */
+	private function markReversed(ObjectEntity $entity, string $reversedBy): ObjectEntity {
+		$operation = $entity->getObject();
+		$operation['reversedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+		$operation['reversedBy'] = $reversedBy;
+		$operation['reversible'] = false;
+		$entity->setObject($operation);
+
+		return $this->objectService->saveObject(
+			object: $entity,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA),
+				uuid: $entity->getUuid()
+			)
+		);
+	}//end markReversed()
 
 	/**
 	 * Put a merge's pre-merge snapshot back: reverse-FK moves, moved references,
@@ -861,38 +887,52 @@ class MergeService implements ObjectMergerInterface {
 		}
 
 		try {
-			$entity = WriteCause::asLookup(fn () => $this->objectService->find(id: $objectUuid, _rbac: true, _multitenancy: true));
-			if ($entity === null) {
-				return false;
-			}
-
-			$data = ($entity->getObject() ?? []);
-			if (($data[$path] ?? null) !== ($move['after'] ?? null)) {
-				$this->logger->info(
-					sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, $objectUuid)
-				);
-				return false;
-			}
-
-			$data = self::normaliseRoundTripDates(data: $data);
-			$data[$path] = ($move['before'] ?? null);
-			$entity->setObject($data);
-			$this->objectService->saveObject(
-				object: $entity,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: $entity->getUuid()
-				)
-			);
+			return $this->putReferenceBack(move: $move);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('Merge reversal could not restore reference "%s" on "%s": %s', $path, $objectUuid, $e->getMessage())
 			);
 			return false;
-		}//end try
+		}
+	}//end restoreReferenceMove()
+
+	/**
+	 * Write a moved reference's `before` value back to its object, unless the field no
+	 * longer holds the merge's `after` value.
+	 *
+	 * @param array<string, mixed> $move The snapshot move: object, path, before and after; object and path are set.
+	 *
+	 * @return bool False when the object is gone or the field was edited since the merge.
+	 */
+	private function putReferenceBack(array $move): bool {
+		$objectUuid = (string)$move['object'];
+		$path       = (string)$move['path'];
+		$entity = WriteCause::asLookup(fn () => $this->objectService->find(id: $objectUuid, _rbac: true, _multitenancy: true));
+		if ($entity === null) {
+			return false;
+		}
+
+		$data = ($entity->getObject() ?? []);
+		if (($data[$path] ?? null) !== ($move['after'] ?? null)) {
+			$this->logger->info(
+				sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, $objectUuid)
+			);
+			return false;
+		}
+
+		$data = self::normaliseRoundTripDates(data: $data);
+		$data[$path] = ($move['before'] ?? null);
+		$entity->setObject($data);
+		$this->objectService->saveObject(
+			object: $entity,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
+				uuid: $entity->getUuid()
+			)
+		);
 
 		return true;
-	}//end restoreReferenceMove()
+	}//end putReferenceBack()
 
 	/**
 	 * Determine whether a `mergeOperation` is still reversible: `reversible`
@@ -1062,76 +1102,100 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
 	 */
 	private function relinkReverseFk(MergeRun $run): array {
-		$pair       = $run->pair;
 		$fromUuid   = $run->instruction->from;
-		$intoUuid   = $run->instruction->into;
 		$descriptor = $this->sourceRecordResolver->reverseFkDescriptor(
-			config: $this->getSurvivorshipConfig(schema: $pair->schema)
+			config: $this->getSurvivorshipConfig(schema: $run->pair->schema)
 		);
 		if ($descriptor === null) {
 			return [];
 		}
 
 		$referenceField = $descriptor['referenceField'];
+		$moves          = [];
+		foreach ($this->reverseFkSources(run: $run, descriptor: $descriptor) as $object) {
+			if (($object instanceof ObjectEntity) === false
+				|| (string)($object->getObject()[$referenceField] ?? '') !== $fromUuid
+			) {
+				continue;
+			}
+
+			$data = self::normaliseRoundTripDates(data: $object->getObject());
+			$data[$referenceField] = $run->instruction->into;
+			$object->setObject($data);
+			if ($this->saveMovedSource(object: $object) === true) {
+				$moves[] = [
+					'sourceUuid' => (string)$object->getUuid(),
+					'referenceField' => $referenceField,
+					'prior' => $fromUuid,
+				];
+			}
+		}
+
+		return $moves;
+	}//end relinkReverseFk()
+
+	/**
+	 * The source objects whose reverse-FK field points at the losing master; none when the
+	 * query fails (logged).
+	 *
+	 * The losing master's register is the source register when the annotation omits one
+	 * (the magic-table query needs it).
+	 *
+	 * @param MergeRun                                                                    $run        The merge.
+	 * @param array{sourceSchema: string, referenceField: string, sourceRegister: string} $descriptor The reverse-FK descriptor.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function reverseFkSources(MergeRun $run, array $descriptor): array {
+		$fromUuid       = $run->instruction->from;
 		$sourceRegister = $descriptor['sourceRegister'];
 		if ($sourceRegister === '') {
-			$sourceRegister = (string)$pair->fromObject->getRegister();
+			$sourceRegister = (string)$run->pair->fromObject->getRegister();
 		}
 
 		$filters = [
 			'schema' => $this->sourceRecordResolver->schemaQueryFilter(ref: $descriptor['sourceSchema'], register: $sourceRegister),
-			$referenceField => $fromUuid,
+			$descriptor['referenceField'] => $fromUuid,
 		];
 		if ($sourceRegister !== '') {
 			$filters['register'] = $sourceRegister;
 		}
 
 		try {
-			$objects = $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
+			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('Reverse-FK relink could not query sources for master "%s": %s', $fromUuid, $e->getMessage())
 			);
 			return [];
 		}
+	}//end reverseFkSources()
 
-		$moves = [];
-		foreach ($objects as $object) {
-			if (($object instanceof ObjectEntity) === false) {
-				continue;
-			}
-
-			$data = $object->getObject();
-			if ((string)($data[$referenceField] ?? '') !== $fromUuid) {
-				continue;
-			}
-
-			$data = self::normaliseRoundTripDates(data: $data);
-			$data[$referenceField] = $intoUuid;
-			$object->setObject($data);
-
-			try {
-				$this->objectService->saveObject(
-					object: $object,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-						uuid: $object->getUuid()
-					)
-				);
-				$moves[] = [
-					'sourceUuid' => (string)$object->getUuid(),
-					'referenceField' => $referenceField,
-					'prior' => $fromUuid,
-				];
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					sprintf('Reverse-FK relink could not move source "%s": %s', (string)$object->getUuid(), $e->getMessage())
-				);
-			}
-		}//end foreach
-
-		return $moves;
-	}//end relinkReverseFk()
+	/**
+	 * Persist a source object whose reverse-FK field now points at the surviving master;
+	 * false when the write fails (logged).
+	 *
+	 * @param ObjectEntity $object The source object.
+	 *
+	 * @return bool
+	 */
+	private function saveMovedSource(ObjectEntity $object): bool {
+		try {
+			$this->objectService->saveObject(
+				object: $object,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
+					uuid: $object->getUuid()
+				)
+			);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				sprintf('Reverse-FK relink could not move source "%s": %s', (string)$object->getUuid(), $e->getMessage())
+			);
+			return false;
+		}
+	}//end saveMovedSource()
 
 	/**
 	 * Normalise OpenRegister's stored `YYYY-MM-DD HH:MM:SS` date-time strings

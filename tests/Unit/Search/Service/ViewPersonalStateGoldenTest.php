@@ -51,6 +51,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
@@ -293,6 +295,15 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 
 		$this->assertFalse($this->section()->restore(userId: 'carol', row: $row));
 	}//end testARowNamingAMissingRegisterIsNotRestored()
+
+	/**
+	 * A view whose register reference is not a slug (a nested value) is not restored; nothing is created for it.
+	 */
+	public function testARowWhoseReferenceIsNotASlugIsNotRestored(): void {
+		$this->views->expects($this->never())->method('insert');
+
+		$this->assertFalse($this->section()->restore(userId: 'carol', row: ['name' => 'Los', 'query' => ['registers' => [['slug' => 'zaken']]]]));
+	}//end testARowWhoseReferenceIsNotASlugIsNotRestored()
 
 	/**
 	 * A view the store refuses is reported as not restored.

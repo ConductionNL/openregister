@@ -152,6 +152,46 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 		$this->assertSame(array_keys($expected), array_keys($actual));
 	}//end testLocateMatchesGolden()
 
+	/**
+	 * Through the object index, a uuid is first looked for in `_uuid` alone,
+	 * also when the union fails and each table is probed on its own.
+	 *
+	 * @return void
+	 */
+	public function testAUuidPassThroughTheIndexProbesOnlyTheUuidColumnPerTable(): void {
+		$this->events = [];
+		$this->queryLog = [];
+		$this->builderCount = 0;
+		$this->parameterCount = 0;
+		$this->queuedRows = [[], []];
+		$this->failBuilders = [];
+
+		$mapper = $this->makeMapper(platform: 'postgres', unionRows: 'fail');
+		$memo = new \ReflectionProperty(MagicMapper::class, 'liveMagicTablesMemo');
+		$memo->setValue($mapper, ['openregister_table_1_2' => ['registerId' => 1, 'schemaId' => 2]]);
+		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn(true);
+		$index->method('locate')->willReturn(['openregister_table_1_2']);
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d'));
+			$this->fail('Nothing holds the uuid.');
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			// Expected: the index answered and no table holds it.
+		}
+
+		$wheres = array_values(array_filter($this->queryLog, static fn (string $entry): bool => str_contains($entry, ' where(')));
+		$this->assertSame(
+			[
+				'#1 where(orX(eq(_uuid, :p1, NULL)))',
+				'#2 where(orX(eq(_id, :p2, NULL), eq(_uuid, :p3, NULL), eq(_slug, :p4, NULL), eq(_uri, :p5, NULL)))',
+			],
+			$wheres,
+			'the uuid pass matches `_uuid` alone, the second pass every identifier column'
+		);
+	}//end testAUuidPassThroughTheIndexProbesOnlyTheUuidColumnPerTable()
+
 	private function locate(array $setup, array $call): array {
 		[$platform, $tables, [$unionRows, $queued, $failing]] = $setup;
 		[$identifier, $deleted] = $call;
