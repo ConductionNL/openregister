@@ -124,6 +124,20 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	private string $lastSaved = '';
 
 	/**
+	 * Per schema slug, what the first save (from the imported data) reports it ignored.
+	 *
+	 * @var array<string, list<array<string, mixed>>>
+	 */
+	private array $firstSaveDropped = [];
+
+	/**
+	 * The slug of a schema just created and not yet asked about, or null.
+	 *
+	 * @var string|null
+	 */
+	private ?string $justCreated = null;
+
+	/**
 	 * Path of the golden file.
 	 *
 	 * @return string
@@ -253,6 +267,30 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	}//end testDiscardedAnnotationsReachTheImportResult()
 
 	/**
+	 * What only the first save of a schema ignored is kept next to what the second save ignored,
+	 * each entry once; another schema's entry in the first save's list is left out (openregister#3985).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
+	 */
+	public function testWhatOnlyTheFirstSaveIgnoredReachesTheImportResult(): void {
+		$both = ['family' => 'aggregations', 'schema' => 'alpha', 'messages' => ['Unknown filter field "x".']];
+		$firstOnly = ['family' => 'calculations', 'schema' => 'alpha', 'messages' => ['Unknown op.']];
+		$secondOnly = ['family' => 'quality', 'schema' => 'alpha', 'messages' => ['Bad weight.']];
+		$this->firstSaveDropped = [
+			'alpha' => [$both, $firstOnly, ['family' => 'quality', 'schema' => 'other', 'messages' => ['Not this schema.']]],
+		];
+		$this->discardedBySlug = ['alpha' => [$secondOnly, $both]];
+		$data = self::configuration();
+		$handler = $this->handler(stored: ['kind' => 'none', 'data' => $data]);
+
+		$result = $handler->importFromJson(data: $data, configuration: new Configuration(), owner: 'owner', appId: 'app', version: '1.0.0', force: false);
+
+		self::assertSame([$secondOnly, $both, $firstOnly], $result['warnings']);
+	}//end testWhatOnlyTheFirstSaveIgnoredReachesTheImportResult()
+
+	/**
 	 * A schema declaring `x-property-rbac`, which nothing enforces, is imported with a warning (#4064).
 	 *
 	 * @return void
@@ -350,13 +388,24 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 		$schemaMapper->method('find')->willThrowException(new DoesNotExistException('not found'));
 		$schemaMapper->method('findBySlugInIds')->willReturn(null);
 		$schemaMapper->method('findByApplicationAndSlug')->willReturn(null);
-		$schemaMapper->method('createFromArray')->willReturnCallback(fn (array $d): Schema => $this->schema(op: 'schema.create', data: $d));
+		$schemaMapper->method('createFromArray')->willReturnCallback(function (array $d): Schema {
+			$this->justCreated = (string)$d['slug'];
+			return $this->schema(op: 'schema.create', data: $d);
+		});
 		$schemaMapper->method('updateFromArray')->willReturnCallback(fn (int $id, array $d): Schema => $this->schema(op: 'schema.update', data: $d + ['id' => $id]));
 		$schemaMapper->method('update')->willReturnCallback(function (Schema $schema): Schema {
 			$this->lastSaved = (string)$schema->getSlug();
 			return $schema;
 		});
-		$schemaMapper->method('discardedAnnotations')->willReturnCallback(fn (): array => $this->discardedBySlug[$this->lastSaved] ?? []);
+		$schemaMapper->method('discardedAnnotations')->willReturnCallback(function (): array {
+			if ($this->justCreated !== null) {
+				$created = $this->justCreated;
+				$this->justCreated = null;
+				return $this->firstSaveDropped[$created] ?? [];
+			}
+
+			return $this->discardedBySlug[$this->lastSaved] ?? [];
+		});
 		$registerMapper->method('createFromArray')->willReturnCallback(function (array $d): Register {
 			$this->calls[] = ['register.create' => $d];
 			$register = new Register();

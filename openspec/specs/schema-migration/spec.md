@@ -259,7 +259,6 @@ operation with the number of objects it touches, runs it, and rolls back a run.
 - **WHEN** a functional administrator opens the Migrations tab, builds a rename from `omschrijving` to `toelichting`, and previews it
 - **THEN** the preview says 1,200 objects will change
 - **AND** after running it, each object carries its old value under `toelichting`
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/schema-rename.spec.ts}
 
 ### Requirement: A record type can be renamed without breaking its links
 
@@ -273,7 +272,6 @@ other schemas that named the old slug, as one run that rollback undoes.
 - **WHEN** an administrator renames the schema `melding` to `signaal`
 - **THEN** `document`'s property carries `$ref: signaal`
 - **AND** rolling the run back restores `$ref: melding` and the slug `melding`
-- @e2e exclude {specified only; task 1.1 adds the planner test}
 
 ### Requirement: A former slug keeps answering and says where to go
 
@@ -287,14 +285,12 @@ naming the current path. A current slug MUST win over a former one.
 - **WHEN** an integration requests `GET /api/objects/meldingen-register/melding`
 - **THEN** the response is 200 with the objects of `signaal`
 - **AND** it carries `Deprecation` and a `Link` to `/api/objects/meldingen-register/signaal`
-- @e2e exclude {specified only; task 3.2 adds the old-path check to tests/e2e/schema-rename.spec.ts}
 
 #### Scenario: An app update does not recreate a renamed schema
 
 - **GIVEN** a schema shipped by an app as `melding` and renamed to `signaal` by the administrator
 - **WHEN** the app's register descriptor is imported again with the slug `melding`
 - **THEN** the import updates `signaal` and creates no schema named `melding`
-- @e2e exclude {specified only; task 2.3 adds the import test}
 
 ### Requirement: The breaking-change gate shows who will be affected
 
@@ -309,7 +305,6 @@ instead of reporting zero.
 - **GIVEN** a schema "Melding" whose objects two supplier accounts called last month
 - **WHEN** a functional administrator sends a `PUT /api/schemas/{id}` that removes a required property, without `acknowledgeBreaking`
 - **THEN** the response is 409 and `affectedCallers.count` is 2, with both accounts in `affectedCallers.top`
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/schema-change-notice.spec.ts}
 
 ### Requirement: An acknowledged breaking change tells the people who build on the schema
 
@@ -326,7 +321,6 @@ when one was given. The changelog entry SHALL record how many were told.
 - **WHEN** the notice job has run
 - **THEN** each supplier account has a Nextcloud notification naming "Melding", the new major version and the note, linking to the schema changelog
 - **AND** `GET /api/schemas/{id}/changelog` shows the entry with `noticeSentTo` 2
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/schema-change-notice.spec.ts}
 
 ### Requirement: A reader may follow a schema's breaking changes
 
@@ -339,7 +333,6 @@ schema SHALL receive 404.
 - **GIVEN** a signed-in data user who can read the "Melding" schema
 - **WHEN** they call `POST /api/schemas/{id}/change-followers`
 - **THEN** the response is 201, and the next acknowledged breaking change to "Melding" notifies them
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/schema-change-notice.spec.ts}
 
 ### Requirement: Clients see a breaking change on the schema's responses
 
@@ -352,4 +345,3 @@ change, and a `Link` to the schema changelog.
 - **GIVEN** a breaking change to "Melding" applied yesterday
 - **WHEN** any client calls `GET /api/objects/{register}/melding`
 - **THEN** the response carries `OpenRegister-Schema-Changed` with the new version and a `Link` to `/api/schemas/{id}/changelog`
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/schema-change-notice.spec.ts}

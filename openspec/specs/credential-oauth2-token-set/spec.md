@@ -9,7 +9,6 @@ A brokered credential kind for OAuth2 token sets: what is stored for one, how it
 
 A credential in any status MAY be returned to `active` by a successful re-authorisation that writes a new token set under the same credential id. The re-authorisation SHALL clear `lastError`, SHALL set `expiresAt`, `scopes` and `account` from the new token response, and SHALL leave `allowedApps`, shares, `kind`, `scope` and `organisation` unchanged. A credential's `provider` and, where one is pinned, its `instanceBaseUrl` SHALL NOT change on re-authorisation; a re-authorisation naming a different provider or host SHALL be refused.
 
-`@e2e exclude the in-place override is asserted end to end by the connect spec; the invariants here are asserted by PHPUnit`
 
 #### Scenario: Re-authorisation preserves grants and identity
 
@@ -61,7 +60,6 @@ The secret for an `oauth2-token-set` credential SHALL be a single serialised doc
 
 The `brokeredcredential` schema SHALL carry `kind`, `status`, `scopes`, `account`, `expiresAt`, `lastRefreshedAt`, `lastError`, `instanceBaseUrl`, `clientId` and `clientCredentialRef`. `status` SHALL be one of `pending`, `active`, `expired`, `relink_needed` or `disabled`. None of these properties SHALL ever hold a token, a client secret, or an authorization code.
 
-`@e2e exclude schema declaration; asserted by the register JSON validator and PHPUnit`
 
 #### Scenario: Status vocabulary is closed
 
@@ -187,7 +185,6 @@ A `TimedJob` SHALL run once per day and refresh every credential whose kind is `
 
 A token set for a person's own account SHALL be minted with `personal` scope. A token set for an organisation's account, such as a company page or a shared Search Console property, SHALL be minted with `organisation` scope so that no individual owns a shared connection, per ADR-064 rule 4. The scope selects the custody-leaf owner for both the initial write and every rotation.
 
-`@e2e exclude scope selection follows the existing broker guard chain; asserted by PHPUnit`
 
 #### Scenario: A rotation stays in the scope the credential was minted with
 

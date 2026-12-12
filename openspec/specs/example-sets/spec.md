@@ -122,7 +122,6 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
-- @e2e exclude {console output; covered by ExampleSetLiveCheckTest}
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance
@@ -1960,6 +1959,7 @@ account ids MUST NOT clash with any other shipped set, every e-mail address MUST
 declare a BSN, KVK number or required register.
 
 #### Scenario: the frankendesk cast gathers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 - GIVEN OpenRegister is enabled
 - WHEN the set `frankendesk` is gathered
@@ -1967,6 +1967,7 @@ declare a BSN, KVK number or required register.
 - AND its contact `mathilde` has no account
 
 #### Scenario: the set shares an instance with kvk and zuiddrecht
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testNoAccountIdClashesWithTheOtherSets}
 
 - GIVEN the casts of `kvk` and `zuiddrecht`
 - WHEN the account ids of `frankendesk` are compared with them

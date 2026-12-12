@@ -1056,7 +1056,6 @@ without a second edit.
 - **GIVEN** an operator added to the evaluator's dispatch
 - **WHEN** the catalogue is read
 - **THEN** that operator is present
-- @e2e exclude {generated from one source, covered by a unit test comparing the two}
 
 ### Requirement: A calculation is authored through a property form and tried before it is saved (REQ-CVJ-002)
 
@@ -1087,7 +1086,6 @@ detection SHALL run on the derived list.
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both properties as a cycle
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: The two derivation engines are documented as what they are (REQ-CVJ-003)
 
@@ -1104,7 +1102,6 @@ code.
 - **WHEN** a functional administrator reads it
 - **THEN** it says the JSON AST is the engine an authoring surface offers
 - **AND** it says Twig stays for schemas authored in code
-- @e2e exclude {a documentation statement, verified by reading docs/features/computed-fields.md}
 
 ### Requirement: Rematerialising saves the row as it is stored at the moment of the save
 
@@ -1115,7 +1112,6 @@ The rematerialise command SHALL read a changed row again just before it saves it
 - **GIVEN** two learniq enrolments of one course, both with an empty `completedLessonCount` declared readOnly, and saving one re-saves the other
 - **WHEN** `occ openregister:rematerialise-calculations learniq enrolment` runs
 - **THEN** the second row is not saved again, no "Cannot modify readOnly properties" is reported, the report says failed 0 and the command exits 0
-- @e2e exclude {occ command; covered by RematerialiseStaleSnapshotTest}
 
 ### Requirement: Rematerialising writes changed calculated values through the save path
 
@@ -1144,7 +1140,6 @@ A materialised aggregate-reference SHALL be resolved as the system, whoever save
 - **GIVEN** an enrolment whose `completed` counts `lesson-completion` rows
 - **WHEN** it is recomputed under occ, where there is no session user
 - **THEN** the count is resolved instead of refused with "You do not have permission to aggregate"
-- @e2e exclude {resolution path; covered by RematerialiseWritesCalculatedValuesTest}
 
 ### Requirement: A materialised calculation's declared name MUST also be a declared schema property
 `CalculationAnnotationValidator::validate()` MUST reject a materialised calculation (`materialise: true`) whose name is not a declared
@@ -1239,21 +1234,18 @@ of its own partition.
 - **GIVEN** schema `registration` whose `registrationNumber` declares sequence `post`, format `{year}-{seq:5}`, `resetOn: year`, `partitionBy: unit`
 - **WHEN** a registration of unit `Finance`, one of unit `Housing` and another of unit `Finance` are created in 2026
 - **THEN** they are numbered `2026-00001`, `2026-00001` and `2026-00002`
-- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest; the live check is written with filinq's post register}
 
 #### Scenario: an object without a unit keeps the shared counter
 
 - **GIVEN** the same schema
 - **WHEN** a registration without `unit` is created
 - **THEN** it is numbered from the counter `post` had before `partitionBy` was declared
-- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest}
 
 #### Scenario: a path is refused
 
 - **GIVEN** a schema declaring `partitionBy: unit.name`
 - **WHEN** it is saved
 - **THEN** the save is refused naming `partitionBy`
-- @e2e exclude {schema-save validation, pinned by the unit test GeneratedIdentifierPartitionTest}
 
 ### Requirement: Reference reads admit the Default Organisation's shipped configuration
 
@@ -1332,7 +1324,6 @@ Two schemas naming the same sequence SHALL draw from one counter.
 - **GIVEN** schemas `case` and `complaint` both naming sequence `register`
 - **WHEN** a case and then a complaint are created
 - **THEN** the complaint's `{seq}` is one higher than the case's
-- @e2e exclude {shared counters are covered by unit tests on the sequence service}
 
 ### Requirement: A sequence may be random rather than counted (REQ-GID-004)
 
@@ -1489,7 +1480,6 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **THEN** the counts are returned and no object's `updated` moves
 
 #### Scenario: the command and the endpoint agree
-<!-- @e2e exclude Covered by PHPUnit CalculationRematerialiserTest::testCommandAndEndpointProduceTheSameCounts. -->
 
 - **GIVEN** a schema with stale calculated values
 - **WHEN** the command runs with `--dry-run` and the endpoint runs with `dryRun` over the whole schema
@@ -1505,14 +1495,12 @@ On every object update, OpenRegister SHALL determine, from the declared calculat
 - **THEN** every case's `typeLabel` holds the new name and is found by searching it: within the save for up to 200 cases, and above that after the recompute run that appears on the operations console ends
 
 #### Scenario: an unrelated change queues nothing
-<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherTest::testAChangeNoCalculationReadsReSavesNothing and ReferencedCalculationRefresherBranchesTest::testOnlyDependentsReadingAChangedFieldAreReSaved. -->
 
 - **GIVEN** the same case type
 - **WHEN** a property no calculation reads changes
 - **THEN** no run is queued
 
 #### Scenario: ten quick edits make one run
-<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherBranchesTest::testRunsAreDedupedPerParent. -->
 
 - **GIVEN** ten updates to the same parent before the queued run starts
 - **WHEN** the listener handles them

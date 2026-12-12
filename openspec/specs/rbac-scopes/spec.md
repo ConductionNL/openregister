@@ -405,20 +405,17 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** a client organisation row belongs to `school-b`
 - **WHEN** `ann` lists the schema, counts it, or reads that row by id
 - **THEN** the `school-b` row MUST NOT be returned
-- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the union search, the single-object query and the aggregation decision}
 
 #### Scenario: A marked plain group rule reads every organisation
 - **GIVEN** schema `sector` has RBAC: `{ "read": [{ "group": "vng-raadpleger", "crossOrganisation": true }] }`
 - **WHEN** a member of `vng-raadpleger` in `org-1` lists the schema
 - **THEN** the organisation filter MUST be lifted and rows of every organisation MUST be returned
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A rule that binds a field to the caller's organisation stays inside it unless marked
 - **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }` without the marker
 - **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
 - **THEN** only `org-1`'s usages whose `provider` is `org-1` MUST be returned
 - **AND** with `"crossOrganisation": true` on that rule, usages of other organisations whose `provider` is `org-1` MUST be returned as well
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A marked conditional rule widens the filter by its own rows only
 - **GIVEN** schema `case` has `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }` and `{ "group": "team-toezicht", "match": { "caseType": "ct-permit" } }`
@@ -426,7 +423,6 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **WHEN** `femke` lists cases, counts them, or reads one by id
 - **THEN** `ct-national` cases of every organisation MUST be returned
 - **AND** `ct-permit` cases of other organisations MUST NOT be returned
-- @e2e exclude {covered by PHPUnit on the SQL list, the union search and the single-object query}
 
 #### Scenario: A public rule crosses for signed-in callers only when marked
 - **GIVEN** schema `publication` has `{ "group": "public", "match": { "publicationDate": { "$lte": "$now" } } }` and public inheritance on
@@ -434,19 +430,16 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **THEN** only `org-1`'s published rows MUST be returned
 - **AND** with `"crossOrganisation": true` on that rule, the published rows of every organisation MUST be returned, and the user's other rules MUST still read only `org-1`
 - **AND** an anonymous caller MUST read the published rows of every organisation in both cases
-- @e2e exclude {covered by PHPUnit on the SQL list and the union search}
 
 #### Scenario: An authenticated rule keeps the organisation filter
 - **GIVEN** schema `feedback` has `{ "read": ["authenticated"] }`
 - **WHEN** a signed-in user in `org-1` lists feedback
 - **THEN** only `org-1`'s rows MUST be returned
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: An explicit _multi keeps the strict filter
 - **GIVEN** a caller who holds a marked rule
 - **WHEN** they list with `_multi=true`
 - **THEN** only their own organisations' rows MUST be returned
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: Admin users see all organisations
 - **GIVEN** a user in the `admin` group
@@ -467,7 +460,6 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **WHEN** `jan` lists catalogi
 - **THEN** the rows whose `aanbieder` is `org-1` MUST be returned in every organisation, the RBAC condition doing the filtering
 - **AND** without the marker the same rule MUST read only `org-1`'s rows
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A conditional rule on a static value keeps the organisation filter
 - **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }] }`
@@ -475,7 +467,6 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **AND** a `ct-permit` case belongs to `org-2`
 - **WHEN** `femke` lists cases, counts them, or reads that case by id
 - **THEN** the organisation filter MUST apply and the `org-2` case MUST NOT be returned
-- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the aggregation decision and the single-object query}
 
 #### Scenario: Holding a crossing rule and a rule inside the organisation keeps the filter
 - **GIVEN** schema `catalogi` has the marked `aanbieder` rule above and an unmarked `team-toezicht` rule on `caseType`
@@ -483,13 +474,11 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **WHEN** `jan` lists catalogi
 - **THEN** the organisation filter MUST stay for the `caseType` rule, so it cannot reach other organisations' rows
 - **AND** only the rows the marked rule admits MAY come from other organisations
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: An own-organisation rule beside a crossing rule does not keep the filter
 - **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "_organisation": "$organisation" } }` and `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" }, "crossOrganisation": true }`
 - **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
 - **THEN** usages of other organisations whose `provider` is `org-1` MUST be returned, besides `org-1`'s own
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A conditional public rule does not take the caller's other rules across organisations
 - **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }, { "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }], "inheritFromPublic": true }`
@@ -497,14 +486,12 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **WHEN** `femke` lists cases, counts them, or reads one by id
 - **THEN** open cases of every organisation MUST be returned
 - **AND** `ct-permit` cases of other organisations that are not open MUST NOT be returned
-- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the QueryBuilder single-object read and the aggregation decision}
 
 #### Scenario: A rule may declare that it crosses organisations
 - **GIVEN** a read rule `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }`
 - **WHEN** a member of `landelijk-team` lists the schema
 - **THEN** the `ct-national` rows of every organisation MUST be returned for that member
 - **AND** a `crossOrganisation` value other than the boolean `true` MUST NOT take the rule across organisations
-- @e2e exclude {covered by PHPUnit on the SQL list}
 
 #### Scenario: A search that names no table reads under each table's rules
 - **GIVEN** user `jan` has active organisation `org-1`
@@ -513,7 +500,6 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **WHEN** `jan` runs the search
 - **THEN** each table MUST answer under the same organisation boundary and read rules as a listing of that table
 - **AND** the `org-2` rows MUST NOT appear in the results, the total, or the registers and schemas of the response
-- @e2e exclude {enforcement is a query boundary; covered by the PHPUnit tests on a real database in tests/Db}
 
 ### Requirement: Scope Audit (Who Has Access to What)
 The system MUST provide mechanisms to determine which groups/users have access to which schemas and properties, supporting compliance auditing and access reviews.
@@ -1096,7 +1082,6 @@ object owner bypasses SHALL still apply, and a block that keeps any other rule
 after expansion SHALL be evaluated as written.
 
 #### Scenario: A schema with roles only and a register without role definitions
-@e2e exclude An engine verdict with no surface of its own; asserted through hasPermission() in tests/Unit/Service/Object/PermissionHandlerHandlingTeamRuleTest.php.
 - **GIVEN** a schema whose authorization is `{"roles": {"behandelaar": ["behandelaars"]}}`
 - **AND** a parent register that declares no role definitions
 - **WHEN** a signed in user in no group asks to read, update or delete an object of it
@@ -1104,7 +1089,6 @@ after expansion SHALL be evaluated as written.
 - **AND** an administrator SHALL still be allowed
 
 #### Scenario: A schema whose role names are all unknown
-@e2e exclude Same engine verdict; asserted in tests/Unit/Service/Object/PermissionHandlerRoleHierarchyTest.php.
 - **GIVEN** a register declaring the role `viewer`
 - **AND** a schema whose authorization assigns only the unknown role `ghost`
 - **WHEN** the block is expanded
@@ -1121,7 +1105,6 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **WHEN** A updates a `team-a` case in status `s1`, then one in status `s2`
 - **THEN** the first update is allowed and the second refused
 - **AND** A still reads the case in `s2`
-- @e2e exclude {enforcement is a service boundary; covered by PHPUnit on both the PHP and the SQL path}
 
 #### Scenario: a row limited to the caller's organisation
 
@@ -1129,7 +1112,6 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **WHEN** the schema is saved, or an app adds the row at check time
 - **THEN** the row is accepted and its compiled scope carries `_organisation: "$organisation"` beside the field condition
 - **AND** a `where` on `_uuid`, `_created` or another metadata field is refused
-- @e2e exclude {covered by unit tests on the validator and compiler}
 
 #### Scenario: a row whose where reads across organisations must say so
 
@@ -1137,14 +1119,12 @@ A department matrix row SHALL accept `where`, extra conditions in the scope voca
 - **WHEN** the schema is saved, or an app adds the row at check time
 - **THEN** it is refused with `matrix.where-crosses-organisations` and the compiler drops it
 - **AND** the same row with `"crossOrganisation": true` compiles into `{provider: "$organisation"}` beside the field condition
-- @e2e exclude {covered by unit tests on the validator and compiler}
 
 #### Scenario: a row past its end
 
 - **GIVEN** a row with `until` yesterday
 - **WHEN** its group lists objects
 - **THEN** the row admits nobody
-- @e2e exclude {covered by unit tests on the compiler}
 
 ### Requirement: `$self` can mean a group the caller is in
 
@@ -1156,7 +1136,6 @@ A matrix user source SHALL accept `{groups: true}`, making the caller's own valu
 - **AND** user A in `handlers` and `team-a`
 - **WHEN** A lists cases
 - **THEN** A sees the cases assigned to `team-a` and none assigned to `team-b`
-- @e2e exclude {covered by PHPUnit on both paths}
 
 ### Requirement: An app contributes matrix rows at check time
 
@@ -1211,21 +1190,18 @@ exactly as it does today.
 - **GIVEN** a schema `case` with a `parentCase` property declared as a reference to `case`
 - **WHEN** the schema is saved with `x-openregister-hierarchy: {"parent": "parentCase", "maxDepth": 5}`
 - **THEN** the save succeeds
-- @e2e exclude {annotation validator, covered by unit tests}
 
 #### Scenario: a parent property that points elsewhere is refused
 
 - **GIVEN** a schema `case` whose `assignee` property references the schema `user`
 - **WHEN** the schema is saved with `x-openregister-hierarchy: {"parent": "assignee"}`
 - **THEN** the save fails with HTTP 422 and the message names the property
-- @e2e exclude {annotation validator, covered by unit tests}
 
 #### Scenario: an undeclared hierarchy changes nothing
 
 - **GIVEN** a schema without `x-openregister-hierarchy`
 - **WHEN** a per-object grant is evaluated on one of its objects
 - **THEN** the answer is the same as before this change
-- @e2e exclude {regression assertion, covered by unit tests}
 
 ### Requirement: A grant on an ancestor answers for its descendants (REQ-RIC-002)
 
@@ -1262,7 +1238,6 @@ same set the per-object check allows.
 - **GIVEN** a user with `read` on the root and a direct `update` grant on the child
 - **WHEN** the user saves a change to the child
 - **THEN** the write succeeds
-- @e2e exclude {resolution order, covered by unit tests}
 
 ### Requirement: Resolution is bounded and fails closed (REQ-RIC-003)
 
@@ -1278,7 +1253,6 @@ path.
 - **AND** a user with a per-object grant on neither
 - **WHEN** the user reads one of them
 - **THEN** access is refused and the refusal is logged with the cycle
-- @e2e exclude {fail-closed path, covered by unit tests}
 
 #### Scenario: a chain longer than maxDepth stops
 
@@ -1286,7 +1260,6 @@ path.
 - **AND** a user holding a grant on the top object only
 - **WHEN** the user reads the sixth
 - **THEN** access is refused
-- @e2e exclude {depth cap, covered by unit tests}
 
 #### Scenario: a list over a tree stays one query
 
@@ -1306,7 +1279,6 @@ on the object itself.
 - **GIVEN** a user who may read a grandchild only through a grant on the root
 - **WHEN** an administrator asks who has access to the grandchild
 - **THEN** the user is listed with the root named as the source of the grant
-- @e2e exclude {discovery endpoint, covered by Newman}
 
 ### Requirement: The set of grantable permissions is published (REQ-PPD-001)
 
@@ -1326,14 +1298,12 @@ HTTP 422 naming the verb.
 - **WHEN** a client requests the permission catalogue
 - **THEN** the response includes the six canonical verbs and `publish`
 - **AND** `publish` names the app that declared it and a description
-- @e2e exclude {covered by the catalogue unit tests and the e2e in task 4.1}
 
 #### Scenario: an unknown verb is refused at save
 
 - **GIVEN** a register whose `roles` configuration names the action `approve`, which no app declares
 - **WHEN** the register is saved
 - **THEN** the save fails with HTTP 422 and the message names `approve`
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: a declared verb without an evaluator fails closed
 
@@ -1341,7 +1311,6 @@ HTTP 422 naming the verb.
 - **WHEN** the verb is evaluated
 - **THEN** the answer is a refusal
 - **AND** the refusal names the app that owes the listener
-- @e2e exclude {resolver behaviour, covered by unit tests}
 
 ### Requirement: A rule may deny a verb, and a deny is not overridden (REQ-PPD-002)
 
@@ -1374,7 +1343,6 @@ list.
 - **AND** a deny of `update` for the role `waarnemer`, held by a member of that group
 - **WHEN** that member saves a change
 - **THEN** the write is refused
-- @e2e exclude {resolution precedence, covered by unit tests}
 
 #### Scenario: a grant and a deny at one level is a configuration error
 
@@ -1382,7 +1350,6 @@ list.
 - **WHEN** the block is saved
 - **THEN** the save fails with HTTP 422
 - **AND** the message names both rules
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: an owner denies a group on their own object
 
@@ -1398,7 +1365,6 @@ list.
 - **GIVEN** the same object
 - **WHEN** a deny names `authenticated`, the owner's own account or one of the owner's groups
 - **THEN** the write is refused with 400 naming the principal, because a deny is not overridden and the record would lose the person who manages it
-- @e2e exclude {validator, covered by ObjectDenyWriterTest}
 
 ### Requirement: Administration cannot be denied away (REQ-PPD-003)
 
@@ -1412,7 +1378,6 @@ would be left without an administrator.
 - **WHEN** an administrator saves a deny of `manage` for that group
 - **THEN** the save fails
 - **AND** the message names the register and the group
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: Every effective permission names the rule that decided it (REQ-PPD-004)
 
@@ -1431,7 +1396,6 @@ rule and not only the decision.
 - **WHEN** the client requests the effective scopes
 - **THEN** `read` is listed in `actions`
 - **AND** its provenance names the role and the register
-- @e2e exclude {covered by the scopes endpoint unit tests and the e2e in task 4.1}
 
 #### Scenario: an absence says which rule removed it
 
@@ -1439,14 +1403,12 @@ rule and not only the decision.
 - **WHEN** the client requests the effective scopes
 - **THEN** `update` is absent from `actions`
 - **AND** the provenance names the deny and the role it was written for
-- @e2e exclude {covered by the scopes endpoint unit tests}
 
 #### Scenario: an instance with no deny is unchanged
 
 - **GIVEN** an instance declaring no deny and no custom verb
 - **WHEN** any authorization decision is made
 - **THEN** the answer is the same as before this change
-- @e2e exclude {regression assertion, covered by unit tests}
 
 ### Requirement: Access is compiled into the query, not applied to the result (REQ-PPD-005)
 
@@ -1473,7 +1435,6 @@ list path and the per-object check SHALL agree for every object.
 - **GIVEN** the same caller and an object they may not read
 - **WHEN** they search for a term that object contains
 - **THEN** the object is absent from the results and from the result count
-- @e2e exclude {index path, covered by unit tests and the search suite}
 
 ### Requirement: A record is returned with the actions its reader may take (REQ-PPD-006)
 
@@ -1513,14 +1474,12 @@ against the catalogue, showing which permissions differ.
 - **GIVEN** a grant that was removed three months ago
 - **WHEN** the object's access history is read for a date before the removal
 - **THEN** the grant is reported as held at that date, with the rule that removed it afterwards
-- @e2e exclude {history path, covered by unit tests}
 
 #### Scenario: two roles are compared
 
 - **GIVEN** the roles `behandelaar` and `senior behandelaar`
 - **WHEN** the two are compared
 - **THEN** the verbs only the senior role holds are listed
-- @e2e exclude {catalogue read, covered by unit tests}
 
 ### Requirement: Grants may be derived at login, scoped, and given an end (REQ-PPD-008)
 
@@ -1591,14 +1550,12 @@ and REQ-PPD-003 SHALL apply in every mode.
 - **GIVEN** the same instance with the deny enforcement mode set to `enforcing`
 - **WHEN** the same member reads the same object
 - **THEN** the read is refused
-- @e2e exclude {mode is instance configuration, covered by unit tests}
 
 #### Scenario: a contradiction is refused whatever the mode
 
 - **GIVEN** an instance in `staging`
 - **WHEN** an administrator saves a block granting and denying `delete` to one group at one level
 - **THEN** the save fails with HTTP 422
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A match can admit by the caller's membership records
 
@@ -1627,14 +1584,12 @@ every row read.
 - **THEN** every returned row has `administrationId` `adm-1` or `adm-2`
 - **AND** the total count equals the number of `adm-1` and `adm-2` rows
 - **AND** the pages together hold exactly those rows
-- @e2e exclude {engine primitive; proven against SQLite in MagicRbacMemberOfListTest, task 2.2}
 
 #### Scenario: a single read of another administration's row is refused
 
 - **GIVEN** the same schema and memberships
 - **WHEN** `anna` reads a `boeking` row of `adm-3`
 - **THEN** the per-object check refuses it, as the list excludes it
-- @e2e exclude {engine primitive; covered by ConditionMatcherMemberOfTest, task 2.1}
 
 #### Scenario: the role filter and validity window narrow the set
 
@@ -1642,7 +1597,6 @@ every row read.
 - **AND** `anna` is `inkijker` in `adm-1`, `boekhouder` in `adm-2` until yesterday, and `boekhouder` in `adm-4` with no end date
 - **WHEN** the set is resolved for `anna`
 - **THEN** it is `["adm-4"]`
-- @e2e exclude {engine primitive; covered by MemberOfResolverTest, task 1.1}
 
 #### Scenario: whatever cannot be resolved denies
 
@@ -1650,14 +1604,12 @@ every row read.
 - **WHEN** the rule is evaluated on a list or a single object
 - **THEN** the rule admits no object
 - **AND** the list query carries an impossible predicate rather than dropping the condition
-- @e2e exclude {engine primitive; covered by MemberOfResolverTest and MagicRbacMemberOfListTest}
 
 #### Scenario: the set is read once per request
 
 - **GIVEN** a list of 50 rows evaluated under a `$memberOf` rule
 - **WHEN** the list and the per-object checks of the same request run
 - **THEN** the membership rows are read once for that caller and operand
-- @e2e exclude {engine primitive; covered by MemberOfResolverTest, task 1.1}
 
 ### Requirement: An aggregate over a property obeys that property's read rule (REQ-RBAC-140)
 
@@ -1692,7 +1644,6 @@ cannot be resolved, the summary SHALL be withheld.
 - **GIVEN** an aggregate withheld from a caller
 - **WHEN** the response is read
 - **THEN** the aggregate is absent rather than zero
-- @e2e exclude {response shape, covered by unit tests}
 
 #### Scenario: an ungoverned property is unaffected
 
@@ -1712,7 +1663,6 @@ OpenRegister SHALL offer `ObjectService::runForOrganisationAsApp(string $appId, 
 #### Scenario: An invalid app id is refused
 - **WHEN** app code calls `runForOrganisationAsApp('app:portaliq', 'org-a', $fn)`
 - **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
-- @e2e exclude {covered by PHPUnit}
 
 ### Requirement: A schema MAY grant create to an app principal
 While an app acts, a create by a caller without a session MUST be admitted when the schema's `create` rule names `app:<appId>` for that app. Only `create` MUST be admitted this way. A schema without an authorization block, without a `create` rule, with an empty `create` rule or with `public: true` MUST grant the principal nothing. Outside the scope, and for any other app, the entry MUST admit nobody. A verdict reached inside the scope MUST NOT be served from the permission cache outside it or to another app. A group derived at sign-in MUST NOT be an `app:` principal.
@@ -1721,19 +1671,16 @@ While an app acts, a create by a caller without a session MUST be admitted when 
 - **GIVEN** schema `case` has `{ "create": ["app:portaliq"], "read": ["behandelaars"] }`
 - **WHEN** portaliq creates a case inside `runForOrganisationAsApp('portaliq', 'org-a', ...)`
 - **THEN** the create MUST be admitted and the case MUST be stamped with `org-a`
-- @e2e exclude {covered by PHPUnit on PermissionHandler; the live walk runs in buildiq forms-fee-on-submit T07}
 
 #### Scenario: Another app is not admitted
 - **GIVEN** the same schema
 - **WHEN** learniq creates inside `runForOrganisationAsApp('learniq', 'org-a', ...)`
 - **THEN** the create MUST be refused
-- @e2e exclude {covered by PHPUnit}
 
 #### Scenario: Only create is admitted
 - **GIVEN** a schema whose `update` rule names `app:portaliq`
 - **WHEN** portaliq updates inside the scope
 - **THEN** the update MUST be refused
-- @e2e exclude {covered by PHPUnit}
 
 ### Requirement: A schema declares a department by role matrix keyed on an object field
 
@@ -1751,14 +1698,12 @@ from the user source at query time.
 - **AND** user A in groups `handlers` and `dept:VTH`, user B in groups `handlers` and `dept:Belastingen`
 - **WHEN** each lists objects of schema `case`
 - **THEN** A sees only cases whose `department` is `VTH` and B only cases whose `department` is `Belastingen`
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/rbac-department-role-matrix.spec.ts when the compiler ships}
 
 #### Scenario: a matrix naming a missing field is refused
 
 - **GIVEN** a schema save with a matrix on field `afdeling` that the schema does not declare
 - **WHEN** the schema is saved
 - **THEN** the save is refused naming the field
-- @e2e exclude {schema validation is a service boundary covered by unit tests}
 
 ### Requirement: The matrix action set includes a resolvable `handle` verb
 
@@ -1771,7 +1716,6 @@ SHALL fall back to `update` when no voter claims it.
 - **GIVEN** a matrix row granting `handle` and no registered voter for `handle`
 - **WHEN** the user in that row updates an object of their department
 - **THEN** the update is allowed
-- @e2e exclude {verb resolution is covered by unit tests on the authorization service}
 
 ### Requirement: An admin edits the matrix as a grid with a per-user preview
 
@@ -1785,7 +1729,6 @@ produces.
 - **GIVEN** a saved matrix and an admin who picks user A in the preview
 - **WHEN** the preview loads
 - **THEN** it lists one scope per action group with the condition on the field and A's resolved values
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/rbac-department-role-matrix.spec.ts when the surface ships}
 
 ### Requirement: A property's existence is described only to a caller who may read it (REQ-RBAC-141)
 
@@ -1836,7 +1779,6 @@ OpenRegister's administrator settings SHALL include a permission matrix with one
 - **WHEN** the administrator adds the group `wijkteam` to the read cell and saves
 - **THEN** the schema's `authorization.read` holds `wijkteam`
 - **AND** a member of `wijkteam` can list `melding` objects
-- @e2e exclude {task 2.1 adds tests/e2e/ci/permission-matrix.spec.ts}
 
 #### Scenario: An inherited grant is told apart
 - **GIVEN** a register that grants `read` to `medewerkers` and a schema in it with no read rule of its own
@@ -1848,7 +1790,6 @@ OpenRegister's administrator settings SHALL include a permission matrix with one
 - **GIVEN** a user who may not manage schema `melding`
 - **WHEN** the user sends the save the matrix makes
 - **THEN** the response is 403 and the authorization is unchanged
-- @e2e exclude {asserted by the controller unit test in task 2.2}
 
 ### Requirement: An empty rule list means one thing in each layer (REQ-RBAC-142)
 
@@ -1869,7 +1810,6 @@ declarations that rely on it.
 - **GIVEN** the same property, naming nothing for `update`
 - **WHEN** the property layer is asked
 - **THEN** it raises no objection, and the object cascade decides
-- @e2e exclude {layer semantics, covered by unit tests}
 
 #### Scenario: a schema cascade's empty action is denied
 
@@ -1961,7 +1901,6 @@ imply it.
 - **GIVEN** the permission catalogue
 - **WHEN** it is read
 - **THEN** `assign` is listed with its description
-- @e2e exclude {catalogue read, covered by unit tests}
 
 ### Requirement: Emergency self-granted access is declared, bounded and announced (REQ-GSR-004)
 
@@ -2024,7 +1963,6 @@ report the flag beside the provenance of every grant.
 - **GIVEN** an object whose grants include inherited, direct and not-inheritable ones
 - **WHEN** the access review is read
 - **THEN** every grant names its source and whether it travels
-- @e2e exclude {discovery endpoint, covered by Newman}
 
 ### Requirement: Rules an app projects at runtime are declared rights (REQ-RPG-001)
 
@@ -2038,7 +1976,6 @@ missing. It SHALL honour only rules of groups the app declares, on registers
 and schemas of that app; a runtime rule of any other group SHALL be ignored.
 
 #### Scenario: a handling team keeps its cases after another app imports
-<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuleTheAppDeclaredAtRuntimeIsKept; live check done 5 Dec 2026 (runtime-projected-group-rights 3.1). -->
 
 - **GIVEN** dossiq declares group `behandelaars` and, at runtime, declares and writes `{group: behandelaars, match: {caseType: {$in: [ct-1]}}}` on read and update of schema `case`
 - **WHEN** another app's configuration imports and the reconciler runs
@@ -2052,7 +1989,6 @@ and schemas of that app; a runtime rule of any other group SHALL be ignored.
 - **THEN** the rule is removed and an audit row names the removal
 
 #### Scenario: a runtime declaration cannot grant another group
-<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored. -->
 
 - **GIVEN** an app declares at runtime a `delete` rule for `team-noord`, a group it does not declare
 - **WHEN** the reconciler runs
@@ -2185,14 +2121,12 @@ default-open: a schema and register that do not write it admit nobody through it
 - **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
 
 #### Scenario: a non-administrator cannot export
-<!-- @e2e exclude Covered by PHPUnit PermissionMatrixControllerTest::testANonAdministratorGets403; hydra semantic-auth gate. -->
 
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they call the export
 - **THEN** the response is 403
 
 #### Scenario: the hash proves the file
-<!-- @e2e exclude Covered by PHPUnit PermissionMatrixExporterTest::testTheHashCoversTheRows. -->
 
 - **GIVEN** an exported matrix
 - **WHEN** a row is altered afterwards
@@ -2208,14 +2142,12 @@ Every write that grants a right (schema and register authorization blocks and ro
 - **THEN** the save is refused naming `delete` on `publicatie`, and the block is unchanged
 
 #### Scenario: every grant path is guarded
-<!-- @e2e exclude Covered by PHPUnit GrantCeilingCoverageTest::testEveryGrantWriteCallsTheCeiling, which lists the grant writing actions and asserts each calls GrantCeiling, failing on a new one without it. -->
 
 - **GIVEN** the grant writing actions of the app
 - **WHEN** the suite runs
 - **THEN** each calls `GrantCeiling` before it stores
 
 #### Scenario: a share cannot carry more than its sharer holds
-<!-- @e2e exclude Covered by PHPUnit GrantCeilingTest::testAShareBeyondTheSharersRightsIsRefused through ObjectSharingController::createShare. -->
 
 - **GIVEN** a user with `read` only on an object
 - **WHEN** they share it with `update`
@@ -2231,14 +2163,12 @@ The configuration import SHALL store, per app, the rights its configuration decl
 - **THEN** `woo-redactie` again holds `update` and no longer holds `delete` on `publicatie`, and two audit rows name the reverts
 
 #### Scenario: the organisation's own groups are left alone
-<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testAnUndeclaredGroupIsNotTouched. -->
 
 - **GIVEN** an organisation group `team-noord` added to the same schema
 - **WHEN** the reconciler runs
 - **THEN** `team-noord`'s entries are unchanged
 
 #### Scenario: membership is the organisation's
-<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testMembershipIsNeverChanged. -->
 
 - **GIVEN** five users added to `woo-redactie` by an administrator
 - **WHEN** the reconciler runs
@@ -2256,13 +2186,11 @@ OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisation
 #### Scenario: An unknown organisation is refused
 - **WHEN** app code calls `runForOrganisation('no-such-org', $fn)`
 - **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
-- @e2e exclude {covered by PHPUnit}
 
 #### Scenario: The context ends with its callable
 - **GIVEN** a context for `org-a` with a nested context for `org-b`
 - **WHEN** the inner callable throws
 - **THEN** `org-a` MUST be the context's organisation again, and after the outer callable no context MUST be active
-- @e2e exclude {covered by PHPUnit}
 
 ### Requirement: Inside an organisation context the caller is anonymous
 The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user, an API token's grant and the trusted system scope MUST NOT apply. With RBAC on, only `public` rules MUST decide which rows are readable. `$user` tokens MUST resolve to nothing and deny.
@@ -2271,7 +2199,6 @@ The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user,
 - **GIVEN** a browser holds an administrator's Nextcloud session
 - **WHEN** a portal request reads inside a context for `org-a`
 - **THEN** the read MUST be decided as for an anonymous caller in `org-a`, not as the administrator
-- @e2e exclude {covered by PHPUnit on the organisation scope and the RBAC handler}
 
 ### Requirement: Inside an organisation context the organisation filter always applies
 Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST apply the organisation filter inside a context, also when the caller passes `_multitenancy: false`, when the schema switches multitenancy off, and when the caller's rules would waive it. The filter MUST admit the context's organisation, its parent chain and the shared master data holders of the table being read, and no other organisation. Rows with no organisation are admitted only where the register cascade admits them, as outside a context. A `public` rule MUST NOT lift the filter, and no rule, also not one marked `crossOrganisation: true`, MUST take the read across organisations.
@@ -2280,19 +2207,16 @@ Every read path (list, union search, facets, count, aggregation, export and the 
 - **GIVEN** schema `vacancy` has RBAC `{ "read": ["public"] }` and rows in `org-a` and `org-b`
 - **WHEN** code reads the schema inside a context for `org-a`, on any read path
 - **THEN** only `org-a`'s rows MUST be returned
-- @e2e exclude {covered by the real-SQL tenancy probe}
 
 #### Scenario: Switching multitenancy off does not reach across
 - **GIVEN** rows in `org-a` and `org-b`
 - **WHEN** code inside a context for `org-a` reads with `_rbac: false` and `_multitenancy: false`
 - **THEN** only `org-a`'s rows MUST be returned
-- @e2e exclude {covered by the real-SQL tenancy probe}
 
 #### Scenario: A marked rule does not cross inside a context
 - **GIVEN** schema `case` has `{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }`
 - **WHEN** code reads the schema inside a context for `org-a`
 - **THEN** open rows of `org-b` MUST NOT be returned
-- @e2e exclude {covered by the real-SQL tenancy probe}
 
 ### Requirement: Writes inside an organisation context belong to that organisation
 A new object written inside a context MUST be stamped with the context's organisation. A client-supplied `@self.organisation` MUST NOT override it. The owner MUST be the explicit owner the app passes, otherwise the system identity. An update inside a context MUST NOT find, and so MUST NOT change, an object of another organisation.
@@ -2301,7 +2225,6 @@ A new object written inside a context MUST be stamped with the context's organis
 - **GIVEN** learniq saves a booking with `_rbac: false` on a public route inside a context for the employer's organisation `org-a`
 - **WHEN** the booking is created
 - **THEN** its `@self.organisation` MUST be `org-a`
-- @e2e exclude {covered by PHPUnit on OrganisationService}
 
 ### Requirement: Audit rows name the organisation a context acted for
 An audit row written inside a context MUST carry the context's organisation uuid in `resultSummary.organisationContext`, set before the row is inserted so the hash chain seals it. Its `user` MUST read as the system, as for every write without a Nextcloud user.
@@ -2309,7 +2232,6 @@ An audit row written inside a context MUST carry the context's organisation uuid
 #### Scenario: A portal write is attributable
 - **WHEN** an object is created inside a context for `org-a`
 - **THEN** its audit row MUST carry `resultSummary.organisationContext = "org-a"` and `user = "System"`
-- @e2e exclude {covered by PHPUnit on OrganisationContextAttribution}
 
 ### Requirement: Matrix `handle` resolution
 A department matrix row granting `handle` MUST compile to `handle` when the schema declares `handle` in its
@@ -2420,13 +2342,11 @@ Saving a schema whose authorization rule carries a `crossOrganisation` value tha
 - **GIVEN** a schema with read rule `{ "group": "hr", "crossOrganisation": "yes" }`
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with the message above
-- @e2e exclude {validator unit test}
 
 #### Scenario: A matrix row keeps its marker when compiled
 - **GIVEN** a matrix row `{ "group": "aanbod", "where": { "provider": "$organisation" }, "crossOrganisation": true }`
 - **WHEN** the matrix compiles
 - **THEN** the compiled read rule MUST carry `"crossOrganisation": true`
-- @e2e exclude {compiler unit test}
 
 #### Scenario: The repair step marks a bound-field rule and leaves plain rules
 - **GIVEN** a stored schema with read rules `["hr", { "group": "aanbod-beheerder", "match": { "provider": "$organisation" } }]`
@@ -2446,31 +2366,26 @@ A schema or register MUST store a body key only under its exact property name, s
 - **GIVEN** a schema whose `manage` rule names a group the caller is in, and the caller is not an administrator
 - **WHEN** the caller writes a read rule with `"crossOrganisation": true` that was not there
 - **THEN** the write MUST be refused with 403 and nothing MUST be stored
-- @e2e exclude {controller unit test}
 
 #### Scenario: A schema manager edits around a marker
 - **GIVEN** the same caller and a schema whose read rule an administrator marked
 - **WHEN** the caller adds another read rule and keeps the marked rule as it is
 - **THEN** the write MUST succeed
-- @e2e exclude {controller unit test}
 
 #### Scenario: A marked rule moves to another action
 - **GIVEN** the same caller and a schema with a marked rule under `update`
 - **WHEN** the caller moves that rule to `read`
 - **THEN** the write MUST be refused with 403
-- @e2e exclude {comparator unit test}
 
 #### Scenario: The marker is sent in another form
 - **GIVEN** the same caller
 - **WHEN** the caller sends the marked block as JSON text, or under the key `Authorization`
 - **THEN** the JSON text MUST be refused with 403 and the other spelling MUST store nothing
-- @e2e exclude {controller and entity unit tests}
 
 #### Scenario: A manager tries to move a schema
 - **GIVEN** the same caller
 - **WHEN** the caller uploads a document with `organisation`, `Organisation`, `owner` or `Owner`
 - **THEN** the schema MUST keep its organisation and owner
-- @e2e exclude {controller unit test}
 
 #### Scenario: A repair step keeps an explicit choice
 - **GIVEN** a stored read rule with `"crossOrganisation": false`
@@ -2491,16 +2406,13 @@ A schema or register MUST store a body key only under its exact property name, s
 - **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` unset
 - **WHEN** a signed-in non-owner of the same organisation reads or lists its objects
 - **THEN** the read MUST succeed and the list MUST include the non-private objects
-- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php}
 
 #### Scenario: The flag closes reads to non-owners
 - **GIVEN** a schema without an authorization block and `enforce_default_closed_reads` set to true
 - **WHEN** a signed-in caller who does not own an object reads it or lists the schema
 - **THEN** the read MUST be refused and the list MUST hold only the caller's own objects
-- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php and tests/Unit/Db/MagicMapper/DefaultClosedReadsSqlTest.php}
 
 #### Scenario: An explicit public opt-in stays readable
 - **GIVEN** a schema with `public: true` and `enforce_default_closed_reads` set to true
 - **WHEN** a signed-in caller reads one of its objects
 - **THEN** the read MUST succeed
-- @e2e exclude {asserted in tests/Unit/Service/Object/DefaultClosedReadsTest.php}

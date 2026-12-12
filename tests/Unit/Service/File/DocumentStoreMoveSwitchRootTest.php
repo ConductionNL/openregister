@@ -98,4 +98,25 @@ final class DocumentStoreMoveSwitchRootTest extends TestCase {
 		$this->assertSame($dated.' 3', $this->config[DocumentStoreMove::MOVED_FROM_KEY]);
 		$this->assertSame(['/openregister/files/Open Registers' => '/openregister/files/'.$dated.' 3'], $this->movedTo);
 	}
+
+	/**
+	 * A root inside a parent folder is renamed beside itself, with the free name looked up in that parent.
+	 *
+	 * @return void
+	 */
+	public function testANestedRootIsRenamedInItsOwnParent(): void {
+		$this->registers = [];
+		$dated = 'Open Registers (moved '.date('Y-m-d').')';
+		$archive = $this->fakeFolder(
+			id: 40,
+			path: '/openregister/files/Archive',
+			children: [$this->fakeFolder(id: 41, path: '/openregister/files/Archive/Open Registers'), $this->fakeFolder(id: 42, path: '/openregister/files/Archive/'.$dated)]
+		);
+		$this->state[1]['children'] = array_merge($this->state[1]['children'], [$archive]);
+		$this->config[DocumentStore::ROOT_KEY] = 'Archive/Open Registers';
+
+		$this->assertTrue($this->move()->switchRoot('New store'));
+		$this->assertSame('Archive/'.$dated.' 2', $this->config[DocumentStoreMove::MOVED_FROM_KEY]);
+		$this->assertSame(['/openregister/files/Archive/Open Registers' => '/openregister/files/Archive/'.$dated.' 2'], $this->movedTo);
+	}
 }

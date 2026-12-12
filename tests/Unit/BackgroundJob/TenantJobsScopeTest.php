@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\TenantUsageMapper;
 use OCA\OpenRegister\Service\TenantLifecycleService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -323,26 +324,27 @@ class TenantJobsScopeTest extends TestCase {
 	/**
 	 * The usage-sync job does nothing at all without APCu.
 	 *
-	 * Pinned as the honest current behaviour rather than asserting a filter the
-	 * test environment cannot reach: the job returns before it queries anything
-	 * when `apcu_enabled()` is false, which it is here. Asserting the filter
-	 * would have been a test that passes because the code never ran.
+	 * APCu is installed in most test environments, so apcu_enabled() is answered
+	 * false through the OCA\OpenRegister\BackgroundJob function shadow: the job
+	 * must return before it logs or queries anything.
 	 *
 	 * @return void
 	 */
 	public function testUsageSyncDoesNothingWithoutApcu(): void {
-		if (function_exists('apcu_enabled') === true && apcu_enabled() === true) {
-			$this->markTestSkipped('APCu is enabled here, so the early return under test cannot be observed.');
-		}
+		FunctionShadow::override('apcu_enabled', static fn (): bool => false);
 
 		$mapper = $this->createMock(OrganisationMapper::class);
 		$mapper->expects($this->never())->method('findLocalTenants');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('debug');
 
-		$this->runJob(
-			new TenantUsageSyncJob(new \OCA\OpenRegister\BackgroundJob\Support\ScheduledJobRuntime($this->createMock(ITimeFactory::class), $this->createMock(\OCP\IAppConfig::class), $this->createMock(LoggerInterface::class)), new \OCA\OpenRegister\BackgroundJob\Support\TenantRecords($mapper, $this->createMock(TenantUsageMapper::class), $this->createMock(\OCA\OpenRegister\Service\TenantLifecycleServiceInterface::class)))
-		);
-
-		$this->addToAssertionCount(1);
+		try {
+			$this->runJob(
+				new TenantUsageSyncJob(new \OCA\OpenRegister\BackgroundJob\Support\ScheduledJobRuntime($this->createMock(ITimeFactory::class), $this->createMock(\OCP\IAppConfig::class), $logger), new \OCA\OpenRegister\BackgroundJob\Support\TenantRecords($mapper, $this->createMock(TenantUsageMapper::class), $this->createMock(\OCA\OpenRegister\Service\TenantLifecycleServiceInterface::class)))
+			);
+		} finally {
+			FunctionShadow::reset();
+		}
 
 	}//end testUsageSyncDoesNothingWithoutApcu()
 

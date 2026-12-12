@@ -622,7 +622,6 @@ The webhook dialog SHALL let an administrator choose the payload mapping and pre
 - **GIVEN** a mapping `to-zgw-notification` and a webhook on object creation
 - **WHEN** the administrator picks the mapping in the webhook dialog and presses preview
 - **THEN** the preview shows the mapped payload, and the next delivery sends the same shape
-- @e2e exclude {preview equals delivery asserted over the real services in tests/Unit/Controller/WebhookMappingPreviewTest.php; the dialog needs a live instance}
 
 ### Requirement: Request interception MUST short-circuit via a cached tenant-agnostic flag when no interception webhook exists
 
@@ -742,21 +741,18 @@ remain an administrator's.
 - **WHEN** the project owner calls `POST /api/webhooks` with a URL, the object created and updated events, and `filters` naming the planninq register and task schema
 - **THEN** the response is 201 and the webhook's `owner` is the project owner
 - **AND** `GET /api/webhooks` for that owner lists only this webhook
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: another user's webhook is not found
 
 - **GIVEN** a second member of `planninq-owners`
 - **WHEN** they call `GET /api/webhooks/{id}` for the first owner's webhook
 - **THEN** the response is 404
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: a user without the right is refused as today
 
 - **GIVEN** a user who does not hold `webhook.own` and is not an administrator
 - **WHEN** they call `GET /api/webhooks`
 - **THEN** the response is 403
-- @e2e exclude {specified only; task 2.1 adds WebhooksControllerTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ### Requirement: An owned webhook is limited to object events in one scope
 
@@ -770,7 +766,6 @@ requests or allow private targets. A refusal SHALL name the field.
 - **GIVEN** the project owner from above
 - **WHEN** they call `POST /api/webhooks` with a URL and `events: []` and no `filters`
 - **THEN** the response is 422 and its message names `events`
-- @e2e exclude {specified only; task 2.2 adds OwnedWebhookValidatorTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ### Requirement: An owned webhook delivers only what its owner may read
 
@@ -787,14 +782,12 @@ holds `webhook.own`, the webhook SHALL be disabled and SHALL deliver nothing.
 - **AND** the project owner's webhook on that schema
 - **WHEN** a manager updates a task's `budget` and `title`
 - **THEN** the receiver gets a signed POST whose `newObject` carries the new `title` and no `budget`, and no `oldObject`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 #### Scenario: a revoked right stops delivery
 
 - **GIVEN** the project owner's webhook
 - **WHEN** an administrator removes the owner from `planninq-owners` and a task is then updated
 - **THEN** nothing is delivered and the webhook reads `enabled: false`
-- @e2e exclude {specified only; task 3.2 adds WebhookDeliveryJobTest, task 4.2 adds tests/e2e/ci/owned-webhooks.spec.ts}
 
 ## Current Implementation Status
 

@@ -89,4 +89,3 @@ provider contract carries no verb and MUST NOT be extended into one.
 - **WHEN** its contract is inspected
 - **THEN** it offers list and linked-item write only, with no method that triggers a business action in the sibling app
 
-@e2e exclude data-provider routing is backend-only — covered by PHPUnit
