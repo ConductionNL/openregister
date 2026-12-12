@@ -42,12 +42,12 @@ final class TalkGatewayAddOwnerTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	/**
-	 * The owner is added as one user actor to the room.
+	 * The creator is added as one user actor with Talk's owner type, so it may invite others.
 	 *
 	 * @return void
 	 */
 	#[RunInSeparateProcess]
-	public function testTheOwnerJoinsAsAUserParticipant(): void {
+	public function testTheCreatorJoinsAsTheRoomOwner(): void {
 		self::declareParticipantService();
 		$service = new \OCA\Talk\Service\ParticipantService();
 		$room    = new stdClass();
@@ -56,7 +56,7 @@ final class TalkGatewayAddOwnerTest extends TestCase {
 
 		$gateway->addOwner($room, 'jan');
 
-		$this->assertSame([[$room, [['actorType' => 'users', 'actorId' => 'jan']]]], $service->calls);
+		$this->assertSame([[$room, [['actorType' => 'users', 'actorId' => 'jan', 'participantType' => 1]]]], $service->calls);
 	}
 
 	/**
