@@ -175,11 +175,24 @@ class JourneyAuthoringValidator {
 			$findings[] = ['code' => self::STEPS_MISSING, 'message' => $this->l10n->t('A journey declares at least one step.')];
 		}
 
-		$seen    = [];
-		$written = [];
+		return array_merge($findings, $this->stepsFindings(steps: $steps, journey: $journey));
+	}//end validate()
+
+	/**
+	 * The findings of every step, in declared order, with a payment step judged against the writes before it.
+	 *
+	 * @param list<mixed>       $steps   The declared steps.
+	 * @param JourneyDefinition $journey The journey, for the declared step ids.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function stepsFindings(array $steps, JourneyDefinition $journey): array {
+		$findings = [];
+		$seen     = [];
+		$written  = [];
 		foreach ($steps as $index => $step) {
 			$findings = array_merge($findings, $this->stepFindings(step: $step, index: $index, seen: $seen, journey: $journey));
-			if (is_array($step) === true && ($step['type'] ?? null) === 'payment') {
+			if ($this->isPaymentStep(step: $step) === true) {
 				$findings = array_merge($findings, $this->payments->findings(step: $step, index: $index, written: $written));
 			}
 
@@ -187,7 +200,18 @@ class JourneyAuthoringValidator {
 		}
 
 		return $findings;
-	}//end validate()
+	}//end stepsFindings()
+
+	/**
+	 * Whether a declared step is a `payment` step.
+	 *
+	 * @param mixed $step The step.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function isPaymentStep(mixed $step): bool {
+		return is_array($step) === true && ($step['type'] ?? null) === 'payment';
+	}//end isPaymentStep()
 
 	/**
 	 * The names of a step's writes, as a payment step's `subject` names them: a write's `as`, else `write<index>`.
@@ -220,24 +244,9 @@ class JourneyAuthoringValidator {
 	 * @return list<array<string, mixed>> The findings.
 	 */
 	private function stepFindings(mixed $step, int $index, array &$seen, JourneyDefinition $journey): array {
-		$id = '';
-		if (is_array($step) === true && is_string($step['id'] ?? null) === true) {
-			$id = $step['id'];
-		}
-
-		$label = $id;
-		if ($id === '') {
-			$label = '#' . ($index + 1);
-		}
-
+		$id = $this->stringField(item: $step, key: 'id');
 		if ($id === '' || isset($seen[$id]) === true) {
-			return [
-				[
-					'step' => $label,
-					'code' => self::STEP_ID,
-					'message' => $this->l10n->t('Step %s needs an id no other step uses.', [$label]),
-				],
-			];
+			return [$this->stepIdFinding(id: $id, index: $index)];
 		}
 
 		$seen[$id] = true;
@@ -256,6 +265,43 @@ class JourneyAuthoringValidator {
 
 		return array_merge($findings, $this->stepWriteFindings(stepId: $id, journey: $journey));
 	}//end stepFindings()
+
+	/**
+	 * The finding of a step without an id, or with an id an earlier step uses.
+	 *
+	 * @param string $id    The step's id, empty when it has none.
+	 * @param int    $index Its position, which names a step without an id.
+	 *
+	 * @return array<string, mixed> The finding.
+	 */
+	private function stepIdFinding(string $id, int $index): array {
+		$label = $id;
+		if ($id === '') {
+			$label = '#' . ($index + 1);
+		}
+
+		return [
+			'step' => $label,
+			'code' => self::STEP_ID,
+			'message' => $this->l10n->t('Step %s needs an id no other step uses.', [$label]),
+		];
+	}//end stepIdFinding()
+
+	/**
+	 * A string field of a step or rule, or an empty string when either is not of that shape.
+	 *
+	 * @param mixed  $item The step or rule.
+	 * @param string $key  The field.
+	 *
+	 * @return string The value.
+	 */
+	private function stringField(mixed $item, string $key): string {
+		if (is_array($item) === true && is_string($item[$key] ?? null) === true) {
+			return $item[$key];
+		}
+
+		return '';
+	}//end stringField()
 
 	/**
 	 * The findings of one step's writes: each write's destinations, and the repeating keys of them all.
@@ -290,11 +336,7 @@ class JourneyAuthoringValidator {
 	 */
 	private function ruleFindings(mixed $rule, string $stepId, JourneyDefinition $journey): array {
 		$findings = [];
-		$target   = '';
-		if (is_array($rule) === true && is_string($rule['step'] ?? null) === true) {
-			$target = $rule['step'];
-		}
-
+		$target   = $this->stringField(item: $rule, key: 'step');
 		if ($journey->hasStep(stepId: $target) === false) {
 			$findings[] = [
 				'step' => $stepId,
@@ -303,12 +345,7 @@ class JourneyAuthoringValidator {
 			];
 		}
 
-		$when = [];
-		if (is_array($rule) === true && is_array($rule['when'] ?? null) === true) {
-			$when = $rule['when'];
-		}
-
-		$unknown = $this->conditions->unknownOperators(condition: $when);
+		$unknown = $this->conditions->unknownOperators(condition: $this->whenOf(rule: $rule));
 		if ($unknown !== []) {
 			$findings[] = [
 				'step' => $stepId,
@@ -322,6 +359,21 @@ class JourneyAuthoringValidator {
 
 		return $findings;
 	}//end ruleFindings()
+
+	/**
+	 * The `when` of a next rule, or an empty condition when it has none.
+	 *
+	 * @param mixed $rule The rule.
+	 *
+	 * @return array<string, mixed> The condition.
+	 */
+	private function whenOf(mixed $rule): array {
+		if (is_array($rule) === true && is_array($rule['when'] ?? null) === true) {
+			return $rule['when'];
+		}
+
+		return [];
+	}//end whenOf()
 
 	/**
 	 * The findings of one write: its schema must exist for the author, its mapping must fit it.
@@ -383,7 +435,7 @@ class JourneyAuthoringValidator {
 
 		$findings = [];
 		foreach ($fixed as $property => $value) {
-			if (is_array($value) === false || count($value) !== 1 || is_string($value['$write'] ?? null) === false) {
+			if ($this->isWriteReference(value: $value) === false) {
 				continue;
 			}
 
@@ -406,6 +458,17 @@ class JourneyAuthoringValidator {
 
 		return [$write, $findings];
 	}//end withReferencesJudgedAsIds()
+
+	/**
+	 * Whether a fixed value is a `{ "$write": "<as>" }` reference to an earlier write.
+	 *
+	 * @param mixed $value The fixed value.
+	 *
+	 * @return bool True when it is.
+	 */
+	private function isWriteReference(mixed $value): bool {
+		return is_array($value) === true && count($value) === 1 && is_string($value['$write'] ?? null) === true;
+	}//end isWriteReference()
 
 	/**
 	 * The findings of one destination of a write: its schema must exist for the author, its mapping must fit it.
