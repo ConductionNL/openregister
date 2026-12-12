@@ -13607,3 +13607,4 @@ MERGE PLEASE planninq#1549 (cov-pw-n10, 2026-12-12T12:42:16Z): Playwright kanban
 - 2026-12-12T12:57:43Z HANDBACK app-shillinq shillinq@5d518786 contracts renewalDecisionDate materialises on save (existing contracts get it on their next save) [skip ci]
 - 2026-12-12T12:58:13Z TAKEN (live-n1) own NOTE: shillinq wipBalance / recognisedRevenue calculation failures. Lease xrepo-shillinq-cpa-calc-guards. [skip ci]
 - 2026-12-12T12:59Z or-unit-U10 complexity: PR 15094 files lib/Service/Form/JourneyDefinition.php lib/Service/Flow/Nodes/CodeNode.php lib/Service/SchemaService.php php complexity>5 10.061% -> 10.003% (main red: ComponentDependencyRulesTest edge ExtendInputNode -> WriteCause, not this PR) [skip ci]
+- 2026-12-12T12:59:24Z DONE (live-n1) own 13:0xZ NOTE shillinq wipBalance/recognisedRevenue: shillinq#3780 merged. [skip ci]
