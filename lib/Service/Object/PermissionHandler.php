@@ -59,6 +59,7 @@ use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
@@ -1149,15 +1150,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		$userId = $this->callerId(userId: $ask->userId);
 		$gate   = new ConfidentialityReadGate(matcher: $this->rules->conditionMatcher, logger: $this->data->logger);
 
-		return $gate->refuses(
-			schema: $ask->schema,
-			action: $ask->action,
-			envelope: $ask->object->getMatchEnvelope(),
-			userId: $userId,
-			groups: $this->groupsOf(userId: $userId),
-			owner: ($ask->objectOwner ?? $ask->object->getOwner()),
-			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
-		);
+		$read = (new ConfidentialityReadAsk(schema: $ask->schema, action: $ask->action))
+			->about(envelope: $ask->object->getMatchEnvelope(), owner: ($ask->objectOwner ?? $ask->object->getOwner()))
+			->askedBy(userId: $userId, groups: $this->groupsOf(userId: $userId))
+			->administrator(administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId));
+
+		return $gate->refuses(ask: $read);
 	}//end confidentialityRefuses()
 
 	/**
