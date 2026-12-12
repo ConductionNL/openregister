@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "Телото е поголемо од 1 MB.",
         "A test run needs a flowId.": "Пробното извршување бара flowId.",
         "Send either ids or filters, not both": "Испратете ids или filters, не и двете",
-        "A scope is required": "Опсегот е задолжителен"
+        "A scope is required": "Опсегот е задолжителен",
+        "Webhook not found": "Webhook-от не е пронајден",
+        "Webhook log not found": "Дневникот на webhook-от не е пронајден",
+        "Cannot retry a successful webhook delivery": "Успешна испорака на webhook не може да се повтори",
+        "No payload available for retry": "Нема податоци за повторување",
+        "Administrator privileges are required to manage webhooks": "За управување со webhooks потребни се администраторски права",
+        "Name and URL are required": "Име и URL се задолжителни",
+        "Unknown broadcast": "Непознато соопштение",
+        "Unknown group": "Непозната група",
+        "Not a member of that group": "Не сте член на таа група",
+        "You do not administer that group": "Не ја администрирате таа група",
+        "Administrator required": "Потребен е администратор",
+        "Scheduled report not found": "Закажаниот извештај не е пронајден",
+        "View not found": "Прегледот не е пронајден",
+        "A rejection needs a reason.": "За одбивање е потребна причина."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

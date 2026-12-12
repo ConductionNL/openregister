@@ -3618,7 +3618,21 @@
         "The body is larger than 1 MB.": "Le corps dépasse 1 Mo.",
         "A test run needs a flowId.": "Un essai a besoin d'un flowId.",
         "Send either ids or filters, not both": "Envoyez ids ou filters, pas les deux",
-        "A scope is required": "Une portée est requise"
+        "A scope is required": "Une portée est requise",
+        "Webhook not found": "Webhook introuvable",
+        "Webhook log not found": "Journal du webhook introuvable",
+        "Cannot retry a successful webhook delivery": "Impossible de relancer une livraison de webhook réussie",
+        "No payload available for retry": "Aucune donnée à relancer",
+        "Administrator privileges are required to manage webhooks": "Des privilèges d'administrateur sont requis pour gérer les webhooks",
+        "Name and URL are required": "Le nom et l'URL sont obligatoires",
+        "Unknown broadcast": "Diffusion inconnue",
+        "Unknown group": "Groupe inconnu",
+        "Not a member of that group": "Vous n'êtes pas membre de ce groupe",
+        "You do not administer that group": "Vous n'administrez pas ce groupe",
+        "Administrator required": "Administrateur requis",
+        "Scheduled report not found": "Rapport planifié introuvable",
+        "View not found": "Vue introuvable",
+        "A rejection needs a reason.": "Un refus nécessite un motif."
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

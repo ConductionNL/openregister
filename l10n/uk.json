@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Тіло більше за 1 МБ.",
         "A test run needs a flowId.": "Пробному запуску потрібен flowId.",
         "Send either ids or filters, not both": "Надішліть ids або filters, але не обидва",
-        "A scope is required": "Потрібна область"
+        "A scope is required": "Потрібна область",
+        "Webhook not found": "Вебхук не знайдено",
+        "Webhook log not found": "Журнал вебхука не знайдено",
+        "Cannot retry a successful webhook delivery": "Неможливо повторити успішну доставку вебхука",
+        "No payload available for retry": "Немає даних для повтору",
+        "Administrator privileges are required to manage webhooks": "Для керування вебхуками потрібні права адміністратора",
+        "Name and URL are required": "Потрібні назва та URL",
+        "Unknown broadcast": "Невідома розсилка",
+        "Unknown group": "Невідома група",
+        "Not a member of that group": "Ви не учасник цієї групи",
+        "You do not administer that group": "Ви не адмініструєте цю групу",
+        "Administrator required": "Потрібен адміністратор",
+        "Scheduled report not found": "Запланований звіт не знайдено",
+        "View not found": "Представлення не знайдено",
+        "A rejection needs a reason.": "Для відхилення потрібна причина."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

@@ -3618,7 +3618,21 @@
         "The body is larger than 1 MB.": "Tijelo je veće od 1 MB.",
         "A test run needs a flowId.": "Probno izvršavanje treba flowId.",
         "Send either ids or filters, not both": "Pošaljite ids ili filters, ne oboje",
-        "A scope is required": "Opseg je obavezan"
+        "A scope is required": "Opseg je obavezan",
+        "Webhook not found": "Webhook nije pronađen",
+        "Webhook log not found": "Zapisnik webhooka nije pronađen",
+        "Cannot retry a successful webhook delivery": "Uspješna isporuka webhooka ne može se ponoviti",
+        "No payload available for retry": "Nema podataka za ponovni pokušaj",
+        "Administrator privileges are required to manage webhooks": "Za upravljanje webhookovima potrebna su administratorska prava",
+        "Name and URL are required": "Naziv i URL su obavezni",
+        "Unknown broadcast": "Nepoznato obavještenje",
+        "Unknown group": "Nepoznata grupa",
+        "Not a member of that group": "Niste član te grupe",
+        "You do not administer that group": "Ne administrirate tu grupu",
+        "Administrator required": "Potreban je administrator",
+        "Scheduled report not found": "Zakazani izvještaj nije pronađen",
+        "View not found": "Prikaz nije pronađen",
+        "A rejection needs a reason.": "Za odbijanje je potreban razlog."
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

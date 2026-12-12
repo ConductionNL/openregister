@@ -3621,7 +3621,21 @@
         "The body is larger than 1 MB.": "Telo je väčšie ako 1 MB.",
         "A test run needs a flowId.": "Skúšobné spustenie potrebuje flowId.",
         "Send either ids or filters, not both": "Pošlite buď ids, alebo filters, nie oboje",
-        "A scope is required": "Rozsah je povinný"
+        "A scope is required": "Rozsah je povinný",
+        "Webhook not found": "Webhook sa nenašiel",
+        "Webhook log not found": "Záznam webhooku sa nenašiel",
+        "Cannot retry a successful webhook delivery": "Úspešné doručenie webhooku nemožno zopakovať",
+        "No payload available for retry": "Na zopakovanie nie sú k dispozícii žiadne údaje",
+        "Administrator privileges are required to manage webhooks": "Na správu webhookov sú potrebné oprávnenia správcu",
+        "Name and URL are required": "Názov a URL sú povinné",
+        "Unknown broadcast": "Neznáme oznámenie",
+        "Unknown group": "Neznáma skupina",
+        "Not a member of that group": "Nie ste členom tejto skupiny",
+        "You do not administer that group": "Túto skupinu nespravujete",
+        "Administrator required": "Vyžaduje sa správca",
+        "Scheduled report not found": "Plánovaný prehľad sa nenašiel",
+        "View not found": "Zobrazenie sa nenašlo",
+        "A rejection needs a reason.": "Zamietnutie vyžaduje dôvod."
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

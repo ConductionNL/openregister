@@ -3618,7 +3618,21 @@
         "The body is larger than 1 MB.": "Corpul depășește 1 MB.",
         "A test run needs a flowId.": "O rulare de test are nevoie de un flowId.",
         "Send either ids or filters, not both": "Trimiteți fie ids, fie filters, nu pe amândouă",
-        "A scope is required": "Este necesar un domeniu"
+        "A scope is required": "Este necesar un domeniu",
+        "Webhook not found": "Webhook-ul nu a fost găsit",
+        "Webhook log not found": "Jurnalul webhook-ului nu a fost găsit",
+        "Cannot retry a successful webhook delivery": "O livrare reușită a unui webhook nu poate fi reîncercată",
+        "No payload available for retry": "Nu există date de reîncercat",
+        "Administrator privileges are required to manage webhooks": "Pentru a gestiona webhook-urile sunt necesare privilegii de administrator",
+        "Name and URL are required": "Numele și URL-ul sunt obligatorii",
+        "Unknown broadcast": "Anunț necunoscut",
+        "Unknown group": "Grup necunoscut",
+        "Not a member of that group": "Nu ești membru al acelui grup",
+        "You do not administer that group": "Nu administrezi acel grup",
+        "Administrator required": "Este necesar un administrator",
+        "Scheduled report not found": "Raportul programat nu a fost găsit",
+        "View not found": "Vizualizarea nu a fost găsită",
+        "A rejection needs a reason.": "O respingere are nevoie de un motiv."
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

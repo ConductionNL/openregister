@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "A törzs nagyobb 1 MB-nál.",
         "A test run needs a flowId.": "A próbafuttatáshoz flowId kell.",
         "Send either ids or filters, not both": "Vagy ids-t, vagy filters-t küldj, ne mindkettőt",
-        "A scope is required": "Hatókör megadása kötelező"
+        "A scope is required": "Hatókör megadása kötelező",
+        "Webhook not found": "A webhook nem található",
+        "Webhook log not found": "A webhook naplója nem található",
+        "Cannot retry a successful webhook delivery": "Sikeres webhook-kézbesítés nem ismételhető meg",
+        "No payload available for retry": "Nincs adat az újrapróbáláshoz",
+        "Administrator privileges are required to manage webhooks": "A webhookok kezeléséhez rendszergazdai jogosultság szükséges",
+        "Name and URL are required": "A név és az URL kötelező",
+        "Unknown broadcast": "Ismeretlen körüzenet",
+        "Unknown group": "Ismeretlen csoport",
+        "Not a member of that group": "Nem vagy tagja ennek a csoportnak",
+        "You do not administer that group": "Nem te kezeled ezt a csoportot",
+        "Administrator required": "Rendszergazda szükséges",
+        "Scheduled report not found": "Az ütemezett jelentés nem található",
+        "View not found": "A nézet nem található",
+        "A rejection needs a reason.": "Az elutasításhoz indoklás kell."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

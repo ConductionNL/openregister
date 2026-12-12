@@ -3624,7 +3624,21 @@
         "The body is larger than 1 MB.": "Tá an corp níos mó ná 1 MB.",
         "A test run needs a flowId.": "Teastaíonn flowId ó rith tástála.",
         "Send either ids or filters, not both": "Seol ids nó filters, ní an dá cheann",
-        "A scope is required": "Tá raon ag teastáil"
+        "A scope is required": "Tá raon ag teastáil",
+        "Webhook not found": "Níor aimsíodh an webhook",
+        "Webhook log not found": "Níor aimsíodh loga an webhook",
+        "Cannot retry a successful webhook delivery": "Ní féidir seachadadh rathúil webhook a atriail",
+        "No payload available for retry": "Níl aon sonraí le hatriail",
+        "Administrator privileges are required to manage webhooks": "Teastaíonn pribhléidí riarthóra chun webhooks a bhainistiú",
+        "Name and URL are required": "Tá ainm agus URL riachtanach",
+        "Unknown broadcast": "Craoladh anaithnid",
+        "Unknown group": "Grúpa anaithnid",
+        "Not a member of that group": "Ní ball den ghrúpa sin thú",
+        "You do not administer that group": "Ní tusa a riarann an grúpa sin",
+        "Administrator required": "Teastaíonn riarthóir",
+        "Scheduled report not found": "Níor aimsíodh an tuarascáil sceidealaithe",
+        "View not found": "Níor aimsíodh an t-amharc",
+        "A rejection needs a reason.": "Teastaíonn cúis le diúltú."
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

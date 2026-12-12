@@ -3615,7 +3615,21 @@
         "The body is larger than 1 MB.": "De Kierper ass méi grouss wéi 1 MB.",
         "A test run needs a flowId.": "En Testlaf brauch eng flowId.",
         "Send either ids or filters, not both": "Schéck entweder ids oder filters, net béid",
-        "A scope is required": "E Beräich ass erfuerderlech"
+        "A scope is required": "E Beräich ass erfuerderlech",
+        "Webhook not found": "Webhook net fonnt",
+        "Webhook log not found": "Webhook-Protokoll net fonnt",
+        "Cannot retry a successful webhook delivery": "Eng erfollegräich Webhook-Liwwerung kann net widderholl ginn",
+        "No payload available for retry": "Keng Donnéeë fir ze widderhuelen",
+        "Administrator privileges are required to manage webhooks": "Fir Webhooks ze verwalten, braucht Dir Administrateursrechter",
+        "Name and URL are required": "Numm an URL sinn obligatoresch",
+        "Unknown broadcast": "Onbekannt Rondschreiwen",
+        "Unknown group": "Onbekannte Grupp",
+        "Not a member of that group": "Dir sidd kee Member vun där Grupp",
+        "You do not administer that group": "Dir verwalt déi Grupp net",
+        "Administrator required": "Administrateur erfuerderlech",
+        "Scheduled report not found": "Geplangte Bericht net fonnt",
+        "View not found": "Usiicht net fonnt",
+        "A rejection needs a reason.": "En Refus brauch e Grond."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
