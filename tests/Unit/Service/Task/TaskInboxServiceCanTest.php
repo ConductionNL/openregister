@@ -45,6 +45,8 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
+use OCA\OpenRegister\Service\Task\TaskInboxRowServices;
 
 /**
  * @covers \OCA\OpenRegister\Service\Task\TaskVerbList
@@ -120,7 +122,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	private function canThroughTheInbox(Task $task, string $reader): mixed {
 		$this->tasks->method('findInbox')->willReturn([$task]);
 		$this->tasks->method('countInbox')->willReturn(1);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), rows: new TaskInboxRowServices(flags: new TaskInboxRowFlags(verbs: $this->verbs)));
 
 		$page = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: $reader)));
 
@@ -192,7 +194,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARowReadForSomeoneCarriesCan(): void {
-		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), rows: new TaskInboxRowServices(flags: new TaskInboxRowFlags(verbs: $this->verbs)));
 		$this->assertArrayNotHasKey('can', $withVerbs->enrich(task: self::task(assignee: 'ann')));
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $withVerbs->enrich(task: self::task(assignee: 'ann'), caller: 'ann')['can']);
 

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantControllerServices;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
@@ -57,36 +58,90 @@ use Throwable;
 class HardeningHeldGrantController extends Controller {
 
 	/**
+	 * The held grants.
+	 *
+	 * @var GrantHold
+	 */
+	private readonly GrantHold $holds;
+
+	/**
+	 * Guards the writes with a fresh sign-in.
+	 *
+	 * @var ElevationServiceInterface
+	 */
+	private readonly ElevationServiceInterface $elevation;
+
+	/**
+	 * The administrator.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Applies a register grant.
+	 *
+	 * @var RegisterServiceInterface
+	 */
+	private readonly RegisterServiceInterface $registers;
+
+	/**
+	 * Applies a schema grant.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
+	 * Dropped after a register grant.
+	 *
+	 * @var RegisterCacheHandlerInterface
+	 */
+	private readonly RegisterCacheHandlerInterface $registerCache;
+
+	/**
+	 * Records an applied register grant.
+	 *
+	 * @var AuthorizationAuditService
+	 */
+	private readonly AuthorizationAuditService $registerLog;
+
+	/**
+	 * Records an applied schema grant.
+	 *
+	 * @var AuthorizationAuditService
+	 */
+	private readonly AuthorizationAuditService $schemaLog;
+
+	/**
+	 * Records a log row that could not be written.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                         $request        The incoming request.
-	 * @param GrantHold                        $holds          The held grants.
-	 * @param ElevationServiceInterface        $elevation      Guards the writes with a fresh sign-in.
-	 * @param IUserSession                     $userSession    The administrator.
-	 * @param RegisterServiceInterface         $registers      Applies a register grant.
-	 * @param SchemaMapperInterface            $schemas        Applies a schema grant.
-	 * @param RegisterCacheHandlerInterface    $registerCache  Dropped after a register grant.
-	 * @param AuthorizationAuditService        $registerLog    Records an applied register grant.
-	 * @param AuthorizationAuditService        $schemaLog      Records an applied schema grant.
-	 * @param LoggerInterface                  $logger         Records a log row that could not be written.
+	 * @param IRequest                             $request  The incoming request.
+	 * @param HardeningHeldGrantControllerServices $services The held grants and every collaborator of applying a confirmed grant.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Every collaborator of applying a confirmed grant.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly GrantHold $holds,
-		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
-		private readonly RegisterServiceInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly RegisterCacheHandlerInterface $registerCache,
-		private readonly AuthorizationAuditService $registerLog,
-		private readonly AuthorizationAuditService $schemaLog,
-		private readonly LoggerInterface $logger,
+		HardeningHeldGrantControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->holds = $services->holds;
+		$this->elevation = $services->elevation;
+		$this->userSession = $services->userSession;
+		$this->registers = $services->targets->registers;
+		$this->schemas = $services->targets->schemas;
+		$this->registerCache = $services->targets->registerCache;
+		$this->registerLog = $services->targets->logs->registerLog;
+		$this->schemaLog = $services->targets->logs->schemaLog;
+		$this->logger = $services->targets->logs->logger;
 	}//end __construct()
 
 	/**

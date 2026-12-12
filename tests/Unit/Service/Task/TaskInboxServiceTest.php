@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Task\TaskInboxRowServices;
 
 /**
  * Pagination, totals, visibility plumbing and display-title synthesis.
@@ -385,7 +386,9 @@ class TaskInboxServiceTest extends TestCase {
 			tasks: $this->tasks,
 			logger: new NullLogger(),
 			objects: $objects,
-			locator: new \OCA\OpenRegister\Service\Task\TaskSubjectLocator(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			rows: new TaskInboxRowServices(
+				locator: new \OCA\OpenRegister\Service\Task\TaskSubjectLocator(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			)
 		);
 
 		$first = new Task();

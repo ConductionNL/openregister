@@ -120,6 +120,8 @@ use OCA\OpenRegister\Service\SequenceServiceInterface;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
+use OCA\OpenRegister\Service\Task\TaskInboxRowServices;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\TaskService;
@@ -472,20 +474,24 @@ final class FlowWiring {
 				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				objects: $container->get(MagicMapperInterface::class),
-				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
-				// Reads a located task's subject from its own table instead
-				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class),
-				// Answers which blockers are still open, for the derived
-				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
-				// Without it every row read blocked: false.
-				blockers: $container->get(\OCA\OpenRegister\Db\TaskBlockerMapperInterface::class),
-				// The per-row `can` list (record-tasks-tab D-4), asked of the
-				// same authorization service every verb's endpoint asks.
-				verbs: $container->get(\OCA\OpenRegister\Service\Task\TaskVerbList::class),
-				// Marks rows whose user assignee is away (assigneeAbsent,
-				// absentUntil), tasks-delegation-and-substitution task 3.4.
-				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
+				rows: new TaskInboxRowServices(
+					deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
+					// Reads a located task's subject from its own table instead
+					// of searching every magic table for it.
+					locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class),
+					flags: new TaskInboxRowFlags(
+						// Answers which blockers are still open, for the derived
+						// `blocked` flag (a-task-may-wait-on-another-task 2.1).
+						// Without it every row read blocked: false.
+						blockers: $container->get(\OCA\OpenRegister\Db\TaskBlockerMapperInterface::class),
+						// The per-row `can` list (record-tasks-tab D-4), asked of the
+						// same authorization service every verb's endpoint asks.
+						verbs: $container->get(\OCA\OpenRegister\Service\Task\TaskVerbList::class),
+						// Marks rows whose user assignee is away (assigneeAbsent,
+						// absentUntil), tasks-delegation-and-substitution task 3.4.
+						substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
+					)
+				)
 			);
 	}//end buildTaskInboxService()
 

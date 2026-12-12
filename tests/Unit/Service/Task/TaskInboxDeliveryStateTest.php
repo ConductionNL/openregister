@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Service\Task\TaskInboxRowServices;
 
 /**
  * Tests for the delivery half of {@see TaskInboxService}.
@@ -71,7 +72,9 @@ class TaskInboxDeliveryStateTest extends TestCase {
 			tasks: $this->createMock(TaskMapper::class),
 			logger: new NullLogger(),
 			objects: null,
-			deliveries: $deliveries
+			rows: new TaskInboxRowServices(
+				deliveries: $deliveries
+			)
 		);
 	}//end service()
 

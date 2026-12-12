@@ -16,6 +16,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantControllerServices;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantLogs;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantTargets;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -150,15 +153,21 @@ class HardeningHeldGrantControllerTest extends TestCase {
 
 		return new HardeningHeldGrantController(
 			request: $this->createMock(IRequest::class),
-			holds: $hold,
-			elevation: $elevation,
-			userSession: $session,
-			registers: $registers,
-			schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
-			registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-			registerLog: $registerLog,
-			schemaLog: ($schemaLog ?? $this->createMock(AuthorizationAuditService::class)),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			services: new HardeningHeldGrantControllerServices(
+				holds: $hold,
+				elevation: $elevation,
+				userSession: $session,
+				targets: new HardeningHeldGrantTargets(
+					registers: $registers,
+					schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
+					registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
+					logs: new HardeningHeldGrantLogs(
+						registerLog: $registerLog,
+						schemaLog: ($schemaLog ?? $this->createMock(AuthorizationAuditService::class)),
+						logger: ($logger ?? $this->createMock(LoggerInterface::class))
+					)
+				)
+			)
 		);
 	}//end controller()
 
