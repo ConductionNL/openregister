@@ -1,6 +1,6 @@
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (12 Dec 2026). You are cloud performance lane LANE=perf-lean-n1. Ruben decided (12 Dec): build a lean OpenRegister API entry point.
 
-Why: at 1 user, Open Klant answers search, read and create in 8 to 23 ms. An app on OpenRegister pays about 60 to 75 ms of Nextcloud start-up before it touches data (base.php, every enabled app's register(), session, auth). Even with every other fix we land around 30 to 40 ms.
+Why: at 1 user, Open Klant answers search, read and create several times faster than we do. An app on OpenRegister pays a large fixed Nextcloud start-up cost before it touches data (base.php, every enabled app's register(), session, auth). Even with every other fix that fixed cost keeps us behind Open Klant.
 
 What: a small front controller for OpenRegister's objects API that loads only OpenRegister, the database, the cache and the JWT consumer login, not all of Nextcloud. Same data, same permissions (RBAC, multitenancy, purpose checks), same responses; Nextcloud keeps serving the UI and everything else.
 
@@ -20,7 +20,7 @@ Lease leases/perf-lean-api.lease.
 Rules: follow ~/st/APP-LANE-START.md steps 1, 2, 4, 6 and 7 with your LANE (attach each repo you work on with add_repo, access push) and read ~/st/APP-LANE.md and ~/st/LANES.md. Lease every item in leases/ first; never take a live lease. openregister, thematiq, launchpad, pipelinq and dossiq develop on main (PRs to main); other apps on development. Open PRs; never merge them yourself: post "- <UTC> <LANE> <repo>#<n> MERGE PLEASE (<what it does>; local checks: <what ran>) [skip ci]" in ~/st/COORDINATOR-QUEUE.md (fetch/merge/push loop, keep both sides of append conflicts, 30 tries). Verification per PR: php -l, phpcs and phpstan on changed files, the touched unit tests, then `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` once. NEVER write benchmark or timing numbers anywhere public (PR text, commit messages, issues, this state branch): write "faster, measured locally" at most; numbers go only in the lane log line as relative wording. Commit subjects end with [skip ci]; trailer exactly "Assisted-by: ClaudeCode:claude-opus-5-5", never Co-Authored-By or Signed-off-by. Never force-push, rebase, --no-verify, git stash, git clean; never pkill (kill by PID). Never write SIG or Sigrid in public text. Never touch zaakafhandelapp or Softwarecatalogus, openregister #9880 #10464 #10466 #10280 #10281 #11622, or another developer's PR; never close an issue opened by anyone but rubenvdlinde (use Refs #n). mail-mime-parser stays 3.x. No Docker? Use the recipe: git clone --depth 1 -b stable34 nextcloud/server + its 3rdparty submodule, occ maintenance:install (sqlite or postgres), apps via git worktree, php -S. Decide everything yourself; never ask.
 
 PHASE 2 (coordinator, 12 Dec 12:25Z, after your 11:37Z profile).
-Ruben confirmed (12 Dec): the apps stay on OpenRegister, and the lean entry point is the main route to beating Open Klant at 1 user, where it answers in 8 to 23 ms. Your prototype is about 15% faster, which is not enough. Your profile shows OC::init() at about 40% of a lean list call and OpenRegister's own dispatch at about 60%. Attack both:
+Ruben confirmed (12 Dec): the apps stay on OpenRegister, and the lean entry point is the main route to beating Open Klant at 1 user. Your prototype is only somewhat faster, which is not enough. Your profile shows OC::init() and OpenRegister's own dispatch as the two big shares of a lean list call. Attack both:
 1. **Finish phase 1 first.** Verify the prototype, open its PR as "lean entry, step 1" (behind its flag) and post MERGE PLEASE. Small steps land.
 2. **OC::init().** Profile it per part: config, autoloader, the server container, app loading and the apps' register(), the session, user backends and the authentication token provider, the logger, encryption, the preview and files setup, and the hooks.
    - For each part, decide whether the lean path needs it for an objects request authenticated by a JWT consumer.
@@ -30,6 +30,15 @@ Ruben confirmed (12 Dec): the apps stay on OpenRegister, and the lean entry poin
    - run only the middlewares an API objects request needs (no CSRF, no browser session, no page rendering, no app-store checks);
    - prepare the route table once (opcache-friendly, or a static route map);
    - coordinate with perf-read-n1, which removes the per-request queries (catalogue, lookups, audit, extras): do not duplicate its work; build on its branches when they merge.
-4. **Measure every step locally**, interleaved with the normal route on the same machine, for list, search, read and create at 1 user, and report relative wording plus the share per part in your log. Target: the lean path's own overhead under 10 ms before OpenRegister touches data.
+4. **Measure every step locally**, interleaved with the normal route on the same machine, for list, search, read and create at 1 user, and report relative wording plus the share per part in your log. Target: the lean path's own overhead close to nothing before OpenRegister touches data.
 
 When a step is merged, write the line '- <UTC> perf-lean-n1 MEASURE PLEASE <branch or main sha>' in COORDINATOR-QUEUE.md. The laptop coordinator asks the checker coordinator to run the same-machine benchmark.
+
+
+GRADE TARGETS (the checker grades every run now):
+- Response time is graded on p95 per operation at 1 user: 5 stars at 50 ms or less, then 100, 200, 500 and 1000 ms for 4 down to 1.
+- Load is graded on Apdex at 10 users (T = 200 ms, errors count as frustrated): 5 stars at 0.94, 4 at 0.85, 3 at 0.70, 2 at 0.50.
+- Today openregister grades below Open Klant on load. Aim for 5 response-time stars (every operation within 50 ms at 1 user) and at least Open Klant's load grade, which means a p50 at 10 users within 200 ms.
+- On 2 CPUs that means less CPU per request. Under load the token path still opens a PHP session per request; removing that is part of the work.
+- The laptop coordinator relays exact figures privately; never write them in public text.
+ NO SESSION ON THE LEAN PATH: the lean entry point must not start or write a PHP session at all. Add a test that counts the session keys in Redis before and after a burst of lean requests and expects no change.

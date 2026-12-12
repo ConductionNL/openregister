@@ -3,8 +3,8 @@ Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this 
 Ruben's question (12 Dec): "investigate the Nextcloud high performance backend, and see if we could use / add to that. We are running the Nextcloud Tables project after all, so perhaps a good route would be a high performance backend for NC Tables, and start using NC Tables under our apps instead of OpenRegister?"
 
 Context:
-- The Common Ground Checker benchmark puts Open Klant at 8 to 23 ms for search, read and create at 1 user.
-- Apps on OpenRegister pay 60 to 75 ms of Nextcloud start-up per request.
+- On the Common Ground Checker benchmark Open Klant answers search, read and create at 1 user far faster than any app on OpenRegister.
+- Apps on OpenRegister pay a large fixed Nextcloud start-up cost per request.
 - Ruben decided earlier today to build a lean OpenRegister API entry point; lane perf-lean-n1 is writing that ADR. Read ~/st/decisions/RUBEN-DECISIONS.md (12 Dec entries).
 - Conduction maintains a fork of Nextcloud Tables (grid views, contexts pages; see the tables-grid programme in ~/st if present, and ConductionNL/tables on GitHub).
 

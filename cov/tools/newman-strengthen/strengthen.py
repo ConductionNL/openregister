@@ -7,6 +7,7 @@ every status-only request adds one test, guarded on the recorded status, that pi
 - an error (4xx/5xx) JSON object: `error` or `message` is a non-empty string, plus the keys every run had;
 - a 2xx JSON object: the top-level keys every run had (at most 10), with their JSON types;
 - a 2xx JSON array: an array;
+- an OCS envelope: ocs.meta status and statuscode as recorded, a non-empty message when it had one, the data type;
 - anything else: the Content-Type every run had (media type only), and a non-JSON body for an HTML page.
 Requests whose status or shape differed between the runs are left alone (they are not stable).
 
@@ -58,6 +59,9 @@ def shape(code, ctype, body):
         return ('raw', code, media)
     if isinstance(data, list):
         return ('array', code, media)
+    if isinstance(data, dict) and set(data) == {'ocs'} and isinstance(data['ocs'], dict) and isinstance(data['ocs'].get('meta'), dict):
+        meta = data['ocs']['meta']
+        return ('ocs', code, media, (meta.get('status'), meta.get('statuscode'), bool(meta.get('message')), jtype(data['ocs'].get('data'))))
     if isinstance(data, dict):
         return ('object', code, media, tuple(sorted((k, jtype(v)) for k, v in data.items())))
     return ('scalar', code, media, jtype(data))
@@ -74,6 +78,18 @@ def assertion(shapes):
     lines.append('const b = pm.response.json();')
     if kind == 'array':
         lines.append("pm.expect(b).to.be.an('array');")
+        return lines
+    if kind == 'ocs':
+        status, statuscode, has_msg, dtype = shapes[0][3]
+        lines.append("pm.expect(b.ocs.meta).to.be.an('object');")
+        lines.append(f"pm.expect(b.ocs.meta.status).to.eql({json.dumps(status)});")
+        lines.append(f"pm.expect(b.ocs.meta.statuscode).to.eql({json.dumps(statuscode)});")
+        if has_msg:
+            lines.append("pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;")
+        if dtype in ('array', 'object'):
+            lines.append(f"pm.expect(b.ocs.data).to.be.an({json.dumps(dtype)});")
+        else:
+            lines.append("pm.expect(b.ocs).to.have.property('data');")
         return lines
     if kind == 'scalar':
         lines.append(f"pm.expect(b).to.be.a({json.dumps(shapes[0][3])});")
@@ -106,9 +122,23 @@ def main(coll_path, reports):
     seen = [[] for _ in items]
     for rp in reports:
         execs = json.load(open(rp))['run']['executions']
-        if len(execs) != len(items) or any(e['item']['name'] != i['name'] for e, i in zip(execs, items)):
-            sys.exit(f'{rp}: executions do not match the collection order (setNextRequest or a different file)')
-        for n, ex in enumerate(execs):
+        # Align executions to items in order; an execution that repeats an earlier item (a setNextRequest
+        # loop, e.g. polling) counts as one more observation of that item, so a loop step whose answer
+        # changes between passes is left alone as unstable.
+        slots, p = [], 0
+        for e in execs:
+            name = e['item']['name']
+            if p < len(items) and items[p]['name'] == name:
+                slots.append(p)
+                p += 1
+                continue
+            back = [q for q in range(p - 1, -1, -1) if items[q]['name'] == name]
+            if not back:
+                sys.exit(f'{rp}: executions do not match the collection order (a different file?)')
+            slots.append(back[0])
+        if p != len(items):
+            sys.exit(f'{rp}: {len(items) - p} requests never ran (setNextRequest skipped them?)')
+        for n, ex in zip(slots, execs):
             resp = ex.get('response') or {}
             body = bytes((resp.get('stream') or {}).get('data') or []).decode('utf-8', 'replace')
             ctype = next((h['value'] for h in resp.get('header', []) if h['key'].lower() == 'content-type'), '')
@@ -123,7 +153,7 @@ def main(coll_path, reports):
         if len(shapes) < len(reports) or len({s[:3] for s in shapes}) != 1 or shapes[0][1] in (429, None):
             skipped += 1
             continue
-        if shapes[0][0] in ('array', 'raw', 'scalar') and len(set(shapes)) != 1:
+        if shapes[0][0] in ('array', 'raw', 'scalar', 'ocs') and len(set(shapes)) != 1:
             skipped += 1
             continue
         lines = assertion(shapes)
