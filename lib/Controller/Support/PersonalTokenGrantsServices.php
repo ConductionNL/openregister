@@ -22,15 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
-use OCA\OpenRegister\Service\Rbac\TokenGrantPreview;
-use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
-use OCP\Authentication\Token\IProvider as ITokenProvider;
 
 /**
  * The collaborators of PersonalTokenGrantsController, wired by DI autowiring.
@@ -41,26 +33,16 @@ final class PersonalTokenGrantsServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PersonalTokenGrantStore      $store     The personal grants.
-	 * @param PersonalTokenGrantBinder     $binder    Tells a token request from an interactive one.
-	 * @param TokenGrantSource             $source    The grant a Consumer bound for this request.
-	 * @param TokenGrantValidator          $validator Refuses a grant that cannot be issued.
-	 * @param PermissionCatalogueInterface $catalogue The verbs this instance knows.
-	 * @param ITokenProvider|null           $tokenProvider Resolves an app password its owner pastes into the editor.
-	 * @param AccessReviewGateInterface|null $gate        Reads the object a preview is asked about, as the caller.
-	 * @param SchemaMapperInterface|null   $schemas   The schema of that object.
-	 * @param TokenGrantPreview|null       $preview   Answers the preview.
+	 * @param PersonalTokenGrantStore      $store      The personal grants.
+	 * @param PersonalTokenGrantCallers    $callers    Tells a token caller from an interactive one; resolves an app password.
+	 * @param PersonalTokenGrantIssuing    $issuing    Refuses a grant that cannot be issued.
+	 * @param PersonalTokenGrantPreviewing $previewing Reads an object and answers what a grant allows on it.
 	 */
 	public function __construct(
 		public readonly PersonalTokenGrantStore $store,
-		public readonly PersonalTokenGrantBinder $binder,
-		public readonly TokenGrantSource $source,
-		public readonly TokenGrantValidator $validator,
-		public readonly PermissionCatalogueInterface $catalogue,
-		public readonly ?ITokenProvider $tokenProvider = null,
-		public readonly ?AccessReviewGateInterface $gate = null,
-		public readonly ?SchemaMapperInterface $schemas = null,
-		public readonly ?TokenGrantPreview $preview = null,
+		public readonly PersonalTokenGrantCallers $callers,
+		public readonly PersonalTokenGrantIssuing $issuing,
+		public readonly PersonalTokenGrantPreviewing $previewing = new PersonalTokenGrantPreviewing(),
 	) {
 	}//end __construct()
 }//end class
