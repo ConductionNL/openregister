@@ -96,4 +96,3 @@ dropped and a counter SHALL record the drop.
 - **GIVEN** a log payload the redactor cannot establish as clean
 - **WHEN** it is written
 - **THEN** no line is emitted and the dropped-line counter increases by one
-- @e2e exclude {logging path, covered by unit tests}

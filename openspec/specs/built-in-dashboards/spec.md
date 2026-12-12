@@ -83,7 +83,6 @@ same as before.
 - **GIVEN** the every-pair read fails
 - **WHEN** an administrator reads `GET /api/dashboard`
 - **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
-- @e2e exclude {covered by DashboardServiceAuditPairTotalsTest}
 
 ### Requirement: The object charts read their schemas in one query and count each table once per panels read
 
@@ -104,7 +103,6 @@ The chart answers SHALL be the same as before.
 - **GIVEN** a pair whose count fails
 - **WHEN** both object charts are read in one window
 - **THEN** that pair SHALL be in neither chart
-- @e2e exclude {covered by MagicStatisticsHandlerPairWalkTest}
 
 ### Requirement: The dashboard walks count their tables in a few statements
 
@@ -125,7 +123,6 @@ with the failure handling of before. The answers SHALL be the same as before.
 - **GIVEN** a chunk whose combined statement fails
 - **WHEN** the walk counts it
 - **THEN** each table of that chunk SHALL be counted on its own
-- @e2e exclude {covered by UnionCountsTest and MagicStatisticsHandlerBatchedCountsTest}
 
 ### Requirement: The dashboard reads its chart and statistics panels in one request
 
@@ -150,13 +147,11 @@ read its panels through this one request.
 - **WHEN** the dashboard reads its panels
 - **THEN** that panel SHALL answer 500 with its error
 - **AND** the other six panels SHALL answer 200 with their data
-- @e2e exclude {covered by DashboardControllerTest::testGetPanelsKeepsAFailingPanelToItself}
 
 #### Scenario: a non-admin asks for the panels
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they request `GET /api/dashboard/panels`
 - **THEN** the answer SHALL be 403 and no panel SHALL be computed
-- @e2e exclude {covered by DashboardControllerTest::testAnalyticsEndpointsRejectNonAdmin}
 
 ### Requirement: The dashboard's search-trail reads go out together
 
@@ -253,7 +248,6 @@ The answers SHALL be the same as before.
 - **GIVEN** the unfiltered count statement fails
 - **WHEN** the walk counts its tables
 - **THEN** every table SHALL be counted with its filters, as before
-- @e2e exclude {covered by EmptyTablesTest and MagicStatisticsHandlerEmptyTablesTest}
 
 <!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
 
@@ -277,7 +271,6 @@ not hold, or a read fails, it SHALL read the full answer.
 - **GIVEN** a register lists a schema id that the schema list does not hold
 - **WHEN** the dashboard store loads its registers
 - **THEN** it SHALL read the full answer and hold it as before
-- @e2e exclude {covered by dashboardSchemaJoin.spec.js}
 
 <!-- Added by change or-dashboard-schema-rows-in-batches (archived 2026-12-06). -->
 
@@ -293,7 +286,6 @@ the table SHALL keep at least the rows it showed. Leaving the page SHALL stop th
 - **WHEN** an administrator opens the dashboard
 - **THEN** the table SHALL show 24 rows with the answer
 - **AND** it SHALL hold all 378 rows after the idle-time batches
-- @e2e exclude {batching is a timing property; covered by DashboardIndex.methods.spec.js and the live long-task measurement}
 
 <!-- Added by change register-detail-schema-cards-in-batches (archived 2026-12-06). -->
 
@@ -309,10 +301,8 @@ SHALL stop the batches.
 - **WHEN** an administrator opens its page
 - **THEN** 24 cards SHALL mount with the page
 - **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
-- @e2e exclude {batching is a timing property; covered by renderInBatches.spec.js, RegisterDetail.logic.spec.js and the live long-task measurement}
 
 #### Scenario: the schema list refreshes
 - **GIVEN** the page shows 60 cards
 - **WHEN** the schema list is read again
 - **THEN** the page SHALL keep showing at least those 60 cards
-- @e2e exclude {covered by RegisterDetail.logic.spec.js}
