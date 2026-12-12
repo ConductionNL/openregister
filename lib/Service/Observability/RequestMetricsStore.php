@@ -114,14 +114,12 @@ class RequestMetricsStore {
 		$entityType = substr($labels->entityType, 0, 32);
 		$entityId   = substr($labels->entityId, 0, 64);
 		$status     = substr($labels->status, 0, 20);
-		$count      = $tally->count;
-		$sumMs      = $tally->sumMs;
 		$now        = $this->time->getTime();
 
 		$update = $this->db->getQueryBuilder();
 		$update->update(self::TABLE)
-			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($count, IQueryBuilder::PARAM_INT)))
-			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT)))
+			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT)))
+			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT)))
 			->set('created_at', $update->createNamedParameter($now, IQueryBuilder::PARAM_INT))
 			->where($update->expr()->eq('metric_type', $update->createNamedParameter($metricType)))
 			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($entityType)))
@@ -140,8 +138,8 @@ class RequestMetricsStore {
 					'entity_type' => $insert->createNamedParameter($entityType),
 					'entity_id' => $insert->createNamedParameter($entityId),
 					'status' => $insert->createNamedParameter($status),
-					'sample_count' => $insert->createNamedParameter($count, IQueryBuilder::PARAM_INT),
-					'sample_sum_ms' => $insert->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT),
+					'sample_count' => $insert->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT),
+					'sample_sum_ms' => $insert->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT),
 					'created_at' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_INT),
 				]
 			);

@@ -165,11 +165,7 @@ class BreakGlassService {
 		$grantee = $user->getUID();
 		$take = (new BreakGlassPolicy(limitSeconds: $this->limitSeconds()))->take(
 			declaration: $declaration,
-			history: new BreakGlassHistory(
-				grantee: $grantee,
-				priorTakes: $this->takesOn(objectUuid: (string)$object->getUuid()),
-				now: $this->clock->getTime()
-			)
+			history: $this->historyOn(objectUuid: (string)$object->getUuid(), grantee: $grantee)
 		);
 
 		$context = $take->toContext(reason: trim($reason));
@@ -210,11 +206,9 @@ class BreakGlassService {
 			return false;
 		}
 
-		$now = $this->clock->getTime();
-		$current = (new BreakGlassPolicy())->currentRun(
-			history: new BreakGlassHistory(grantee: $userId, priorTakes: $this->takesOn(objectUuid: $uuid), now: $now)
-		);
-		if ($current === null || $current->grantsAt(verb: $verb, now: $now) === false) {
+		$history = $this->historyOn(objectUuid: $uuid, grantee: $userId);
+		$current = (new BreakGlassPolicy())->currentRun(history: $history);
+		if ($current === null || $current->grantsAt(verb: $verb, now: $history->now) === false) {
 			return false;
 		}
 
@@ -222,6 +216,18 @@ class BreakGlassService {
 
 		return true;
 	}//end grants()
+
+	/**
+	 * A grantee's takes on one record, as of now.
+	 *
+	 * @param string $objectUuid The record.
+	 * @param string $grantee    Who takes, or uses, the emergency access.
+	 *
+	 * @return BreakGlassHistory The grantee, the takes on the record and the current time.
+	 */
+	private function historyOn(string $objectUuid, string $grantee): BreakGlassHistory {
+		return new BreakGlassHistory(grantee: $grantee, priorTakes: $this->takesOn(objectUuid: $objectUuid), now: $this->clock->getTime());
+	}//end historyOn()
 
 	/**
 	 * The takes recorded on one record, newest first; none when the trail cannot be read.
