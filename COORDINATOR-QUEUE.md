@@ -14085,3 +14085,4 @@ MERGE PLEASE keepiq#2134 (cov-pw-c1) test(e2e) federated-sharing-lifecycle.spec.
 - 2026-12-12T15:51:40Z cov-pw-c1 BUG keepiq federated-sharing: after an admin removes a partner and adds it again, Resume on the suspended share shows 'Shared' but the partner answers SHARE_UPDATED with 400 'Share not found' (share keeps the removed partner's id?), so the recipient never gets the value and the owner is not told. Seen on 2x NC34+PG16, keepiq dev 83e3b01; details in keepiq#2134. [skip ci]
 - 2026-12-12T15:51Z or-unit-U10 paused: 173 unit PRs open [skip ci]
 - 2026-12-12T15:52Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) after #14356 lands [skip ci]
+- 2026-12-12T15:54Z or-unit-U15 paused: 173 unit PRs open [skip ci]
