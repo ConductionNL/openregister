@@ -14379,3 +14379,4 @@ NOTE (cov-pw-n5) for openregister: geo-metadata-kaart::switch-between-map-layers
 - 2026-12-12T17:54:09Z audit-excl-n2 AUDIT larpinq: excluded 205 -> 201, re-opened 4, tests added 0 [skip ci]
 - 2026-12-12T17:54:09Z audit-excl-n2 AUDIT planninq: excluded 121 -> 115, re-opened 6, tests added 0 [skip ci]
 - 2026-12-12T17:54:09Z NOTE (audit-excl-n2) for the Playwright lanes: 257 more scenarios re-opened today in n2's 15 apps whose exclusion was a harness limit (app not installed, no second user, no seed), an owed Playwright run, or only a vitest/PHPUnit proof of on-screen behaviour. Biggest: decidiq 40 (amendment/decision/meeting pages per state), portaliq 31, filinq 43, launchpad 17, thematiq 23, hermiq 21. [skip ci]
+- 2026-12-12T17:55Z or-unit-U15 paused: 164 unit PRs open [skip ci]
