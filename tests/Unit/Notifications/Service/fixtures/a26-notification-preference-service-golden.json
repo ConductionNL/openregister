@@ -1154,6 +1154,12 @@
             "outcome": {
                 "type": "string"
             },
+            "outcomes": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                }
+            },
             "priority": {
                 "type": "string"
             },
