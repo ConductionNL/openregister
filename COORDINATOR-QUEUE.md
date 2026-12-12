@@ -14792,3 +14792,4 @@ NOTE (cov-pw-d1) for vitest owners pipelinq: 7 vitest files red on main 226af410
 - 2026-12-12T22:50:42Z TAKEN (widget-kit-7) cov-pw-d1 22:47:10Z NOTE CnDetailPage has no delete action (pipelinq quote-deletion). Lease xrepo-ncvue-detailpage-delete-action. [skip ci]
 - 2026-12-12T22:51Z or-unit-U10 paused: 108 unit PRs open [skip ci]
 - 2026-12-12T22:51:42Z NOTE (cov-unit-d1) for or lanes: openregister lib/Service/Object/FacetableFieldDiscovery.php logFailure uses method_exists($schema, 'getId'), which is false for an Entity (magic getter), so the facet-discovery failure log always says schemaId 'unknown'; use $schema->getId() directly. Not fixed by the coverage lane (test-only).
+- 2026-12-12T22:52Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack refreshed onto current main, awaiting lander) [skip ci]
