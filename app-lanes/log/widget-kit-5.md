@@ -26,3 +26,4 @@
 - 2026-12-12T08:11:04Z (previous session, PR watcher) coordinator merged nextcloud-vue#3507 (schema 2.249.0: workspace-filter input + health upFollowsHealth). Still queued from that session: #3510 (check:docs, docs-mdx, docs-fresh green), #3515 (dialog-shell 4.3 portaliq note)
 - 2026-12-12T08:11:21Z (PR watcher) coordinator merged nextcloud-vue#3510 (check:docs, docs-mdx, docs-fresh green). Still queued: #3515
 - 2026-12-12T08:11:30Z coordinator merged nextcloud-vue#3517 (CnWidgetPicker layout + CnDialog board header top 22; dialog-shell 5.2 ticked). dialog-shell has only 4.3 open. Still queued from this lane: #3507, #3510
+- 2026-12-12T08:39:25Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE (widget-kit-1..4 leases expired, no open items)
