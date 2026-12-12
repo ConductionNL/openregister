@@ -242,8 +242,7 @@ final class LeanPreflight {
 			try {
 				$merged = array_merge($merged, self::configFile(file: $file));
 			} catch (\Throwable $exception) {
-				$read   = ($unreadable === null) ? null : static fn (): mixed => $unreadable($file, $merged);
-				$merged = array_merge($merged, self::secondChance(read: $read, file: $file));
+				$merged = array_merge($merged, self::secondChance(unreadable: $unreadable, file: $file, config: $merged));
 			}
 		}
 
@@ -253,19 +252,27 @@ final class LeanPreflight {
 	/**
 	 * The values of a file the plain read failed on, from the caller's reader, else the unreadable mark.
 	 *
-	 * @param \Closure|null $read Returns the file's values or null; null when there is no second reader.
-	 * @param string        $file The file.
+	 * @param \Closure|null        $unreadable See {@see self::readConfig()}; null when there is no second reader.
+	 * @param string               $file       The file.
+	 * @param array<string, mixed> $config     The config read so far.
 	 *
 	 * @return array<string, mixed> The file's values, or {@see self::CONFIG_UNREADABLE} set to its name.
 	 */
-	private static function secondChance(?\Closure $read, string $file): array {
-		try {
-			$values = ($read === null) ? null : $read();
-		} catch (\Throwable $exception) {
-			$values = null;
+	private static function secondChance(?\Closure $unreadable, string $file, array $config): array {
+		$values = null;
+		if ($unreadable !== null) {
+			try {
+				$values = $unreadable($file, $config);
+			} catch (\Throwable $exception) {
+				$values = null;
+			}
 		}
 
-		return is_array($values) === true ? $values : [self::CONFIG_UNREADABLE => basename($file)];
+		if (is_array($values) === false) {
+			return [self::CONFIG_UNREADABLE => basename($file)];
+		}
+
+		return $values;
 	}//end secondChance()
 
 	/**

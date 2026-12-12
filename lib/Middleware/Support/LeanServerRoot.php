@@ -40,6 +40,8 @@ final class LeanServerRoot {
 
 	/**
 	 * The root as `OC::$SERVERROOT` holds it: the real path, with forward slashes.
+	 *
+	 * @var string
 	 */
 	private readonly string $serverRoot;
 
