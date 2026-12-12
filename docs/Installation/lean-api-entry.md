@@ -42,28 +42,34 @@ php occ config:app:set openregister lean_api_enabled --value=1
 php occ config:app:set openregister lean_api_create --value=1
 ```
 
-## 3. Optional: boot reads without the rest of Nextcloud
+## 3. Optional: boot without the rest of Nextcloud and without a session
 
 With the switch above, a lean request still runs Nextcloud's full `OC::init()` (every app's registration,
-a PHP session, the server checks). Reads can skip that as well. In `config/config.php`:
+a PHP session, the server checks). It can skip that as well. In `config/config.php`:
 
 ```php
 'openregister.lean_boot' => true,
 ```
 
-A read (list, search, show) then registers only core, OpenRegister and the authentication apps, uses no PHP
-session and sends no cookies. It answers `X-OpenRegister-Entry: lean-minimal`. It needs:
+A read (list, search, show) then registers only core, OpenRegister, the authentication apps and the apps that
+listen to an OpenRegister event. A create (with `lean_api_create` on) registers every app and hook as usual
+but skips the session and the browser checks. Neither starts a PHP session or sends a cookie. Both answer
+`X-OpenRegister-Entry: lean-minimal`. It needs:
 
 - Nextcloud 34, installed, not in maintenance, no upgrade pending;
 - the requested host written out in `trusted_domains` (no wildcard; not behind `overwritehost` or
   `trusted_proxies`);
 - a writable data directory: OpenRegister keeps a copy of Nextcloud's `lib/base.php` without its last line in
   `<datadirectory>/openregister_lean/`;
-- one normal request to OpenRegister after every app change, which records that no other app listens to an
-  OpenRegister event.
+- one normal request to OpenRegister after every app change, which records which apps listen to OpenRegister
+  events and how many listeners each event has.
 
-When any of these does not hold, or the read asks for `_extend`, the request boots Nextcloud completely and is
-answered as before. Creates always boot completely. Why each skipped part is safe is in ADR-015, Rule 2a.
+When any of these does not hold, the listener counts differ from the recorded ones, or a read asks for
+`_extend`, the request boots Nextcloud completely and is answered as before. Why each skipped part is safe is in
+ADR-015, Rules 2a and 2b.
+
+A JWT create is accepted by Nextcloud's CSRF check only as an OCS request, on both entry points: send
+`OCS-APIRequest: true` with it.
 
 ## What it serves
 
