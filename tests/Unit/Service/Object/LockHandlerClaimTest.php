@@ -24,7 +24,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
@@ -95,7 +97,12 @@ class LockHandlerClaimTest extends TestCase {
 	public function testAWinningClaimIsTakenForTheNamedOwnerAndAudited(): void {
 		$entity = $this->resolves();
 		$this->mapper->expects($this->once())->method('claimObjectEntity')
-			->with($entity, $this->isInstanceOf(Register::class), $this->isInstanceOf(Schema::class), 'job:sync', 60, 'sync', 'run-1')
+			->with(
+				$entity,
+				$this->isInstanceOf(RegisterSchema::class),
+				'job:sync',
+				$this->callback(static fn (LockTerms $terms): bool => $terms->process === 'sync' && $terms->duration === 60 && $terms->runUuid === 'run-1')
+			)
 			->willReturn(true);
 		$this->audit->expects($this->once())->method('createAuditTrail')
 			->with($this->isInstanceOf(ObjectEntity::class), $entity, 'lock');
