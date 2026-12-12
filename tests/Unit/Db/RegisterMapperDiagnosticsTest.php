@@ -288,4 +288,42 @@ class RegisterMapperDiagnosticsTest extends TestCase {
 			$this->messagesAt('debug')
 		);
 	}//end testARegisterThatDoesNotExistIsNotLoggedAsAnError()
+
+	/**
+	 * The miss diagnostics carry their full context: the debug line names the
+	 * flags and the error, and the probe's warning names the exception class
+	 * of the last arm as `cause`.
+	 *
+	 * @return void
+	 */
+	public function testAPlainMissLogsTheFlagsTheErrorAndTheProbeCause(): void {
+		$mapper = $this->mapperFindingNothing(rowExistsBeforeFilters: false);
+
+		try {
+			$mapper->find(id: 'openconnector', _rbac: true, _multitenancy: false);
+			$this->fail('expected the lookup to miss');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$byMessage = [];
+		foreach ($this->logged as $entry) {
+			$byMessage[$entry['message']] = $entry['context'];
+		}
+
+		$miss = $byMessage['[RegisterMapper] Register does not exist'];
+		$this->assertSame(
+			['file', 'line', 'identifier', 'existsBeforeFilter', 'multiEnabled', 'rbacEnabled', 'error'],
+			array_keys($miss)
+		);
+		$this->assertSame('openconnector', $miss['identifier']);
+		$this->assertFalse($miss['existsBeforeFilter']);
+		$this->assertFalse($miss['multiEnabled']);
+		$this->assertTrue($miss['rbacEnabled']);
+		$this->assertSame('Register not found: openconnector', $miss['error']);
+
+		$probe = $byMessage['[RegisterMapper] Register not resolvable before filters'];
+		$this->assertSame('openconnector', $probe['identifier']);
+		$this->assertSame(DoesNotExistException::class, $probe['cause']);
+	}//end testAPlainMissLogsTheFlagsTheErrorAndTheProbeCause()
 }
