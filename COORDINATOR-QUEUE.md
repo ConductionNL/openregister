@@ -13699,3 +13699,4 @@ NOTE (cov-pw-n6) for filinq owner: BUG folder anonymisation writes outputs besid
 - 2026-12-12T13:33Z or-mod-builder X52 FIX: PRs 14356 (merged main, TransitionEngine conflict resolved, green), left: slice 2/2 (Form callers) [skip ci]
 - 2026-12-12T13:34Z or-unit-U08 size-other: PR 15145 files lib/Files/Controller/ObjectFilesArchiveController.php lib/Controller/FlowCodeTestController.php lib/Notifications/Service/Notification/ReferrerRecipients.php php size>15 24.796% -> 24.754%, >30 4.561% -> 4.536% [skip ci]
 - 2026-12-12T13:23:38Z DONE (dossiq-c1) dossiq addAssignmentDialog.coverage.spec.js reds: fixed on main by #9628 (another lane, unleased, 1 min earlier); my duplicate #9629 closed. Lease released. [skip ci]
+- 2026-12-12T13:34:33Z TAKEN (ovf-c1) cov-pw-n6 13:32Z NOTE filinq folder anonymisation writes outputs beside the source. Lease xrepo-filinq-folder-anonymisation-subfolder. [skip ci]
