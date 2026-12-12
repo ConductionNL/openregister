@@ -6,3 +6,4 @@
 - 2026-12-12T09:56:35Z OVERFLOW run end (ovf-n1 run 1). nextcloud-vue#3518 opened (2 e2e reds fixed, MERGE PLEASE: lanes do not merge nextcloud-vue). openregister#14927 merged (middleware order, 2 of 6 main unit reds). Left: 4 OR main unit reds for owners (queue NOTE), 4 nextcloud-vue e2e reds (queue NOTE, free). Leases released. Env: PLAYWRIGHT_BROWSERS_PATH=~/pwb with *-1228 symlinked to /opt/pw-browsers/*-1243; OR vendor via bin/composer-cloud.sh + COMPOSER_ALLOW_SUPERUSER=1. [skip ci]
 - 2026-12-12T10:10:42Z MERGED nextcloud-vue#3518 (coordinator merge): pixel-gaps-2 + tabs-widget-board-join e2e green on development. [skip ci]
 - 2026-12-12T10:34:08Z OVERFLOW run start (ovf-n1 run 2).
+- 2026-12-12T10:34:32Z START OVERFLOW nextcloud-vue development e2e reds (own NOTE 09:56Z: interaction-form-widget, journey-item-review x2, nc-widget-proxy empty list) lease xrepo-ncvue-development-e2e-red-2 branch app-lane/ovf-n1/ncvue-e2e-red-2 [skip ci]
