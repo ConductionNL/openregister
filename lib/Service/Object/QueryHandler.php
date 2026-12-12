@@ -461,18 +461,13 @@ class QueryHandler implements QueryHandlerInterface {
 
 		$run->scope      = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses] + $window;
 		$run->countQuery = $queries['count'];
-		if ($expansion !== null && $expansion->changed() === true) {
-			// The chunk arm searches what the metadata arm searches (#4038).
-			$run->termGroups = $expansion->groups();
-		}
+		$run->termGroups = self::chunkTermGroups(expansion: $expansion);
 
 		$this->narrowByHistory(run: $run, predicate: $historyPredicate);
 
-		$searchResult = $this->searchDatabase(run: $run, searchQuery: $queries['search']);
-		$searchResult = $this->widenWithContentMatches(run: $run, searchResult: $searchResult);
-		$results      = $this->renderListRows(run: $run, searchResult: $searchResult);
+		$searchResult = $this->searchedPage(run: $run, searchQuery: $queries['search']);
 
-		$paginatedResults = $paging->response(searchResult: (['results' => $results] + $searchResult), window: $window);
+		$paginatedResults = $paging->response(searchResult: $searchResult, window: $window);
 		$paginatedResults['@self'] += $reports->historyReport(historyPredicate: $historyPredicate);
 		$paginatedResults['@self'] += $reports->searchReports(query: $query, expansion: $expansion);
 		$paginatedResults['@self'] += $reports->requestedRegistersAndSchemas(query: $query, searchResult: $searchResult);
@@ -485,6 +480,37 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $paginatedResults;
 	}//end searchObjectsPaginatedDatabase()
+
+	/**
+	 * The term groups the chunk arm searches: the expanded term's, so it searches
+	 * what the metadata arm searches (#4038), or none when nothing was expanded.
+	 *
+	 * @param \OCA\OpenRegister\Service\Search\DictionaryExpansion|null $expansion The expansion of `_search`, if any.
+	 *
+	 * @return array The term groups, empty when the term was not expanded.
+	 */
+	private static function chunkTermGroups(?\OCA\OpenRegister\Service\Search\DictionaryExpansion $expansion): array {
+		if ($expansion !== null && $expansion->changed() === true) {
+			return $expansion->groups();
+		}
+
+		return [];
+	}//end chunkTermGroups()
+
+	/**
+	 * Search the database, widen with content matches and render the rows.
+	 *
+	 * @param SearchPageRun $run         The search: its query, scope and metrics.
+	 * @param array         $searchQuery The query the metadata arm searches.
+	 *
+	 * @return array The mapper's search result with `results` rendered.
+	 */
+	private function searchedPage(SearchPageRun $run, array $searchQuery): array {
+		$searchResult = $this->searchDatabase(run: $run, searchQuery: $searchQuery);
+		$searchResult = $this->widenWithContentMatches(run: $run, searchResult: $searchResult);
+
+		return ['results' => $this->renderListRows(run: $run, searchResult: $searchResult)] + $searchResult;
+	}//end searchedPage()
 
 	/**
 	 * An empty collector for the timings of one search, keyed by step.
@@ -608,34 +634,15 @@ class QueryHandler implements QueryHandlerInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
 	private function widenWithContentMatches(SearchPageRun $run, array $searchResult): array {
-		$query = $run->query;
-		$scope = $run->scope;
-		if (filter_var($query['_content_search'] ?? false, FILTER_VALIDATE_BOOLEAN) === false) {
+		if (filter_var($run->query['_content_search'] ?? false, FILTER_VALIDATE_BOOLEAN) === false) {
 			return $searchResult;
 		}
 
-		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
-			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
-			$query['_search'] = $run->countQuery['_search'];
-		}
-
 		$contentSearchStart = microtime(true);
-		$page               = new MetadataArmPage(
-			results: $searchResult['results'],
-			total: $searchResult['total'],
-			limit: $scope['limit'],
-			offset: $scope['offset']
-		);
 		$augmented          = $this->contentSearchHandler->widen(
-			widening: new ContentSearchWidening(
-				query: $query,
-				page: $page,
-				activeOrgUuid: $scope['activeOrgUuid'],
-				ids: self::widenedIds(scope: $scope),
-				termGroups: $run->termGroups
-			),
-			_rbac: $scope['rbac'],
-			_multitenancy: $scope['multitenancy']
+			widening: self::contentWidening(run: $run, searchResult: $searchResult),
+			_rbac: $run->scope['rbac'],
+			_multitenancy: $run->scope['multitenancy']
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
@@ -644,6 +651,36 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $searchResult;
 	}//end widenWithContentMatches()
+
+	/**
+	 * What the chunk arm widens: the metadata arm's page, scope and searched term.
+	 *
+	 * @param SearchPageRun $run          The search: its query, its scope with the pagination window, and its term groups
+	 * @param array         $searchResult The mapper's search result
+	 *
+	 * @return ContentSearchWidening The widening request.
+	 */
+	private static function contentWidening(SearchPageRun $run, array $searchResult): ContentSearchWidening {
+		$query = $run->query;
+		$scope = $run->scope;
+		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
+			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
+			$query['_search'] = $run->countQuery['_search'];
+		}
+
+		return new ContentSearchWidening(
+			query: $query,
+			page: new MetadataArmPage(
+				results: $searchResult['results'],
+				total: $searchResult['total'],
+				limit: $scope['limit'],
+				offset: $scope['offset']
+			),
+			activeOrgUuid: $scope['activeOrgUuid'],
+			ids: self::widenedIds(scope: $scope),
+			termGroups: $run->termGroups
+		);
+	}//end contentWidening()
 
 	/**
 	 * The id restriction the chunk arm keeps to: the metadata arm's, or none.

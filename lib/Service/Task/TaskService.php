@@ -948,45 +948,77 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		}
 
 		$open = $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid);
-		$act = new TaskAct(
-			verb: 'terminate',
-			actor: sprintf('flow-run:%s', $runUuid),
-			reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $runStatus),
-			state: Task::STATE_TERMINATED
-		);
+		$act = $this->runTerminationAct(runUuid: $runUuid, runStatus: $runStatus);
 		$terminated = 0;
 		$failed = [];
 		foreach ($open as $task) {
 			// One task's failure must not orphan the rest of the run's
 			// tasks: each is its own transaction, and a failure is logged
-			// and counted, then the loop continues. A task closed
-			// concurrently (conflict) is already where propagation wanted it.
+			// and counted, then the loop continues.
 			try {
-				$this->transactional(
-					mutation: function () use ($task, $act): Task {
-						$task->setOutcome('terminated');
-						$task->setBlockedReason(null);
-
-						return $this->settle(task: $task, act: $act);
-					}
-				);
-				$terminated++;
-			} catch (TaskConflictException) {
-				// Closed by somebody else in the meantime: not our failure.
-				continue;
+				if ($this->terminateRunTask(task: $task, act: $act) === true) {
+					$terminated++;
+				}
 			} catch (Throwable $failure) {
 				$failed[] = (string)$task->getUuid();
 				$this->services->commit->logger->error(
 					'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
 					['task' => $task->getUuid(), 'run' => $runUuid, 'exception' => $failure]
 				);
-			}//end try
-		}//end foreach
+			}
+		}
 
 		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
 
 		return $terminated;
 	}//end terminateForRun()
+
+	/**
+	 * The act that terminates a run's open tasks, with the propagation source as actor.
+	 *
+	 * @param string $runUuid   The terminal run's uuid.
+	 * @param string $runStatus Its terminal status.
+	 *
+	 * @return TaskAct The terminate act.
+	 */
+	private function runTerminationAct(string $runUuid, string $runStatus): TaskAct {
+		return new TaskAct(
+			verb: 'terminate',
+			actor: sprintf('flow-run:%s', $runUuid),
+			reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $runStatus),
+			state: Task::STATE_TERMINATED
+		);
+	}//end runTerminationAct()
+
+	/**
+	 * Terminate one of a run's open tasks in its own transaction.
+	 *
+	 * A task closed concurrently (conflict) is already where propagation
+	 * wanted it: not a failure, and not counted.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act.
+	 *
+	 * @throws Throwable Any other failure, for the caller to log and count.
+	 *
+	 * @return bool True when this call terminated it, false when somebody else closed it first.
+	 */
+	private function terminateRunTask(Task $task, TaskAct $act): bool {
+		try {
+			$this->transactional(
+				mutation: function () use ($task, $act): Task {
+					$task->setOutcome('terminated');
+					$task->setBlockedReason(null);
+
+					return $this->settle(task: $task, act: $act);
+				}
+			);
+		} catch (TaskConflictException) {
+			return false;
+		}
+
+		return true;
+	}//end terminateRunTask()
 
 	/**
 	 * Warn about the tasks a run's propagation could not terminate.
