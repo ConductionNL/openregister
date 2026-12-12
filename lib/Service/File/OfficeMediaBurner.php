@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use ZipArchive;
 
 /**
@@ -61,10 +62,10 @@ class OfficeMediaBurner {
 	/**
 	 * Constructor.
 	 *
-	 * @param ImageBurner $burner The burner of one raster.
+	 * @param ImageBurnerInterface $burner The burner of one raster (ImageBurner).
 	 */
 	public function __construct(
-		private readonly ImageBurner $burner,
+		private readonly ImageBurnerInterface $burner,
 	) {
 	}//end __construct()
 

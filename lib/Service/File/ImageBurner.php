@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data
@@ -34,7 +35,7 @@ use GdImage;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
-class ImageBurner {
+class ImageBurner implements ImageBurnerInterface {
 
 	/**
 	 * The image types that can be decoded and encoded, by MIME type: GD's,
