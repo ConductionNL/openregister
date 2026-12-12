@@ -1632,6 +1632,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DottedParamTree[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DraftAccess[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DraftActivation[.]php$'
         - type: directory
           value: 'lib/Service/Object/DraftActivationChecks[.]php$'
@@ -1823,6 +1825,8 @@ deptrac:
           value: 'lib/Service/Object/NameTableQuery[.]php$'
         - type: directory
           value: 'lib/Service/Object/NameVisibilityRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/NewDraft[.]php$'
         - type: directory
           value: 'lib/Service/Object/NonAggregatedFacetKey[.]php$'
         - type: directory
