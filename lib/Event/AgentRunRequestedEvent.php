@@ -119,31 +119,106 @@ class AgentRunRequestedEvent extends Event {
 		?string $subjectSchema = null,
 	) {
 		parent::__construct();
-		if (is_string($subject) === true) {
-			$subjectUuid ??= $subject;
-			$subject       = null;
-		}
-
-		if (is_string($instruction) === true) {
-			$subjectRegister ??= $instruction;
-			$instruction       = null;
-		}
-
-		if (is_string($dispatch) === true) {
-			$subjectSchema ??= $dispatch;
-			$dispatch        = null;
-		}
-
-		$this->subject     = ($subject ?? new ObjectRef(register: (string) $subjectRegister, schema: (string) $subjectSchema, id: (string) $subjectUuid));
-		$this->instruction = ($instruction ?? new AgentRunInstruction(
-			agent: (string) $agent,
-			skill: $skill,
-			prompt: (string) $prompt,
-			resultField: (string) $resultField
-		));
-		$this->dispatch    = ($dispatch ?? new AgentRunDispatch(requiresApproval: $requiresApproval, mode: (string) $mode, flowName: (string) $flowName));
+		$this->subject     = self::subjectOf(
+			slots: [$subject, $instruction, $dispatch],
+			named: [$subjectUuid, $subjectRegister, $subjectSchema]
+		);
+		$this->instruction = self::instructionOf(
+			slot: $instruction,
+			values: ['agent' => $agent, 'skill' => $skill, 'prompt' => $prompt, 'resultField' => $resultField]
+		);
+		$this->dispatch    = self::dispatchOf(
+			slot: $dispatch,
+			values: ['requiresApproval' => $requiresApproval, 'mode' => $mode, 'flowName' => $flowName]
+		);
 		$this->correlationId = Uuid::v4()->toRfc4122();
 	}//end __construct()
+
+	/**
+	 * The triggering object: main's ObjectRef in the first slot, else one built from the release's values.
+	 *
+	 * The release passed uuid, register and schema positionally, so a string in one of the
+	 * first three slots stands in for the matching value unless that value was also given by name.
+	 *
+	 * @param array{0: ObjectRef|string|null, 1: mixed, 2: mixed} $slots The first three constructor arguments.
+	 * @param array{0: ?string, 1: ?string, 2: ?string}           $named The release's uuid, register and schema by name.
+	 *
+	 * @return ObjectRef
+	 */
+	private static function subjectOf(array $slots, array $named): ObjectRef {
+		if ($slots[0] instanceof ObjectRef) {
+			return $slots[0];
+		}
+
+		[$uuid, $register, $schema] = array_map(
+			static fn (mixed $slot, ?string $value): string => self::namedOrPositional(slot: $slot, value: $value),
+			$slots,
+			$named
+		);
+
+		return new ObjectRef(register: $register, schema: $schema, id: $uuid);
+	}//end subjectOf()
+
+	/**
+	 * A release value given by name, else the string passed positionally in its slot, else ''.
+	 *
+	 * @param mixed       $slot  The positional argument in this value's slot.
+	 * @param string|null $value The value given by name.
+	 *
+	 * @return string
+	 */
+	private static function namedOrPositional(mixed $slot, ?string $value): string {
+		if ($value !== null) {
+			return $value;
+		}
+
+		if (is_string($slot) === true) {
+			return $slot;
+		}
+
+		return '';
+	}//end namedOrPositional()
+
+	/**
+	 * Main's AgentRunInstruction from its slot, else one built from the release's values.
+	 *
+	 * @param mixed                                                                       $slot   The second constructor argument.
+	 * @param array{agent: ?string, skill: ?string, prompt: ?string, resultField: ?string} $values The release's values.
+	 *
+	 * @return AgentRunInstruction
+	 */
+	private static function instructionOf(mixed $slot, array $values): AgentRunInstruction {
+		if ($slot instanceof AgentRunInstruction) {
+			return $slot;
+		}
+
+		return new AgentRunInstruction(
+			agent: (string) $values['agent'],
+			skill: $values['skill'],
+			prompt: (string) $values['prompt'],
+			resultField: (string) $values['resultField']
+		);
+	}//end instructionOf()
+
+	/**
+	 * Main's AgentRunDispatch from its slot, else one built from the release's values.
+	 *
+	 * @param mixed                                                      $slot   The third constructor argument.
+	 * @param array{requiresApproval: bool, mode: ?string, flowName: ?string} $values The release's values.
+	 *
+	 * @return AgentRunDispatch
+	 */
+	private static function dispatchOf(mixed $slot, array $values): AgentRunDispatch {
+		if ($slot instanceof AgentRunDispatch) {
+			return $slot;
+		}
+
+		return new AgentRunDispatch(
+			requiresApproval: $values['requiresApproval'],
+			mode: (string) $values['mode'],
+			flowName: (string) $values['flowName']
+		);
+	}//end dispatchOf()
 
 	/**
 	 * Get the triggering object's UUID.
