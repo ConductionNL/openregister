@@ -4689,3 +4689,14 @@ planninq#1556
 planninq#1559
 planninq#1560
 planninq#1561
+openregister#15191
+openregister#15197
+openregister#15202
+openregister#15214
+thematiq#3306
+nextcloud-vue#3532
+nextcloud-vue#3530
+launchpad#4188
+opencatalogi#3700
+launchpad#4045
+launchpad#4046
