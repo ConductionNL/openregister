@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -69,12 +70,14 @@ class ExportHandlerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$this->objectEntityMapper,
-			$this->configurationMapper,
-			$this->mappingMapper,
-			$this->logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->objectEntityMapper,
+				configurations: $this->configurationMapper
+			),
+			mappingMapper: $this->mappingMapper,
+			logger: $this->logger
 		);
 	}
 

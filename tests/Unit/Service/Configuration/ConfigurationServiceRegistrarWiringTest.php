@@ -171,7 +171,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler' => [
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
 				'OCA\\OpenRegister\\Db\\RegisterMapperInterface',
-				'OCA\\OpenRegister\\Db\\MagicMapperInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationMapper',
 				'OCA\\OpenRegister\\Db\\MappingMapper',
 				'Psr\\Log\\LoggerInterface',
