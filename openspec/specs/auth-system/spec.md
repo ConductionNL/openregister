@@ -805,7 +805,6 @@ When `api.requireActingHuman` is `on`, or the target schema declares `x-openregi
 - **THEN** it is stored and its audit row names `m.jansen` as acting user and the Consumer as `actorVia`
 
 #### Scenario: naming someone who did not consent is refused
-<!-- @e2e exclude Covered by PHPUnit ActingHumanGuardTest::testANamedUserWithoutAGrantIsRefused. -->
 
 - **GIVEN** no delegation grant from `p.bakker` to the Consumer
 - **WHEN** the integration writes naming `p.bakker`
@@ -821,14 +820,12 @@ When `api.requireActingHuman` is `on`, or the target schema declares `x-openregi
 - **THEN** the token is shown once, the list shows the owner, contact, grant and expiry, and after revoking a call with the token is refused with 401
 
 #### Scenario: a leaver does not break the integration
-<!-- @e2e exclude Covered by PHPUnit MachineCredentialServiceTest::testDisablingTheCreatorKeepsTheServiceAccountWorking. -->
 
 - **GIVEN** a service account provisioned by an administrator who then leaves
 - **WHEN** the administrator's account is disabled
 - **THEN** the service account's token keeps working until its end date
 
 #### Scenario: a service account cannot sign in
-<!-- @e2e exclude Covered by PHPUnit ServiceAccountLoginTest::testInteractiveLoginIsRefused on the login hook. -->
 
 - **GIVEN** a service account
 - **WHEN** an interactive sign-in is attempted with its user id
@@ -848,21 +845,18 @@ wider than the issuer's own rights SHALL be refused at issue time.
 - **GIVEN** a token with grant `{schemas: ["case"], verbs: ["read"], match: {"supplier": "@self.tokenSubject"}}`
 - **WHEN** the token lists cases
 - **THEN** only cases whose `supplier` equals the token's subject are returned and a `PUT` is refused with 403
-- @e2e exclude {proposal only; task 4.1 adds tests/e2e/ci/scoped-token.spec.ts when the editor ships}
 
 #### Scenario: manage cannot be granted
 
 - **GIVEN** a user issuing a token
 - **WHEN** the grant names `manage`
 - **THEN** the issue is refused with 422
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: a shrunken user shrinks the token
 
 - **GIVEN** a token granting `update` on schema `case` issued by a user who later loses `update`
 - **WHEN** the token writes a case
 - **THEN** the write is refused
-- @e2e exclude {intersection, covered by PermissionHandler unit tests}
 
 ### Requirement: The effective grant is visible and writes name the token
 
@@ -875,7 +869,6 @@ carry the token or Consumer id as `actorVia`.
 - **GIVEN** a write made through token T
 - **WHEN** the object's audit trail is read
 - **THEN** the entry carries the user as actor and T as `actorVia`
-- @e2e exclude {audit field, covered by unit tests}
 
 ### Requirement: A token carries a required end date and is warned before it lapses (REQ-SAT-003)
 

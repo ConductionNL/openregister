@@ -66,7 +66,6 @@ either run.
 - **GIVEN** a source that reports a flow with `enabled` false
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued for it
-- @e2e exclude {background schedule worker, not reachable from a browser; PHPUnit FlowScheduleServiceTest::testADisabledScheduleDoesNotFire}
 
 #### Scenario: A flow claimed by two sources fires once
 
@@ -81,7 +80,6 @@ either run.
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued and its last-fire marker is not advanced
 
-@e2e exclude covered by FlowScheduleServiceTest, FlowResolverRegistryScheduleTest
 and OpenRegisterFlowResolverTest, plus a live verification on the dev instance
 (an `agentflow`-stored flow with a one-minute cron fired via `occ`, producing the
 first `trigger='schedule'` run the instance has ever held, while a disabled
@@ -138,7 +136,6 @@ and an invalid or missing cron SHALL NOT fire.
 - **GIVEN** an enabled flow with trigger `schedule` and a valid cron
 - **WHEN** the schedule worker ticks and the flow is due
 - **THEN** a run is queued for it with trigger `schedule`
-- @e2e exclude {background schedule worker, not reachable from a browser; PHPUnit FlowScheduleServiceTest::testADueScheduledFlowFiresAndRecordsTheFire}
 
 #### Scenario: A new scheduled flow waits for its first occurrence
 
@@ -148,14 +145,12 @@ and an invalid or missing cron SHALL NOT fire.
 - **THEN** no run is queued for it
 - **AND** a run is queued on the first tick after 06:00 on 2 December
 - **AND** an occurrence that falls between the save and the first tick still fires
-- @e2e exclude {background schedule worker ticked by occ, not reachable from a browser; PHPUnit FlowScheduleServiceTest::testANewFlowPlannedForALaterDateWaitsForThatDate, ::testANewFlowFiresOnItsDate and ::testAnOccurrenceBetweenTheSaveAndTheFirstTickFires; the API path is exercised by tests/e2e/api-direct/flow-schedule.spec.ts}
 
 #### Scenario: A non-schedule flow is not fired by the worker
 
 - **GIVEN** a flow with a cron but a non-schedule trigger
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued for it
-- @e2e exclude {background schedule worker, not reachable from a browser; PHPUnit FlowScheduleServiceTest::testANonScheduleTriggerDoesNotFire}
 
 ### Requirement: Trigger resolution scopes to the flow store correctly (REQ-SCH-002)
 
@@ -170,7 +165,6 @@ disabled every trigger.)
 - **WHEN** flows for that event are listed
 - **THEN** the flow is returned
 
-@e2e exclude covered by tests/e2e/api-direct/flow-schedule.spec.ts (author a
 scheduled flow, tick the worker via occ, assert a schedule run) and
 FlowScheduleServiceTest; the resolver fix is live-verified (scheduled + event
 flows now match)

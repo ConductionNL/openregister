@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Database
- * @package  OCA\OpenRegister\Db\AuditTrail
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\AuditTrail;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * One MCP tool invocation, as the audit trail records it.

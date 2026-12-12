@@ -89,14 +89,12 @@ caller asks for.
 - **GIVEN** an object with two internal notes, one public note and four audit rows
 - **WHEN** a caller with `read` only requests the feed without a filter
 - **THEN** the feed holds the one public note
-- @e2e exclude {enforced filter, covered by ActivityProvider unit tests}
 
 #### Scenario: a handler filters to what the citizen sees
 
 - **GIVEN** the same object and a caller with `update`
 - **WHEN** the caller requests `visibility=public`
 - **THEN** the feed holds the one public note, and without the filter it holds all seven rows
-- @e2e exclude {filter chip, covered by the e2e spec of the notes task}
 
 ### Requirement: The activity leaf merges an object's feed from five sources
 
@@ -111,7 +109,6 @@ source SHALL be bounded to the page size and merged on a shared cursor.
 - **GIVEN** an object that was edited, then got a file, then got a note
 - **WHEN** the user opens the merged feed
 - **THEN** the feed shows the note, the file and the edit in that order with their kinds and actors
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/activity-leaf.spec.ts when the merge ships}
 
 ### Requirement: Reads are hidden unless asked for
 
@@ -123,7 +120,6 @@ turns on the reads toggle, and SHALL remember the toggle per user.
 - **GIVEN** an object with fifteen read entries and one update entry
 - **WHEN** the feed opens with the toggle off
 - **THEN** the update entry is the only audit row shown
-- @e2e exclude {the read filter is covered by unit tests on the provider}
 
 ### Requirement: The feed filters by kind and period and exports
 
@@ -137,7 +133,6 @@ own and is out of scope here.
 - **GIVEN** a feed with two file rows and three note rows
 - **WHEN** the user filters on kind note and exports as CSV
 - **THEN** the file holds three rows, all of kind note
-- @e2e exclude {export contents are covered by unit tests on the exporter}
 
 ### Requirement: The merged feed is a tab and a widget surface
 

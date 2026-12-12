@@ -580,7 +580,6 @@ OpenRegister SHALL dispatch `RegisterSourceFetchersEvent` once, when the fetcher
 - **WHEN** the source's harvest runs
 - **THEN** the run MUST end `failed` with reason `fetcher-missing`
 - **AND** the source and its sync records MUST remain
-- @e2e exclude {needs an app disabled mid-test; covered by a unit test on the harvest node}
 
 ### Requirement: A fetcher may return whole items from one document (REQ-HAF-002)
 
@@ -592,7 +591,6 @@ A fetcher that implements `IBatchSourceFetcher` SHALL return a batch of external
 - **WHEN** the harvest runs
 - **THEN** the pipeline MUST make no per-item request
 - **AND** three sync records MUST be written for this run
-- @e2e exclude {backend pipeline; covered by a unit test with a stub batch fetcher}
 
 ### Requirement: A source carries its app, its config and its acting identity (REQ-HAF-003)
 
@@ -604,7 +602,6 @@ A source SHALL carry `application`, `config`, `runAs`, `schedule`, `flowId` (rea
 - **WHEN** they save it with `schedule: "0 3 * * *"` and no `runAs`
 - **THEN** the save MUST fail with HTTP 422 naming `runAs`
 - **AND** no flow MUST be written
-- @e2e exclude {API validation; covered by a controller test and the Newman collection}
 
 ### Requirement: A harvest runs as a node in a flow (REQ-HAF-004)
 
@@ -616,7 +613,6 @@ OpenRegister SHALL provide the flow node `openregister.harvest-source` with one 
 - **WHEN** an administrator starts the flow's manual trigger
 - **THEN** the run log MUST hold the harvest node's output with the counts per outcome
 - **AND** the source's `lastSyncDate` and `lastSyncStatus` MUST be updated
-- @e2e exclude {flow-engine run; covered by a node unit test and an api-direct flow run test}
 
 #### Scenario: a manual start during a scheduled run is skipped
 
@@ -643,7 +639,6 @@ Saving a source with `schedule` and `runAs` SHALL write one flow whose uuid is t
 - **WHEN** the administrator changes the schedule and saves again
 - **THEN** exactly one flow with the source's uuid MUST exist
 - **AND** its schedule trigger MUST carry the new cron expression
-- @e2e exclude {flow materialisation; covered by a SourceService unit test and the Newman collection}
 
 #### Scenario: sync now starts the flow
 
@@ -662,14 +657,12 @@ The import stage SHALL treat an item as a collision when no sync record exists a
 - **GIVEN** an item imported on 1 October and the local object edited on 3 October
 - **WHEN** the harvest runs on 4 October with a changed upstream payload
 - **THEN** the item MUST be a collision with reason `local-edited`
-- @e2e exclude {pipeline decision; covered by a table-driven unit test}
 
 #### Scenario: the harvest's own update is not a collision
 
 - **GIVEN** an item the harvest updated on 2 October and no local edit since
 - **WHEN** the harvest runs on 4 October with a changed upstream payload
 - **THEN** the local object MUST be updated and the record MUST be `imported`
-- @e2e exclude {pipeline decision; covered by a table-driven unit test}
 
 ### Requirement: A collision follows the source's strategy, or a decision table (REQ-HAF-007)
 
@@ -681,7 +674,6 @@ A collision SHALL follow `conflictStrategy`: `manual` leaves the local object un
 - **WHEN** the harvest runs with a changed upstream payload
 - **THEN** the object MUST NOT be recreated
 - **AND** the record MUST be `conflict` with reason `local-deleted`
-- @e2e exclude {pipeline decision; covered by a unit test}
 
 #### Scenario: a decision table picks reject for one reason
 
@@ -689,7 +681,6 @@ A collision SHALL follow `conflictStrategy`: `manual` leaves the local object un
 - **WHEN** an item collides with reason `pre-existing-claim`
 - **THEN** the record MUST be `rejected` with no payload kept
 - **AND** an item colliding with reason `local-edited` MUST be `conflict`
-- @e2e exclude {decision-table evaluation; covered by a unit test with the real evaluator}
 
 ### Requirement: Protected fields and provenance are never taken from the source (REQ-HAF-008)
 
@@ -701,7 +692,6 @@ After mapping, the pipeline SHALL drop every property named in `protectedFields`
 - **WHEN** the harvest creates an object
 - **THEN** the object MUST carry no `status` from the harvest
 - **AND** its `dct:source` MUST be the item's external id when `provenance.externalIdProperty` is `dct:source`
-- @e2e exclude {pipeline write; covered by a unit test through the real MappingService}
 
 ### Requirement: A conflict is resolved through the API by the person who may edit the record (REQ-HAF-009)
 
@@ -721,7 +711,6 @@ After mapping, the pipeline SHALL drop every property named in `protectedFields`
 - **WHEN** that user resolves it with `use-harvested`
 - **THEN** the response MUST be HTTP 403
 - **AND** the record MUST stay `conflict`
-- @e2e exclude {authorisation check; covered by a controller test with a real RBAC fixture}
 
 ### Requirement: The conflict queue carries the payload after mapping (REQ-HAF-012)
 
@@ -754,7 +743,6 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **WHEN** the run ends
 - **THEN** the run MUST be `partial` with `complete: false`
 - **AND** no record MUST be tombstoned
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: an id the fetcher reports in errors is not tombstoned
 
@@ -764,7 +752,6 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **THEN** the run MUST keep `complete: true`
 - **AND** the record for `ds-3` MUST NOT be tombstoned
 - **AND** the run summary MUST count one error, naming `ds-3`
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: an id neither returned nor in errors is tombstoned after a complete fetch
 
@@ -773,7 +760,6 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **WHEN** the run ends
 - **THEN** the record for `ds-4` MUST get `tombstoned: true` and `tombstonedAt`
 - **AND** the records for `ds-1` and `ds-2` MUST NOT be tombstoned
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 #### Scenario: the sync record of an errored id keeps its last good data and records the error
 
@@ -782,7 +768,6 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **THEN** the record MUST keep its `rawData`, `contentHash`, `objectUuid` and `lastAppliedAt` unchanged
 - **AND** the record MUST get status `fetch_error` and `errorMessage` `SHACL: dct:title missing`
 - **AND** the linked object MUST NOT be updated or deleted
-- @e2e exclude {pipeline rule; covered by a unit test with a stub batch fetcher}
 
 ### Requirement: Harvest HTTP calls pass the outbound guard (REQ-HAF-011)
 
@@ -794,4 +779,3 @@ Every harvest request SHALL go through `HarvestHttpClient`, which applies the sh
 - **WHEN** the fetcher requests it through `HarvestHttpClient`
 - **THEN** the request MUST be refused before the redirect is followed
 - **AND** the run MUST record the error for that source
-- @e2e exclude {network guard; covered by a unit test with a mocked resolver}

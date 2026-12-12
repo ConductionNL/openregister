@@ -90,4 +90,3 @@ one is set.
 - **GIVEN** an administered proxy
 - **WHEN** the application makes any outbound call
 - **THEN** the call goes through the proxy
-- @e2e exclude {network condition, covered by unit tests with a fake transport}

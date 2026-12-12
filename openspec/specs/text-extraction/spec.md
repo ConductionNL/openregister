@@ -255,14 +255,13 @@ its own fixed sentence.
 - **GIVEN** a maker who uploaded `eisen.pdf`, from which OpenRegister extracted text
 - **WHEN** buildiq calls `GET /index.php/apps/openregister/api/files/{fileId}/text` as that maker
 - **THEN** the answer is 200 with the text of the PDF in reading order and its chunk count
-- @e2e exclude {specified only; task 4.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: another user's file stays closed
 
 - **GIVEN** a file owned by another user and not shared with the maker
 - **WHEN** buildiq asks for its text as the maker
 - **THEN** the answer is 404 "File not found." and no text
-- @e2e exclude {API contract; covered by FileTextControllerTest in task 1.1}
 
 ### Requirement: Other apps read a file's text on demand through a published facade, as the person
 
@@ -279,14 +278,12 @@ nothing: no chunk, index, entity or mail header row.
 - **GIVEN** a person who attached `offerte-2026.pdf` from their own Files
 - **WHEN** hermiq calls `extractText(<fileId>, <their uid>)`
 - **THEN** the answer is the PDF's text, and no chunk of that file is stored
-- @e2e exclude {PHP contract; covered by FileTextFacadeTest in task 1.1}
 
 #### Scenario: another user's file stays closed
 
 - **GIVEN** a file owned by another user and not shared with the person
 - **WHEN** hermiq calls `extractText(<that fileId>, <their uid>)`
 - **THEN** the answer is null
-- @e2e exclude {PHP contract; covered by FileTextFacadeTest in task 1.1}
 
 ### Requirement: The text of an attached PDF, Word or mail file is extracted
 
@@ -315,14 +312,12 @@ not an empty text.
 `ArchiveMemberEnumerator::enumerate(File $file): ArchiveListing` SHALL list the members of a zip archive and of zip archives nested one level inside it, each with `path`, `size`, `compressedSize` and detected MIME type. It SHALL stop and report when a bound is exceeded: `archive.maxMembers` (default 2,000), `archive.maxTotalBytes` (default 1 GiB uncompressed), `archive.maxRatio` (default 100 to 1 per member) and a nesting depth of 2. A member path with `..` or an absolute path SHALL be listed as refused and never resolved against the file system. An encrypted member SHALL be listed as encrypted. The bounds SHALL be returned by `GET /api/settings/files`.
 
 #### Scenario: a zip bomb is refused, not exploded
-<!-- @e2e exclude Hostile fixture; covered by PHPUnit ArchiveMemberEnumeratorTest::testARatioOverTheBoundStopsEnumeration. -->
 
 - **GIVEN** a zip whose single member expands at more than 100 to 1
 - **WHEN** it is enumerated
 - **THEN** enumeration stops at that member and the listing reports the ratio bound
 
 #### Scenario: a traversal path is never followed
-<!-- @e2e exclude Hostile fixture; covered by PHPUnit ArchiveMemberEnumeratorTest::testATraversalPathIsRefused. -->
 
 - **GIVEN** a zip with a member named `../../config/config.php`
 - **WHEN** it is enumerated
@@ -338,7 +333,6 @@ For a zip file, text extraction SHALL extract every listed member whose type has
 - **THEN** the hit names the zip, the member path `brieven/bezwaar-2024.pdf` and the owning object
 
 #### Scenario: a reader without rights does not see the member
-<!-- @e2e exclude RBAC on the search query; covered by PHPUnit ArchiveMemberSearchTest::testAMemberHitObeysTheArchiveFileRights. -->
 
 - **GIVEN** the same zip on an object the caller may not read
 - **WHEN** the caller searches the same words
@@ -349,7 +343,6 @@ For a zip file, text extraction SHALL extract every listed member whose type has
 The file's extraction status SHALL be `partial` when any member was refused, encrypted, over a bound or of an unsupported type, and `GET /api/files/{fileId}/extraction-status` (`FileSidebarController::getExtractionStatus`) SHALL list those members with the reason. An unsupported archive type (tar, 7z, rar) SHALL be reported as such and remain findable by its metadata.
 
 #### Scenario: an encrypted member is named
-<!-- @e2e exclude Status payload; covered by PHPUnit ArchiveMemberExtractionTest::testAnEncryptedMemberMakesThePartialStatus. -->
 
 - **GIVEN** a zip with one readable and one encrypted member
 - **WHEN** it is extracted
