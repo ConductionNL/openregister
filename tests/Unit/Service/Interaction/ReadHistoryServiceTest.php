@@ -205,7 +205,7 @@ class ReadHistoryServiceTest extends TestCase {
 	 */
 	public function testAProcessingReadIsLoggedEvenWithAuditOff(): void {
 		$object = new ObjectEntity();
-		$this->processingLog->expects($this->once())->method('deferRead')->with($object, new ProcessingRead(action: 'read'));
+		$this->processingLog->expects($this->once())->method('recordRead')->with($object, new ProcessingRead(action: 'read'));
 		$this->processingLog->expects($this->once())->method('flush');
 		$this->auditTrails->expects($this->never())->method('deferRead');
 
@@ -218,7 +218,7 @@ class ReadHistoryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingProcessingLogIsSwallowed(): void {
-		$this->processingLog->method('deferRead')->willThrowException(new \RuntimeException('db down'));
+		$this->processingLog->method('recordRead')->willThrowException(new \RuntimeException('db down'));
 
 		$this->service()->registerProcessingRead(object: new ObjectEntity());
 		$this->addToAssertionCount(1);
