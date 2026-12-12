@@ -13803,3 +13803,4 @@ MERGE PLEASE thematiq#3303 (cov-pw-n10, 2026-12-12T14:15:31Z): Playwright admin-
 - 2026-12-12T14:17:38Z audit-excl-n1 AUDIT dossiq: excluded 1814 -> 1784, re-opened 30, tests added 0 (pass 3: vitest/unit-only and rig-limitation reasons; #9657) [skip ci]
 - 2026-12-12T14:17:38Z audit-excl-n1 AUDIT integriq: excluded 1555 -> 1548, re-opened 7, tests added 0 (pass 3: self-described testable gaps, page-mount-only reasons; #4705) [skip ci]
 - 2026-12-12T14:17:38Z audit-excl-n1 AUDIT shillinq: excluded 1215 -> 1213, re-opened 2, tests added 0 (pass 3: spend totals; #3790) [skip ci]
+- 2026-12-12T14:17Z or-unit-U01 size-service: PR 15180 files lib/Service/Flow/Nodes/TriggerCalendarNode.php lib/Service/Flow/Nodes/LinkObjectNode.php lib/Service/Anonymisation/RedactionReviewGate.php php size>15 24.73% -> 24.68%, >30 4.47% -> 4.44% (file lines >15: 193 -> 0) [skip ci]
