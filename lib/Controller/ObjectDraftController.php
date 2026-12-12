@@ -157,6 +157,9 @@ class ObjectDraftController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: activateForObject() answers 404 unless the caller can read the draft (RBAC boundary), and
+	 *   DraftActivation::ownDraft refuses 403 unless the caller started the draft (its owner check).
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 120, period: 60)]

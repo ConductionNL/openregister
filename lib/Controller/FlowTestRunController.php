@@ -143,6 +143,9 @@ class FlowTestRunController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/flow-partial-run/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: guard->refusalUnlessMayEditFlow() refuses a caller who may not edit flows, and
+	 *   refusalUnlessRunnable() refuses a flow the caller may not run, before the flow is resolved.
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {

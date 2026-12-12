@@ -113,6 +113,30 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
 	public function run(IOutput $output): void {
+		$source = $this->readFlows(output: $output);
+		if ($source === null) {
+			return;
+		}
+
+		$report = $this->rebuild(source: $source, output: $output);
+		if ($report === null) {
+			return;
+		}
+
+		$output->info($this->totalsLine(report: $report, flowCount: count($source['flows'])));
+		$this->reportUnconverted(unconverted: $report['unconverted'], output: $output);
+
+	}//end run()
+
+	/**
+	 * Every flow and the index to derive them into, or null when the step is
+	 * skipped or there is no flow to derive.
+	 *
+	 * @param IOutput $output Migration output, told why there is nothing to derive.
+	 *
+	 * @return array{index: FlowTriggerIndexInterface, flows: array}|null
+	 */
+	private function readFlows(IOutput $output): ?array {
 		try {
 			$mapper = $this->container->get(FlowMapperInterface::class);
 			$index = $this->container->get(FlowTriggerIndexInterface::class);
@@ -123,61 +147,112 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 			$flows = (new EveryFlow(flows: $mapper))->read();
 		} catch (Throwable $e) {
 			$output->info('Flow trigger index backfill skipped: ' . $e->getMessage());
-			return;
+			return null;
 		}
 
 		if ($flows === []) {
 			$output->info('Flow trigger index: no flows to derive.');
-			return;
+			return null;
 		}
 
+		return ['index' => $index, 'flows' => $flows];
+	}//end readFlows()
+
+	/**
+	 * Rebuild the index from the flows, or null when the rebuild failed.
+	 *
+	 * @param array{index: FlowTriggerIndexInterface, flows: array} $source The index and every flow.
+	 * @param IOutput                                               $output Migration output, warned on failure.
+	 *
+	 * @return array{indexed: int, rows: int, unconverted: array}|null The rebuild report.
+	 */
+	private function rebuild(array $source, IOutput $output): ?array {
 		try {
-			$report = $index->rebuild(flows: $flows);
+			return $source['index']->rebuild(flows: $source['flows']);
 		} catch (Throwable $e) {
 			$output->warning('Flow trigger index backfill failed: ' . $e->getMessage());
 			$this->logger->warning(
 				message: '[BackfillFlowTriggerIndex] ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return;
+			return null;
 		}
+	}//end rebuild()
 
-		$output->info(
-			sprintf(
-				'Flow trigger index: %d of %d flows derived %d trigger rows from their nodes.',
-				$report['indexed'],
-				count($flows),
-				$report['rows']
-			)
+	/**
+	 * The totals line of a rebuild report.
+	 *
+	 * @param array{indexed: int, rows: int} $report    The rebuild report.
+	 * @param int                            $flowCount How many flows were read.
+	 *
+	 * @return string The line.
+	 */
+	private function totalsLine(array $report, int $flowCount): string {
+		return sprintf(
+			'Flow trigger index: %d of %d flows derived %d trigger rows from their nodes.',
+			$report['indexed'],
+			$flowCount,
+			$report['rows']
 		);
+	}//end totalsLine()
 
-		if ($report['unconverted'] === []) {
+	/**
+	 * List and log every flow that still matches through its trigger columns.
+	 *
+	 * @param array   $unconverted The report's unconverted flows.
+	 * @param IOutput $output      Migration output.
+	 *
+	 * @return void
+	 */
+	private function reportUnconverted(array $unconverted, IOutput $output): void {
+		if ($unconverted === []) {
 			return;
 		}
 
 		$output->info(
 			sprintf(
 				'%d flow(s) still match through their trigger COLUMNS and need re-authoring on the canvas:',
-				count($report['unconverted'])
+				count($unconverted)
 			)
 		);
 
-		foreach ($report['unconverted'] as $entry) {
-			$line = sprintf(
-				'  %s — %s (event=%s register=%s schema=%s)',
-				$entry['uuid'],
-				$entry['reason'],
-				(string)($entry['columns']['event'] ?? '?'),
-				(string)($entry['columns']['register'] ?? '?'),
-				(string)($entry['columns']['schema'] ?? '?')
-			);
-
-			$output->info($line);
-			$this->logger->warning(
-				message: '[BackfillFlowTriggerIndex]' . $line,
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $entry['uuid']]
-			);
+		foreach ($unconverted as $entry) {
+			$this->reportFlow(entry: $entry, output: $output);
 		}
+	}//end reportUnconverted()
 
-	}//end run()
+	/**
+	 * Print and log one unconverted flow.
+	 *
+	 * @param array   $entry  The unconverted flow: uuid, reason and its trigger columns.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function reportFlow(array $entry, IOutput $output): void {
+		$line = $this->unconvertedLine(entry: $entry);
+		$output->info($line);
+		$this->logger->warning(
+			message: '[BackfillFlowTriggerIndex]' . $line,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $entry['uuid']]
+		);
+	}//end reportFlow()
+
+	/**
+	 * One unconverted flow as a report line.
+	 *
+	 * @param array $entry The unconverted flow: uuid, reason and its trigger columns.
+	 *
+	 * @return string The line.
+	 */
+	private function unconvertedLine(array $entry): string {
+		return sprintf(
+			'  %s — %s (event=%s register=%s schema=%s)',
+			$entry['uuid'],
+			$entry['reason'],
+			(string)($entry['columns']['event'] ?? '?'),
+			(string)($entry['columns']['register'] ?? '?'),
+			(string)($entry['columns']['schema'] ?? '?')
+		);
+	}//end unconvertedLine()
 }//end class

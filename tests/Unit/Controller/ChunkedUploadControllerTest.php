@@ -63,6 +63,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
  */
 class ChunkedUploadControllerTest extends TestCase {
 
@@ -160,13 +162,14 @@ class ChunkedUploadControllerTest extends TestCase {
 			request: $request,
 			services: new ChunkedUploadControllerServices(
 				uploads: new ChunkedUploadService(
-					sessions: $this->sessions,
-					appDataFactory: $this->appData,
-					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
-					files: $this->createMock(FileWriterInterface::class),
-					clock: $clock,
-					logger: new NullLogger(),
-					malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
+					storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
+						sessions: $this->sessions,
+						appDataFactory: $this->appData,
+						settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
+						clock: $clock
+					),
+					output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					logger: new NullLogger()
 				),
 				access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
 				writeGuard: $this->writeGuard,

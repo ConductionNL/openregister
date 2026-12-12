@@ -138,6 +138,9 @@ class CalculationsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: a trial on an object reads register, schema and object with _rbac and _multitenancy on
+	 *   (readableObject), so an unreadable object answers not found; a trial without an object runs on sample data.
 	 */
 	public function evaluate(): JSONResponse {
 		$declaration = $this->request->getParam('calculation');

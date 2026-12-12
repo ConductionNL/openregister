@@ -159,7 +159,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	/**
 	 * Every `ObjectService::find()` in lib/ has a decision.
 	 *
-	 * Either it is a lookup (`WriteCause::asLookup`), or it writes no audit
+	 * Either it is a lookup (`WriteCause::asLookup`, or `asLookup` on the
+	 * Kernel LookupReadInterface outside Core), or it writes no audit
 	 * row (`_audit: false`, or `audit: false` in its ObjectFindOptions), or it
 	 * is one of the listed opens. A new internal
 	 * read that is none of these would put objects in people's recent lists
@@ -191,7 +192,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 				$method = $this->enclosingMethod(source: $source, offset: $offset);
 				$prefix = substr($source, max(0, $offset - 40), min(40, $offset));
 
-				if (str_contains($prefix, 'WriteCause::asLookup(fn () => ') === true
+				if (str_contains($prefix, 'asLookup(fn () => ') === true
 					|| $this->skipsTheAuditRow(call: $call) === true
 					|| in_array($method, (self::OPENED[$relative] ?? []), true) === true
 					|| in_array($method, (self::NOT_OBJECT_SERVICE[$relative] ?? []), true) === true

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
@@ -74,6 +75,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Query\ReferenceRegister
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Query\ReferencedField
+ * @uses \OCA\OpenRegister\Service\Query\ReferencedRowJoin
  */
 class ReferenceFilterRegisterAndFacetTest extends TestCase {
 
@@ -394,9 +397,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person())->joinReferenceForFacet(
 			target: $this->target(log: $log),
-			schema: $this->request(),
-			property: 'aanvrager',
-			field: 'woonplaats'
+			reference: new ReferencedField(schema: $this->request(), property: 'aanvrager', field: 'woonplaats')
 		);
 
 		$this->assertSame('rf0.`woonplaats`', $expression);
@@ -426,9 +427,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person(), registers: ['personen' => 5])->joinReferenceForFacet(
 			target: $this->target(log: $log),
-			schema: $this->requestWithRegister(register: 'personen', list: true),
-			property: 'aanvrager',
-			field: 'woonplaats'
+			reference: new ReferencedField(schema: $this->requestWithRegister(register: 'personen', list: true), property: 'aanvrager', field: 'woonplaats')
 		);
 
 		$this->assertSame(
@@ -448,9 +447,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], readable: false, byId: $this->person())->joinReferenceForFacet(
 			target: $this->target(log: $log),
-			schema: $this->request(),
-			property: 'aanvrager',
-			field: 'woonplaats'
+			reference: new ReferencedField(schema: $this->request(), property: 'aanvrager', field: 'woonplaats')
 		);
 
 		$this->assertNull($expression);
@@ -466,9 +463,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [12 => false], byId: $this->person())->joinReferenceForFacet(
 			target: $this->target(log: $log),
-			schema: $this->request(),
-			property: 'aanvrager',
-			field: 'woonplaats'
+			reference: new ReferencedField(schema: $this->request(), property: 'aanvrager', field: 'woonplaats')
 		);
 
 		$this->assertSame('NULL', $expression);
@@ -494,9 +489,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 			try {
 				$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person())->joinReferenceForFacet(
 					target: $this->target(log: $log),
-					schema: $this->request(),
-					property: $property,
-					field: $field
+					reference: new ReferencedField(schema: $this->request(), property: $property, field: $field)
 				);
 				$this->fail('A facet on ' . $property . '.' . $field . ' was joined.');
 			} catch (InvalidArgumentException $e) {
@@ -520,9 +513,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person())->joinReferenceForOrder(
 			target: $this->target(log: $log),
-			schema: $this->request(),
-			property: 'aanvrager',
-			field: 'naam',
+			reference: new ReferencedField(schema: $this->request(), property: 'aanvrager', field: 'naam'),
 			alias: 'ro1'
 		);
 
@@ -544,9 +535,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		$log = [];
 		$expression = $this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [12 => false], byId: $this->person())->joinReferenceForOrder(
 			target: $this->target(log: $log),
-			schema: $this->request(),
-			property: 'aanvrager',
-			field: 'naam',
+			reference: new ReferencedField(schema: $this->request(), property: 'aanvrager', field: 'naam'),
 			alias: 'ro1'
 		);
 
@@ -564,9 +553,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 		try {
 			$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], byId: $this->person(), registers: [])->joinReferenceForOrder(
 				target: $this->target(log: $log),
-				schema: $this->requestWithRegister(register: 'weg'),
-				property: 'aanvrager',
-				field: 'naam',
+				reference: new ReferencedField(schema: $this->requestWithRegister(register: 'weg'), property: 'aanvrager', field: 'naam'),
 				alias: 'ro1'
 			);
 			$this->fail('An order into a missing register was joined.');
@@ -600,9 +587,7 @@ class ReferenceFilterRegisterAndFacetTest extends TestCase {
 			try {
 				$this->loggingApplier(log: $log, bySlug: ['person' => [$this->person()]], tables: [], readable: $readable, byId: $this->person())->joinReferenceForOrder(
 					target: $this->target(log: $log),
-					schema: $schema,
-					property: $property,
-					field: $field,
+					reference: new ReferencedField(schema: $schema, property: $property, field: $field),
 					alias: 'ro1'
 				);
 				$this->fail('An order on ' . $property . '.' . $field . ' was joined.');

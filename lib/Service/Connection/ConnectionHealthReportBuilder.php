@@ -138,15 +138,7 @@ class ConnectionHealthReportBuilder {
 			$this->stuckAttention(runs: $current, now: $now->getTimestamp(), names: $names)
 		);
 		$all = $this->connectionRows(connections: $connections);
-
-		$notes = [];
-		if (count($connections) >= self::CONNECTION_CAP) {
-			$notes[] = $this->l10n->t('%d connections shown; there are more.', [self::CONNECTION_CAP]);
-		}
-
-		if (count($runs) >= self::RUN_CAP) {
-			$notes[] = $this->l10n->t('%d runs shown; more ran.', [self::RUN_CAP]);
-		}
+		$notes = $this->capNotes(connectionCount: count($connections), runCount: count($runs));
 
 		return new ConnectionHealthReport(
 			attention: count($attention),
@@ -156,6 +148,27 @@ class ConnectionHealthReportBuilder {
 			rowCount: (count($attention) + count($sources) + count($all))
 		);
 	}//end build()
+
+	/**
+	 * The notes for every read cap that was hit, so the reader knows the report is partial.
+	 *
+	 * @param int $connectionCount The connections read.
+	 * @param int $runCount        The runs read.
+	 *
+	 * @return array<int, string> The notes.
+	 */
+	private function capNotes(int $connectionCount, int $runCount): array {
+		$notes = [];
+		if ($connectionCount >= self::CONNECTION_CAP) {
+			$notes[] = $this->l10n->t('%d connections shown; there are more.', [self::CONNECTION_CAP]);
+		}
+
+		if ($runCount >= self::RUN_CAP) {
+			$notes[] = $this->l10n->t('%d runs shown; more ran.', [self::RUN_CAP]);
+		}
+
+		return $notes;
+	}//end capNotes()
 
 	/**
 	 * Synchronization names and their source names, by synchronization id.
@@ -451,6 +464,26 @@ class ConnectionHealthReportBuilder {
 	 * @return array<int, string> The lines.
 	 */
 	private function lines(array $attention, array $sources, array $all, array $notes): array {
+		$lines = array_merge(
+			$this->attentionLines(attention: $attention),
+			$this->sourceLines(sources: $sources),
+			[$this->l10n->t('All connections')]
+		);
+		foreach ($all as $row) {
+			$lines[] = sprintf('%s: %s (%s)', $row['app'], $row['name'], $row['status']);
+		}
+
+		return array_merge($lines, $notes);
+	}//end lines()
+
+	/**
+	 * The "needs attention" heading and one line per attention row.
+	 *
+	 * @param array<int, array<string, string>> $attention The attention rows.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function attentionLines(array $attention): array {
 		$lines = [$this->l10n->t('Needs attention')];
 		if ($attention === []) {
 			$lines[] = $this->l10n->t('Nothing needs attention.');
@@ -462,7 +495,18 @@ class ConnectionHealthReportBuilder {
 			);
 		}
 
-		$lines[] = $this->l10n->t('Runs per source system');
+		return $lines;
+	}//end attentionLines()
+
+	/**
+	 * The "runs per source system" heading and one line per synchronization.
+	 *
+	 * @param array<string, array<string, mixed>> $sources The per-synchronization rows.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private function sourceLines(array $sources): array {
+		$lines = [$this->l10n->t('Runs per source system')];
 		if ($sources === []) {
 			$lines[] = $this->l10n->t('No scheduled pulls ran in this period.');
 		}
@@ -486,13 +530,8 @@ class ConnectionHealthReportBuilder {
 			);
 		}
 
-		$lines[] = $this->l10n->t('All connections');
-		foreach ($all as $row) {
-			$lines[] = sprintf('%s: %s (%s)', $row['app'], $row['name'], $row['status']);
-		}
-
-		return array_merge($lines, $notes);
-	}//end lines()
+		return $lines;
+	}//end sourceLines()
 
 	/**
 	 * The CSV attachment: a byte order mark, a header and the rows of the three parts.
@@ -526,6 +565,17 @@ class ConnectionHealthReportBuilder {
 			$rows[] = $this->csvRow(cells: array_merge($row, ['section' => 'connections']));
 		}
 
+		return $this->encodeCsv(rows: $rows);
+	}//end csv()
+
+	/**
+	 * Encode rows as CSV text behind a UTF-8 byte order mark, so spreadsheets read the accents.
+	 *
+	 * @param array<int, array<int, string>> $rows The header and data rows.
+	 *
+	 * @return string The CSV.
+	 */
+	private function encodeCsv(array $rows): string {
 		$handle = fopen('php://temp', 'r+');
 		foreach ($rows as $row) {
 			fputcsv($handle, $row, ',', '"', '');
@@ -536,7 +586,7 @@ class ConnectionHealthReportBuilder {
 		fclose($handle);
 
 		return "\xEF\xBB\xBF" . $csv;
-	}//end csv()
+	}//end encodeCsv()
 
 	/**
 	 * One CSV row in column order, every text cell formula-safe.

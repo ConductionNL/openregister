@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Service\Configuration\AppSettingsAccess;
 use OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar;
 use OCA\OpenRegister\Tests\Fixtures\Doriath\FakeApplicationService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -86,6 +87,7 @@ class DoriathApplicationRegistrarResolutionTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		if ($this->originalServer !== null) {
 			\OC::$server = $this->originalServer;
 		}
@@ -236,4 +238,51 @@ class DoriathApplicationRegistrarResolutionTest extends TestCase {
 		// Availability, the live-row check and the registration each asked once.
 		$this->assertSame(3, $registrar->calls);
 	}//end testAServiceGoneAfterTheAvailabilityCheckRegistersNothing()
+
+	/**
+	 * The credential app is enabled but no spelling of its ApplicationService
+	 * class loads: Doriath counts as absent, the container is never asked and
+	 * nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testNoLoadableServiceClassLeavesTheAppUnregistered(): void {
+		$asked = [];
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => str_ends_with((string)$args[0], '\\Service\\ApplicationService') === false && $real(...$args) === true
+		);
+		\OC::$server = new class($asked) extends \OC_FakeServer {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int, string> $asked The ids asked, by reference.
+			 */
+			public function __construct(private array &$asked) {
+			}//end __construct()
+
+			/**
+			 * Record the ask.
+			 *
+			 * @param string $id The service id.
+			 *
+			 * @return mixed Never served.
+			 */
+			public function get(string $id): mixed {
+				$this->asked[] = $id;
+				throw new RuntimeException('not expected');
+			}//end get()
+		};
+
+		$this->logger->expects($this->never())->method('warning');
+		$this->logger->expects($this->once())->method('debug')
+			->with($this->stringContains('Doriath unavailable'));
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('setValueString');
+
+		(new DoriathApplicationRegistrar($this->settings($appConfig)))->registerApplication(self::APP_ID, 'Spectr');
+
+		$this->assertSame([], $asked);
+	}//end testNoLoadableServiceClassLeavesTheAppUnregistered()
 }//end class

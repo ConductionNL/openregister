@@ -44,6 +44,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -86,12 +87,14 @@ class ExportHandlerDeclaredScopesTest extends TestCase {
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
 
 		$this->handler = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$this->createMock(MagicMapper::class),
-			$this->createMock(ConfigurationMapper::class),
-			$this->createMock(MappingMapper::class),
-			$this->createMock(LoggerInterface::class)
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $this->createMock(MagicMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
+			mappingMapper: $this->createMock(MappingMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

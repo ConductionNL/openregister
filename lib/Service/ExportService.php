@@ -82,6 +82,38 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class ExportService implements ObjectExporterInterface, TablePdfRendererInterface {
 
 	/**
+	 * Schema properties that never get a column of their own: the export writes them already.
+	 */
+	private const DEFAULT_HEADER_FIELDS = ['id', 'uuid', 'uri', 'register', 'schema', 'created', 'updated'];
+
+	/**
+	 * The `@self.<field>` metadata columns an admin's export carries, in column order.
+	 */
+	private const ADMIN_METADATA_FIELDS = [
+		'created',
+		'updated',
+		'deleted',
+		'locked',
+		'owner',
+		'organisation',
+		'application',
+		'folder',
+		'size',
+		'version',
+		'schemaVersion',
+		'uri',
+		'register',
+		'schema',
+		'name',
+		'description',
+		'validation',
+		'geo',
+		'retention',
+		'authorization',
+		'groups',
+	];
+
+	/**
 	 * Maximum number of objects a single PDF export may render.
 	 *
 	 * A PDF is laid out by an office server from an ODT holding every row,
@@ -676,25 +708,50 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
 	 */
 	private function pdfSummary(ExportRequest $request, ExportTable $table): string {
-		$html = '';
-		$filters = [];
-		foreach ($request->filters as $key => $value) {
-			if (is_scalar($value) === true && str_starts_with((string)$key, '_') === false) {
-				$filters[] = $key . ' = ' . (string)$value;
-			}
-		}
-
-		if ($filters !== []) {
-			$html .= '<p class="meta">Filters: ' . htmlspecialchars(implode('; ', $filters), ENT_QUOTES, 'UTF-8') . '</p>';
-		}
+		$html = $this->pdfFilterLine(filters: $request->filters);
 
 		$property = $this->pdfBreakdownProperty(headers: $table->headers);
 		if ($property === null || $table->objects === []) {
 			return $html;
 		}
 
+		return $html.$this->pdfBreakdownTable(property: $property, objects: $table->objects);
+	}//end pdfSummary()
+
+	/**
+	 * The "Filters:" line of a PDF report: its scalar, non-underscore filters, or nothing.
+	 *
+	 * @param array<array-key, mixed> $filters The export's filters.
+	 *
+	 * @return string
+	 */
+	private function pdfFilterLine(array $filters): string {
+		$lines = [];
+		foreach ($filters as $key => $value) {
+			if (is_scalar($value) === true && str_starts_with((string)$key, '_') === false) {
+				$lines[] = $key . ' = ' . (string)$value;
+			}
+		}
+
+		if ($lines === []) {
+			return '';
+		}
+
+		return '<p class="meta">Filters: ' . htmlspecialchars(implode('; ', $lines), ENT_QUOTES, 'UTF-8') . '</p>';
+	}//end pdfFilterLine()
+
+	/**
+	 * The breakdown table of a PDF report: per value of `$property`, its count and share,
+	 * most frequent first, and a total row.
+	 *
+	 * @param string             $property The property the objects are broken down by.
+	 * @param ObjectEntity[]     $objects  The exported objects, at least one.
+	 *
+	 * @return string
+	 */
+	private function pdfBreakdownTable(string $property, array $objects): string {
 		$counts = [];
-		foreach ($table->objects as $object) {
+		foreach ($objects as $object) {
 			$value = ($object->getObject()[$property] ?? null);
 			$label = '(none)';
 			if (is_scalar($value) === true && (string)$value !== '') {
@@ -705,8 +762,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		arsort($counts);
-		$total = count($table->objects);
-		$html .= '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
+		$total = count($objects);
+		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
 			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
 		foreach ($counts as $label => $count) {
 			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
@@ -714,7 +771,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
-	}//end pdfSummary()
+	}//end pdfBreakdownTable()
 
 	/**
 	 * The property a PDF report breaks the objects down by: the first breakdown
@@ -1420,114 +1477,95 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		// The export's explicit-reveal columns read masked, as on every other route.
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
-		// Start with id as the first column.
-		// Will contain the uuid.
-		$headers = [
-			'A' => 'id',
-		];
-
-		// Initialize column pointer before conditional usage.
-		$col = 'B';
-
-		// Add schema fields from the schema properties.
+		// The id column comes first and contains the uuid.
+		$names = ['id'];
 		if ($schema !== null) {
-			$properties = $schema->getProperties();
-
-			// Sort properties by their order in the schema.
-			foreach (array_keys($properties) as $fieldName) {
-				// Skip fields that are already in the default headers.
-				if (in_array($fieldName, ['id', 'uuid', 'uri', 'register', 'schema', 'created', 'updated']) === true) {
-					continue;
-				}
-
-				// Skip the personal-data properties an export asked to leave out (dossiq#5323).
-				if (in_array($fieldName, $leftOut, true) === true) {
-					continue;
-				}
-
-				// Skip properties that are hidden on collection views.
-				if (($properties[$fieldName]['hideOnCollection'] ?? false) === true) {
-					continue;
-				}
-
-				// Skip properties explicitly marked as not visible.
-				if (isset($properties[$fieldName]['visible']) === true
-					&& $properties[$fieldName]['visible'] === false
-				) {
-					continue;
-				}
-
-				// Skip properties restricted by authorization rules the current user doesn't satisfy.
-				// Uses PropertyRbacHandler (the single source of truth for property-level RBAC).
-				// Empty object array causes conditional match rules to fail-closed (safe default for headers).
-				if ($this->propertyRbacHandler->canReadProperty(
-					property: new SchemaProperty(schema: $schema, name: $fieldName),
-					request: new PropertyAccessRequest(object: [])
-				) === false
-				) {
-					continue;
-				}
-
-				// Translatable property: emit one column per configured
-				// language so the CSV round-trips through TranslationCsvCodec.
-				// Falls back to ['nl', 'en'] when the register isn't
-				// resolvable (org-wide minimum per CLAUDE.md memory).
-				if (($properties[$fieldName]['translatable'] ?? false) === true) {
-					$languages = $this->resolveExportLanguages();
-					foreach ($languages as $long) {
-						$headers[$col] = $fieldName . '_' . $long;
-						$col++;
-					}
-
-					continue;
-				}
-
-				// Always use the property key as the header to ensure consistent data access.
-				$headers[$col] = $fieldName;
-				$col++;
-
-				// Insert companion _name column if this property contains UUID references.
-				if ($this->isRelationProperty(property: $properties[$fieldName]) === true) {
-					$headers[$col] = '_' . $fieldName;
-					$col++;
-				}
-			}//end foreach
-		}//end if
+			$names = array_merge($names, $this->schemaColumns(schema: $schema, leftOut: $leftOut));
+		}
 
 		// REQUIREMENT: Add @self metadata fields only if user is admin.
 		if ($this->isUserAdmin(user: $currentUser) === true) {
-			$metadataFields = [
-				'created',
-				'updated',
-				'deleted',
-				'locked',
-				'owner',
-				'organisation',
-				'application',
-				'folder',
-				'size',
-				'version',
-				'schemaVersion',
-				'uri',
-				'register',
-				'schema',
-				'name',
-				'description',
-				'validation',
-				'geo',
-				'retention',
-				'authorization',
-				'groups',
-			];
-
-			foreach ($metadataFields as $field) {
-				$headers[$col] = '@self.' . $field;
-				$col++;
+			foreach (self::ADMIN_METADATA_FIELDS as $field) {
+				$names[] = '@self.'.$field;
 			}
-		}//end if
+		}
+
+		// Columns are keyed by spreadsheet letter: A, B, ..., Z, AA, ...
+		$headers = [];
+		$col     = 'A';
+		foreach ($names as $name) {
+			$headers[$col] = $name;
+			$col++;
+		}
 
 		return $headers;
 	}//end getHeaders()
+
+	/**
+	 * The export columns of a schema's properties, in schema order.
+	 *
+	 * A translatable property gets one column per export language, so the CSV round-trips
+	 * through TranslationCsvCodec; a relation property gets a companion `_<name>` column
+	 * that carries the names resolved from its UUIDs.
+	 *
+	 * @param Schema             $schema  The schema to export
+	 * @param array<int, string> $leftOut The property names left out as personal data.
+	 *
+	 * @return string[]
+	 */
+	private function schemaColumns(Schema $schema, array $leftOut): array {
+		$properties = $schema->getProperties();
+		$columns    = [];
+		foreach ($properties as $fieldName => $property) {
+			// The default headers and the personal-data properties left out (dossiq#5323).
+			if (in_array($fieldName, self::DEFAULT_HEADER_FIELDS, true) === true
+				|| in_array($fieldName, $leftOut, true) === true
+				|| $this->isVisibleProperty(schema: $schema, fieldName: $fieldName, property: $property) === false
+			) {
+				continue;
+			}
+
+			if (($property['translatable'] ?? false) === true) {
+				foreach ($this->resolveExportLanguages() as $long) {
+					$columns[] = $fieldName.'_'.$long;
+				}
+
+				continue;
+			}
+
+			// Always use the property key as the header to ensure consistent data access.
+			$columns[] = $fieldName;
+			if ($this->isRelationProperty(property: $property) === true) {
+				$columns[] = '_'.$fieldName;
+			}
+		}//end foreach
+
+		return $columns;
+	}//end schemaColumns()
+
+	/**
+	 * Whether a schema property is visible in an export to the current user.
+	 *
+	 * Hidden: properties hidden on collection views or marked not visible, and properties
+	 * the current user may not read. Property RBAC is checked against an empty object, so
+	 * conditional match rules fail closed (the safe default for headers).
+	 *
+	 * @param Schema               $schema    The schema the property belongs to
+	 * @param string               $fieldName The property name
+	 * @param array<string, mixed> $property  The property definition
+	 *
+	 * @return bool
+	 */
+	private function isVisibleProperty(Schema $schema, string $fieldName, array $property): bool {
+		if (($property['hideOnCollection'] ?? false) === true || ($property['visible'] ?? true) === false) {
+			return false;
+		}
+
+		return $this->propertyRbacHandler->canReadProperty(
+			property: new SchemaProperty(schema: $schema, name: $fieldName),
+			request: new PropertyAccessRequest(object: [])
+		);
+	}//end isVisibleProperty()
 
 	/**
 	 * Get value from object for given header
@@ -1546,51 +1584,71 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private function getObjectValue(ObjectEntity $object, string $header): ?string {
 		// Metadata headers: `@self.<field>`, and the legacy `_<field>`.
 		foreach (['@self.', '_'] as $prefix) {
-			if (str_starts_with(haystack: $header, needle: $prefix) === false) {
-				continue;
+			if (str_starts_with(haystack: $header, needle: $prefix) === true) {
+				return $this->metadataValue(object: $object, field: substr(string: $header, offset: strlen($prefix)));
 			}
-
-			$value = $object->getObjectArray()[substr(string: $header, offset: strlen($prefix))] ?? null;
-			if (is_string($value) === false
-				|| str_contains(haystack: $value, needle: 'T') === false
-				|| str_contains(haystack: $value, needle: 'Z') === false
-			) {
-				return $this->convertValueToString(value: $value);
-			}
-
-			// An ISO 8601 timestamp is written as `Y-m-d H:i:s`.
-			try {
-				return (new DateTime($value))->format('Y-m-d H:i:s');
-			} catch (Exception $e) {
-				return $value;
-			}
-		}//end foreach
-
-		// Handle regular fields.
-		switch ($header) {
-			case 'id':
-				// Return uuid for id column.
-				return $object->getUuid();
-			default:
-				// Get value from object data and convert to string.
-				$objectData = $object->getObject();
-
-				// Translatable `field_lang` column — extract the
-				// language-keyed slot from the JSONB property
-				// (register-i18n Phase 3 wire-in).
-				$longValue = $this->extractLanguageSlot(objectData: $objectData, header: $header);
-				if ($longValue !== null) {
-					return $longValue;
-				}
-
-				$value = $objectData[$header] ?? null;
-				if (isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '') {
-					return ExplicitReveal::mask(value: $value);
-				}
-
-				return $this->convertValueToString(value: $value);
 		}
+
+		// The id column carries the uuid.
+		if ($header === 'id') {
+			return $object->getUuid();
+		}
+
+		return $this->propertyValue(object: $object, header: $header);
 	}//end getObjectValue()
+
+	/**
+	 * The export value of an object's metadata field; an ISO 8601 timestamp is written as
+	 * `Y-m-d H:i:s`.
+	 *
+	 * @param ObjectEntity $object The object to get the value from
+	 * @param string       $field  The metadata field
+	 *
+	 * @return string|null
+	 */
+	private function metadataValue(ObjectEntity $object, string $field): ?string {
+		$value = $object->getObjectArray()[$field] ?? null;
+		if (is_string($value) === false
+			|| str_contains(haystack: $value, needle: 'T') === false
+			|| str_contains(haystack: $value, needle: 'Z') === false
+		) {
+			return $this->convertValueToString(value: $value);
+		}
+
+		try {
+			return (new DateTime($value))->format('Y-m-d H:i:s');
+		} catch (Exception $e) {
+			return $value;
+		}
+	}//end metadataValue()
+
+	/**
+	 * The export value of an object's property column.
+	 *
+	 * A translatable `field_lang` column reads the language-keyed slot of the property
+	 * (register-i18n Phase 3); an explicit-reveal column reads masked.
+	 *
+	 * @param ObjectEntity $object The object to get the value from
+	 * @param string       $header The property column
+	 *
+	 * @return string|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
+	 */
+	private function propertyValue(ObjectEntity $object, string $header): ?string {
+		$objectData = $object->getObject();
+		$longValue  = $this->extractLanguageSlot(objectData: $objectData, header: $header);
+		if ($longValue !== null) {
+			return $longValue;
+		}
+
+		$value = $objectData[$header] ?? null;
+		if (isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '') {
+			return ExplicitReveal::mask(value: $value);
+		}
+
+		return $this->convertValueToString(value: $value);
+	}//end propertyValue()
 
 	/**
 	 * Resolve the language list to use for translatable column emission.
