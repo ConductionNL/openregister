@@ -159,9 +159,9 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	/**
 	 * Close a batch; the outermost one writes every held evaluation, in order.
 	 *
-	 * Each evaluation is written exactly as record() writes it outside a batch:
-	 * the same summary throttle, the same detail row. Only the summary reads
-	 * are combined.
+	 * Each evaluation is written as record() writes it outside a batch: the
+	 * same summary throttle, the same detail row. The summary reads are one
+	 * query, and the detail rows one multi-row insert.
 	 *
 	 * @return void
 	 *
@@ -180,7 +180,34 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 		foreach ($held as $entry) {
 			$this->recordHeld(run: $entry['run'], trace: $entry['trace'], known: $known);
 		}
+
+		if ($this->detailEnabled() === true) {
+			$this->recordDetails(held: $held);
+		}
 	}//end endBatch()
+
+	/**
+	 * Write the detail rows of a batch in one go; when that fails, row by row as record() does.
+	 *
+	 * @param array<int, array{run: RuleRun, trace: RuleTrace}> $held The batch's evaluations.
+	 *
+	 * @return void
+	 */
+	private function recordDetails(array $held): void {
+		$runs = [];
+		foreach ($held as $entry) {
+			$runs[] = $this->detailRow(run: $entry['run'], trace: $entry['trace']);
+		}
+
+		try {
+			$this->stores->runs->insertAll(runs: $runs);
+		} catch (Throwable $e) {
+			$this->warn(what: 'write ' . count($runs) . ' run rows at once, writing them one by one', failure: $e);
+			foreach ($held as $entry) {
+				$this->recordDetail(run: $entry['run'], trace: $entry['trace']);
+			}
+		}
+	}//end recordDetails()
 
 	/**
 	 * The stored summaries of the held evaluations' rules, or null when they could not be read.
@@ -204,9 +231,9 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	}//end knownSummaries()
 
 	/**
-	 * Write one held evaluation: its summary onto the one read for the batch, then its detail row.
+	 * Write one held evaluation's summary onto the one read for the batch.
 	 *
-	 * Without a batch read (null) the summary is written as record() writes it.
+	 * Without a batch read (null) it is read and written per rule, as record() does.
 	 *
 	 * @param RuleRun    $run   The run row.
 	 * @param RuleTrace  $trace The verdict.
@@ -216,7 +243,7 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 */
 	private function recordHeld(RuleRun $run, RuleTrace $trace, ?array &$known): void {
 		if ($known === null) {
-			$this->recordRun(run: $run, trace: $trace);
+			$this->recordSummary(run: $run, trace: $trace);
 			return;
 		}
 
@@ -231,10 +258,6 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 			// The stored state is unknown now: the rest of the batch reads per rule, as record() does.
 			$known = null;
 			$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
-		}
-
-		if ($this->detailEnabled() === true) {
-			$this->recordDetail(run: $run, trace: $trace);
 		}
 	}//end recordHeld()
 
@@ -316,17 +339,29 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 */
 	private function recordDetail(RuleRun $run, RuleTrace $trace): void {
 		try {
-			$run->setVerdict($trace->getVerdict());
-			$run->setOperand($this->cut(value: $trace->getOperand()));
-			$run->setOperandValue($this->cut(value: $trace->getOperandValue()));
-			$run->setMessage($trace->getMessage());
-			$run->setActor($this->userSession->getUser()?->getUID());
-
-			$this->stores->runs->insert($run);
+			$this->stores->runs->insert($this->detailRow(run: $run, trace: $trace));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write a run row for rule ' . $run->getRuleId(), failure: $e);
 		}
 	}//end recordDetail()
+
+	/**
+	 * The run row with the verdict, its deciding operand, the message and the actor filled in.
+	 *
+	 * @param RuleRun   $run   The run row.
+	 * @param RuleTrace $trace The verdict.
+	 *
+	 * @return RuleRun The same row.
+	 */
+	private function detailRow(RuleRun $run, RuleTrace $trace): RuleRun {
+		$run->setVerdict($trace->getVerdict());
+		$run->setOperand($this->cut(value: $trace->getOperand()));
+		$run->setOperandValue($this->cut(value: $trace->getOperandValue()));
+		$run->setMessage($trace->getMessage());
+		$run->setActor($this->userSession->getUser()?->getUID());
+
+		return $run;
+	}//end detailRow()
 
 	/**
 	 * Report a log write that failed, without letting it reach the save.

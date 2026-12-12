@@ -110,7 +110,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 			return $total;
 		});
 		$listing = ['query' => $query, 'params' => $params, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => new Register(), 'schemaEntity' => new Schema()]];
-		$this->compare(key: 'paging ' . $this->dataName(), actual: $this->call('paginateMagicResults', [$listing]));
+		$this->compare(key: 'paging ' . $this->dataName(), actual: $this->call('paginateMagicResults', [$listing, PHP_INT_MAX]));
 	}
 
 	#[DataProvider('hintCases')]
