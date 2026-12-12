@@ -68,7 +68,7 @@ final class RuleRunMapperInsertAllTest extends TestCase {
 	 *
 	 * @return RuleRun
 	 */
-	private static function run(string $ruleId): RuleRun {
+	private static function runRow(string $ruleId): RuleRun {
 		$run = new RuleRun();
 		$run->setRuleId($ruleId);
 		$run->setSchemaSlug('zaak');
@@ -79,7 +79,7 @@ final class RuleRunMapperInsertAllTest extends TestCase {
 		$run->setCreated(new DateTime('2026-12-12T10:00:00+00:00'));
 
 		return $run;
-	}//end run()
+	}//end runRow()
 
 	/**
 	 * Two rows are one INSERT with two value tuples, in order, with the created column typed as a datetime.
@@ -87,7 +87,7 @@ final class RuleRunMapperInsertAllTest extends TestCase {
 	 * @return void
 	 */
 	public function testRowsGoInAsOneStatement(): void {
-		(new RuleRunMapper($this->db(IDBConnection::PLATFORM_POSTGRES)))->insertAll([self::run('a'), self::run('b')]);
+		(new RuleRunMapper($this->db(IDBConnection::PLATFORM_POSTGRES)))->insertAll([self::runRow('a'), self::runRow('b')]);
 
 		$this->assertCount(1, $this->statements);
 		[$sql, $params, $types] = $this->statements[0];
@@ -115,7 +115,7 @@ final class RuleRunMapperInsertAllTest extends TestCase {
 
 		$runs = [];
 		for ($i = 0; $i < (RuleRunMapper::INSERT_BATCH + 1); $i++) {
-			$runs[] = self::run('r' . $i);
+			$runs[] = self::runRow('r' . $i);
 		}
 
 		$mapper->insertAll($runs);
@@ -136,7 +136,7 @@ final class RuleRunMapperInsertAllTest extends TestCase {
 			->getMock();
 		$mapper->expects($this->exactly(2))->method('insert')->willReturnArgument(0);
 
-		$mapper->insertAll([self::run('a'), self::run('b')]);
+		$mapper->insertAll([self::runRow('a'), self::runRow('b')]);
 
 		$this->assertSame([], $this->statements);
 	}//end testOracleInsertsRowByRow()
