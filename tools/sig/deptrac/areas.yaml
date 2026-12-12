@@ -5398,6 +5398,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Anonymisation/DetectorEvaluationStore[.]php$'
         - type: directory
+          value: 'lib/Service/Anonymisation/DetectorMeasurement[.]php$'
+        - type: directory
           value: 'lib/Service/Anonymisation/DetectorRecord[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/DetectorVersion[.]php$'

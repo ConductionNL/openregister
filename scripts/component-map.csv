@@ -5778,3 +5778,4 @@ Service/File/ChunkedUploadStorage.php,,Service,,,,,Files
 Service/File/ChunkedUploadOutput.php,,Service,,,,,Files
 Search/Service/Quality/DedupRunSources.php,,Search,,,,,Search
 Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
+Service/Anonymisation/DetectorMeasurement.php,,Service,,,,,Compliance
