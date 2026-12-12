@@ -232,4 +232,35 @@ class OdtSanitizerTest extends TestCase {
 			. '<meta:user-defined meta:name="Score" meta:value-type="float">42.5</meta:user-defined>'
 			. '</office:meta></office:document-meta>';
 	}//end meta()
+
+	/**
+	 * A content part that cannot be read (here: encrypted inside the zip) is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableContentPartIsLeftAlone(): void {
+		$path = tempnam(sys_get_temp_dir(), 'odt') . '.odt';
+		$this->tempFiles[] = $path;
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+		$zip->addFromString('mimetype', 'application/vnd.oasis.opendocument.text');
+		$zip->addFromString('content.xml', '<office:document-content/>');
+		if ($zip->setEncryptionName('content.xml', ZipArchive::EM_AES_256, 'geheim') === false) {
+			$this->markTestSkipped('libzip without AES encryption support.');
+		}
+
+		$zip->close();
+
+		$report = $this->sanitizer->sanitize($path, $path);
+
+		$this->assertSame(0, $report->commentsRemoved);
+		$this->assertSame(0, $report->hyperlinksFlattened);
+		$this->assertSame(0, $report->fieldCodesStripped);
+		$zip = new ZipArchive();
+		$zip->open($path);
+		$this->assertFalse($zip->getFromName('content.xml'));
+		$zip->setPassword('geheim');
+		$this->assertSame('<office:document-content/>', $zip->getFromName('content.xml'));
+		$zip->close();
+	}//end testAnUnreadableContentPartIsLeftAlone()
 }//end class
