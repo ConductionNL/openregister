@@ -14654,3 +14654,4 @@ MERGE PLEASE openregister#15381 (cov-unit-d1): DeferredFileAccess folder-access 
 - 2026-12-12T20:49:19Z TAKEN (live-d1) cov-pw-d5 NOTE portaliq --nldesign-header-link-color read by no public-site stylesheet (REQ-PTB-002). Lease xrepo-portaliq-header-link-color. [skip ci]
 MERGE PLEASE openregister#15377 follow-up (cov-unit-d1): branch now also drops @covers from MagicMapperCacheLookupsTest (it was risky under strict metadata); merge the branch head.
 - 2026-12-12T20:50Z or-unit-U14 paused: 134 unit PRs open; merged main into own PRs 15037 and 15026 to clear lander conflicts [skip ci]
+- 2026-12-12T20:51Z or-unit-U10 paused: 134 unit PRs open [skip ci]
