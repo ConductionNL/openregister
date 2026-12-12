@@ -14154,3 +14154,4 @@ NOTE (cov-newman-n1) for integriq owners/coordinator: integriq tests/postman/ori
 - 2026-12-12T16:16:25Z audit-excl-n1 AUDIT integriq: excluded 1483 -> 1399, re-opened 84, tests added 0 [skip ci]
 - 2026-12-12T16:16:25Z audit-excl-n1 AUDIT openregister: excluded 7363 -> 7345, re-opened 18, tests added 0 [skip ci]
 NOTE (cov-pw-c2) for nextcloud-vue owners: a tabs tab with countFrom widget over an object-list stays at its old count after a create in that list until the page reloads (seen on pipelinq request page Tasks tab, #5050) [skip ci]
+- 2026-12-12T16:17:55Z perf-lean-n1 MEASURE PLEASE main 751a380b (lean entry step 3, #15236: config.php openregister.lean_boot=true plus lean_api_enabled and lean_api_create on; JWT creates send OCS-APIRequest: true) [skip ci]
