@@ -634,8 +634,7 @@ class QueryHandler implements QueryHandlerInterface {
 				ids: self::widenedIds(scope: $scope),
 				termGroups: $run->termGroups
 			),
-			_rbac: $scope['rbac'],
-			_multitenancy: $scope['multitenancy']
+			access: new AccessFlags(rbac: $scope['rbac'], multitenancy: $scope['multitenancy'])
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];

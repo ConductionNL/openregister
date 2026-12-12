@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowProgressTaskReads::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
 class FlowProgressServiceTailTest extends TestCase {
@@ -62,7 +64,7 @@ class FlowProgressServiceTailTest extends TestCase {
 			temporal: new TaskTemporalProjection()
 		);
 
-		$report = $service->forFlow(flow: $flow, from: new DateTime('2026-08-01T00:00:00+00:00'), to: new DateTime('2026-10-30T00:00:00+00:00'));
+		$report = $service->forFlow(flow: $flow, period: new FlowProgressPeriod(from: '2026-08-01T00:00:00+00:00', to: '2026-10-30T00:00:00+00:00', now: new DateTime('2026-10-30T00:00:00+00:00')));
 
 		$this->assertSame(['check-docs'], array_column($report['steps'], 'nodeId'));
 		$this->assertSame('check-docs', $report['steps'][0]['name']);

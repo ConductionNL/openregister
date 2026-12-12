@@ -2979,6 +2979,7 @@ Service/Object/CascadeDeleteOrigin.php,20,Service,Service,Service/Object/Cascade
 Service/Object/CascadeTarget.php,19,Service,Service,Service/Object/CascadeTarget.php,0,,Core
 Service/Object/CascadingHandler.php,160,Service,Service,Service/Object/CascadingHandler.php,0,,Core
 Service/Object/ConflictReport.php,122,Service,Service,Service/Object/ConflictReport.php,0,,Core
+Service/Object/ContentSearchCall.php,,Service,,,,,Core
 Service/Object/ContentSearchHandler.php,267,Service,Service,Service/Object/ContentSearchHandler.php,0,,Core
 Service/Object/CorrectionService.php,129,Service,Compliance,Compliance/Service/Object/CorrectionService.php,0,,Compliance
 Service/Object/DataManipulationHandler.php,14,Service,Service,Service/Object/DataManipulationHandler.php,0,,Core

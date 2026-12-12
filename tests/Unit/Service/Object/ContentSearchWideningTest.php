@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,7 @@ class ContentSearchWideningTest extends TestCase {
 		$metadata->setUuid('meta-1');
 		$widening = new ContentSearchWidening(query: ['_search' => 'tax'], page: new MetadataArmPage(results: [$metadata], total: 1, limit: 10));
 
-		$result = $handler->widen($widening, false, false);
+		$result = $handler->widen($widening, new AccessFlags(rbac: false, multitenancy: false));
 
 		$this->assertSame([$metadata, $owner], $result['results']);
 		$this->assertSame(2, $result['total']);
