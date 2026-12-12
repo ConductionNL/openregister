@@ -107,31 +107,11 @@ class ConfigurationBundleService {
 	): ConfigurationBinding {
 		$bundle = trim($bundle);
 		$subject = trim($subject);
+		self::requireNamed(bundle: $bundle, subject: $subject);
 
-		if ($bundle === '' || $subject === '') {
-			throw new DeploymentRefusedException(
-				reason: DeploymentRefusedException::REASON_INVALID,
-				message: 'a binding needs a bundle and a subject',
-				refusals: [],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		$existing = $this->bindings->findBySubject(subject: $subject);
-		if ($existing !== null && $existing->getBundle() === $bundle) {
-			return $existing;
-		}
-
+		$existing = $this->existingBinding(subject: $subject, bundle: $bundle);
 		if ($existing !== null) {
-			throw new DeploymentRefusedException(
-				reason: DeploymentRefusedException::REASON_STATE,
-				message: sprintf(
-					'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
-					$subject,
-					(string)$existing->getBundle(),
-					$bundle
-				)
-			);
+			return $existing;
 		}
 
 		return $this->bindings->createFromArray(
@@ -144,6 +124,56 @@ class ConfigurationBundleService {
 		);
 
 	}//end bind()
+
+	/**
+	 * Refuse a binding that names no bundle or no subject.
+	 *
+	 * @param string $bundle  The trimmed bundle name.
+	 * @param string $subject The trimmed subject.
+	 *
+	 * @return void
+	 *
+	 * @throws DeploymentRefusedException When either is empty.
+	 */
+	private static function requireNamed(string $bundle, string $subject): void {
+		if ($bundle !== '' && $subject !== '') {
+			return;
+		}
+
+		throw new DeploymentRefusedException(
+			reason: DeploymentRefusedException::REASON_INVALID,
+			message: 'a binding needs a bundle and a subject',
+			refusals: [],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end requireNamed()
+
+	/**
+	 * The subject's binding when it already follows this bundle.
+	 *
+	 * @param string $subject The subject.
+	 * @param string $bundle  The bundle it is to follow.
+	 *
+	 * @return ConfigurationBinding|null The binding, or null when the subject follows no bundle.
+	 *
+	 * @throws DeploymentRefusedException When the subject follows another bundle.
+	 */
+	private function existingBinding(string $subject, string $bundle): ?ConfigurationBinding {
+		$existing = $this->bindings->findBySubject(subject: $subject);
+		if ($existing === null || $existing->getBundle() === $bundle) {
+			return $existing;
+		}
+
+		throw new DeploymentRefusedException(
+			reason: DeploymentRefusedException::REASON_STATE,
+			message: sprintf(
+				'"%s" already follows the bundle "%s"; unbind it before binding it to "%s"',
+				$subject,
+				(string)$existing->getBundle(),
+				$bundle
+			)
+		);
+	}//end existingBinding()
 
 	/**
 	 * Stop a subject following a bundle.
@@ -251,8 +281,22 @@ class ConfigurationBundleService {
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function listBundles(): array {
-		$names = [];
+		$bundles = [];
+		foreach ($this->bundleNames() as $name) {
+			$bundles[] = $this->bundleSummary(name: $name);
+		}
 
+		return $bundles;
+
+	}//end listBundles()
+
+	/**
+	 * The name of every bundle something references, binding or value.
+	 *
+	 * @return array<int, string> The names, in first-referenced order.
+	 */
+	private function bundleNames(): array {
+		$names = [];
 		foreach ($this->bindings->findAllBindings() as $binding) {
 			$names[(string)$binding->getBundle()] = true;
 		}
@@ -266,22 +310,26 @@ class ConfigurationBundleService {
 		// a bundle nobody can open in front of an operator.
 		unset($names['']);
 
-		$bundles = [];
-		foreach (array_keys($names) as $name) {
-			$carried = $this->valuesOf(bundle: $name);
-			$bound = $this->bindingsOf(bundle: $name);
+		return array_keys($names);
+	}//end bundleNames()
 
-			$bundles[] = [
-				'name' => $name,
-				'keys' => array_keys($carried),
-				'subjects' => count($bound),
-				'overriding' => count(array_filter($bound, static fn (array $entry): bool => $entry['overriding'])),
-			];
-		}
+	/**
+	 * One bundle's listing entry: what it carries and who follows it.
+	 *
+	 * @param string $name The bundle name.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function bundleSummary(string $name): array {
+		$bound = $this->bindingsOf(bundle: $name);
 
-		return $bundles;
-
-	}//end listBundles()
+		return [
+			'name' => $name,
+			'keys' => array_keys($this->valuesOf(bundle: $name)),
+			'subjects' => count($bound),
+			'overriding' => count(array_filter($bound, static fn (array $entry): bool => $entry['overriding'])),
+		];
+	}//end bundleSummary()
 
 	/**
 	 * Copy a matrix from one address onto another, as drafts.
@@ -314,31 +362,39 @@ class ConfigurationBundleService {
 
 		$rows = $this->values->findAtLayer(layer: $layer, layerRef: $fromRef, prefix: $prefix);
 		if ($rows === []) {
-			throw new DeploymentRefusedException(
-				reason: DeploymentRefusedException::REASON_EMPTY,
-				message: sprintf('"%s" holds no value under "%s", so there is nothing to copy', $fromRef, $prefix),
-				refusals: [],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			throw self::nothingToCopy(fromRef: $fromRef, prefix: $prefix);
 		}
 
 		$copied = [];
 		foreach ($rows as $row) {
-			$configKey = (string)$row->getConfigKey();
+			$address = new ConfigurationAddress(layer: $layer, layerRef: $toRef, configKey: (string)$row->getConfigKey());
 			$this->drafts->draftValue(
-				target: new ConfigurationDraftTarget(
-					setUuid: $setUuid,
-					address: new ConfigurationAddress(layer: $layer, layerRef: $toRef, configKey: $configKey)
-				),
+				target: new ConfigurationDraftTarget(setUuid: $setUuid, address: $address),
 				value: $row->readValue()
 			);
-
-			$copied[] = ['key' => $configKey, 'layer' => $layer, 'layerRef' => $toRef];
+			$copied[] = ['key' => $address->configKey, 'layer' => $layer, 'layerRef' => $toRef];
 		}
 
 		return $copied;
 
 	}//end copyMatrix()
+
+	/**
+	 * The refusal of a copy whose source holds nothing under the prefix.
+	 *
+	 * @param string $fromRef The source reference.
+	 * @param string $prefix  The key prefix.
+	 *
+	 * @return DeploymentRefusedException The refusal to throw.
+	 */
+	private static function nothingToCopy(string $fromRef, string $prefix): DeploymentRefusedException {
+		return new DeploymentRefusedException(
+			reason: DeploymentRefusedException::REASON_EMPTY,
+			message: sprintf('"%s" holds no value under "%s", so there is nothing to copy', $fromRef, $prefix),
+			refusals: [],
+			statusCode: Http::STATUS_NOT_FOUND
+		);
+	}//end nothingToCopy()
 
 	/**
 	 * Refuse a copy that cannot be addressed.
@@ -386,6 +442,18 @@ class ConfigurationBundleService {
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function copyRefusal(string $prefix, string $fromRef, string $toRef, string $layer): ?string {
+		return (self::layerRefusal(layer: $layer) ?? self::addressRefusal(prefix: $prefix, fromRef: $fromRef, toRef: $toRef));
+
+	}//end copyRefusal()
+
+	/**
+	 * Why a copy cannot happen at this layer, when it cannot.
+	 *
+	 * @param string $layer The layer.
+	 *
+	 * @return string|null The reason, or null when the layer addresses subjects or bundles.
+	 */
+	private static function layerRefusal(string $layer): ?string {
 		if (ConfigurationLayer::isKnown($layer) === false) {
 			return sprintf('unknown layer "%s"', $layer);
 		}
@@ -394,6 +462,19 @@ class ConfigurationBundleService {
 			return 'a matrix is copied between two subjects or bundles, and the instance layer has neither';
 		}
 
+		return null;
+	}//end layerRefusal()
+
+	/**
+	 * Why a copy's prefix, source or target cannot be addressed, when they cannot.
+	 *
+	 * @param string $prefix  The key prefix.
+	 * @param string $fromRef The source reference.
+	 * @param string $toRef   The target reference.
+	 *
+	 * @return string|null The reason, or null when the copy is addressable.
+	 */
+	private static function addressRefusal(string $prefix, string $fromRef, string $toRef): ?string {
 		// Without a prefix ending in a dot, "permission" would also match
 		// "permissions_legacy", and a copy that takes more than it was asked
 		// for is a copy nobody can review against what they asked.
@@ -410,8 +491,7 @@ class ConfigurationBundleService {
 		}
 
 		return null;
-
-	}//end copyRefusal()
+	}//end addressRefusal()
 
 	/**
 	 * Which of a bundle's keys one subject answers for itself.
