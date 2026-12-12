@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "A(z) \"%s\" csak nem üres neveket tartalmazhat.",
         "An object trigger must name an \"event\" — one of: %s": "Egy objektum-eseményindítónak meg kell adnia egy \"event\" értéket — a következők egyikét: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Ismeretlen eseményindító-esemény: \"%s\". A motor ezeket váltja ki: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Egy objektum-eseményindító hatóköre pontosan egy \"property\" és egy skaláris \"value\" értéket ad meg, például {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Egy objektum-eseményindító hatóköre pontosan egy \"property\" és egy skaláris \"value\" értéket ad meg, például {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Érvénytelen \"visibility\" érték — a következők egyike várható: %s",
+        "Invalid chartType — expected one of: %s": "Érvénytelen \"chartType\" érték — a következők egyike várható: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "A _cursor UUID szerint lapoz, és nem kombinálható ezzel: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

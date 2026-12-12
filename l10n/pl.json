@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" może zawierać tylko niepuste nazwy.",
         "An object trigger must name an \"event\" — one of: %s": "Wyzwalacz obiektu musi wskazywać \"event\" — jedno z: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Nieznane zdarzenie wyzwalacza \"%s\". Silnik emituje: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Zakres wyzwalacza obiektu wskazuje jedną \"property\" i jedną skalarną \"value\", na przykład {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Zakres wyzwalacza obiektu wskazuje jedną \"property\" i jedną skalarną \"value\", na przykład {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Nieprawidłowa wartość \"visibility\" — oczekiwano jednej z: %s",
+        "Invalid chartType — expected one of: %s": "Nieprawidłowa wartość \"chartType\" — oczekiwano jednej z: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor stronicuje według UUID i nie można go łączyć z %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

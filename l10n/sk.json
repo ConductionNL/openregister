@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" smie obsahovať iba neprázdne názvy.",
         "An object trigger must name an \"event\" — one of: %s": "Spúšťač objektu musí uvádzať \"event\" — jednu z: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Neznáma udalosť spúšťača \"%s\". Engine vyvoláva: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Rozsah spúšťača objektu uvádza jednu \"property\" a jednu skalárnu \"value\", napríklad {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Rozsah spúšťača objektu uvádza jednu \"property\" a jednu skalárnu \"value\", napríklad {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Neplatná hodnota \"visibility\" — očakávaná jedna z: %s",
+        "Invalid chartType — expected one of: %s": "Neplatná hodnota \"chartType\" — očakávaná jedna z: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor stránkuje podľa UUID a nemožno ho kombinovať s %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

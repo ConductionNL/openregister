@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" må kun indeholde navne, der ikke er tomme.",
         "An object trigger must name an \"event\" — one of: %s": "En objektudløser skal angive en \"event\" — en af: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Ukendt udløserhændelse \"%s\". Motoren udsender: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Et omfang for en objektudløser angiver én \"property\" og én skalar \"value\", for eksempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Et omfang for en objektudløser angiver én \"property\" og én skalar \"value\", for eksempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ugyldig \"visibility\" — forventede en af: %s",
+        "Invalid chartType — expected one of: %s": "Ugyldig \"chartType\" — forventede en af: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginerer efter UUID og kan ikke kombineres med %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

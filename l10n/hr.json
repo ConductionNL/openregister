@@ -4329,7 +4329,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" smije sadržavati samo neprazne nazive.",
         "An object trigger must name an \"event\" — one of: %s": "Okidač objekta mora navesti \"event\" — jedan od: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Nepoznat događaj okidača \"%s\". Mehanizam pokreće: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Opseg okidača objekta navodi jedno \"property\" i jednu skalarnu \"value\", na primjer {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Opseg okidača objekta navodi jedno \"property\" i jednu skalarnu \"value\", na primjer {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Nevažeća vrijednost \"visibility\" — očekivana jedna od: %s",
+        "Invalid chartType — expected one of: %s": "Nevažeća vrijednost \"chartType\" — očekivana jedna od: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor straniči prema UUID-u i ne može se kombinirati s %s"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

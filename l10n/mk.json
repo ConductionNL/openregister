@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" смее да содржи само непразни имиња.",
         "An object trigger must name an \"event\" — one of: %s": "Тригерот на објект мора да наведе \"event\" — едно од: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Непознат настан на тригер \"%s\". Моторот емитува: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Опсегот на тригер на објект наведува едно \"property\" и една скаларна \"value\", на пример {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Опсегот на тригер на објект наведува едно \"property\" и една скаларна \"value\", на пример {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Невалидна вредност \"visibility\" — се очекува една од: %s",
+        "Invalid chartType — expected one of: %s": "Невалидна вредност \"chartType\" — се очекува една од: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor пагинира според UUID и не може да се комбинира со %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

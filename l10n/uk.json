@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" може містити лише непорожні імена.",
         "An object trigger must name an \"event\" — one of: %s": "Тригер об’єкта повинен вказувати \"event\" — одну з: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Невідома подія тригера \"%s\". Рушій генерує: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Область тригера об’єкта вказує одну \"property\" та одне скалярне \"value\", наприклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Область тригера об’єкта вказує одну \"property\" та одне скалярне \"value\", наприклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Неприпустиме значення \"visibility\" — очікується одне з: %s",
+        "Invalid chartType — expected one of: %s": "Неприпустиме значення \"chartType\" — очікується одне з: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor розбиває на сторінки за UUID і не може поєднуватися з %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

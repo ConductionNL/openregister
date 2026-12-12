@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" sme vsebovati samo neprazna imena.",
         "An object trigger must name an \"event\" — one of: %s": "Sprožilec objekta mora navesti \"event\" — enega od: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Neznan dogodek sprožilca \"%s\". Pogon sproža: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Obseg sprožilca objekta navaja eno \"property\" in eno skalarno \"value\", na primer {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Obseg sprožilca objekta navaja eno \"property\" in eno skalarno \"value\", na primer {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Neveljavna vrednost \"visibility\" — pričakovana ena od: %s",
+        "Invalid chartType — expected one of: %s": "Neveljavna vrednost \"chartType\" — pričakovana ena od: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor straniči po UUID in ga ni mogoče kombinirati s %s"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

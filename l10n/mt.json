@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" jista' jkun fih biss ismijiet mhux vojta.",
         "An object trigger must name an \"event\" — one of: %s": "Trigger ta' oġġett għandu jsemmi \"event\" — wieħed minn: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Avveniment tat-trigger mhux magħruf \"%s\". Il-magna tniedi: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Il-kamp ta' trigger ta' oġġett isemmi \"property\" waħda u \"value\" skalari wieħed, pereżempju {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Il-kamp ta' trigger ta' oġġett isemmi \"property\" waħda u \"value\" skalari wieħed, pereżempju {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" invalida — kien mistenni wieħed minn: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" invalidu — kien mistenni wieħed minn: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor jippaġna skont l-UUID u ma jistax jingħaqad ma' %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {
