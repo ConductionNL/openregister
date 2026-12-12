@@ -4441,7 +4441,7 @@ Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
 Service/SharedSchemaUse.php,,Service,,,,,Configuration
-Service/ShippedRegister.php,,Service,,,,,Core
+Service/ShippedRegister.php,,Service,,,,,Kernel
 Service/SkosNodeReader.php,,Service,,,,,Configuration
 Service/SourceLanguageLookup.php,,Service,,,,,Core
 Service/StoredEvent.php,,Service,,,,,Integrations
@@ -5661,6 +5661,8 @@ Kernel/Contracts/Core/FacetResultCacheClearerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SchemaCacheHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectReadAccessInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectGrantResolverInterface.php,,Kernel,,,,,Core
+Service/Rbac/GrantRequest.php,,Service,,,,,Kernel
+Service/Rbac/GrantTerms.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ObjectListingInterface.php,,Kernel,,,,,Core
 Search/Controller/GeoController.php,,Search,,,,,Search
 Controller/Support/AdminGroupMembership.php,,Controller,,,,,Compliance

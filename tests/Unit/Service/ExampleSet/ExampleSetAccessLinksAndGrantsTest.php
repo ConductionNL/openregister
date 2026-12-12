@@ -159,6 +159,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			AccessLinkService::class    => $this->linkService(mapper: $mapper),
 			AccessLinkMintGuard::class  => $this->mintGuard(),
 			ObjectSharingService::class => $this->sharingService(session: $this->session),
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
 	}//end setUp()
@@ -888,6 +889,22 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 
 		return $guard;
 	}//end mintGuard()
+
+	/**
+	 * The Core grants port over the real sharing service, as ObjectGrants forwards grant() to it.
+	 *
+	 * @param ObjectSharingService $sharing The real sharing service.
+	 *
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface
+	 */
+	private function grantsPort(ObjectSharingService $sharing): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface {
+		$port = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class);
+		$port->method('grant')->willReturnCallback(
+			static fn (\OCA\OpenRegister\Db\ObjectEntity $object, \OCA\OpenRegister\Service\Rbac\GrantRequest $request): array => $sharing->grantWithTerms(object: $object, request: $request)
+		);
+
+		return $port;
+	}
 
 	/**
 	 * The real sharing service with the real grant guard: the owner (or an administrator) may share.
