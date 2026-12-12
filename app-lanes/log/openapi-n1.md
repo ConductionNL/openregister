@@ -1,0 +1,1 @@
+- 2026-12-12T12:13:15Z START versioniq-openapi branch app-lane/openapi-n1/versioniq-openapi (versioniq openapi.json was a 1-path stub since #992: extractor stopped; regenerated, 82 paths)
