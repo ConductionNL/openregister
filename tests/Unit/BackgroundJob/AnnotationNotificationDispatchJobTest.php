@@ -32,16 +32,21 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 	/** @var array<int, array{0: string, 1: string, 2: array}> */
 	private array $dispatched = [];
 
+	/** @var array<int, array{0: string, 1: array}> The trigger and the dispatched object's data. */
+	private array $dispatchedData = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
 		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 
-		$this->dispatched = [];
+		$this->dispatched     = [];
+		$this->dispatchedData = [];
 		$this->dispatcher->method('dispatch')->willReturnCallback(
 			function (ObjectEntity $object, string $trigger, array $context = []): void {
-				$this->dispatched[] = [(string)$object->getUuid(), $trigger, $context];
+				$this->dispatched[]     = [(string)$object->getUuid(), $trigger, $context];
+				$this->dispatchedData[] = [$trigger, $object->getObject()];
 			}
 		);
 
@@ -187,6 +192,28 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 			],
 			$this->dispatched
 		);
+	}
+
+	public function testUpdatedEntryDispatchesTheObjectAsThatUpdateLeftIt(): void {
+		// Two reassignments queued before the job ran: the live row already
+		// holds the second assignee. The first entry's recipients and subject
+		// read the dispatched object's data, so it must carry the first.
+		$live = $this->liveObject('u1', ['assignedTo' => 'bob']);
+		$this->resolver->method('resolve')->willReturn($live);
+		$this->runJob([
+			[
+				'uuid' => 'u1',
+				'register' => 'r',
+				'schema' => 's',
+				'trigger' => 'updated',
+				'oldData' => ['assignedTo' => null],
+				'changes' => ['set' => ['assignedTo' => 'alice'], 'unset' => []],
+			],
+		]);
+
+		$assignees = array_map(static fn (array $sent): array => [$sent[0], ($sent[1]['assignedTo'] ?? null)], $this->dispatchedData);
+		$this->assertSame([['updated', 'alice'], ['calculatedChange', 'alice']], $assignees);
+		$this->assertSame('bob', $live->getObject()['assignedTo'], 'the live row is not changed');
 	}
 
 	public function testUpdatedEntryWithoutSnapshotDispatchesPlainUpdatedOnly(): void {

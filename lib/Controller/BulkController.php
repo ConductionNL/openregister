@@ -52,6 +52,7 @@ use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
@@ -445,19 +446,10 @@ class BulkController extends Controller {
 		// still believes it deleted, and a constant `true` said exactly that:
 		// the live symptom of the filter bug was a 200 reading `success: true,
 		// requested_count: 1, deleted_count: 0` over an untouched object.
-		$message = 'Bulk delete operation completed successfully';
-		if (empty($skippedUuids) === false) {
-			$message = sprintf(
-				'Bulk delete completed with %d of %d objects refused; see skipped_reasons.',
-				count($skippedUuids),
-				count($uuids)
-			);
-		}
-
 		return new JSONResponse(
 			data: [
 				'success' => empty($skippedUuids),
-				'message' => $message,
+				'message' => self::bulkDeleteMessage(skippedUuids: $skippedUuids, requestedCount: count($uuids)),
 				'deleted_count' => count($deletedUuids),
 				'deleted_uuids' => $deletedUuids,
 				'requested_count' => count($uuids),
@@ -469,6 +461,26 @@ class BulkController extends Controller {
 			]
 		);
 	}//end bulkDeleteResponse()
+
+	/**
+	 * The bulk-delete message: success, or how many of the requested rows were refused.
+	 *
+	 * @param array $skippedUuids   The refused uuids.
+	 * @param int   $requestedCount The rows the caller asked to delete.
+	 *
+	 * @return string
+	 */
+	private static function bulkDeleteMessage(array $skippedUuids, int $requestedCount): string {
+		if (empty($skippedUuids) === true) {
+			return 'Bulk delete operation completed successfully';
+		}
+
+		return sprintf(
+			'Bulk delete completed with %d of %d objects refused; see skipped_reasons.',
+			count($skippedUuids),
+			$requestedCount
+		);
+	}//end bulkDeleteMessage()
 
 	/**
 	 * Write a batch in one transaction: every row, or none (REQ-ATOMIC-001).
@@ -568,18 +580,12 @@ class BulkController extends Controller {
 	 */
 	private function atomicRollbackResponse(array $data, int $requestedCount): JSONResponse {
 		$failures = ($data['failures'] ?? []);
-		$first = ($failures[0] ?? []);
-		$reason = (string)($first['error'] ?? 'no reason recorded');
-		$where = 'a row';
-		if (isset($first['index']) === true) {
-			$where = 'row '.(int)$first['index'];
-		}
 
 		return new JSONResponse(
 			data: [
 				'success' => false,
 				'atomic' => true,
-				'message' => sprintf('Atomic batch rolled back: %s was refused (%s). No row was written.', $where, $reason),
+				'message' => self::rollbackMessage(first: ($failures[0] ?? [])),
 				'saved_count' => 0,
 				'failed_count' => (int)($data['failed_count'] ?? count($failures)),
 				'requested_count' => $requestedCount,
@@ -589,6 +595,23 @@ class BulkController extends Controller {
 			statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 		);
 	}//end atomicRollbackResponse()
+
+	/**
+	 * The message of a rolled-back atomic batch, naming the first refused row and why.
+	 *
+	 * @param array $first The first failure, or an empty array.
+	 *
+	 * @return string
+	 */
+	private static function rollbackMessage(array $first): string {
+		$reason = (string)($first['error'] ?? 'no reason recorded');
+		$where = 'a row';
+		if (isset($first['index']) === true) {
+			$where = 'row '.(int)$first['index'];
+		}
+
+		return sprintf('Atomic batch rolled back: %s was refused (%s). No row was written.', $where, $reason);
+	}//end rollbackMessage()
 
 	/**
 	 * Write a batch row at a time, for administrators only.
@@ -622,14 +645,7 @@ class BulkController extends Controller {
 			save: new StreamingSave(register: $batch->register, schema: $batch->schema, rows: $batch->objects)
 		);
 
-		$savedCount = ($status->getCreatedCount() + $status->getUpdatedCount());
-		$accounted = ($savedCount + $status->getUnchangedCount());
-
-		$summary = new BulkSaveSummary(
-			successMessage: 'Bulk save operation completed (streaming)',
-			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
-			extra: ['saved_objects' => $status->toArray()]
-		);
+		$summary = self::streamedSummary(status: $status, requestedCount: $requestedCount);
 
 		return $this->bulkSaveResponse(
 			report: new BulkSaveReport(
@@ -667,15 +683,7 @@ class BulkController extends Controller {
 			_multitenancy: true
 		);
 
-		$statistics = ($savedObjects['statistics'] ?? []);
-		$savedCount = ((int)($statistics['saved'] ?? 0) + (int)($statistics['updated'] ?? 0));
-		$accounted = ($savedCount + (int)($statistics['unchanged'] ?? 0));
-
-		$summary = new BulkSaveSummary(
-			successMessage: 'Bulk save operation completed successfully',
-			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
-			extra: ['saved_objects' => $savedObjects]
-		);
+		$summary = self::checkedSummary(savedObjects: $savedObjects, requestedCount: $requestedCount);
 
 		return $this->bulkSaveResponse(
 			report: new BulkSaveReport(
@@ -685,6 +693,45 @@ class BulkController extends Controller {
 			)
 		);
 	}//end writeCheckedBatch()
+
+	/**
+	 * The summary of a streamed batch: rows created or updated are saved, unchanged ones accounted for.
+	 *
+	 * @param BatchOperationStatus $status         The streaming status.
+	 * @param int                           $requestedCount The rows the caller sent.
+	 *
+	 * @return BulkSaveSummary
+	 */
+	private static function streamedSummary(BatchOperationStatus $status, int $requestedCount): BulkSaveSummary {
+		$savedCount = ($status->getCreatedCount() + $status->getUpdatedCount());
+		$accounted = ($savedCount + $status->getUnchangedCount());
+
+		return new BulkSaveSummary(
+			successMessage: 'Bulk save operation completed (streaming)',
+			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
+			extra: ['saved_objects' => $status->toArray()]
+		);
+	}//end streamedSummary()
+
+	/**
+	 * The summary of a checked batch, from the statistics the bulk save reports.
+	 *
+	 * @param array $savedObjects   The bulk save result.
+	 * @param int   $requestedCount The rows the caller sent.
+	 *
+	 * @return BulkSaveSummary
+	 */
+	private static function checkedSummary(array $savedObjects, int $requestedCount): BulkSaveSummary {
+		$statistics = ($savedObjects['statistics'] ?? []);
+		$savedCount = ((int)($statistics['saved'] ?? 0) + (int)($statistics['updated'] ?? 0));
+		$accounted = ($savedCount + (int)($statistics['unchanged'] ?? 0));
+
+		return new BulkSaveSummary(
+			successMessage: 'Bulk save operation completed successfully',
+			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
+			extra: ['saved_objects' => $savedObjects]
+		);
+	}//end checkedSummary()
 
 	/**
 	 * What a save path lost, and why.
@@ -915,12 +962,8 @@ class BulkController extends Controller {
 	 * @return JSONResponse 400 on a non-numeric id, 404 on an unknown schema, otherwise the outcome.
 	 */
 	private function deleteSchemaById(string $register, string $schema): JSONResponse {
-		// Validate input.
 		if (is_numeric($schema) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Invalid schema ID. Must be numeric.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::invalidId(what: 'schema');
 		}
 
 		$missing = $this->schemaNotFound(schemaId: (int)$schema);
@@ -940,6 +983,18 @@ class BulkController extends Controller {
 			hardDelete: $hardDelete
 		);
 
+		return self::schemaDeleteResponse(result: $result, hardDelete: $hardDelete);
+	}//end deleteSchemaById()
+
+	/**
+	 * The 200 answer of a schema-wide delete.
+	 *
+	 * @param array $result     The service's delete outcome.
+	 * @param bool  $hardDelete Whether the objects were hard-deleted.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function schemaDeleteResponse(array $result, bool $hardDelete): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'success' => true,
@@ -950,7 +1005,7 @@ class BulkController extends Controller {
 				'hard_delete' => $hardDelete,
 			]
 		);
-	}//end deleteSchemaById()
+	}//end schemaDeleteResponse()
 
 	/**
 	 * Answer 404 when the schema does not load.
@@ -971,6 +1026,40 @@ class BulkController extends Controller {
 
 		return null;
 	}//end schemaNotFound()
+
+	/**
+	 * The 404 for a register id that names no register, or null when it does.
+	 *
+	 * @param int $registerId The register id.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function registerNotFound(int $registerId): ?JSONResponse {
+		try {
+			$this->registerMapper->find($registerId);
+		} catch (\Throwable $e) {
+			return new JSONResponse(
+				data: ['error' => 'Register not found'],
+				statusCode: Http::STATUS_NOT_FOUND
+			);
+		}
+
+		return null;
+	}//end registerNotFound()
+
+	/**
+	 * The 400 for an id that is not numeric.
+	 *
+	 * @param string $what What the id names: `schema` or `register`.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function invalidId(string $what): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'Invalid ' . $what . ' ID. Must be numeric.'],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end invalidId()
 
 	/**
 	 * Whether the request asks for a hard delete.
@@ -1121,21 +1210,13 @@ class BulkController extends Controller {
 	 * @return JSONResponse 400 on a non-numeric id, 404 on an unknown register, otherwise the outcome.
 	 */
 	private function deleteRegisterById(string $register): JSONResponse {
-		// Validate input.
 		if (is_numeric($register) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Invalid register ID. Must be numeric.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::invalidId(what: 'register');
 		}
 
-		try {
-			$this->registerMapper->find((int)$register);
-		} catch (\Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => 'Register not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+		$missing = $this->registerNotFound(registerId: (int)$register);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		// Same normalisation as deleteSchemaObjects(): a form or query request
@@ -1148,6 +1229,18 @@ class BulkController extends Controller {
 		// Perform register deletion operation.
 		$result = $this->objectService->deleteObjectsByRegister(registerId: (int)$register, hardDelete: $hardDelete);
 
+		return self::registerDeleteResponse(result: $result, hardDelete: $hardDelete);
+	}//end deleteRegisterById()
+
+	/**
+	 * The 200 answer of a register-wide delete.
+	 *
+	 * @param array $result     The service's delete outcome.
+	 * @param bool  $hardDelete Whether the objects were hard-deleted.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function registerDeleteResponse(array $result, bool $hardDelete): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'success' => true,
@@ -1158,7 +1251,7 @@ class BulkController extends Controller {
 				'hard_delete' => $hardDelete,
 			]
 		);
-	}//end deleteRegisterById()
+	}//end registerDeleteResponse()
 
 	/**
 	 * Run validation for all objects belonging to a specific schema.
@@ -1184,12 +1277,8 @@ class BulkController extends Controller {
 		}
 
 		try {
-			// Validate input.
 			if (is_numeric($schema) === false) {
-				return new JSONResponse(
-					data: ['error' => 'Invalid schema ID. Must be numeric.'],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
+				return self::invalidId(what: 'schema');
 			}
 
 			// Perform schema validation operation and return service result directly.

@@ -150,6 +150,26 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame([], $this->written);
 	}
 
+	public function testAnArchiveEntryThatCannotBeReadFallsBackToItsAddress(): void {
+		$path = (string) tempnam(sys_get_temp_dir(), 'base-files');
+		$zip  = new ZipArchive();
+		$zip->open($path, ZipArchive::OVERWRITE);
+		$zip->addFromString('export/files/plan.pdf', '%PDF-1.7 versleuteld');
+		if ($zip->setEncryptionName('export/files/plan.pdf', ZipArchive::EM_AES_256, 'geheim') === false) {
+			$this->markTestSkipped('libzip without AES encryption support.');
+		}
+
+		$zip->close();
+		$this->temp[] = $path;
+		$table = $this->table([['name' => 'plan.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/plan.pdf', 'entry' => 'plan.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $path);
+
+		$this->assertSame(1, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/plan.pdf'], $this->fetched);
+		$this->assertSame('bytes of https://dl.example.org/plan.pdf', $this->written[0]['content']);
+	}
+
 	public function testAFileMissingFromTheArchiveWithoutAnAddressIsSkipped(): void {
 		$archive = $this->archive(['export/files/other.pdf' => 'x']);
 		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => 'weg.pdf']]);
