@@ -62,6 +62,7 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() and FlowItems::item() are the flow item helpers.
  */
 class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, McpClientNodeInterface {
+	use FormFieldsTrait;
 
 	/**
 	 * The node type.
@@ -165,47 +166,46 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'serverUrl',
-				'label' => $this->l10n->t('MCP server address'),
-				'type' => 'text',
-				'required' => true,
-				'help' => $this->l10n->t('The address of the server\'s MCP endpoint, starting with https://.'),
-			],
-			[
-				'key' => 'toolName',
-				'label' => $this->l10n->t('Tool'),
-				'type' => 'text',
-				'required' => true,
-				'help' => $this->l10n->t('The name of the tool to call. May use {{ field }} from the item.'),
-			],
-			[
-				'key' => 'arguments',
-				'label' => $this->l10n->t('Arguments'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t('The tool\'s arguments as a JSON object. Values may use {{ field }} from the item.'),
-			],
-			[
-				'key' => 'credentialId',
-				'label' => $this->l10n->t('Credential'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.'),
-			],
-			[
-				'key' => 'resultKey',
-				'label' => $this->l10n->t('Result field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field on the item that receives the answer. Defaults to mcp.'),
-			],
-			[
-				'key' => 'continueOnToolError',
-				'label' => $this->l10n->t('Keep going when the tool reports an error'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('When on, an error the tool reports is added to the item instead of failing it.'),
-			],
-		];
+		return [...$this->callFields(), ...$this->answerFields()];
 	}//end configForm()
+
+	/**
+	 * The form fields that say which tool on which server is called, with what.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function callFields(): array {
+		return [
+			$this->requiredField(field: new NodeFormField(key: 'serverUrl', label: $this->l10n->t('MCP server address'), type: 'text',
+				help: $this->l10n->t('The address of the server\'s MCP endpoint, starting with https://.')
+			)),
+			$this->requiredField(field: new NodeFormField(key: 'toolName', label: $this->l10n->t('Tool'), type: 'text',
+				help: $this->l10n->t('The name of the tool to call. May use {{ field }} from the item.')
+			)),
+			$this->field(field: new NodeFormField(key: 'arguments', label: $this->l10n->t('Arguments'), type: 'textarea',
+				help: $this->l10n->t('The tool\'s arguments as a JSON object. Values may use {{ field }} from the item.')
+			)),
+		];
+	}//end callFields()
+
+	/**
+	 * The form fields for the sign-in and for what happens with the answer.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function answerFields(): array {
+		return [
+			$this->field(field: new NodeFormField(key: 'credentialId', label: $this->l10n->t('Credential'), type: 'text',
+				help: $this->l10n->t('The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.')
+			)),
+			$this->field(field: new NodeFormField(key: 'resultKey', label: $this->l10n->t('Result field'), type: 'text',
+				help: $this->l10n->t('The field on the item that receives the answer. Defaults to mcp.')
+			)),
+			$this->field(field: new NodeFormField(key: 'continueOnToolError', label: $this->l10n->t('Keep going when the tool reports an error'), type: 'boolean',
+				help: $this->l10n->t('When on, an error the tool reports is added to the item instead of failing it.')
+			)),
+		];
+	}//end answerFields()
 
 	/**
 	 * Refuse a config without a usable server address or tool, or with malformed optional keys.
@@ -321,34 +321,69 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 		$args     = FlowValueTemplate::render(value: $this->arguments(config: $config), json: $json);
 
 		// A refusal propagates as is: it is a RuntimeException, so the step's onError policy applies.
-		$endpoint = new McpEndpoint(
-			url: trim((string)$config['serverUrl']),
-			credentialId: $this->credentialId(config: $config),
-			actingUserId: $this->actingUser(context: $context)
-		);
+		$endpoint = $this->endpoint(config: $config, context: $context);
 		$result   = $this->caller->callTool(call: new McpToolCall(endpoint: $endpoint, toolName: $toolName, arguments: (array)$args));
 
 		$text = $this->textOf(content: $result['content']);
 		if ($result['isError'] === true && ($config['continueOnToolError'] ?? false) !== true) {
-			$details = $text;
-			if ($details === '') {
-				$details = $this->l10n->t('no details given');
-			}
-
-			throw new McpToolCallRefused(
-				message: $this->l10n->t('The MCP tool %1$s reported an error: %2$s', [$toolName, $details])
-			);
+			throw $this->toolError(toolName: $toolName, text: $text);
 		}
 
-		$resultKey = trim((string)($config['resultKey'] ?? ''));
-		if ($resultKey === '') {
-			$resultKey = self::DEFAULT_RESULT_KEY;
-		}
-
-		$json[$resultKey] = [...$result, 'text' => $text];
+		$json[$this->resultKey(config: $config)] = [...$result, 'text' => $text];
 
 		return $json;
 	}//end answered()
+
+	/**
+	 * The server to call, signed in as the config and the run say.
+	 *
+	 * @param array<string, mixed> $config  The validated config.
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return McpEndpoint
+	 */
+	private function endpoint(array $config, array $context): McpEndpoint {
+		return new McpEndpoint(
+			url: trim((string)$config['serverUrl']),
+			credentialId: $this->credentialId(config: $config),
+			actingUserId: $this->actingUser(context: $context)
+		);
+	}//end endpoint()
+
+	/**
+	 * The refusal for an error the tool reported.
+	 *
+	 * @param string $toolName The tool that was called.
+	 * @param string $text     The text of the tool's answer, empty when it gave none.
+	 *
+	 * @return McpToolCallRefused
+	 */
+	private function toolError(string $toolName, string $text): McpToolCallRefused {
+		$details = $text;
+		if ($details === '') {
+			$details = $this->l10n->t('no details given');
+		}
+
+		return new McpToolCallRefused(
+			message: $this->l10n->t('The MCP tool %1$s reported an error: %2$s', [$toolName, $details])
+		);
+	}//end toolError()
+
+	/**
+	 * The field on the item that receives the answer.
+	 *
+	 * @param array<string, mixed> $config The validated config.
+	 *
+	 * @return string
+	 */
+	private function resultKey(array $config): string {
+		$resultKey = trim((string)($config['resultKey'] ?? ''));
+		if ($resultKey === '') {
+			return self::DEFAULT_RESULT_KEY;
+		}
+
+		return $resultKey;
+	}//end resultKey()
 
 	/**
 	 * The arguments object: an array, or a JSON object written in the form.
