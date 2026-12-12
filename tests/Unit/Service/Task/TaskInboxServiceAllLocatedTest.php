@@ -71,6 +71,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(Register::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 final class TaskInboxServiceAllLocatedTest extends TestCase {
 
 	public function testAFullyLocatedPageNeverSearchesAcrossTables(): void {
