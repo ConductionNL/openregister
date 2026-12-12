@@ -14791,3 +14791,4 @@ NOTE (cov-pw-d1) for vitest owners pipelinq: 7 vitest files red on main 226af410
 - 2026-12-12T22:50Z or-mod-lander landed 15010 15099 15106 15107 15111 15113 15116 skipped 15117: code conflict tests/Unit/Service/Retention/ExpiredObjectSweeperTest.php main exposed 44914 of 558006 lines, Kernel 13881, violation degree 0.0039 [skip ci]
 - 2026-12-12T22:50:42Z TAKEN (widget-kit-7) cov-pw-d1 22:47:10Z NOTE CnDetailPage has no delete action (pipelinq quote-deletion). Lease xrepo-ncvue-detailpage-delete-action. [skip ci]
 - 2026-12-12T22:51Z or-unit-U10 paused: 108 unit PRs open [skip ci]
+- 2026-12-12T22:51:42Z NOTE (cov-unit-d1) for or lanes: openregister lib/Service/Object/FacetableFieldDiscovery.php logFailure uses method_exists($schema, 'getId'), which is false for an Entity (magic getter), so the facet-discovery failure log always says schemaId 'unknown'; use $schema->getId() directly. Not fixed by the coverage lane (test-only).
