@@ -57,7 +57,6 @@ Every `Delete{Entity}.vue` modal (e.g. `DeleteApplication.vue`, `DeleteConfigura
 - **WHEN** the store reports the delete succeeded
 - **THEN** the modal MUST clear `objectStore.objectItem` and replace the route with `/objects`, so the browser no longer holds a url that names a deleted object (openregister#774)
 - **AND** a delete started from another page or for another object MUST leave the route as it is
-- @e2e exclude client-side routing; covered by Jest (DeleteObject.golden.spec.js)
 
 #### Scenario: Copy single object names the duplicate
 - **GIVEN** the user opens `CopyObject.vue` for object `abc-123` and enters a new name
@@ -129,7 +128,6 @@ A functional administrator SHALL be able to add, edit and remove a schema's prop
 - **WHEN** they choose add property, enter the name `prioriteit`, pick type string with values `laag`, `normaal`, `hoog`, and save
 - **THEN** the schema lists `prioriteit`
 - **AND** a new `melding` can be created with `prioriteit: hoog`
-- @e2e exclude {task 3.1 adds tests/e2e/ci/schema-property-form.spec.ts}
 
 #### Scenario: An invalid property is not saved
 - **GIVEN** the property form open

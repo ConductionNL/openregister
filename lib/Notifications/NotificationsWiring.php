@@ -86,7 +86,6 @@ use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Timeline\DeferredPublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
@@ -206,7 +205,7 @@ final class NotificationsWiring {
 	private static function buildObjectTimeline(ContainerInterface $container): ObjectTimeline {
 		return new ObjectTimeline(
 			visibility: $container->get(TimelineVisibilityServiceInterface::class),
-			publicTimeline: new DeferredPublicTimeline(container: $container)
+			container: $container
 		);
 	}//end buildObjectTimeline()
 

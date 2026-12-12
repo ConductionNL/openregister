@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 final class ViewServiceCreateGoldenTest extends TestCase {
 

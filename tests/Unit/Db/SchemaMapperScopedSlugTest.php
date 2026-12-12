@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  *
  * @spec openspec/specs/schema-slug-resolution/spec.md
  */

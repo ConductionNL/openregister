@@ -14,13 +14,11 @@ OpenRegister SHALL have no login page and no identity provider integration of it
 - **GIVEN** an instance where users sign in through the organisation's OpenID Connect provider
 - **WHEN** a signed-in user opens `/apps/openregister/`
 - **THEN** the dashboard loads without asking for credentials
-- @e2e exclude {needs an identity provider in the stack; covered by the route posture test in task 2.1}
 
 #### Scenario: No identity provider code ships in OpenRegister
 - **GIVEN** the repository at any release tag
 - **WHEN** `lib/` is searched for an OpenID Connect, SAML or LDAP client
 - **THEN** none is found
-- @e2e exclude {static property, asserted by tests/Unit/Platform/PlatformPropertiesTest.php in task 2.2}
 
 ### Requirement: Accounts and groups come from Nextcloud user backends (REQ-PPC-002)
 
@@ -46,7 +44,6 @@ OpenRegister SHALL keep no session, refresh token or device list of its own. A s
 - **GIVEN** a user signed in to OpenRegister on a second device with a Nextcloud app password
 - **WHEN** the user revokes that device in Nextcloud's personal security settings
 - **THEN** the next API request from that device to OpenRegister answers 401
-- @e2e exclude {needs two browser sessions and the Nextcloud security page; the absence of an own session store is asserted in task 2.2}
 
 ### Requirement: A second factor the instance enforces is never skipped (REQ-PPC-004)
 
@@ -56,7 +53,6 @@ OpenRegister SHALL accept whichever sign-in method Nextcloud completed, includin
 - **GIVEN** a user who signs in to Nextcloud with a WebAuthn security key
 - **WHEN** the user opens OpenRegister after signing in
 - **THEN** OpenRegister loads without a further prompt
-- @e2e exclude {needs a virtual authenticator; covered by the route posture test in task 2.1}
 
 ### Requirement: Administrator rights pass Nextcloud's admin network check (REQ-PPC-005)
 
@@ -67,7 +63,6 @@ OpenRegister SHALL decide whether a caller is an administrator through Nextcloud
 - **AND** a member of the `admin` group calling from `192.0.2.10`
 - **WHEN** the caller requests an OpenRegister administrator route, such as saving the RBAC settings
 - **THEN** the request is refused as for a non-administrator
-- @e2e exclude {needs a client address outside the range; asserted by unit tests on the admin check in task 2.4}
 
 ### Requirement: Files are written through Nextcloud's storage layer (REQ-PPC-006)
 
@@ -77,7 +72,6 @@ OpenRegister SHALL read and write object files only through `OCP\Files\IRootFold
 - **GIVEN** an instance whose primary storage is an S3 bucket
 - **WHEN** a user attaches a file to an object
 - **THEN** the file is stored in the bucket through Nextcloud and can be opened from the object and from the Files app
-- @e2e exclude {needs an object store in the stack; the absence of storage clients in lib/ is asserted in task 2.2}
 
 ### Requirement: The app installs from the app store with nothing else to run (REQ-PPC-007)
 
@@ -113,10 +107,8 @@ Mail that OpenRegister sends to a Nextcloud user SHALL be rendered in that user'
 - **GIVEN** a schema notification rule with the `email` channel and a recipient whose Nextcloud language is Nederlands
 - **WHEN** the rule fires
 - **THEN** the mail subject and body are rendered with the Dutch catalogue
-- @e2e exclude {asserted by unit tests on the email channel in task 2.5}
 
 #### Scenario: A Dutch user resets their password
 - **GIVEN** a user whose Nextcloud language is Nederlands
 - **WHEN** the user asks for a password reset from a browser set to Dutch
 - **THEN** the reset mail is Nextcloud's own, written in Dutch, and OpenRegister sends no mail of its own
-- @e2e exclude {account mail belongs to Nextcloud core; asserted by checking that OpenRegister registers no reset or verification mail}

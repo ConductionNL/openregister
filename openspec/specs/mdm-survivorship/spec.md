@@ -54,28 +54,23 @@ malformed record or override entry is skipped.
 - **WHEN** two non-withdrawn sources supply a value for the same attribute, one resolving to `gold` and one to `silver`
 - **THEN** the golden record for that attribute MUST hold the `gold` source's value
 - **AND** the provenance entry for that attribute MUST record `trustTier: gold` and that source's system + update timestamp
-- @e2e exclude resolver rule; the golden record page shows the outcome, not the tier comparison; asserted by SurvivorshipResolverTest::testHigherTierWinsTheAttribute
 
 #### Scenario: Discard-tier value is never selected
 - **WHEN** the only source supplying an attribute resolves to the configured `discardTier`
 - **THEN** that attribute MUST be absent from the golden record
-- @e2e exclude resolver rule with no screen of its own; asserted by SurvivorshipResolverTest::testDiscardTierValueIsNeverSelected
 
 #### Scenario: Uncontested source populates with the default tier
 - **WHEN** a single source supplies an attribute and no trust row matches its tuple
 - **THEN** the resolver MUST treat it as `defaultTier` and populate the golden record with its value (a lone source still yields a golden record)
-- @e2e exclude resolver rule with no screen of its own; asserted by SurvivorshipResolverTest::testUncontestedSourceWithNoTrustRowUsesDefaultTier
 
 #### Scenario: Empty and withdrawn sources are excluded
 - **WHEN** a source is marked withdrawn, or its value for an attribute is null or an empty string
 - **THEN** that source MUST NOT contribute that attribute to the golden record
-- @e2e exclude resolver rule with no screen of its own; asserted by SurvivorshipResolverTest::testWithdrawnAndEmptySourcesAreExcluded
 
 #### Scenario: Per-object override wins over the tier-selected value
 - **WHEN** the override map holds a value for an attribute that a `gold` source would otherwise win
 - **THEN** the golden record for that attribute MUST hold the override value
 - **AND** the provenance entry MUST be marked a manual override recording the actor (and rationale when supplied), not a trust tier
-- @e2e exclude resolver rule; the screen that sets an override is the 'Setting an override recomputes the golden record' scenario; asserted by SurvivorshipResolverTest::testOverrideWinsOverTheTierSelectedValue
 
 #### Scenario: Override populates an attribute no source supplies
 - **WHEN** the override map holds a value for an attribute that no linked source supplies
@@ -106,7 +101,6 @@ NOT throw.
 #### Scenario: Tie broken by the more recent source, compared as dates
 - **WHEN** two candidates resolve to the same tier, one with anchor `2026-01-09` and one with anchor `2026-01-10`
 - **THEN** the `2026-01-10` candidate MUST win — and this MUST hold even where a naive lexical comparison of differently-formatted timestamps would disagree
-- @e2e exclude resolver rule with no screen of its own; asserted by SurvivorshipResolverTest::testTieBrokenByMostRecentDateNotLexical
 
 ### Requirement: Generic queryable trust configuration
 OpenRegister SHALL own a generic `trustConfiguration` register/schema whose rows
@@ -171,12 +165,10 @@ clearing an override on one object MUST NOT affect any other object.
 - **WHEN** an object with a set attribute override is saved again for an unrelated reason
 - **THEN** the override map MUST still be present after the save
 - **AND** the golden record MUST still reflect the override
-- @e2e exclude listener rule with no screen of its own; asserted by SurvivorshipRecomputeListenerTest::testOverridePreservedAcrossAnUnrelatedRecompute
 
 #### Scenario: Overrides are isolated to their object
 - **WHEN** an override is set on one master object
 - **THEN** other master objects of the same schema MUST recompute unchanged from their trust tiers
-- @e2e exclude listener rule with no screen of its own; asserted by SurvivorshipRecomputeListenerTest::testOverridesAreIsolatedBetweenObjects
 
 ### Requirement: Survivorship override endpoint sets and clears an attribute override
 OpenRegister SHALL expose `POST /api/objects/survivorship/{id}/override` that

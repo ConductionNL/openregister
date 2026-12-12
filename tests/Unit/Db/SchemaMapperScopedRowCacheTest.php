@@ -61,6 +61,7 @@ use OCP\ICacheFactory;
  * @uses \OCA\OpenRegister\Db\IdentifierArms
  * @uses \OCA\OpenRegister\Db\RequestIdentityMap
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaMapperScopedRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;

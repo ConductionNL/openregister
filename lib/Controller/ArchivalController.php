@@ -424,7 +424,7 @@ class ArchivalController extends Controller {
 				&& $result['status'] === DestructionServiceInterface::STATUS_AWAITING_SECOND
 			) {
 				return new JSONResponse(
-					data: ['error' => 'De tweede goedkeuring moet door een andere archivaris worden gegeven'],
+					data: ['error' => 'Second approval must be from a different archivist'],
 					statusCode: Http::STATUS_CONFLICT
 				);
 			}
@@ -461,7 +461,7 @@ class ArchivalController extends Controller {
 	public function rejectDestructionList(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor afwijzing is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for the rejection is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -494,7 +494,7 @@ class ArchivalController extends Controller {
 	public function createLegalHold(): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor de bewaarplicht is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -524,7 +524,7 @@ class ArchivalController extends Controller {
 		$objectId = $params['objectId'] ?? null;
 		if ($objectId === null) {
 			return new JSONResponse(
-				data: ['error' => 'objectId of schemaId is verplicht'],
+				data: ['error' => 'objectId or schemaId is required'],
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -554,7 +554,7 @@ class ArchivalController extends Controller {
 		$registerId = $params['registerId'] ?? null;
 		if ($registerId === null) {
 			return new JSONResponse(
-				data: ['error' => 'registerId is verplicht voor schema-brede bewaarplicht'],
+				data: ['error' => 'registerId is required for a schema-wide legal hold'],
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -585,7 +585,7 @@ class ArchivalController extends Controller {
 	public function releaseLegalHold(string $id): JSONResponse {
 		$params = $this->request->getParams();
 		$reason = $params['reason'] ?? null;
-		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'Een reden voor het opheffen van de bewaarplicht is verplicht');
+		$refusal = $this->requireArchivistWithReason(reason: $reason, missing: 'A reason for releasing the legal hold is required');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -1143,7 +1143,7 @@ class ArchivalController extends Controller {
 		$userId = $this->currentUserId();
 		if ($userId === null) {
 			return new JSONResponse(
-				data: ['error' => 'Niet geauthenticeerd'],
+				data: ['error' => 'Not authenticated'],
 				statusCode: Http::STATUS_UNAUTHORIZED
 			);
 		}
@@ -1433,7 +1433,7 @@ class ArchivalController extends Controller {
 	 */
 	private function notAuthenticated(): JSONResponse {
 		return new JSONResponse(
-			data: ['error' => 'Niet geauthenticeerd'],
+			data: ['error' => 'Not authenticated'],
 			statusCode: Http::STATUS_UNAUTHORIZED
 		);
 	}//end notAuthenticated()
@@ -1491,7 +1491,7 @@ class ArchivalController extends Controller {
 
 		if ($isArchivist === false && $isAdmin === false) {
 			return new JSONResponse(
-				data: ['error' => 'Onvoldoende rechten: archivaris rol is vereist'],
+				data: ['error' => 'Insufficient rights: the archivist role is required'],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}
