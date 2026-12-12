@@ -68,7 +68,9 @@ final class StaticHelpersDirectTest extends TestCase {
 	}
 
 	public function testTheMigrationManifestCountsWhatItContainsAndSaysWhatItLeavesOut(): void {
-		$manifest = PersonalStateMigrator::manifest(3, 2, 1, 4, 5, 6, 7);
+		$manifest = PersonalStateMigrator::manifest(
+			['views' => 3, 'watches' => 2, 'feedTokens' => 1, 'notes' => 4, 'timelineEntries' => 5, 'recents' => 6, 'notificationPreferences' => 7]
+		);
 
 		$this->assertSame(
 			['views' => 3, 'watches' => 2, 'feedTokens' => 1, 'notes' => 4, 'timelineEntries' => 5, 'recents' => 6, 'notificationPreferences' => 7],
@@ -79,7 +81,7 @@ final class StaticHelpersDirectTest extends TestCase {
 		$this->assertCount(8, $manifest['notes']);
 		$this->assertStringStartsWith('Objects are not exported', $manifest['notes'][0]);
 
-		$this->assertSame(0, PersonalStateMigrator::manifest(1, 1)['contains']['notificationPreferences']);
+		$this->assertSame(0, PersonalStateMigrator::manifest(['views' => 1, 'watches' => 1])['contains']['notificationPreferences']);
 	}
 
 	public function testAFormConfigIsWrappedAsTheOnePageOfAManifest(): void {
