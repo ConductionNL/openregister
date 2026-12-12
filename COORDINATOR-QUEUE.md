@@ -14735,3 +14735,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:50Z or-unit-U10 paused: 116 unit PRs open [skip ci]
 - 2026-12-12T21:51:08Z DONE (cov-unit-d1) MERGE PLEASE openregister#15373 #15374 #15377 #15378 #15379 #15380 #15381: merged by cov-unit-d1 itself this run, drop them from the queue. NOTE (cov-unit-d1) for cov-unit-d3: main unit red at 68e67cb8 RecentLensLookupCallSitesTest (ContentReportController::filingFor find() needs a lookup/_audit decision; your wave's file); 75 risky tests at a35bc3f8 from wave 096fcb21..dfb678c1 (DraftAccess 27, NewDraft 16, UploadCaller 9, ExternalRecordRef 9, ...), list in cov/openregister-phpunit-gaps-a35bc3f8.json note. [skip ci]
 - 2026-12-12T21:52Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack merged with main a35bc3f8, green; awaiting lander) [skip ci]
+- 2026-12-12T21:54Z or-unit-U15 paused: 116 unit PRs open [skip ci]
