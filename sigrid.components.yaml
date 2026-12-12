@@ -447,7 +447,10 @@ components:
       - ".*/lib/Db/MagicMapper/MagicSlugTable[.]php"
       - ".*/lib/Db/MagicMapper/MagicStatisticsHandler[.]php"
       - ".*/lib/Db/MagicMapper/MagicStatisticsInterface[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTableAlreadyExists[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableAlterer[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTableBuildLock[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTableBusyException[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableColumnReader[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableCreator[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableDdl[.]php"
@@ -3687,6 +3690,7 @@ components:
       - ".*/lib/Settings/PushStatusSources[.]php"
       - ".*/appinfo/[^/]*[.]php"
       - ".*/templates/.*[.]php"
+      - ".*/lean[.]php"
   - name: Frontend
     include:
       - ".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)"

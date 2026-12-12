@@ -246,6 +246,29 @@ describe('SearchTrailSideBar route query', () => {
 		expect(vm.loadActivityData).toHaveBeenCalled()
 	})
 
+	it('carries a non-default activity period through the route both ways', () => {
+		const monthly = sidebar()
+		monthly.selectedActivityPeriod = monthly.activityPeriodOptions.find((o) => o.value === 'monthly')
+		expect(monthly.buildQueryFromState().period).toBe('monthly')
+		expect(sidebar().buildQueryFromState()).not.toHaveProperty('period')
+
+		const vm = sidebar({
+			$route: { path: '/search-trails', query: { period: 'weekly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		vm.applyQueryParamsFromRoute()
+		expect(vm.selectedActivityPeriod.value).toBe('weekly')
+
+		const unknown = sidebar({
+			$route: { path: '/search-trails', query: { period: 'yearly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		unknown.applyQueryParamsFromRoute()
+		expect(unknown.selectedActivityPeriod.value).toBe('daily')
+	})
+
 	it('ignores other routes and an unknown success value', () => {
 		const elsewhere = sidebar({ $route: { path: '/audit-trails', query: { searchTerm: 'q' } } })
 		elsewhere.applyQueryParamsFromRoute()
