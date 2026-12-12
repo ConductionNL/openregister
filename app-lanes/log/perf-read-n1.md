@@ -1,1 +1,3 @@
 - 2026-12-12T12:02:08Z perf-read-n1-20261212T1202-23313 START perf-read-n1 run 1: lease perf-or-read-catalogue-cache-across-requests
+- 2026-12-12T12:12:50Z perf-read-n1: merged origin/main (+ ea2c1916 local commit) into the six perf branches, diff checks green (only pre-existing main phpcs/phpstan lines); check:strict running on branch 1
+- 2026-12-12T12:12:50Z START list-total-only-when-needed branch perf/list-total-only-when-needed (248cea02 pushed)
