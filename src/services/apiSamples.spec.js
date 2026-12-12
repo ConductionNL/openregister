@@ -73,6 +73,17 @@ describe('apiSamples', () => {
 		expect(samples.fetch).not.toContain('body:')
 	})
 
+	it('sends no body and no content type on a put without one, and leaves blank query values out', () => {
+		const samples = apiSamples({ method: 'put', path: '/api/registers/{id}', pathParams: { id: 7 }, query: { a: '', b: null, c: undefined, d: 0 } }, INSTANCE)
+
+		expect(samples.url).toBe('https://cloud.example.org/index.php/apps/openregister/api/registers/7?d=0')
+		expect(samples.curl).toContain('-X PUT')
+		expect(samples.curl).not.toContain('Content-Type')
+		expect(samples.fetch).not.toContain('Content-Type')
+		expect(samples.fetch).not.toContain('body:')
+		expect(operationUrl('https://x.org', { path: '/a', query: null })).toBe('https://x.org/a')
+	})
+
 	it('never carries a real credential', () => {
 		const { curl, fetch } = apiSamples({ method: 'GET', path: '/api/registers' }, INSTANCE)
 
@@ -82,8 +93,8 @@ describe('apiSamples', () => {
 	})
 
 	it('encodes path values and joins the instance URL with exactly one slash', () => {
-		expect(operationUrl('https://x.org/base', 'api/objects/{id}', { id: 'a b/c' })).toBe('https://x.org/base/api/objects/a%20b%2Fc')
-		expect(operationUrl('https://x.org/base//', '//api')).toBe('https://x.org/base/api')
+		expect(operationUrl('https://x.org/base', { path: 'api/objects/{id}', pathParams: { id: 'a b/c' } })).toBe('https://x.org/base/api/objects/a%20b%2Fc')
+		expect(operationUrl('https://x.org/base//', { path: '//api' })).toBe('https://x.org/base/api')
 	})
 
 	it('quotes a value for the shell', () => {
