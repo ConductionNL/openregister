@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "O respingere are nevoie de două obiecte diferite.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nu sunteți într-un grup căruia această schemă îi permite să respingă perechi duplicate.",
         "One of the objects could not be read.": "Unul dintre obiecte nu a putut fi citit.",
-        "This pair has no dismissal to undo.": "Această pereche nu are nicio respingere de anulat."
+        "This pair has no dismissal to undo.": "Această pereche nu are nicio respingere de anulat.",
+        "The change could not be saved.": "Modificarea nu a putut fi salvată.",
+        "You may not change this object, so you cannot change its contacts.": "Nu puteți modifica acest obiect, deci nu îi puteți modifica contactele.",
+        "You may not change this object, so you cannot change its integrations.": "Nu puteți modifica acest obiect, deci nu îi puteți modifica integrările.",
+        "Only an administrator may list the grants over another user.": "Doar un administrator poate lista autorizările asupra altui utilizator.",
+        "No such export key.": "Această cheie de export nu există.",
+        "Migration not found": "Migrarea nu a fost găsită",
+        "Reading who has access to this object needs the right to read its grants": "Pentru a vedea cine are acces la acest obiect aveți nevoie de dreptul de a-i citi autorizările",
+        "Reading who holds rights on this object needs the manage permission": "Pentru a vedea cine are drepturi asupra acestui obiect aveți nevoie de permisiunea de administrare",
+        "No such share": "Această partajare nu există",
+        "No party holds that address": "Nicio parte nu are această adresă",
+        "TMLO is not enabled on this register": "TMLO nu este activat pentru acest registru",
+        "This provider is not configured on this server": "Acest furnizor nu este configurat pe acest server",
+        "Unknown user": "Utilizator necunoscut",
+        "Not signed in": "Neconectat"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

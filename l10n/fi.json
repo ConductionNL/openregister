@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Hylkäys vaatii kaksi eri objektia.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Et kuulu ryhmään, jonka tämä skeema sallii hylätä kaksoiskappaleparit.",
         "One of the objects could not be read.": "Yhtä objekteista ei voitu lukea.",
-        "This pair has no dismissal to undo.": "Tällä parilla ei ole kumottavaa hylkäystä."
+        "This pair has no dismissal to undo.": "Tällä parilla ei ole kumottavaa hylkäystä.",
+        "The change could not be saved.": "Muutosta ei voitu tallentaa.",
+        "You may not change this object, so you cannot change its contacts.": "Et voi muuttaa tätä objektia, joten et voi muuttaa sen yhteystietoja.",
+        "You may not change this object, so you cannot change its integrations.": "Et voi muuttaa tätä objektia, joten et voi muuttaa sen integraatioita.",
+        "Only an administrator may list the grants over another user.": "Vain ylläpitäjä voi listata toista käyttäjää koskevat valtuutukset.",
+        "No such export key.": "Tätä vientiavainta ei ole.",
+        "Migration not found": "Siirtoa ei löytynyt",
+        "Reading who has access to this object needs the right to read its grants": "Sen näkeminen, kenellä on pääsy tähän objektiin, vaatii oikeuden lukea sen valtuutukset",
+        "Reading who holds rights on this object needs the manage permission": "Sen näkeminen, kenellä on oikeuksia tähän objektiin, vaatii hallintaoikeuden",
+        "No such share": "Tätä jakoa ei ole",
+        "No party holds that address": "Millään osapuolella ei ole tätä osoitetta",
+        "TMLO is not enabled on this register": "TMLO ei ole käytössä tässä rekisterissä",
+        "This provider is not configured on this server": "Tätä palveluntarjoajaa ei ole määritetty tällä palvelimella",
+        "Unknown user": "Tuntematon käyttäjä",
+        "Not signed in": "Ei kirjautunut sisään"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

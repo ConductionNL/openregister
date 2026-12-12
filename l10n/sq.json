@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Një refuzim ka nevojë për dy objekte të ndryshme.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nuk jeni në një grup që kjo skemë lejon të refuzojë çifte dublikatë.",
         "One of the objects could not be read.": "Një nga objektet nuk mund të lexohej.",
-        "This pair has no dismissal to undo.": "Ky çift nuk ka refuzim për t'u zhbërë."
+        "This pair has no dismissal to undo.": "Ky çift nuk ka refuzim për t'u zhbërë.",
+        "The change could not be saved.": "Ndryshimi nuk mund të ruhej.",
+        "You may not change this object, so you cannot change its contacts.": "Nuk mund ta ndryshoni këtë objekt, prandaj nuk mund t'i ndryshoni kontaktet e tij.",
+        "You may not change this object, so you cannot change its integrations.": "Nuk mund ta ndryshoni këtë objekt, prandaj nuk mund t'i ndryshoni integrimet e tij.",
+        "Only an administrator may list the grants over another user.": "Vetëm një administrator mund të listojë autorizimet mbi një përdorues tjetër.",
+        "No such export key.": "Ky çelës eksporti nuk ekziston.",
+        "Migration not found": "Migrimi nuk u gjet",
+        "Reading who has access to this object needs the right to read its grants": "Për të parë kush ka qasje në këtë objekt duhet e drejta për të lexuar autorizimet e tij",
+        "Reading who holds rights on this object needs the manage permission": "Për të parë kush ka të drejta mbi këtë objekt duhet leja e menaxhimit",
+        "No such share": "Kjo ndarje nuk ekziston",
+        "No party holds that address": "Asnjë palë nuk e ka atë adresë",
+        "TMLO is not enabled on this register": "TMLO nuk është aktiv për këtë regjistër",
+        "This provider is not configured on this server": "Ky ofrues nuk është konfiguruar në këtë server",
+        "Unknown user": "Përdorues i panjohur",
+        "Not signed in": "Nuk jeni identifikuar"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

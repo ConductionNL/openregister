@@ -68,6 +68,12 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **THEN** the response `error` reads `Je zit niet in een groep die dit schema toestaat om dubbele paren af te wijzen.`; the collection, object-action and timeline refusals answer the same way
 - @e2e exclude catalogue check; covered by PHPUnit
 
+#### Scenario: a Dutch user without edit rights changes an object's contacts
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the contacts API refuses with `You may not change this object, so you cannot change its contacts.` (403)
+- **THEN** the response `error` reads `Je mag dit object niet wijzigen, dus je kunt de contacten ervan niet wijzigen.`; the integration, grant, permission, delegation, share, party, TMLO, OAuth provider, export key and migration refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
 A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug, a right's name, a version) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where each value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding as many `%s` as the template, in the same order, and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched values put back in, even when a value itself contains `%`. A message matching no template MUST stay as it was.

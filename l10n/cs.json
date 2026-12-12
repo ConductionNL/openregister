@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Zamítnutí potřebuje dva různé objekty.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nejste ve skupině, které toto schéma dovoluje zamítat duplicitní páry.",
         "One of the objects could not be read.": "Jeden z objektů nelze přečíst.",
-        "This pair has no dismissal to undo.": "Tento pár nemá žádné zamítnutí k vrácení."
+        "This pair has no dismissal to undo.": "Tento pár nemá žádné zamítnutí k vrácení.",
+        "The change could not be saved.": "Změnu se nepodařilo uložit.",
+        "You may not change this object, so you cannot change its contacts.": "Tento objekt nesmíte měnit, takže nemůžete měnit ani jeho kontakty.",
+        "You may not change this object, so you cannot change its integrations.": "Tento objekt nesmíte měnit, takže nemůžete měnit ani jeho integrace.",
+        "Only an administrator may list the grants over another user.": "Pouze správce smí vypsat oprávnění udělená k jinému uživateli.",
+        "No such export key.": "Takový exportní klíč neexistuje.",
+        "Migration not found": "Migrace nenalezena",
+        "Reading who has access to this object needs the right to read its grants": "Zobrazení, kdo má k tomuto objektu přístup, vyžaduje právo číst jeho oprávnění",
+        "Reading who holds rights on this object needs the manage permission": "Zobrazení, kdo má k tomuto objektu práva, vyžaduje oprávnění ke správě",
+        "No such share": "Takové sdílení neexistuje",
+        "No party holds that address": "Žádná strana nemá tuto adresu",
+        "TMLO is not enabled on this register": "TMLO není pro tento registr zapnuto",
+        "This provider is not configured on this server": "Tento poskytovatel není na tomto serveru nastaven",
+        "Unknown user": "Neznámý uživatel",
+        "Not signed in": "Nepřihlášeno"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

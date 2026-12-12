@@ -380,6 +380,43 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The rights and not-found refusals of contacts, integrations, grants, permissions,
+	 * delegation, shares, parties, TMLO, OAuth providers, export keys and migrations are
+	 * keys in every backend locale, translated everywhere but English (#1904 rights area).
+	 *
+	 * @return void
+	 */
+	public function testTheRightsAndNotFoundRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The change could not be saved.',
+			'You may not change this object, so you cannot change its contacts.',
+			'You may not change this object, so you cannot change its integrations.',
+			'Only an administrator may list the grants over another user.',
+			'No such export key.',
+			'Migration not found',
+			'Reading who has access to this object needs the right to read its grants',
+			'Reading who holds rights on this object needs the manage permission',
+			'No such share',
+			'No party holds that address',
+			'TMLO is not enabled on this register',
+			'This provider is not configured on this server',
+			'Unknown user',
+			'Not signed in',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRightsAndNotFoundRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The collections, object-action, timeline and duplicate-pair refusals are keys in
 	 * every backend locale, translated everywhere but English (#1904 objects area).
 	 *

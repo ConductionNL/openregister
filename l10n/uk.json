@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Для відхилення потрібні два різні об'єкти.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Ви не в групі, якій ця схема дозволяє відхиляти пари дублікатів.",
         "One of the objects could not be read.": "Один з об'єктів не вдалося прочитати.",
-        "This pair has no dismissal to undo.": "Ця пара не має відхилення, яке можна скасувати."
+        "This pair has no dismissal to undo.": "Ця пара не має відхилення, яке можна скасувати.",
+        "The change could not be saved.": "Не вдалося зберегти зміну.",
+        "You may not change this object, so you cannot change its contacts.": "Ви не можете змінювати цей об'єкт, тому не можете змінювати і його контакти.",
+        "You may not change this object, so you cannot change its integrations.": "Ви не можете змінювати цей об'єкт, тому не можете змінювати і його інтеграції.",
+        "Only an administrator may list the grants over another user.": "Лише адміністратор може переглядати повноваження щодо іншого користувача.",
+        "No such export key.": "Такого ключа експорту немає.",
+        "Migration not found": "Міграцію не знайдено",
+        "Reading who has access to this object needs the right to read its grants": "Щоб побачити, хто має доступ до цього об'єкта, потрібне право читати його повноваження",
+        "Reading who holds rights on this object needs the manage permission": "Щоб побачити, хто має права на цей об'єкт, потрібен дозвіл на керування",
+        "No such share": "Такого спільного доступу немає",
+        "No party holds that address": "Жодна сторона не має цієї адреси",
+        "TMLO is not enabled on this register": "TMLO не ввімкнено для цього реєстру",
+        "This provider is not configured on this server": "Цього постачальника не налаштовано на цьому сервері",
+        "Unknown user": "Невідомий користувач",
+        "Not signed in": "Вхід не виконано"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

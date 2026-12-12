@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Un descart necessita dos objectes diferents.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "No ets a cap grup que aquest esquema permeti descartar parells duplicats.",
         "One of the objects could not be read.": "No s'ha pogut llegir un dels objectes.",
-        "This pair has no dismissal to undo.": "Aquest parell no té cap descart per desfer."
+        "This pair has no dismissal to undo.": "Aquest parell no té cap descart per desfer.",
+        "The change could not be saved.": "No s'ha pogut desar el canvi.",
+        "You may not change this object, so you cannot change its contacts.": "No pots canviar aquest objecte, així que no pots canviar-ne els contactes.",
+        "You may not change this object, so you cannot change its integrations.": "No pots canviar aquest objecte, així que no pots canviar-ne les integracions.",
+        "Only an administrator may list the grants over another user.": "Només un administrador pot llistar les autoritzacions sobre un altre usuari.",
+        "No such export key.": "Aquesta clau d'exportació no existeix.",
+        "Migration not found": "No s'ha trobat la migració",
+        "Reading who has access to this object needs the right to read its grants": "Veure qui té accés a aquest objecte requereix el dret de llegir-ne les autoritzacions",
+        "Reading who holds rights on this object needs the manage permission": "Veure qui té drets sobre aquest objecte requereix el permís de gestió",
+        "No such share": "Aquesta compartició no existeix",
+        "No party holds that address": "Cap part té aquesta adreça",
+        "TMLO is not enabled on this register": "TMLO no està activat en aquest registre",
+        "This provider is not configured on this server": "Aquest proveïdor no està configurat en aquest servidor",
+        "Unknown user": "Usuari desconegut",
+        "Not signed in": "No has iniciat la sessió"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

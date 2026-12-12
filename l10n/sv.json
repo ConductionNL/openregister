@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "En avvisning behöver två olika objekt.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Du är inte med i någon grupp som det här schemat tillåter att avvisa dubblettpar.",
         "One of the objects could not be read.": "Ett av objekten kunde inte läsas.",
-        "This pair has no dismissal to undo.": "Det här paret har ingen avvisning att ångra."
+        "This pair has no dismissal to undo.": "Det här paret har ingen avvisning att ångra.",
+        "The change could not be saved.": "Ändringen kunde inte sparas.",
+        "You may not change this object, so you cannot change its contacts.": "Du får inte ändra det här objektet, så du kan inte ändra dess kontakter.",
+        "You may not change this object, so you cannot change its integrations.": "Du får inte ändra det här objektet, så du kan inte ändra dess integrationer.",
+        "Only an administrator may list the grants over another user.": "Bara en administratör får lista behörigheterna över en annan användare.",
+        "No such export key.": "Den här exportnyckeln finns inte.",
+        "Migration not found": "Migreringen hittades inte",
+        "Reading who has access to this object needs the right to read its grants": "För att se vem som har åtkomst till det här objektet behöver du rätt att läsa dess behörigheter",
+        "Reading who holds rights on this object needs the manage permission": "För att se vem som har rättigheter till det här objektet behöver du hanteringsbehörighet",
+        "No such share": "Den här delningen finns inte",
+        "No party holds that address": "Ingen part har den adressen",
+        "TMLO is not enabled on this register": "TMLO är inte aktiverat för det här registret",
+        "This provider is not configured on this server": "Den här leverantören är inte konfigurerad på den här servern",
+        "Unknown user": "Okänd användare",
+        "Not signed in": "Inte inloggad"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

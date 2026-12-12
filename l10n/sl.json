@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Zavrnitev potrebuje dva različna predmeta.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Niste v skupini, ki ji ta shema dovoli zavračati podvojene pare.",
         "One of the objects could not be read.": "Enega od predmetov ni bilo mogoče prebrati.",
-        "This pair has no dismissal to undo.": "Ta par nima zavrnitve, ki bi jo lahko razveljavili."
+        "This pair has no dismissal to undo.": "Ta par nima zavrnitve, ki bi jo lahko razveljavili.",
+        "The change could not be saved.": "Spremembe ni bilo mogoče shraniti.",
+        "You may not change this object, so you cannot change its contacts.": "Tega predmeta ne smete spreminjati, zato ne morete spreminjati njegovih stikov.",
+        "You may not change this object, so you cannot change its integrations.": "Tega predmeta ne smete spreminjati, zato ne morete spreminjati njegovih integracij.",
+        "Only an administrator may list the grants over another user.": "Samo skrbnik lahko izpiše dovoljenja nad drugim uporabnikom.",
+        "No such export key.": "Ta izvozni ključ ne obstaja.",
+        "Migration not found": "Selitve ni mogoče najti",
+        "Reading who has access to this object needs the right to read its grants": "Za ogled, kdo ima dostop do tega predmeta, potrebujete pravico do branja njegovih dovoljenj",
+        "Reading who holds rights on this object needs the manage permission": "Za ogled, kdo ima pravice nad tem predmetom, potrebujete dovoljenje za upravljanje",
+        "No such share": "To deljenje ne obstaja",
+        "No party holds that address": "Nobena stranka nima tega naslova",
+        "TMLO is not enabled on this register": "TMLO za ta register ni vklopljen",
+        "This provider is not configured on this server": "Ta ponudnik na tem strežniku ni nastavljen",
+        "Unknown user": "Neznan uporabnik",
+        "Not signed in": "Niste prijavljeni"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

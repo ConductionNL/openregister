@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "Одбацивање захтева два различита објекта.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Нисте у групи којој ова шема дозвољава одбацивање дуплих парова.",
         "One of the objects could not be read.": "Један од објеката није могуће прочитати.",
-        "This pair has no dismissal to undo.": "Овај пар нема одбацивање које би се могло поништити."
+        "This pair has no dismissal to undo.": "Овај пар нема одбацивање које би се могло поништити.",
+        "The change could not be saved.": "Промену није било могуће сачувати.",
+        "You may not change this object, so you cannot change its contacts.": "Не смете да мењате овај објекат, па не можете да мењате ни његове контакте.",
+        "You may not change this object, so you cannot change its integrations.": "Не смете да мењате овај објекат, па не можете да мењате ни његове интеграције.",
+        "Only an administrator may list the grants over another user.": "Само администратор сме да излиста овлашћења над другим корисником.",
+        "No such export key.": "Такав кључ извоза не постоји.",
+        "Migration not found": "Миграција није пронађена",
+        "Reading who has access to this object needs the right to read its grants": "За увид у то ко има приступ овом објекту потребно је право читања његових овлашћења",
+        "Reading who holds rights on this object needs the manage permission": "За увид у то ко има права на овај објекат потребна је дозвола управљања",
+        "No such share": "Такво дељење не постоји",
+        "No party holds that address": "Ниједна страна нема ту адресу",
+        "TMLO is not enabled on this register": "TMLO није укључен за овај регистар",
+        "This provider is not configured on this server": "Овај пружалац није подешен на овом серверу",
+        "Unknown user": "Непознат корисник",
+        "Not signed in": "Нисте пријављени"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

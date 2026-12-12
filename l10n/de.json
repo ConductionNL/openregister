@@ -3554,7 +3554,21 @@
         "A dismissal needs two different objects.": "Eine Ablehnung braucht zwei verschiedene Objekte.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Du bist in keiner Gruppe, die dieses Schema zum Ablehnen doppelter Paare berechtigt.",
         "One of the objects could not be read.": "Eines der Objekte konnte nicht gelesen werden.",
-        "This pair has no dismissal to undo.": "Für dieses Paar gibt es keine Ablehnung zum Rückgängigmachen."
+        "This pair has no dismissal to undo.": "Für dieses Paar gibt es keine Ablehnung zum Rückgängigmachen.",
+        "The change could not be saved.": "Die Änderung konnte nicht gespeichert werden.",
+        "You may not change this object, so you cannot change its contacts.": "Du darfst dieses Objekt nicht ändern, also kannst du seine Kontakte nicht ändern.",
+        "You may not change this object, so you cannot change its integrations.": "Du darfst dieses Objekt nicht ändern, also kannst du seine Verknüpfungen nicht ändern.",
+        "Only an administrator may list the grants over another user.": "Nur ein Administrator darf die Berechtigungen über einen anderen Benutzer auflisten.",
+        "No such export key.": "Diesen Exportschlüssel gibt es nicht.",
+        "Migration not found": "Migration nicht gefunden",
+        "Reading who has access to this object needs the right to read its grants": "Um zu sehen, wer Zugriff auf dieses Objekt hat, brauchst du das Recht, seine Freigaben zu lesen",
+        "Reading who holds rights on this object needs the manage permission": "Um zu sehen, wer Rechte an diesem Objekt hat, brauchst du die Verwaltungsberechtigung",
+        "No such share": "Diese Freigabe gibt es nicht",
+        "No party holds that address": "Keine Partei hat diese Adresse",
+        "TMLO is not enabled on this register": "TMLO ist für dieses Register nicht aktiviert",
+        "This provider is not configured on this server": "Dieser Anbieter ist auf diesem Server nicht eingerichtet",
+        "Unknown user": "Unbekannter Benutzer",
+        "Not signed in": "Nicht angemeldet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

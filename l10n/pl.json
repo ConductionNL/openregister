@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Odrzucenie wymaga dwóch różnych obiektów.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Nie należysz do grupy, której ten schemat pozwala odrzucać pary duplikatów.",
         "One of the objects could not be read.": "Nie udało się odczytać jednego z obiektów.",
-        "This pair has no dismissal to undo.": "Ta para nie ma odrzucenia do cofnięcia."
+        "This pair has no dismissal to undo.": "Ta para nie ma odrzucenia do cofnięcia.",
+        "The change could not be saved.": "Nie udało się zapisać zmiany.",
+        "You may not change this object, so you cannot change its contacts.": "Nie możesz zmieniać tego obiektu, więc nie możesz zmienić jego kontaktów.",
+        "You may not change this object, so you cannot change its integrations.": "Nie możesz zmieniać tego obiektu, więc nie możesz zmienić jego integracji.",
+        "Only an administrator may list the grants over another user.": "Tylko administrator może wyświetlić uprawnienia nadane innemu użytkownikowi.",
+        "No such export key.": "Taki klucz eksportu nie istnieje.",
+        "Migration not found": "Nie znaleziono migracji",
+        "Reading who has access to this object needs the right to read its grants": "Sprawdzenie, kto ma dostęp do tego obiektu, wymaga prawa do odczytu jego uprawnień",
+        "Reading who holds rights on this object needs the manage permission": "Sprawdzenie, kto ma prawa do tego obiektu, wymaga uprawnienia do zarządzania",
+        "No such share": "Taki udział nie istnieje",
+        "No party holds that address": "Żadna strona nie ma tego adresu",
+        "TMLO is not enabled on this register": "TMLO nie jest włączone dla tego rejestru",
+        "This provider is not configured on this server": "Ten dostawca nie jest skonfigurowany na tym serwerze",
+        "Unknown user": "Nieznany użytkownik",
+        "Not signed in": "Nie zalogowano"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

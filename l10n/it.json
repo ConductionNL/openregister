@@ -3557,7 +3557,21 @@
         "A dismissal needs two different objects.": "Un'esclusione richiede due oggetti diversi.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "Non sei in un gruppo a cui questo schema consente di escludere coppie duplicate.",
         "One of the objects could not be read.": "Non è stato possibile leggere uno degli oggetti.",
-        "This pair has no dismissal to undo.": "Questa coppia non ha alcuna esclusione da annullare."
+        "This pair has no dismissal to undo.": "Questa coppia non ha alcuna esclusione da annullare.",
+        "The change could not be saved.": "Non è stato possibile salvare la modifica.",
+        "You may not change this object, so you cannot change its contacts.": "Non puoi modificare questo oggetto, quindi non puoi modificarne i contatti.",
+        "You may not change this object, so you cannot change its integrations.": "Non puoi modificare questo oggetto, quindi non puoi modificarne le integrazioni.",
+        "Only an administrator may list the grants over another user.": "Solo un amministratore può elencare le autorizzazioni su un altro utente.",
+        "No such export key.": "Questa chiave di esportazione non esiste.",
+        "Migration not found": "Migrazione non trovata",
+        "Reading who has access to this object needs the right to read its grants": "Per vedere chi ha accesso a questo oggetto serve il diritto di leggerne le autorizzazioni",
+        "Reading who holds rights on this object needs the manage permission": "Per vedere chi ha diritti su questo oggetto serve il permesso di gestione",
+        "No such share": "Questa condivisione non esiste",
+        "No party holds that address": "Nessuna parte ha quell'indirizzo",
+        "TMLO is not enabled on this register": "TMLO non è attivo per questo registro",
+        "This provider is not configured on this server": "Questo fornitore non è configurato su questo server",
+        "Unknown user": "Utente sconosciuto",
+        "Not signed in": "Accesso non effettuato"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

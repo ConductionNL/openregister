@@ -3560,7 +3560,21 @@
         "A dismissal needs two different objects.": "Ċaħda teħtieġ żewġ oġġetti differenti.",
         "You are not in a group this schema allows to dismiss duplicate pairs.": "M'intix fi grupp li din l-iskema tippermettilu jiċħad pari doppji.",
         "One of the objects could not be read.": "Wieħed mill-oġġetti ma setax jinqara.",
-        "This pair has no dismissal to undo.": "Dan il-par m'għandux ċaħda biex titneħħa."
+        "This pair has no dismissal to undo.": "Dan il-par m'għandux ċaħda biex titneħħa.",
+        "The change could not be saved.": "Il-bidla ma setgħetx tiġi ssejvjata.",
+        "You may not change this object, so you cannot change its contacts.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel il-kuntatti tiegħu.",
+        "You may not change this object, so you cannot change its integrations.": "Ma tistax tibdel dan l-oġġett, għalhekk ma tistax tibdel l-integrazzjonijiet tiegħu.",
+        "Only an administrator may list the grants over another user.": "Amministratur biss jista' jelenka l-għotjiet fuq utent ieħor.",
+        "No such export key.": "M'hemmx ċavetta tal-esportazzjoni bħal din.",
+        "Migration not found": "Il-migrazzjoni ma nstabitx",
+        "Reading who has access to this object needs the right to read its grants": "Biex tara min għandu aċċess għal dan l-oġġett għandek bżonn id-dritt li taqra l-għotjiet tiegħu",
+        "Reading who holds rights on this object needs the manage permission": "Biex tara min għandu drittijiet fuq dan l-oġġett għandek bżonn il-permess tal-immaniġġjar",
+        "No such share": "M'hemmx qsim bħal dan",
+        "No party holds that address": "L-ebda parti m'għandha dak l-indirizz",
+        "TMLO is not enabled on this register": "It-TMLO mhux attivat għal dan ir-reġistru",
+        "This provider is not configured on this server": "Dan il-fornitur mhux konfigurat fuq dan is-server",
+        "Unknown user": "Utent mhux magħruf",
+        "Not signed in": "Mhux illoggjat"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {
