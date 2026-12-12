@@ -75,3 +75,60 @@ if (function_exists('OCA\\OpenRegister\\Repair\\file_get_contents') === false) {
 		return FunctionShadow::call('file_get_contents', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Repair\\openssl_pkey_export') === false) {
+	/**
+	 * Shadow of \openssl_pkey_export(); the PEM output stays by reference.
+	 *
+	 * @param mixed $key     The key.
+	 * @param mixed $output  The PEM, written by reference.
+	 * @param mixed ...$rest The remaining arguments.
+	 *
+	 * @return mixed
+	 */
+	function openssl_pkey_export(mixed $key, mixed &$output, mixed ...$rest): mixed {
+		if (FunctionShadow::overrides('openssl_pkey_export') === false) {
+			return \openssl_pkey_export($key, $output, ...$rest);
+		}
+
+		return FunctionShadow::call('openssl_pkey_export', [$key, &$output, ...$rest]);
+	}
+}
+
+if (function_exists('OCA\\OpenRegister\\Repair\\openssl_csr_new') === false) {
+	/**
+	 * Shadow of \openssl_csr_new(); the key stays by reference.
+	 *
+	 * @param mixed $dn      The distinguished name.
+	 * @param mixed $key     The private key, by reference.
+	 * @param mixed ...$rest The remaining arguments.
+	 *
+	 * @return mixed
+	 */
+	function openssl_csr_new(mixed $dn, mixed &$key, mixed ...$rest): mixed {
+		if (FunctionShadow::overrides('openssl_csr_new') === false) {
+			return \openssl_csr_new($dn, $key, ...$rest);
+		}
+
+		return FunctionShadow::call('openssl_csr_new', [$dn, &$key, ...$rest]);
+	}
+}
+
+if (function_exists('OCA\\OpenRegister\\Repair\\openssl_csr_export') === false) {
+	/**
+	 * Shadow of \openssl_csr_export(); the PEM output stays by reference.
+	 *
+	 * @param mixed $csr     The CSR.
+	 * @param mixed $output  The PEM, written by reference.
+	 * @param mixed ...$rest The remaining arguments.
+	 *
+	 * @return mixed
+	 */
+	function openssl_csr_export(mixed $csr, mixed &$output, mixed ...$rest): mixed {
+		if (FunctionShadow::overrides('openssl_csr_export') === false) {
+			return \openssl_csr_export($csr, $output, ...$rest);
+		}
+
+		return FunctionShadow::call('openssl_csr_export', [$csr, &$output, ...$rest]);
+	}
+}

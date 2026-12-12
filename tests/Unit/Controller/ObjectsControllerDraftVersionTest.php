@@ -86,6 +86,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\DraftVersion
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Object\VerbListing
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 
