@@ -1708,4 +1708,57 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheServiceRefusalTemplatesAreInEveryCatalogue()
+
+	/**
+	 * The sign-in, token, consumer JWT, outside vault, credential broker, flow owner,
+	 * schema re-import, Talk and mask-form refusals services throw are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The issuer was not found',
+			'Invalid username or password',
+			'Invalid method',
+			'Invalid token',
+			'Not authorized',
+			'Invalid API key',
+			'One or more registers/schemas not found',
+			'A flow needs a signed-in owner and an active organisation; refusing to create one that belongs to nobody.',
+			'The outside vault connection has no login secret.',
+			'The outside vault connection is not configured correctly.',
+			'A personal credential cannot be read or stored without a signed-in user; pass the acting user.',
+			'The outside vault holds no value for this reference.',
+			'The outside vault refused the login.',
+			'The outside vault could not be reached.',
+			'The outside vault gave an unreadable answer.',
+			'only an organisation administrator may connect a shared account',
+			'Expired broker token',
+			'Malformed broker token',
+			'GitHub did not issue an installation token.',
+			'No token has been provided',
+			'The token algorithm is not supported',
+			'The token has no time of creation',
+			'The token has an invalid issue time',
+			'The token has expired',
+			'The token is not yet valid',
+			'Schema has no recorded import source to update from.',
+			'the credential named for re-authorisation is not manageable by this caller',
+			'No Talk conversation token was given.',
+			'Talk (spreed) is not installed, so no Talk message can be sent.',
+			'anonymisation.maskForms must map an entity type to a mask form.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue()
 }//end class
