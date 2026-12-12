@@ -3832,7 +3832,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	public static function asksFor(array|string|null $extend, array $names): bool {
+	private static function asksFor(array|string|null $extend, array $names): bool {
 		if (is_string($extend) === true) {
 			$extend = array_map('trim', explode(',', $extend));
 		}
