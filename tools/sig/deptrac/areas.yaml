@@ -1378,6 +1378,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/TiffCodec[.]php$'
         - type: directory
+          value: 'lib/Service/File/TiffLzwDecoder[.]php$'
+        - type: directory
           value: 'lib/Service/Form/FormPayloadFindings[.]php$'
         - type: directory
           value: 'lib/Service/Form/LinkUpdateRun[.]php$'

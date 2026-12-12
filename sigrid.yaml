@@ -705,6 +705,7 @@ components:
       - ".*/lib/Service/File/RegisterFilesShare[.]php"
       - ".*/lib/Service/File/RegisterFilesSharePolicy[.]php"
       - ".*/lib/Service/File/TiffCodec[.]php"
+      - ".*/lib/Service/File/TiffLzwDecoder[.]php"
       - ".*/lib/Service/Form/FormPayloadFindings[.]php"
       - ".*/lib/Service/Form/LinkUpdateRun[.]php"
       - ".*/lib/Service/Geo/[^/]*"
