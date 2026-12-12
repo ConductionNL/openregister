@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "A forrásfájl nem tartalmaz objektumlistát. Adjon meg egy JSON-tömböt vagy egy \"results\" tömböt tartalmazó objektumot.",
         "A register is required to preview an import.": "Az importálás előnézetéhez nyilvántartás szükséges.",
         "A schema is required to preview an import.": "Az importálás előnézetéhez séma szükséges.",
-        "The record file cannot be read.": "A rekordfájl nem olvasható."
+        "The record file cannot be read.": "A rekordfájl nem olvasható.",
+        "Parameter \"from\" must not be after \"to\".": "A \"from\" paraméter nem lehet a \"to\" után.",
+        "credentialIdentity must be \"runner\" or \"owner\".": "A credentialIdentity értéke \"runner\" vagy \"owner\" lehet.",
+        "Pins must be a JSON object of step id to items.": "A rögzítéseknek lépésazonosítóból elemekre mutató JSON-objektumnak kell lenniük.",
+        "A halt needs an actor, and there is no session.": "A leállításhoz végrehajtó kell, de nincs munkamenet.",
+        "Releasing a halt needs an actor, and there is no session.": "A leállítás feloldásához végrehajtó kell, de nincs munkamenet.",
+        "A halt names the app whose work stops.": "A leállítás megnevezi az alkalmazást, amelynek a munkája leáll.",
+        "A halt carries a reason.": "A leállításnak van indoka.",
+        "The selectielijst file holds no rows": "A selectielijst fájl nem tartalmaz sorokat",
+        "The selectielijst CSV has no header row": "A selectielijst CSV-nek nincs fejlécsora",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "A selectielijst importálás megnevezi a verzióját, hogy az általa írt sorok megkülönböztethetők legyenek a meglévőktől"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

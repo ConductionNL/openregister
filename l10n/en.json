@@ -4203,7 +4203,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.",
         "A register is required to preview an import.": "A register is required to preview an import.",
         "A schema is required to preview an import.": "A schema is required to preview an import.",
-        "The record file cannot be read.": "The record file cannot be read."
+        "The record file cannot be read.": "The record file cannot be read.",
+        "Parameter \"from\" must not be after \"to\".": "Parameter \"from\" must not be after \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity must be \"runner\" or \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Pins must be a JSON object of step id to items.",
+        "A halt needs an actor, and there is no session.": "A halt needs an actor, and there is no session.",
+        "Releasing a halt needs an actor, and there is no session.": "Releasing a halt needs an actor, and there is no session.",
+        "A halt names the app whose work stops.": "A halt names the app whose work stops.",
+        "A halt carries a reason.": "A halt carries a reason.",
+        "The selectielijst file holds no rows": "The selectielijst file holds no rows",
+        "The selectielijst CSV has no header row": "The selectielijst CSV has no header row",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

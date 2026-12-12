@@ -4207,7 +4207,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Šaltinio faile nėra objektų sąrašo. Pateikite JSON masyvą arba objektą su masyvu \"results\".",
         "A register is required to preview an import.": "Importo peržiūrai reikia registro.",
         "A schema is required to preview an import.": "Importo peržiūrai reikia schemos.",
-        "The record file cannot be read.": "Įrašų failo nepavyksta nuskaityti."
+        "The record file cannot be read.": "Įrašų failo nepavyksta nuskaityti.",
+        "Parameter \"from\" must not be after \"to\".": "Parametras \"from\" negali būti po \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity turi būti \"runner\" arba \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Prisegimai turi būti JSON objektas iš žingsnio ID į elementus.",
+        "A halt needs an actor, and there is no session.": "Sustabdymui reikia vykdytojo, o seanso nėra.",
+        "Releasing a halt needs an actor, and there is no session.": "Sustabdymo atšaukimui reikia vykdytojo, o seanso nėra.",
+        "A halt names the app whose work stops.": "Sustabdymas nurodo programą, kurios darbas sustoja.",
+        "A halt carries a reason.": "Sustabdymas turi priežastį.",
+        "The selectielijst file holds no rows": "Selectielijst faile nėra eilučių",
+        "The selectielijst CSV has no header row": "Selectielijst CSV neturi antraštės eilutės",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Selectielijst importas nurodo savo versiją, kad jo įrašomas eilutes būtų galima atskirti nuo jau esančių"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

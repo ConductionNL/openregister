@@ -4207,7 +4207,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Il file di origine non contiene un elenco di oggetti. Passa un array JSON, o un oggetto con un array \"results\".",
         "A register is required to preview an import.": "Serve un registro per l'anteprima di un'importazione.",
         "A schema is required to preview an import.": "Serve uno schema per l'anteprima di un'importazione.",
-        "The record file cannot be read.": "Il file dei record non può essere letto."
+        "The record file cannot be read.": "Il file dei record non può essere letto.",
+        "Parameter \"from\" must not be after \"to\".": "Il parametro \"from\" non deve essere successivo a \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity deve essere \"runner\" o \"owner\".",
+        "Pins must be a JSON object of step id to items.": "I pin devono essere un oggetto JSON da ID del passo a elementi.",
+        "A halt needs an actor, and there is no session.": "Un arresto richiede un attore, e non c'è alcuna sessione.",
+        "Releasing a halt needs an actor, and there is no session.": "La revoca di un arresto richiede un attore, e non c'è alcuna sessione.",
+        "A halt names the app whose work stops.": "Un arresto indica l'app il cui lavoro si ferma.",
+        "A halt carries a reason.": "Un arresto ha un motivo.",
+        "The selectielijst file holds no rows": "Il file selectielijst non contiene righe",
+        "The selectielijst CSV has no header row": "Il CSV selectielijst non ha una riga di intestazione",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Un'importazione selectielijst indica la sua versione, così le righe che scrive si distinguono da quelle già presenti"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
