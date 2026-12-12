@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner
  * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider
  * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision

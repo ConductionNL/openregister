@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Event\ObjectNoteAddedEvent
  * @uses \OCA\OpenRegister\Listener\NotificationTrigger
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
  */
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	private NotificationRulesInterface&MockObject $dispatcher;

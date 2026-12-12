@@ -48,7 +48,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
@@ -58,7 +58,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
  * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientChange
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
  * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
  */
 class ViewGroupShareWriteTest extends TestCase {

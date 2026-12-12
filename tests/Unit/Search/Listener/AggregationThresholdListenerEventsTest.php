@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Search\Listener\AggregationThresholdListener
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
  */
 final class AggregationThresholdListenerEventsTest extends TestCase {
 

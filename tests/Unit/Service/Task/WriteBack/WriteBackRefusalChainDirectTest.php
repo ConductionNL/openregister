@@ -30,7 +30,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt;

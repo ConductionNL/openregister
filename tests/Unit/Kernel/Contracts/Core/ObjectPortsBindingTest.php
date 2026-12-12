@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface as ServiceDeferralInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Deletion\DestructionServices;

@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ViewerReachResolver::recipientReads
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses   \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  */

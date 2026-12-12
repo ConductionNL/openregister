@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\Rbac\ReachedView;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
 
 /**
  * What a caller outside Core asks about the reach of a view (core.md section 3.2).

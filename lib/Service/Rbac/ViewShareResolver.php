@@ -44,6 +44,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+
 /**
  * Resolves a caller's access to a saved view, and validates a share list.
  *

@@ -380,6 +380,760 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The configuration store's bundle, install, publish, trust, discovery and fetch
+	 * refusals, the webhook body refusals and the test-run and recompute request refusals
+	 * are keys in every backend locale, translated everywhere but English, with the
+	 * camelCase names they mention kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A bundle needs a type.',
+			'An install needs a type.',
+			'An install needs a repo and a path.',
+			'A publish needs a type, repo and path.',
+			'A trust update needs a field or a trustKey.',
+			'Discovery needs a topic.',
+			'A fetch needs a repo and a path.',
+			'The body must be JSON.',
+			'The body is larger than 1 MB.',
+			'A test run needs a flowId.',
+			'Send either ids or filters, not both',
+			'A scope is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) === 'en.json') {
+					continue;
+				}
+
+				$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				preg_match_all('/\\b[a-z]+[A-Z][A-Za-z]*\\b/', $key, $names);
+				foreach ($names[0] as $name) {
+					$this->assertStringContainsString($name, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The data subject request, endpoint, export, file, hardening, inbound message,
+	 * application, audit report, content report and note refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Object not found, not authorised, or immutable',
+			'Invalid, expired, or already-used download token.',
+			'Not found or not authorised.',
+			'Authentication required.',
+			'You are not authorised to act on this case.',
+			'Object not found or update failed',
+			'Admin privileges required to drive DSAR operations',
+			'Endpoint not found',
+			'Name and endpoint path are required',
+			'Export profile not found',
+			'The file of this export could not be opened.',
+			'You may not read this file',
+			'No such account.',
+			'This account is not barred.',
+			'That password was not confirmed.',
+			'No such held grant.',
+			'The message could not be read.',
+			'Application not found',
+			'Only administrators may generate audit reports.',
+			'Reading reported content requires the reviewer group',
+			'Visibility must be either internal or public',
+			'This instance cannot restrict a note to groups',
+			'File not found.',
+			'No text has been extracted from this file yet.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The object API, consistency repair, permissions audit, revert, schema migration,
+	 * selectielijst, settings, transfer, webhook and configuration fetch refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "plan" array is required',
+			'Both "property" and "to" are required',
+			'Configuration has no source URL',
+			'Configuration is not from a remote source',
+			'Failed to initiate transfer.',
+			'Failed to list webhooks',
+			'Failed to retrieve webhook logs',
+			'Interval must be 0 (disabled) or at least 300 seconds (5 minutes)',
+			'Invalid config',
+			'Invalid migration plan',
+			'Missing provider',
+			'Must specify either datetime, auditTrailId, or version',
+			'Name the check whose finding this repairs.',
+			'POST on presence only departs, with _method=DELETE',
+			'Send the selectielijst as an uploaded "file", or inline as "contents" with a "filename"',
+			'The auditor group is not available',
+			'_upsertOn and _failIfExists ask opposite things; send one of them.',
+			'accentInsensitive must be true or false.',
+			'format must be csv or json, and level group or user',
+			'geocode requires either ?q=<address> or ?lon=&lat=',
+			'include must be a list of relationRows, incoming or files.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The calculation, configuration, contact, deleted-object, flow, mapping, message
+	 * dispatch, names, OpenAPI, purpose, quality audit and record export refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowMappingDispatchAndAuditRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "calculation" object carrying an "expression" is required.',
+			'A purpose with that code already exists',
+			'Both `inputObject` and `mapping` are required',
+			'Could not create share',
+			'Failed to fetch configuration details',
+			'Failed to fetch configurations',
+			'Flow operations are configured by administrators',
+			'Invalid app ID.',
+			'Invalid request: ids array is required in request body',
+			'Mapping error',
+			'Missing required field: id',
+			'Missing required parameter: subject',
+			'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.',
+			'No valid IDs provided in request',
+			'Quality audit not found',
+			'Quality audit run not found',
+			'The OpenAPI document is not installed',
+			'The audit trail for this object could not be read',
+			'The conformance report is not available',
+			'The dry run could not be completed.',
+			'The record could not be exported.',
+			'Use POST /contacts to link an existing contact',
+			'_includeDestroyed needs deletedSince, an ISO 8601 date-time such as 2026-10-05T00:00:00+00:00',
+			'deletedSince must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00',
+			'object must name register, schema and id',
+			'replyTo must be an e-mail address',
+			'rows must be a list',
+			'to must be an e-mail address or a list of them',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowMappingDispatchAndAuditRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The notification, search, tag, access link, export, keyed write and relation
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheNotificationSearchTagAndRelationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "group" is required',
+			'A "subject" is required',
+			'A "template" object, or "reset": true, is required',
+			'A derived object needs an "object" body to start from',
+			'A reference recorded from text needs an "anchor", or nothing can withdraw it',
+			'An "endsAt" is required',
+			'Another call is writing the record with this key. Try again.',
+			'Authentication is required',
+			'Both "schema" and "notification" are required',
+			'Both "startsAt" and "endsAt" must be readable moments',
+			'Both start and end (the visible date range) are required',
+			'Failed to load dashboard',
+			'Geo filtering primitives not configured',
+			'Invalid GitHub token',
+			'No such relation on this object',
+			'Register not found or not accessible',
+			'Schema not found or not accessible',
+			'Tag name is required',
+			'The key could not be looked up, so nothing was written. Try again.',
+			'The sender parameter is required',
+			'This export has expired. Its file was removed; the record stays.',
+			'This export was handed over directly and left no file to download.',
+			'This link does not allow that.',
+			'This link is closed with a password.',
+			'This object changed since you read it. Re-read it and try again.',
+			'Token is required',
+			'User not authenticated',
+			'You may read this object but not change it, so you cannot change its tags.',
+			'audienceGroups must be a list of group ids',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheNotificationSearchTagAndRelationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The upload, configuration upload, credential share and app store refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Every share entry needs a type of user or group and a non-blank id',
+			'Expected only 1 file.',
+			'Failed to decode JSON input',
+			'Failed to decode JSON input.',
+			'Failed to decode file content as JSON or YAML',
+			'Failed to parse response body as JSON or YAML',
+			'Failed to parse response body as JSON or YAML.',
+			'Installing a store item requires an administrator.',
+			'Invalid app id',
+			'Malformed install target.',
+			'Malformed item slug.',
+			'Missing one of these keys in your POST body: file, url or json.',
+			'The file must be sent as an uploaded file (multipart/form-data).',
+			'The store item could not be resolved.',
+			'The uploaded file is empty or cannot be read.',
+			'The uploaded file is not valid JSON or YAML.',
+			'This app declares no store.',
+			'This store declares an install posture this server cannot enforce.',
+			'This store does not install into a target.',
+			'Upstream request failed',
+			'sharedWith must be an array',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The trash recovery-window, register template, redaction review/custody, record template
+	 * and anonymisation refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Administrator privileges are required to access anonymisation backend settings',
+			'Administrator privileges are required to read the anonymisation pipeline',
+			'Invalid method; expected one of: %s',
+			'Only a signed-in person can check a document.',
+			'Register or schema not found: %s',
+			'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
+			'You cannot read this file.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The sync record, MCP, API token, rate-limit and malware scan
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'No %s token provided',
+			'No OAuth authorization server is configured for the MCP endpoint',
+			'This source has no such record',
+			'Too many requests',
+			'Upload refused: archive member "%s" could not be scanned (%s)',
+			'Upload refused: malware found in "%s" (%s)',
+			'resolutions must be a list of {recordId, action}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The archival (destruction list, nomination, classification) and whole-base import
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheArchivalAndWholeBaseImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A reviewer is a user id, or null to unassign',
+			'Destruction list not found',
+			'None of the objects may be destroyed now, so no list was created.',
+			'Recomputing a nomination is recorded, so a reason is required',
+			'Record not found',
+			'The classification must be a selectielijst category (text) or null',
+			'This destruction list has no entry for that record',
+			'This entry has no reviewer; assign one before it can be answered',
+			'This entry is somebody else\'s to answer',
+			'This schema declares no archiving, so the record has no classification to set',
+			'This schema declares no archiving, so there is nothing to nominate',
+			'Importing a whole base is not available',
+			'Only administrators may create registers, so only they may import a whole base',
+			'Only administrators may import a whole base, so only they may roll one back',
+			'Rolling back a whole base is not available',
+			'The proposal changes are not valid JSON',
+			'The row detail of this import run was pruned by the retention pass',
+			'retryOf names an import run by its id',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheArchivalAndWholeBaseImportRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The schema, register and organisation management refusals (create, upload, delete,
+	 * publish, imports, promotion, parent and membership rights) are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaRegisterAndOrganisationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Access denied to this organisation',
+			'Admin privileges required to upload new schemas',
+			'Configuration promotion is not available',
+			'Could not determine schema for JSON import; pass a schema parameter.',
+			'Deleting a schema and keeping its objects is for administrators.',
+			'Deleting a schema with its objects is for administrators.',
+			'Failed to set active organisation',
+			'Import job not found',
+			'Invalid jsonld mapping in schema configuration',
+			'Invalid semantic role declaration in schema properties',
+			'No property updates provided',
+			'Only administrators can promote configuration',
+			'Only administrators may create registers',
+			'Only administrators may create schemas',
+			'Only administrators may publish registers to GitHub',
+			'Only an administrator can change orphanCleanup on a schema',
+			'Only an administrator can import historic data.',
+			'Only an administrator may let a rule read across organisations (crossOrganisation: true)',
+			'Only an administrator or an administrator of the parent organisation may make it a parent.',
+			'Only an administrator or an administrator of this organisation may change it. Members can read it.',
+			'Organisation not found',
+			'Schema parameter is required for CSV imports.',
+			'This change would break published forms that submit into this schema. Their owning app refuses the change.',
+			'This schema has no draft to publish',
+			'User does not have permission to manage this register',
+			'User does not have permission to manage this schema',
+			'You do not have permission to update this schema',
+			'importJobId is required',
+			'targetOrganisation is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSchemaRegisterAndOrganisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The object API refusals (create and update rights, key lookups, upserts, locks, copy,
+	 * move, merge and whole-schema validation) are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectApiRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Schema not found.',
+			'This schema declares no identity, so its objects have no key.',
+			'No object has this key.',
+			'More than one object has this key.',
+			'You may not create objects in this schema.',
+			'You may not update this object.',
+			'An upsert needs a signed-in caller.',
+			'Object not found in specified register/schema',
+			'Only an administrator may break a lock',
+			'This object was not locked, so no lock was released.',
+			'A copy always creates a new object; it cannot upsert.',
+			'Name the register and the schema this object is moving to.',
+			'No such register or schema',
+			'You may not move this object there.',
+			'You may not merge these objects.',
+			'Validating every object of a schema is for administrators.',
+			'Register and schema parameters are required',
+			'Name the property whose options you want, with ?property=<name>.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheObjectApiRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The configuration, GitHub/GitLab publish, federation share, mapping, import preview and
+	 * inbound message refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Configuration not found',
+			'Owner and repo parameters are required',
+			'Namespace and project parameters are required',
+			'Only administrators may publish configurations to GitHub',
+			'Only administrators may publish configurations to GitLab',
+			'Only local configurations can be published',
+			'Invalid source. Must be "github" or "gitlab"',
+			'Missing required parameters: owner, repo, path',
+			'Invalid, unaccepted or revoked share',
+			'Could not read shared object',
+			'Invalid share or read-only',
+			'This share does not cover the object to create',
+			'Not permitted for this recipient',
+			'Mapping not found',
+			'Import preview not found',
+			'File not found or access denied',
+			'This file is not a message',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The audit trail, bulk write, bulk job and deleted-object refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuditBulkAndDeletedRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Audit trail entries cannot be deleted',
+			'Audit trail entries cannot be modified',
+			'Audit trail not found',
+			'identifier parameter is required',
+			'Invalid register ID. Must be numeric.',
+			'Invalid schema ID. Must be numeric.',
+			'Invalid input. "uuids" array is required.',
+			'Invalid input. "objects" array is required.',
+			'User does not have permission to bulk-write objects on this schema',
+			'Deleting every object of a schema or register is for administrators.',
+			'Streaming bulk saves are for administrators. Send the batch without "stream".',
+			'No such bulk job',
+			'Object is not deleted',
+			'User does not have permission to restore this object',
+			'No object IDs provided',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuditBulkAndDeletedRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The archival and selectielijst refusals were Dutch literals for every caller; they are
+	 * English keys now, present in every backend locale and translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheArchivalRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Not authenticated',
+			'Insufficient rights: the archivist role is required',
+			'Second approval must be from a different archivist',
+			'A reason for the rejection is required',
+			'A reason for the legal hold is required',
+			'A reason for releasing the legal hold is required',
+			'objectId or schemaId is required',
+			'registerId is required for a schema-wide legal hold',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheArchivalRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The webhook, notification broadcast, group preference, template, scheduled report,
+	 * view and transfer refusals are keys in every backend locale, translated everywhere
+	 * but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Webhook not found',
+			'Webhook log not found',
+			'Cannot retry a successful webhook delivery',
+			'No payload available for retry',
+			'Administrator privileges are required to manage webhooks',
+			'Name and URL are required',
+			'Unknown broadcast',
+			'Unknown group',
+			'Not a member of that group',
+			'You do not administer that group',
+			'Administrator required',
+			'Scheduled report not found',
+			'View not found',
+			'A rejection needs a reason.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheWebhookNotificationAndViewRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The OAuth connection, configuration store, schema migration, suspended-run signal,
+	 * timeline admin, task note, duplicate reversal and session refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Note message is required',
+			'Connection not permitted',
+			'Invalid connection request',
+			'No store credential selected. Choose a GitHub credential in the Configuration store settings.',
+			'No register contains this schema',
+			'Run does not belong to this schema',
+			'No suspended run is waiting for this key. The signal was not stored.',
+			'No such entry kind',
+			'No such reference pattern',
+			'No such text block',
+			'A search needs a term',
+			'A reversal needs two objects.',
+			'No session',
+			'No active user session',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The rights and not-found refusals of contacts, integrations, grants, permissions,
+	 * delegation, shares, parties, TMLO, OAuth providers, export keys and migrations are
+	 * keys in every backend locale, translated everywhere but English (#1904 rights area).
+	 *
+	 * @return void
+	 */
+	public function testTheRightsAndNotFoundRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The change could not be saved.',
+			'You may not change this object, so you cannot change its contacts.',
+			'You may not change this object, so you cannot change its integrations.',
+			'Only an administrator may list the grants over another user.',
+			'No such export key.',
+			'Migration not found',
+			'Reading who has access to this object needs the right to read its grants',
+			'Reading who holds rights on this object needs the manage permission',
+			'No such share',
+			'No party holds that address',
+			'TMLO is not enabled on this register',
+			'This provider is not configured on this server',
+			'Unknown user',
+			'Not signed in',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRightsAndNotFoundRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The collections, object-action, timeline and duplicate-pair refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904 objects area).
+	 *
+	 * @return void
+	 */
+	public function testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Objects of this schema do not join collections',
+			'Changing the collections of this object needs the right to update it',
+			'Collection not found',
+			'No such schema',
+			'No such object',
+			'Only an administrator declares what the timeline can carry',
+			'Only someone who may manage this object can restrict an entry to groups',
+			'This entry was not made from an inbound message',
+			'A dismissal needs two different objects.',
+			'You are not in a group this schema allows to dismiss duplicate pairs.',
+			'One of the objects could not be read.',
+			'This pair has no dismissal to undo.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCollectionTimelineAndDuplicateRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The flow builder's and flow runs' refusals (a nameless flow, a missing version or
+	 * object, an assigned step, a run move without a reason, a missing flow right) are
+	 * keys in every backend locale, translated everywhere but English (#1904 flow area).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A flow needs a name.',
+			'No such version',
+			'No such object.',
+			'You do not have permission to act on this object.',
+			'This step is assigned; sign in as the assignee to answer it.',
+			'This step is assigned to someone else.',
+			'Say why these runs are being moved. The reason is kept on each of them.',
+			'You do not have the "flow.update" right.',
+			'Sign in to try a code step.',
+			'Name the object: register, schema and objectId.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The flow, retention, rights-matrix, standard-import, credential and delegation refusals
 	 * are keys in every backend locale, translated everywhere but English (#1904 area 11).
 	 *
@@ -468,6 +1222,27 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'urns array is required',
 			'mailbox query parameter is required',
 			'Event summary is required',
+			'bookmarkId is required',
+			'pageId is required',
+			'collectiveId is required',
+			'kvkNumber is required',
+			'displayName is required',
+			'cardId is required',
+			'favoriteId is required',
+			'partyUuid is required',
+			'fileId is required',
+			'boardId and stackId are required',
+			'boardId, stackId and title are required',
+			'lat and lng are required',
+			'from and to are required',
+			'source and path are required',
+			'title is required',
+			'address is required',
+			'bsn is required',
+			'status is required',
+			'endpoint is required',
+			'sender parameter is required',
+			'mailAccountId and mailMessageId are required',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);

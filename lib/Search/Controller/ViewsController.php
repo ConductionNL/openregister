@@ -20,7 +20,7 @@
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\Service\Rbac\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Search\Controller\Support\ViewPatch;
 use OCA\OpenRegister\Search\Db\View;
 use InvalidArgumentException;
