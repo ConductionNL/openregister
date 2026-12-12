@@ -64,6 +64,17 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
+					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
+					'schema' => 'het schema',
+					"property '%s'" => "eigenschap '%s'",
+					"action '%s' in %s" => "actie '%s' in %s",
+					"%s, property '%s'" => "%s, eigenschap '%s'",
+					'Authorization rules for %s must be an array' => 'De autorisatieregels voor %s moeten een lijst zijn',
+					"Authorization match for %s uses the unsupported operator '%s'; supported are %s" => "De autorisatievergelijking voor %s gebruikt de niet-ondersteunde operator '%s'; ondersteund zijn %s",
+					"Role '%s' in %s must list at least one group id" => "Rol '%s' in %s moet minstens één groeps-ID noemen",
+					"'_registry[state]' takes %s." => "'_registry[state]' neemt %s.",
+					"'_registry[state]' takes a state or a list of states." => "'_registry[state]' neemt een status of een lijst met statussen.",
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -1868,4 +1879,221 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheRemainingNamedServiceRefusalsAreInEveryCatalogue()
+	/**
+	 * A schema authorization refusal reads in one language: the location it names
+	 * (action, property, schema) is translated too, while the names it quotes stay (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorizationRefusalTranslatesItsLocation(): void {
+		$cases = [
+			"Authorization rules for action 'read' in schema must be an array"
+				=> "De autorisatieregels voor actie 'read' in het schema moeten een lijst zijn",
+			"Authorization match for action 'read' in property 'title', property 'schema' uses the unsupported operator '\$near'; supported are \$eq, \$in"
+				=> "De autorisatievergelijking voor actie 'read' in eigenschap 'title', eigenschap 'schema' gebruikt de niet-ondersteunde operator '\$near'; ondersteund zijn \$eq, \$in",
+			"Role 'editor' in property 'title' must list at least one group id"
+				=> "Rol 'editor' in eigenschap 'title' moet minstens één groeps-ID noemen",
+		];
+		foreach ($cases as $message => $dutch) {
+			$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message], 400));
+			$this->assertSame($dutch, $out->getData()['error']);
+		}
+	}//end testAnAuthorizationRefusalTranslatesItsLocation()
+
+	/**
+	 * A `_registry` lens refusal reads Dutch, whole or with the states it lists (#1904).
+	 *
+	 * @return void
+	 */
+	public function testARegistryLensRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "'_registry[state]' takes active, archived."], 400));
+		$this->assertSame("'_registry[state]' neemt active, archived.", $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "'_registry[state]' takes a state or a list of states."], 400));
+		$this->assertSame("'_registry[state]' neemt een status of een lijst met statussen.", $out->getData()['error']);
+	}//end testARegistryLensRefusalIsTranslated()
+
+	/**
+	 * The authorization validator's and query lenses' refusals, and the locations
+	 * the validator splices in, are keys in every backend locale, translated
+	 * everywhere but English, with as many values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuthorizationAndLensRefusalsAreInEveryCatalogue(): void {
+		$keys = [
+			'schema',
+			'property \'%s\'',
+			'action \'%s\' in %s',
+			'%s, property \'%s\'',
+			'Invalid authorization action \'%s\' in %s. Must be one of: %s',
+			'Authorization rules for %s must be an array',
+			'Authorization for property \'%s\' must be an array',
+			'Authorization rule for %s must be a string or conditional object',
+			'Group ID in authorization for %s must be a non-empty string',
+			'Conditional authorization \'match\' for %s must be an array',
+			'Conditional authorization rule for %s must have a \'group\' key',
+			'Conditional authorization \'group\' for %s must be a non-empty string',
+			'Authorization \'crossOrganisation\' for %s must be true or false; set it to true only on a rule that may read other organisations\' rows',
+			'Authorization match for %s needs a list as the \'%s\' operand',
+			'Authorization match for %s needs an object naming \'schema\' and \'property\' as the \'$memberOf\' operand',
+			'Authorization match for %s uses the unsupported operator \'%s\'; supported are %s',
+			'Authorization flag \'%s\' in %s must be a boolean',
+			'Authorization \'roles\' in %s must be a map of role name to group ids',
+			'Authorization \'roles\' in %s names a role with no name',
+			'Role \'%s\' in %s must list at least one group id',
+			'Role \'%s\' in %s lists a group id that is not a non-empty string',
+			'Authorization scope in %s must be one of: %s',
+			'Authorization key \'onUndecidable\' in %s must be "closed" or "open"',
+			'Authorization key \'reveal\' in %s must be "explicit"',
+			'\'_registry\' does not know \'%s\'; it takes \'state\' and \'updatedBefore\'.',
+			'\'_registry[state]\' takes %s.',
+			'\'_element[%s]\' must name the fields one of its elements carries.',
+			'\'_element\' block %s must name the fields one element carries.',
+			'\'_registry\' takes \'state\' and/or \'updatedBefore\', as _registry[state]=active.',
+			'\'_registry[state]\' takes a state or a list of states.',
+			'\'_registry[updatedBefore]\' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.',
+			'\'_element\' must name an array property and the fields one of its elements carries.',
+		];
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, ErrorMessageTranslationMiddleware::TEMPLATES)));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, $keys)));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATIONS, $keys)));
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuthorizationAndLensRefusalsAreInEveryCatalogue()
+	/**
+	 * A view, map overview, report or duplicate-search refusal a controller returns
+	 * as 400 or 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAViewOrReportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Kanban view is missing kanban.groupByField'], 400));
+		$this->assertSame('De kanbanweergave mist kanban.groupByField', $out->getData()['error']);
+	}//end testAViewOrReportRefusalIsTranslated()
+
+	/**
+	 * The view, map overview, report and duplicate-search refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheViewAndReportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'calendar.endDateField must be a non-empty string when provided',
+			'Presentation gallery.cardSize must be small, medium or large',
+			'Kanban view is missing kanban.groupByField',
+			'Kanban view requires a register and schema in its query',
+			'Calendar view is missing calendar.dateField',
+			'Calendar view requires a register and schema in its query',
+			'A logged-in user is required to register a map overview',
+			'overviewKey is required to register a map overview',
+			'register and schema are required to register a map overview',
+			'register and schema are required to query map points',
+			'Give exactly one scope: objectIds, folderId or fileIds',
+			'`having` MUST name a metric, e.g. having[count][gt]=10',
+			'avg cannot be combined across registers; ask for sum and count instead',
+			'`from` MUST be an ISO-8601 date or datetime',
+			'`to` MUST be an ISO-8601 date or datetime',
+			'A report section MUST have a register and a schema, its own or the template\'s `dataSource`.',
+			'A report template MUST carry a non-empty `sections` array.',
+			'The metric expression is empty',
+			'The metric expression ends where a value was expected',
+			'DATEDIFF needs two date fields',
+			'DATEDIFF takes its unit quoted, as \'days\'',
+			'COUNT needs a quoted value after = or !=',
+			'Dashboard MUST carry a `widgets` array.',
+			'DATEDIFF is not available here',
+			'`dateRange.to` MUST NOT precede `dateRange.from`',
+			'`thresholds` MUST be a list of {min?, level}',
+			'Every threshold MUST name a `level`',
+			'A report-template report needs options with a templateId.',
+			'options.templateId is required for a report-template report.',
+			'_presentation must be a presentation object',
+			'`dateRange` ({from, to}) or `year` is required',
+			'`register` and `year` (YYYY) are required',
+			'folderId must be a folder id',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheViewAndReportRefusalsAreInEveryCatalogue()
+	/**
+	 * A timeseries, aggregation or geo query refusal a controller returns as 400 or
+	 * 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAQueryRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'bbox values MUST be numeric'], 422));
+		$this->assertSame('De waarden van bbox moeten getallen zijn', $out->getData()['error']);
+	}//end testAQueryRefusalIsTranslated()
+
+	/**
+	 * The timeseries, aggregation and geo query refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheQueryRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'`field` is required',
+			'`cumulative` requires `interval` (and `from`/`to`) to be set — it orders and accumulates over time buckets',
+			'`fields` members MUST be non-empty strings',
+			'`metrics` entries MUST be objects',
+			'`from` and `to` are required when `interval` is set',
+			'`from` and `to` MUST be parseable ISO-8601 datetimes',
+			'`dateField` bounds a count that is not bucketed; with `interval` the period applies to `field` itself',
+			'`from` and `to` are required when `dateField` is set',
+			'`from` must lie before `to`: the period is [from, to)',
+			'metrics list, when supplied, MUST NOT be empty',
+			'a multi-metric `metrics` list MUST NOT be combined with dateBucket (time-bucket) aggregation',
+			'each metrics entry MUST be an array with a `metric` key',
+			'groupBy MUST include a non-empty `field` or a non-empty `fields` list',
+			'groupBy fields MUST be distinct (duplicate field in groupBy list)',
+			'groupBy MUST include a non-empty `field`; every group field MUST be a non-empty string',
+			'groupBy and dateBucket MUST NOT be combined — pick one bucketing strategy',
+			'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation',
+			'dateBucket MUST include non-empty `field`, `start`, `end`, `gap`',
+			'bbox MUST be exactly 4 comma-separated decimal values',
+			'bbox values MUST be numeric',
+			'bbox west MUST be less than or equal to east',
+			'bbox south MUST be less than or equal to north',
+			'near coordinates and radius MUST be numeric',
+			'radius MUST be greater than 0 meters',
+			'geo.near and geo.radius MUST be used together — neither is meaningful alone',
+			'geo.near MUST be `lon,lat` — exactly two values',
+			'geo-search body MUST include a geometry object',
+			'geo-search body MUST include at least one of: geometry.within, geometry.intersects',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheQueryRefusalsAreInEveryCatalogue()
 }//end class

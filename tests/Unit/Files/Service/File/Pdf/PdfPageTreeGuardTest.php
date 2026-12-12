@@ -40,12 +40,13 @@ class PdfPageTreeGuardTest extends TestCase {
 	/**
 	 * A PDF with a classic xref; object 1 is the catalog pointing at 2.
 	 *
-	 * @param array<int, string> $objects Object id => body, from 2 up.
+	 * @param array<int, string> $objects Object id => body, from 2 up (1 replaces the catalog).
+	 * @param string             $root    The trailer's /Root value, or '' for none.
 	 *
 	 * @return string The PDF bytes.
 	 */
-	private static function pdf(array $objects): string {
-		$objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>'] + $objects;
+	private static function pdf(array $objects, string $root='1 0 R'): string {
+		$objects += [1 => '<< /Type /Catalog /Pages 2 0 R >>'];
 		ksort($objects);
 		$out     = "%PDF-1.7\n";
 		$offsets = [];
@@ -61,7 +62,7 @@ class PdfPageTreeGuardTest extends TestCase {
 			$out .= isset($offsets[$oid]) ? sprintf("%010d 00000 n \n", $offsets[$oid]) : "0000000000 65535 f \n";
 		}
 
-		return $out . "trailer\n<< /Size " . $size . " /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+		return $out . "trailer\n<< /Size " . $size . ($root === '' ? '' : " /Root " . $root) . " >>\nstartxref\n" . $xref . "\n%%EOF\n";
 
 	}//end pdf()
 
@@ -134,4 +135,39 @@ class PdfPageTreeGuardTest extends TestCase {
 		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: self::pdf([])));
 
 	}//end testBytesWithoutAReadableRootAreLeftToSapp()
+
+	public function testATrailerWithoutARootIsLeftToSapp(): void {
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: self::pdf([2 => '<< /Type /Pages /Kids [ 2 0 R ] /Count 1 >>'], root: '')));
+
+	}//end testATrailerWithoutARootIsLeftToSapp()
+
+	public function testARootThatIsNoReferenceIsLeftToSapp(): void {
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: self::pdf([2 => '<< /Type /Pages /Kids [ 2 0 R ] /Count 1 >>'], root: '1')));
+
+	}//end testARootThatIsNoReferenceIsLeftToSapp()
+
+	public function testACatalogWithoutPagesIsLeftToSapp(): void {
+		$bytes = self::pdf([1 => '<< /Type /Catalog >>', 2 => '<< /Type /Pages /Kids [ 2 0 R ] /Count 1 >>']);
+
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: $bytes));
+
+	}//end testACatalogWithoutPagesIsLeftToSapp()
+
+	public function testPagesThatIsNoReferenceIsLeftToSapp(): void {
+		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 >>', 2 => '<< /Type /Pages /Kids [ 2 0 R ] /Count 1 >>']);
+
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: $bytes));
+
+	}//end testPagesThatIsNoReferenceIsLeftToSapp()
+
+	public function testASingleKidReferenceIsWalked(): void {
+		$this->assertFalse(PdfPageTreeGuard::isTree(bytes: self::pdf([2 => '<< /Type /Pages /Kids 2 0 R /Count 1 >>'])));
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: self::pdf([2 => '<< /Type /Pages /Kids 3 0 R /Count 1 >>', 3 => self::page(2)])));
+
+	}//end testASingleKidReferenceIsWalked()
+
+	public function testKidsThatAreNoReferencesEndTheWalk(): void {
+		$this->assertTrue(PdfPageTreeGuard::isTree(bytes: self::pdf([2 => '<< /Type /Pages /Kids 2 /Count 1 >>'])));
+
+	}//end testKidsThatAreNoReferencesEndTheWalk()
 }//end class
