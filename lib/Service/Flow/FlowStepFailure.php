@@ -80,19 +80,12 @@ final class FlowStepFailure {
 	public static function of(FlowHop $hop, Throwable $error, ?FlowResumeState $state, ?DateTimeImmutable $now=null): self {
 		$now     = ($now ?? new DateTimeImmutable());
 		$step    = $hop->name();
-		$before  = 0;
-		if ($state !== null) {
-			$before = FlowStepAttempts::failed(state: $state, step: $step);
-		}
-
+		$before  = self::failedBefore(state: $state, step: $step);
 		$attempt = ($before + 1);
-		$entry   = $hop->failedEntry(error: $error);
 		$retry   = FlowStepRetry::for(step: $hop->step);
-		if ($retry !== null) {
-			$entry['attempt'] = $attempt;
-		}
+		$entry   = $hop->failedEntry(error: $error) + self::attemptField(retry: $retry, attempt: $attempt);
 
-		if ($retry !== null && $state !== null && $retry->allowsAnother(made: $before) === true) {
+		if ($state !== null && $retry?->allowsAnother(made: $before) === true) {
 			FlowStepAttempts::record(state: $state, step: $step, failed: $attempt);
 			$resumeAt = DateTime::createFromImmutable($now->modify('+'.$retry->delayBefore(attempt: $attempt).' seconds'));
 
@@ -106,10 +99,7 @@ final class FlowStepFailure {
 			);
 		}
 
-		if ($state !== null) {
-			FlowStepAttempts::clear(state: $state, step: $step);
-		}
-
+		self::clearAttempts(state: $state, step: $step);
 		if (FlowErrorPolicy::branches(step: $hop->step) === true) {
 			$branch = (new FlowErrorBranch(step: $step, attempt: $attempt, at: $now))->itemsAfter(itemsIn: $hop->itemsIn, error: $error);
 
@@ -122,4 +112,50 @@ final class FlowStepFailure {
 
 		return new self(outcome: self::FAILED, entry: $entry);
 	}//end of()
+
+	/**
+	 * The failed attempts the resume state remembers for a step; none without a state.
+	 *
+	 * @param FlowResumeState|null $state The run's resume state.
+	 * @param string               $step  The step name.
+	 *
+	 * @return int
+	 */
+	private static function failedBefore(?FlowResumeState $state, string $step): int {
+		if ($state === null) {
+			return 0;
+		}
+
+		return FlowStepAttempts::failed(state: $state, step: $step);
+	}//end failedBefore()
+
+	/**
+	 * The `attempt` a step with a retry policy adds to its failed entry; nothing without one.
+	 *
+	 * @param FlowStepRetry|null $retry   The step's retry policy.
+	 * @param int                $attempt The attempt that failed, numbered from 1.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function attemptField(?FlowStepRetry $retry, int $attempt): array {
+		if ($retry === null) {
+			return [];
+		}
+
+		return ['attempt' => $attempt];
+	}//end attemptField()
+
+	/**
+	 * Forget a step's failed attempts once no retry follows; nothing to forget without a state.
+	 *
+	 * @param FlowResumeState|null $state The run's resume state.
+	 * @param string               $step  The step name.
+	 *
+	 * @return void
+	 */
+	private static function clearAttempts(?FlowResumeState $state, string $step): void {
+		if ($state !== null) {
+			FlowStepAttempts::clear(state: $state, step: $step);
+		}
+	}//end clearAttempts()
 }//end class
