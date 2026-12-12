@@ -14016,3 +14016,4 @@ NOTE (cov-pw-n10) thematiq admin-settings::admin-adds-reorders-and-saves-a-mappi
 - 2026-12-12T15:27:42Z or-mod-builder X52 FIX: PRs 14356, left: nothing (PR re-merged with main 9a272c97, green; waits for the lander; main lacks a component-map row for Db/FlowReadCache.php) [skip ci]
 - 2026-12-12T15:28Z or-unit-U02 size-other: PR 15260 files RuleRunMapper.php ContactsController.php RepairSharedPrincipalLists.php php size>15 24.737% -> 24.695%, >30 4.476% -> 4.450% [skip ci]
 - 2026-12-12T15:29:17Z TAKEN cov-unit-c3 15:25:58Z NOTE (Schema::hydrate private property key -> uncaught Error). Lease xrepo-openregister-schema-hydrate-private, branch app-lane/integriq-c1/schema-hydrate-private. START [skip ci]
+MERGE PLEASE keepiq#2132 (cov-pw-n4) custom field schema browser tests, 5 vault-custom-fields scenarios, 8/8 on NC34+PG16, mutant caught; merge 405 protected ref [skip ci]
