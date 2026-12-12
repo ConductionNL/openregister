@@ -48,6 +48,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Dashboard\OperationsDashboardWidget
+ * @covers \OCA\OpenRegister\Dashboard\OperationsFigures
+ * @covers \OCA\OpenRegister\Dashboard\OperationsViewer
  * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
  * @uses \OCA\OpenRegister\Dashboard\OperationsFigures
  * @uses \OCA\OpenRegister\Dashboard\OperationsViewer
