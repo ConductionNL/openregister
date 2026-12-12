@@ -652,6 +652,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns400WhenParamsMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')->willReturn(null);
 
 		$result = $this->controller->validate();
@@ -662,6 +663,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturnsSuccessResult(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -687,6 +689,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns500OnException(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -1092,6 +1095,7 @@ class ObjectsControllerTest extends TestCase {
 	// --- validate() missing individual params ---
 
 	public function testValidateReturns400WhenSchemaMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -1106,6 +1110,7 @@ class ObjectsControllerTest extends TestCase {
 	}
 
 	public function testValidateReturns400WhenRegisterMissing(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, null],
@@ -2529,6 +2534,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateWithLimitAndOffset(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -3582,6 +3588,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateReturnsResultWithErrors(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],
@@ -3852,6 +3859,7 @@ class ObjectsControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testValidateReturnsPaginationDetailsWhenLimitAndOffset(): void {
+		$this->setupAdminUser();
 		$this->request->method('getParam')
 			->willReturnMap([
 				['register', null, '1'],

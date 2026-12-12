@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -139,10 +138,7 @@ final class AssigneeFollowListener implements IEventListener {
 			return;
 		}
 
-		$this->follow->watchers->followAssigned(
-			target: new AddressedObject(object: $object, register: (string)$object->getRegister(), schema: $schemaId),
-			userId: $assignee
-		);
+		$this->follow->watchers->followAssignee(object: $object, userId: $assignee);
 
 	}//end followNewAssignee()
 

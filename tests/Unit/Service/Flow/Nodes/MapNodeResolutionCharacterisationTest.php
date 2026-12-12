@@ -13,11 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use Exception;
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -47,13 +47,13 @@ final class MapNodeResolutionCharacterisationTest extends TestCase {
 	 * @return string The mapping name used, or the exception class, message and previous class.
 	 */
 	private function resolveWith(string $reference, callable $find, callable $findByRef): string {
-		$mapper = $this->createMock(MappingMapper::class);
+		$mapper = $this->createMock(MappingLookupInterface::class);
 		$mapper->method('find')->willReturnCallback($find);
 		$mapper->method('findByRef')->willReturnCallback($findByRef);
 
 		$used = '';
-		$mappings = $this->createMock(MappingService::class);
-		$mappings->method('executeMapping')->willReturnCallback(
+		$mappings = $this->createMock(MappingRunnerInterface::class);
+		$mappings->method('runMapping')->willReturnCallback(
 			static function (Mapping $mapping, array $input) use (&$used): array {
 				$used = (string)$mapping->getName();
 

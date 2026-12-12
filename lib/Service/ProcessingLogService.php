@@ -52,7 +52,7 @@ use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
-class ProcessingLogService implements ProcessingReadsInterface {
+class ProcessingLogService implements ProcessingReadLogInterface {
 
 	/**
 	 * Annotation key carrying the new declarative processing dialect.
@@ -133,7 +133,6 @@ class ProcessingLogService implements ProcessingReadsInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
-	#[\Override]
 	public function recordRead(ObjectEntity $object, ProcessingRead $read): void {
 		try {
 			$this->captureRead(object: $object, read: $read);
@@ -240,7 +239,6 @@ class ProcessingLogService implements ProcessingReadsInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
-	#[\Override]
 	public function recordReadList(array $objects, ProcessingRead $read): void {
 		try {
 			$this->captureReadList(objects: $objects, read: $read);
@@ -342,7 +340,6 @@ class ProcessingLogService implements ProcessingReadsInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
-	#[\Override]
 	public function flush(): int {
 		if ($this->buffer === []) {
 			return 0;

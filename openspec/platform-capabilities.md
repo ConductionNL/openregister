@@ -56,7 +56,7 @@ Each provider integrates OpenRegister objects with a Nextcloud app's native UI. 
 | Mail sidebar | partial (routes only) | `mail-sidebar` change | NC Mail | Routes `/api/emails/search`, `/api/emails/by-sender`, plus object-scoped CRUD live. `EmailLinkMapper` gracefully falls back when the dropped `openregister_email_links` table is missing. Full reverse-lookup via `_mail` JSON column needs a separate `EmailService` rewrite. |
 | Mail Smart Picker | implemented | `mail-smart-picker` change | Mail / Talk / Text / Collectives | `ObjectReferenceProvider` registered. Verified: `/ocs/v2.php/references/providers` lists `openregister-ref-objects "Register Objects"`; URL extraction returns rich preview. |
 | File actions | partial (skeleton) | `file-actions` change | NC Files | Rename/copy/move/version routes wired. 38 follow-up tasks (audit-trail wiring, lock semantics, FileMapper column additions, unit tests) deferred. |
-| Profile actions | implemented | `profile-actions` change | NC user profile | Self-service GDPR export (`exportPersonalData`), password change, notification preferences, account deactivation. Verified: `/api/user/me` returns full profile fields. |
+| Profile actions | removed | `profile-actions` change | NC user profile | Password, avatar, notification settings, personal data export and deactivation are Nextcloud's own personal settings; the `/api/user/me`, `/api/user/me/*`, `/api/user/login` and `/api/user/logout` routes are removed. |
 
 **Anti-pattern:** hand-coding `<App>ContactsMenu.vue`, `<App>CalendarSync.vue`, `<App>MailSidebar.vue`. Use the providers; they ship the integration uniformly.
 

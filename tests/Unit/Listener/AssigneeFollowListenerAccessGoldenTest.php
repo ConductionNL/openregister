@@ -23,9 +23,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Listener\AssigneeFollowListener;
 use OCA\OpenRegister\Listener\Support\AssigneeFollowServices;
-use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
@@ -71,10 +71,10 @@ class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 			}
 		));
 
-		$watchers = $this->createMock(WatcherService::class);
-		$watchers->method('followAssigned')->willReturnCallback(
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
+		$watchers->method('followAssignee')->willReturnCallback(
 			static function (...$args) use (&$calls): void {
-				$calls[] = ['followAssigned', $args[0]->object->getUuid(), $args[1], $args[0]->register, $args[0]->schema];
+				$calls[] = ['followAssigned', $args[0]->getUuid(), $args[1], (string) $args[0]->getRegister(), (string) $args[0]->getSchema()];
 			}
 		);
 

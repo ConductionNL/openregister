@@ -295,6 +295,24 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	}//end followAssigned()
 
 	/**
+	 * Make the assignee follow the object, with notifications on: `followAssigned()` addressed
+	 * by the object's own register and schema.
+	 *
+	 * @param ObjectEntity $object The assigned object.
+	 * @param string       $userId The assignee, already checked for read access.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the object carries no uuid to hang the row on.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
+	 */
+	public function followAssignee(ObjectEntity $object, string $userId): void {
+		$target = new AddressedObject(object: $object, register: (string) $object->getRegister(), schema: (string) $object->getSchema());
+		$this->followAssigned(target: $target, userId: $userId);
+	}//end followAssignee()
+
+	/**
 	 * Remove another user's subscription.
 	 *
 	 * A watcher removing THEMSELVES needs nothing beyond being that watcher;
@@ -579,6 +597,81 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 
 		return $this->store->mapper->deleteByObject(objectUuid: $objectUuid);
 	}//end cleanupForObject()
+
+	/**
+	 * Every follow a user holds, oldest first, as portable arrays.
+	 *
+	 * @param string $userId The user; an empty uid holds none.
+	 *
+	 * @return list<array{objectUuid: string, register: string|null, schema: string|null, notify: bool|null}> The follows.
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function followsOf(string $userId): array {
+		if ($userId === '') {
+			return [];
+		}
+
+		$follows = [];
+		foreach ($this->store->mapper->findByUser(userId: $userId) as $follow) {
+			$follows[] = [
+				'objectUuid' => $follow->getObjectUuid(),
+				'register' => $follow->getRegister(),
+				'schema' => $follow->getSchema(),
+				'notify' => $follow->getNotify(),
+			];
+		}
+
+		return $follows;
+	}//end followsOf()
+
+	/**
+	 * Whether a user follows an object.
+	 *
+	 * @param string $userId     The user.
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return boolean True when the follow exists.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function isFollowing(string $userId, string $objectUuid): bool {
+		return $this->store->mapper->findOne(userId: $userId, objectUuid: $objectUuid) !== null;
+	}//end isFollowing()
+
+	/**
+	 * Store a follow as a portable array holds it; an existing follow only takes the notify switch.
+	 *
+	 * @param string $userId The follower.
+	 * @param array{objectUuid: string, register?: string|null, schema?: string|null, notify?: bool|null} $follow The follow.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 */
+	public function restoreFollow(string $userId, array $follow): void {
+		$row = new Watcher();
+		$row->setUserId($userId);
+		$row->setObjectUuid((string) $follow['objectUuid']);
+		$row->setRegister($follow['register'] ?? null);
+		$row->setSchema($follow['schema'] ?? null);
+
+		$this->store->mapper->subscribe(watcher: $row, notify: ($follow['notify'] ?? null));
+	}//end restoreFollow()
+
+	/**
+	 * Remove one user's follow of one object.
+	 *
+	 * @param string $userId     The follower.
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return boolean True when a follow was removed.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function forgetFollow(string $userId, string $objectUuid): bool {
+		return $this->store->mapper->unsubscribe(userId: $userId, objectUuid: $objectUuid);
+	}//end forgetFollow()
 
 	/**
 	 * Drop the per-request memos after a write.

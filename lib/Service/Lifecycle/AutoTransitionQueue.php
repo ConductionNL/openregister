@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -56,13 +56,13 @@ class AutoTransitionQueue {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListenerDeferralService $deferral Queues an async move under the triggering identity.
+	 * @param ListenerDeferralInterface $deferral Queues an async move under the triggering identity.
 	 * @param LoggerInterface $logger Records that a move was queued rather than applied.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		private readonly ListenerDeferralService $deferral,
+		private readonly ListenerDeferralInterface $deferral,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

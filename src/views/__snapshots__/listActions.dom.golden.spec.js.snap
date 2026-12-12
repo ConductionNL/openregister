@@ -1040,13 +1040,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1081,13 +1074,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1114,13 +1100,6 @@ exports[`list page action menus golden organisations 1`] = `
 </h2>
 <x-ncactions>
 <slot-default>
-<x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
 <slot-default> t:Add user</slot-default>
 <slot-icon>
@@ -1149,13 +1128,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Add user</slot-default>
 <slot-icon>
 <x-accountmultipleplus size="20">
@@ -1174,13 +1146,6 @@ exports[`list page action menus golden organisations 1`] = `
 </h2>
 <x-ncactions>
 <slot-default>
-<x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
@@ -1237,13 +1202,6 @@ exports[`list page action menus golden organisations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View</slot-default>
-<slot-icon>
-<x-eye size="20">
-</x-eye>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
 <slot-default> t:Set as active</slot-default>
 <slot-icon>
 <x-check size="20">
@@ -1296,10 +1254,23 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
+    "t:Set as active",
     [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/1",
+      "organisationStore.setActiveOrganisationById",
+      "o1",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o1",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
     ],
   ],
   [
@@ -1323,40 +1294,6 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/1",
-    ],
-  ],
-  [
-    "t:Set as active",
-    [
-      "organisationStore.setActiveOrganisationById",
-      "o1",
-    ],
-  ],
-  [
-    "t:Add user",
-    [
-      "navigationStore.setTransferData",
-      {
-        "organisationUuid": "o1",
-      },
-    ],
-    [
-      "navigationStore.setModal",
-      "joinOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/2",
-    ],
-  ],
-  [
     "t:Add user",
     [
       "navigationStore.setTransferData",
@@ -1370,13 +1307,6 @@ exports[`list page action menus golden organisations 2`] = `
     ],
   ],
   [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/2",
-    ],
-  ],
-  [
     "t:Add user",
     [
       "navigationStore.setTransferData",
@@ -1387,13 +1317,6 @@ exports[`list page action menus golden organisations 2`] = `
     [
       "navigationStore.setModal",
       "joinOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/3",
     ],
   ],
   [
@@ -1443,13 +1366,6 @@ exports[`list page action menus golden organisations 2`] = `
     [
       "navigationStore.setModal",
       "deleteOrganisation",
-    ],
-  ],
-  [
-    "View",
-    [
-      "open",
-      "https://www.softwarecatalogus.nl/publicatie/3",
     ],
   ],
   [

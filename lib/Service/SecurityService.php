@@ -3,7 +3,7 @@
 /**
  * SecurityService
  *
- * Service for handling security measures including rate limiting and XSS protection.
+ * Service for inbound-API brute-force protection.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,7 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IRequest;
@@ -37,23 +36,20 @@ use Psr\Log\LoggerInterface;
 /**
  * Service for handling security measures
  *
- * This service provides comprehensive security features including:
- * - Rate limiting for login attempts
- * - XSS protection through input sanitization
- * - Brute force protection with IP-based blocking
- * - Login attempt logging and monitoring
+ * Brute-force protection for the inbound API (identity + IP lockouts) and the
+ * shared outbound-URL guard.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) SecurityService covers a single cohesive
- *   security domain (login rate-limiting, inbound-API brute-force protection, input
- *   sanitization, and response headers). Each method is consumed by external callers
- *   (UserController and RateLimitMiddleware); splitting into sub-services would scatter
- *   the security surface without reducing per-method complexity.
+ *   security domain (inbound-API brute-force protection).
+ *   Each method serves the inbound authentication path.
+ *
+ * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
  */
-class SecurityService implements LoginSecurityInterface, RateLimitResetInterface, InboundAuthRateLimitInterface, RequestSecurityInterface {
+class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityInterface {
 
 	/**
 	 * Cache instance for storing rate limit data
@@ -70,75 +66,18 @@ class SecurityService implements LoginSecurityInterface, RateLimitResetInterface
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Rate limiting configuration constants
-	 */
-	public const LOGIN_RATE_LIMIT_ATTEMPTS = 5;
-	public const LOGIN_RATE_LIMIT_WINDOW = 900;
-	public const LOGIN_LOCKOUT_DURATION = 3600;
-	private const PROGRESSIVE_DELAY_BASE = 2;
-	private const MAX_PROGRESSIVE_DELAY = 60;
-
-	/**
-	 * Cache key prefixes for different security features
-	 */
-	private const CACHE_PREFIX_LOGIN_ATTEMPTS = 'openregister_login_attempts_';
-	private const CACHE_PREFIX_IP_ATTEMPTS = 'openregister_ip_attempts_';
-	private const CACHE_PREFIX_USER_LOCKOUT = 'openregister_user_lockout_';
-	private const CACHE_PREFIX_IP_LOCKOUT = 'openregister_ip_lockout_';
-	private const CACHE_PREFIX_PROGRESSIVE_DELAY = 'openregister_progressive_delay_';
-
-	/**
 	 * Cache key prefixes for the inbound-API brute-force path.
-	 *
-	 * Kept separate from the interactive-login prefixes so the two paths
-	 * never share counters: locking out a brute-forced API token must not
-	 * lock the same identity out of the login form, and vice-versa.
 	 */
 	private const CACHE_PREFIX_AUTH_ATTEMPTS = 'openregister_auth_attempts_';
 	private const CACHE_PREFIX_AUTH_IP_ATTEMPTS = 'openregister_auth_ip_attempts_';
 	private const CACHE_PREFIX_AUTH_LOCKOUT = 'openregister_auth_lockout_';
 
 	/**
-	 * The two login lockouts, checked in this order: the account, then the address.
-	 *
-	 * @var list<array{prefix: string, field: string, event: string, reason: string}>
-	 */
-	private const LOGIN_LOCKOUTS = [
-		[
-			'prefix' => self::CACHE_PREFIX_USER_LOCKOUT,
-			'field'  => 'username',
-			'event'  => 'login_attempt_during_lockout',
-			'reason' => 'Account temporarily locked due to too many failed login attempts',
-		],
-		[
-			'prefix' => self::CACHE_PREFIX_IP_LOCKOUT,
-			'field'  => 'ip_address',
-			'event'  => 'login_attempt_from_blocked_ip',
-			'reason' => 'IP address temporarily blocked due to suspicious activity',
-		],
-	];
-
-	/**
 	 * Security events logged as warnings; every other event is logged as info.
 	 *
 	 * @var list<string>
 	 */
-	private const WARNING_EVENTS = ['user_locked_out', 'login_attempt_during_lockout', 'auth_locked_out'];
-
-	/**
-	 * Patterns removed from sanitised input after HTML escaping.
-	 *
-	 * @var list<string>
-	 */
-	private const DANGEROUS_PATTERNS = [
-		'/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/mi',
-		'/javascript:/i',
-		'/vbscript:/i',
-		'/onload\s*=/i',
-		'/onerror\s*=/i',
-		'/onclick\s*=/i',
-		'/onmouseover\s*=/i',
-	];
+	private const WARNING_EVENTS = ['auth_locked_out'];
 
 	/**
 	 * Constructor for SecurityService
@@ -203,131 +142,6 @@ class SecurityService implements LoginSecurityInterface, RateLimitResetInterface
 	}//end assertSafeFetchUrl()
 
 	/**
-	 * Check if login attempt is allowed based on rate limiting rules
-	 *
-	 * @param string $username The username attempting to login
-	 * @param string $ipAddress The IP address of the request
-	 *
-	 * @return array Result with 'allowed' boolean and optional 'delay' or 'lockout_until'
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function checkLoginRateLimit(string $username, string $ipAddress): array {
-		$who = $this->loginIdentity(username: $username, ipAddress: $ipAddress);
-		foreach (self::LOGIN_LOCKOUTS as $lockout) {
-			$refusal = $this->activeLoginLockout(lockout: $lockout, who: $who);
-			if ($refusal !== null) {
-				return $refusal;
-			}
-		}
-
-		return ($this->progressiveDelayRefusal(who: $who) ?? ['allowed' => true]);
-	}//end checkLoginRateLimit()
-
-	/**
-	 * The sanitised username and address a login is keyed and logged under.
-	 *
-	 * @param string $username  The username.
-	 * @param string $ipAddress The client address.
-	 *
-	 * @return array{username: string, ip_address: string}
-	 */
-	private function loginIdentity(string $username, string $ipAddress): array {
-		return [
-			'username'   => $this->sanitizeForCacheKey(input: $username),
-			'ip_address' => $this->sanitizeForCacheKey(input: $ipAddress),
-		];
-	}//end loginIdentity()
-
-	/**
-	 * The refusal for a login lockout still in force, logged; null when there is none.
-	 *
-	 * @param array{prefix: string, field: string, event: string, reason: string} $lockout One of LOGIN_LOCKOUTS.
-	 * @param array{username: string, ip_address: string}                        $who     The login identity.
-	 *
-	 * @return array{allowed: false, lockout_until: mixed, reason: string}|null
-	 */
-	private function activeLoginLockout(array $lockout, array $who): ?array {
-		$lockoutUntil = $this->cache->get($lockout['prefix'] . $who[$lockout['field']]);
-		if ($lockoutUntil === null || ($lockoutUntil > time()) === false) {
-			return null;
-		}
-
-		$this->logSecurityEvent(event: $lockout['event'], context: $who + ['lockout_until' => $lockoutUntil]);
-
-		return ['allowed' => false, 'lockout_until' => $lockoutUntil, 'reason' => $lockout['reason']];
-	}//end activeLoginLockout()
-
-	/**
-	 * The progressive-delay refusal once either login counter reached the limit; null below it.
-	 *
-	 * @param array{username: string, ip_address: string} $who The login identity.
-	 *
-	 * @return array{allowed: false, delay: mixed, reason: string}|null
-	 */
-	private function progressiveDelayRefusal(array $who): ?array {
-		$userAttempts = ($this->cache->get(self::CACHE_PREFIX_LOGIN_ATTEMPTS . $who['username']) ?? 0);
-		$ipAttempts   = ($this->cache->get(self::CACHE_PREFIX_IP_ATTEMPTS . $who['ip_address']) ?? 0);
-		if (($userAttempts >= self::LOGIN_RATE_LIMIT_ATTEMPTS || $ipAttempts >= self::LOGIN_RATE_LIMIT_ATTEMPTS) === false) {
-			return null;
-		}
-
-		$delay = $this->nextProgressiveDelay(key: self::CACHE_PREFIX_PROGRESSIVE_DELAY . $who['username'] . '_' . $who['ip_address']);
-		$this->logSecurityEvent(
-			event: 'rate_limit_exceeded',
-			context: $who + ['user_attempts' => $userAttempts, 'ip_attempts' => $ipAttempts, 'delay' => $delay]
-		);
-
-		return ['allowed' => false, 'delay' => $delay, 'reason' => 'Too many login attempts. Please wait before trying again.'];
-	}//end progressiveDelayRefusal()
-
-	/**
-	 * The delay in force now; the stored delay doubles, capped, for the next attempt.
-	 *
-	 * @param string $key The progressive-delay cache key.
-	 *
-	 * @return mixed The current delay in seconds.
-	 */
-	private function nextProgressiveDelay(string $key): mixed {
-		$currentDelay = ($this->cache->get($key) ?? self::PROGRESSIVE_DELAY_BASE);
-		$this->cache->set($key, min($currentDelay * 2, self::MAX_PROGRESSIVE_DELAY), self::LOGIN_RATE_LIMIT_WINDOW);
-
-		return $currentDelay;
-	}//end nextProgressiveDelay()
-
-	/**
-	 * Record a failed login attempt.
-	 *
-	 * @param FailedAttempt $attempt The username, client address and failure reason.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function recordFailedLoginAttempt(FailedAttempt $attempt): void {
-		$who          = $this->loginIdentity(username: $attempt->subject, ipAddress: $attempt->ipAddress);
-		$userAttempts = $this->countAttempt(key: self::CACHE_PREFIX_LOGIN_ATTEMPTS . $who['username'], ttl: self::LOGIN_RATE_LIMIT_WINDOW);
-		$ipAttempts   = $this->countAttempt(key: self::CACHE_PREFIX_IP_ATTEMPTS . $who['ip_address'], ttl: self::LOGIN_RATE_LIMIT_WINDOW);
-
-		$this->lockOutAtLimit(
-			strike: new LockoutStrike(attempts: $userAttempts, key: self::CACHE_PREFIX_USER_LOCKOUT . $who['username'], event: 'user_locked_out'),
-			who: $who
-		);
-		$this->lockOutAtLimit(
-			strike: new LockoutStrike(attempts: $ipAttempts, key: self::CACHE_PREFIX_IP_LOCKOUT . $who['ip_address'], event: 'ip_locked_out'),
-			who: $who
-		);
-
-		$this->logSecurityEvent(
-			event: 'failed_login_attempt',
-			context: $who + ['reason' => $attempt->reason, 'user_attempts' => $userAttempts, 'ip_attempts' => $ipAttempts]
-		);
-	}//end recordFailedLoginAttempt()
-
-
-	/**
 	 * Add one attempt to a counter and return the new count.
 	 *
 	 * @param string $key The counter cache key.
@@ -343,111 +157,10 @@ class SecurityService implements LoginSecurityInterface, RateLimitResetInterface
 	}//end countAttempt()
 
 	/**
-	 * Lock a login identity out, and log it, once its counter reached the limit.
-	 *
-	 * @param LockoutStrike                                $strike The count, the lockout key and the event to log.
-	 * @param array{username: string, ip_address: string} $who    The login identity.
-	 *
-	 * @return void
-	 */
-	private function lockOutAtLimit(LockoutStrike $strike, array $who): void {
-		if (($strike->attempts >= self::LOGIN_RATE_LIMIT_ATTEMPTS) === false) {
-			return;
-		}
-
-		$lockoutUntil = (time() + self::LOGIN_LOCKOUT_DURATION);
-		$this->cache->set($strike->key, $lockoutUntil, self::LOGIN_LOCKOUT_DURATION);
-		$this->logSecurityEvent(event: $strike->event, context: $who + ['attempts' => $strike->attempts, 'lockout_until' => $lockoutUntil]);
-	}//end lockOutAtLimit()
-
-	/**
-	 * Record a successful login attempt
-	 *
-	 * @param string $username The username that successfully authenticated
-	 * @param string $ipAddress The IP address of the successful attempt
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function recordSuccessfulLogin(string $username, string $ipAddress): void {
-		$who = $this->loginIdentity(username: $username, ipAddress: $ipAddress);
-
-		// Clear the user-based and IP-based rate limits, then the progressive delay.
-		$keys = [
-			self::CACHE_PREFIX_LOGIN_ATTEMPTS . $who['username'],
-			self::CACHE_PREFIX_USER_LOCKOUT . $who['username'],
-			self::CACHE_PREFIX_IP_ATTEMPTS . $who['ip_address'],
-			self::CACHE_PREFIX_IP_LOCKOUT . $who['ip_address'],
-			self::CACHE_PREFIX_PROGRESSIVE_DELAY . $who['username'] . '_' . $who['ip_address'],
-		];
-		foreach ($keys as $key) {
-			$this->cache->remove($key);
-		}
-
-		$this->logSecurityEvent(event: 'successful_login', context: $who);
-	}//end recordSuccessfulLogin()
-
-	/**
-	 * Clear all rate limits for a specific IP address
-	 *
-	 * This method allows administrators to unblock an IP that has been
-	 * temporarily blocked due to suspicious activity.
-	 *
-	 * @param string $ipAddress The IP address to unblock
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function clearIpRateLimits(string $ipAddress): void {
-		$ipAddress = $this->sanitizeForCacheKey(input: $ipAddress);
-
-		$ipAttemptsKey = self::CACHE_PREFIX_IP_ATTEMPTS . $ipAddress;
-		$this->cache->remove($ipAttemptsKey);
-
-		$ipLockoutKey = self::CACHE_PREFIX_IP_LOCKOUT . $ipAddress;
-		$this->cache->remove($ipLockoutKey);
-
-		$this->logSecurityEvent(
-			event: 'ip_rate_limits_cleared',
-			context: ['ip_address' => $ipAddress]
-		);
-	}//end clearIpRateLimits()
-
-	/**
-	 * Clear all rate limits for a specific user
-	 *
-	 * This method allows administrators to unblock a user account that has been
-	 * temporarily locked due to too many failed login attempts.
-	 *
-	 * @param string $username The username to unblock
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function clearUserRateLimits(string $username): void {
-		$username = $this->sanitizeForCacheKey(input: $username);
-
-		$userAttemptsKey = self::CACHE_PREFIX_LOGIN_ATTEMPTS . $username;
-		$this->cache->remove($userAttemptsKey);
-
-		$userLockoutKey = self::CACHE_PREFIX_USER_LOCKOUT . $username;
-		$this->cache->remove($userLockoutKey);
-
-		$this->logSecurityEvent(
-			event: 'user_rate_limits_cleared',
-			context: ['username' => $username]
-		);
-	}//end clearUserRateLimits()
-
-	/**
 	 * Check whether an inbound-API authentication attempt is allowed.
 	 *
 	 * This powers the brute-force protection wired into the inbound auth
-	 * middleware (issue #1834). It is deliberately distinct from
-	 * checkLoginRateLimit():
+	 * middleware (issue #1834):
 	 *
 	 * - Lockout is keyed on a COMPOSITE (identity + IP) so a single bad
 	 *   actor on a shared NAT/proxy IP cannot lock out, or reset the
@@ -585,11 +298,8 @@ class SecurityService implements LoginSecurityInterface, RateLimitResetInterface
 	/**
 	 * Resolve the trusted client IP address for rate-limiting purposes.
 	 *
-	 * Unlike getClientIpAddress() — which trusts forwarding headers from
-	 * ANY source and is therefore spoofable (issue #1834 item 3) — this
-	 * method defers entirely to the platform's getRemoteAddress(), which
-	 * only honours forwarding headers from configured `trusted_proxies`.
-	 * This is the correct primitive for security decisions.
+	 * Defers entirely to the platform's getRemoteAddress(), which only
+	 * honours forwarding headers from configured `trusted_proxies`.
 	 *
 	 * @param IRequest $request The request object
 	 *
@@ -620,147 +330,6 @@ class SecurityService implements LoginSecurityInterface, RateLimitResetInterface
 
 		return $identity . '_' . $ipKey;
 	}//end buildAuthCompositeKey()
-
-	/**
-	 * Sanitize input data to prevent XSS and injection attacks
-	 *
-	 * @param mixed $input The input to sanitize
-	 * @param int $maxLength Maximum allowed length for strings
-	 *
-	 * @return mixed Sanitized input
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-input-sanitization-must-prevent-xss-and-injection-attacks
-	 */
-	public function sanitizeInput(mixed $input, int $maxLength = 255): mixed {
-		if (is_array($input) === true) {
-			return array_map(fn (mixed $item): mixed => $this->sanitizeInput(input: $item, maxLength: $maxLength), $input);
-		}
-
-		if (is_string($input) === false) {
-			return $input;
-		}
-
-		return $this->sanitizeString(input: $input, maxLength: $maxLength);
-	}//end sanitizeInput()
-
-	/**
-	 * Trim, cut, strip null bytes, HTML-escape and remove the dangerous patterns from one string.
-	 *
-	 * @param string $input     The string.
-	 * @param int    $maxLength Maximum length kept.
-	 *
-	 * @return string|null The sanitised string (null only when a pattern fails to apply).
-	 */
-	private function sanitizeString(string $input, int $maxLength): ?string {
-		$input = trim($input);
-		if (strlen($input) > $maxLength) {
-			$input = substr($input, 0, $maxLength);
-		}
-
-		$input = str_replace("\0", '', $input);
-		$input = htmlspecialchars($input, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		foreach (self::DANGEROUS_PATTERNS as $pattern) {
-			$input = preg_replace($pattern, '', $input);
-		}
-
-		return $input;
-	}//end sanitizeString()
-
-	/**
-	 * Validate and sanitize login credentials
-	 *
-	 * @param array $credentials The login credentials to validate
-	 *
-	 * @return array Validated and sanitized credentials or error information
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-input-sanitization-must-prevent-xss-and-injection-attacks
-	 */
-	public function validateLoginCredentials(array $credentials): array {
-		if (empty($credentials['username']) === true || empty($credentials['password']) === true) {
-			return ['valid' => false, 'error' => 'Username and password are required'];
-		}
-
-		$sanitizedUsername = $this->sanitizeInput(input: $credentials['username'], maxLength: 320);
-		$error = $this->credentialError(username: $sanitizedUsername, password: $credentials['password']);
-		if ($error !== null) {
-			return ['valid' => false, 'error' => $error];
-		}
-
-		return [
-			'valid' => true,
-			'credentials' => ['username' => $sanitizedUsername, 'password' => $credentials['password']],
-		];
-	}//end validateLoginCredentials()
-
-	/**
-	 * Why a sanitised username and password are refused, or null when they are not.
-	 *
-	 * @param mixed $username The sanitised username.
-	 * @param mixed $password The password as submitted.
-	 *
-	 * @return string|null The refusal, or null.
-	 */
-	private function credentialError(mixed $username, mixed $password): ?string {
-		if (strlen($username) < 2) {
-			return 'Username must be at least 2 characters long';
-		}
-
-		if (preg_match('/[<>"\'\\/\\\\]/', $username) === 1) {
-			return 'Username contains invalid characters';
-		}
-
-		if (strlen($password) > 1000) {
-			return 'Password is too long';
-		}
-
-		return null;
-	}//end credentialError()
-
-	/**
-	 * Add security headers to response
-	 *
-	 * @param JSONResponse $response The response to add headers to
-	 *
-	 * @return JSONResponse The response with added security headers
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-cors-policy-must-be-enforced-per-consumer-and-prevent-csrf
-	 */
-	public function addSecurityHeaders(JSONResponse $response): JSONResponse {
-		$response->addHeader('X-Frame-Options', 'DENY');
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('X-XSS-Protection', '1; mode=block');
-		$response->addHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-		$response->addHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none';");
-		$response->addHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-		$response->addHeader('Pragma', 'no-cache');
-		$response->addHeader('Expires', '0');
-
-		return $response;
-	}//end addSecurityHeaders()
-
-	/**
-	 * Get client IP address from request
-	 *
-	 * @param IRequest $request The request object
-	 *
-	 * @return string The client IP address
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-cors-policy-must-be-enforced-per-consumer-and-prevent-csrf
-	 */
-	public function getClientIpAddress(IRequest $request): string {
-		// SEC-SVC-11: rely on Nextcloud's IRequest::getRemoteAddress(), which
-		// already resolves the real client IP via the configured
-		// `trusted_proxies` / `forwarded_for_headers` system settings. Parsing
-		// X-Forwarded-For / X-Real-IP / CF-Connecting-IP unconditionally let
-		// any client spoof its source IP and bypass per-IP rate limiting and
-		// lockouts. NC only honours those headers when the request actually
-		// originates from a configured trusted proxy.
-		return $request->getRemoteAddress();
-	}//end getClientIpAddress()
 
 	/**
 	 * Sanitize string for safe cache key usage

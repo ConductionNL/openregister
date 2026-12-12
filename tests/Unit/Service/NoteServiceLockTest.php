@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
  */
 class NoteServiceLockTest extends TestCase {
 
@@ -98,7 +99,7 @@ class NoteServiceLockTest extends TestCase {
 					$this->createMock(PermissionHandler::class),
 					$this->createMock(AuditTrailMapper::class)
 				),
-				$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
+				$this->createMock(\Psr\Container\ContainerInterface::class)
 			),
 			versions: $this->versions
 		);

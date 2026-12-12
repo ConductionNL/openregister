@@ -112,6 +112,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  * @uses \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  * @uses \OCA\OpenRegister\AppInfo\RegisteredRelease
+ * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  */
 class ComponentRegistrarWiringTest extends TestCase
 {
@@ -151,4 +152,19 @@ class ComponentRegistrarWiringTest extends TestCase
             $this->assertContains(['alias' => $contract, 'target' => $service], $context->aliases);
         }
     }//end testApplicationBindsTheComponentsInterfaces()
+
+    /**
+     * Application::register still registers the objects search provider exactly once,
+     * now through SearchRegistrar, beside the providers Notifications and Processes register.
+     */
+    public function testApplicationRegistersTheObjectsSearchProviderOnce(): void
+    {
+        $context = new RecordingRegistrationContext();
+        (new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
+
+        $counts = array_count_values($context->searchProviders);
+        $this->assertSame(1, $counts['OCA\OpenRegister\Search\ObjectsProvider'] ?? 0);
+        $this->assertSame(1, $counts['OCA\OpenRegister\Search\FlowTasksProvider'] ?? 0);
+        $this->assertSame(1, $counts['OCA\OpenRegister\Notifications\Search\TimelineEntriesProvider'] ?? 0);
+    }//end testApplicationRegistersTheObjectsSearchProviderOnce()
 }//end class

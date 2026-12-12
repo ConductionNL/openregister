@@ -69,10 +69,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Integration\LeafBundles;
-use OCA\OpenRegister\Service\Integration\LeafDescriptor;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCA\OpenRegister\Service\EntryScripts;
-use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
@@ -100,13 +98,13 @@ class LeafScriptListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param LeafRegistryInterface $leaves     The collected leaf catalogue.
+	 * @param LeafClientBundlesInterface $leaves The leaf catalogue's client half.
 	 * @param IAppManager           $appManager App installation + path lookups.
 	 * @param IRequest              $request    The current request, for the app id.
 	 * @param LoggerInterface       $logger     PSR-3 logger.
 	 */
 	public function __construct(
-		private readonly LeafRegistryInterface $leaves,
+		private readonly LeafClientBundlesInterface $leaves,
 		private readonly IAppManager $appManager,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,
@@ -199,8 +197,8 @@ class LeafScriptListener implements IEventListener {
 		}
 
 		$apps = [];
-		foreach ($this->leaves->getDescriptors() as $descriptor) {
-			$apps[] = $this->bundleAppFor(descriptor: $descriptor, currentApp: $currentApp);
+		foreach ($this->leaves->renderSurfaceApps() as $providingApp) {
+			$apps[] = $this->bundleAppFor(providingApp: $providingApp, currentApp: $currentApp);
 		}
 
 		return array_values(array_unique(array_filter($apps, static fn (?string $app): bool => $app !== null)));
@@ -227,18 +225,19 @@ class LeafScriptListener implements IEventListener {
 	}//end isConsumingApp()
 
 	/**
-	 * The app whose bundle one descriptor needs on this page, if any.
+	 * The app whose bundle one render-surface leaf needs on this page, if any.
 	 *
-	 * A descriptor contributes nothing when it is not a render surface, is
-	 * built in or the page's own app, or its app is disabled or ships no bundle.
+	 * A leaf contributes nothing when it is built in or the page's own app, or
+	 * its app is disabled or ships no bundle. Data-provider leaves have no
+	 * client half and never reach here.
 	 *
-	 * @param LeafDescriptor $descriptor The descriptor being considered.
+	 * @param string|null $providingApp The leaf's providing app; null for a built-in leaf.
 	 * @param string $currentApp The app whose page is rendering.
 	 *
 	 * @return string|null The providing app id, or null when nothing is needed.
 	 */
-	private function bundleAppFor(LeafDescriptor $descriptor, string $currentApp): ?string {
-		$providingApp = self::foreignRenderApp(descriptor: $descriptor, currentApp: $currentApp);
+	private function bundleAppFor(?string $providingApp, string $currentApp): ?string {
+		$providingApp = self::foreignRenderApp(providingApp: $providingApp, currentApp: $currentApp);
 		if ($providingApp === null || $this->isLoadable(appId: $providingApp) === false) {
 			return null;
 		}
@@ -247,20 +246,14 @@ class LeafScriptListener implements IEventListener {
 	}//end bundleAppFor()
 
 	/**
-	 * The other app a render-surface descriptor belongs to.
+	 * The other app a render-surface leaf belongs to.
 	 *
-	 * @param LeafDescriptor $descriptor The descriptor being considered.
+	 * @param string|null $providingApp The leaf's providing app; null for a built-in leaf.
 	 * @param string $currentApp The app whose page is rendering.
 	 *
-	 * @return string|null The app, or null for a data provider, a built-in leaf or the page's own leaf.
+	 * @return string|null The app, or null for a built-in leaf or the page's own leaf.
 	 */
-	private static function foreignRenderApp(LeafDescriptor $descriptor, string $currentApp): ?string {
-		if (in_array(LeafDescriptor::KIND_RENDER_SURFACE, $descriptor->getKinds(), true) === false) {
-			// A data-provider leaf has no client half to load.
-			return null;
-		}
-
-		$providingApp = $descriptor->getRequiredApp();
+	private static function foreignRenderApp(?string $providingApp, string $currentApp): ?string {
 		if ($providingApp === $currentApp) {
 			// Built-in leaves (no required app) ride on OpenRegister's own
 			// bundle, and an app's own leaf is already loaded by its own page.
@@ -341,7 +334,7 @@ class LeafScriptListener implements IEventListener {
 		// Delegated so the loader and the registry give ONE answer. They
 		// disagreeing is the failure this whole change is about: the registry
 		// accepting a leaf the loader never puts on a page.
-		return LeafBundles::forApps(appManager: $this->appManager)->existsFor(appId: $appId);
+		return $this->leaves->hasLeafBundle(appId: $appId);
 	}//end hasLeafBundle()
 
 	/**

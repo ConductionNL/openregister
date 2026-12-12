@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\ComplianceMapperBindings;
 use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\TokenContext;
@@ -55,7 +55,7 @@ final class ComplianceAuditPortsBindingTest extends TestCase {
 	}//end testTheTokenPortIsTheSameContextAsTheCallingTokenContract()
 
 	public function testTheProcessingAndSettingsPortsAreBoundInComplianceServiceMap(): void {
-		$this->assertSame(ProcessingLogService::class, ComplianceServiceBindings::BINDINGS[ProcessingReadsInterface::class] ?? null);
+		$this->assertSame(ProcessingLogService::class, ComplianceServiceBindings::BINDINGS[ProcessingReadLogInterface::class] ?? null);
 		$this->assertSame(AuditSettings::class, ComplianceServiceBindings::BINDINGS[AuditSettingsInterface::class] ?? null);
 	}//end testTheProcessingAndSettingsPortsAreBoundInComplianceServiceMap()
 
@@ -69,7 +69,7 @@ final class ComplianceAuditPortsBindingTest extends TestCase {
 				AuditTrailMapper::class,
 				['insertRow', 'recordExport', 'recordPartyQueryRefusal', 'recordRead', 'recordToolInvocation'],
 			],
-			'processing reads' => [ProcessingReadsInterface::class, ProcessingLogService::class, ['flush', 'recordRead', 'recordReadList']],
+			'processing reads' => [ProcessingReadLogInterface::class, ProcessingLogService::class, ['flush', 'recordRead', 'recordReadList']],
 			'token attribution' => [TokenAttributionContextInterface::class, TokenContext::class, ['claim']],
 			'audit settings' => [AuditSettingsInterface::class, AuditSettings::class, ['announce', 'isSecret', 'label', 'readEventGroups', 'snapshot']],
 		];

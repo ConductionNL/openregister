@@ -18,16 +18,14 @@ import type { Page } from '@playwright/test'
  * filtered. Known OR backend gaps (reports register not imported on a bare
  * dev env) are asserted-around, not asserted-on.
  *
- * Only the account anchor survives with a fragment. The My account test
- * lands on a stock instance that has no API tokens, asserts the Tokens
- * section renders with a working "Create new token" entry point, and fails
- * on any console error, which is that scenario's whole claim. The other
- * three named capabilities are REST contracts: files-render-extension is
+ * The My account test asserts the page keeps only the scoped app password
+ * editor: password, avatar and personal settings live in Nextcloud's own
+ * settings. The other three named capabilities are REST contracts: files-render-extension is
  * the `extend` parameter and its file-ID query budget, built-in-dashboards
  * is the rollup and statistics envelope, and avg-verwerkingsregister is
  * the Art 30 activity API. Rendering a page proves none of them.
  *
- * @e2e openspec/specs/account-self-service/spec.md#scenario-tokenssection-silently-tolerates-no-tokens-yet-on-initial-load
+ * @e2e openspec/specs/account-self-service/spec.md#scenario-the-account-page-shows-the-scoped-app-password-editor
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
@@ -200,25 +198,15 @@ test.describe('feature-pages — real UI render + actions', () => {
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 
-	test('My account: heading + sections (Password/Avatar/API Tokens) + actions', async ({
+	test('My account: heading + scoped app passwords, no own password or profile forms', async ({
 		page,
 	}) => {
-		// The avatar widget fetches /avatar//512 before the uid resolves → a
-		// harmless core-NC 404; filter both the URL form and the anonymous
-		// browser 404 mirror line (no URL → unattributable by text).
-		const e = trackErrors(page, [
-			'/avatar/',
-			'displayname',
-			'user/',
-			'Failed to load resource: the server responded with a status of 404',
-		])
+		const e = trackErrors(page)
 		await gotoPage(page, MyAccount)
 		await expectHeading(page, /My Account/i)
-		await expectHeading(page, /Password/i)
-		await expectHeading(page, /API Tokens/i)
-		await expectButton(page, /Change password/i)
-		await expectButton(page, /Create new token/i)
-		await expectButton(page, /Export my data/i)
+		await expectHeading(page, /Scoped app passwords/i)
+		await expectButton(page, /Scope an app password/i)
+		await expect(page.getByRole('button', { name: /Change password|Create new token|Export my data/i })).toHaveCount(0)
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 

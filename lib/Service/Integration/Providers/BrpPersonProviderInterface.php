@@ -22,37 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PersonByBsnLookupInterface;
+
 /**
  * The methods of BrpPersonProvider that callers outside its component use.
  * Callers depend on this interface, not on the class.
  */
-interface BrpPersonProviderInterface {
+interface BrpPersonProviderInterface extends PersonByBsnLookupInterface {
 
-	/**
-	 * Look up a single person by Burgerservicenummer (BSN).
-	 *
-	 * Issues a `RaadpleegMetBurgerservicenummer` POST to the HaalCentraal
-	 * `/personen` endpoint (the same surface pipelinq's `HaalCentraalClient`
-	 * uses) and returns the raw HAL+JSON person objects. Degrades null-safely
-	 * to `{ unavailable, cause }` rather than throwing, so a consuming app
-	 * never fatals on a missing/down source (AD-23).
-	 *
-	 * The BSN is carried in the request body only and is NEVER logged here —
-	 * elfproef validation + BSN masking are the consuming app's responsibility.
-	 *
-	 * @param string $bsn The 9-digit Burgerservicenummer.
-	 *
-	 * @return array<string,mixed> `{ results, total, meta }` on success
-	 *                             (results is the raw HaalCentraal person
-	 *                             object list — 0 or 1 entries; `meta` carries
-	 *                             the Wet-BRP audit metadata
-	 *                             `{ correlationId, durationMs, status }`), or
-	 *                             `{ unavailable, cause, results, total }`
-	 *                             when the source is unconfigured/down.
-	 *
-	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
-	 */
-	public function lookupByBsn(string $bsn): array;
 	/**
 	 * A resident's current partner and living children, minimised: per
 	 * relative an opaque reference, the display name, the relation, the birth

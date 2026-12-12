@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Container\ContainerInterface;
@@ -400,7 +399,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * @return string
 	 */
 	private function stateRefusal(array $data): string {
-		return $this->seeds()->stateRefusal(state: (string) ($data['state'] ?? Task::STATE_AVAILABLE));
+		return $this->seeds()->stateRefusal(state: (string) ($data['state'] ?? TaskInterface::STATE_AVAILABLE));
 	}//end stateRefusal()
 
 	/**

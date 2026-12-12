@@ -7065,16 +7065,25 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * This endpoint validates all objects in a specific schema, ensuring they conform
 	 * to the schema definition and updating metadata like name, description, etc.
+	 * It rewrites objects of every organisation in the table, so it is for
+	 * instance administrators only.
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @return JSONResponse JSON response with validation results
+	 * @return JSONResponse JSON response with validation results, or 403 for a caller who is no administrator
 	 *
 	 * @psalm-return JSONResponse
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function validate(): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(
+				data: ['success' => false, 'error' => 'Validating every object of a schema is for administrators.'],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
+		}
+
 		try {
 			$window = new ValidationWindow(request: $this->request);
 			if ($window->isComplete() === false) {

@@ -20,8 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\UserMigration;
 
 use DateTime;
 use OCA\OpenRegister\Db\CalendarFeedToken;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
@@ -45,7 +44,6 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportReport
  * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
@@ -61,8 +59,8 @@ final class PersonalStateMigratorTest extends TestCase {
 	/** @var ViewMapperInterface&MockObject */
 	private ViewMapperInterface $views;
 
-	/** @var WatcherMapperInterface&MockObject */
-	private WatcherMapperInterface $watchers;
+	/** @var ObjectFollowsInterface&MockObject */
+	private ObjectFollowsInterface $watchers;
 
 	/**
 	 * Files written to the export.
@@ -75,7 +73,7 @@ final class PersonalStateMigratorTest extends TestCase {
 		$this->reader = $this->createMock(PersonalStateReader::class);
 		$this->references = $this->createMock(RegisterReferences::class);
 		$this->views = $this->createMock(ViewMapperInterface::class);
-		$this->watchers = $this->createMock(WatcherMapperInterface::class);
+		$this->watchers = $this->createMock(ObjectFollowsInterface::class);
 
 		// This instance knows register 3 as "zaken" and schema 9 as "zaak"; nothing else.
 		$slugs = [RegisterReferences::REGISTER => ['3' => 'zaken'], RegisterReferences::SCHEMA => ['9' => 'zaak']];
@@ -102,7 +100,7 @@ final class PersonalStateMigratorTest extends TestCase {
 			reader: $this->reader,
 			references: $this->references,
 			views: $this->views,
-			watchers: $this->watchers,
+			follows: $this->watchers,
 			l10n: $l10n,
 			config: $config
 		);
@@ -160,15 +158,8 @@ final class PersonalStateMigratorTest extends TestCase {
 		return $view;
 	}//end ownedView()
 
-	private function watch(): Watcher {
-		$watch = new Watcher();
-		$watch->setUserId('alice');
-		$watch->setObjectUuid('0b1d6a3e-0000-4000-8000-000000000001');
-		$watch->setRegister('3');
-		$watch->setSchema('9');
-		$watch->setNotify(false);
-
-		return $watch;
+	private function watch(): array {
+		return ['objectUuid' => '0b1d6a3e-0000-4000-8000-000000000001', 'register' => '3', 'schema' => '9', 'notify' => false];
 	}//end watch()
 
 	/**
@@ -176,7 +167,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testTheExportHoldsTheViewsAndWatchesWithPortableReferences(): void {
 		$this->reader->method('ownedViews')->with('alice')->willReturn([$this->ownedView()]);
-		$this->reader->method('watches')->with('alice')->willReturn([$this->watch()]);
+		$this->watchers->method('followsOf')->with('alice')->willReturn([$this->watch()]);
 
 		$this->migrator()->export($this->user(uid: 'alice'), $this->destination(), new BufferedOutput());
 
@@ -201,7 +192,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testTheExportHoldsNoObjectAndItsManifestSaysSo(): void {
 		$this->reader->method('ownedViews')->willReturn([$this->ownedView()]);
-		$this->reader->method('watches')->willReturn([$this->watch()]);
+		$this->watchers->method('followsOf')->willReturn([$this->watch()]);
 
 		$this->migrator()->export($this->user(uid: 'alice'), $this->destination(), new BufferedOutput());
 
@@ -256,15 +247,10 @@ final class PersonalStateMigratorTest extends TestCase {
 				return $view;
 			}
 		);
-		$this->watchers->expects($this->once())->method('subscribe')->with(
-			$this->callback(
-				static fn (Watcher $watch): bool => $watch->getUserId() === 'carol'
-					&& $watch->getObjectUuid() === 'obj-1'
-					&& $watch->getRegister() === '3'
-					&& $watch->getSchema() === '9'
-			),
-			false
-		)->willReturnArgument(0);
+		$this->watchers->expects($this->once())->method('restoreFollow')->with(
+			'carol',
+			['objectUuid' => 'obj-1', 'register' => '3', 'schema' => '9', 'notify' => false]
+		);
 
 		$output = new BufferedOutput();
 		$this->migrator()->import(
@@ -291,7 +277,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testWhatTheTargetCannotHoldIsReportedAndNotCreated(): void {
 		$this->views->expects($this->never())->method('insert');
-		$this->watchers->expects($this->never())->method('subscribe');
+		$this->watchers->expects($this->never())->method('restoreFollow');
 
 		$output = new BufferedOutput();
 		$this->migrator()->import(
@@ -318,7 +304,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testARefusedStoreIsReported(): void {
 		$this->views->method('insert')->willThrowException(new RuntimeException('Access denied'));
-		$this->watchers->expects($this->once())->method('subscribe')->willReturnArgument(0);
+		$this->watchers->expects($this->once())->method('restoreFollow');
 
 		$output = new BufferedOutput();
 		$this->migrator()->import(
@@ -339,7 +325,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 * A watch the store refuses is reported with the store's reason.
 	 */
 	public function testARefusedWatchIsReported(): void {
-		$this->watchers->method('subscribe')->willThrowException(new RuntimeException('Duplicate key'));
+		$this->watchers->method('restoreFollow')->willThrowException(new RuntimeException('Duplicate key'));
 
 		$output = new BufferedOutput();
 		$this->migrator()->import(
@@ -394,7 +380,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testAPartThatHoldsNoListRestoresNothing(): void {
 		$this->views->expects($this->never())->method('insert');
-		$this->watchers->expects($this->never())->method('subscribe');
+		$this->watchers->expects($this->never())->method('restoreFollow');
 
 		$output = new BufferedOutput();
 		$this->migrator()->import(
@@ -461,7 +447,7 @@ final class PersonalStateMigratorTest extends TestCase {
 			'lastReadAt' => null,
 		];
 		$this->reader->method('ownedViews')->willReturn([]);
-		$this->reader->method('watches')->willReturn([]);
+		$this->watchers->method('followsOf')->willReturn([]);
 		$this->reader->expects($this->once())->method('feedTokens')->with('alice')->willReturn([$token, $view]);
 
 		$this->migrator()->export($this->user(uid: 'alice'), $this->destination(), new BufferedOutput());
@@ -511,7 +497,7 @@ final class PersonalStateMigratorTest extends TestCase {
 		];
 		$note = ['objectUuid' => 'obj-2', 'message' => 'Termijn verlengd.', 'createdAt' => '2026-10-06 11:00:00'];
 		$this->reader->method('ownedViews')->willReturn([]);
-		$this->reader->method('watches')->willReturn([]);
+		$this->watchers->method('followsOf')->willReturn([]);
 		$this->reader->method('feedTokens')->willReturn([]);
 		$this->reader->expects($this->once())->method('notes')->with('alice')->willReturn([$note]);
 		$this->reader->expects($this->once())->method('timelineEntries')->with('alice')->willReturn([$entry]);
@@ -568,7 +554,7 @@ final class PersonalStateMigratorTest extends TestCase {
 	 */
 	public function testAnImportReportsFeedTokensAndCreatesNone(): void {
 		$this->views->expects($this->never())->method('insert');
-		$this->watchers->expects($this->never())->method('subscribe');
+		$this->watchers->expects($this->never())->method('restoreFollow');
 		$output = new BufferedOutput();
 
 		$this->migrator()->import(

@@ -1966,8 +1966,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Gets an object by its ID without creating an audit trail.
      *
-     * This method is used internally by other operations (like UPDATE) that need to
-     * retrieve an object without logging the read action.
+     * Only for a read the audit trail already covers or that serves no one:
+     * a re-read inside a write that is itself audited, a system job, or a
+     * lookup that hands nothing on. A read whose object is served to a
+     * caller uses find(). Every caller in lib/ is listed, with its reason, in
+     * tests/Unit/Architecture/UnauditedReadCallersTest.php, which fails on a
+     * new one.
      *
      * @param string                          $id            The ID of the object to get.
      * @param PublishedObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -130,8 +131,6 @@ use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentNotFoundException;
 use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapper;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
@@ -384,9 +383,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
-			WatcherMapperInterface::class      => $this->watcherMapper(),
+			ObjectFollowsInterface::class      => $this->objectFollows(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
+			\OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface::class => $this->partyService(),
 			ObjectOperationsInterface::class => $this->objectLayer(),
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),
@@ -1463,27 +1463,31 @@ abstract class ExampleSetTestCase extends TestCase {
 	}
 
 	/**
-	 * A watcher mapper over $follows, keyed `<user> <object uuid>`.
+	 * The follows port over $follows, keyed `<user> <object uuid>`, storing what the watcher mapper would.
 	 *
-	 * @return WatcherMapper
+	 * @return ObjectFollowsInterface
 	 */
-	private function watcherMapper(): WatcherMapper {
-		$mapper = $this->createMock(WatcherMapper::class);
-		$mapper->method('subscribe')->willReturnCallback(
-			function (Watcher $watcher, ?bool $notify = null): Watcher {
-				$watcher->setNotify($notify ?? true);
-				$this->follows[$watcher->getUserId().' '.$watcher->getObjectUuid()] = $watcher;
-				return $watcher;
+	private function objectFollows(): ObjectFollowsInterface {
+		$follows = $this->createMock(ObjectFollowsInterface::class);
+		$follows->method('restoreFollow')->willReturnCallback(
+			function (string $userId, array $follow): void {
+				$watcher = new Watcher();
+				$watcher->setUserId($userId);
+				$watcher->setObjectUuid((string) $follow['objectUuid']);
+				$watcher->setRegister($follow['register'] ?? null);
+				$watcher->setSchema($follow['schema'] ?? null);
+				$watcher->setNotify($follow['notify'] ?? true);
+				$this->follows[$userId.' '.$watcher->getObjectUuid()] = $watcher;
 			}
 		);
-		$mapper->method('findOne')->willReturnCallback(fn (string $userId, string $objectUuid): ?Watcher => ($this->follows[$userId.' '.$objectUuid] ?? null));
-		$mapper->method('unsubscribe')->willReturnCallback(function (string $userId, string $objectUuid): bool {
+		$follows->method('isFollowing')->willReturnCallback(fn (string $userId, string $objectUuid): bool => isset($this->follows[$userId.' '.$objectUuid]));
+		$follows->method('forgetFollow')->willReturnCallback(function (string $userId, string $objectUuid): bool {
 			$had = isset($this->follows[$userId.' '.$objectUuid]);
 			unset($this->follows[$userId.' '.$objectUuid]);
 			return $had;
 		});
 
-		return $mapper;
+		return $follows;
 	}
 
 	/**

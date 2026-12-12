@@ -103,6 +103,9 @@ use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Federation\ICloudFederationProviderManager;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Service\FlowLinkPlatform;
+use OCA\OpenRegister\Service\FlowLinkService;
+use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 
 /**
  * The wiring behind IntegrationRegistrar.
@@ -161,6 +164,7 @@ final class IntegrationWiring {
 		ExternalRegisterLookupInterface::class => ExternalRegisterLookup::class,
 		KvkLookupInterface::class => KvkProvider::class,
 		LeafRegistryInterface::class => LeafRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface::class => LeafRegistry::class,
 		MessageDispatcherInterface::class => MessageDispatchProvider::class,
 		OpenCorporatesSearchInterface::class => OpenCorporatesProvider::class,
 		PageWidgetDeclarationInterface::class => IntegrationRegistry::class,
@@ -179,14 +183,15 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\ShareLinkServiceInterface::class => \OCA\OpenRegister\Service\ShareLinkService::class,
 		\OCA\OpenRegister\Service\BookmarkLinkServiceInterface::class => \OCA\OpenRegister\Service\BookmarkLinkService::class,
 		\OCA\OpenRegister\Service\CalendarLinkServiceInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface::class => \OCA\OpenRegister\Service\CalendarLinkService::class,
 		\OCA\OpenRegister\Service\CollectiveLinkServiceInterface::class => \OCA\OpenRegister\Service\CollectiveLinkService::class,
 		\OCA\OpenRegister\Service\ContactServiceInterface::class => \OCA\OpenRegister\Service\ContactService::class,
 		\OCA\OpenRegister\Service\CospendLinkServiceInterface::class => \OCA\OpenRegister\Service\CospendLinkService::class,
 		\OCA\OpenRegister\Service\DeckCardServiceInterface::class => \OCA\OpenRegister\Service\DeckCardService::class,
 		\OCA\OpenRegister\Service\DeckLinkServiceInterface::class => \OCA\OpenRegister\Service\DeckLinkService::class,
 		\OCA\OpenRegister\Service\EmailLinkServiceInterface::class => \OCA\OpenRegister\Service\EmailLinkService::class,
-		\OCA\OpenRegister\Service\FlowLinkServiceInterface::class => \OCA\OpenRegister\Service\FlowLinkService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class => \OCA\OpenRegister\Service\FlowLinkServiceInterface::class,
+		FlowLinkServiceInterface::class => FlowLinkService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		\OCA\OpenRegister\Service\FormLinkServiceInterface::class => \OCA\OpenRegister\Service\FormLinkService::class,
 		\OCA\OpenRegister\Service\LinkedEntityServiceInterface::class => \OCA\OpenRegister\Service\LinkedEntityService::class,
 		\OCA\OpenRegister\Service\MapLinkServiceInterface::class => \OCA\OpenRegister\Service\MapLinkService::class,
@@ -212,6 +217,7 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface::class => \OCA\OpenRegister\Service\AnalyticsSeriesService::class,
 		\OCA\OpenRegister\Service\Connection\ConnectionReporterInterface::class => \OCA\OpenRegister\Service\Connection\ConnectionReporter::class,
 		\OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface::class => \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\PersonByBsnLookupInterface::class => \OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider::class,
 		\OCA\OpenRegister\Service\CaseTokenServiceInterface::class => \OCA\OpenRegister\Service\CaseTokenService::class,
 		\OCA\OpenRegister\Service\FederationShareServiceInterface::class => \OCA\OpenRegister\Service\FederationShareService::class,
 		\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface::class => \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class,
@@ -221,8 +227,10 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidatorInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class,
 		\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
 		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface::class => \OCA\OpenRegister\Service\MappingService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface::class => \OCA\OpenRegister\Service\CalendarEventService::class,
@@ -558,7 +566,7 @@ final class IntegrationWiring {
 		$context->registerService(SourceFetcherRegistry::class, self::buildSourceFetcherRegistry(...));
 
 		// The flow link service, built with its platform bundle.
-		$context->registerService(\OCA\OpenRegister\Service\FlowLinkService::class, self::buildFlowLinkService(...));
+		$context->registerService(FlowLinkService::class, self::buildFlowLinkService(...));
 	}//end registerSeams()
 
 	/**
@@ -566,13 +574,13 @@ final class IntegrationWiring {
 	 *
 	 * @param ContainerInterface $container The container.
 	 *
-	 * @return \OCA\OpenRegister\Service\FlowLinkService
+	 * @return FlowLinkService
 	 *
 	 * @spec openspec/specs/integration-flow/spec.md
 	 */
-	private static function buildFlowLinkService(ContainerInterface $container): \OCA\OpenRegister\Service\FlowLinkService {
-		return new \OCA\OpenRegister\Service\FlowLinkService(
-			platform: new \OCA\OpenRegister\Service\FlowLinkPlatform(
+	private static function buildFlowLinkService(ContainerInterface $container): FlowLinkService {
+		return new FlowLinkService(
+			platform: new FlowLinkPlatform(
 				flowLinkMapper: $container->get(\OCA\OpenRegister\Db\FlowLinkMapperInterface::class),
 				db: $container->get(\OCP\IDBConnection::class),
 				appManager: $container->get(\OCP\App\IAppManager::class)

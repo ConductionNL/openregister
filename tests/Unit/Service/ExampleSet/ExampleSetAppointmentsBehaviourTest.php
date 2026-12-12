@@ -27,11 +27,10 @@ use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Party\PartyService;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -43,11 +42,11 @@ use Psr\Container\ContainerInterface;
  */
 class ExampleSetAppointmentsBehaviourTest extends TestCase {
 
-	/** @var PartyService&MockObject */
-	private PartyService $parties;
+	/** @var TrustedObjectReadInterface&MockObject */
+	private TrustedObjectReadInterface $parties;
 
-	/** @var TaskMapper&MockObject */
-	private TaskMapper $tasks;
+	/** @var TaskSeedInterface&MockObject */
+	private TaskSeedInterface $tasks;
 
 	/** @var CalendarLinkMapperInterface&MockObject */
 	private CalendarLinkMapperInterface $links;
@@ -58,8 +57,8 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 	private object $caldav;
 
 	protected function setUp(): void {
-		$this->parties = $this->createMock(PartyService::class);
-		$this->tasks   = $this->createMock(TaskMapper::class);
+		$this->parties = $this->createMock(TrustedObjectReadInterface::class);
+		$this->tasks   = $this->createMock(TaskSeedInterface::class);
 		$this->links   = $this->createMock(CalendarLinkMapperInterface::class);
 		$this->users   = $this->createMock(IUserManager::class);
 		$this->caldav  = new class {
@@ -105,8 +104,8 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
-				[PartyService::class, $this->parties],
-				[TaskMapper::class, $this->tasks],
+				[TrustedObjectReadInterface::class, $this->parties],
+				[TaskSeedInterface::class, $this->tasks],
 				[\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class, new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\TalkLinkMapperInterface::class), $this->links)],
 				[IUserManager::class, $this->users],
 				['OCA\\DAV\\CalDAV\\CalDavBackend', $this->caldav],
@@ -191,7 +190,7 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 
 	public function testWriteIsRefusedWhenNeitherObjectNorTaskExists(): void {
 		$this->parties->method('findUnscoped')->willReturn(null);
-		$this->tasks->method('findByUuid')->willThrowException(new DoesNotExistException('none'));
+		$this->tasks->method('find')->willReturn(null);
 		$this->links->expects($this->never())->method('insert');
 
 		$this->assertSame(
@@ -261,7 +260,7 @@ class ExampleSetAppointmentsBehaviourTest extends TestCase {
 		$task = new Task();
 		$task->setRegisterId(5);
 		$task->setSchemaId(6);
-		$this->tasks->method('findByUuid')->with('obj-1')->willReturn($task);
+		$this->tasks->method('find')->with('obj-1')->willReturn($task);
 		$this->users->method('get')->willReturn(null);
 		$captured = $this->captureLink();
 

@@ -50,10 +50,10 @@ namespace OCA\OpenRegister\Service\Interaction;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
-use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\ProcessingRead;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use Psr\Container\ContainerInterface;
@@ -177,14 +177,14 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	/**
 	 * Register a read of an object on the AVG processing log.
 	 *
-	 * Delegates to ProcessingLogService unchanged: the schema opt-in, the
-	 * attribution, the fallback activity, the subject identifier and the
-	 * storage are all its own. Neither the instance audit setting nor a
+	 * Delegates to the processing log (ProcessingReadLogInterface) unchanged:
+	 * the schema opt-in, the attribution, the fallback activity, the subject
+	 * identifier and the storage are all its own. Neither the instance audit setting nor a
 	 * `_audit: false` flag reaches this path, because the processing log must
 	 * record every processing of personal data (AVG art. 5(2), art. 30).
 	 *
 	 * Fail-soft, like the hook it replaces: a logging failure never breaks
-	 * the read. ProcessingLogService keeps a failed flush buffered for retry.
+	 * the read. The processing log keeps a failed flush buffered for retry.
 	 *
 	 * @param ObjectEntity $object The object that was read.
 	 * @param string       $action `read` or `export`.
@@ -195,7 +195,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 */
 	public function registerProcessingRead(ObjectEntity $object, string $action = self::READ_ACTION): void {
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
 			$service->flush();
 		} catch (\Throwable $e) {
@@ -211,7 +211,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * Register a list or search read on the AVG processing log.
 	 *
 	 * One collapsed entry per register and schema in the result, through
-	 * ProcessingLogService::recordReadList, which applies the same `logReads`
+	 * ProcessingReadLogInterface::recordReadList, which applies the same `logReads`
 	 * opt-in as a single read and carries the query parameters. A row that
 	 * is a rendered array is read by its `@self` block; a row that names no
 	 * uuid, register and schema cannot be attributed and is reported in the
@@ -231,7 +231,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			foreach ($groups as $group) {
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}

@@ -380,8 +380,8 @@ class ExtendInputNode extends ObjectNodeBase implements
 		try {
 			$object = $this->objects->runAs(
 				$owner,
-				// A lookup, not a person opening the record: read without an audit row.
-				fn () => $this->objects->findSilent(id: $identifier)
+				// The object is handed on to the next step, so the read is audited.
+				fn () => $this->objects->find(id: $identifier) ?? throw new RuntimeException('Object not found')
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
