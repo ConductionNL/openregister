@@ -1,6 +1,6 @@
 import json,re,os,sys,glob,subprocess,collections
 ROOT=os.environ.get('COV_MEASURE_ROOT') or os.path.expanduser('~/sig-lanes/cov-measure'); L=ROOT+'/dotgithub/hydra-gates/scripts/lib'
-BR={'openregister':'main','thematiq':'main','launchpad':'main'}
+BR={'openregister':'main','thematiq':'main','launchpad':'main','pipelinq':'main','dossiq':'main'}
 APPS=sorted(['openregister','thematiq','launchpad','opencatalogi','integriq','filinq','stackiq','larpinq','dossiq','pipelinq','shillinq','learniq','portaliq','decidiq','buildiq','keepiq','hermiq','humaniq','versioniq','planninq'])
 APIRX=re.compile(r'/api(/|$)')
 def appid(d):
