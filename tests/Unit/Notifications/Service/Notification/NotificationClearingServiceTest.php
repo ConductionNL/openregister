@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
 use OCP\IUserManager;
+use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use OCP\IGroupManager;
 
 /**
@@ -61,10 +63,11 @@ class NotificationClearingServiceTest extends TestCase {
 	 * A service acting as the given user.
 	 *
 	 * @param string|null $uid The acting user's uid, or null for anonymous.
+	 * @param INotificationManager|null $bell The in-app notifications, when the test watches them.
 	 *
 	 * @return NotificationClearingService
 	 */
-	private function serviceAs(?string $uid): NotificationClearingService {
+	private function serviceAs(?string $uid, ?INotificationManager $bell = null): NotificationClearingService {
 		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
@@ -77,10 +80,26 @@ class NotificationClearingServiceTest extends TestCase {
 		return new NotificationClearingService(
 			mapper: $this->mapper,
 			principals: new PrincipalDirectory($this->createMock(IUserManager::class), $this->createMock(IGroupManager::class), $session),
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class),
+			bell: $bell
 		);
 
 	}//end serviceAs()
+
+	/**
+	 * A bell that records the notification it was asked to mark processed.
+	 *
+	 * @param INotification $notification The notification createNotification() hands out.
+	 *
+	 * @return INotificationManager
+	 */
+	private function bellHanding(INotification $notification): INotificationManager {
+		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell->method('createNotification')->willReturn($notification);
+
+		return $bell;
+
+	}//end bellHanding()
 
 	/**
 	 * A notice addressed to the given uid.
@@ -278,4 +297,58 @@ class NotificationClearingServiceTest extends TestCase {
 		$this->assertSame(2, $this->serviceAs('alice')->archiveOrphaned(objectUuid: 'uuid-case-1'));
 
 	}//end testADeletedSubjectArchivesRatherThanReads()
+	/**
+	 * Opening an object also takes the reader's in-app notification about it out of the bell.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	public function testOpeningTheObjectDismissesItsInAppNotification(): void {
+		$this->mapper->method('markReadForSubject')->willReturn(1);
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
+		$notification->expects($this->once())->method('setUser')->with('alice')->willReturnSelf();
+		$notification->expects($this->once())->method('setObject')->with('object', 'uuid-case-1')->willReturnSelf();
+		$bell = $this->bellHanding(notification: $notification);
+		$bell->expects($this->once())->method('markProcessed')->with($notification);
+
+		$this->assertSame(expected: 1, actual: $this->serviceAs(uid: 'alice', bell: $bell)->clearForObject(objectUuid: 'uuid-case-1'));
+
+	}//end testOpeningTheObjectDismissesItsInAppNotification()
+
+	/**
+	 * Opening one tab leaves the in-app notification alone: it carries the object, not the tab.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	public function testOpeningATabLeavesTheInAppNotification(): void {
+		$this->mapper->method('markReadForSubject')->willReturn(1);
+		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell->expects($this->never())->method('markProcessed');
+
+		$this->serviceAs(uid: 'alice', bell: $bell)->clearForSubResource(objectUuid: 'uuid-case-1', subjectId: 'files');
+
+	}//end testOpeningATabLeavesTheInAppNotification()
+
+	/**
+	 * An anonymous read dismisses nothing, and a failing bell does not take out the read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	public function testTheBellIsBestEffortAndNeverAnonymous(): void {
+		$this->mapper->method('markReadForSubject')->willReturn(2);
+		$anonymous = $this->createMock(originalClassName: INotificationManager::class);
+		$anonymous->expects($this->never())->method('markProcessed');
+		$this->serviceAs(uid: null, bell: $anonymous)->clearForObject(objectUuid: 'uuid-case-1');
+
+		$broken = $this->createMock(originalClassName: INotificationManager::class);
+		$broken->method('createNotification')->willThrowException(new \RuntimeException(message: 'no bell'));
+		$this->assertSame(expected: 2, actual: $this->serviceAs(uid: 'alice', bell: $broken)->clearForObject(objectUuid: 'uuid-case-1'));
+
+	}//end testTheBellIsBestEffortAndNeverAnonymous()
 }//end class

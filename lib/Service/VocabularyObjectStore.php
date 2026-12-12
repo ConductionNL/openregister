@@ -119,6 +119,8 @@ class VocabularyObjectStore {
 	 * @param string|null $uuid The uuid to update, or null to create.
 	 *
 	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude Vocabulary import plumbing: binds register and schema; no route reaches it.
 	 */
 	public function save(array $data, ?string $uuid): ObjectEntity {
 		return $this->objectService->saveObject(

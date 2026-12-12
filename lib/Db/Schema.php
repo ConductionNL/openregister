@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\PropertySourceConfigShape;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -133,6 +133,21 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	use JsonFieldsTrait;
 	use ManagedByConfigurationTrait;
 	use LinkedItemsTrait;
+
+	/**
+	 * How many schema documents getSchemaArray() remembers before it starts over.
+	 *
+	 * @var int
+	 */
+	private const SCHEMA_ARRAY_LIMIT = 64;
+
+	/**
+	 * Schema documents rendered by getSchemaArray(), keyed on their fields' fingerprint.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private static array $schemaArrays = [];
+
 
 	/**
 	 * Unique identifier for the schema
@@ -571,9 +586,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool True if at least one property has non-empty authorization
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool {
@@ -587,9 +602,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null The authorization rules or null if none defined
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array {
@@ -601,9 +616,9 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array {
@@ -845,6 +860,13 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @var string
 	 */
 	public const INDEXES_ANNOTATION = 'x-openregister-indexes';
+
+	/**
+	 * The read-audit annotation: `false` stops the audit trail recording reads of this schema's objects.
+	 *
+	 * @var string
+	 */
+	public const AUDIT_READS_ANNOTATION = 'x-openregister-audit-reads';
 
 	/**
 	 * The geographic-inheritance annotation: which references carry map features.
@@ -1543,6 +1565,83 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $schema;
 	}//end getSchemaObject()
+
+	/**
+	 * The schema object as an associative array, as `json_decode(json_encode(getSchemaObject()), true)` gives it.
+	 *
+	 * A save reads the schema's properties and required list several times. The
+	 * array is remembered per process under a fingerprint of every field the
+	 * document is rendered from, so a changed schema, however it was changed,
+	 * never reads a stale document. Arrays are copied on write, so a caller that
+	 * changes its copy does not change the remembered one. A subclass may render
+	 * its own document from the same fields, so it is not remembered.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
+	 *
+	 * @return array<string, mixed> The schema document.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	public function getSchemaArray(IURLGenerator $urlGenerator): array {
+		$key = $this->schemaArrayKey(urlGenerator: $urlGenerator);
+		if ($key === null || static::class !== self::class) {
+			return $this->renderedSchemaArray(urlGenerator: $urlGenerator);
+		}
+
+		if (isset(self::$schemaArrays[$key]) === false) {
+			$this->rememberSchemaArray(key: $key, document: $this->renderedSchemaArray(urlGenerator: $urlGenerator));
+		}
+
+		return self::$schemaArrays[$key];
+	}//end getSchemaArray()
+
+	/**
+	 * The fingerprint of every field the schema document is rendered from.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator.
+	 *
+	 * @return string|null The fingerprint, or null when the fields do not encode.
+	 */
+	private function schemaArrayKey(IURLGenerator $urlGenerator): ?string {
+		$fingerprint = json_encode(
+			[
+				$urlGenerator->getBaseUrl(), $this->uuid, $this->title, $this->description, $this->version,
+				$this->required, $this->properties, $this->allOf, $this->oneOf, $this->anyOf,
+			]
+		);
+		if ($fingerprint === false) {
+			return null;
+		}
+
+		return hash('xxh128', $fingerprint);
+	}//end schemaArrayKey()
+
+	/**
+	 * The schema object round-tripped through JSON.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function renderedSchemaArray(IURLGenerator $urlGenerator): array {
+		return (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
+	}//end renderedSchemaArray()
+
+	/**
+	 * Keep a rendered document, starting over when the memo is full.
+	 *
+	 * @param string               $key      The fingerprint.
+	 * @param array<string, mixed> $document The document.
+	 *
+	 * @return void
+	 */
+	private function rememberSchemaArray(string $key, array $document): void {
+		if (count(self::$schemaArrays) >= self::SCHEMA_ARRAY_LIMIT) {
+			self::$schemaArrays = [];
+		}
+
+		self::$schemaArrays[$key] = $document;
+	}//end rememberSchemaArray()
 
 	/**
 	 * Set the slug, ensuring it is always lowercase

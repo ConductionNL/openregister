@@ -107,6 +107,8 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 * @param ContainerInterface|null $container The DI container.
 	 * @param LensResolver|null       $lens      The lens resolver.
 	 * @param TranslationCompletenessInterface|null $completeness The completeness service (default: the status service mock).
+	 * @param TranslationMapper|null                $translationMapper The translation sidecar (default: a mock).
+	 * @param LanguageService|null                  $languageService   The request languages (default: a mock).
 	 *
 	 * @return RenderObject
 	 */
@@ -114,7 +116,9 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		?IRequest $request = null,
 		?ContainerInterface $container = null,
 		?LensResolver $lens = null,
-		?TranslationCompletenessInterface $completeness = null
+		?TranslationCompletenessInterface $completeness = null,
+		?TranslationMapper $translationMapper = null,
+		?LanguageService $languageService = null
 	): RenderObject {
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -133,8 +137,8 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationHandler,
 					translationStatus: ($completeness ?? $this->translationStatus),
-					translationMapper: $this->createMock(TranslationMapper::class),
-					languageService: $this->createMock(LanguageService::class)
+					translationMapper: ($translationMapper ?? $this->createMock(TranslationMapper::class)),
+					languageService: ($languageService ?? $this->createMock(LanguageService::class))
 				),
 				derivations: new \OCA\OpenRegister\Service\Object\RenderDerivations(
 					computedFieldHandler: $this->createMock(ComputedFieldHandler::class),
@@ -672,7 +676,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2, 'u-3' => 5]);
 		$watchers->expects($this->once())->method('primeWatcherCounts')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.watcherCount']);
 
 		$this->assertSame([2, 0, 5], array_map(fn (ObjectEntity $row): ?int => (fn () => $this->watcherCount)->call($row), $rows));
 	}//end testAPagePrimesItsWatcherCountsOnce()
@@ -688,12 +692,12 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$hidden = $this->watchers(maySee: false);
 		$hidden->expects($this->never())->method('primeWatcherCounts');
-		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']), _extend: ['@self.watcherCount']);
 
 		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
 		$single->expects($this->never())->method('primeWatcherCounts');
 		$render = $this->render(container: $this->containerWithWatchers($single));
-		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity())));
+		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity(), _extend: ['@self.watcherCount'])));
 	}//end testNoPrimeWithoutAVisibleCountOrOutsideAPage()
 
 	/**
@@ -829,10 +833,29 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
 		$readState->expects($this->once())->method('primeUnreadMarkers')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.unread']);
 
 		$this->assertSame([false, true, false], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
 	}//end testAPagePrimesItsReadStateOnce()
+
+	/**
+	 * Without `_extend` asking for them, a page asks neither the watchers nor the read state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPageWithoutTheExtrasAsksNoMarkers(): void {
+		$this->givenSchema();
+		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
+		$readState->expects($this->never())->method('primeUnreadMarkers');
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame([null, null], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
+
+		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2]);
+		$watchers->expects($this->never())->method('callerUid');
+		$this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1']));
+	}//end testAPageWithoutTheExtrasAsksNoMarkers()
 
 	/**
 	 * An anonymous page and a single read prime nothing.
@@ -878,6 +901,66 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testRegistryStateIsReadForAnAnnotatedSchema()
 
 	/**
+	 * A page of a registry schema asks the subscription state of all its rows once, and no row asks on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testAPageAsksTheRegistryStateOfItsRowsOnce(): void {
+		$this->givenSchema();
+		$registry = $this->createMock(RegistrySubscriptionService::class);
+		$registry->method('annotationFor')->willReturn(['source' => 'x']);
+		$registry->expects($this->once())->method('statesFor')->with(['u-1', 'u-2', 'u-3'])
+			->willReturn(['u-1' => ['status' => 'subscribed'], 'u-3' => ['status' => 'requested']]);
+		$registry->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(RegistrySubscriptionService::class)->willReturn($registry);
+
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame(
+			[['status' => 'subscribed'], null, ['status' => 'requested']],
+			array_map(fn (ObjectEntity $row): ?array => $row->getRegistryState(), $rows)
+		);
+	}//end testAPageAsksTheRegistryStateOfItsRowsOnce()
+
+	/**
+	 * A page without a registry schema asks nothing, a failed page ask falls back per row, and a single read asks per row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testARegistryStatePagePrimeOnlyWhenItCan(): void {
+		$this->givenSchema();
+		$plain = $this->createMock(RegistrySubscriptionService::class);
+		$plain->method('annotationFor')->willReturn(null);
+		$plain->expects($this->never())->method('statesFor');
+		$plain->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($plain);
+		$this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$failing = $this->createMock(RegistrySubscriptionService::class);
+		$failing->method('annotationFor')->willReturn(['source' => 'x']);
+		$failing->method('statesFor')->willThrowException(new RuntimeException('down'));
+		$failing->expects($this->exactly(2))->method('stateFor')->willReturn(['status' => 'subscribed']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($failing);
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame(['status' => 'subscribed'], $rows[1]->getRegistryState());
+
+		$single = $this->createMock(RegistrySubscriptionService::class);
+		$single->method('annotationFor')->willReturn(['source' => 'x']);
+		$single->expects($this->never())->method('statesFor');
+		$single->expects($this->once())->method('stateFor')->with(self::UUID)->willReturn(null);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($single);
+		$this->assertNull($this->render(container: $container)->renderEntity(entity: $this->entity())->getRegistryState());
+	}//end testARegistryStatePagePrimeOnlyWhenItCan()
+
+	/**
 	 * A failing language-meta attach is logged and leaves the object rendered.
 	 *
 	 * @return void
@@ -909,6 +992,89 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->assertCount(1, $languageMeta);
 		$this->assertSame('[RenderObject] languageMeta attach failed for '.self::UUID.': boom', $languageMeta[0]);
 	}//end testALanguageMetaFailureIsOnlyLogged()
+
+	/**
+	 * A request asking _translationMeta=true.
+	 *
+	 * @return IRequest
+	 */
+	private function languageMetaRequest(): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($key === '_translationMeta' ? 'true' : $default)
+		);
+
+		return $request;
+	}//end languageMetaRequest()
+
+	/**
+	 * The served-language status of each row's title in its language meta.
+	 *
+	 * @param list<ObjectEntity> $rows The rendered rows.
+	 *
+	 * @return list<string|null>
+	 */
+	private static function titleStatuses(array $rows): array {
+		return array_map(
+			static fn (ObjectEntity $row): ?string => ($row->getObject()['_meta']['languageMeta']['title']['status'] ?? null),
+			$rows
+		);
+	}//end titleStatuses()
+
+	/**
+	 * A page asking the language meta reads the sidecar statuses of all its rows once, and no row asks per property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	public function testAPageAsksItsSidecarStatusesOnce(): void {
+		$this->givenSchema();
+		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$languages = $this->createMock(LanguageService::class);
+		$languages->method('getPreferredLanguage')->willReturn('en');
+		$sidecar = $this->createMock(TranslationMapper::class);
+		$sidecar->expects($this->once())->method('rowStatusesFor')->with(['u-1', 'u-2', 'u-3'], 'en')
+			->willReturn(['u-1' => ['title' => 'published'], 'u-3' => ['title' => 'draft']]);
+		$sidecar->expects($this->never())->method('rowStatus');
+
+		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $sidecar, languageService: $languages)
+			->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame(['published', 'missing', 'draft'], self::titleStatuses($rows));
+	}//end testAPageAsksItsSidecarStatusesOnce()
+
+	/**
+	 * Without _translationMeta nothing is asked; a failed page ask and a single read ask per property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	public function testSidecarStatusesArePrimedOnlyWhenAskedAndItCan(): void {
+		$this->givenSchema();
+		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$languages = $this->createMock(LanguageService::class);
+		$languages->method('getPreferredLanguage')->willReturn('en');
+
+		$unasked = $this->createMock(TranslationMapper::class);
+		$unasked->expects($this->never())->method('rowStatusesFor');
+		$this->render(translationMapper: $unasked, languageService: $languages)->renderEntities(entities: $this->pageOf(['u-1']));
+
+		$failing = $this->createMock(TranslationMapper::class);
+		$failing->method('rowStatusesFor')->willThrowException(new RuntimeException('down'));
+		$failing->expects($this->exactly(2))->method('rowStatus')->willReturn('published');
+		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $failing, languageService: $languages)
+			->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame(['published', 'published'], self::titleStatuses($rows));
+
+		$single = $this->createMock(TranslationMapper::class);
+		$single->expects($this->never())->method('rowStatusesFor');
+		$single->expects($this->once())->method('rowStatus')->willReturn(null);
+		$rendered = $this->render(request: $this->languageMetaRequest(), translationMapper: $single, languageService: $languages)
+			->renderEntity(entity: $this->entity());
+		$this->assertSame(['missing'], self::titleStatuses([$rendered]));
+	}//end testSidecarStatusesArePrimedOnlyWhenAskedAndItCan()
 
 	/**
 	 * An unknown schema is looked up once per render.
