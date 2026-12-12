@@ -56,6 +56,18 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **THEN** the response `error` reads `Aanmelden is vereist`; the password, avatar, deactivation, share expiry, party search, time booking and external table refusals answer the same way
 - @e2e exclude catalogue check; covered by PHPUnit
 
+#### Scenario: a Dutch user answers a flow step assigned to someone else
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the flow run API refuses with `This step is assigned to someone else.` (403)
+- **THEN** the response `error` reads `Deze stap is aan iemand anders toegewezen.`; the other refusals of the flow builder and flow runs (a nameless flow, a missing version or object, a run move without a reason, a missing `flow.update` right) answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch user dismisses a duplicate pair without the right group
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the duplicate API refuses with `You are not in a group this schema allows to dismiss duplicate pairs.` (403)
+- **THEN** the response `error` reads `Je zit niet in een groep die dit schema toestaat om dubbele paren af te wijzen.`; the collection, object-action and timeline refusals answer the same way
+- @e2e exclude catalogue check; covered by PHPUnit
+
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
 A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug, a right's name, a version) MUST be listed in `ErrorMessageTranslationMiddleware::TEMPLATES` as that sentence with `%s` where each value goes, and that template MUST be a key in `l10n/en.json` and every backend locale, each translation holding as many `%s` as the template, in the same order, and no other `%`. A 4xx message that matches a template MUST be answered as the template's translation with the matched values put back in, even when a value itself contains `%`. A message matching no template MUST stay as it was.

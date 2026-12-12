@@ -66,6 +66,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
  * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewAlertRecipientsTest extends TestCase {
 
