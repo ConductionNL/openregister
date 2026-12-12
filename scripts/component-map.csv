@@ -5093,7 +5093,7 @@ Service/ComplianceServiceRegistrar.php,,Service,,,,,Compliance
 Service/CoreServiceBindings.php,,Service,,,,,Core
 Files/Service/File/FileScopeReader.php,,Files,,,,,Files
 Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
-Event/ObjectWriteRequestEvent.php,,Event,,,,,Core
+Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
 Listener/WebhookRequestInterceptionListener.php,,Listener,,,,,Integrations
 BackgroundJob/Support/AbandonedFlowClaim.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
