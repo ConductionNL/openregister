@@ -35,8 +35,11 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ForeignIdentifierRegistry;
+use OCA\OpenRegister\Service\IdentifierSchemeCarryOver;
+use OCA\OpenRegister\Service\IdentifierSchemeMigrationRequest;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationService;
+use OCA\OpenRegister\Service\IdentifierSchemeMigrationStores;
 use OCA\OpenRegister\Service\IdentifierSchemePass;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
@@ -59,6 +62,9 @@ use RuntimeException;
 #[CoversClass(IdentifierSchemeMigrationService::class)]
 #[UsesClass(IdentifierSchemeMigrationRunningException::class)]
 #[UsesClass(IdentifierSchemePass::class)]
+#[UsesClass(IdentifierSchemeMigrationRequest::class)]
+#[UsesClass(IdentifierSchemeMigrationStores::class)]
+#[UsesClass(IdentifierSchemeCarryOver::class)]
 #[UsesClass(IdentifierSchemeRun::class)]
 #[UsesClass(IdentifierSchemeRunMapper::class)]
 #[UsesClass(ForeignIdentifier::class)]
@@ -153,7 +159,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->jobList->expects($this->once())->method('add')
 			->with(IdentifierSchemeMigrationJob::class, ['run_id' => 1]);
 
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: ' '.self::PREVIOUS.' ', startedBy: 'admin');
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: ' '.self::PREVIOUS.' ', startedBy: 'admin'));
 
 		$this->assertSame(1, $run->getId());
 		$this->assertSame('case', $run->getSequence());
@@ -171,10 +177,10 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondMigrationOfTheSameSequenceIsRefusedNamingTheRunningOne(): void {
-		$this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS, startedBy: 'anna');
+		$this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS, startedBy: 'anna'));
 
 		try {
-			$this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{year}-{seq}', startedBy: 'bert');
+			$this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{year}-{seq}', startedBy: 'bert'));
 			$this->fail('The second migration was not refused.');
 		} catch (IdentifierSchemeMigrationRunningException $e) {
 			$this->assertSame(1, $e->getRunning()?->getId());
@@ -200,7 +206,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->jobList->expects($this->never())->method('add');
 
 		try {
-			$service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+			$service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 			$this->fail('The losing start was not refused.');
 		} catch (IdentifierSchemeMigrationRunningException $e) {
 			$this->assertSame(7, $e->getRunning()?->getId());
@@ -231,7 +237,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 
 		foreach ($cases as $label => [$service, $property, $previous, $expected]) {
 			try {
-				$service->start(registerId: 3, schemaId: 9, property: $property, previousFormat: $previous);
+				$service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: $property, previousFormat: $previous));
 				$this->fail($label.' was not refused.');
 			} catch (InvalidArgumentException $e) {
 				$this->assertStringContainsString($expected, $e->getMessage(), $label);
@@ -247,7 +253,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testABatchRewritesTheValueAndKeepsTheOldOneFindable(): void {
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 		$this->objects->expects($this->once())->method('findAll')
 			->with(
 				[
@@ -296,7 +302,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSaveIsCountedAndNamed(): void {
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 		$this->objects->method('findAll')->willReturn([self::object(uuid: 'u-1', identifier: '2025-0001'), self::object(uuid: 'u-2', identifier: '2025-0002')]);
 		$this->objects->expects($this->exactly(2))->method('saveObject')
 			->willReturnOnConsecutiveCalls($this->throwException(new RuntimeException('locked')), new ObjectEntity());
@@ -314,7 +320,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyBatchCompletesTheRunAndFreesTheSequence(): void {
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 		$this->objects->method('findAll')->willReturn([]);
 
 		$this->assertFalse($this->service->processBatch(run: $run));
@@ -323,7 +329,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->assertSame(IdentifierSchemeRun::STATE_COMPLETED, $run->getState());
 		$this->assertNull($run->getActiveSequence());
 		$this->assertInstanceOf(DateTime::class, $run->getFinished());
-		$next = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{year}-{seq}');
+		$next = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{year}-{seq}'));
 		$this->assertSame(2, $next->getId());
 	}//end testAnEmptyBatchCompletesTheRunAndFreesTheSequence()
 
@@ -333,7 +339,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailStopsTheRunAndFreesTheSequence(): void {
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 
 		$this->service->fail(run: $run, error: 'schema gone');
 
@@ -351,15 +357,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	public function testThePreviousIssuerFallsBackWithoutAnInstanceId(): void {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('instanceid', '')->willReturn(' ');
-		$service = new IdentifierSchemeMigrationService(
-			$this->runs,
-			$this->createMock(SchemaMapperInterface::class),
-			$this->objects,
-			$this->foreignIds,
-			$this->sequences,
-			$this->jobList,
-			$config
-		);
+		$service = $this->build(schemas: $this->createMock(SchemaMapperInterface::class), objects: $this->objects, config: $config);
 
 		$this->assertSame('openregister:local', $service->previousIssuer());
 		$this->assertSame('openregister:oc-test', $this->service->previousIssuer());
@@ -375,7 +373,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The previous format is not usable: ');
-		$this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'no-sequence-here');
+		$this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'no-sequence-here'));
 	}//end testAPreviousFormatTheReaderRefusesIsUnusable()
 
 	/**
@@ -386,7 +384,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	public function testAnUncountablePopulationStartsAtZero(): void {
 		$this->objects->method('count')->willThrowException(new RuntimeException('index down'));
 
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS);
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: self::PREVIOUS));
 
 		$this->assertSame(0, $run->getTotal());
 		$this->assertSame(IdentifierSchemeRun::STATE_RUNNING, $run->getState());
@@ -404,7 +402,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$this->jobList->expects($this->never())->method('add');
 
 		try {
-			$service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}');
+			$service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}'));
 			$this->fail('The failure was swallowed.');
 		} catch (DbException $e) {
 			$this->assertSame($failure, $e);
@@ -417,7 +415,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnchangedValueIsSkippedAndAYearlessOneTakesTheCreationYear(): void {
-		$run = $this->service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'Z-{year}-{seq}');
+		$run = $this->service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'Z-{year}-{seq}'));
 		$this->objects->method('findAll')->willReturn([self::object(uuid: 'u-1', identifier: 'Z-2025-12345')]);
 		$this->objects->expects($this->never())->method('saveObject');
 
@@ -429,7 +427,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$saved = [];
 		$service = $this->serviceWithObjects(objects: $objects);
-		$yearless = $service->start(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}');
+		$yearless = $service->start(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: 'C-{seq}'));
 		$objects->method('findAll')->willReturn([self::object(uuid: 'u-2', identifier: 'C-7')]);
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			static function (array $object) use (&$saved): ObjectEntity {
@@ -455,7 +453,7 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap([['instanceid', '', 'oc-test']]);
 
-		return new IdentifierSchemeMigrationService($this->runs, $schemas, $objects, $this->foreignIds, $this->sequences, $this->jobList, $config);
+		return $this->build(schemas: $schemas, objects: $objects, config: $config);
 	}//end serviceWithObjects()
 
 	/**
@@ -471,16 +469,25 @@ class IdentifierSchemeMigrationServiceTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap([['instanceid', '', 'oc-test']]);
 
-		return new IdentifierSchemeMigrationService(
-			$this->runs,
-			$schemas,
-			$this->objects,
-			$this->foreignIds,
-			$this->sequences,
-			$this->jobList,
-			$config
-		);
+		return $this->build(schemas: $schemas, objects: $this->objects, config: $config);
 	}//end serviceWith()
+
+	/**
+	 * The service over the test's runs, previous-value registry, sequences and job list.
+	 *
+	 * @param SchemaMapperInterface     $schemas The schema store.
+	 * @param ObjectOperationsInterface $objects The object store.
+	 * @param IConfig                   $config  The instance id.
+	 *
+	 * @return IdentifierSchemeMigrationService
+	 */
+	private function build(SchemaMapperInterface $schemas, ObjectOperationsInterface $objects, IConfig $config): IdentifierSchemeMigrationService {
+		return new IdentifierSchemeMigrationService(
+			stores: new IdentifierSchemeMigrationStores(runs: $this->runs, schemas: $schemas, objects: $objects),
+			carryOver: new IdentifierSchemeCarryOver(foreignIds: $this->foreignIds, sequences: $this->sequences, config: $config),
+			jobList: $this->jobList
+		);
+	}//end build()
 
 	/**
 	 * A schema with a generated `identifier` and a plain `title`.
