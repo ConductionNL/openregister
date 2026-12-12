@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\MountRefresh
  * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
+ * @uses \OCA\OpenRegister\Service\Rbac\SharerRights
+ * @uses \OCA\OpenRegister\Service\Rbac\SharerViewMount
  */
 final class SharerFolderAccessViewKeptTest extends TestCase {
 

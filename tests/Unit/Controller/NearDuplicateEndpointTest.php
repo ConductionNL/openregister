@@ -94,6 +94,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  * @uses   \OCA\OpenRegister\Db\TextSignature
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class NearDuplicateEndpointTest extends TestCase {
 
