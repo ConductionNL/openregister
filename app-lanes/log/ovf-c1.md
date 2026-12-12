@@ -5,3 +5,4 @@
 - 2026-12-12T07:34:42Z OVERFLOW run start (ovf-c1 run 2). 2b batches all held/done per logs. START OVERFLOW nextcloud-vue development red (widget-kit-5 NOTEs) lease xrepo-ncvue-development-red branch app-lane/ovf-c1/ncvue-development-red [skip ci]
 - 2026-12-12T07:48:24Z MERGED nextcloud-vue#3514 (own merge, 41dbc1d9): development red fixed (stylelint 3 errors, smoke NcActionRadio, CnActionsBarNarrow selector, code-frame e2e locator). Lease RELEASED. [skip ci]
 - 2026-12-12T07:49:47Z START OVERFLOW versioniq cov-newman-c1 NOTE (input validation) lease xrepo-versioniq-input-validation branch app-lane/ovf-c1/versioniq-input-validation [skip ci]
+- 2026-12-12T08:03:07Z MERGED versioniq#992 (own merge, 2ec2dc1b): cov-newman-c1 versioniq NOTE (input validation). Lease RELEASED. [skip ci]
