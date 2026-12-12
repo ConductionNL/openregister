@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[UsesClass(PdfPageBlanker::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTailW12Test extends TestCase {
 
 	private static function burner(): PdfImageBurner {
