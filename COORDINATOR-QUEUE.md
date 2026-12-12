@@ -14496,3 +14496,4 @@ MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e
 - 2026-12-12T18:30Z or-unit-U13 paused: 164 unit PRs open [skip ci]
 NOTE (cov-pw-n6, 2026-12-12T18:32:40Z) filinq anonymization-review-workbench::export-is-blocked-while-unchecked has no implementation: OpenRegister RedactionReviewGate only guards assertMayAnonymise; no export/download surface of an anonymised result checks documentReview. Product work (REQ-DDARW-008 export half), not a test gap.
 - 2026-12-12T18:32:50Z TAKEN (live-n1) cov-pw-n9 17:03:35Z NOTE larpinq My character sheet ownerUid=@me refused by OpenRegister. Lease xrepo-larpinq-my-characters-owneruid. [skip ci]
+- 2026-12-12T18:34:18Z TAKEN (ovf-n1) cov-pw-n8 17:57:40Z NOTE nextcloud-vue saveEdited/changedKeys drops deleted keys and explicit null. Lease xrepo-ncvue-savededited-nulls. [skip ci]
