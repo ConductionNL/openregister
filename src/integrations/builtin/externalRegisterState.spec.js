@@ -12,17 +12,17 @@ const t = (app, text) => `${app}:${text}`
 
 describe('externalRegisterUrl', () => {
 	it('reads the leaf endpoint by the key, encoded, with refresh on demand', () => {
-		expect(externalRegisterUrl('external-registers', 'bag-adres', '0363 2000', false))
+		expect(externalRegisterUrl({ register: 'external-registers', schema: 'bag-adres', key: '0363 2000' }, false))
 			.toBe('/apps/openregister/api/v1/external-register/external-registers/bag-adres/0363%202000')
-		expect(externalRegisterUrl('external-registers', 'woz-waarde', 42, true))
+		expect(externalRegisterUrl({ register: 'external-registers', schema: 'woz-waarde', key: 42 }, true))
 			.toBe('/apps/openregister/api/v1/external-register/external-registers/woz-waarde/42?refresh=1')
 	})
 
 	it('reads nothing without a key, a register or a schema', () => {
-		expect(externalRegisterUrl('r', 's', '  ', false)).toBeNull()
-		expect(externalRegisterUrl('r', 's', null, false)).toBeNull()
-		expect(externalRegisterUrl('', 's', 'k', false)).toBeNull()
-		expect(externalRegisterUrl('r', '', 'k', false)).toBeNull()
+		expect(externalRegisterUrl({ register: 'r', schema: 's', key: '  ' }, false)).toBeNull()
+		expect(externalRegisterUrl({ register: 'r', schema: 's', key: null }, false)).toBeNull()
+		expect(externalRegisterUrl({ register: '', schema: 's', key: 'k' }, false)).toBeNull()
+		expect(externalRegisterUrl({ register: 'r', schema: '', key: 'k' }, false)).toBeNull()
 	})
 })
 
@@ -50,6 +50,15 @@ describe('externalRegisterMessage', () => {
 	})
 })
 
+describe('externalRegisterMessage, unknown states', () => {
+	it('treats a missing or inherited state name as no answer', () => {
+		const noAnswer = 'openregister:The register did not answer. Try again later.'
+		expect(externalRegisterMessage(undefined, t)).toBe(noAnswer)
+		expect(externalRegisterMessage(null, t)).toBe(noAnswer)
+		expect(externalRegisterMessage('constructor', t)).toBe(noAnswer)
+	})
+})
+
 describe('externalRegisterFields', () => {
 	const record = { straat: 'Dam', huisnummer: 1, adres: { postcode: '1012JS' }, actief: true, '@self': { id: 'x' }, _links: {}, tags: ['a'] }
 
@@ -66,6 +75,14 @@ describe('externalRegisterFields', () => {
 			{ name: 'straat', value: 'Dam' },
 			{ name: 'huisnummer', value: '1' },
 			{ name: 'actief', value: 'true' },
+		])
+	})
+
+	it('shows every scalar field when display is not a list, and drops blank names', () => {
+		expect(externalRegisterFields({ a: 1, _b: 2 }, undefined)).toEqual([{ name: 'a', value: '1' }])
+		expect(externalRegisterFields({ a: 1, b: null }, ['', 3, 'b', 'a'])).toEqual([
+			{ name: 'b', value: '' },
+			{ name: 'a', value: '1' },
 		])
 	})
 
