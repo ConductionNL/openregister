@@ -61,7 +61,7 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Export\SheetTitle;

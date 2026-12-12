@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
 use OCP\IDateTimeFormatter;
@@ -84,7 +84,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 * @param IL10N                     $l10n          Translations.
 	 * @param IURLGenerator             $urlGenerator  The task page link and icon.
 	 * @param IDateTimeFormatter        $dateFormatter The due date in the user's format.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLinks  The subject app's own task route, when it registered one (design D-3).
+	 * @param AppDeepLinksInterface|null $deepLinks     The subject app's own task route, when it registered one (design D-3).
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
@@ -94,7 +94,7 @@ class FlowTasksProvider implements IFilteringProvider {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IDateTimeFormatter $dateFormatter,
-		private readonly ?DeepLinkRegistryServiceInterface $deepLinks = null,
+		private readonly ?AppDeepLinksInterface $deepLinks = null,
 	) {
 	}//end __construct()
 
