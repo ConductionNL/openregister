@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -48,7 +49,7 @@ use OCP\AppFramework\Db\Entity;
  * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
  * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface, RetainedAuditRowInterface {
 
 	/**
 	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.

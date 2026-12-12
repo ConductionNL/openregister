@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 
 /**
  * The shared fetch: the address checked first, one request, at most the
@@ -70,12 +70,12 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SafeFetchUrl's static check, shared by every fetch.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string {
 		try {
-			SecurityService::assertSafeFetchUrl($url);
+			SafeFetchUrl::assert(url: $url);
 		} catch (InvalidArgumentException $refusal) {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
 		}
