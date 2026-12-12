@@ -61,6 +61,7 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\UnknownMetadataFieldMiddleware',
 				'OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware',
 				'OCA\OpenRegister\Middleware\MaintenanceModeMiddleware',
+				'OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware',
 				'OCA\OpenRegister\Middleware\ApiVersionMiddleware',
 				'OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware',
 				'OCA\OpenRegister\Middleware\ApiCallerMiddleware',
