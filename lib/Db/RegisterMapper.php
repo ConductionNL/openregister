@@ -430,6 +430,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @param string $stored The serialized entity.
 	 *
 	 * @return Register|null
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private static function unserializedRegister(string $stored): ?Register {
 		try {
@@ -451,6 +453,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) fromContainer() is the named constructor of the cache.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function lookups(): MagicCatalogueCache {
 		if ($this->lookups === null) {
@@ -464,6 +468,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * Drop every register answer kept across requests, on every node.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function bumpLookups(): void {
 		$this->registersBySchema = null;
@@ -1342,6 +1348,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * The schema-to-registers map, from the cross-request cache or one read of every register.
 	 *
 	 * @return array<string, list<int>>
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function registersBySchemaAcrossRequests(): array {
 		$cached = $this->lookups()->get(kind: 'registers-by-schema', table: 'all');

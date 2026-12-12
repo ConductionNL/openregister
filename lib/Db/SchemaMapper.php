@@ -1054,6 +1054,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of the cache.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function lookups(): MagicCatalogueCache {
 		if ($this->lookups !== null) {
