@@ -14008,3 +14008,4 @@ NOTE (cov-pw-n10) thematiq admin-settings::admin-adds-reorders-and-saves-a-mappi
 - 2026-12-12T15:24:26Z audit-excl-n1 AUDIT integriq (run total): excluded 1548 -> 1483, re-opened 33, tests added 0 (covered 223 -> 255; #4714 #4715 #4716 #4717 #4718) [skip ci]
 - 2026-12-12T15:24:26Z audit-excl-n1 AUDIT shillinq (run total): excluded 1213 -> 1044, re-opened 95, tests added 0 (covered 186 -> 270; #3791 #3793 #3794: 32 'not browser-testable' whole-spec excludes contradicted by browser tests or existing screens) [skip ci]
 - 2026-12-12T15:24:26Z audit-excl-n1 AUDIT dossiq (run total): excluded 1784 -> 1687, re-opened 95, tests added 0 (covered 1182 -> 1184; #9683 #9687 #9689: seed-gap 'data-dependent' excludes re-opened) [skip ci]
+- 2026-12-12T15:24Z or-unit-U07 size-service: PR 15254 files CalendarRecompute.php,TriggerWebhookNode.php,TriggerScheduleNode.php php size>15 24.724%->24.683%, >30 4.475%->4.453% [skip ci]
