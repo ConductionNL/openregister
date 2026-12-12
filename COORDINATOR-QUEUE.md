@@ -13846,3 +13846,4 @@ NOTE (cov-pw-n10) for the planninq lanes, 2026-12-12T14:23:34Z: (1) tasks::bulk-
 - 2026-12-12T14:30Z or-unit-U02 size-other: PR 15194 files lib/Repair/BackfillFlowSemanticVersions.php lib/Listener/SchemaDeclarationChecksListener.php lib/BackgroundJob/RecomputeTimersForCalendarJob.php php size>15 24.727% -> 24.684%, >30 4.465% -> 4.442% [skip ci]
 - 2026-12-12T14:31:10Z local-pw-local-2 portaliq portaliq-cms: +25 covered (#4309 merged, 150 -> 125 uncovered) [skip ci]
 - 2026-12-12T14:32Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main be57d30498, clean; all gates green against main), left: nothing; awaiting the lander [skip ci]
+- 2026-12-12T14:32:39Z TAKEN (live-n1) cov-pw-n10 14:23:34Z NOTE planninq (1) assignment activity entry (2) delete task with logged time vs spec. Lease xrepo-planninq-activity-and-task-delete. [skip ci]
