@@ -13167,3 +13167,4 @@ NOTE (cov-newman-c1) ParameterRangeMiddleware is now in launchpad (#4212/#4213),
 - 2026-12-12T07:44Z or-unit-U11 complexity: PR 14871 files lib/Db/MagicMapper/MagicSearchHandler.php lib/Service/OrganisationService.php lib/Controller/ObjectsController.php (+FieldOrder, JsonLinesScan) php complexity >5 10.052% -> 9.986%, >10 0.341% -> 0.288% [skip ci]
 - 2026-12-12T07:45Z or-unit-U08 size-other: PR 14874 files lib/Controller/OrganisationController.php lib/Controller/ArchivalController.php (SchemasController leased, untouched, released) php size>15 24.860%->24.801% >30 4.771%->4.680% [skip ci]
 - 2026-12-12T07:46Z or-unit-U13 interfacing: PR 14875 files lib/Service/UserMigration/PersonalStateMigrator.php lib/Service/File/DocumentStoreMove.php (RenderObject leased, left unchanged) php interfacing lines 3+/5+/7+ 500/86/45 -> 329/0/0 (share -0.039/-0.020/-0.010 pp) [skip ci]
+- 2026-12-12T07:46Z or-mod-builder Y62 BUILD: PRs 14876, left: nothing [skip ci]
