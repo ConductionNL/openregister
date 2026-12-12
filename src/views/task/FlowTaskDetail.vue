@@ -238,6 +238,25 @@ function flowTaskUrl(path) {
 	return generateUrl(`/apps/openregister/api/v1/flow-tasks/${path}`)
 }
 
+/**
+ * The fields of an outcome object that may carry its wire value, first wins.
+ */
+const OUTCOME_ID_FIELDS = ['id', 'value', 'label']
+
+/**
+ * The wire value of one outcome entry (a string, or {id, label}).
+ *
+ * @param {object|string} outcome The outcome entry
+ * @return {string} The outcome id
+ */
+function outcomeIdOf(outcome) {
+	if (!outcome || typeof outcome !== 'object') {
+		return String(outcome ?? '')
+	}
+	const field = OUTCOME_ID_FIELDS.find((name) => outcome[name] !== undefined && outcome[name] !== null)
+	return field === undefined ? '' : String(outcome[field])
+}
+
 export default {
 	name: 'FlowTaskDetail',
 
@@ -438,8 +457,18 @@ export default {
 			if (this.allowed !== null) {
 				return this.allowed.includes('complete')
 			}
+			return this.assignedToViewer
+		},
+
+		/**
+		 * Whether the task is assigned to the signed-in user by uid.
+		 *
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @return {boolean} True when the viewer is the assignee.
+		 */
+		assignedToViewer() {
 			const uid = getCurrentUser()?.uid || ''
-			return uid !== '' && this.task.assignee === uid
+			return uid !== '' && this.task?.assignee === uid
 		},
 
 		/**
@@ -719,12 +748,7 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		async checkItem(item, checked) {
-			const uuid = String(this.task?.uuid || '')
-			if (uuid === '') {
-				return
-			}
-			this.acting = true
-			try {
+			await this.actOnTask(async (uuid) => {
 				const response = await axios.patch(
 					flowTaskUrl(`${uuid}/checklist/${encodeURIComponent(String(item.id))}`),
 					{ checked: checked === true },
@@ -732,8 +756,53 @@ export default {
 				if (Array.isArray(response.data?.checklist)) {
 					this.task = { ...this.task, checklist: response.data.checklist }
 				}
+			})
+		},
+
+		/**
+		 * The open task's uuid, or '' before a task is loaded.
+		 *
+		 * @spec exclude UI plumbing — the path segment of every task verb
+		 * @return {string} The uuid.
+		 */
+		taskUuid() {
+			return String(this.task?.uuid || '')
+		},
+
+		/**
+		 * Run one request against the open task. Nothing runs without a
+		 * task uuid.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @param {function(string): Promise<void>} send Sends the request; receives the task uuid.
+		 * @param {(function(Error): void)|null} onRefused Called with the error after the refusal is shown.
+		 * @return {Promise<boolean>} False when there was no task to act on.
+		 */
+		async actOnTask(send, onRefused = null) {
+			const uuid = this.taskUuid()
+			if (uuid === '') {
+				return false
+			}
+			await this.whileActing(() => send(uuid), onRefused)
+			return true
+		},
+
+		/**
+		 * Run one request while the buttons wait, and show a refusal in the
+		 * server's own words.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @param {function(): Promise<void>} run Sends the request.
+		 * @param {(function(Error): void)|null} onRefused Called with the error after the refusal is shown.
+		 * @return {Promise<void>} Resolves when the request settled.
+		 */
+		async whileActing(run, onRefused) {
+			this.acting = true
+			try {
+				await run()
 			} catch (error) {
 				this.showRefusal(error)
+				onRefused?.(error)
 			} finally {
 				this.acting = false
 			}
@@ -772,23 +841,14 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		async postVerb(verb, body) {
-			const uuid = String(this.task?.uuid || '')
-			if (uuid === '') {
-				return
-			}
-			this.acting = true
-			try {
+			const completing = verb === 'complete'
+			const acted = await this.actOnTask(async (uuid) => {
 				await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
-				if (verb === 'complete') {
+				if (completing) {
 					this.resetForm()
 				}
-			} catch (error) {
-				this.showRefusal(error)
-				if (verb === 'complete') {
-					this.flagRefusedFields(error)
-				}
-			} finally {
-				this.acting = false
+			}, completing ? (error) => this.flagRefusedFields(error) : null)
+			if (acted) {
 				await this.load()
 			}
 		},
@@ -801,10 +861,7 @@ export default {
 		 * @return {string} The outcome id.
 		 */
 		outcomeId(outcome) {
-			if (outcome && typeof outcome === 'object') {
-				return String(outcome.id ?? outcome.value ?? outcome.label ?? '')
-			}
-			return String(outcome ?? '')
+			return outcomeIdOf(outcome)
 		},
 
 		/**
