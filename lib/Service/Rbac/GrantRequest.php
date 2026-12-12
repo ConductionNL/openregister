@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * A grant request: the principal type, the principal, and the terms it is made on.
  *
+ * A plain parameter value with no OpenRegister dependencies, so it counts to Kernel:
+ * the Core grants port takes it from callers in other areas, such as the example sets.
+ *
  * @spec openspec/specs/object-ownership/spec.md
  */
 final class GrantRequest {
