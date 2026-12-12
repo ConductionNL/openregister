@@ -13935,3 +13935,4 @@ BUG humaniq LeaveTransaction self-approval (cov-pw-n1, 2026-12-12T14:54:44Z): No
 - 2026-12-12T14:57:31Z audit-excl-n2 AUDIT planninq: excluded 134 -> 121, re-opened 13, tests added 0 (pass 3; #1571) [skip ci]
 - 2026-12-12T14:57:31Z audit-excl-n2 AUDIT thematiq, larpinq: pass 3 found nothing in the class (0 re-opened) [skip ci]
 - 2026-12-12T14:57:31Z audit-excl-n2 AUDIT portaliq, humaniq: +1 each restored (#4314, #1494): an allow-list rule and a build-time manifest check are concrete after all [skip ci]
+- 2026-12-12T14:59Z or-unit-U15 frontend: PR 15226 files src/modals/settings/EditWorkingCalendarModal.vue src/views/operations/queryConsoleTable.js src/store/modules/registerSchemaJoin.js js size 10.79%->10.50% complexity 10.86%->10.41%, vue size 11.64%->11.58% complexity 6.42%->6.28% [skip ci]
