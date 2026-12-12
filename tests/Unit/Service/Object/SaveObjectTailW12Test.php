@@ -66,7 +66,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions

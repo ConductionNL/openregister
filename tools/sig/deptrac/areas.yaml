@@ -23,6 +23,8 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/RawRequestBody[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
+            - type: directory
               value: 'lib/Controller/Trait/AnswersResourceWrites[.]php$'
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
@@ -218,6 +220,8 @@ deptrac:
               value: 'lib/Service/Search/TextSearchConfiguration[.]php$'
             - type: directory
               value: 'lib/Service/Security/OutboundAddressGuard[.]php$'
+            - type: directory
+              value: 'lib/Service/Sharing/ShareGrantee[.]php$'
             - type: directory
               value: 'lib/Support/.*$'
           must_not:
@@ -506,8 +510,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ReferenceOptionsAsk[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/RegisterAccessAudit[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/RegisterDescriptorControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterDownloads[.]php$'
@@ -521,8 +523,6 @@ deptrac:
           value: 'lib/Controller/Support/RegisterServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegisterStatistics[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RegisterUpdate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RegistersControllerServices[.]php$'
         - type: directory
@@ -650,10 +650,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditedChange[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/AuditedObject[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ExportOutcome[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/HardeningChange[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/NamedActor[.]php$'
@@ -675,8 +671,6 @@ deptrac:
           value: 'lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/SlugBackfill[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ToolInvocation[.]php$'
         - type: directory
           value: 'lib/Db/EntityRelation/[^/]*$'
         - type: directory
@@ -3362,8 +3356,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/PlatformSharePermissions[.]php$'
         - type: directory
-          value: 'lib/Service/Sharing/ShareGrantee[.]php$'
-        - type: directory
           value: 'lib/Service/Sharing/ShareListCheck[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/SharePrincipalDeriver[.]php$'
@@ -5386,6 +5378,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/AuditSealWindowInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/AuditSettings[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/AuditSink[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditSinkInterface[.]php$'
@@ -6557,6 +6551,8 @@ deptrac:
           value: 'lib/Search/Service/ViewPersonalState[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewPresentationService[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/ViewSeeding[.]php$'
         - type: directory
           value: 'lib/Search/Service/ViewService[.]php$'
         - type: directory
