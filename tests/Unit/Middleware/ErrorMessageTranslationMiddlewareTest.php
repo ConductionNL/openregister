@@ -469,6 +469,49 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The upload, configuration upload, credential share and app store refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Every share entry needs a type of user or group and a non-blank id',
+			'Expected only 1 file.',
+			'Failed to decode JSON input',
+			'Failed to decode JSON input.',
+			'Failed to decode file content as JSON or YAML',
+			'Failed to parse response body as JSON or YAML',
+			'Failed to parse response body as JSON or YAML.',
+			'Installing a store item requires an administrator.',
+			'Invalid app id',
+			'Malformed install target.',
+			'Malformed item slug.',
+			'Missing one of these keys in your POST body: file, url or json.',
+			'The file must be sent as an uploaded file (multipart/form-data).',
+			'The store item could not be resolved.',
+			'The uploaded file is empty or cannot be read.',
+			'The uploaded file is not valid JSON or YAML.',
+			'This app declares no store.',
+			'This store declares an install posture this server cannot enforce.',
+			'This store does not install into a target.',
+			'Upstream request failed',
+			'sharedWith must be an array',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
 	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
 	 *
