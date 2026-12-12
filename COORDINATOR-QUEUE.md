@@ -14472,3 +14472,4 @@ MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e
 - 2026-12-12T18:21:16Z audit-excl-n1 AUDIT shillinq: excluded 663 -> 661, re-opened 2, tests added 0 [skip ci]
 - 2026-12-12T18:21:16Z audit-excl-n1 AUDIT pipelinq: excluded 864 -> 818, re-opened 45, tests added 0 [skip ci]
 - 2026-12-12T18:21:16Z audit-excl-n1 AUDIT dossiq: excluded 1569 -> 1531, re-opened 38 (incl. 18 from the dossiq-app-scaffold '### Requirement N:' heading trap that made gate-19 read one scenario exclude as whole-spec), tests added 0 [skip ci]
+- 2026-12-12T18:22:58Z cov-pw-n10 MERGE PLEASE planninq#1600 (squash into main, title 'test(e2e): task collaboration with other people, and time without humaniq (#1600) [skip ci]'): tests only, 9 scenarios (task-collaboration 7, time-hours-owner 2), 12/12 repeat 2 on NC34+PG16, mutation-checked; gate-19 planninq 398 -> 407. Self-merge refused by this session's permission check.
