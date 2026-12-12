@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUser;
 use OCP\IUserManager;
 use RuntimeException;
@@ -380,8 +381,10 @@ class ExtendInputNode extends ObjectNodeBase implements
 		try {
 			$object = $this->objects->runAs(
 				$owner,
-				// The object is handed on to the next step, so the read is audited.
-				fn () => $this->objects->find(id: $identifier) ?? throw new RuntimeException('Object not found')
+				// The object is handed on to the next step, so the read is audited, as a
+				// lookup: a flow step reading an object is not a person opening it.
+				fn () => WriteCause::asLookup(fn () => $this->objects->find(id: $identifier))
+					?? throw new RuntimeException('Object not found')
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
