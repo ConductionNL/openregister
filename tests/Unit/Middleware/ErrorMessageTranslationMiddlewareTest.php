@@ -60,6 +60,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
+					'File is locked by %s' => 'Bestand is vergrendeld door %s',
+					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 				];
 
@@ -1637,4 +1640,72 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheCasePlanJobAndTimerRefusalsAreInEveryCatalogue()
+
+	/**
+	 * Refusals services build with a value spliced in (bulk-job state, lock holder,
+	 * selection ceiling) read Dutch with their values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceRefusalTemplatesCarryTheirValues(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'Only a running job can be paused. This one is completed.'], 409));
+		$this->assertSame('Alleen een lopende taak kan worden gepauzeerd. Deze is completed.', $out->getData()['message']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'File is locked by jan'], 423));
+		$this->assertSame('Bestand is vergrendeld door jan', $out->getData()['error']);
+
+		$ceiling = 'This instance allows at most 10,000 objects in one bulk job, and this selection holds 12500. '
+			. 'Narrow the selection, or ask an administrator to raise the ceiling.';
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => $ceiling], 422));
+		$this->assertSame(
+			'Deze installatie staat hoogstens 10,000 objecten in één bulktaak toe, en deze selectie bevat er 12500. '
+				. 'Verklein de selectie, of vraag een beheerder de grens te verhogen.',
+			$out->getData()['message']
+		);
+	}//end testTheServiceRefusalTemplatesCarryTheirValues()
+
+	/**
+	 * The templates of the refusals services build with a value spliced in are keys in
+	 * every backend locale, translated everywhere but English, with as many values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceRefusalTemplatesAreInEveryCatalogue(): void {
+		$keys  = [
+			'Cannot delete schema: %s objects are still attached.',
+			'Field not editable: %s',
+			'Invalid capacity: must be one of %s',
+			'Invalid decision: must be one of %s',
+			'The uuid of a new object is written in lower case: use "%s".',
+			'A file with name "%s" already exists for this object',
+			'Cannot remove this schema: magic table %s holds rows of a register that no longer exists, so they cannot be checked for a freeze, an archive or a lock.',
+			'The selectielijst category "%s" matches no selectielijst row.',
+			'The selectielijst category in "%s" must be text.',
+			'File is locked by %s',
+			'Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.',
+			'The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.',
+			'This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.',
+			'Only a running job can be paused. This one is %s.',
+			'Only a paused job can be resumed. This one is %s.',
+			'Only a job that has stopped can be retried. This one is %s.',
+			'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.',
+			'The action %s cannot be committed without a written reason. Nothing was modified.',
+			'The action %s refuses a selection spanning more than one schema version. This selection holds %s.',
+			'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
+			'Property not owned by the registry: %s',
+		];
+		$this->assertSame([], array_values(array_diff($keys, ErrorMessageTranslationMiddleware::TEMPLATES)));
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheServiceRefusalTemplatesAreInEveryCatalogue()
 }//end class
