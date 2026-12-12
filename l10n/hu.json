@@ -3629,7 +3629,13 @@
         "Administrator required": "Rendszergazda szükséges",
         "Scheduled report not found": "Az ütemezett jelentés nem található",
         "View not found": "A nézet nem található",
-        "A rejection needs a reason.": "Az elutasításhoz indoklás kell."
+        "A rejection needs a reason.": "Az elutasításhoz indoklás kell.",
+        "Insufficient rights: the archivist role is required": "Nincs elég jogosultság: archivárius szerepkör szükséges",
+        "A reason for the rejection is required": "Az elutasításhoz indoklás szükséges",
+        "A reason for the legal hold is required": "A jogi visszatartáshoz indoklás szükséges",
+        "A reason for releasing the legal hold is required": "A jogi visszatartás feloldásához indoklás szükséges",
+        "objectId or schemaId is required": "objectId vagy schemaId megadása kötelező",
+        "registerId is required for a schema-wide legal hold": "Az egész sémára kiterjedő jogi visszatartáshoz registerId szükséges"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

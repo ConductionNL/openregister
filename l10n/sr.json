@@ -3632,7 +3632,13 @@
         "Administrator required": "Потребан је администратор",
         "Scheduled report not found": "Заказани извештај није пронађен",
         "View not found": "Приказ није пронађен",
-        "A rejection needs a reason.": "За одбијање је потребан разлог."
+        "A rejection needs a reason.": "За одбијање је потребан разлог.",
+        "Insufficient rights: the archivist role is required": "Недовољна права: потребна је улога архивара",
+        "A reason for the rejection is required": "Потребан је разлог за одбијање",
+        "A reason for the legal hold is required": "Потребан је разлог за правно задржавање",
+        "A reason for releasing the legal hold is required": "Потребан је разлог за укидање правног задржавања",
+        "objectId or schemaId is required": "objectId или schemaId је обавезан",
+        "registerId is required for a schema-wide legal hold": "За правно задржавање целе шеме потребан је registerId"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

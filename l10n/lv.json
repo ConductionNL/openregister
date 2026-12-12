@@ -3632,7 +3632,13 @@
         "Administrator required": "Vajadzīgs administrators",
         "Scheduled report not found": "Ieplānotais pārskats nav atrasts",
         "View not found": "Skats nav atrasts",
-        "A rejection needs a reason.": "Noraidījumam vajadzīgs iemesls."
+        "A rejection needs a reason.": "Noraidījumam vajadzīgs iemesls.",
+        "Insufficient rights: the archivist role is required": "Nepietiekamas tiesības: vajadzīga arhivāra loma",
+        "A reason for the rejection is required": "Noraidījumam vajadzīgs iemesls",
+        "A reason for the legal hold is required": "Juridiskajai aizturēšanai vajadzīgs iemesls",
+        "A reason for releasing the legal hold is required": "Juridiskās aizturēšanas atcelšanai vajadzīgs iemesls",
+        "objectId or schemaId is required": "objectId vai schemaId ir obligāts",
+        "registerId is required for a schema-wide legal hold": "Visas shēmas juridiskajai aizturēšanai vajadzīgs registerId"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

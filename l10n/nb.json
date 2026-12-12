@@ -3629,7 +3629,13 @@
         "Administrator required": "Administrator kreves",
         "Scheduled report not found": "Planlagt rapport ble ikke funnet",
         "View not found": "Visning ble ikke funnet",
-        "A rejection needs a reason.": "En avvisning trenger en begrunnelse."
+        "A rejection needs a reason.": "En avvisning trenger en begrunnelse.",
+        "Insufficient rights: the archivist role is required": "Utilstrekkelige rettigheter: arkivarrollen kreves",
+        "A reason for the rejection is required": "En begrunnelse for avvisningen kreves",
+        "A reason for the legal hold is required": "En begrunnelse for den rettslige tilbakeholdelsen kreves",
+        "A reason for releasing the legal hold is required": "En begrunnelse for å oppheve den rettslige tilbakeholdelsen kreves",
+        "objectId or schemaId is required": "objectId eller schemaId kreves",
+        "registerId is required for a schema-wide legal hold": "registerId kreves for en rettslig tilbakeholdelse av hele skjemaet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

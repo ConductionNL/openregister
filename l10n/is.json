@@ -3629,7 +3629,13 @@
         "Administrator required": "Kerfisstjóra þarf",
         "Scheduled report not found": "Áætluð skýrsla fannst ekki",
         "View not found": "Yfirlit fannst ekki",
-        "A rejection needs a reason.": "Höfnun þarf ástæðu."
+        "A rejection needs a reason.": "Höfnun þarf ástæðu.",
+        "Insufficient rights: the archivist role is required": "Ófullnægjandi réttindi: hlutverk skjalavarðar þarf",
+        "A reason for the rejection is required": "Ástæða fyrir höfnun er nauðsynleg",
+        "A reason for the legal hold is required": "Ástæða fyrir lagalegri varðveislu er nauðsynleg",
+        "A reason for releasing the legal hold is required": "Ástæða fyrir afléttingu lagalegrar varðveislu er nauðsynleg",
+        "objectId or schemaId is required": "objectId eða schemaId er nauðsynlegt",
+        "registerId is required for a schema-wide legal hold": "registerId er nauðsynlegt fyrir lagalega varðveislu á öllu skemanu"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

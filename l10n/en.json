@@ -3628,7 +3628,13 @@
         "Administrator required": "Administrator required",
         "Scheduled report not found": "Scheduled report not found",
         "View not found": "View not found",
-        "A rejection needs a reason.": "A rejection needs a reason."
+        "A rejection needs a reason.": "A rejection needs a reason.",
+        "Insufficient rights: the archivist role is required": "Insufficient rights: the archivist role is required",
+        "A reason for the rejection is required": "A reason for the rejection is required",
+        "A reason for the legal hold is required": "A reason for the legal hold is required",
+        "A reason for releasing the legal hold is required": "A reason for releasing the legal hold is required",
+        "objectId or schemaId is required": "objectId or schemaId is required",
+        "registerId is required for a schema-wide legal hold": "registerId is required for a schema-wide legal hold"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

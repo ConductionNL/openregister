@@ -3638,7 +3638,13 @@
         "Administrator required": "Teastaíonn riarthóir",
         "Scheduled report not found": "Níor aimsíodh an tuarascáil sceidealaithe",
         "View not found": "Níor aimsíodh an t-amharc",
-        "A rejection needs a reason.": "Teastaíonn cúis le diúltú."
+        "A rejection needs a reason.": "Teastaíonn cúis le diúltú.",
+        "Insufficient rights: the archivist role is required": "Cearta neamhleor: teastaíonn ról an chartlannaí",
+        "A reason for the rejection is required": "Teastaíonn cúis leis an diúltú",
+        "A reason for the legal hold is required": "Teastaíonn cúis leis an gcoinneáil dlí",
+        "A reason for releasing the legal hold is required": "Teastaíonn cúis le deireadh a chur leis an gcoinneáil dlí",
+        "objectId or schemaId is required": "Tá objectId nó schemaId riachtanach",
+        "registerId is required for a schema-wide legal hold": "Tá registerId riachtanach le haghaidh coinneáil dlí ar an scéimre ar fad"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

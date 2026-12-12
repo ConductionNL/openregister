@@ -3635,7 +3635,13 @@
         "Administrator required": "Wymagany administrator",
         "Scheduled report not found": "Nie znaleziono zaplanowanego raportu",
         "View not found": "Nie znaleziono widoku",
-        "A rejection needs a reason.": "Odrzucenie wymaga uzasadnienia."
+        "A rejection needs a reason.": "Odrzucenie wymaga uzasadnienia.",
+        "Insufficient rights: the archivist role is required": "Niewystarczające uprawnienia: wymagana jest rola archiwisty",
+        "A reason for the rejection is required": "Odrzucenie wymaga uzasadnienia",
+        "A reason for the legal hold is required": "Blokada prawna wymaga uzasadnienia",
+        "A reason for releasing the legal hold is required": "Zniesienie blokady prawnej wymaga uzasadnienia",
+        "objectId or schemaId is required": "objectId lub schemaId jest wymagany",
+        "registerId is required for a schema-wide legal hold": "Blokada prawna całego schematu wymaga registerId"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

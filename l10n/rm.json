@@ -3629,7 +3629,13 @@
         "Administrator required": "Administratur necessari",
         "Scheduled report not found": "Rapport planisà betg chattà",
         "View not found": "Vista betg chattada",
-        "A rejection needs a reason.": "In refus dovra ina motivaziun."
+        "A rejection needs a reason.": "In refus dovra ina motivaziun.",
+        "Insufficient rights: the archivist role is required": "Dretgs insuffizients: la rolla d'archivari è necessaria",
+        "A reason for the rejection is required": "Ina motivaziun per il refus è necessaria",
+        "A reason for the legal hold is required": "Ina motivaziun per la retegnida legala è necessaria",
+        "A reason for releasing the legal hold is required": "Ina motivaziun per aboli la retegnida legala è necessaria",
+        "objectId or schemaId is required": "objectId u schemaId è obligatoric",
+        "registerId is required for a schema-wide legal hold": "registerId è obligatoric per ina retegnida legala da l'entira schema"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

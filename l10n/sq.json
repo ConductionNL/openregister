@@ -3629,7 +3629,13 @@
         "Administrator required": "Kërkohet administrator",
         "Scheduled report not found": "Raporti i planifikuar nuk u gjet",
         "View not found": "Pamja nuk u gjet",
-        "A rejection needs a reason.": "Një refuzim ka nevojë për një arsye."
+        "A rejection needs a reason.": "Një refuzim ka nevojë për një arsye.",
+        "Insufficient rights: the archivist role is required": "Të drejta të pamjaftueshme: kërkohet roli i arkivistit",
+        "A reason for the rejection is required": "Kërkohet një arsye për refuzimin",
+        "A reason for the legal hold is required": "Kërkohet një arsye për mbajtjen ligjore",
+        "A reason for releasing the legal hold is required": "Kërkohet një arsye për heqjen e mbajtjes ligjore",
+        "objectId or schemaId is required": "objectId ose schemaId është i detyrueshëm",
+        "registerId is required for a schema-wide legal hold": "registerId është i detyrueshëm për një mbajtje ligjore të gjithë skemës"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

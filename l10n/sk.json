@@ -3635,7 +3635,13 @@
         "Administrator required": "Vyžaduje sa správca",
         "Scheduled report not found": "Plánovaný prehľad sa nenašiel",
         "View not found": "Zobrazenie sa nenašlo",
-        "A rejection needs a reason.": "Zamietnutie vyžaduje dôvod."
+        "A rejection needs a reason.": "Zamietnutie vyžaduje dôvod.",
+        "Insufficient rights: the archivist role is required": "Nedostatočné oprávnenia: vyžaduje sa rola archivára",
+        "A reason for the rejection is required": "Vyžaduje sa dôvod zamietnutia",
+        "A reason for the legal hold is required": "Vyžaduje sa dôvod právneho pozastavenia",
+        "A reason for releasing the legal hold is required": "Vyžaduje sa dôvod zrušenia právneho pozastavenia",
+        "objectId or schemaId is required": "objectId alebo schemaId je povinné",
+        "registerId is required for a schema-wide legal hold": "Na právne pozastavenie celej schémy sa vyžaduje registerId"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {
