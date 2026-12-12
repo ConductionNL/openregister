@@ -121,7 +121,8 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 				$this->viewService($case),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
-				$this->resolver($case)
+				$this->resolver($case),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 
