@@ -122,4 +122,25 @@ final class LensResolverOncePerRequestTest extends TestCase {
 		$this->assertNull($resolver->apply(schema: $this->schema(), data: ['besluit' => 'gone'])['besluitDatum']);
 		$this->assertNull($resolver->apply(schema: $this->schema(), data: ['besluit' => 'gone'])['besluitDatum']);
 	}
+
+	/**
+	 * The per-request memos are bounded: past their limit they start over, so the first
+	 * reference is read and checked again instead of being held for the whole request.
+	 *
+	 * @return void
+	 */
+	public function testTheMemosStartOverPastTheirLimit(): void {
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->expects($this->exactly(258))->method('find')->willReturnCallback(
+			fn (string $identifier): ObjectEntity => $this->besluit($identifier, '2026-01-01')
+		);
+		$permissionHandler = $this->createMock(PermissionHandler::class);
+		$permissionHandler->expects($this->exactly(258))->method('hasPermission')->willReturn(true);
+
+		$resolver   = $this->resolver($magicMapper, $permissionHandler, ...array_fill(0, 258, 'anna'));
+		$references = array_map(static fn (int $n): string => 'b-' . $n, range(0, 256));
+		foreach ([...$references, 'b-0'] as $reference) {
+			$this->assertSame('2026-01-01', $resolver->apply(schema: $this->schema(), data: ['besluit' => $reference])['besluitDatum']);
+		}
+	}//end testTheMemosStartOverPastTheirLimit()
 }

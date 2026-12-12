@@ -188,4 +188,12 @@ final class LensResolverTest extends TestCase {
 		// backwards-compatibility promise on the write path.
 		$this->assertSame([], LensResolver::refusedLensWrites($this->schema(1), ['besluitDatum' => 'x']));
 	}
+
+	public function testAPropertyTheReferencedRecordLacksRendersNothing(): void {
+		$data = $this->resolver($this->besluit(['onderwerp' => 'x']), true)
+			->apply($this->schema(1, self::LENS), ['besluit' => 'uuid-besluit']);
+
+		$this->assertArrayHasKey('besluitDatum', $data);
+		$this->assertNull($data['besluitDatum']);
+	}
 }
