@@ -191,15 +191,9 @@ class TimelineEntriesController extends Controller {
 	 */
 	private function listOn(ObjectEntity $object): JSONResponse {
 		$params = $this->request->getParams();
-		$requested = null;
-		if (isset($params['visibility']) === true && is_string($params['visibility']) === true) {
-			$requested = $params['visibility'];
-		}
-
-		$filter = $this->visibility->effectiveFilter(object: $object, requested: $requested);
+		$filter = $this->visibility->effectiveFilter(object: $object, requested: self::requestedVisibility(params: $params));
 		// Withdrawn entries are in the record, read only by whoever may manage the object (D-C29-4).
-		$withdrawn = ((($params['withdrawn'] ?? null) === true || ($params['withdrawn'] ?? null) === 'true')
-			&& $this->visibility->mayManage(object: $object) === true);
+		$withdrawn = (self::asksWithdrawn(params: $params) === true && $this->visibility->mayManage(object: $object) === true);
 
 		try {
 			$entries = $this->entries->listForObject(
@@ -214,10 +208,7 @@ class TimelineEntriesController extends Controller {
 			return $this->unexpected(exception: $e, context: 'index');
 		}
 
-		$results = [];
-		foreach ($entries as $entry) {
-			$results[] = $entry->jsonSerialize();
-		}
+		$results = self::serialised(entries: $entries);
 
 		return new JSONResponse(
 			[
@@ -228,6 +219,49 @@ class TimelineEntriesController extends Controller {
 			]
 		);
 	}//end listOn()
+
+	/**
+	 * The visibility the request asked for, or null when it named none.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return string|null The requested visibility.
+	 */
+	private static function requestedVisibility(array $params): ?string {
+		$requested = ($params['visibility'] ?? null);
+		if (is_string($requested) === false) {
+			return null;
+		}
+
+		return $requested;
+	}//end requestedVisibility()
+
+	/**
+	 * Whether the request asks for withdrawn entries too (`withdrawn=true`).
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return bool True when it asks.
+	 */
+	private static function asksWithdrawn(array $params): bool {
+		return in_array(($params['withdrawn'] ?? null), [true, 'true'], true);
+	}//end asksWithdrawn()
+
+	/**
+	 * The entries as their JSON shape, in order.
+	 *
+	 * @param iterable<TimelineEntry> $entries The entries.
+	 *
+	 * @return array<int, mixed> The serialised entries.
+	 */
+	private static function serialised(iterable $entries): array {
+		$results = [];
+		foreach ($entries as $entry) {
+			$results[] = $entry->jsonSerialize();
+		}
+
+		return $results;
+	}//end serialised()
 
 	/**
 	 * Write an entry.
@@ -323,12 +357,7 @@ class TimelineEntriesController extends Controller {
 			return $this->unexpected(exception: $e, context: 'create');
 		}
 
-		$results = [];
-		foreach ($entries as $entry) {
-			$results[] = $entry->jsonSerialize();
-		}
-
-		return new JSONResponse(['results' => $results], Http::STATUS_CREATED);
+		return new JSONResponse(['results' => self::serialised(entries: $entries)], Http::STATUS_CREATED);
 	}//end written()
 
 	/**
@@ -465,13 +494,8 @@ class TimelineEntriesController extends Controller {
 	private function applyUpdate(ObjectEntity $object, array $change): TimelineEntry {
 		$entry = $change['entry'];
 		$data = $change['data'];
-		$withdrawal = null;
-		if (array_key_exists('withdrawn', $data) === true) {
-			$withdrawal = '';
-			if (is_array($data['withdrawn']) === true && is_string($data['withdrawn']['reason'] ?? null) === true) {
-				$withdrawal = $data['withdrawn']['reason'];
-			}
-
+		$withdrawal = self::withdrawalReason(data: $data);
+		if ($withdrawal !== null) {
 			// Refuse before the pin or follow-up is written, so a refused withdrawal changes nothing.
 			$this->entries->assertMayWithdraw(object: $object, reason: $withdrawal);
 		}
@@ -493,6 +517,31 @@ class TimelineEntriesController extends Controller {
 
 		return $entry;
 	}//end applyUpdate()
+
+	/**
+	 * The reason of a withdrawal the request carries: null when it carries none,
+	 * the empty string when it names no reason.
+	 *
+	 * @param array<string, mixed> $data The request data.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private static function withdrawalReason(array $data): ?string {
+		if (array_key_exists('withdrawn', $data) === false) {
+			return null;
+		}
+
+		$reason = null;
+		if (is_array($data['withdrawn']) === true) {
+			$reason = ($data['withdrawn']['reason'] ?? null);
+		}
+
+		if (is_string($reason) === false) {
+			return '';
+		}
+
+		return $reason;
+	}//end withdrawalReason()
 
 	/**
 	 * The raw inbound message and its headers.
@@ -662,32 +711,48 @@ class TimelineEntriesController extends Controller {
 
 		$related = [];
 		foreach ($data['relatedObjects'] as $entry) {
-			if (is_array($entry) === false) {
-				return new JSONResponse(
-					['message' => 'Each related object names its register, schema and id'],
-					Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			$resolved = $this->resolveObject(
-				path: [
-					'register' => (string)($entry['register'] ?? ''),
-					'schema' => (string)($entry['schema'] ?? ''),
-					'id' => (string)($entry['id'] ?? ''),
-				]
-			);
+			$resolved = $this->resolveRelatedOne(entry: $entry);
 			if ($resolved instanceof JSONResponse) {
-				return new JSONResponse(
-					['message' => 'Related object '.(string)($entry['id'] ?? '').' could not be reached'],
-					Http::STATUS_NOT_FOUND
-				);
+				return $resolved;
 			}
 
 			$related[] = $resolved;
-		}//end foreach
+		}
 
 		return $related;
 	}//end resolveRelated()
+
+	/**
+	 * Resolve one object a multi-object note also writes on.
+	 *
+	 * @param mixed $entry The `relatedObjects` entry: its register, schema and id.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the refusal naming it.
+	 */
+	private function resolveRelatedOne(mixed $entry): ObjectEntity|JSONResponse {
+		if (is_array($entry) === false) {
+			return new JSONResponse(
+				['message' => 'Each related object names its register, schema and id'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$resolved = $this->resolveObject(
+			path: [
+				'register' => (string)($entry['register'] ?? ''),
+				'schema' => (string)($entry['schema'] ?? ''),
+				'id' => (string)($entry['id'] ?? ''),
+			]
+		);
+		if ($resolved instanceof JSONResponse) {
+			return new JSONResponse(
+				['message' => 'Related object '.(string)($entry['id'] ?? '').' could not be reached'],
+				Http::STATUS_NOT_FOUND
+			);
+		}
+
+		return $resolved;
+	}//end resolveRelatedOne()
 
 	/**
 	 * Resolve the object and the entry that must hang on it.
