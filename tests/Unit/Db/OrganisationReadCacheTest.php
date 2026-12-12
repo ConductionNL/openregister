@@ -267,6 +267,23 @@ final class OrganisationReadCacheTest extends TestCase {
 	}//end testAMapperWriteStartsANewGeneration()
 
 	/**
+	 * Changing the member list reads the stored row, never the shared copy.
+	 *
+	 * @return void
+	 */
+	public function testMembershipChangesReadTheStoredRow(): void {
+		$row = ['id' => 7, 'uuid' => 'org-a', 'name' => 'Gemeente Voorbeeld', 'users' => '["alice"]'];
+		$this->results = [[$row], [array_merge($row, ['users' => '["alice","bob"]'])]];
+		$db = $this->recordingDb();
+		$reads = new OrganisationReadCache(cacheFactory: $this->factory(), db: $this->connection());
+
+		$this->mapper(db: $db, reads: $reads)->findByUuid('org-a');
+		$updated = $this->mapper(db: $db, reads: $reads)->addUserToOrganisation('org-a', 'carol');
+
+		$this->assertSame(['alice', 'bob', 'carol'], $updated->getUsers(), 'bob, added elsewhere, is kept');
+	}//end testMembershipChangesReadTheStoredRow()
+
+	/**
 	 * A missing organisation still throws, every time.
 	 *
 	 * @return void

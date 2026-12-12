@@ -706,7 +706,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
 	public function addUserToOrganisation(string $organisationUuid, string $userId): Organisation {
-		$organisation = $this->findByUuid(uuid: $organisationUuid);
+		// Read-modify-write of the member list: always the stored row, never a shared copy.
+		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
 		$organisation->addUser($userId);
 		return $this->update(entity: $organisation);
 	}//end addUserToOrganisation()
@@ -724,7 +725,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
 	public function removeUserFromOrganisation(string $organisationUuid, string $userId): Organisation {
-		$organisation = $this->findByUuid(uuid: $organisationUuid);
+		// Read-modify-write of the member list: always the stored row, never a shared copy.
+		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
 		$organisation->removeUser($userId);
 		return $this->update(entity: $organisation);
 	}//end removeUserFromOrganisation()
