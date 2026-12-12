@@ -55,6 +55,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
+use WeakMap;
 
 /**
  * Resolves, and enforces, shared master data declarations across organisations.
@@ -75,9 +76,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * Shape: connection => table => list of ['id' => int, 'holder' => string, 'consumers' => string[], 'title' => ?string].
 	 *
-	 * @var \WeakMap<IDBConnection, array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>>|null
+	 * @var WeakMap<IDBConnection, array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>>|null
 	 */
-	private static ?\WeakMap $declarationsByConnection = null;
+	private static ?WeakMap $declarationMemo = null;
 
 	/**
 	 * Build the resolver.
@@ -100,9 +101,8 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function clearCache(): void {
-		if (self::$declarationsByConnection !== null) {
-			unset(self::$declarationsByConnection[$this->db]);
-		}
+		self::$declarationMemo ??= new WeakMap();
+		unset(self::$declarationMemo[$this->db]);
 
 	}//end clearCache()
 
@@ -117,16 +117,16 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 * @return array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>> Declarations per table.
 	 */
 	private function declarations(): array {
-		self::$declarationsByConnection ??= new \WeakMap();
-		if (isset(self::$declarationsByConnection[$this->db]) === true) {
-			return self::$declarationsByConnection[$this->db];
+		self::$declarationMemo ??= new WeakMap();
+		if (isset(self::$declarationMemo[$this->db]) === true) {
+			return self::$declarationMemo[$this->db];
 		}
 
 		$declarations = [
 			self::REGISTERS => $this->readDeclarations(table: self::REGISTERS),
 			self::SCHEMAS => $this->readDeclarations(table: self::SCHEMAS),
 		];
-		self::$declarationsByConnection[$this->db] = $declarations;
+		self::$declarationMemo[$this->db] = $declarations;
 
 		return $declarations;
 

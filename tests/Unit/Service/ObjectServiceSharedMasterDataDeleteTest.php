@@ -182,7 +182,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$connection = $this->createMock(IDBConnection::class);
 		$shares = new SharedMasterDataService($connection);
 		// The declarations are memoised per connection; seed this connection's.
-		$memo = (new ReflectionClass(SharedMasterDataService::class))->getProperty('declarationsByConnection');
+		$memo = (new ReflectionClass(SharedMasterDataService::class))->getProperty('declarationMemo');
 		$byConnection = ($memo->getValue() ?? new \WeakMap());
 		$byConnection[$connection] = $declarations;
 		$memo->setValue(null, $byConnection);
