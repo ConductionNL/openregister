@@ -14737,3 +14737,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:52Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack merged with main a35bc3f8, green; awaiting lander) [skip ci]
 - 2026-12-12T21:54Z or-unit-U15 paused: 116 unit PRs open [skip ci]
 - 2026-12-12T21:55:48Z perf-thematiq-d1 thematiq#3333 MERGE PLEASE (OpenAPI document served from a kept encoded body instead of decode plus re-encode per GET /api/openapi.json; local checks: php -l, phpcs, cs-fixer, phpmd, phpstan on changed files, OpenApiControllerTest green, composer check:strict once in an NC34 tree: pre-existing failures in untouched files only) [skip ci]
+- 2026-12-12T21:56Z or-mod-builder X52 FIX: PRs 14356 (merged main a35bc3f899, all gates green; stale 11:33 lander skip keeps re-selecting it), left: nothing [skip ci]
