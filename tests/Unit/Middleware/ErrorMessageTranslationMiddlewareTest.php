@@ -380,6 +380,43 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheGeneralRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The OAuth connection, configuration store, schema migration, suspended-run signal,
+	 * timeline admin, task note, duplicate reversal and session refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Note message is required',
+			'Connection not permitted',
+			'Invalid connection request',
+			'No store credential selected. Choose a GitHub credential in the Configuration store settings.',
+			'No register contains this schema',
+			'Run does not belong to this schema',
+			'No suspended run is waiting for this key. The signal was not stored.',
+			'No such entry kind',
+			'No such reference pattern',
+			'No such text block',
+			'A search needs a term',
+			'A reversal needs two objects.',
+			'No session',
+			'No active user session',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConnectionStoreMigrationAndSessionRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The rights and not-found refusals of contacts, integrations, grants, permissions,
 	 * delegation, shares, parties, TMLO, OAuth providers, export keys and migrations are
 	 * keys in every backend locale, translated everywhere but English (#1904 rights area).
@@ -591,6 +628,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'bsn is required',
 			'status is required',
 			'endpoint is required',
+			'sender parameter is required',
+			'mailAccountId and mailMessageId are required',
 		];
 		$files = glob(__DIR__ . '/../../../l10n/*.json');
 		$this->assertNotEmpty($files);
