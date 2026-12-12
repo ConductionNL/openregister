@@ -1472,4 +1472,62 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
 	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
+
+	/**
+	 * The refusals services throw (rights on shares, bundles, ownership, deny lists, read
+	 * states, watchers and notifications; file names, versions and locks; register delete,
+	 * schema resolution and new-object identity) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalsServicesThrowAreInEveryCatalogue(): void {
+		$keys  = [
+			'Only the creator of a share may renew it.',
+			'Only a live outgoing share can be renewed.',
+			'This bundle would change a register you may not manage',
+			'This bundle would change a schema you may not manage',
+			'Only an administrator may install a bundle that seeds objects',
+			'Only the owner or an administrator may change the deny list of this object',
+			'The right to manage grants does not let its holder grant access to itself',
+			'Emergency access is already held on this record and cannot be extended beyond the administered limit',
+			'Only somebody who may edit this record can take ownership of it',
+			'Only somebody who may assign every related record can assign this record with its related records',
+			'Only somebody who may edit every related record can take ownership of this record with its related records',
+			'Only a system operation can hand a record to the system',
+			'The right to manage grants does not let its holder name its own group as the owner',
+			'Only an administrator, or somebody holding assign on this record, may assign it to somebody else',
+			'A read state is private to the user it belongs to',
+			'A read state needs a signed-in user',
+			'This object cannot carry a read state',
+			'This object cannot be watched',
+			'Only a user who may edit this object can see who follows it',
+			'The object\'s schema could not be read, so its update right cannot be asked',
+			'That notification is not yours',
+			'Clearing a notification needs a signed-in user',
+			'File name contains invalid characters',
+			'Source file not found',
+			'File versioning is not enabled on this instance',
+			'Invalid version ID format',
+			'Version not found',
+			'Only the lock owner or an admin can unlock this file',
+			'Only administrators can force-unlock files',
+			'Cannot delete register: objects are still attached.',
+			'Schema could not be resolved for this object; provide a valid register/schema.',
+			'An identifier of only digits names a stored object by its id and cannot be the uuid of a new object.',
+			'No id given to delete',
+			'@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRefusalsServicesThrowAreInEveryCatalogue()
 }//end class
