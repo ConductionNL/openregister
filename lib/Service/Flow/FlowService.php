@@ -181,16 +181,28 @@ class FlowService implements FlowServiceInterface {
 		}
 
 		return $this->definitions->mapper->findAllFlows(
-			selection: new FlowSelection(
-				app: $query->filters['app'] ?? null,
-				applicationSlug: $query->filters['applicationSlug'] ?? null,
-				organisation: $organisation,
-				enabled: $query->filters['enabled'] ?? null,
-				viewer: $this->runAuthorization()->viewer()
-			),
+			selection: $this->listSelection(filters: $query->filters, organisation: $organisation),
 			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
 		);
 	}//end listFlows()
+
+	/**
+	 * The selection a listing reads: the filters, the tenant and the caller as viewer.
+	 *
+	 * @param array<string, mixed> $filters      The `app`, `applicationSlug` and `enabled` filters (each null for any).
+	 * @param string               $organisation The caller's active organisation.
+	 *
+	 * @return FlowSelection The selection.
+	 */
+	private function listSelection(array $filters, string $organisation): FlowSelection {
+		return new FlowSelection(
+			app: $filters['app'] ?? null,
+			applicationSlug: $filters['applicationSlug'] ?? null,
+			organisation: $organisation,
+			enabled: $filters['enabled'] ?? null,
+			viewer: $this->runAuthorization()->viewer()
+		);
+	}//end listSelection()
 
 	/**
 	 * Count the flows visible to the caller.
@@ -342,18 +354,26 @@ class FlowService implements FlowServiceInterface {
 			return null;
 		}
 
-		$groups = [];
-		$user   = $this->platform->userSession->getUser();
-		try {
-			if ($user !== null) {
-				$groups = $this->platform->container->get(FlowAccess::class)->groupIdsOf(user: $user);
-			}
-		} catch (\Throwable $e) {
-			$groups = [];
+		return new FlowViewer(uid: $uid, groupIds: $this->sessionGroupIds(), seesUnowned: false);
+	}//end adminAsViewer()
+
+	/**
+	 * The groups of the signed-in user, none without a session or when they cannot be read.
+	 *
+	 * @return array<int, string> The group ids.
+	 */
+	private function sessionGroupIds(): array {
+		$user = $this->platform->userSession->getUser();
+		if ($user === null) {
+			return [];
 		}
 
-		return new FlowViewer(uid: $uid, groupIds: $groups, seesUnowned: false);
-	}//end adminAsViewer()
+		try {
+			return $this->platform->container->get(FlowAccess::class)->groupIdsOf(user: $user);
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end sessionGroupIds()
 
 	/**
 	 * Refuse unless the caller may change this flow: owner or administrator.
@@ -468,22 +488,49 @@ class FlowService implements FlowServiceInterface {
 			);
 		}
 
-		$current = trim((string)($flow->getOwner() ?? ''));
-		if ($current === $uid) {
+		if ($this->alreadyAdoptedBy(flow: $flow, uid: $uid) === true) {
 			return $flow;
-		}
-
-		if ($current !== '') {
-			throw new FlowAdoptionRefused(
-				reason: FlowAdoptionRefused::REASON_ALREADY_OWNED,
-				message: 'This flow already belongs to "' . $current . '". Adoption is not a takeover.'
-			);
 		}
 
 		$flow->setOwner($uid);
 		$flow->setUpdated(new DateTime());
 		$stored = $this->definitions->mapper->update($flow);
+		$this->logAdoption(stored: $stored, uid: $uid);
 
+		return $stored;
+	}//end adopt()
+
+	/**
+	 * Whether the flow already belongs to this user; refused when it belongs to someone else.
+	 *
+	 * @param Flow   $flow The flow to adopt.
+	 * @param string $uid  The adopting user.
+	 *
+	 * @return bool True when it is already theirs, false when it has no owner.
+	 *
+	 * @throws FlowAdoptionRefused When another user owns it.
+	 */
+	private function alreadyAdoptedBy(Flow $flow, string $uid): bool {
+		$current = trim((string)($flow->getOwner() ?? ''));
+		if ($current === '' || $current === $uid) {
+			return $current === $uid;
+		}
+
+		throw new FlowAdoptionRefused(
+			reason: FlowAdoptionRefused::REASON_ALREADY_OWNED,
+			message: 'This flow already belongs to "' . $current . '". Adoption is not a takeover.'
+		);
+	}//end alreadyAdoptedBy()
+
+	/**
+	 * Audit an adoption out loud: who, which flow.
+	 *
+	 * @param Flow   $stored The adopted flow as stored.
+	 * @param string $uid    The new owner.
+	 *
+	 * @return void
+	 */
+	private function logAdoption(Flow $stored, string $uid): void {
 		$this->platform->logger->info(
 			message: '[FlowService] Flow "' . (string)$stored->getUuid() . '" ("' . (string)$stored->getName()
 				. '", app "' . (string)$stored->getApp() . '") was ADOPTED by "' . $uid
@@ -496,9 +543,7 @@ class FlowService implements FlowServiceInterface {
 				'previousOwner' => null,
 			]
 		);
-
-		return $stored;
-	}//end adopt()
+	}//end logAdoption()
 
 	/**
 	 * Create or update a flow.
@@ -544,11 +589,7 @@ class FlowService implements FlowServiceInterface {
 		// what is stored. `applyEditableFields()` mutates it in place, so
 		// reading afterwards would compare the incoming graph with itself and
 		// the refusal would never fire.
-		$graphBefore = $this->graphSignature(flow: $flow);
-		$storedDocument = null;
-		if (($uuid ?? '') !== '') {
-			$storedDocument = self::documentOf(flow: $flow);
-		}
+		$before = $this->stateBeforeEdit(flow: $flow, uuid: $uuid);
 
 		$this->applyEditableFields(flow: $flow, data: $data);
 		(new FlowTriggerValidator($this->platform->container, $this->platform->logger))->validate(flow: $flow);
@@ -558,28 +599,7 @@ class FlowService implements FlowServiceInterface {
 		$webhooks = $this->webhookSecrets();
 		$rotate = ($webhooks?->stamp(flow: $flow) ?? []);
 
-		// A published version is immutable. Only a DEFINITION change is
-		// refused, deliberately: renaming a flow, editing its description or
-		// switching it off are not changes to the process, and refusing them
-		// would make a published flow unmanageable rather than merely
-		// uneditable.
-		if ($this->graphSignature(flow: $flow) !== $graphBefore) {
-			(new FlowLifecycleGuard(
-				$this->platform->container->get(FlowNodePreflight::class),
-				$this->platform->logger
-			))->refuseEditUnlessDraft(
-				flowId: (string)$flow->getUuid(),
-				state: $flow->getLifecycleStatus()
-			);
-		}
-
-		// A step that needs a right (send-email first of all) is put in a flow
-		// only by someone who holds it. FlowController checks before it calls
-		// here; this covers every other caller (the MCP tool among them). A
-		// metadata edit (name, enabled) is not authoring and passes.
-		if ($storedDocument === null || $this->graphSignature(flow: $flow) !== $graphBefore) {
-			$this->assertCallerMayAuthor(document: self::documentOf(flow: $flow), stored: $storedDocument);
-		}
+		$this->guardChange(flow: $flow, before: $before);
 
 		$flow->setUpdated(new DateTime());
 
@@ -596,6 +616,60 @@ class FlowService implements FlowServiceInterface {
 
 		return $stored;
 	}//end save()
+
+	/**
+	 * What an edit is compared with: the stored graph's signature, and the stored document on an update.
+	 *
+	 * @param Flow        $flow The flow as loaded, before any field is applied.
+	 * @param string|null $uuid The flow uuid, or null on create.
+	 *
+	 * @return array{graph: string, document: array<string, mixed>|null} The state before the edit.
+	 */
+	private function stateBeforeEdit(Flow $flow, ?string $uuid): array {
+		$document = null;
+		if (($uuid ?? '') !== '') {
+			$document = self::documentOf(flow: $flow);
+		}
+
+		return ['graph' => $this->graphSignature(flow: $flow), 'document' => $document];
+	}//end stateBeforeEdit()
+
+	/**
+	 * Refuse a definition change the lifecycle or the caller's rights do not allow.
+	 *
+	 * @param Flow                                                      $flow   The flow with the edit applied.
+	 * @param array{graph: string, document: array<string, mixed>|null} $before The state before the edit.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowLifecycleRefused When the definition changes and the head is not a draft.
+	 */
+	private function guardChange(Flow $flow, array $before): void {
+		$graphChanged = ($this->graphSignature(flow: $flow) !== $before['graph']);
+
+		// A published version is immutable. Only a DEFINITION change is
+		// refused, deliberately: renaming a flow, editing its description or
+		// switching it off are not changes to the process, and refusing them
+		// would make a published flow unmanageable rather than merely
+		// uneditable.
+		if ($graphChanged === true) {
+			(new FlowLifecycleGuard(
+				$this->platform->container->get(FlowNodePreflight::class),
+				$this->platform->logger
+			))->refuseEditUnlessDraft(
+				flowId: (string)$flow->getUuid(),
+				state: $flow->getLifecycleStatus()
+			);
+		}
+
+		// A step that needs a right (send-email first of all) is put in a flow
+		// only by someone who holds it. FlowController checks before it calls
+		// here; this covers every other caller (the MCP tool among them). A
+		// metadata edit (name, enabled) is not authoring and passes.
+		if ($before['document'] === null || $graphChanged === true) {
+			$this->assertCallerMayAuthor(document: self::documentOf(flow: $flow), stored: $before['document']);
+		}
+	}//end guardChange()
 
 	/**
 	 * The webhook address and secret store, or null where the container has none
@@ -769,6 +843,19 @@ class FlowService implements FlowServiceInterface {
 			return $flow;
 		}
 
+		return $this->newFlowFor(app: (string)($data['app'] ?? self::DEFAULT_APP));
+	}//end flowToSave()
+
+	/**
+	 * A fresh flow stamped with the caller as owner and their active organisation.
+	 *
+	 * @param string $app The owning app id.
+	 *
+	 * @return Flow The new, unsaved flow.
+	 *
+	 * @throws DoesNotExistException When the caller has no owner or organisation.
+	 */
+	private function newFlowFor(string $app): Flow {
 		['owner' => $owner, 'organisation' => $organisation] = $this->caller()->ownership();
 
 		// REFUSE rather than stamp nulls. `Flow::belongsTo()` is fail-closed on
@@ -791,12 +878,12 @@ class FlowService implements FlowServiceInterface {
 		$flow = new Flow();
 		$flow->setUuid($this->newUuid());
 		$flow->setCreated(new DateTime());
-		$flow->setApp((string)($data['app'] ?? self::DEFAULT_APP));
+		$flow->setApp($app);
 		$flow->setOwner($owner);
 		$flow->setOrganisation($organisation);
 
 		return $flow;
-	}//end flowToSave()
+	}//end newFlowFor()
 
 	/**
 	 * Copy the client-editable fields onto a flow.
@@ -952,20 +1039,28 @@ class FlowService implements FlowServiceInterface {
 		];
 
 		foreach ($inheritable as $key => [$setter, $cast]) {
-			if (array_key_exists($key, $data) === false) {
-				continue;
+			if (array_key_exists($key, $data) === true) {
+				$flow->$setter(self::castUnlessNull(value: $data[$key], cast: $cast));
 			}
-
-			$value = $data[$key];
-			if ($value === null) {
-				$flow->$setter(null);
-				continue;
-			}
-
-			$flow->$setter($cast($value));
 		}
 
 	}//end applyInheritableSettings()
+
+	/**
+	 * A value cast for storage, or null kept as null so the flow follows the default.
+	 *
+	 * @param mixed    $value The incoming value.
+	 * @param callable $cast  The cast for a non-null value.
+	 *
+	 * @return mixed The value to store.
+	 */
+	private static function castUnlessNull(mixed $value, callable $cast): mixed {
+		if ($value === null) {
+			return null;
+		}
+
+		return $cast($value);
+	}//end castUnlessNull()
 
 	/**
 	 * Delete a flow the caller owns.
@@ -1015,7 +1110,19 @@ class FlowService implements FlowServiceInterface {
 		// so it costs a failed lookup per event, forever.
 		$this->definitions->triggerIndex->forget(flowUuid: $uuid);
 
-		// And its execution history, by the same reasoning. `flow_runs` and
+		$this->sweepHistory(uuid: $uuid);
+
+	}//end deleteStored()
+
+	/**
+	 * Remove a deleted flow's runs, steps, state and versions; a failure is logged, never thrown.
+	 *
+	 * @param string $uuid The deleted flow's uuid.
+	 *
+	 * @return void
+	 */
+	private function sweepHistory(string $uuid): void {
+		// The execution history goes with the trigger rows, by the same reasoning. `flow_runs` and
 		// `flow_state` key on the flow UUID, so once the flow row is gone every
 		// one of those rows is unreachable through any read path the app has —
 		// there is no endpoint that lists or deletes a run except by its flow.
@@ -1027,11 +1134,7 @@ class FlowService implements FlowServiceInterface {
 		// run, not the flow, so dropping the runs first would strand the steps
 		// with no way left to find them.
 		try {
-			$runUuids = $this->sweep->runs->deleteByFlow(flowId: $uuid);
-			foreach ($runUuids as $runUuid) {
-				$this->sweep->steps->deleteByRun(runUuid: $runUuid);
-			}
-
+			$this->deleteRuns(uuid: $uuid);
 			$this->sweep->state->deleteByFlow(flowId: $uuid);
 
 			// 🔴 AND ITS VERSION ROWS, for exactly the same reason — I added
@@ -1058,8 +1161,21 @@ class FlowService implements FlowServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
+	}//end sweepHistory()
 
-	}//end deleteStored()
+	/**
+	 * Remove a flow's runs, each run's steps first so none is stranded.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return void
+	 */
+	private function deleteRuns(string $uuid): void {
+		$runUuids = $this->sweep->runs->deleteByFlow(flowId: $uuid);
+		foreach ($runUuids as $runUuid) {
+			$this->sweep->steps->deleteByRun(runUuid: $runUuid);
+		}
+	}//end deleteRuns()
 
 	/**
 	 * Queue a manual run of a flow the caller owns.

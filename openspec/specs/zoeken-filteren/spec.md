@@ -8,7 +8,6 @@ retrofit_extensions:
 # Zoeken en Filteren
 ## Purpose
 
-@e2e exclude backend search/filter query engine — covered by PHPUnit
 Provide a comprehensive, backend-agnostic search and filtering system for register objects that supports full-text search with relevance ranking, field-level filtering with comparison operators, faceted drill-down navigation, multi-field sorting, cursor and offset pagination, and saved search trails. The system MUST transparently operate against PostgreSQL (with optional pg_trgm fuzzy matching), Apache Solr, or Elasticsearch as interchangeable backends, while exposing a single unified API surface through `ObjectService.searchObjectsPaginated()` and `SearchBackendInterface`.
 
 **Tender demand**: 78% of analyzed government tenders require advanced search and filtering capabilities, including full-text search, faceted navigation, and multi-criteria filtering across structured data.
@@ -147,6 +146,7 @@ The ad-hoc aggregation cache key MUST be derived from the NORMALISED filter map,
 - @e2e exclude Backend logging and result-preservation on an HTTP read path; verified by PHPUnit unit tests with a logger spy, no browser flow.
 
 #### Scenario: filter[id] scopes an aggregation to one object without a warning
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `lead` with property `value` and two objects worth 450000 and 2237500
 - **WHEN** the client calls `GET /api/objects/aggregations/pipelinq/lead/value?metric=sum&field=value&filter[id]=<uuid of the first>`
 - **THEN** the value MUST be `450000`
@@ -771,6 +771,7 @@ also works on numeric, date and JSON columns. A list of terms SHALL match any
 of them, and an empty term SHALL add no condition.
 
 #### Scenario: a table header filter finds a client by part of its name
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a client schema with objects named "Gemeente Demo" and "Meridiaan Advies B.V."
 - **WHEN** the client calls `GET /api/objects/{register}/client?name[like]=demo`
@@ -1062,6 +1063,7 @@ The search system MUST operate exclusively on the database (Magic-Tables) backen
 - **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
 
 #### Scenario: Search backend report names the database
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an admin
 - **WHEN** they request `GET /api/settings/search-backend`
 - **THEN** the response MUST be `{ active: "database", available: ["database"] }`
@@ -1114,6 +1116,7 @@ The system MUST provide configurable performance optimizations including: facet 
 When the runner executes a named aggregation it MUST use the Postgres-native fast path against the magic table, falling back to the PHP runner when the Postgres path rejects the input shape. There is no external (Solr/Elasticsearch) dispatch tier.
 
 #### Scenario: Postgres-indexed schema computes via SQL
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an `ActionItem` schema with a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
 - **WHEN** the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
 - **THEN** the response carries `backend: "postgres"`
@@ -1223,7 +1226,6 @@ condition. PHP callers SHALL pass the same tree through
 - **WHEN** a caller lists them with `_where` = AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel]))
 - **THEN** the 7 Zuiddrecht clients in horeca or detailhandel are returned
 - **AND** the total is 7
-- @e2e exclude {specified only; task 2.1 adds the Newman case}
 
 #### Scenario: a group cannot widen what the caller may see
 
@@ -1303,7 +1305,7 @@ computed on the same condition.
 - **WHEN** larpinq lists `GET /api/objects/larpinq/character?setting_inOrEmpty[]=<Aldoria uuid>&_limit=10`
 - **THEN** the first page holds 10 characters from Aldoria or with no setting, none from Norheim
 - **AND** the total is 15
-- @e2e exclude {specified only; task 2.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: the operator works on a list property
 
@@ -1355,6 +1357,7 @@ fuzzy matching and to the search condition behind facet counts, so a facet
 count equals the number of results it stands for.
 
 #### Scenario: a reader finds an accented name without typing the accent
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a decision object titled "Reünie oud-raadsleden" and a location object named "Café de Flore"
 - **WHEN** a council clerk calls `GET /api/objects/{register}/{schema}?_search=reunie` and `?_search=cafe`
@@ -1375,6 +1378,7 @@ the reason. A caller SHALL be able to request an exact comparison for one
 search with `_accents=exact`.
 
 #### Scenario: an administrator sees that the extension is missing
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a PostgreSQL instance where the `unaccent` extension could not be created
 - **WHEN** an administrator calls `GET /api/settings/search-backend`
@@ -1382,6 +1386,7 @@ search with `_accents=exact`.
 - **AND** `PATCH /api/settings/search-backend` with `accentInsensitive: true` answers 400 naming the same reason
 
 #### Scenario: an integration asks for an exact match
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** accent-insensitive search enabled and an object named "Café de Flore"
 - **WHEN** an integration calls `GET /api/objects/{register}/{schema}?_search=cafe&_accents=exact`
@@ -1392,12 +1397,14 @@ search with `_accents=exact`.
 The system MUST recognise a `searchable: true` boolean on schema string properties, structurally identical in shape to the existing `facetable` flag. When present, and when the platform is PostgreSQL with the `pg_trgm` extension available, the system MUST create a `pg_trgm` GIN index on that property's magic-table column (`CREATE INDEX IF NOT EXISTS {table}_{column}_trgm_idx ON {table} USING GIN ({column} gin_trgm_ops)`) at table-creation time, and MUST retrofit the index when an existing table's schema is synced to add the flag. Index creation MUST be tolerant of failure (index already exists, or the column's type is incompatible with `gin_trgm_ops`) — a failure MUST be logged and MUST NOT abort table creation/sync. On non-PostgreSQL platforms, or when `pg_trgm` is unavailable, the flag MUST be silently accepted (no index, no error) — schema definitions remain portable across database platforms.
 
 #### Scenario: Property marked searchable gets a trgm index at table creation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema property `title` (type `string`) has `"searchable": true`
 - **AND** the platform is PostgreSQL with `pg_trgm` installed
 - **WHEN** `MagicMapper::createTableForRegisterSchema()` runs for that schema
 - **THEN** a GIN index `{table}_title_trgm_idx` MUST be created on the `title` column using `gin_trgm_ops`
 
 #### Scenario: Existing table retrofits the index when the flag is added later
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a magic table already exists for a schema without `searchable` on `title`
 - **AND** the schema is updated to add `"searchable": true` to `title`
 - **WHEN** `MagicTableHandler::syncTableForRegisterSchema()` runs
@@ -1686,6 +1693,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - **THEN** the setting is refused
 
 #### Scenario: PostgreSQL reports its configuration
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an instance on PostgreSQL
 - **WHEN** a client reads the capabilities or `GET /api/settings/search`

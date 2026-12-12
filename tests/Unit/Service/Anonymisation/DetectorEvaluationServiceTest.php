@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
+use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(DetectorEvaluation::class)]
 #[CoversClass(DetectorEvaluationStore::class)]
+#[CoversClass(DetectorMeasurement::class)]
 #[CoversClass(BackendInfo::class)]
 #[UsesClass(EvaluationCorpus::class)]
 #[UsesClass(DetectorVersion::class)]
@@ -82,9 +84,11 @@ final class DetectorEvaluationServiceTest extends TestCase {
 				// a second one on "Smit" has no name left to find.
 				'a' => [self::found('PERSON', 0, 16), self::found('PERSON', 4, 8), self::found('SSN', 26, 35), self::found('PHONE', 26, 35)],
 			],
-			method: 'presidio',
-			detector: new DetectorVersion(fields: ['engine' => 'presidio', 'modelVersion' => '1.4']),
-			measuredAt: '2026-11-14T10:00:00+00:00'
+			measured: new DetectorMeasurement(
+				method: 'presidio',
+				detector: (new DetectorVersion(fields: ['engine' => 'presidio', 'modelVersion' => '1.4']))->jsonSerialize(),
+				measuredAt: '2026-11-14T10:00:00+00:00'
+			)
 		);
 
 		$this->assertSame(['precision' => 0.5, 'recall' => 0.5, 'support' => 2, 'truePositives' => 1, 'falsePositives' => 1, 'falseNegatives' => 1], $evaluation->types['PERSON']);
@@ -102,9 +106,7 @@ final class DetectorEvaluationServiceTest extends TestCase {
 		$evaluation = DetectorEvaluation::score(
 			corpus: self::corpus(),
 			detections: ['b' => [self::found('EMAIL', 0, 5)]],
-			method: 'regex',
-			detector: new DetectorVersion(fields: []),
-			measuredAt: '2026-11-14T10:00:00+00:00'
+			measured: new DetectorMeasurement(method: 'regex', detector: (new DetectorVersion(fields: []))->jsonSerialize(), measuredAt: '2026-11-14T10:00:00+00:00')
 		);
 
 		$this->assertSame(0, $evaluation->types['EMAIL']['truePositives']);
@@ -114,7 +116,7 @@ final class DetectorEvaluationServiceTest extends TestCase {
 	public function testFiguresForAnotherDetectorVersionAreNotCurrent(): void {
 		$store = new DetectorEvaluationStore($this->inMemoryAppConfig());
 		$measuredOn = new DetectorVersion(fields: ['engine' => 'regex', 'patternSetVersion' => '1', 'changedAt' => '2026-11-01']);
-		$store->save(DetectorEvaluation::score(corpus: self::corpus(), detections: [], method: 'regex', detector: $measuredOn, measuredAt: '2026-11-14T10:00:00+00:00'));
+		$store->save(DetectorEvaluation::score(corpus: self::corpus(), detections: [], measured: new DetectorMeasurement(method: 'regex', detector: $measuredOn->jsonSerialize(), measuredAt: '2026-11-14T10:00:00+00:00')));
 
 		$current = $store->reportFor('regex', new DetectorVersion(fields: ['engine' => 'regex', 'patternSetVersion' => '1', 'changedAt' => '2026-11-13']));
 		$stale = $store->reportFor('regex', new DetectorVersion(fields: ['engine' => 'regex', 'patternSetVersion' => '2']));

@@ -210,6 +210,42 @@ final class VectorEmbeddingsProbeAndBatchTest extends TestCase {
 		$this->assertSame([3, 2, 1], $completed);
 	}//end testABatchKeepsGoingPastATextThatFails()
 
+	public function testASingleEmbeddingReportsItsModelAndDimensions(): void {
+		$this->settings->method('getLLMSettingsOnly')->willReturn(
+			['embeddingProvider' => 'ollama', 'ollamaConfig' => ['model' => 'nomic-embed-text', 'url' => 'http://ollama']]
+		);
+		$this->generator->method('getDefaultDimensions')->willReturn(768);
+		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
+		$embedder->expects($this->once())->method('embedText')->with('hello')->willReturn([0.5, 0.25, 0.125]);
+		$this->generator->expects($this->once())
+			->method('getGenerator')
+			->with(['provider' => 'ollama', 'model' => 'nomic-embed-text', 'dimensions' => 768, 'api_key' => null, 'base_url' => 'http://ollama'])
+			->willReturn($embedder);
+		$this->logger->expects($this->never())->method('error');
+
+		$this->assertSame(
+			['embedding' => [0.5, 0.25, 0.125], 'model' => 'nomic-embed-text', 'dimensions' => 3],
+			$this->service()->generateEmbedding('hello')
+		);
+	}//end testASingleEmbeddingReportsItsModelAndDimensions()
+
+	public function testASingleEmbeddingThatFailsIsLoggedAndRethrown(): void {
+		$this->settings->method('getLLMSettingsOnly')->willReturn([]);
+		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
+		$embedder->method('embedText')->willThrowException(new Exception('timeout'));
+		$this->generator->method('getGenerator')->willReturn($embedder);
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				'[VectorEmbeddings] Failed to generate embedding',
+				$this->callback(static fn (array $c): bool => $c['error'] === 'timeout' && $c['provider'] === 'openai' && $c['text_length'] === 4)
+			);
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Embedding generation failed: timeout');
+		$this->service()->generateEmbedding('text');
+	}//end testASingleEmbeddingThatFailsIsLoggedAndRethrown()
+
 	public function testABatchWhoseGeneratorCannotBeBuiltThrows(): void {
 		$this->settings->method('getLLMSettingsOnly')->willReturn([]);
 		$this->generator->method('getGenerator')->willThrowException(new Exception('unknown provider'));
