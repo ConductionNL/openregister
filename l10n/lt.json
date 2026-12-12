@@ -3865,7 +3865,16 @@
         "Failed to list webhooks": "Nepavyko išvardyti webhook'ų",
         "Failed to retrieve webhook logs": "Nepavyko gauti webhook'ų žurnalų",
         "Configuration is not from a remote source": "Konfigūracija nėra iš nuotolinio šaltinio",
-        "Configuration has no source URL": "Konfigūracija neturi šaltinio URL"
+        "Configuration has no source URL": "Konfigūracija neturi šaltinio URL",
+        "Invalid export format: %s": "Neteisingas eksporto formatas: %s",
+        "Failed to import configuration: %s": "Nepavyko importuoti konfigūracijos: %s",
+        "Unknown link kind: %s.": "Nežinoma nuorodos rūšis: %s.",
+        "direction must be one of: %s": "direction turi būti viena iš: %s",
+        "Failed to export register: %s": "Nepavyko eksportuoti registro: %s",
+        "Failed to generate import template: %s": "Nepavyko sugeneruoti importo šablono: %s",
+        "URL is not allowed: %s": "URL neleidžiamas: %s",
+        "The view cannot be shared this way: %s": "Šio rodinio negalima bendrinti šiuo būdu: %s",
+        "You may not change these fields on this view: %s": "Negalite keisti šių šio rodinio laukų: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

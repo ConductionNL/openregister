@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Webhooks konnten net opgelëscht ginn",
         "Failed to retrieve webhook logs": "Webhook-Logbicher konnten net ofgeruff ginn",
         "Configuration is not from a remote source": "D'Konfiguratioun kënnt net vun enger externer Quell",
-        "Configuration has no source URL": "D'Konfiguratioun huet keng Quell-URL"
+        "Configuration has no source URL": "D'Konfiguratioun huet keng Quell-URL",
+        "Invalid export format: %s": "Ongültegt Exportformat: %s",
+        "Failed to import configuration: %s": "D'Konfiguratioun konnt net importéiert ginn: %s",
+        "Unknown link kind: %s.": "Onbekannt Zort vu Link: %s.",
+        "direction must be one of: %s": "direction muss eng vun dëse sinn: %s",
+        "Failed to export register: %s": "De Register konnt net exportéiert ginn: %s",
+        "Failed to generate import template: %s": "D'Importvirlag konnt net erstallt ginn: %s",
+        "URL is not allowed: %s": "D'URL ass net erlaabt: %s",
+        "The view cannot be shared this way: %s": "D'Usiicht kann net esou gedeelt ginn: %s",
+        "You may not change these fields on this view: %s": "Dir däerft dës Felder vun dëser Usiicht net änneren: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

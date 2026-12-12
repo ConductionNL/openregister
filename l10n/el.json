@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Αποτυχία εμφάνισης των webhooks",
         "Failed to retrieve webhook logs": "Αποτυχία ανάκτησης των αρχείων καταγραφής των webhooks",
         "Configuration is not from a remote source": "Η ρύθμιση παραμέτρων δεν προέρχεται από απομακρυσμένη πηγή",
-        "Configuration has no source URL": "Η ρύθμιση παραμέτρων δεν έχει URL πηγής"
+        "Configuration has no source URL": "Η ρύθμιση παραμέτρων δεν έχει URL πηγής",
+        "Invalid export format: %s": "Μη έγκυρη μορφή εξαγωγής: %s",
+        "Failed to import configuration: %s": "Αποτυχία εισαγωγής της ρύθμισης παραμέτρων: %s",
+        "Unknown link kind: %s.": "Άγνωστο είδος σύνδεσης: %s.",
+        "direction must be one of: %s": "Το direction πρέπει να είναι ένα από: %s",
+        "Failed to export register: %s": "Αποτυχία εξαγωγής του μητρώου: %s",
+        "Failed to generate import template: %s": "Αποτυχία δημιουργίας προτύπου εισαγωγής: %s",
+        "URL is not allowed: %s": "Η διεύθυνση URL δεν επιτρέπεται: %s",
+        "The view cannot be shared this way: %s": "Η προβολή δεν μπορεί να κοινοποιηθεί με αυτόν τον τρόπο: %s",
+        "You may not change these fields on this view: %s": "Δεν μπορείτε να αλλάξετε αυτά τα πεδία αυτής της προβολής: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Spletnih kljuk ni bilo mogoče našteti",
         "Failed to retrieve webhook logs": "Dnevnikov spletnih kljuk ni bilo mogoče pridobiti",
         "Configuration is not from a remote source": "Konfiguracija ne izvira iz oddaljenega vira",
-        "Configuration has no source URL": "Konfiguracija nima izvornega URL-ja"
+        "Configuration has no source URL": "Konfiguracija nima izvornega URL-ja",
+        "Invalid export format: %s": "Neveljavna oblika izvoza: %s",
+        "Failed to import configuration: %s": "Uvoz konfiguracije ni uspel: %s",
+        "Unknown link kind: %s.": "Neznana vrsta povezave: %s.",
+        "direction must be one of: %s": "direction mora biti ena od: %s",
+        "Failed to export register: %s": "Izvoz registra ni uspel: %s",
+        "Failed to generate import template: %s": "Ustvarjanje predloge za uvoz ni uspelo: %s",
+        "URL is not allowed: %s": "URL ni dovoljen: %s",
+        "The view cannot be shared this way: %s": "Pogleda ni mogoče deliti na ta način: %s",
+        "You may not change these fields on this view: %s": "Teh polj tega pogleda ne smete spreminjati: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Webhooky se nepodařilo vypsat",
         "Failed to retrieve webhook logs": "Záznamy webhooků se nepodařilo načíst",
         "Configuration is not from a remote source": "Konfigurace nepochází ze vzdáleného zdroje",
-        "Configuration has no source URL": "Konfigurace nemá zdrojovou URL"
+        "Configuration has no source URL": "Konfigurace nemá zdrojovou URL",
+        "Invalid export format: %s": "Neplatný formát exportu: %s",
+        "Failed to import configuration: %s": "Import konfigurace se nezdařil: %s",
+        "Unknown link kind: %s.": "Neznámý druh odkazu: %s.",
+        "direction must be one of: %s": "direction musí být jedna z hodnot: %s",
+        "Failed to export register: %s": "Export registru se nezdařil: %s",
+        "Failed to generate import template: %s": "Vytvoření šablony importu se nezdařilo: %s",
+        "URL is not allowed: %s": "URL není povolena: %s",
+        "The view cannot be shared this way: %s": "Pohled nelze tímto způsobem sdílet: %s",
+        "You may not change these fields on this view: %s": "Tato pole tohoto pohledu nesmíte měnit: %s"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

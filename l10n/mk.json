@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Набројувањето на webhook-овите не успеа",
         "Failed to retrieve webhook logs": "Преземањето на дневниците на webhook-овите не успеа",
         "Configuration is not from a remote source": "Конфигурацијата не потекнува од оддалечен извор",
-        "Configuration has no source URL": "Конфигурацијата нема изворен URL"
+        "Configuration has no source URL": "Конфигурацијата нема изворен URL",
+        "Invalid export format: %s": "Неважечки формат за извоз: %s",
+        "Failed to import configuration: %s": "Увезувањето на конфигурацијата не успеа: %s",
+        "Unknown link kind: %s.": "Непознат вид врска: %s.",
+        "direction must be one of: %s": "direction мора да биде едно од: %s",
+        "Failed to export register: %s": "Извезувањето на регистарот не успеа: %s",
+        "Failed to generate import template: %s": "Создавањето шаблон за увоз не успеа: %s",
+        "URL is not allowed: %s": "URL-то не е дозволено: %s",
+        "The view cannot be shared this way: %s": "Приказот не може да се сподели на овој начин: %s",
+        "You may not change these fields on this view: %s": "Не смеете да ги менувате овие полиња од овој приказ: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

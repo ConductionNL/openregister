@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Nie udało się wyświetlić webhooków",
         "Failed to retrieve webhook logs": "Nie udało się pobrać dzienników webhooków",
         "Configuration is not from a remote source": "Konfiguracja nie pochodzi ze zdalnego źródła",
-        "Configuration has no source URL": "Konfiguracja nie ma źródłowego adresu URL"
+        "Configuration has no source URL": "Konfiguracja nie ma źródłowego adresu URL",
+        "Invalid export format: %s": "Nieprawidłowy format eksportu: %s",
+        "Failed to import configuration: %s": "Nie udało się zaimportować konfiguracji: %s",
+        "Unknown link kind: %s.": "Nieznany rodzaj powiązania: %s.",
+        "direction must be one of: %s": "direction musi mieć jedną z wartości: %s",
+        "Failed to export register: %s": "Nie udało się wyeksportować rejestru: %s",
+        "Failed to generate import template: %s": "Nie udało się wygenerować szablonu importu: %s",
+        "URL is not allowed: %s": "Adres URL jest niedozwolony: %s",
+        "The view cannot be shared this way: %s": "Widoku nie można udostępnić w ten sposób: %s",
+        "You may not change these fields on this view: %s": "Nie możesz zmieniać tych pól tego widoku: %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

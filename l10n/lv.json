@@ -3865,7 +3865,16 @@
         "Failed to list webhooks": "Neizdevās uzskaitīt tīmekļa āķus",
         "Failed to retrieve webhook logs": "Neizdevās iegūt tīmekļa āķu žurnālus",
         "Configuration is not from a remote source": "Konfigurācija nav no attāla avota",
-        "Configuration has no source URL": "Konfigurācijai nav avota URL"
+        "Configuration has no source URL": "Konfigurācijai nav avota URL",
+        "Invalid export format: %s": "Nederīgs eksporta formāts: %s",
+        "Failed to import configuration: %s": "Neizdevās importēt konfigurāciju: %s",
+        "Unknown link kind: %s.": "Nezināms saites veids: %s.",
+        "direction must be one of: %s": "direction jābūt vienai no: %s",
+        "Failed to export register: %s": "Neizdevās eksportēt reģistru: %s",
+        "Failed to generate import template: %s": "Neizdevās izveidot importa veidni: %s",
+        "URL is not allowed: %s": "URL nav atļauts: %s",
+        "The view cannot be shared this way: %s": "Skatu nevar kopīgot šādā veidā: %s",
+        "You may not change these fields on this view: %s": "Jūs nedrīkstat mainīt šos šī skata laukus: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

@@ -152,6 +152,15 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Register or schema not found: %s',
 		'Invalid method; expected one of: %s',
 		'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
+		'Invalid export format: %s',
+		'Failed to import configuration: %s',
+		'Unknown link kind: %s.',
+		'direction must be one of: %s',
+		'Failed to export register: %s',
+		'Failed to generate import template: %s',
+		'URL is not allowed: %s',
+		'The view cannot be shared this way: %s',
+		'You may not change these fields on this view: %s',
 	];
 
 	/**

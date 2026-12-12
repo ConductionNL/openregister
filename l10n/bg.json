@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Уеб куките не можаха да бъдат изброени",
         "Failed to retrieve webhook logs": "Дневниците на уеб куките не можаха да бъдат извлечени",
         "Configuration is not from a remote source": "Конфигурацията не идва от отдалечен източник",
-        "Configuration has no source URL": "Конфигурацията няма URL адрес на източник"
+        "Configuration has no source URL": "Конфигурацията няма URL адрес на източник",
+        "Invalid export format: %s": "Невалиден формат за експорт: %s",
+        "Failed to import configuration: %s": "Конфигурацията не можа да бъде импортирана: %s",
+        "Unknown link kind: %s.": "Непознат вид връзка: %s.",
+        "direction must be one of: %s": "direction трябва да е едно от: %s",
+        "Failed to export register: %s": "Регистърът не можа да бъде експортиран: %s",
+        "Failed to generate import template: %s": "Шаблонът за импорт не можа да бъде създаден: %s",
+        "URL is not allowed: %s": "URL адресът не е разрешен: %s",
+        "The view cannot be shared this way: %s": "Изгледът не може да бъде споделен по този начин: %s",
+        "You may not change these fields on this view: %s": "Не можете да променяте тези полета на този изглед: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

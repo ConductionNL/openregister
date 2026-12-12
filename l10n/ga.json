@@ -3871,7 +3871,16 @@
         "Failed to list webhooks": "Theip ar na crúcaí gréasáin a liostú",
         "Failed to retrieve webhook logs": "Theip ar logaí na gcrúcaí gréasáin a fháil",
         "Configuration is not from a remote source": "Níl an chumraíocht ó fhoinse chianda",
-        "Configuration has no source URL": "Níl URL foinse ag an gcumraíocht"
+        "Configuration has no source URL": "Níl URL foinse ag an gcumraíocht",
+        "Invalid export format: %s": "Formáid easpórtála neamhbhailí: %s",
+        "Failed to import configuration: %s": "Theip ar an gcumraíocht a iompórtáil: %s",
+        "Unknown link kind: %s.": "Cineál naisc anaithnid: %s.",
+        "direction must be one of: %s": "Ní mór do direction a bheith ar cheann de: %s",
+        "Failed to export register: %s": "Theip ar an gclár a easpórtáil: %s",
+        "Failed to generate import template: %s": "Theip ar theimpléad iompórtála a ghiniúint: %s",
+        "URL is not allowed: %s": "Ní cheadaítear an URL: %s",
+        "The view cannot be shared this way: %s": "Ní féidir an t-amharc a chomhroinnt mar seo: %s",
+        "You may not change these fields on this view: %s": "Ní féidir leat na réimsí seo den amharc seo a athrú: %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

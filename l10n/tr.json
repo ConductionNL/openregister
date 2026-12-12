@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Web kancaları listelenemedi",
         "Failed to retrieve webhook logs": "Web kancası günlükleri alınamadı",
         "Configuration is not from a remote source": "Yapılandırma uzak bir kaynaktan gelmiyor",
-        "Configuration has no source URL": "Yapılandırmanın kaynak URL'si yok"
+        "Configuration has no source URL": "Yapılandırmanın kaynak URL'si yok",
+        "Invalid export format: %s": "Geçersiz dışa aktarma biçimi: %s",
+        "Failed to import configuration: %s": "Yapılandırma içe aktarılamadı: %s",
+        "Unknown link kind: %s.": "Bilinmeyen bağlantı türü: %s.",
+        "direction must be one of: %s": "direction şunlardan biri olmalıdır: %s",
+        "Failed to export register: %s": "Kayıt defteri dışa aktarılamadı: %s",
+        "Failed to generate import template: %s": "İçe aktarma şablonu oluşturulamadı: %s",
+        "URL is not allowed: %s": "URL'ye izin verilmiyor: %s",
+        "The view cannot be shared this way: %s": "Görünüm bu şekilde paylaşılamaz: %s",
+        "You may not change these fields on this view: %s": "Bu görünümün bu alanlarını değiştiremezsiniz: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3865,7 +3865,16 @@
         "Failed to list webhooks": "Webhook-urile nu au putut fi listate",
         "Failed to retrieve webhook logs": "Jurnalele webhook-urilor nu au putut fi preluate",
         "Configuration is not from a remote source": "Configurația nu provine dintr-o sursă la distanță",
-        "Configuration has no source URL": "Configurația nu are un URL sursă"
+        "Configuration has no source URL": "Configurația nu are un URL sursă",
+        "Invalid export format: %s": "Format de export nevalid: %s",
+        "Failed to import configuration: %s": "Configurația nu a putut fi importată: %s",
+        "Unknown link kind: %s.": "Tip de legătură necunoscut: %s.",
+        "direction must be one of: %s": "direction trebuie să fie una dintre: %s",
+        "Failed to export register: %s": "Registrul nu a putut fi exportat: %s",
+        "Failed to generate import template: %s": "Șablonul de import nu a putut fi generat: %s",
+        "URL is not allowed: %s": "URL-ul nu este permis: %s",
+        "The view cannot be shared this way: %s": "Vizualizarea nu poate fi partajată în acest mod: %s",
+        "You may not change these fields on this view: %s": "Nu puteți modifica aceste câmpuri ale acestei vizualizări: %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

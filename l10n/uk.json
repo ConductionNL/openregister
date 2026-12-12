@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Не вдалося отримати список вебхуків",
         "Failed to retrieve webhook logs": "Не вдалося отримати журнали вебхуків",
         "Configuration is not from a remote source": "Конфігурація походить не з віддаленого джерела",
-        "Configuration has no source URL": "Конфігурація не має вихідного URL"
+        "Configuration has no source URL": "Конфігурація не має вихідного URL",
+        "Invalid export format: %s": "Недійсний формат експорту: %s",
+        "Failed to import configuration: %s": "Не вдалося імпортувати конфігурацію: %s",
+        "Unknown link kind: %s.": "Невідомий вид зв'язку: %s.",
+        "direction must be one of: %s": "direction має бути одним із: %s",
+        "Failed to export register: %s": "Не вдалося експортувати реєстр: %s",
+        "Failed to generate import template: %s": "Не вдалося створити шаблон імпорту: %s",
+        "URL is not allowed: %s": "URL не дозволено: %s",
+        "The view cannot be shared this way: %s": "Цим поданням не можна поділитися таким чином: %s",
+        "You may not change these fields on this view: %s": "Ви не можете змінювати ці поля цього подання: %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

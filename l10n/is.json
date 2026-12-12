@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Ekki tókst að birta lista yfir vefkróka",
         "Failed to retrieve webhook logs": "Ekki tókst að sækja annála vefkróka",
         "Configuration is not from a remote source": "Stillingin kemur ekki frá ytri uppruna",
-        "Configuration has no source URL": "Stillingin hefur enga upprunaslóð"
+        "Configuration has no source URL": "Stillingin hefur enga upprunaslóð",
+        "Invalid export format: %s": "Ógilt útflutningssnið: %s",
+        "Failed to import configuration: %s": "Ekki tókst að flytja inn stillingu: %s",
+        "Unknown link kind: %s.": "Óþekkt tegund tengingar: %s.",
+        "direction must be one of: %s": "direction verður að vera eitt af: %s",
+        "Failed to export register: %s": "Ekki tókst að flytja út skrá: %s",
+        "Failed to generate import template: %s": "Ekki tókst að búa til innflutningssniðmát: %s",
+        "URL is not allowed: %s": "Slóðin er ekki leyfð: %s",
+        "The view cannot be shared this way: %s": "Ekki er hægt að deila sýninni á þennan hátt: %s",
+        "You may not change these fields on this view: %s": "Þú mátt ekki breyta þessum svæðum í þessari sýn: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

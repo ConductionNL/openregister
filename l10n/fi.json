@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Webhookien luettelointi epäonnistui",
         "Failed to retrieve webhook logs": "Webhook-lokien hakeminen epäonnistui",
         "Configuration is not from a remote source": "Määritys ei ole peräisin etälähteestä",
-        "Configuration has no source URL": "Määrityksellä ei ole lähde-URL-osoitetta"
+        "Configuration has no source URL": "Määrityksellä ei ole lähde-URL-osoitetta",
+        "Invalid export format: %s": "Virheellinen vientimuoto: %s",
+        "Failed to import configuration: %s": "Määrityksen tuonti epäonnistui: %s",
+        "Unknown link kind: %s.": "Tuntematon linkkityyppi: %s.",
+        "direction must be one of: %s": "direction on oltava jokin näistä: %s",
+        "Failed to export register: %s": "Rekisterin vienti epäonnistui: %s",
+        "Failed to generate import template: %s": "Tuontimallin luominen epäonnistui: %s",
+        "URL is not allowed: %s": "URL-osoite ei ole sallittu: %s",
+        "The view cannot be shared this way: %s": "Näkymää ei voi jakaa tällä tavalla: %s",
+        "You may not change these fields on this view: %s": "Et saa muuttaa näitä tämän näkymän kenttiä: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

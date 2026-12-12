@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Webhook-ët nuk u listuan dot",
         "Failed to retrieve webhook logs": "Regjistrat e webhook-ëve nuk u morën dot",
         "Configuration is not from a remote source": "Konfigurimi nuk vjen nga një burim i largët",
-        "Configuration has no source URL": "Konfigurimi nuk ka URL burimi"
+        "Configuration has no source URL": "Konfigurimi nuk ka URL burimi",
+        "Invalid export format: %s": "Format eksporti i pavlefshëm: %s",
+        "Failed to import configuration: %s": "Konfigurimi nuk u importua dot: %s",
+        "Unknown link kind: %s.": "Lloj lidhjeje i panjohur: %s.",
+        "direction must be one of: %s": "direction duhet të jetë një nga: %s",
+        "Failed to export register: %s": "Regjistri nuk u eksportua dot: %s",
+        "Failed to generate import template: %s": "Shablloni i importit nuk u krijua dot: %s",
+        "URL is not allowed: %s": "URL-ja nuk lejohet: %s",
+        "The view cannot be shared this way: %s": "Pamja nuk mund të ndahet në këtë mënyrë: %s",
+        "You may not change these fields on this view: %s": "Nuk mund t'i ndryshoni këto fusha të kësaj pamjeje: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

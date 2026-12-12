@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Il-webhooks ma setgħux jiġu elenkati",
         "Failed to retrieve webhook logs": "Ir-reġistri tal-webhooks ma setgħux jinġiebu",
         "Configuration is not from a remote source": "Il-konfigurazzjoni mhix minn sors remot",
-        "Configuration has no source URL": "Il-konfigurazzjoni m'għandhiex URL tas-sors"
+        "Configuration has no source URL": "Il-konfigurazzjoni m'għandhiex URL tas-sors",
+        "Invalid export format: %s": "Format ta' esportazzjoni mhux validu: %s",
+        "Failed to import configuration: %s": "Il-konfigurazzjoni ma setgħetx tiġi importata: %s",
+        "Unknown link kind: %s.": "Tip ta' rabta mhux magħruf: %s.",
+        "direction must be one of: %s": "direction irid ikun wieħed minn: %s",
+        "Failed to export register: %s": "Ir-reġistru ma setax jiġi esportat: %s",
+        "Failed to generate import template: %s": "Il-mudell tal-importazzjoni ma setax jiġi ġġenerat: %s",
+        "URL is not allowed: %s": "L-URL mhux permess: %s",
+        "The view cannot be shared this way: %s": "Il-veduta ma tistax tinqasam b'dan il-mod: %s",
+        "You may not change these fields on this view: %s": "Ma tistax tibdel dawn il-oqsma ta' din il-veduta: %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

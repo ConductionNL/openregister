@@ -3868,7 +3868,16 @@
         "Failed to list webhooks": "Не удалось получить список веб-хуков",
         "Failed to retrieve webhook logs": "Не удалось получить журналы веб-хуков",
         "Configuration is not from a remote source": "Конфигурация получена не из удалённого источника",
-        "Configuration has no source URL": "У конфигурации нет исходного URL"
+        "Configuration has no source URL": "У конфигурации нет исходного URL",
+        "Invalid export format: %s": "Недопустимый формат экспорта: %s",
+        "Failed to import configuration: %s": "Не удалось импортировать конфигурацию: %s",
+        "Unknown link kind: %s.": "Неизвестный вид связи: %s.",
+        "direction must be one of: %s": "direction должен быть одним из: %s",
+        "Failed to export register: %s": "Не удалось экспортировать реестр: %s",
+        "Failed to generate import template: %s": "Не удалось создать шаблон импорта: %s",
+        "URL is not allowed: %s": "URL не разрешён: %s",
+        "The view cannot be shared this way: %s": "Этим представлением нельзя поделиться таким образом: %s",
+        "You may not change these fields on this view: %s": "Вы не можете изменять эти поля этого представления: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

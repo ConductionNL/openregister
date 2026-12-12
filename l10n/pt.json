@@ -3862,7 +3862,16 @@
         "Failed to list webhooks": "Falha ao listar os webhooks",
         "Failed to retrieve webhook logs": "Falha ao obter os registos dos webhooks",
         "Configuration is not from a remote source": "A configuração não provém de uma fonte remota",
-        "Configuration has no source URL": "A configuração não tem URL de origem"
+        "Configuration has no source URL": "A configuração não tem URL de origem",
+        "Invalid export format: %s": "Formato de exportação inválido: %s",
+        "Failed to import configuration: %s": "Falha ao importar a configuração: %s",
+        "Unknown link kind: %s.": "Tipo de ligação desconhecido: %s.",
+        "direction must be one of: %s": "direction deve ser um de: %s",
+        "Failed to export register: %s": "Falha ao exportar o registo: %s",
+        "Failed to generate import template: %s": "Falha ao gerar o modelo de importação: %s",
+        "URL is not allowed: %s": "O URL não é permitido: %s",
+        "The view cannot be shared this way: %s": "A vista não pode ser partilhada desta forma: %s",
+        "You may not change these fields on this view: %s": "Não pode alterar estes campos desta vista: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
