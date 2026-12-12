@@ -22,18 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
+use OCA\OpenRegister\Controller\Support\ExportKeysAccessServices;
+use OCA\OpenRegister\Controller\Support\ExportKeysServices;
 use OCA\OpenRegister\Service\Exchange\ExportKeyCreated;
-use OCA\OpenRegister\Service\Exchange\ExportKeyDirectory;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
-use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -69,24 +65,16 @@ class ExportKeysController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                            $appName      The app name.
-	 * @param IRequest                          $request      The request.
-	 * @param IUserSession                      $userSession  The administrator.
-	 * @param IGroupManager                     $groups       Tells an administrator from anyone else.
-	 * @param ActiveOrganisationReaderInterface $organisation The caller's active organisation.
-	 * @param ExportKeyService                  $exportKeys   Creates, rotates and deletes keys.
-	 * @param ExportKeyDirectory                $directory    Lists keys without reading them.
-	 * @param LoggerInterface                   $logger       Records an unexpected failure, never a key.
+	 * @param string                   $appName  The app name.
+	 * @param IRequest                 $request  The request.
+	 * @param ExportKeysAccessServices $access   The caller, whether they administer, and their organisation.
+	 * @param ExportKeysServices       $services Creates, rotates, deletes and lists keys; logs a failure.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groups,
-		private readonly ActiveOrganisationReaderInterface $organisation,
-		private readonly ExportKeyService $exportKeys,
-		private readonly ExportKeyDirectory $directory,
-		private readonly LoggerInterface $logger,
+		private readonly ExportKeysAccessServices $access,
+		private readonly ExportKeysServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -102,7 +90,7 @@ class ExportKeysController extends Controller {
 	public function index(): JSONResponse {
 		return $this->guarded(
 			action: fn (string $uid, string $organisation): JSONResponse => new JSONResponse(
-				['results' => $this->directory->list(organisation: $organisation), 'organisation' => $organisation]
+				['results' => $this->services->directory->list(organisation: $organisation), 'organisation' => $organisation]
 			)
 		);
 	}//end index()
@@ -117,7 +105,7 @@ class ExportKeysController extends Controller {
 	public function create(): JSONResponse {
 		return $this->guarded(
 			action: fn (string $uid, string $organisation): JSONResponse => $this->shownOnce(
-				created: $this->exportKeys->create(organisation: $organisation, owner: $uid),
+				created: $this->services->exportKeys->create(organisation: $organisation, owner: $uid),
 				previousId: null
 			)
 		);
@@ -135,7 +123,7 @@ class ExportKeysController extends Controller {
 	public function rotate(string $id): JSONResponse {
 		return $this->guarded(
 			action: fn (string $uid, string $organisation): JSONResponse => $this->shownOnce(
-				created: $this->exportKeys->rotate(previousKeyId: $id, organisation: $organisation, owner: $uid),
+				created: $this->services->exportKeys->rotate(previousKeyId: $id, organisation: $organisation, owner: $uid),
 				previousId: $id
 			),
 			keyId: $id
@@ -154,7 +142,7 @@ class ExportKeysController extends Controller {
 	public function destroy(string $id): JSONResponse {
 		return $this->guarded(
 			action: function (string $uid, string $organisation) use ($id): JSONResponse {
-				$removed = $this->exportKeys->delete(keyId: $id, organisation: $organisation, owner: $uid);
+				$removed = $this->services->exportKeys->delete(keyId: $id, organisation: $organisation, owner: $uid);
 				$status  = Http::STATUS_OK;
 				if ($removed === false) {
 					$status = Http::STATUS_INTERNAL_SERVER_ERROR;
@@ -175,16 +163,16 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse The action's answer, or 401/403/404/409/500.
 	 */
 	private function guarded(callable $action, ?string $keyId=null): JSONResponse {
-		$uid = $this->userSession->getUser()?->getUID();
+		$uid = $this->access->userSession->getUser()?->getUID();
 		if ($uid === null) {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->groups->isAdmin($uid) !== true) {
+		if ($this->access->groups->isAdmin($uid) !== true) {
 			return new JSONResponse(['message' => self::ADMIN_ONLY], Http::STATUS_FORBIDDEN);
 		}
 
-		$organisation = (string) ($this->organisation->activeOrganisationUuid() ?? '');
+		$organisation = (string) ($this->access->organisation->activeOrganisationUuid() ?? '');
 		if ($organisation === '') {
 			return new JSONResponse(['message' => self::NO_ORGANISATION], Http::STATUS_CONFLICT);
 		}
@@ -198,7 +186,7 @@ class ExportKeysController extends Controller {
 		} catch (ExportKeyException $e) {
 			return $this->noSuchKey();
 		} catch (Throwable $e) {
-			$this->logger->error('[ExportKeysController] an export key action failed', ['reason' => $e::class]);
+			$this->services->logger->error('[ExportKeysController] an export key action failed', ['reason' => $e::class]);
 
 			return new JSONResponse(['message' => 'The export key action failed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -213,7 +201,7 @@ class ExportKeysController extends Controller {
 	 * @return bool True when the organisation holds the key.
 	 */
 	private function isOwnKey(string $keyId, string $organisation): bool {
-		return in_array($keyId, array_column($this->directory->list(organisation: $organisation), 'id'), true);
+		return in_array($keyId, array_column($this->services->directory->list(organisation: $organisation), 'id'), true);
 	}//end isOwnKey()
 
 	/**
