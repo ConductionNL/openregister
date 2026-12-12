@@ -84,9 +84,9 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	/**
 	 * Insert an entry and forget its schema's kept newest breaking entry.
 	 *
-	 * @param Entity $entity The entry.
+	 * @param SchemaChangelog $entity The entry.
 	 *
-	 * @return Entity The inserted entry.
+	 * @return SchemaChangelog The inserted entry.
 	 */
 	public function insert(Entity $entity): Entity {
 		$inserted = parent::insert(entity: $entity);
@@ -98,9 +98,9 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	/**
 	 * Update an entry and forget its schema's kept newest breaking entry.
 	 *
-	 * @param Entity $entity The entry.
+	 * @param SchemaChangelog $entity The entry.
 	 *
-	 * @return Entity The updated entry.
+	 * @return SchemaChangelog The updated entry.
 	 */
 	public function update(Entity $entity): Entity {
 		$updated = parent::update(entity: $entity);
@@ -112,9 +112,9 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	/**
 	 * Delete an entry and forget its schema's kept newest breaking entry.
 	 *
-	 * @param Entity $entity The entry.
+	 * @param SchemaChangelog $entity The entry.
 	 *
-	 * @return Entity The deleted entry.
+	 * @return SchemaChangelog The deleted entry.
 	 */
 	public function delete(Entity $entity): Entity {
 		$deleted = parent::delete(entity: $entity);
@@ -235,7 +235,12 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 			}
 
 			$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
-			$this->newestBreaking->set((string)$schemaId, ($entry === null ? self::NONE : serialize($entry)), self::NEWEST_BREAKING_TTL);
+			$kept  = self::NONE;
+			if ($entry !== null) {
+				$kept = serialize($entry);
+			}
+
+			$this->newestBreaking->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
 
 			return $entry;
 		} catch (Throwable $e) {
