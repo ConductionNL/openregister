@@ -350,12 +350,10 @@ current retention settings and assigns default owners/organisations to objects t
 them.
 
 #### Scenario: Read retention settings
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
 
 #### Scenario: Update retention settings
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result

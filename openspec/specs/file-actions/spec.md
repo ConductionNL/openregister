@@ -1260,14 +1260,12 @@ upsert pipeline so the attachment is validated, owned, tagged and audited as
 an uploaded file would be.
 
 #### Scenario: a file in Files is attached to a case
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user who may write objects of schema `case` and a file in their Files
 - **WHEN** they run "Add to object" on the file and pick a case by its title
 - **THEN** the file appears on the case's files leaf and an audit entry names the user and the file
 
 #### Scenario: the picker offers only writable objects
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user with read scope on register `archive` and write scope on register `cases`
 - **WHEN** they open the picker
@@ -1836,7 +1834,6 @@ OpenRegister's audit trail SHALL record the acting person as the actor of every 
 When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person open an object's document in Office by the object's rule. A person with `update` on the object SHALL open it for editing, and a save SHALL write a new version of the same file, attributed to that person. A person with only `read` SHALL open it read-only, and a save SHALL be refused. A person without `read` SHALL get HTTP 404 and SHALL NOT receive a token. The Office admin settings for who may use and edit with Office SHALL still apply. When Office is not available, the open request SHALL get HTTP 409 with a message saying so.
 
 #### Scenario: An update holder edits the document and it is saved as a new version
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a case with `report.odt`, saved by `of-intake`
 - **AND** `behandelaar` may update the case
@@ -1846,7 +1843,6 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **AND** the change is attributed to `behandelaar`
 
 #### Scenario: A read-only holder opens the document read-only
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same case
 - **AND** `lezer` may read the case but not update it
@@ -1855,7 +1851,6 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **AND** a save attempt with that token is refused and the file does not change
 
 #### Scenario: A person without access cannot open the document
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same case
 - **AND** `gewoon` may not read the case
