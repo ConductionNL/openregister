@@ -372,6 +372,7 @@ use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -443,6 +444,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class,
 		Authorization\AppPasswordIssuerInterface::class => Authorization\NextcloudAppPasswordIssuer::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanContext::class,
+		LookupReadInterface::class => WriteCauseLookup::class,
 		GroupReconcilerInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class

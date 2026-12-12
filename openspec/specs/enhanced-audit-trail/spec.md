@@ -64,7 +64,6 @@ on the operations console.
 - **GIVEN** a sink location that cannot be written
 - **WHEN** an auditable act happens
 - **THEN** the database entry is written, a failure entry is recorded, and the console reports it
-- @e2e exclude {filesystem condition, covered by unit tests}
 
 ### Requirement: A write made with a token names the token, its owner and its consumer (REQ-ATS-002)
 
@@ -104,7 +103,6 @@ content SHALL name the copy.
 - **GIVEN** the same copy
 - **WHEN** a user who is not a reviewer asks for it
 - **THEN** it is refused
-- @e2e exclude {access resolution, covered by unit tests}
 
 ### Requirement: A security-relevant setting change is announced (REQ-ATS-004)
 
@@ -195,14 +193,12 @@ The audit cause vocabulary SHALL include `lookup`: a read the code made while se
 - **GIVEN** a user acting directly
 - **WHEN** a permission guard reads object A inside a lookup
 - **THEN** the audit trail holds a `read` row for A with cause `lookup` and the user as actor
-- @e2e exclude {stamped in the shared audit builder; covered by WriteCauseTest and RecentLensLookupCallSitesTest}
 
 #### Scenario: a lookup inside a scheduled job
 
 - **GIVEN** a scheduled job running with cause `scheduled` and run `job-7`
 - **WHEN** it reads object A inside a lookup
 - **THEN** the `read` row for A carries cause `scheduled` and run `job-7`
-- @e2e exclude {ambient frame behaviour; covered by WriteCauseTest}
 
 #### Scenario: filtering out lookups
 
@@ -261,7 +257,6 @@ on the named run.
 - **WHEN** the object is written
 - **THEN** the entry's cause is the one derived from the acting context
 - **AND** the attempt to supply a cause is recorded
-- @e2e exclude {request handling, covered by unit tests}
 
 #### Scenario: a create carrying a cause marks the created object only
 
@@ -269,7 +264,6 @@ on the named run.
 - **WHEN** the objects are written
 - **THEN** the audit entry of the created object records the attempt
 - **AND** the audit entry of the nested object does not
-- @e2e exclude {request handling, covered by unit tests}
 
 ### Requirement: The cause survives deferred work (REQ-RCN-002)
 
@@ -298,7 +292,6 @@ OpenRegister SHALL offer an audit trail page listing entries newest first with t
 - **GIVEN** the audit trail page with entries for several schemas
 - **WHEN** the administrator picks schema `melding`, action update and a date range in the sidebar
 - **THEN** only update entries for `melding` in that range are listed
-- @e2e exclude {task 2.1 adds tests/e2e/ci/audit-trail-page.spec.ts}
 
 #### Scenario: The export follows the filters
 - **GIVEN** the same filters set

@@ -60,6 +60,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
+					'File is locked by %s' => 'Bestand is vergrendeld door %s',
+					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 				];
 
@@ -1472,4 +1475,397 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
 	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
+
+	/**
+	 * The refusals services throw (rights on shares, bundles, ownership, deny lists, read
+	 * states, watchers and notifications; file names, versions and locks; register delete,
+	 * schema resolution and new-object identity) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalsServicesThrowAreInEveryCatalogue(): void {
+		$keys  = [
+			'Only the creator of a share may renew it.',
+			'Only a live outgoing share can be renewed.',
+			'This bundle would change a register you may not manage',
+			'This bundle would change a schema you may not manage',
+			'Only an administrator may install a bundle that seeds objects',
+			'Only the owner or an administrator may change the deny list of this object',
+			'The right to manage grants does not let its holder grant access to itself',
+			'Emergency access is already held on this record and cannot be extended beyond the administered limit',
+			'Only somebody who may edit this record can take ownership of it',
+			'Only somebody who may assign every related record can assign this record with its related records',
+			'Only somebody who may edit every related record can take ownership of this record with its related records',
+			'Only a system operation can hand a record to the system',
+			'The right to manage grants does not let its holder name its own group as the owner',
+			'Only an administrator, or somebody holding assign on this record, may assign it to somebody else',
+			'A read state is private to the user it belongs to',
+			'A read state needs a signed-in user',
+			'This object cannot carry a read state',
+			'This object cannot be watched',
+			'Only a user who may edit this object can see who follows it',
+			'The object\'s schema could not be read, so its update right cannot be asked',
+			'That notification is not yours',
+			'Clearing a notification needs a signed-in user',
+			'File name contains invalid characters',
+			'Source file not found',
+			'File versioning is not enabled on this instance',
+			'Invalid version ID format',
+			'Version not found',
+			'Only the lock owner or an admin can unlock this file',
+			'Only administrators can force-unlock files',
+			'Cannot delete register: objects are still attached.',
+			'Schema could not be resolved for this object; provide a valid register/schema.',
+			'An identifier of only digits names a stored object by its id and cannot be the uuid of a new object.',
+			'No id given to delete',
+			'@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRefusalsServicesThrowAreInEveryCatalogue()
+
+	/**
+	 * The relation-decision shape, draft, condition-group (_where), task, checklist,
+	 * portal-task upload, view and object-folder refusals services throw are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTaskConditionAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid skipAnonymization shape: must be a boolean',
+			'The decision contradicts skipAnonymization',
+			'Invalid bases shape: must be null or array of strings',
+			'Invalid bases shape: array elements must be strings',
+			'Invalid decisionNote shape: must be a string or null',
+			'This draft has already left draft.',
+			'_where must be a condition group.',
+			'_where is not valid JSON for a condition group.',
+			'A condition group needs a "type" of "AND" or "OR".',
+			'A condition group needs a non-empty "children" list.',
+			'A condition must be a group or a leaf.',
+			'A condition leaf needs a "field".',
+			'A condition leaf needs a "value".',
+			'A task trigger needs a source and a reason.',
+			'A text field takes text.',
+			'A task relation requires both a role and an objectUuid.',
+			'The checklist must be a typed array of {id, label, description, checked} items, not a string containing JSON.',
+			'The checklist must be a typed array of {id, label, description, checked} items.',
+			'Every checklist item requires an id and a label.',
+			'A task is blocked while the task it names in blockedBy is open. Name that task in blockedBy; the blocked state cannot be written.',
+			'A task cannot wait on itself.',
+			'No such task.',
+			'No such portal task.',
+			'This task requires at least one file (uploadRequired).',
+			'This task is anchored to no case object, so a file has nowhere to land.',
+			'Every uploaded file needs a name.',
+			'View not found or access denied',
+			'The object has no folder',
+			'Not a folder',
+			'Not found in this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTaskConditionAndViewRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The case-plan, case transition, bulk-job undo/pause/retry, reindex selection,
+	 * import commit, flow timer (SLA, suspension, extension, escalation, working calendar)
+	 * and consistency repair refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanJobAndTimerRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'An ad-hoc item cannot declare its own authorization; it derives it from its parent stage or the plan root.',
+			'An ad-hoc item cannot be discretionary; it is entered by the act of attaching it.',
+			'An ad-hoc item cannot carry children or a flow binding.',
+			'A case-plan definition needs a non-empty `items` list.',
+			'`settings` must be an object.',
+			'`settings.results` must be a list of result names.',
+			'`settings.writeThrough` must be an object of field names.',
+			'A `zaaktype` document is required.',
+			'A `result` is required to finish a case.',
+			'A target state `to` is required.',
+			'This job wrote nothing, so there is nothing to undo.',
+			'An import job cannot be paused. Cancel it and run the import again.',
+			'Every member of this job has already been applied, so there is nothing to retry.',
+			'This selection holds no objects, so there is nothing to reindex.',
+			'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.',
+			'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.',
+			'A register selection names both the register and the schema by their numeric id.',
+			'The filters are an object of object list filters.',
+			'The ids are a non-empty list of object ids.',
+			'Every id in the list is a non-empty object id.',
+			'A commit must name the source file it is committing. Send the file again, or pass its sha256 as sourceHash.',
+			'An SLA must have the shape {value, unit}.',
+			'Suspending a term requires a non-empty reason: the suspension is itself a decision that has to be evidenced.',
+			'An extension override requires an authorizing identity.',
+			'Escalation rules must be an array of rules.',
+			'An escalation rule is refused without an SLA: a warning before a breach is meaningless without the term it warns about.',
+			'An extension requires a non-empty rationale.',
+			'A working calendar requires a non-empty slug.',
+			'An anchor moment is required; the diagnostic explains a term from a date you choose.',
+			'A repair is performed by somebody, and no actor was named.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanJobAndTimerRefusalsAreInEveryCatalogue()
+
+	/**
+	 * Refusals services build with a value spliced in (bulk-job state, lock holder,
+	 * selection ceiling) read Dutch with their values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceRefusalTemplatesCarryTheirValues(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'Only a running job can be paused. This one is completed.'], 409));
+		$this->assertSame('Alleen een lopende taak kan worden gepauzeerd. Deze is completed.', $out->getData()['message']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'File is locked by jan'], 423));
+		$this->assertSame('Bestand is vergrendeld door jan', $out->getData()['error']);
+
+		$ceiling = 'This instance allows at most 10,000 objects in one bulk job, and this selection holds 12500. '
+			. 'Narrow the selection, or ask an administrator to raise the ceiling.';
+		$out     = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => $ceiling], 422));
+		$this->assertSame(
+			'Deze installatie staat hoogstens 10,000 objecten in één bulktaak toe, en deze selectie bevat er 12500. '
+				. 'Verklein de selectie, of vraag een beheerder de grens te verhogen.',
+			$out->getData()['message']
+		);
+	}//end testTheServiceRefusalTemplatesCarryTheirValues()
+
+	/**
+	 * The templates of the refusals services build with a value spliced in are keys in
+	 * every backend locale, translated everywhere but English, with as many values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheServiceRefusalTemplatesAreInEveryCatalogue(): void {
+		$keys  = [
+			'Cannot delete schema: %s objects are still attached.',
+			'Field not editable: %s',
+			'Invalid capacity: must be one of %s',
+			'Invalid decision: must be one of %s',
+			'The uuid of a new object is written in lower case: use "%s".',
+			'A file with name "%s" already exists for this object',
+			'Cannot remove this schema: magic table %s holds rows of a register that no longer exists, so they cannot be checked for a freeze, an archive or a lock.',
+			'The selectielijst category "%s" matches no selectielijst row.',
+			'The selectielijst category in "%s" must be text.',
+			'File is locked by %s',
+			'Only a job that has stopped can be undone. This one is %s. Cancel it first, then undo what it managed to write.',
+			'The action %s is not reversible, so this job recorded nothing to go back to. Nothing was undone.',
+			'This job is already being undone by job %s. Read that one rather than starting a second reversal over the same objects.',
+			'Only a running job can be paused. This one is %s.',
+			'Only a paused job can be resumed. This one is %s.',
+			'Only a job that has stopped can be retried. This one is %s.',
+			'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.',
+			'The action %s cannot be committed without a written reason. Nothing was modified.',
+			'The action %s refuses a selection spanning more than one schema version. This selection holds %s.',
+			'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
+			'Property not owned by the registry: %s',
+		];
+		$this->assertSame([], array_values(array_diff($keys, ErrorMessageTranslationMiddleware::TEMPLATES)));
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheServiceRefusalTemplatesAreInEveryCatalogue()
+
+	/**
+	 * The sign-in, token, consumer JWT, outside vault, credential broker, flow owner,
+	 * schema re-import, Talk and mask-form refusals services throw are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The issuer was not found',
+			'Invalid username or password',
+			'Invalid method',
+			'Invalid token',
+			'Not authorized',
+			'Invalid API key',
+			'One or more registers/schemas not found',
+			'A flow needs a signed-in owner and an active organisation; refusing to create one that belongs to nobody.',
+			'The outside vault connection has no login secret.',
+			'The outside vault connection is not configured correctly.',
+			'A personal credential cannot be read or stored without a signed-in user; pass the acting user.',
+			'The outside vault holds no value for this reference.',
+			'The outside vault refused the login.',
+			'The outside vault could not be reached.',
+			'The outside vault gave an unreadable answer.',
+			'only an organisation administrator may connect a shared account',
+			'Expired broker token',
+			'Malformed broker token',
+			'GitHub did not issue an installation token.',
+			'No token has been provided',
+			'The token algorithm is not supported',
+			'The token has no time of creation',
+			'The token has an invalid issue time',
+			'The token has expired',
+			'The token is not yet valid',
+			'Schema has no recorded import source to update from.',
+			'the credential named for re-authorisation is not manageable by this caller',
+			'No Talk conversation token was given.',
+			'Talk (spreed) is not installed, so no Talk message can be sent.',
+			'anonymisation.maskForms must map an entity type to a mask form.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The relation decision, BPMN import, provider decision, correction, archive, task form,
+	 * MCP tool, idempotency, graph transfer, survey, redaction, scheduled message, object
+	 * folder and chunked upload refusals services throw are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheNamedServiceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The relation was decided by somebody else in the meantime.',
+			'The stored object could not be read, so it was not updated.',
+			'Only the owner of this flow can change whose credentials its runs use.',
+			'The file declares no bpmn:process, so there is no flow in it.',
+			'The file is empty.',
+			'Unknown decision.',
+			'No enabled app declares this provider.',
+			'The decision could not be recorded.',
+			'A correction needs a reason. Say why the recorded value is wrong.',
+			'A correction needs at least one value to correct.',
+			'Cannot archive this object: its register and schema could not be resolved.',
+			'This task has no subject object, so its form values have nowhere to be written.',
+			'You may not add a task to this task list.',
+			'The MCP server address must be an http or https URL.',
+			'The credential for the MCP server may not be used by this flow.',
+			'The MCP server could not be reached.',
+			'The MCP server gave no answer to the call.',
+			'A create with this Idempotency-Key is still running.',
+			'This Idempotency-Key was already used for another create.',
+			'An active run already exists for this schema.',
+			'The object already belongs to that organisation',
+			'The survey this invitation asks about no longer exists.',
+			'This anonymised copy cannot be published: its redaction verdict could not be read.',
+			'No such scheduled message on this object',
+			'Only the author or a user who may update the object can cancel this message',
+			'A file or folder with that name is already here',
+			'Upload session not found',
+			'Checksum mismatch: the assembled bytes do not have the declared SHA-256',
+			'Creating a file from a URL is not available',
+			'Send either content or source, not both',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheNamedServiceRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The BPMN strict import, provider decision, graph transfer, query export, import cancel,
+	 * random sequence, repair, reindex, purpose read, connector, federation, Talk, GraphQL time
+	 * limit, provenance, engine task calendar and chunked upload refusals services throw are
+	 * keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheRemainingNamedServiceRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The file contains constructs this importer refuses, and strict was requested, so no flow was created.',
+			'A decision needs the deciding administrator.',
+			'The declaration is invalid; there is nothing to decide on.',
+			'The declaration narrows a reviewed provider and is admitted without a decision.',
+			'A transfer runs only on an approved preview: send the preview\'s digest as approval',
+			'The graph or the policies changed since the approved preview: preview again and approve the new plan',
+			'The relation walk stopped before it reached every object; a transfer of part of the graph is refused',
+			'Name the organisation the object moves to (targetOrganisation)',
+			'The result has no list to download. A download needs a query that returns a list of records.',
+			'The import was cancelled from its bulk job.',
+			'The random sequence has issued every code it has.',
+			'This repair queues extractions, and no extraction queue is available to queue them on.',
+			'The stored reindex selection names no known kind.',
+			'Only a stored register and schema can be read for a purpose.',
+			'The connector cannot record a call without its bodies, so the call is not made.',
+			'OpenConnector app is not installed or enabled.',
+			'The share could not be delivered to the other instance',
+			'Talk posting is unavailable: no server container to reach the Talk app.',
+			'The query exceeded its time limit before this part could run.',
+			'The provenance ledger is not available.',
+			'An engine task cannot be created through the object task endpoint; only OpenRegister projects engine tasks into a calendar.',
+			'This calendar entry projects an engine task and the write-back gate is unavailable, so the change was not applied.',
+			'size must be a positive whole number of bytes',
+			'sha256 must be the 64 hex digit SHA-256 of the file',
+			'A file name without a slash is required',
+			'File source must hold a url',
+			'Send the rows under \'files\'.',
+			'The match key @provenance needs a migration record with a provider and a source identifier.',
+			'Only a stored schema can be checked.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRemainingNamedServiceRefusalsAreInEveryCatalogue()
 }//end class
