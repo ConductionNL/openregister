@@ -28,6 +28,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
+ * @uses \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
  */
 class LeanListenerManifestMiddlewareTest extends TestCase {
 
