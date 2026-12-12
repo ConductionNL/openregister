@@ -252,19 +252,7 @@ class CopyObject {
 			return 'Only a single-valued reference points at the source; a copy does not take it over.';
 		}
 
-		$self = $this->selfOf(referrer: $referrer);
-
-		try {
-			$entity = $pair->objects->find(
-				id: (string) ($self['id'] ?? $referrer['id']),
-				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (Throwable) {
-			$entity = null;
-		}
-
+		$entity = $this->readReferrer(pair: $pair, referrer: $referrer);
 		if ($entity === null) {
 			return 'You may not read this object.';
 		}
@@ -303,6 +291,28 @@ class CopyObject {
 
 		return null;
 	}//end addBeside()
+
+	/**
+	 * The referring object, read under the caller's rights; null when they may not read it.
+	 *
+	 * @param ObjectCopyLinks      $pair     The object service.
+	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function readReferrer(ObjectCopyLinks $pair, array $referrer): ?ObjectEntity {
+		$self = $this->selfOf(referrer: $referrer);
+		try {
+			return $pair->objects->find(
+				id: (string) ($self['id'] ?? $referrer['id']),
+				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
+				_rbac: true,
+				_multitenancy: true
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end readReferrer()
 
 	/**
 	 * The `@self` metadata of a referring object, empty when it has none.
