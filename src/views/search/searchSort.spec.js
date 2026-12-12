@@ -29,7 +29,7 @@ describe('headerSortOf', () => {
 	})
 
 	it('has no sorted column without an _order', () => {
-		for (const params of [{}, null, { _order: null }, { _order: 'not json' }, { _order: [] }, { _order: {} }]) {
+		for (const params of [{}, null, { _order: null }, { _order: 'not json' }, { _order: [] }, { _order: {} }, { _order: '"title"' }, { _order: '[1]' }, { _order: 'null' }]) {
 			expect(headerSortOf(params)).toEqual({ sortKey: null, sortOrder: 'asc' })
 		}
 	})

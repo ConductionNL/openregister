@@ -54,10 +54,8 @@ function listScope(pinia, options) {
  */
 export function knownTypeSlugs(pinia, registerId, schemaId) {
 	return slugsOfPair(
-		useRegisterStore(pinia).registerItem,
-		useSchemaStore(pinia).schemaItem,
-		registerId,
-		schemaId,
+		{ register: useRegisterStore(pinia).registerItem, schema: useSchemaStore(pinia).schemaItem },
+		{ register: registerId, schema: schemaId },
 	)
 }
 
@@ -214,7 +212,8 @@ function openregisterObjectPlugin() {
 				if (!pinia) return { response: null, data: {} }
 				const { registerId, schemaId } = listScope(pinia, options)
 				const type = `${registerId}-${schemaId}`
-				ensureTypeWithSlugs(this, type, schemaId, registerId, knownTypeSlugs(pinia, registerId, schemaId))
+				const slugs = knownTypeSlugs(pinia, registerId, schemaId)
+				ensureTypeWithSlugs(this, { type, register: registerId, schema: schemaId, slugs })
 				const results = await this.fetchCollection(
 					type,
 					listParams(this.filters, options),

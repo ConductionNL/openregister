@@ -42,6 +42,45 @@ import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
 import l10nMethods from '../../composables/l10nMethods.js'
 
 /**
+ * The element the menu mounts into: the menu replaces the stand-in's box
+ * inside the same parent (the table cell), so its trigger is looked up there
+ * once it mounts.
+ *
+ * @param {Event} [event] The pointerenter, focus or click event on the stand-in.
+ * @return {Element|null} The stand-in box's parent, or null without one.
+ * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ */
+function menuHostOf(event) {
+	return event?.currentTarget?.parentElement?.parentElement ?? null
+}
+
+/**
+ * The real menu's trigger inside the host.
+ *
+ * @param {Element} host The element the menu mounted into.
+ * @return {HTMLElement|null} The menu toggle, else the first button, else null.
+ * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ */
+function menuTriggerIn(host) {
+	return host.querySelector('.action-item__menutoggle') ?? host.querySelector('button')
+}
+
+/**
+ * Hand the stand-in's focus to the real trigger; an activation opens the menu first.
+ *
+ * @param {HTMLElement} trigger The real menu's trigger.
+ * @param {string} mode 'focus' or 'open'.
+ * @return {void}
+ * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ */
+function activateTrigger(trigger, mode) {
+	if (mode === 'open') {
+		trigger.click()
+	}
+	trigger.focus()
+}
+
+/**
  * The three-dots menu of a card or a table row.
  *
  * The plain dots menu (a table row's) mounts on demand: until it is pointed
@@ -133,22 +172,16 @@ export default {
 			if (this.menuMounted) {
 				return
 			}
-			// The menu replaces the stand-in's box inside the same parent (the
-			// table cell), so its trigger is looked up there once it mounts.
-			const host = event?.currentTarget?.parentElement?.parentElement ?? null
+			const host = menuHostOf(event)
 			this.menuMounted = true
 			if (!mode || !host) {
 				return
 			}
 			await this.$nextTick()
-			const trigger = host.querySelector('.action-item__menutoggle') ?? host.querySelector('button')
-			if (!trigger) {
-				return
+			const trigger = menuTriggerIn(host)
+			if (trigger) {
+				activateTrigger(trigger, mode)
 			}
-			if (mode === 'open') {
-				trigger.click()
-			}
-			trigger.focus()
 		},
 	},
 }
