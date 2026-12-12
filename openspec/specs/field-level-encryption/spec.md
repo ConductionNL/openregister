@@ -151,7 +151,6 @@ nothing to the caller.
   flagged encrypted string property
 - **THEN** the encrypted property is not included in the full-text `LIKE`
   scan conditions
-- @e2e exclude a browser cannot tell a skipped column from a ciphertext that does not match; asserted by MagicSearchHandlerSearchLeafGoldenTest::testSearchSqlMatchesGolden (the encrypted 'secret' column is absent from the LIKE scan)
 
 ### Requirement: Existing plaintext values can be migrated to encrypted
 
@@ -208,15 +207,12 @@ field encryption, key rotation only.
 - **GIVEN** objects whose `bsn` is a v1 envelope under the instance secret
 - **WHEN** an operator runs `occ openregister:encryption:rotate-key --new-key`
 - **THEN** every `bsn` value is a v2 envelope naming the new key and decrypts to the same plaintext
-- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}
 
 #### Scenario: A value not yet re-wrapped still opens
 - **GIVEN** a rotated key ring and a value still under the previous key
 - **WHEN** an authorised reader reads it
 - **THEN** it decrypts with the key its envelope names
-- @e2e exclude {asserted in tests/Unit/Service/FieldEncryptionKeyRotationTest.php}
 
 #### Scenario: Running the rotation again changes nothing
 - **WHEN** the rotation runs again without `--new-key` after a complete run
 - **THEN** it reports zero re-wrapped values
-- @e2e exclude {asserted in tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php}

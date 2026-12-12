@@ -278,6 +278,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 */
 	public function testDepartingWhenNotPresentStillAnswersWhoIsLeft(): void {
 		$this->signedIn();
+		$this->objectIsReadable();
 		$this->presence->method('depart')->willReturn(false);
 		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
 
@@ -286,6 +287,26 @@ class ObjectsControllerPresenceTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame([['userId' => 'bob']], $response->getData()['present']);
 	}//end testDepartingWhenNotPresentStillAnswersWhoIsLeft()
+
+	/**
+	 * Departing from an object the caller cannot read still removes the
+	 * caller's own entry, but names nobody: who else has an object open is
+	 * only told to someone who may read it.
+	 *
+	 * @return void
+	 */
+	public function testDepartingFromAnObjectTheCallerCannotReadNamesNobody(): void {
+		$this->signedIn();
+		$this->objectIsUnreadable();
+		$this->presence->expects($this->once())->method('depart')->with(self::CALLER, 'uuid-123')->willReturn(true);
+		$this->presence->expects($this->never())->method('present');
+		$this->pusher->expects($this->never())->method('pushPresence');
+
+		$response = $this->controller->presenceDepart('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([], $response->getData()['present']);
+	}//end testDepartingFromAnObjectTheCallerCannotReadNamesNobody()
 
 	/**
 	 * The list answers everybody except the caller: a reader asking who else
@@ -315,6 +336,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 */
 	public function testABeaconPostMarkedDeleteDeparts(): void {
 		$this->signedIn();
+		$this->objectIsReadable();
 		$this->request->method('getParam')->willReturnMap([['_method', null, 'DELETE']]);
 		$this->presence->expects($this->once())
 			->method('depart')
