@@ -6,3 +6,4 @@
 - 2026-12-12T12:33:35Z START search-probes-across-requests branch perf/search-probes-across-requests (2fa823ce)
 - 2026-12-12T12:33:35Z START root-hidden-parents-once branch perf/root-hidden-parents-once (54b623be)
 - 2026-12-12T12:33:35Z perf-read-n1: check:strict running on branch 1 and on a local merge of all ten branches; PRs open once it reports
+- 2026-12-12T13:02:39Z perf-read-n1 run 2 resumes run 1 (same lane holder; previous run silent since 12:35Z): verify, merge main, open PRs for the 11 pushed branches
