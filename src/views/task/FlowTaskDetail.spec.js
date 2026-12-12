@@ -328,6 +328,45 @@ describe('FlowTaskDetail verbs', () => {
 		expect(wrapper.vm.outcomeId(null)).toBe('')
 		expect(wrapper.vm.completeLabel({ id: 'done' })).toBe('Complete')
 	})
+
+	it('takes the first outcome field that is set, an empty id included', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+
+		expect(wrapper.vm.outcomeId({ id: null, value: 'v', label: 'l' })).toBe('v')
+		expect(wrapper.vm.outcomeId({ id: '', value: 'v' })).toBe('')
+		expect(wrapper.vm.outcomeId({ id: 0, label: 'l' })).toBe('0')
+		expect(wrapper.vm.outcomeId('approved')).toBe('approved')
+		expect(wrapper.vm.outcomeId(undefined)).toBe('')
+	})
+
+	it('offers complete to the assignee by uid only when the row says nothing', async () => {
+		const mine = await pageWith({ uuid: 'x', assignee: 'alice' })
+		expect(mine.vm.canComplete).toBe(true)
+
+		const theirs = await pageWith({ uuid: 'x', assignee: 'bob' })
+		expect(theirs.vm.canComplete).toBe(false)
+
+		getCurrentUser.mockReturnValue(null)
+		const anonymous = await pageWith({ uuid: 'x', assignee: '' })
+		expect(anonymous.vm.canComplete).toBe(false)
+
+		const allowed = await pageWith({ uuid: 'x', assignee: 'bob', can: ['complete'] })
+		expect(allowed.vm.canComplete).toBe(true)
+	})
+
+	it('sends nothing without a task uuid', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+		wrapper.vm.task = { ...wrapper.vm.task, uuid: '' }
+		axios.post.mockClear()
+		axios.patch.mockClear()
+
+		await wrapper.vm.postVerb('claim', {})
+		await wrapper.vm.checkItem({ id: 'a' }, true)
+
+		expect(axios.post).not.toHaveBeenCalled()
+		expect(axios.patch).not.toHaveBeenCalled()
+		expect(wrapper.vm.acting).toBe(false)
+	})
 })
 
 describe('FlowTaskDetail comment', () => {
