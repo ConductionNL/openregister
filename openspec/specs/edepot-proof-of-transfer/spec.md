@@ -22,14 +22,12 @@ partially failed, failed) MUST be written through the audited object write path.
 
 #### Scenario: A created list is retrievable
 
-@e2e exclude durable index/show — covered by PHPUnit TransferControllerTest (index/show) + TransferRecordServiceTest::testSaveAndLoadTransferList + the Newman transfer#index/show cases
 
 - **WHEN** the transfer eligibility scan (or an archivist) creates a transfer list
 - **THEN** `transfer#index` lists it and `transfer#show` returns its persisted state, including after a service restart
 
 #### Scenario: Status history is audited
 
-@e2e exclude audited write path — persistence rides ObjectService (audited by construction); status-machine persistence covered by TransferListServiceTest + TransferRecordServiceTest
 
 - **WHEN** a list moves through review → approved → in-progress → completed
 - **THEN** each transition is a persisted, audited write on the transfer-list object
@@ -61,14 +59,12 @@ the proof record).
 
 #### Scenario: Proof records cannot be altered
 
-@e2e exclude write-once refusal — enforced by the `edepotTransferProof` schema `immutable` flag + TransferRecordService write-once guard (TransferRecordServiceTest::testProofIsWriteOnce); destruction-independence + edit-refusal shown in the @e2e flow
 
 - **WHEN** any caller attempts to modify a proof-of-transfer record
 - **THEN** the write is refused; corrections happen only as new audited annotations, never in-place edits
 
 #### Scenario: Failed transfers produce no proof
 
-@e2e exclude no-proof-on-failure — processResults creates a proof only in the accepted branch (covered by the EdepotTransferService confirmed-branch proof creation; failures append to attempts[] only)
 
 - **WHEN** an object's transfer fails or remains unconfirmed
 - **THEN** no proof-of-transfer record is created for it (failures live in the attempt history, not in proofs)
