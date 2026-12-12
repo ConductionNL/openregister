@@ -521,6 +521,20 @@ class ExternalIntegrationRouterTest extends TestCase {
 		$this->assertSame('missing', $report['authStatus']);
 	}//end testMissingSourceRaisesSourceMissing()
 
+	public function testABlankSourceIdIsMissingWithoutALookup(): void {
+		$router = $this->routerOn($this->objectService(['integriq/' => $this->sourceEntity(['slug' => ''])]), new ExplodingCallService());
+
+		try {
+			$router->call(new FakeExternalProvider(source: ''), new UpstreamRequest(method: 'GET', path: 'zoeken', options: []));
+			$this->fail('Expected ProviderUnavailableException');
+		} catch (ProviderUnavailableException $e) {
+			$this->assertSame(ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING, $e->getCause());
+			$this->assertNull($e->getPrevious());
+		}
+
+		$this->assertSame([], $this->finds, 'a blank source id is not looked up');
+	}//end testABlankSourceIdIsMissingWithoutALookup()
+
 	public function testUnreadableSourceRaisesSourceMissing(): void {
 		$failure = new \RuntimeException('database gone');
 		$router = $this->routerOn($this->objectService([], $failure), new ExplodingCallService());

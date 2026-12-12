@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
  * @uses \OCA\OpenRegister\Service\Configuration\GitLabProjectRef
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
  */
 class ConfigurationControllerImportGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/configuration-import-golden.json';

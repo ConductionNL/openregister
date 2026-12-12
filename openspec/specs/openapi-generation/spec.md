@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend OpenAPI generation — covered by PHPUnit
 Auto-generate OpenAPI 3.1.0 specifications from register and schema definitions stored in OpenRegister, producing complete API documentation that covers every CRUD endpoint, query parameter, authentication scheme, and response model. The generated spec MUST be downloadable in JSON and YAML formats, serveable via an interactive Swagger UI, and MUST regenerate automatically when schemas change so that documentation never drifts from the live API surface. The generation pipeline MUST also support NL API Design Rules compliance markers for Dutch government API interoperability.
 
 **Source**: Gap identified in cross-platform analysis; developer experience improvement. Competitors Strapi (`@strapi/openapi`) and Directus both auto-generate OpenAPI specs from their data models. NocoDB exposes a Swagger endpoint per base.
@@ -17,6 +16,7 @@ Auto-generate OpenAPI 3.1.0 specifications from register and schema definitions 
 Each register MUST have an automatically generated OpenAPI 3.1.0 specification reflecting all schemas belonging to that register, their properties, and all available CRUD operations. The generation MUST be driven by `OasService::createOas()` reading from `RegisterMapper` and `SchemaMapper`, using `BaseOas.json` as the foundation template.
 
 #### Scenario: Generate OpenAPI spec for a single register
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `zaken` (id=1) exists with schemas `meldingen` and `vergunningen`
 - **WHEN** `GET /api/registers/1/oas` is requested
 - **THEN** the response MUST return a valid OpenAPI 3.1.0 JSON document containing:
@@ -29,17 +29,20 @@ Each register MUST have an automatically generated OpenAPI 3.1.0 specification r
   - Schema definitions under `components.schemas` derived from each schema's property definitions
 
 #### Scenario: Generate combined OpenAPI spec for all registers
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** registers `zaken` and `burgerzaken` both exist with schemas
 - **WHEN** `GET /api/registers/oas` is requested (no register ID)
 - **THEN** the response MUST return a single OpenAPI document covering all registers
 - **AND** `operationId` values MUST be prefixed with the PascalCase register title (e.g., `ZakenGetAllMeldingen`, `BurgerzakenGetAllAdressen`) to ensure uniqueness across registers
 
 #### Scenario: Register without schemas produces minimal valid spec
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `leeg` exists but has zero schemas assigned
 - **WHEN** `GET /api/registers/{leeg-id}/oas` is requested
 - **THEN** the response MUST be a valid OpenAPI 3.1.0 document with empty `paths: {}` and only the base `components.schemas` (Error, PaginatedResponse, _self)
 
 #### Scenario: Schema with empty title is excluded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema exists with `title = ""` or `title = null`
 - **WHEN** OAS is generated
 - **THEN** that schema MUST be silently skipped (no paths, no component definition, no tag)
@@ -48,6 +51,7 @@ Each register MUST have an automatically generated OpenAPI 3.1.0 specification r
 Every property defined in an OpenRegister schema MUST be translated to a valid OpenAPI 3.1.0 schema definition. The mapping MUST handle all JSON Schema types, format annotations, enumerations, composition keywords, and nested structures. Property sanitization is performed by `OasService::sanitizePropertyDefinition()`.
 
 #### Scenario: Basic property type mapping
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` with properties:
   - `title` (type: string, required: true)
   - `count` (type: integer)
@@ -64,22 +68,26 @@ Every property defined in an OpenRegister schema MUST be translated to a valid O
   - `score`: `{type: "number"}`
 
 #### Scenario: Properties with format, enum, and constraints
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property `email` with `{type: "string", format: "email", maxLength: 255}`
 - **AND** a property `status` with `{type: "string", enum: ["open", "closed", "pending"]}`
 - **THEN** the OpenAPI output MUST preserve `format`, `enum`, `maxLength`, `minLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `uniqueItems`, `default`, `const`, `example`
 
 #### Scenario: Non-array property without type gets default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property definition that is not an array (e.g., a plain string value)
 - **WHEN** OAS is generated
 - **THEN** the property MUST be rendered as `{type: "string", description: "Property value"}`
 
 #### Scenario: Internal fields are stripped from output
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property definition containing internal keys: `objectConfiguration`, `inversedBy`, `authorization`, `defaultBehavior`, `cascadeDelete`
 - **WHEN** OAS is generated
 - **THEN** only standard OpenAPI schema keywords (type, format, description, enum, $ref, allOf, etc.) MUST appear in the output
 - **AND** all internal/non-OAS keys MUST be removed by the allowed-keywords whitelist
 
 #### Scenario: System properties _self and id are injected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any schema
 - **WHEN** OAS is generated
 - **THEN** the component schema MUST include:
@@ -90,6 +98,7 @@ Every property defined in an OpenRegister schema MUST be translated to a valid O
 Every API endpoint for each register/schema combination MUST be documented with correct HTTP methods, path parameters, query parameters, request bodies, and response schemas. Endpoint generation is handled by `OasService::addCrudPaths()`.
 
 #### Scenario: Collection endpoint (GET list)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` in register `zaken`
 - **THEN** the OpenAPI spec MUST document `GET /objects/zaken/meldingen` with:
   - Query parameters: `_extend`, `_filter`, `_unset`, `_search` (collection-specific), plus dynamic filter parameters for each schema property (e.g., `title`, `status`, `count`)
@@ -98,6 +107,7 @@ Every API endpoint for each register/schema combination MUST be documented with 
   - Response 403: Error for RBAC authorization failures (added by `applyRbacToOperation()`)
 
 #### Scenario: Single resource endpoint (GET by ID)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen`
 - **THEN** the OpenAPI spec MUST document `GET /objects/zaken/meldingen/{id}` with:
   - Path parameter `id` (string, format: uuid, required: true)
@@ -106,6 +116,7 @@ Every API endpoint for each register/schema combination MUST be documented with 
   - Response 404: Error schema
 
 #### Scenario: Create endpoint (POST)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen`
 - **THEN** the OpenAPI spec MUST document `POST /objects/zaken/meldingen` with:
   - Request body: `application/json` referencing the schema component
@@ -114,6 +125,7 @@ Every API endpoint for each register/schema combination MUST be documented with 
   - Response 403: RBAC authorization failure
 
 #### Scenario: Update endpoint (PUT)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen`
 - **THEN** the OpenAPI spec MUST document `PUT /objects/zaken/meldingen/{id}` with:
   - Path parameter `id` (string, format: uuid)
@@ -123,6 +135,7 @@ Every API endpoint for each register/schema combination MUST be documented with 
   - Response 403: RBAC authorization failure
 
 #### Scenario: Delete endpoint (DELETE)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen`
 - **THEN** the OpenAPI spec MUST document `DELETE /objects/zaken/meldingen/{id}` with:
   - Path parameter `id` (string, format: uuid)
@@ -134,11 +147,13 @@ Every API endpoint for each register/schema combination MUST be documented with 
 The generated spec MUST describe all supported authentication methods and dynamically map Nextcloud group-based RBAC rules to OAuth2 scopes. Implementation: `OasService::extractSchemaGroups()`, `extractGroupFromRule()`, `applyRbacToOperation()`.
 
 #### Scenario: Security schemes from BaseOas.json
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **THEN** the OpenAPI spec MUST include `components.securitySchemes` with:
   - `basicAuth`: `{type: "http", scheme: "basic"}` for Nextcloud username/password
   - `oauth2`: authorization code flow with `authorizationUrl: "/apps/oauth2/authorize"`, `tokenUrl: "/apps/oauth2/api/v1/token"`, and dynamically populated scopes
 
 #### Scenario: RBAC groups mapped to OAuth2 scopes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` with authorization rules: `{create: ["medewerkers"], read: ["public"], update: ["medewerkers"], delete: ["admin"]}`
 - **WHEN** OAS is generated
 - **THEN** `components.securitySchemes.oauth2.flows.authorizationCode.scopes` MUST include:
@@ -147,12 +162,14 @@ The generated spec MUST describe all supported authentication methods and dynami
   - `public`: `"Public (unauthenticated) access"`
 
 #### Scenario: RBAC info appended to operation descriptions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` with `create` restricted to group `medewerkers`
 - **WHEN** the POST operation is generated
 - **THEN** the operation description MUST end with `**Required scopes:** \`admin\`, \`medewerkers\``
 - **AND** a 403 response MUST be added with description `"Forbidden -- user does not have the required group membership for this action"`
 
 #### Scenario: Property-level authorization groups are extracted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema property `bsn` with `authorization: {read: ["medewerkers"], update: ["admin"]}`
 - **WHEN** OAS scopes are generated
 - **THEN** the `medewerkers` and `admin` groups from property-level rules MUST be merged into the global scope list
@@ -161,6 +178,7 @@ The generated spec MUST describe all supported authentication methods and dynami
 Each endpoint MUST include example request and response payloads to help developers understand the expected data structures. Examples SHOULD be generated from existing object data when available, falling back to synthetic examples derived from schema property definitions.
 
 #### Scenario: Example for create endpoint
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` with properties: `title` (string, required), `description` (string), `status` (string, enum: ["open", "closed"])
 - **WHEN** OAS is generated
 - **THEN** the POST request body MUST include an `example` value like:
@@ -170,12 +188,14 @@ Each endpoint MUST include example request and response payloads to help develop
 - **AND** the 201 response MUST include an example with `_self` metadata (uuid, created, updated) populated
 
 #### Scenario: Example from existing objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has 5 existing objects in the register
 - **WHEN** OAS is generated with example generation enabled
 - **THEN** the system SHOULD use field values from the first existing object as examples
 - **AND** sensitive fields (marked `writeOnly` or with restricted RBAC) MUST be masked or omitted from examples
 
 #### Scenario: Array and nested object examples
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property `tags` with type `array` and items of type `string`
 - **AND** a property `address` with type `object` and sub-properties `street`, `city`, `zipcode`
 - **THEN** the example MUST include realistic nested values: `tags: ["urgent", "geluid"]`, `address: {street: "Keizersgracht 1", city: "Amsterdam", zipcode: "1015AA"}`
@@ -207,17 +227,20 @@ An interactive API explorer MUST be available for each register, allowing develo
 The generated specification MUST be available in both JSON and YAML formats to support different toolchains (Swagger Codegen, OpenAPI Generator, Postman, Insomnia).
 
 #### Scenario: Download as JSON (default)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GET /api/registers/{id}/oas` or `GET /api/registers/{id}/oas?format=json`
 - **THEN** the response MUST have `Content-Type: application/json`
 - **AND** the body MUST be valid JSON conforming to OpenAPI 3.1.0
 
 #### Scenario: Download as YAML
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GET /api/registers/{id}/oas?format=yaml`
 - **THEN** the response MUST have `Content-Type: application/x-yaml`
 - **AND** the body MUST be valid YAML conforming to OpenAPI 3.1.0
 - **AND** the YAML output MUST be semantically identical to the JSON output
 
 #### Scenario: Content negotiation via Accept header
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GET /api/registers/{id}/oas` with header `Accept: application/x-yaml`
 - **THEN** the response MUST be in YAML format
 - **AND** if `Accept: application/json` or no Accept header, the response MUST be JSON
@@ -226,17 +249,20 @@ The generated specification MUST be available in both JSON and YAML formats to s
 Spec versions MUST track schema changes to enable API change detection, backwards-compatibility analysis, and changelog generation. The version MUST be derived from the register's version field and schema modification timestamps.
 
 #### Scenario: Spec version reflects register version
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` has `version = "2.1.0"`
 - **WHEN** OAS is generated
 - **THEN** `info.version` MUST be `"2.1.0"`
 
 #### Scenario: Schema change detection via hash
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the OAS spec was generated with a content hash `abc123`
 - **WHEN** a property is added to schema `meldingen`
 - **THEN** the next OAS generation MUST produce a different content hash
 - **AND** the response SHOULD include an `x-spec-hash` extension field for change detection
 
 #### Scenario: ETag-based caching for spec consumers
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a client requests `GET /api/registers/{id}/oas`
 - **WHEN** the spec has not changed since the last request
 - **THEN** the response SHOULD include an `ETag` header derived from the spec content hash
@@ -246,16 +272,19 @@ Spec versions MUST track schema changes to enable API change detection, backward
 The generated OpenAPI specification MUST always reflect the current state of register and schema definitions. There SHALL be no stale cache serving outdated specs after schema modifications.
 
 #### Scenario: New property added to schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has properties `title` and `status`
 - **WHEN** an admin adds property `priority` (type: string, enum: ["low", "medium", "high"])
 - **THEN** the next `GET /api/registers/{id}/oas` MUST include `priority` in the component schema AND as a query filter parameter on the collection endpoint
 
 #### Scenario: Schema added to register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` has schema `meldingen`
 - **WHEN** schema `klachten` is added to the register
 - **THEN** the next OAS generation MUST include full CRUD paths for `klachten` and a new component schema definition
 
 #### Scenario: Schema removed from register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaken` has schemas `meldingen` and `klachten`
 - **WHEN** `klachten` is removed from the register
 - **THEN** the next OAS generation MUST NOT include paths or component schemas for `klachten`
@@ -264,12 +293,14 @@ The generated OpenAPI specification MUST always reflect the current state of reg
 The `servers[0].url` field MUST be an absolute URL pointing to the actual Nextcloud instance, not a relative path. This is generated by `IURLGenerator::getAbsoluteURL()`.
 
 #### Scenario: Server URL uses instance base URL
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the Nextcloud instance is running at `https://gemeente.example.nl`
 - **WHEN** OAS is generated
 - **THEN** `servers[0].url` MUST be `https://gemeente.example.nl/apps/openregister/api`
 - **AND** `servers[0].description` MUST be `"OpenRegister API Server"`
 
 #### Scenario: Local development URL
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the Nextcloud instance is running at `http://localhost:8080`
 - **WHEN** OAS is generated
 - **THEN** `servers[0].url` MUST be `http://localhost:8080/apps/openregister/api`
@@ -278,6 +309,7 @@ The `servers[0].url` field MUST be an absolute URL pointing to the actual Nextcl
 For Dutch government deployments, the generated OpenAPI spec MUST include extension fields that mark compliance with the NL API Design Rules (API Designrules, formerly known as the "NLGov API Design Rules" from Forum Standaardisatie).
 
 #### Scenario: NLGov extension markers present
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** OAS is generated for a register with NLGov compliance enabled
 - **THEN** the spec MUST include `x-nl-api-design-rules` extension at the root level
 - **AND** it MUST declare compliance with applicable rules:
@@ -290,10 +322,12 @@ For Dutch government deployments, the generated OpenAPI spec MUST include extens
   - `API-51`: Publish OAS at a standard location
 
 #### Scenario: Pagination follows NL API Design Rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a collection endpoint for schema `meldingen`
 - **THEN** the paginated response MUST document `page`, `pages`, `total`, `limit`, `offset` fields conforming to the `API-42` pagination rule
 
 #### Scenario: Error responses follow NL API problem details
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an error response (400, 404, 403)
 - **THEN** the error schema SHOULD include `type`, `title`, `status`, `detail`, `instance` per RFC 7807 / `API-46`
 
@@ -301,18 +335,21 @@ For Dutch government deployments, the generated OpenAPI spec MUST include extens
 When generating a combined spec for multiple registers, operations MUST be uniquely identifiable and grouped logically. Implemented via `$useRegisterPrefix` and `pascalCase()` prefixing in `OasService::createOas()`.
 
 #### Scenario: Two registers with same-named schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `zaken` has schema `documenten` AND register `archief` has schema `documenten`
 - **WHEN** combined OAS is generated via `GET /api/registers/oas`
 - **THEN** operationIds MUST be unique: `ZakenGetAllDocumenten` vs `ArchiefGetAllDocumenten`
 - **AND** paths MUST be unique: `/objects/zaken/documenten` vs `/objects/archief/documenten`
 
 #### Scenario: Tags are defined for every schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register with schemas `Meldingen` and `Vergunningen`
 - **WHEN** OAS is generated
 - **THEN** the top-level `tags` array MUST contain entries with `name` matching each schema title
 - **AND** each tag MUST have a `description` (from schema description or auto-generated)
 
 #### Scenario: Shared schemas across registers are deduplicated in components
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** registers `zaken` and `burgerzaken` both reference schema ID 5
 - **WHEN** combined OAS is generated
 - **THEN** `components.schemas` MUST contain exactly one definition for schema 5 (not duplicated)
@@ -321,12 +358,14 @@ When generating a combined spec for multiple registers, operations MUST be uniqu
 The system MUST support extended endpoints (audit-trails, files, lock/unlock) controlled by the `INCLUDED_EXTENDED_ENDPOINTS` constant in `OasService`. Only whitelisted endpoints SHALL appear in the generated spec.
 
 #### Scenario: No extended endpoints by default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `INCLUDED_EXTENDED_ENDPOINTS` is an empty array (current default)
 - **WHEN** OAS is generated
 - **THEN** only standard CRUD paths (`GET`, `POST`, `PUT`, `DELETE`) SHALL appear
 - **AND** audit-trail, file, lock, and unlock endpoints SHALL NOT be present
 
 #### Scenario: Audit trail endpoint whitelisted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `INCLUDED_EXTENDED_ENDPOINTS` contains `"audit-trails"`
 - **WHEN** OAS is generated
 - **THEN** `GET /objects/{register}/{schema}/{id}/audit-trails` MUST appear with:
@@ -334,6 +373,7 @@ The system MUST support extended endpoints (audit-trails, files, lock/unlock) co
   - Response 404: not found
 
 #### Scenario: File endpoints whitelisted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `INCLUDED_EXTENDED_ENDPOINTS` contains `"files"`
 - **WHEN** OAS is generated
 - **THEN** `GET /objects/{register}/{schema}/{id}/files` and `POST /objects/{register}/{schema}/{id}/files` MUST appear
@@ -343,22 +383,26 @@ The system MUST support extended endpoints (audit-trails, files, lock/unlock) co
 Schema component names MUST match the pattern `^[a-zA-Z0-9._-]+$`. The sanitization is performed by `OasService::sanitizeSchemaName()`.
 
 #### Scenario: Schema with spaces in title
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with title `"Module Versie"`
 - **WHEN** OAS is generated
 - **THEN** the component name MUST be `"Module_Versie"` (spaces replaced with underscores)
 - **AND** all `$ref` references MUST use `#/components/schemas/Module_Versie`
 
 #### Scenario: Schema with special characters
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with title `"Zaak (type 2) #1"`
 - **WHEN** OAS is generated
 - **THEN** invalid characters MUST be replaced: `"Zaak_type_2_1"`
 
 #### Scenario: Schema title starting with number
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with title `"123test"`
 - **WHEN** OAS is generated
 - **THEN** the component name MUST be prefixed: `"Schema_123test"`
 
 #### Scenario: Bare $ref values are normalized
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a property definition with `"$ref": "vestiging"` (bare name, not a full path)
 - **WHEN** `sanitizePropertyDefinition()` processes it
 - **THEN** the `$ref` MUST be normalized to `"#/components/schemas/vestiging"`
@@ -367,22 +411,26 @@ Schema component names MUST match the pattern `^[a-zA-Z0-9._-]+$`. The sanitizat
 The system MUST ensure that composition keywords (`allOf`, `anyOf`, `oneOf`) are valid OpenAPI constructs. Empty arrays, invalid items, and empty `$ref` strings MUST be removed or corrected.
 
 #### Scenario: Empty allOf array is removed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property with `"allOf": []`
 - **WHEN** OAS is generated
 - **THEN** the `allOf` key MUST NOT appear in the output
 
 #### Scenario: Invalid allOf items are filtered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property with `"allOf": [{"$ref": ""}, {"type": "object", "properties": {"name": {"type": "string"}}}]`
 - **WHEN** OAS is generated
 - **THEN** the empty `$ref` item MUST be removed
 - **AND** the valid `type: object` item MUST be preserved
 
 #### Scenario: Boolean required field is stripped
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property with `"required": true` (boolean instead of array)
 - **WHEN** OAS is generated
 - **THEN** the `required` field MUST be removed (OpenAPI requires `required` to be an array of property names at the object level)
 
 #### Scenario: Invalid type is corrected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a property with `"type": "datetime"` (not a valid OpenAPI type)
 - **WHEN** OAS is generated
 - **THEN** the type MUST be corrected to `"string"`
@@ -391,11 +439,13 @@ The system MUST ensure that composition keywords (`allOf`, `anyOf`, `oneOf`) are
 The generated OpenAPI spec MUST support internationalized descriptions for endpoints, parameters, and schema properties to serve multilingual developer communities (minimum: Dutch and English).
 
 #### Scenario: Default language is English
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** no language preference is specified
 - **WHEN** OAS is generated
 - **THEN** all summaries, descriptions, and parameter descriptions MUST be in English
 
 #### Scenario: Dutch language requested
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `GET /api/registers/{id}/oas?lang=nl` or `Accept-Language: nl`
 - **WHEN** OAS is generated
 - **THEN** all auto-generated descriptions MUST be in Dutch:
@@ -403,6 +453,7 @@ The generated OpenAPI spec MUST support internationalized descriptions for endpo
   - `"Maak een nieuw {schema} object aan"` instead of `"Create a new {schema} object"`
 
 #### Scenario: Schema-defined descriptions preserved as-is
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `description: "Register voor het opslaan van meldingen"`
 - **WHEN** OAS is generated in any language
 - **THEN** the schema's own description MUST be preserved verbatim (not translated)
@@ -442,23 +493,27 @@ id and MUST respect the same RBAC + multi-tenancy filters as the underlying
 mapper/service.
 
 #### Scenario: Download a schema as JSON
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema with a known id
 - **WHEN** `GET /api/schemas/{id}/download` is called
 - **THEN** the response MUST return HTTP 200 with the schema's JSON document
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
 
 #### Scenario: Explore discovers undeclared properties
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
 - **WHEN** `GET /api/schemas/{id}/explore` is called
 - **THEN** the response MUST list the discovered properties
 - **AND** `POST /api/schemas/{id}/update-from-exploration` MUST be able to apply selected discovered properties onto the schema
 
 #### Scenario: Related returns incoming and outgoing references
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema A is `$ref`-referenced by schema B and itself references schema C
 - **WHEN** `GET /api/schemas/{idA}/related` is called
 - **THEN** the response MUST include B under `incoming` and C under `outgoing` with a `total` count
 
 #### Scenario: Dry-run test does not persist
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an endpoint or mapping with a known id
 - **WHEN** its `test` endpoint is called with sample input
 - **THEN** the response MUST return the execution result
@@ -477,6 +532,7 @@ This requirement covers ONLY the resource-CRUD verbs; resource-specific operatio
 capability specs.
 
 #### Scenario: List a meta-entity collection
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** any of the eight registry meta-entity resources (e.g. `sources`)
 - **WHEN** `GET /api/sources` is called
 - **THEN** the response MUST return HTTP 200 with a JSON body containing a `results` array of the matching entities
@@ -484,18 +540,21 @@ capability specs.
 - **AND** when `_page` and `_limit` are both provided, the offset MUST be computed as `(_page - 1) * _limit`
 
 #### Scenario: Collection responses MAY include a total count
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a resource whose controller exposes a count (e.g. `consumers`, `webhooks`-style controllers, `views`)
 - **WHEN** the collection endpoint is called
 - **THEN** the response MAY include a `total` field alongside `results`
 - **AND** controllers that do not compute a count (e.g. `sources`) MUST still return a `results` array
 
 #### Scenario: Fetch a single meta-entity by ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a source with ID `5` exists
 - **WHEN** `GET /api/sources/5` is called
 - **THEN** the response MUST return HTTP 200 with the entity's JSON serialization
 - **AND** if no entity matches the ID, the response MUST return HTTP 404 with an `{ "error": ... }` body (mapped from `DoesNotExistException`)
 
 #### Scenario: Create a new meta-entity
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a POST body of entity properties
 - **WHEN** `POST /api/{resource}` is called
 - **THEN** the controller MUST strip framework-injected and internal params (keys starting with `_`, and any supplied `id`) before persisting
@@ -503,6 +562,7 @@ capability specs.
 - **AND** the response MUST return the persisted entity (HTTP 201 where the controller sets it explicitly, e.g. `ConsumersController`, otherwise HTTP 200)
 
 #### Scenario: Update a meta-entity (PUT)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a source with ID `5` exists
 - **WHEN** `PUT /api/sources/5` is called with updated properties
 - **THEN** the controller MUST strip internal `_`-prefixed params and immutable fields (`id`, and where applicable `organisation`, `owner`, `created`) from the body
@@ -510,11 +570,13 @@ capability specs.
 - **AND** updating a non-existent ID MUST return HTTP 404 for controllers that catch `DoesNotExistException`
 
 #### Scenario: Patch delegates to update
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** any registry meta-entity controller
 - **WHEN** `PATCH /api/{resource}/{id}` is called
 - **THEN** the `patch()` method MUST delegate to `update($id)` (partial update via the same mapper write path)
 
 #### Scenario: Delete a meta-entity
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a source with ID `5` exists
 - **WHEN** `DELETE /api/sources/5` is called
 - **THEN** the entity MUST be deleted via the mapper and the response MUST return an empty JSON body
@@ -529,18 +591,21 @@ deprecated version SHALL answer normally and SHALL carry its end date in
 the response. A withdrawn version SHALL answer 410 naming its successor.
 
 #### Scenario: five suppliers move at their own pace
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** version 1 deprecated with an end date and version 2 supported
 - **WHEN** a client calls version 1
 - **THEN** the call succeeds and the response names the end date
 
 #### Scenario: a withdrawn version says where to go
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** version 1 withdrawn with version 2 as its successor
 - **WHEN** a client calls version 1
 - **THEN** the response is 410 and names version 2
 
 #### Scenario: each version has its own description
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two versions served at once
 - **WHEN** the OpenAPI documents are fetched
@@ -551,6 +616,7 @@ the response. A withdrawn version SHALL answer 410 naming its successor.
 `GET /index.php/apps/openregister/api/openapi.json` MUST return the OpenAPI document at `openapi.json` in the repository root without authentication, with `Access-Control-Allow-Origin: *` and with `info.version` set to the installed app version (NL API Design Rules, /core/publish-openapi). When the document is not installed it MUST answer 404. The document MUST pass the Spectral ruleset of the NL API Design Rules (`https://static.developer.overheid.nl/adr/ruleset.yaml`) apart from findings that need a change to existing URLs or error formats.
 
 #### Scenario: anyone can read the root API description
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 
 - GIVEN a client that is not logged in
@@ -633,18 +699,21 @@ URN resolution, the schema breaking-change caller count) MUST accept the
 `/api/v1/` path as well as the unversioned one until the sunset.
 
 #### Scenario: a webhook address survives the sunset
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a flow with an incoming webhook trigger
 - **WHEN** the administrator reads its address
 - **THEN** the address SHALL be under `/index.php/apps/openregister/api/v1/flows/hooks/`
 
 #### Scenario: a write through the versioned path has a CloudEvent subject
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a request to `/api/v1/objects/{register}/{schema}/{id}`
 - **WHEN** its CloudEvent is formatted
 - **THEN** its subject SHALL be `object:{register}/{schema}/{id}`
 
 #### Scenario: a versioned object link gets a preview
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a link `/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}`
 - **WHEN** the reference provider is asked to match it

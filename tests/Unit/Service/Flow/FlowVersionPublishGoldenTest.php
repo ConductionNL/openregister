@@ -57,6 +57,9 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 	/** @var array<int, string> The transaction calls, in order. */
 	private array $tx = [];
 
+	/** @var array<int, string> The version-row writes, 'insert' or 'update', in order. */
+	private array $writes = [];
+
 	/** @var array<int, string> The trigger reindexes, by flow uuid. */
 	private array $reindexed = [];
 
@@ -148,8 +151,14 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 			$this->rows[(int)$v->getVersion()] = $v;
 			return $v;
 		};
-		$versions->method('insert')->willReturnCallback($store);
-		$versions->method('update')->willReturnCallback($store);
+		$versions->method('insert')->willReturnCallback(function (FlowVersion $v) use ($store): FlowVersion {
+			$this->writes[] = 'insert';
+			return $store($v);
+		});
+		$versions->method('update')->willReturnCallback(function (FlowVersion $v) use ($store): FlowVersion {
+			$this->writes[] = 'update';
+			return $store($v);
+		});
 
 		$triggers = $this->createMock(FlowTriggerIndex::class);
 		$triggers->method('reindex')->willReturnCallback(
@@ -190,6 +199,37 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 		$this->assertSame('1.1.0', $flow->getSemver());
 		$this->assertSame(FlowSemanticVersion::SOURCE_DERIVED, $flow->getSemverSource());
 		$this->assertSame(['flow-1'], $this->reindexed);
+	}
+
+	public function testANewHeadRowIsInserted(): void {
+		$flow = $this->flow(old: $this->oneStep(), head: $this->twoSteps());
+		$this->flows->method('update')->willReturnArgument(0);
+
+		$this->service()->publish($flow, new FlowPublishOptions(publishedBy: 'alice'));
+
+		$this->assertSame(['update', 'insert'], $this->writes, 'The previous version is deprecated in place, the head row has no id yet.');
+	}
+
+	public function testAStoredDraftRowIsPublishedInPlaceNotInsertedAgain(): void {
+		$flow = $this->flow(old: $this->oneStep(), head: $this->twoSteps());
+		$draft = new FlowVersion();
+		$draft->setId(7);
+		$draft->setFlowUuid('flow-1');
+		$draft->setVersion(2);
+		$draft->setStatus(FlowVersion::STATUS_DRAFT);
+		$draft->setOwner('bob');
+		$this->rows[2] = $draft;
+		$this->flows->method('update')->willReturnArgument(0);
+
+		$version = $this->service()->publish($flow, new FlowPublishOptions(publishedBy: 'alice'));
+
+		$this->assertSame(['update', 'update'], $this->writes, 'The stored draft row is updated, never inserted a second time.');
+		$this->assertSame($draft, $version);
+		$this->assertSame(7, $version->getId());
+		$this->assertSame('bob', $version->getOwner(), 'The draft row keeps what it already carried.');
+		$this->assertSame(FlowVersion::STATUS_PUBLISHED, $version->getStatus());
+		$this->assertSame('alice', $version->getPublishedBy());
+		$this->assertSame('1.1.0', $version->getSemver());
 	}
 
 	public function testARemovalIsAMajorVersion(): void {

@@ -46,7 +46,7 @@ class OfficeSessionServiceTest extends TestCase {
 	 */
 	public array $tokenArgs = [];
 
-	private function service(bool $enabled, bool $userCanEdit = true, ?string $urlSrc = 'https://office.test/cool.html?'): OfficeSessionService {
+	private function service(bool $enabled, bool $userCanEdit = true, ?string $urlSrc = 'https://office.test/cool.html?', bool $wopiWithoutTokens = false): OfficeSessionService {
 		$test = $this;
 		$tokenManager = new class($urlSrc) {
 			public function __construct(private ?string $urlSrc) {
@@ -85,6 +85,12 @@ class OfficeSessionServiceTest extends TestCase {
 				};
 			}
 		};
+
+		if ($wopiWithoutTokens === true) {
+			// A richdocuments whose WOPI mapper cannot mint a token.
+			$wopiMapper = new class {
+			};
+		}
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -162,4 +168,15 @@ class OfficeSessionServiceTest extends TestCase {
 
 		$this->service(enabled: true, urlSrc: null)->openSession(new OfficeOpenRequest($this->file(), 'behandelaar', 'Behandelaar', true));
 	}//end testAFileTypeOfficeCannotOpenIs415()
+	public function testAnOfficeWhoseWopiMapperCannotMintTokensIs409(): void {
+		$this->expectException(OfficeOpenRefusedException::class);
+		$this->expectExceptionCode(409);
+		$this->expectExceptionMessage('Nextcloud Office is not available on this instance.');
+
+		try {
+			$this->service(enabled: true, wopiWithoutTokens: true)->openSession(new OfficeOpenRequest($this->file(), 'behandelaar', 'Behandelaar', true));
+		} finally {
+			$this->assertSame([], $this->tokenArgs, 'no token may be minted');
+		}
+	}//end testAnOfficeWhoseWopiMapperCannotMintTokensIs409()
 }//end class

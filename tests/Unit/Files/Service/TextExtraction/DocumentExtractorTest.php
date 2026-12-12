@@ -1260,6 +1260,23 @@ class DocumentExtractorTest extends TestCase {
 	}
 
 	/**
+	 * A table that arrives after the block cap is not read: no table block, and the
+	 * result says it was truncated.
+	 *
+	 * @return void
+	 */
+	public function testATablePastTheBlockCapIsNotRead(): void {
+		$body = str_repeat('<w:p><w:r><w:t>x</w:t></w:r></w:p>', DocumentBodyParser::MAX_BLOCKS)
+			. $this->table(rows: [[$this->p(text: 'Stof'), $this->p(text: 'Rol')]]);
+
+		$result = $this->extract($this->docx(body: $body));
+
+		$this->assertTrue($result['truncated']);
+		$this->assertSame([], array_values(array_filter($this->blocks($result), static fn (array $block): bool => $block['type'] === 'table')));
+		$this->assertCount(DocumentBodyParser::MAX_BLOCKS, $this->paragraphTexts($result));
+	}
+
+	/**
 	 * A document within the limits is not truncated.
 	 *
 	 * @return void

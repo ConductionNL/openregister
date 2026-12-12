@@ -267,8 +267,7 @@ class SharesProvider extends CoreIntegrationProvider {
 	 * @return array<int, array<string, mixed>> The rows, in walk order.
 	 */
 	private function walkFolder(ShareWalkRun $run, Folder $folder): array {
-		$rows = [];
-		$seen = [];
+		$rows  = [];
 		$count = 0;
 		foreach ($folder->getDirectoryListing() as $node) {
 			if ($count >= self::MAX_NODES) {
@@ -277,20 +276,27 @@ class SharesProvider extends CoreIntegrationProvider {
 
 			$count++;
 			$run->node = $node;
-
-			foreach ($this->nodeShares(run: $run) as $row) {
-				$id = $row['id'];
-				if (isset($seen[$id]) === true) {
-					continue;
-				}
-
-				$seen[$id] = true;
-				$rows[] = $row;
-			}
+			array_push($rows, ...$this->nodeShares(run: $run));
 		}
 
-		return $rows;
+		return self::uniqueById(rows: $rows);
 	}//end walkFolder()
+
+	/**
+	 * The rows with each id once, the first occurrence kept, in order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function uniqueById(array $rows): array {
+		$unique = [];
+		foreach ($rows as $row) {
+			$unique[$row['id']] ??= $row;
+		}
+
+		return array_values($unique);
+	}//end uniqueById()
 
 	/**
 	 * The readable shares of one node across every share type, in type order.
@@ -346,8 +352,26 @@ class SharesProvider extends CoreIntegrationProvider {
 	 */
 	private function mapServiceRow(array $row): array {
 		$fileId = (int)($row['fileId'] ?? 0);
-		$fileUrl = self::filesUrl(nodeId: $fileId);
 
+		return self::serviceRowTerms(row: $row) + [
+			'nodeName' => (string)($row['fileName'] ?? ''),
+			'canRevoke' => (bool)($row['canRevoke'] ?? false),
+			'url' => self::filesUrl(nodeId: $fileId),
+			'data' => [
+				'id' => (string)($row['shareId'] ?? ''),
+				'nodeId' => $fileId,
+			],
+		];
+	}//end mapServiceRow()
+
+	/**
+	 * The id, recipient, permissions and dates of a ShareLinkService row, in widget-row order.
+	 *
+	 * @param array<string,mixed> $row Service row.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function serviceRowTerms(array $row): array {
 		return [
 			'id' => (string)($row['shareId'] ?? ''),
 			'shareType' => (int)($row['shareType'] ?? 0),
@@ -357,15 +381,8 @@ class SharesProvider extends CoreIntegrationProvider {
 			'passwordProtected' => (bool)($row['passwordProtected'] ?? false),
 			'expiration' => $row['expiration'] ?? null,
 			'stime' => $row['createdAt'] ?? null,
-			'nodeName' => (string)($row['fileName'] ?? ''),
-			'canRevoke' => (bool)($row['canRevoke'] ?? false),
-			'url' => $fileUrl,
-			'data' => [
-				'id' => (string)($row['shareId'] ?? ''),
-				'nodeId' => $fileId,
-			],
 		];
-	}//end mapServiceRow()
+	}//end serviceRowTerms()
 
 	/**
 	 * Mint a public token-based "track your case" link to the object.
@@ -420,21 +437,44 @@ class SharesProvider extends CoreIntegrationProvider {
 			throw $this->unsupported(operation: 'create');
 		}
 
+		return $this->caseTokenService()->mintFor(
+			target: $this->caseTokenTarget(ref: $ref, payload: $payload),
+			ttlSeconds: self::mintTtl(payload: $payload)
+		);
+	}//end mintCaseTokenFor()
+
+	/**
+	 * The case token service that can mint; without one the create answers the 501.
+	 *
+	 * @return object
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotImplementedException When the token service is unavailable.
+	 */
+	private function caseTokenService(): object {
 		$service = $this->shares->lookup(serviceName: 'OCA\\OpenRegister\\Service\\CaseTokenService');
 		if ($service === null || method_exists($service, 'mintFor') === false) {
 			throw $this->unsupported(operation: 'create');
 		}
 
-		return $service->mintFor(
-			target: new CaseTokenTarget(
-				objectUuid: $ref->id,
-				registerId: $this->numericOrNull(value: (string)$ref->register),
-				schemaId: $this->numericOrNull(value: (string)$ref->schema),
-				label: self::mintLabel(payload: $payload)
-			),
-			ttlSeconds: self::mintTtl(payload: $payload)
+		return $service;
+	}//end caseTokenService()
+
+	/**
+	 * What a minted token points at: the object, its register and schema, and the label.
+	 *
+	 * @param ObjectRef           $ref     The owning object.
+	 * @param array<string,mixed> $payload The mint options.
+	 *
+	 * @return CaseTokenTarget
+	 */
+	private function caseTokenTarget(ObjectRef $ref, array $payload): CaseTokenTarget {
+		return new CaseTokenTarget(
+			objectUuid: $ref->id,
+			registerId: $this->numericOrNull(value: (string)$ref->register),
+			schemaId: $this->numericOrNull(value: (string)$ref->schema),
+			label: self::mintLabel(payload: $payload)
 		);
-	}//end mintCaseTokenFor()
+	}//end caseTokenTarget()
 
 	/**
 	 * The token label from a mint payload, cast to a string when given.
@@ -557,28 +597,31 @@ class SharesProvider extends CoreIntegrationProvider {
 	 */
 	public function health(): array {
 		try {
-			$shareManager = $this->shares->lookup(serviceName: 'OCP\\Share\\IManager');
-			if ($shareManager === null) {
-				return [
-					'status' => 'degraded',
-					'authStatus' => 'configured',
-					'message' => 'NC share manager is unreachable',
-				];
+			if ($this->shares->lookup(serviceName: 'OCP\\Share\\IManager') === null) {
+				return self::healthOf(status: 'degraded', message: 'NC share manager is unreachable');
 			}
 
-			return [
-				'status' => 'ok',
-				'authStatus' => 'configured',
-				'message' => null,
-			];
+			return self::healthOf(status: 'ok', message: null);
 		} catch (Throwable $e) {
-			return [
-				'status' => 'degraded',
-				'authStatus' => 'configured',
-				'message' => 'NC share manager is unreachable',
-			];
-		}//end try
+			return self::healthOf(status: 'degraded', message: 'NC share manager is unreachable');
+		}
 	}//end health()
+
+	/**
+	 * A health descriptor; the sharing subsystem needs no credentials, so it is always configured.
+	 *
+	 * @param string      $status  `ok` or `degraded`.
+	 * @param string|null $message Why it is degraded, or null.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function healthOf(string $status, ?string $message): array {
+		return [
+			'status' => $status,
+			'authStatus' => 'configured',
+			'message' => $message,
+		];
+	}//end healthOf()
 
 	/**
 	 * Normalise an `IShare` into the leaf-row contract.
@@ -590,47 +633,72 @@ class SharesProvider extends CoreIntegrationProvider {
 	 */
 	private function normaliseShare(IShare $share, string $userId): ?array {
 		try {
-			$id = (string)$share->getId();
-			$shareType = (int)$share->getShareType();
-			$sharedWith = (string)($share->getSharedWith() ?? '');
-			$displayName = (string)($share->getSharedWithDisplayName() ?? $sharedWith);
-			$permissions = (int)$share->getPermissions();
-			$hasPassword = self::hasPassword(share: $share);
-			$expiration = self::expiration(share: $share);
-			$stimeTs = self::shareTimestamp(share: $share);
-
-			$owner = (string)($share->getSharedBy() ?? '');
-			// IShare::getNode() is declared to return Node and throws when the
-			// node is gone, so the null guards here were unreachable.
-			$node = $share->getNode();
-			$nodeName = (string)$node->getName();
-			$nodeId = (int)$node->getId();
-
-			$nodeUrl = self::filesUrl(nodeId: $nodeId);
-
-			return [
-				'id' => $id,
-				'shareType' => $shareType,
-				'shareWith' => $sharedWith,
-				'shareWithDisplayname' => $displayName,
-				'permissions' => $permissions,
-				'passwordProtected' => $hasPassword,
-				'expiration' => $expiration,
-				'stime' => $stimeTs,
-				'nodeName' => $nodeName,
-				'canRevoke' => $owner === $userId,
-				'url' => $nodeUrl,
-				'data' => [
-					'id' => $id,
-					'token' => (string)($share->getToken() ?? ''),
-					'owner' => $owner,
-					'nodeId' => $nodeId,
-				],
-			];
+			return self::shareTerms(share: $share) + self::shareNodeFields(share: $share, userId: $userId);
 		} catch (Throwable $e) {
 			return null;
-		}//end try
+		}
 	}//end normaliseShare()
+
+	/**
+	 * The id, recipient, permissions and dates of a share, in leaf-row order.
+	 *
+	 * @param IShare $share The share.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function shareTerms(IShare $share): array {
+		$sharedWith = (string)($share->getSharedWith() ?? '');
+
+		return [
+			'id' => (string)$share->getId(),
+			'shareType' => (int)$share->getShareType(),
+			'shareWith' => $sharedWith,
+			'shareWithDisplayname' => (string)($share->getSharedWithDisplayName() ?? $sharedWith),
+			'permissions' => (int)$share->getPermissions(),
+			'passwordProtected' => self::hasPassword(share: $share),
+			'expiration' => self::expiration(share: $share),
+			'stime' => self::shareTimestamp(share: $share),
+		];
+	}//end shareTerms()
+
+	/**
+	 * The shared node, its link, whether the user may revoke, and the row's data.
+	 *
+	 * @param IShare $share  The share.
+	 * @param string $userId Current user uid (drives `canRevoke`).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function shareNodeFields(IShare $share, string $userId): array {
+		// IShare::getNode() is declared to return Node and throws when the
+		// node is gone, so the null guards here were unreachable.
+		$node   = $share->getNode();
+		$nodeId = (int)$node->getId();
+
+		return [
+			'nodeName' => (string)$node->getName(),
+			'canRevoke' => (string)($share->getSharedBy() ?? '') === $userId,
+			'url' => self::filesUrl(nodeId: $nodeId),
+			'data' => self::shareData(share: $share, nodeId: $nodeId),
+		];
+	}//end shareNodeFields()
+
+	/**
+	 * The row's data: the share id, its token, its owner and the node id.
+	 *
+	 * @param IShare $share  The share.
+	 * @param int    $nodeId The shared node's id.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function shareData(IShare $share, int $nodeId): array {
+		return [
+			'id' => (string)$share->getId(),
+			'token' => (string)($share->getToken() ?? ''),
+			'owner' => (string)($share->getSharedBy() ?? ''),
+			'nodeId' => $nodeId,
+		];
+	}//end shareData()
 
 	/**
 	 * Whether a share carries a non-empty password.

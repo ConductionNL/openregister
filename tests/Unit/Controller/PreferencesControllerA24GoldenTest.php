@@ -116,10 +116,11 @@ class PreferencesControllerA24GoldenTest extends TestCase {
 		$this->assertOutcome(200, ['value' => null], $this->controller->getPreference('support-seen'));
 	}
 
-	public function testLongKeysAreTruncatedTo64Characters(): void {
+	public function testLongKeysAreTruncatedTo59Characters(): void {
+		// The stored key is 'pref_' + key and Nextcloud refuses a user-config key over 64 characters (#15141).
 		$this->signedIn();
 		$this->config->expects($this->once())->method('setUserValue')
-			->with('alice', 'openregister', 'pref_' . str_repeat('a', 64), 'v');
+			->with('alice', 'openregister', 'pref_' . str_repeat('a', 59), 'v');
 
 		$this->assertOutcome(200, ['value' => 'v'], $this->controller->setPreference(str_repeat('a', 70), 'v'));
 	}

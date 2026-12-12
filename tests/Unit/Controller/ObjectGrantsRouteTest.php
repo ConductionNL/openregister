@@ -48,7 +48,7 @@ class ObjectGrantsRouteTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes.
 	 */
 	private function grantsRoutes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 
 		return array_values(
 			array_filter(

@@ -98,6 +98,9 @@ class ExportKeysController extends Controller {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The guard passes the uid to every action; listing keys needs only the organisation.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function index(): JSONResponse {
 		return $this->guarded(
@@ -113,6 +116,9 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse 201 `{id, fingerprint, recovery}`
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		return $this->guarded(
@@ -131,6 +137,9 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse 201 `{id, fingerprint, recovery, previousId}`
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rotate(string $id): JSONResponse {
 		return $this->guarded(
@@ -150,6 +159,9 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse `{id, removed}`, or 500 when the key could only be partly removed.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroy(string $id): JSONResponse {
 		return $this->guarded(

@@ -81,6 +81,18 @@ final class ODataQueryTranslator {
 	];
 
 	/**
+	 * The token patterns by type, tried in order where no punctuation or quote starts a token.
+	 *
+	 * @var array<string, string>
+	 */
+	private const TOKEN_PATTERNS = [
+		'space' => '/\G\s+/',
+		'date' => '/\G\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?/',
+		'number' => '/\G-?\d+(?:\.\d+)?/',
+		'name' => '/\G[A-Za-z_][A-Za-z0-9_]*/',
+	];
+
+	/**
 	 * The tokens of the filter being parsed.
 	 *
 	 * @var list<array{0: string, 1: string}>
@@ -117,18 +129,8 @@ final class ODataQueryTranslator {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function translate(array $params): array {
-		$top = self::nonNegativeInt(params: $params, name: '$top');
-		$skip = (self::nonNegativeInt(params: $params, name: '$skip') ?? 0);
-		$limit = min(($top ?? self::DEFAULT_PAGE_SIZE), self::MAX_PAGE_SIZE);
-
-		$search = $this->filter(filter: trim((string)($params['$filter'] ?? '')));
-		$search['_limit'] = $limit;
-		$search['_offset'] = $skip;
-
-		$order = $this->orderBy(orderBy: trim((string)($params['$orderby'] ?? '')));
-		if ($order !== []) {
-			$search['_order'] = $order;
-		}
+		[$top, $skip, $limit] = self::paging(params: $params);
+		$search = $this->searchParams(params: $params, page: ['_limit' => $limit, '_offset' => $skip]);
 
 		return [
 			'params' => $search,
@@ -139,6 +141,42 @@ final class ODataQueryTranslator {
 			'count' => self::boolOption(params: $params, name: '$count'),
 		];
 	}//end translate()
+
+	/**
+	 * The paging a request asks for: `$top` as asked, `$skip`, and the page served.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{0: int|null, 1: int, 2: int} The top (null without `$top`), the skip and the limit.
+	 *
+	 * @throws InvalidArgumentException When `$top` or `$skip` is not a non-negative whole number.
+	 */
+	private static function paging(array $params): array {
+		$top = self::nonNegativeInt(params: $params, name: '$top');
+		$skip = (self::nonNegativeInt(params: $params, name: '$skip') ?? 0);
+
+		return [$top, $skip, min(($top ?? self::DEFAULT_PAGE_SIZE), self::MAX_PAGE_SIZE)];
+	}//end paging()
+
+	/**
+	 * The search parameters of a request: its filter, the page, and its order.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param array<string, int>   $page   `_limit` and `_offset`, which win over a filter on a property of that name.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the filter or the order is malformed.
+	 */
+	private function searchParams(array $params, array $page): array {
+		$search = array_merge($this->filter(filter: trim((string)($params['$filter'] ?? ''))), $page);
+		$order = $this->orderBy(orderBy: trim((string)($params['$orderby'] ?? '')));
+		if ($order !== []) {
+			$search['_order'] = $order;
+		}
+
+		return $search;
+	}//end searchParams()
 
 	/**
 	 * The search parameters a `$filter` stands for.
@@ -156,6 +194,24 @@ final class ODataQueryTranslator {
 			return [];
 		}
 
+		$params = [];
+		foreach ($this->comparisons(filter: $filter) as $comparison) {
+			$params = $this->addComparison(params: $params, comparison: $comparison);
+		}
+
+		return $params;
+	}//end filter()
+
+	/**
+	 * The comparisons a non-empty filter joins, refusing anything left after them.
+	 *
+	 * @param string $filter The filter.
+	 *
+	 * @return list<array{0: string, 1: string, 2: string|int|float|bool}>
+	 *
+	 * @throws InvalidArgumentException When the filter is malformed or uses what is not supported.
+	 */
+	private function comparisons(string $filter): array {
 		$this->tokens = self::tokenize(filter: $filter);
 		$this->pos = 0;
 		$comparisons = $this->conjunction();
@@ -163,13 +219,8 @@ final class ODataQueryTranslator {
 			throw new InvalidArgumentException('$filter: unexpected "'.$this->tokens[$this->pos][1].'"');
 		}
 
-		$params = [];
-		foreach ($comparisons as [$property, $operator, $value]) {
-			$params = $this->addComparison(params: $params, property: $property, operator: $operator, value: $value);
-		}
-
-		return $params;
-	}//end filter()
+		return $comparisons;
+	}//end comparisons()
 
 	/**
 	 * The `_order` map a `$orderby` stands for.
@@ -189,18 +240,32 @@ final class ODataQueryTranslator {
 		}
 
 		foreach (explode(',', $orderBy) as $entry) {
-			$parts = preg_split('/\s+/', trim($entry));
-			$name = ($parts[0] ?? '');
-			$direction = strtolower(($parts[1] ?? 'asc'));
-			if (count($parts) > 2 || in_array($direction, ['asc', 'desc'], true) === false || self::isName(name: $name) === false) {
-				throw new InvalidArgumentException('$orderby: "'.trim($entry).'" is not "<property> asc|desc"');
-			}
-
-			$order[$this->sortField(property: $name)] = strtoupper($direction);
+			[$name, $direction] = self::orderEntry(entry: $entry);
+			$order[$this->sortField(property: $name)] = $direction;
 		}
 
 		return $order;
 	}//end orderBy()
+
+	/**
+	 * One `$orderby` entry as its name and its direction.
+	 *
+	 * @param string $entry The entry, `<property> [asc|desc]`.
+	 *
+	 * @return array{0: string, 1: string} The name, and ASC or DESC.
+	 *
+	 * @throws InvalidArgumentException When the entry is not `<property> [asc|desc]`.
+	 */
+	private static function orderEntry(string $entry): array {
+		$parts = preg_split('/\s+/', trim($entry));
+		$name = ($parts[0] ?? '');
+		$direction = strtolower(($parts[1] ?? 'asc'));
+		if (count($parts) > 2 || in_array($direction, ['asc', 'desc'], true) === false || self::isName(name: $name) === false) {
+			throw new InvalidArgumentException('$orderby: "'.trim($entry).'" is not "<property> asc|desc"');
+		}
+
+		return [$name, strtoupper($direction)];
+	}//end orderEntry()
 
 	/**
 	 * The columns a `$select` names, or null for all.
@@ -271,14 +336,34 @@ final class ODataQueryTranslator {
 	private function operand(): array {
 		$token = $this->next(expected: 'a comparison');
 		if ($token[0] === '(') {
-			$inner = $this->conjunction();
-			if ($this->next(expected: '")"')[0] !== ')') {
-				throw new InvalidArgumentException('$filter: missing ")"');
-			}
-
-			return $inner;
+			return $this->bracketed();
 		}
 
+		return [$this->comparison(token: $token)];
+	}//end operand()
+
+	/**
+	 * The conjunction inside an opened bracket, through its closing bracket.
+	 *
+	 * @return list<array{0: string, 1: string, 2: string|int|float|bool}>
+	 */
+	private function bracketed(): array {
+		$inner = $this->conjunction();
+		if ($this->next(expected: '")"')[0] !== ')') {
+			throw new InvalidArgumentException('$filter: missing ")"');
+		}
+
+		return $inner;
+	}//end bracketed()
+
+	/**
+	 * One comparison, starting at the property name already read.
+	 *
+	 * @param array{0: string, 1: string} $token The token read.
+	 *
+	 * @return array{0: string, 1: string, 2: string|int|float|bool}
+	 */
+	private function comparison(array $token): array {
 		if ($token[0] !== 'name') {
 			throw new InvalidArgumentException('$filter: expected a property name, got "'.$token[1].'"');
 		}
@@ -288,6 +373,17 @@ final class ODataQueryTranslator {
 			throw new InvalidArgumentException('$filter: "'.strtolower($name).'" is not supported here');
 		}
 
+		return [$name, $this->operatorAfter(name: $name), $this->literal()];
+	}//end comparison()
+
+	/**
+	 * The comparison operator after a property name.
+	 *
+	 * @param string $name The property name, for the message.
+	 *
+	 * @return string The operator, lower case.
+	 */
+	private function operatorAfter(string $name): string {
 		if (($this->tokens[$this->pos][0] ?? '') === '(') {
 			throw new InvalidArgumentException('$filter: the function '.$name.'() is not supported');
 		}
@@ -297,8 +393,8 @@ final class ODataQueryTranslator {
 			throw new InvalidArgumentException('$filter: "'.$operator.'" is not one of '.implode(', ', array_keys(self::OPERATORS)));
 		}
 
-		return [[$name, $operator, $this->literal()]];
-	}//end operand()
+		return $operator;
+	}//end operatorAfter()
 
 	/**
 	 * The value of a comparison.
@@ -307,22 +403,43 @@ final class ODataQueryTranslator {
 	 */
 	private function literal(): string|int|float|bool {
 		[$type, $text] = $this->next(expected: 'a value');
-		if ($type === 'string') {
+		if ($type === 'string' || $type === 'date') {
 			return $text;
 		}
 
 		if ($type === 'number') {
-			if (preg_match('/^-?\d+$/', $text) === 1) {
-				return (int)$text;
-			}
-
-			return (float)$text;
+			return self::number(text: $text);
 		}
 
-		if ($type === 'date') {
-			return $text;
+		return self::word(type: $type, text: $text);
+	}//end literal()
+
+	/**
+	 * A number token's value: an int when whole, else a float.
+	 *
+	 * @param string $text The number.
+	 *
+	 * @return int|float
+	 */
+	private static function number(string $text): int|float {
+		if (preg_match('/^-?\d+$/', $text) === 1) {
+			return (int)$text;
 		}
 
+		return (float)$text;
+	}//end number()
+
+	/**
+	 * A value given as a bare word: `true` or `false`, anything else refused.
+	 *
+	 * @param string $type The token type.
+	 * @param string $text The token text.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException For null, and for any other word or token.
+	 */
+	private static function word(string $type, string $text): bool {
 		$word = strtolower($text);
 		if ($type === 'name' && in_array($word, ['true', 'false'], true) === true) {
 			return $word === 'true';
@@ -333,42 +450,79 @@ final class ODataQueryTranslator {
 		}
 
 		throw new InvalidArgumentException('$filter: "'.$text.'" is not a value; quote a text value as \'...\'');
-	}//end literal()
+	}//end word()
 
 	/**
-	 * Add one comparison to the search parameters.
+	 * Add one comparison to the search parameters; a metadata name lands under `@self`.
 	 *
-	 * @param array<string, mixed>       $params   The parameters so far.
-	 * @param string                     $property The OData name.
-	 * @param string                     $operator The OData operator.
-	 * @param string|int|float|bool      $value    The value.
+	 * @param array<string, mixed>                                  $params     The parameters so far.
+	 * @param array{0: string, 1: string, 2: string|int|float|bool} $comparison The OData name, operator and value.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function addComparison(array $params, string $property, string $operator, string|int|float|bool $value): array {
-		if (is_bool($value) === true) {
-			$value = var_export($value, true);
+	private function addComparison(array $params, array $comparison): array {
+		$property = $comparison[0];
+		if ($this->isMetadata(name: $property) === false) {
+			return self::withComparison(target: $params, comparison: [...$comparison, $property]);
 		}
 
-		$target = &$params;
-		$key = $property;
-		if ($this->isMetadata(name: $property) === true) {
-			$params['@self'] ??= [];
-			$target = &$params['@self'];
-			$key = self::METADATA[$property];
+		$metadata = [...$comparison, self::METADATA[$property]];
+		$params['@self'] = self::withComparison(target: ($params['@self'] ?? []), comparison: $metadata);
+
+		return $params;
+	}//end addComparison()
+
+	/**
+	 * Add one comparison under its key: a plain value for `eq`, an operator map otherwise.
+	 *
+	 * @param array<string, mixed>                                             $target     The parameters to add to.
+	 * @param array{0: string, 1: string, 2: string|int|float|bool, 3: string} $comparison The OData name, operator, value and key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withComparison(array $target, array $comparison): array {
+		if (is_bool($comparison[2]) === true) {
+			$comparison[2] = var_export($comparison[2], true);
 		}
 
+		if (self::OPERATORS[$comparison[1]] === null) {
+			return self::withEquality(target: $target, comparison: $comparison);
+		}
+
+		return self::withRange(target: $target, comparison: $comparison);
+	}//end withComparison()
+
+	/**
+	 * Add an `eq` comparison, which cannot share its key with any other.
+	 *
+	 * @param array<string, mixed>                                        $target     The parameters to add to.
+	 * @param array{0: string, 1: string, 2: string|int|float, 3: string} $comparison The OData name, operator, value and key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withEquality(array $target, array $comparison): array {
+		[$property, , $value, $key] = $comparison;
+		if (($target[$key] ?? null) !== null) {
+			throw new InvalidArgumentException('$filter: '.$property.' eq cannot be combined with another comparison on '.$property);
+		}
+
+		$target[$key] = $value;
+
+		return $target;
+	}//end withEquality()
+
+	/**
+	 * Add a range comparison to its key's operator map; each operator once, never beside an `eq`.
+	 *
+	 * @param array<string, mixed>                                        $target     The parameters to add to.
+	 * @param array{0: string, 1: string, 2: string|int|float, 3: string} $comparison The OData name, operator, value and key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withRange(array $target, array $comparison): array {
+		[$property, $operator, $value, $key] = $comparison;
 		$mapped = self::OPERATORS[$operator];
 		$current = ($target[$key] ?? null);
-		if ($mapped === null) {
-			if ($current !== null) {
-				throw new InvalidArgumentException('$filter: '.$property.' eq cannot be combined with another comparison on '.$property);
-			}
-
-			$target[$key] = $value;
-			return $params;
-		}
-
 		if ($current !== null && is_array($current) === false) {
 			throw new InvalidArgumentException('$filter: '.$property.' eq cannot be combined with another comparison on '.$property);
 		}
@@ -381,8 +535,8 @@ final class ODataQueryTranslator {
 		$current[$mapped] = $value;
 		$target[$key] = $current;
 
-		return $params;
-	}//end addComparison()
+		return $target;
+	}//end withRange()
 
 	/**
 	 * The `_order` field for an OData name.
@@ -443,52 +597,55 @@ final class ODataQueryTranslator {
 		$tokens = [];
 		$pos = 0;
 		$length = strlen($filter);
-		$patterns = [
-			'space' => '/\G\s+/',
-			'date' => '/\G\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?/',
-			'number' => '/\G-?\d+(?:\.\d+)?/',
-			'name' => '/\G[A-Za-z_][A-Za-z0-9_]*/',
-		];
 		while ($pos < $length) {
-			$char = $filter[$pos];
-			if ($char === '(' || $char === ')' || $char === ',') {
-				$tokens[] = [$char, $char];
-				$pos++;
-				continue;
-			}
-
-			if ($char === "'") {
-				[$text, $pos] = self::quoted(filter: $filter, start: $pos);
-				$tokens[] = ['string', $text];
-				continue;
-			}
-
-			$token = self::patternToken(filter: $filter, pos: $pos, patterns: $patterns);
-			if ($token === null) {
-				throw new InvalidArgumentException('$filter: unexpected "'.$char.'"');
-			}
-
+			[$token, $pos] = self::tokenAt(filter: $filter, pos: $pos);
 			if ($token[0] !== 'space') {
 				$tokens[] = $token;
 			}
-
-			$pos += strlen($token[1]);
-		}//end while
+		}
 
 		return $tokens;
 	}//end tokenize()
 
 	/**
-	 * The first pattern's token at a position, as its type and text, or null when none matches.
+	 * The token at a position, and the position after it.
 	 *
-	 * @param string                $filter   The filter.
-	 * @param int                   $pos      The position.
-	 * @param array<string, string> $patterns The token patterns by type, tried in order.
+	 * @param string $filter The filter.
+	 * @param int    $pos    The position.
+	 *
+	 * @return array{0: array{0: string, 1: string}, 1: int} The token (type and text) and the next position.
+	 *
+	 * @throws InvalidArgumentException On a character no token starts with, or an unclosed string.
+	 */
+	private static function tokenAt(string $filter, int $pos): array {
+		$char = $filter[$pos];
+		if ($char === '(' || $char === ')' || $char === ',') {
+			return [[$char, $char], ($pos + 1)];
+		}
+
+		if ($char === "'") {
+			[$text, $next] = self::quoted(filter: $filter, start: $pos);
+			return [['string', $text], $next];
+		}
+
+		$token = self::patternToken(filter: $filter, pos: $pos);
+		if ($token === null) {
+			throw new InvalidArgumentException('$filter: unexpected "'.$char.'"');
+		}
+
+		return [$token, ($pos + strlen($token[1]))];
+	}//end tokenAt()
+
+	/**
+	 * The first token pattern's token at a position, as its type and text, or null when none matches.
+	 *
+	 * @param string $filter The filter.
+	 * @param int    $pos    The position.
 	 *
 	 * @return array{0: string, 1: string}|null
 	 */
-	private static function patternToken(string $filter, int $pos, array $patterns): ?array {
-		foreach ($patterns as $type => $pattern) {
+	private static function patternToken(string $filter, int $pos): ?array {
+		foreach (self::TOKEN_PATTERNS as $type => $pattern) {
 			if (preg_match($pattern, $filter, $match, 0, $pos) === 1) {
 				return [$type, $match[0]];
 			}

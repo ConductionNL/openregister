@@ -165,6 +165,9 @@ class PerformanceScalabilityTest extends TestCase {
 			'org3-uuid' => $org3
 		];
 
+		// The user's own login session: Nextcloud keeps the user id in it.
+		$this->session->method('get')->willReturnMap(valueMap: [['user_id', 'concurrent_user']]);
+
 		// Mock: Multiple rapid set operations.
 		$this->session->expects($this->atLeastOnce())
 			->method('set');
