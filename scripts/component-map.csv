@@ -4772,6 +4772,7 @@ Service/Import/RecordImport/ConfirmedMapping.php,,Service,,,,,Core
 Service/Import/RecordImport/RecordFileReader.php,,Service,,,,,Core
 Service/Import/RecordImport/RecordImportRequest.php,,Service,,,,,Core
 Service/Import/RecordImport/RecordImportService.php,,Service,,,,,Core
+Service/Import/RecordImport/RecordImportTally.php,,Service,,,,,Core
 Service/Import/RecordImport/RowRangeFilter.php,,Service,,,,,Core
 Service/Import/RecordImport/UnconfirmedMappingException.php,,Service,,,,,Core
 Notifications/Service/Notification/ScheduledMessageRefusal.php,46,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageRefusal.php,0,,Notifications
