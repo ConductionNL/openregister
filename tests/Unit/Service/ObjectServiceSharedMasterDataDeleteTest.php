@@ -179,8 +179,13 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 			static fn (mixed $entity, string $type): Register|Schema => $type === 'register' ? self::register((int)$entity) : self::schema((int)$entity)
 		);
 		$this->migrationHandler = $this->createMock(MigrationHandler::class);
-		$shares = new SharedMasterDataService($this->createMock(IDBConnection::class));
-		(new ReflectionClass($shares))->getProperty('declarations')->setValue($shares, $declarations);
+		$connection = $this->createMock(IDBConnection::class);
+		$shares = new SharedMasterDataService($connection);
+		// The declarations are memoised per connection; seed this connection's.
+		$memo = (new ReflectionClass(SharedMasterDataService::class))->getProperty('declarationsByConnection');
+		$byConnection = ($memo->getValue() ?? new \WeakMap());
+		$byConnection[$connection] = $declarations;
+		$memo->setValue(null, $byConnection);
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => $id === SharedMasterDataService::class ? $shares : null

@@ -434,4 +434,52 @@ class SharedMasterDataServiceTest extends TestCase {
 		);
 
 	}//end testClearCacheMakesTheNextReadSeeARevokedShare()
+	/**
+	 * Resolvers on one connection share one read and one clear.
+	 *
+	 * @return void
+	 */
+	public function testResolversOnOneConnectionReadTheDeclarationsOnceAndClearTogether(): void {
+		// Every tenancy-aware mapper builds its own resolver. They share one
+		// read per connection, and a write through one of them (which clears)
+		// is seen by all of them.
+		$rows = $this->codeListSharedWithB();
+		$reads = 0;
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturnCallback(
+			function () use (&$rows, &$reads): IQueryBuilder {
+				$reads++;
+				return $this->queryBuilder(rowsByTable: $rows);
+			}
+		);
+		$first = new SharedMasterDataService(db: $db);
+		$second = new SharedMasterDataService(db: $db);
+
+		$this->assertSame([7], $first->sharedIds(table: SharedMasterDataService::REGISTERS, consumerOrgUuids: [self::ORG_B]));
+		$readsOfFirst = $reads;
+		$this->assertGreaterThan(0, $readsOfFirst);
+		$this->assertSame([7], $second->sharedIds(table: SharedMasterDataService::REGISTERS, consumerOrgUuids: [self::ORG_B]));
+		$this->assertSame($readsOfFirst, $reads, 'the second resolver reads nothing again');
+
+		$rows[SharedMasterDataService::REGISTERS][0]['shared_with'] = null;
+		$first->clearCache();
+
+		$this->assertSame([], $second->sharedIds(table: SharedMasterDataService::REGISTERS, consumerOrgUuids: [self::ORG_B]));
+		$this->assertSame(2 * $readsOfFirst, $reads, 'a clear through one resolver makes the other read again');
+
+	}//end testResolversOnOneConnectionReadTheDeclarationsOnceAndClearTogether()
+
+	/**
+	 * A resolver on another connection never sees the first connection's declarations.
+	 *
+	 * @return void
+	 */
+	public function testAResolverOnAnotherConnectionReadsItsOwnDeclarations(): void {
+		$shared = $this->service(rowsByTable: $this->codeListSharedWithB());
+		$none = $this->service(rowsByTable: [SharedMasterDataService::REGISTERS => [], SharedMasterDataService::SCHEMAS => []]);
+
+		$this->assertSame([7], $shared->sharedIds(table: SharedMasterDataService::REGISTERS, consumerOrgUuids: [self::ORG_B]));
+		$this->assertSame([], $none->sharedIds(table: SharedMasterDataService::REGISTERS, consumerOrgUuids: [self::ORG_B]));
+
+	}//end testAResolverOnAnotherConnectionReadsItsOwnDeclarations()
 }//end class

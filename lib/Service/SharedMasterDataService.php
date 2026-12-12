@@ -65,13 +65,19 @@ use Throwable;
 class SharedMasterDataService implements SharedMasterDataServiceInterface {
 
 	/**
-	 * Every declared share, per table, read once per request.
+	 * Every declared share, per table, read once per request and per connection.
 	 *
-	 * Shape: table => list of ['id' => int, 'holder' => string, 'consumers' => string[], 'title' => ?string].
+	 * Shared by every resolver on the same connection: each tenancy-aware
+	 * mapper builds a resolver of its own, so a per-instance memo read the
+	 * same two tables once per mapper, and a declaration written through one
+	 * mapper stayed cached in the others. Keyed weakly on the connection, so a
+	 * resolver on another connection (a test double) never sees these rows.
 	 *
-	 * @var array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>|null
+	 * Shape: connection => table => list of ['id' => int, 'holder' => string, 'consumers' => string[], 'title' => ?string].
+	 *
+	 * @var \WeakMap<IDBConnection, array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>>>|null
 	 */
-	private ?array $declarations = null;
+	private static ?\WeakMap $declarationsByConnection = null;
 
 	/**
 	 * Build the resolver.
@@ -94,7 +100,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function clearCache(): void {
-		$this->declarations = null;
+		if (self::$declarationsByConnection !== null) {
+			unset(self::$declarationsByConnection[$this->db]);
+		}
 
 	}//end clearCache()
 
@@ -109,16 +117,18 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 * @return array<string, array<int, array{id: int, holder: string, consumers: array<int, string>, title: ?string}>> Declarations per table.
 	 */
 	private function declarations(): array {
-		if ($this->declarations !== null) {
-			return $this->declarations;
+		self::$declarationsByConnection ??= new \WeakMap();
+		if (isset(self::$declarationsByConnection[$this->db]) === true) {
+			return self::$declarationsByConnection[$this->db];
 		}
 
-		$this->declarations = [
+		$declarations = [
 			self::REGISTERS => $this->readDeclarations(table: self::REGISTERS),
 			self::SCHEMAS => $this->readDeclarations(table: self::SCHEMAS),
 		];
+		self::$declarationsByConnection[$this->db] = $declarations;
 
-		return $this->declarations;
+		return $declarations;
 
 	}//end declarations()
 
