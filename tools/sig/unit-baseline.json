@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.083184, 0.013068, 0.0], "unit_interfacing": [0.044245, 0.002587, 0.0], "unit_size": [0.066136, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.086961, 0.001543, 0.0], "unit_interfacing": [0.110926, 0.013523, 0.002514], "unit_size": [0.233098, 0.029254, 0.000144]},
+  "php": {"unit_complexity": [0.08691, 0.001543, 0.0], "unit_interfacing": [0.110741, 0.013522, 0.002514], "unit_size": [0.232909, 0.029253, 0.000144]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.052928, 0.001294, 0.0], "unit_interfacing": [0.00521, 0.0, 0.0], "unit_size": [0.103953, 0.00115, 0.0]}
  },
@@ -4919,11 +4919,12 @@
   "lib/Service/Config/ConfigurationRecords.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "f545ea68fa3e"},
   "lib/Service/Config/FederatedConfigAccess.php": {"c": [19, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 30, "s": [19, 0, 0], "sha": "c19477549b7d"},
   "lib/Service/Config/FederatedConfigAccessInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f7476fb32abe"},
-  "lib/Service/Config/FederatedConfigService.php": {"c": [60, 0, 0], "i": [166, 55, 10], "lang": "php", "loc": 539, "s": [230, 0, 0], "sha": "eb9bd1fc91aa"},
+  "lib/Service/Config/FederatedConfigService.php": {"c": [39, 0, 0], "i": [86, 55, 10], "lang": "php", "loc": 549, "s": [151, 0, 0], "sha": "9176cf5eeb6b"},
   "lib/Service/Config/FederatedConfigServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "a2c24d61f82a"},
   "lib/Service/Config/FederatedConfigTransport.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "79450e7f74a2"},
   "lib/Service/Config/GitHubApiBase.php": {"c": [17, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 27, "s": [17, 0, 0], "sha": "7b9dee80cc54"},
   "lib/Service/Config/GitHubArchiveExtractor.php": {"c": [0, 0, 0], "i": [35, 0, 0], "lang": "php", "loc": 142, "s": [35, 0, 0], "sha": "d28c68172a4d"},
+  "lib/Service/Config/GitHubReadAccess.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 11, "s": [0, 0, 0], "sha": "c4cc19a09a7b"},
   "lib/Service/Config/GitHubRepoRead.php": {"c": [26, 26, 0], "i": [34, 8, 0], "lang": "php", "loc": 43, "s": [26, 0, 0], "sha": "886158a9d373"},
   "lib/Service/Config/GitHubRepoReader.php": {"c": [92, 0, 0], "i": [58, 0, 0], "lang": "php", "loc": 151, "s": [96, 0, 0], "sha": "f185013a1d60"},
   "lib/Service/Config/GitHubTreeCommitter.php": {"c": [36, 0, 0], "i": [72, 0, 0], "lang": "php", "loc": 116, "s": [75, 31, 0], "sha": "7a1e2e18071d"},
