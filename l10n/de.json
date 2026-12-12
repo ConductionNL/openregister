@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" muss ein Array von Ganzzahlen 0-6 sein.",
         "\"days\" entries must be integers 0-6.": "Einträge in \"days\" müssen Ganzzahlen 0-6 sein.",
         "A feed token must name the schema or view it covers.": "Ein Feed-Token muss das Schema oder die Ansicht nennen, die es abdeckt.",
-        "A logged-in user is required to mint a calendar feed token.": "Zum Erstellen eines Kalender-Feed-Tokens ist ein angemeldeter Benutzer erforderlich."
+        "A logged-in user is required to mint a calendar feed token.": "Zum Erstellen eines Kalender-Feed-Tokens ist ein angemeldeter Benutzer erforderlich.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" muss ein Objekt von Knotentyp zu Recht sein.",
+        "Each address allowlist must be a list of addresses and ranges.": "Jede Adress-Zulassungsliste muss eine Liste von Adressen und Bereichen sein.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor muss für die erste Seite leer sein oder der _nextCursor der vorherigen Seite sein",
+        "A logged-in user is required to register a series": "Zum Registrieren einer Reihe ist ein angemeldeter Benutzer erforderlich",
+        "seriesKey is required to register a series": "seriesKey ist zum Registrieren einer Reihe erforderlich",
+        "A query-backed schema may contain only one statement.": "Ein abfragebasiertes Schema darf nur eine Anweisung enthalten.",
+        "A query-backed schema must begin with SELECT or WITH.": "Ein abfragebasiertes Schema muss mit SELECT oder WITH beginnen.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Ein abfragebasiertes Schema darf keine Platzhalter binden; es läuft als abgeleitete Tabelle.",
+        "A query is required.": "Eine Abfrage ist erforderlich."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

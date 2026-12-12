@@ -222,7 +222,6 @@ OpenRegister's default deep link format for objects SHALL follow the pattern `/i
 - **THEN** the canonical URL is generated via `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ['register' => 42, 'schema' => 17, 'id' => 'abc-123'])`
 
 #### Scenario: History-mode SPA routes for OpenRegister's own UI
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** OpenRegister uses Vue Router in history mode with base path `/index.php/apps/openregister/`
 - **WHEN** a user navigates to `/index.php/apps/openregister/registers/5`
 - **THEN** the backend `UiController::registersDetails()` serves the SPA template and Vue Router handles client-side routing

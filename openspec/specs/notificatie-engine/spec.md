@@ -1394,7 +1394,6 @@ subject is that sub-resource. A notification whose subject no longer
 exists SHALL be archived rather than left unread.
 
 #### Scenario: doing the work empties the bell
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user with three unread notifications about one object
 - **WHEN** the user opens that object

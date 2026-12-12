@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" duhet të jetë një varg numrash të plotë 0-6.",
         "\"days\" entries must be integers 0-6.": "Hyrjet e \"days\" duhet të jenë numra të plotë 0-6.",
         "A feed token must name the schema or view it covers.": "Një token burimi duhet të emërtojë skemën ose pamjen që mbulon.",
-        "A logged-in user is required to mint a calendar feed token.": "Për të krijuar një token burimi kalendari nevojitet një përdorues i identifikuar."
+        "A logged-in user is required to mint a calendar feed token.": "Për të krijuar një token burimi kalendari nevojitet një përdorues i identifikuar.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" duhet të jetë një objekt nga lloji i nyjës te e drejta.",
+        "Each address allowlist must be a list of addresses and ranges.": "Çdo listë adresash të lejuara duhet të jetë një listë adresash dhe intervalesh.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor duhet të jetë bosh për faqen e parë ose të jetë _nextCursor i faqes së mëparshme",
+        "A logged-in user is required to register a series": "Për të regjistruar një seri kërkohet një përdorues i identifikuar",
+        "seriesKey is required to register a series": "seriesKey kërkohet për të regjistruar një seri",
+        "A query-backed schema may contain only one statement.": "Një skemë e bazuar në pyetësor mund të përmbajë vetëm një instruksion.",
+        "A query-backed schema must begin with SELECT or WITH.": "Një skemë e bazuar në pyetësor duhet të fillojë me SELECT ose WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Një skemë e bazuar në pyetësor nuk mund të lidhë vendmbajtës; ajo ekzekutohet si tabelë e derivuar.",
+        "A query is required.": "Kërkohet një pyetësor."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

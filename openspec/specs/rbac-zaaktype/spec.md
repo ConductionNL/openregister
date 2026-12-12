@@ -351,7 +351,6 @@ The frontend application MUST adapt its UI based on the current user's zaaktype 
 - **AND** the "Edit" action MUST be hidden or disabled (no `update` permission)
 
 #### Scenario: Form fields reflect property-level RBAC within a zaaktype
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `zaken` has property `interneAantekening` with authorization: `{ "read": [{ "group": "redacteuren" }], "update": [{ "group": "redacteuren" }] }`
 - **AND** the user is NOT in group `redacteuren`
 - **WHEN** the user views a zaak object detail page

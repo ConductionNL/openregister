@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" 0-6 arası tam sayılardan oluşan bir dizi olmalıdır.",
         "\"days\" entries must be integers 0-6.": "\"days\" girdileri 0-6 arası tam sayılar olmalıdır.",
         "A feed token must name the schema or view it covers.": "Bir akış belirteci kapsadığı şemayı veya görünümü belirtmelidir.",
-        "A logged-in user is required to mint a calendar feed token.": "Takvim akışı belirteci oluşturmak için oturum açmış bir kullanıcı gerekir."
+        "A logged-in user is required to mint a calendar feed token.": "Takvim akışı belirteci oluşturmak için oturum açmış bir kullanıcı gerekir.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\", düğüm türünden yetkiye bir nesne olmalıdır.",
+        "Each address allowlist must be a list of addresses and ranges.": "Her izin verilen adres listesi, adreslerden ve aralıklardan oluşan bir liste olmalıdır.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor ilk sayfa için boş olmalı veya önceki sayfanın _nextCursor değeri olmalıdır",
+        "A logged-in user is required to register a series": "Bir seri kaydetmek için oturum açmış bir kullanıcı gerekir",
+        "seriesKey is required to register a series": "Bir seri kaydetmek için seriesKey gereklidir",
+        "A query-backed schema may contain only one statement.": "Sorguya dayalı bir şema yalnızca bir deyim içerebilir.",
+        "A query-backed schema must begin with SELECT or WITH.": "Sorguya dayalı bir şema SELECT veya WITH ile başlamalıdır.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Sorguya dayalı bir şema yer tutucu bağlayamaz; türetilmiş tablo olarak çalışır.",
+        "A query is required.": "Bir sorgu gereklidir."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
