@@ -44,6 +44,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\SpecialRightGrant
  *
  * @spec openspec/specs/organisation-special-rights/spec.md
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class OrganisationSpecialRightsEdgeTest extends TestCase {
 

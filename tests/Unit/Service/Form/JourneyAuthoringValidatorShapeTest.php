@@ -41,6 +41,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
 class JourneyAuthoringValidatorShapeTest extends TestCase {
 

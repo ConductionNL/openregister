@@ -49,6 +49,8 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
+ * @uses \OCA\OpenRegister\Kernel\Contracts\McpToolCall
  */
 class McpClientNodeTest extends TestCase {
 
