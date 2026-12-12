@@ -49,6 +49,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
@@ -57,8 +59,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
