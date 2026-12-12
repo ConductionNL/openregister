@@ -37,6 +37,11 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCA\OpenRegister\Service\ApiCaller\RouteCallers;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
+use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeServices;
+use OCA\OpenRegister\Service\Schema\SchemaNoticeAccess;
+use OCA\OpenRegister\Service\Schema\SchemaNoticeAudience;
+use OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery;
+use OCA\OpenRegister\Service\Schema\SchemaNoticeLookup;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
@@ -56,6 +61,11 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAccess
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeServices
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
@@ -132,15 +142,13 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private function service(): SchemaChangeNoticeService {
 		return new SchemaChangeNoticeService(
-			new RouteCallers(recorder: $this->recorder, records: $this->callers),
-			$this->followers,
-			$this->changelog,
-			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
-			$this->permissions,
-			$this->users,
-			$this->notifications,
-			$this->jobs,
-			new NullLogger()
+			services: new SchemaChangeNoticeServices(
+				audience: new SchemaNoticeAudience(callers: new RouteCallers(recorder: $this->recorder, records: $this->callers), followers: $this->followers),
+				access: new SchemaNoticeAccess(permissions: $this->permissions, users: $this->users),
+				lookup: new SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
+				delivery: new SchemaNoticeDelivery(changelog: $this->changelog, notifications: $this->notifications, jobs: $this->jobs)
+			),
+			logger: new NullLogger()
 		);
 	}//end service()
 

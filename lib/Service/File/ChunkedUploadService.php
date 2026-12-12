@@ -89,30 +89,21 @@ class ChunkedUploadService {
 	/**
 	 * Constructor.
 	 *
-	 * @param UploadSessionMapper $sessions       The sessions table.
-	 * @param IAppDataFactory     $appDataFactory The app data store's factory.
-	 * @param UploadSettingsReaderInterface $settings The part size and session lifetime.
-	 * @param FileWriterInterface $files          Creates the assembled file on the object.
-	 * @param ITimeFactory        $clock          The time.
-	 * @param LoggerInterface     $logger         Logger.
-	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the assembled file before it is written; without it the upload is refused.
+	 * @param ChunkedUploadStorage $storage The sessions table, app data store, upload settings and clock.
+	 * @param ChunkedUploadWriter  $writer  The file writer and the malware check of the assembled file.
+	 * @param LoggerInterface      $logger  Logger.
 	 */
 	public function __construct(
-		private readonly UploadSessionMapper $sessions,
-		private readonly IAppDataFactory $appDataFactory,
-		private readonly UploadSettingsReaderInterface $settings,
-		private readonly FileWriterInterface $files,
-		private readonly ITimeFactory $clock,
+		private readonly ChunkedUploadStorage $storage,
+		private readonly ChunkedUploadWriter $writer,
 		private readonly LoggerInterface $logger,
-		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Open a session for a declared file on an object.
 	 *
-	 * @param ObjectEntity $object The object the file is for; the caller's update right is checked before.
-	 * @param string       $userId The user opening it.
+	 * @param UploadCaller $caller   The user opening it and the object the file is for.
 	 * @param array        $declared The request body: name, size, sha256.
 	 *
 	 * @return array<string, mixed> The plan: uploadId, partSize, partCount, parts, expiresAt.
@@ -121,7 +112,7 @@ class ChunkedUploadService {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
-	public function open(ObjectEntity $object, string $userId, array $declared): array {
+	public function open(UploadCaller $caller, array $declared): array {
 		$name   = trim((string) ($declared['name'] ?? ''));
 		$size   = ($declared['size'] ?? null);
 		$sha256 = strtolower((string) ($declared['sha256'] ?? ''));
@@ -143,16 +134,16 @@ class ChunkedUploadService {
 
 		$session = new UploadSession();
 		$session->setUploadId(Uuid::v4()->toRfc4122());
-		$session->setUserId($userId);
-		$session->setObjectUuid((string) ($object->getUuid() ?? $object->getId()));
+		$session->setUserId($caller->userId);
+		$session->setObjectUuid((string) ($caller->object->getUuid() ?? $caller->object->getId()));
 		$session->setName($name);
 		$session->setSize($size);
 		$session->setSha256($sha256);
-		$session->setPartSize($this->settings->uploadSettings()['partSizeBytes']);
+		$session->setPartSize($this->storage->settings->uploadSettings()['partSizeBytes']);
 		$session->setReceived('[]');
 		$session->setCreated($this->now());
 		$session->setExpiresAt($this->expiry());
-		$this->sessions->insert($session);
+		$this->storage->sessions->insert($session);
 
 		return $this->plan(session: $session);
 	}//end open()
@@ -164,8 +155,7 @@ class ChunkedUploadService {
 	 * else's tells nothing about it.
 	 *
 	 * @param string       $uploadId The upload id.
-	 * @param string       $userId   The caller.
-	 * @param ObjectEntity $object   The object the route names.
+	 * @param UploadCaller $caller   The caller and the object the route names.
 	 *
 	 * @return UploadSession
 	 *
@@ -173,12 +163,12 @@ class ChunkedUploadService {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
-	public function sessionFor(string $uploadId, string $userId, ObjectEntity $object): UploadSession {
-		$session = $this->sessions->findByUploadId(uploadId: $uploadId);
-		$objectIds = [(string) $object->getUuid(), (string) $object->getId()];
+	public function sessionFor(string $uploadId, UploadCaller $caller): UploadSession {
+		$session = $this->storage->sessions->findByUploadId(uploadId: $uploadId);
+		$objectIds = [(string) $caller->object->getUuid(), (string) $caller->object->getId()];
 		if ($session === null
-			|| $userId === ''
-			|| hash_equals($session->getUserId(), $userId) === false
+			|| $caller->userId === ''
+			|| hash_equals($session->getUserId(), $caller->userId) === false
 			|| in_array($session->getObjectUuid(), $objectIds, true) === false
 			|| $this->isExpired(session: $session) === true
 		) {
@@ -192,8 +182,7 @@ class ChunkedUploadService {
 	 * Store part n; a part whose length differs from its range is refused and nothing is stored.
 	 *
 	 * @param UploadSession $session The caller's session.
-	 * @param int           $n       The part number, from 1.
-	 * @param string        $bytes   The part's bytes.
+	 * @param UploadPart    $part    The part number, from 1, and its bytes.
 	 *
 	 * @return array<string, mixed> The session status after it.
 	 *
@@ -201,23 +190,23 @@ class ChunkedUploadService {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
-	public function storePart(UploadSession $session, int $n, string $bytes): array {
-		if ($n < 1 || $n > $session->partCount()) {
-			throw new FileActionRefusal(message: sprintf('Part %d is not in this upload; it has parts 1 to %d', $n, $session->partCount()), code: 400);
+	public function storePart(UploadSession $session, UploadPart $part): array {
+		if ($part->n < 1 || $part->n > $session->partCount()) {
+			throw new FileActionRefusal(message: sprintf('Part %d is not in this upload; it has parts 1 to %d', $part->n, $session->partCount()), code: 400);
 		}
 
-		$expected = $session->partLength(n: $n);
-		if (strlen($bytes) !== $expected) {
+		$expected = $session->partLength(n: $part->n);
+		if (strlen($part->bytes) !== $expected) {
 			throw new FileActionRefusal(
-				message: sprintf('Part %d must be %d bytes, received %d', $n, $expected, strlen($bytes)),
+				message: sprintf('Part %d must be %d bytes, received %d', $part->n, $expected, strlen($part->bytes)),
 				code: 400
 			);
 		}
 
-		$this->partsFolder(session: $session, create: true)->newFile(self::partName(n: $n), $bytes);
-		$session->markReceived(n: $n);
+		$this->partsFolder(session: $session, create: true)->newFile(self::partName(n: $part->n), $part->bytes);
+		$session->markReceived(n: $part->n);
 		$session->setExpiresAt($this->expiry());
-		$this->sessions->update($session);
+		$this->storage->sessions->update($session);
 
 		return $this->status(session: $session);
 	}//end storePart()
@@ -282,9 +271,9 @@ class ChunkedUploadService {
 
 			rewind($assembled['stream']);
 			// REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
-			$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+			$check = ($this->writer->malwareCheck ?? throw new UploadScanUnavailable());
 			$verdict = $check->scanPosted(fileName: $session->getName(), content: $assembled['stream']);
-			$file = $this->files->addFile(
+			$file = $this->writer->files->addFile(
 				target: new FileTarget(object: $object),
 				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
 			);
@@ -310,7 +299,7 @@ class ChunkedUploadService {
 	 */
 	public function removeExpired(): int {
 		$removed = 0;
-		foreach ($this->sessions->findExpired(now: $this->now()) as $session) {
+		foreach ($this->storage->sessions->findExpired(now: $this->now()) as $session) {
 			try {
 				$this->discard(session: $session);
 				$removed++;
@@ -395,7 +384,7 @@ class ChunkedUploadService {
 	 */
 	private function discard(UploadSession $session): void {
 		$this->partsFolder(session: $session, create: false)?->delete();
-		$this->sessions->delete($session);
+		$this->storage->sessions->delete($session);
 	}//end discard()
 
 	/**
@@ -412,7 +401,7 @@ class ChunkedUploadService {
 	 */
 	private function partsFolder(UploadSession $session, bool $create): ?ISimpleFolder {
 		$path = self::FOLDER . '/' . $session->getUploadId();
-		$this->appData ??= $this->appDataFactory->get(AppIdentity::APP_ID);
+		$this->appData ??= $this->storage->appDataFactory->get(AppIdentity::APP_ID);
 		try {
 			return $this->appData->getFolder($path);
 		} catch (NotFoundException) {
@@ -456,7 +445,7 @@ class ChunkedUploadService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromImmutable() converts the clock's value; no instance to call it on.
 	 */
 	private function now(): DateTime {
-		return DateTime::createFromImmutable($this->clock->now());
+		return DateTime::createFromImmutable($this->storage->clock->now());
 	}//end now()
 
 	/**
@@ -465,6 +454,6 @@ class ChunkedUploadService {
 	 * @return DateTime
 	 */
 	private function expiry(): DateTime {
-		return $this->now()->add(new DateInterval($this->settings->uploadSettings()['sessionTtl']));
+		return $this->now()->add(new DateInterval($this->storage->settings->uploadSettings()['sessionTtl']));
 	}//end expiry()
 }//end class
