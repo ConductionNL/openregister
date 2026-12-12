@@ -234,22 +234,30 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @throws MultipleObjectsReturnedException If multiple organisations found
 	 */
 	public function findByUuid(string $uuid): Organisation {
+		// The row is shared across requests until an organisation is written; a
+		// missing organisation throws and is not held.
+		$read = fn (): array => $this->findOneQuery(query: $this->uuidQuery(uuid: $uuid));
+		$row  = $this->reads?->remember(question: 'uuid ' . $uuid, read: $read) ?? $read();
+
+		return $this->mapRowToEntity(row: $row);
+	}//end findByUuid()
+
+	/**
+	 * The query for one organisation by UUID.
+	 *
+	 * @param string $uuid The organisation UUID.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function uuidQuery(string $uuid): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 
-		if ($this->reads === null) {
-			return $this->findEntity(query: $qb);
-		}
-
-		// The row is shared across requests until an organisation is written; a
-		// missing organisation throws and is not held.
-		$row = $this->reads->remember(question: 'uuid ' . $uuid, read: fn (): array => $this->findOneQuery(query: $qb));
-
-		return $this->mapRowToEntity(row: $row);
-	}//end findByUuid()
+		return $qb;
+	}//end uuidQuery()
 
 	/**
 	 * Find multiple organisations by UUIDs using a single optimized query

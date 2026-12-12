@@ -229,7 +229,7 @@ final class OrganisationReadCacheTest extends TestCase {
 	 */
 	public function testAnotherRequestReusesTheRowUntilAnOrganisationWrite(): void {
 		$row = ['id' => 7, 'uuid' => 'org-a', 'name' => 'Gemeente Voorbeeld', 'users' => '["alice"]'];
-		$this->results = [[$row], [$row + ['name' => 'Gemeente Voorbeeld (nieuw)']]];
+		$this->results = [[$row], [array_merge($row, ['name' => 'Gemeente Voorbeeld (nieuw)'])]];
 		$db = $this->recordingDb();
 		$reads = new OrganisationReadCache(cacheFactory: $this->factory(), db: $this->connection());
 
@@ -246,6 +246,25 @@ final class OrganisationReadCacheTest extends TestCase {
 		$this->assertCount(2, $this->queries, 'read again after a write');
 		$this->assertSame('Gemeente Voorbeeld (nieuw)', $third->getName());
 	}//end testAnotherRequestReusesTheRowUntilAnOrganisationWrite()
+
+	/**
+	 * A write through the mapper starts a new generation: the next request reads the row again.
+	 *
+	 * @return void
+	 */
+	public function testAMapperWriteStartsANewGeneration(): void {
+		$row = ['id' => 7, 'uuid' => 'org-a', 'name' => 'Gemeente Voorbeeld', 'users' => '["alice"]'];
+		$this->results = [[$row], [$row]];
+		$db = $this->recordingDb();
+		$reads = new OrganisationReadCache(cacheFactory: $this->factory(), db: $this->connection());
+
+		$organisation = $this->mapper(db: $db, reads: $reads)->findByUuid('org-a');
+		$this->mapper(db: $db, reads: $reads)->delete($organisation);
+		$this->mapper(db: $db, reads: $reads)->findByUuid('org-a');
+
+		$this->assertCount(3, $this->queries, 'find, delete, find again');
+		$this->assertStringContainsString('executeQuery()', $this->sql(2));
+	}//end testAMapperWriteStartsANewGeneration()
 
 	/**
 	 * A missing organisation still throws, every time.

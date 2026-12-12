@@ -150,6 +150,8 @@ class OrganisationReadCache {
 	 * Start a new generation: every held answer is read again.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	public function newGeneration(): void {
 		try {
@@ -163,7 +165,11 @@ class OrganisationReadCache {
 	/**
 	 * Whether the connection has a transaction open; its reads may not be committed.
 	 *
+	 * Asked again after the read: the read itself may open one.
+	 *
 	 * @return bool True inside a transaction.
+	 *
+	 * @phpstan-impure
 	 */
 	private function inTransaction(): bool {
 		try {
