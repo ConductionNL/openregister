@@ -1,0 +1,1 @@
+- 2026-12-12T11:23:38Z perf-lean-n1 START lean API entry point: ADR (branch perf/lean-api-adr), prototype on perf/lean-api-entry; lease perf-lean-api
