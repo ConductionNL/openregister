@@ -41,6 +41,7 @@
         "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RequestLanguagesInterface",
         "OCA\\OpenRegister\\Service\\Rbac\\ExplicitRevealInterface",
         "OCA\\OpenRegister\\Kernel\\Contracts\\PropertySearchProfileInterface",
+        "OCP\\ICacheFactory",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
         "OCA\\OpenRegister\\Db\\ObjectIndexMapper",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",

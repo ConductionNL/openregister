@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\InboundMessage;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -164,4 +166,39 @@ class InboundMessageViewTest extends TestCase {
 		$this->assertNull($this->view()->allowRemote(fileId: 99, uid: 'pieter'));
 		$this->assertSame([], $this->recorded);
 	}//end testAFileThatIsNoMessageAnswersNull()
+
+	/**
+	 * A header value that is neither scalar nor a date reads as nothing; the rest of the list stays.
+	 *
+	 * @return void
+	 */
+	public function testANonScalarHeaderPartReadsAsNothing(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getName')->willReturn('lijst.eml');
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getById')->willReturn([$file]);
+		$parser = $this->createMock(EmlParser::class);
+		$parser->method('parse')->willReturn(
+			new EmlStructure(
+				headers: ['subject' => ['Eerste', ['genest'], 3], 'from' => new \stdClass()],
+				body: new EmlBody(plainText: 'Tekst', html: null),
+				attachments: []
+			)
+		);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturn('[]');
+
+		$message = (new InboundMessageView(
+			$root,
+			$parser,
+			new RemoteReferenceHold(),
+			new RemoteContentConsent($config, $this->createMock(OperatorActionAuditInterface::class), $this->createMock(LoggerInterface::class))
+		))->show(fileId: 11, uid: 'pieter');
+
+		$this->assertSame('Eerste, , 3', $message['subject']);
+		$this->assertSame('', $message['from']);
+		$this->assertSame('', $message['to']);
+		$this->assertNull($message['html']);
+		$this->assertSame(0, $message['remoteHeld']);
+	}//end testANonScalarHeaderPartReadsAsNothing()
 }//end class

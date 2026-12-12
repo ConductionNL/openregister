@@ -963,9 +963,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class),
 			appConfig: $this->appConfig,
 			searchProfile: $this->container->get(PropertySearchProfileInterface::class),
-			textSearch: $this->textSearch
+			textSearch: $this->textSearch,
+			probeCache: $this->createProbeCache()
 		);
 	}//end initializeSearchHandler()
+
+	/**
+	 * The local cache the search's catalogue probes (accent folding, pg_trgm) keep a present answer in.
+	 *
+	 * Resolved from the container rather than injected, like the metadata
+	 * column cache, so the constructor signature every caller and test uses
+	 * stays the same.
+	 *
+	 * @return \OCP\ICache|null The cache, or null when none can be made.
+	 */
+	private function createProbeCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($factory instanceof ICacheFactory === false) {
+				return null;
+			}
+
+			// Without a configured local cache Nextcloud hands back a null cache,
+			// which keeps nothing: every request then asks, as before.
+			return $factory->createLocal('openregister_search_probes');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end createProbeCache()
 
 	/**
 	 * Build the table handler.
@@ -4818,6 +4843,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
+
+	/**
+	 * Create the indexes a register/schema table is missing; an index that exists is left alone.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool Whether the table exists (and so was indexed).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function createMissingIndexes(Register $register, Schema $schema): bool {
+		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
+			return false;
+		}
+
+		$this->createTableIndexes(tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema), schema: $schema);
+
+		return true;
+	}//end createMissingIndexes()
 
 	/**
 	 * Whether this instance can build a text-search (trigram) index on a property.
