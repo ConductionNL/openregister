@@ -202,4 +202,40 @@ class ContentProviderTest extends TestCase {
 		$submitted = $this->provider->reindex(registerId: null, schemaId: 20);
 		$this->assertSame(1, $submitted);
 	}
+
+	/**
+	 * A full batch asks for the next one at the next offset; only eligible objects are counted.
+	 */
+	public function testReindexWalksFullBatchesAndCountsOnlySubmittedObjects(): void {
+		$this->schemaMapper->method('findAll')->willReturn([$this->optedInSchema(30)]);
+		$this->registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([300]);
+		$register = new Register();
+		$register->setId(300);
+		$this->registerMapper->method('find')->willReturn($register);
+
+		$full = array_fill(0, 200, $this->makeObject());
+		$offsets = [];
+		$this->magicMapper->method('findAllInRegisterSchemaTable')
+			->willReturnCallback(
+				function ($table, $listing) use ($full, &$offsets): array {
+					$offsets[] = $listing->offset;
+					return ($listing->offset === 0) ? $full : [$this->makeObject()];
+				}
+			);
+
+		$calls = 0;
+		$this->submissionListener->method('submitIfEligible')
+			->willReturnCallback(
+				function () use (&$calls): bool {
+					$calls++;
+					return ($calls % 2) === 0;
+				}
+			);
+
+		$submitted = $this->provider->reindex(registerId: 300, schemaId: null);
+
+		$this->assertSame([0, 200], $offsets);
+		$this->assertSame(201, $calls);
+		$this->assertSame(100, $submitted);
+	}
 }

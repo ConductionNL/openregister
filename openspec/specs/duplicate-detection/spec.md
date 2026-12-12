@@ -113,14 +113,12 @@ objects.
 - **GIVEN** `onCreate: "block"` and a strongly matching stored object
 - **WHEN** a user outside the override groups creates the candidate
 - **THEN** the response is 409 listing the match and nothing is saved
-- @e2e exclude {save path, covered by SaveObject unit tests}
 
 #### Scenario: an override is on record
 
 - **GIVEN** the same schema and a user in an override group
 - **WHEN** the user creates with `_dedupOverride=true`
 - **THEN** the object is saved and its audit trail holds a `dedup.overridden` entry naming the matched object
-- @e2e exclude {audit entry, covered by unit tests}
 
 ### Requirement: A reviewed pair is recorded as not a duplicate and stops being offered (REQ-DMD-003)
 
@@ -143,7 +141,6 @@ dismissal and its reversal SHALL be on the audit trail.
 - **GIVEN** the same dismissed pair
 - **WHEN** one of the two objects changes a compared property and the candidate list is read
 - **THEN** the pair is offered again
-- @e2e exclude {scorer behaviour, covered by unit tests}
 
 #### Scenario: a dismissal names who made it
 
@@ -182,28 +179,24 @@ different declaration and keeps its meaning.
 - **GIVEN** a schema nominating a property it does not declare
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
-- @e2e exclude {annotation validator, covered by unit tests}
 
 #### Scenario: the warning respects what the caller may see
 
 - **GIVEN** an existing object holding the value that the caller may not read
 - **WHEN** the caller saves an object with the same value
 - **THEN** the response reports that a match exists without naming the object
-- @e2e exclude {RBAC path, covered by unit tests}
 
 ### Requirement: Every extracted file carries a text signature (REQ-NDT-001)
 
 When `TextExtractionService` stores a file's text chunks it SHALL store a 128-value MinHash signature over word 5-shingles of the normalised text (lower-cased, whitespace folded, punctuation stripped), the shingle count and the text's SHA-256. Under 50 shingles there is no signature and the file is `tooShort`. A re-extraction SHALL replace the signature and deleting the chunks SHALL delete it. The same text SHALL give the same signature on every instance.
 
 #### Scenario: a re-extracted file gets a fresh signature
-<!-- @e2e exclude Covered by PHPUnit TextSignatureTest::testReExtractionReplacesTheSignature through TextExtractionService::extractFile. -->
 
 - **GIVEN** a file with a stored signature
 - **WHEN** its text changes and it is re-extracted
 - **THEN** exactly one signature is stored for it and it matches the new text
 
 #### Scenario: a cover note is not signed
-<!-- @e2e exclude Covered by PHPUnit TextSignatureTest::testAShortTextIsNotSigned. -->
 
 - **GIVEN** a file whose text has 20 words
 - **WHEN** it is extracted
@@ -221,14 +214,12 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - @e2e exclude GET /api/files/near-duplicates has no screen of its own; PHPUnit NearDuplicateEndpointTest::testReadableNearIdenticalFilesOfAnObjectAreGrouped, TextGroupsTest::testThreeCopiesFormOneGroup and TextGroupsTest::testTheEarliestFileRepresents; an API check is Newman's job
 
 #### Scenario: a file the caller may not read is not revealed
-<!-- @e2e exclude Covered by PHPUnit NearDuplicateEndpointTest::testAnUnreadableFileIsLeftOutBeforeComparing. -->
 
 - **GIVEN** two near-identical files, one in an object the caller may not read
 - **WHEN** the caller asks with both file ids
 - **THEN** no group is returned and the unreadable file appears nowhere in the response
 
 #### Scenario: a scan without text is said not compared
-<!-- @e2e exclude Covered by PHPUnit NearDuplicateEndpointTest::testAFileWithoutTextIsNamedNotCompared. -->
 
 - **GIVEN** a scanned PDF with no extracted text
 - **WHEN** it is in the scope
@@ -239,7 +230,6 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 `x-openregister-dedup` SHALL accept a match rule with `method: text` and no `field`, which compares two objects by the highest signature similarity between their attached files. `findDuplicates()` SHALL score such a rule like any other rule, and the existing duplicates review SHALL list the resulting pairs with `matchedOn` containing `text`.
 
 #### Scenario: the duplicates review shows a text duplicate
-<!-- @e2e exclude Covered by PHPUnit DuplicateTextRuleTest::testTwoObjectsWithNearIdenticalFilesArePaired through DuplicateController::index. -->
 
 - **GIVEN** a schema whose dedup annotation holds `{method: text}` and two objects whose attached PDFs are near-identical
 - **WHEN** an officer opens the duplicates review for that schema

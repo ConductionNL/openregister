@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
  * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
  */

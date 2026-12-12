@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -80,10 +81,12 @@ class ExportHandlerObjectSlugTest extends TestCase {
 		$objects->method('findAllInRegisterSchemaTable')->willReturn($stored);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objects,
-			configurationMapper: $this->createMock(ConfigurationMapper::class),
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objects,
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
 			mappingMapper: $this->createMock(MappingMapper::class),
 			logger: new NullLogger()
 		);
