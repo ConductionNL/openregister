@@ -336,7 +336,6 @@ All GraphQL mutations MUST produce audit trail entries using the existing `Audit
 - **WHEN** they query `melding(id: "melding-1") { _auditTrail(last: 5) { action user changed created } }`
 - **THEN** the field answers null, even when the resolved object carries an `_auditTrail` key
 - **AND** the `AuditTrailEntry` type MUST include fields: `action`, `user`, `userName`, `changed` (JSON), `created` (DateTime), `ipAddress`, `processingActivityId`, `confidentiality`, `retentionPeriod`
-- @e2e exclude {asserted in tests/Unit/Service/GraphQL/SchemaGeneratorTest.php}
 
 #### Scenario: GraphQL operation name in audit metadata
 - **GIVEN** a named GraphQL operation: `mutation MarkUrgent($id: ID!) { updateMelding(id: $id, input: { priority: "urgent" }) { id } }`
@@ -733,14 +732,12 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 - **GIVEN** a register with one schema
 - **WHEN** a developer opens API from the register screen and runs the list operation
 - **THEN** the page shows the response from their own data and a curl sample for the same call
-- @e2e exclude {specified only; task 1 adds the test}
 
 #### Scenario: the explorer works under a strict policy
 
 - **GIVEN** an instance that blocks outside scripts
 - **WHEN** a developer opens the GraphQL explorer
 - **THEN** the explorer loads and runs a query
-- @e2e exclude {specified only; task 1 adds the test}
 
 ## Current Implementation Status
 
@@ -796,5 +793,4 @@ Root query and mutation fields SHALL be named after the schema slug only where n
 - **GIVEN** register `hrmq` and another register `other-app`, each with a schema with slug `employees`
 - **WHEN** the GraphQL schema is generated
 - **THEN** the Query type has `hrmq_employees`, `hrmq_employee`, `otherApp_employees` and `otherApp_employee`, and no `employees` field
-- @e2e exclude {schema generation; covered by SchemaGeneratorNameCollisionTest}
 
