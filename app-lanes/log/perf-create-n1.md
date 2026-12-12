@@ -28,3 +28,4 @@
 - 2026-12-12T14:54:27Z check:strict on #15182: psalm OOM at its 2G cap (sandbox, as before); phpstan 6 errors, all in files the PR does not touch (ObjectsController, ObjectFileMigration, FileSidebarService, TaskNotificationRules, ScheduledReportService); test:all not finished at run end. Combined run for #15191+#15197+#15202 reached phpmd (FlowReadCache component/area entries pushed after its modularity step flagged them). Run ends; no leases held.
 - 2026-12-12T14:55:40Z #15182 closed as superseded by main's MagicCatalogueCache (same cross-request verified answer); #15110 merged; #15191 #15197 #15202 green and mergeable, waiting in the merge queue
 - 2026-12-12T15:11:27Z MERGED openregister#15191 shared-master-data-once
+- 2026-12-12T15:11:37Z MERGED openregister#15197 flow-reads-across-requests, #15202 import-register-details-units; nothing of this run left open
