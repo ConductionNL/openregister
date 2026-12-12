@@ -12,3 +12,4 @@
 - 2026-12-12T13:08:20Z perf-portaliq-n1 RUN END: portaliq#4300 queued for merge; leases released
 - 2026-12-12T13:11:18Z perf-portaliq-n1 MERGED portaliq#4300 provider-reads-memo (into development)
 - 2026-12-12T13:48:14Z perf-portaliq-n1 START guard-schema-first branch app-lane/perf-portaliq-n1/guard-schema-first (lease perf-portaliq-guard-schema-first): the write guards still ran one schema lookup per guarded slug (7 distinct) on every create/update of any app; now they first read the object's own schema (cached by OpenRegister) and skip the slug lookup when its application or slug cannot match
+- 2026-12-12T14:05:27Z perf-portaliq-n1 PR portaliq#4307 guard-schema-first opened, MERGE PLEASE queued (not timed on a stack this run; fewer schema queries per foreign write by construction)
