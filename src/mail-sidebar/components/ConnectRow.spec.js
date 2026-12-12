@@ -161,5 +161,33 @@ describe('ConnectRow', () => {
 		expect(wrapper.find('.or-connect-row__busy').text()).toBe('Connecting to Wdto nota…')
 		expect(wrapper.find('[role="listbox"]').exists()).toBe(false)
 	})
-})
 
+	it('ignores the arrows when there are no matches and other keys always', async () => {
+		const wrapper = mountRow({ groups: [] })
+		const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+		wrapper.vm.onKeydown(down)
+		wrapper.vm.onKeydown(new KeyboardEvent('keydown', { key: 'constructor' }))
+		wrapper.vm.onKeydown(new KeyboardEvent('keydown', { key: 'a' }))
+		expect(down.defaultPrevented).toBe(false)
+		expect(wrapper.vm.activeIndex).toBe(-1)
+		expect(wrapper.emitted('search')).toBeUndefined()
+	})
+
+	it('searches on Enter while the matches are closed, even with an active match', async () => {
+		const wrapper = mountRow()
+		const input = wrapper.find('input')
+		await input.trigger('keydown', { key: 'ArrowDown' })
+		await input.trigger('keydown', { key: 'Escape' })
+		await input.trigger('keydown', { key: 'Enter' })
+		expect(wrapper.emitted('link')).toBeUndefined()
+		expect(wrapper.emitted('search')).toEqual([['wdto']])
+	})
+
+	it('lets Esc through when the matches are already closed', () => {
+		const wrapper = mountRow({ term: '' })
+		const escape = new KeyboardEvent('keydown', { key: 'Escape' })
+		const stop = jest.spyOn(escape, 'stopPropagation')
+		wrapper.vm.onKeydown(escape)
+		expect(stop).not.toHaveBeenCalled()
+	})
+})
