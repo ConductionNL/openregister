@@ -27,7 +27,7 @@ ARCH="tests/Unit/Architecture/ComponentDependencyRulesTest.php tests/Unit/Archit
 CDB=tests/Unit/Architecture/component-dependency-baseline.json
 TRAILER="Assisted-by: ClaudeCode:claude-opus-5-5"
 MODE=${MODE:-batch}
-BATCH=${BATCH:-5}
+BATCH=${BATCH:-8}
 case "$MODE" in batch) ;; single) BATCH=1 ;; *) echo "MODE must be batch or single, not $MODE"; exit 2 ;; esac
 DRY=${DRY:-0}
 STOP_AFTER=${STOP_AFTER:-18}
@@ -45,6 +45,12 @@ ok() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^(OK|Tests:)' | tai
 archset() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^[0-9]+\) |^\+ +[0-9]+ => ' | sed -E 's/^[0-9]+\) //; s/^\+ +[0-9]+ => /+ /' | sort -u; }
 stan() { [ -n "$1" ] && vendor/bin/phpstan analyse --no-progress --error-format=raw $1 2>/dev/null | sed -E 's/:[0-9]+:/:/' | sort -u; }
 present() { for f in $1; do [ -f "$f" ] && echo "$f"; done; }
+# touched_tests PHPFILES: the changed tests and the tests named after changed lib classes, architecture tests excluded.
+touched_tests() {
+	local f
+	{ echo "$1" | grep '^tests/.*Test\.php$'; for f in $(echo "$1" | grep '^lib/'); do find tests/Unit -name "$(basename "$f" .php)*Test.php" 2>/dev/null; done; } \
+		| grep -v '^tests/Unit/Architecture/' | sort -u | while read -r f; do [ -f "$f" ] && echo "$f"; done
+}
 
 git fetch -q origin main
 if [ "$DRY" = 1 ]; then git update-ref refs/lander/main origin/main; MAIN=refs/lander/main; else MAIN=origin/main; fi
@@ -133,8 +139,7 @@ verify() {
 	libs=$(echo "$php" | grep '^lib/')
 	newstan=$(comm -13 <(echo "$1") <(stan "$libs"))
 	[ -z "$newstan" ] || FAIL="$FAIL phpstan:$(echo "$newstan" | head -3 | tr '\n' ';')"
-	tests=$( { echo "$php" | grep '^tests/.*Test\.php$'; for f in $libs; do find tests/Unit -name "$(basename "$f" .php)*Test.php" 2>/dev/null; done; } | grep -v '^tests/Unit/Architecture/' | sort -u)
-	for t in $tests; do [ -f "$t" ] && { ok "$t" || FAIL="$FAIL test:$t"; }; done
+	for t in $(touched_tests "$php"); do ok "$t" || FAIL="$FAIL test:$t"; done
 	# an architecture failure main already has is not this PR's; refuse only what main does not fail on
 	for t in $ARCH; do
 		ok "$t" && continue
@@ -215,7 +220,7 @@ main_conflicts() {
 # made it) and BCHAIN (the commit after each member). A PR that conflicts with an earlier member is
 # put in DROP for a later batch; one that conflicts with START itself is skipped.
 build() {
-	local start=$1 prev p br mc; shift
+	local start=$1 prev p br mc bad t; shift
 	BMEM=""; BCHAIN=""
 	git checkout -q --detach "$start"; git reset -q --hard
 	for p in "$@"; do
@@ -227,6 +232,10 @@ build() {
 			continue
 		fi
 		if ! gates "$prev"; then git reset -q --hard "$prev"; skip "$p" "$REASON"; continue; fi
+		# this PR's own tests first, so one red PR does not cost the whole batch a verify-and-split round
+		bad=""
+		for t in $(touched_tests "$(present "$(git diff --name-only "$MAIN"..."origin/$br" | grep '\.php$')")"); do ok "$t" || { bad=$t; break; }; done
+		if [ -n "$bad" ]; then git reset -q --hard "$prev"; skip "$p" "verify: test:$bad"; continue; fi
 		BMEM="$BMEM $p"; BCHAIN="$BCHAIN $(git rev-parse HEAD)"
 	done
 }
@@ -264,18 +273,32 @@ $page"
 	set -- $(paste -d' ' <(echo "$all" | awk '$2 ~ "^cloud/mod-U[0-9][0-9]-" {print $1}') \
 		<(for w in Y X; do echo "$all" | awk -v w="$w" '$2 ~ "^cloud/mod-" w "[0-9][0-9]-" {print $1}'; done))
 fi
-declare -A BR LIBS
+declare -A BR LIBS HEADREF LASTSKIP
 QUEUE=""
+# head refs from the listing; PRs named on the command line are looked up one by one
+while read -r n r; do [ -n "$n" ] && HEADREF[$n]=$r; done <<<"${all:-}"
+for p in "$@"; do [ -n "${HEADREF[$p]:-}" ] || HEADREF[$p]=$(gh api "repos/$REPO/pulls/$p" -q 'select(.state=="open")|.head.ref'); done
+# every branch in one fetch (one fetch per branch cost minutes); fall back to one by one if it fails
+specs=$(for p in "$@"; do [ -n "${HEADREF[$p]}" ] && echo "+refs/heads/${HEADREF[$p]}:refs/remotes/origin/${HEADREF[$p]}"; done)
+[ -z "$specs" ] || git fetch -q origin $specs 2>/dev/null || for sp in $specs; do git fetch -q origin "$sp" 2>/dev/null; done
+# the latest "Lander skip" comment per PR, from one paged listing of the repository's recent comments
+since=$(date -u -d '-5 days' +%Y-%m-%dT%H:%M:%SZ)
+for pg in $(seq 1 40); do
+	page=$(gh api "repos/$REPO/issues/comments?since=$since&sort=created&direction=desc&per_page=100&page=$pg" -q '.[]|"\(.issue_url|split("/")|last) \(.created_at) \(.body|test("^Lander skip"))"') || break
+	[ -n "$page" ] || break
+	while read -r n c k; do [ "$k" = true ] && [[ "$c" > "${LASTSKIP[$n]:-}" ]] && LASTSKIP[$n]=$c; done <<<"$page"
+	[ "$(echo "$page" | grep -c .)" -lt 100 ] && break
+done
 for p in "$@"; do
-	br=$(gh api "repos/$REPO/pulls/$p" -q 'select(.state=="open")|.head.ref')
+	br=${HEADREF[$p]}
 	[ -n "$br" ] || { echo "$p not open"; continue; }
-	git fetch -q origin "+refs/heads/$br:refs/remotes/origin/$br" || { skip "$p" "fetch failed"; continue; }
+	git rev-parse -q --verify "origin/$br" >/dev/null || { skip "$p" "fetch failed"; continue; }
 	# a shallow checkout can cut main's history above the branch point: deepen main until they meet
 	d=0; while ! git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 && [ $d -lt 5 ]; do git fetch -q --deepen=300 origin main; d=$((d + 1)); done
 	git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 || { skip "$p" "no merge base with main"; continue; }
 	# a PR skipped before and not pushed to since waits for its builder (RESKIP=1 tries it anyway)
 	if [ "${RESKIP:-0}" != 1 ]; then
-		last=$(gh api "repos/$REPO/issues/$p/comments?per_page=100" -q '[.[]|select(.body|test("^Lander skip"))]|last|.created_at // empty' 2>/dev/null)
+		last=${LASTSKIP[$p]:-}
 		if [ -n "$last" ] && [[ "$last" > "$(git log -1 --format=%cI "origin/$br" | xargs -I{} date -u -d {} +%Y-%m-%dT%H:%M:%SZ)" ]]; then
 			say "WAIT $p: skipped at $last, no push since"; continue
 		fi
