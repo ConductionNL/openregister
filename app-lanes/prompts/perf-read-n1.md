@@ -27,3 +27,14 @@ CPU PER REQUEST IS THE LOAD METRIC (checker coordinator, 12 Dec, after the first
 - A change that only waits less (fewer round trips, caching I/O) helps the 1-user grade but not the load grade. A change that does less work (fewer PHP objects built, less boot, fewer listeners, no session, less JSON work, smaller rendering) helps both.
 - The default path still runs the full OC::init() on every request.
 Report relative wording only.
+
+WORK ITEMS FROM THE CPU PROFILE (local-lab-or, 12 Dec; see its queue NOTEs):
+1. ConsumerCredentialMiddleware -> authorizeJwt loads ALL consumers (ConsumerMapper::findAll) on every request, decrypts the secret, and calls the user manager and the throttler. Cache the consumer by issuer across requests, with invalidation on consumer save.
+2. Read audit: registerAuditRead/deferRead/flushDeferredReads costs more than the object query itself (begin, insert, getLastInsertId, commit). Make it one INSERT without a separate transaction, keeping the agreed semantics.
+3. List and search extras:
+   - MagicColumnDriftRetry runs searchTable twice;
+   - attachLightweightFilesToRows queries files when the schema has no file property;
+   - translations are resolved on schemas without translations;
+   - getDominantSourceLanguage and SchemaChangeHeaderMiddleware cost on every request.
+4. Per request: resolveRegisterSchemaRef builds a fresh ObjectService, and isAdministrator runs its group lookup 3 times. Memoise.
+5. RequestMetricsMiddleware -> flushIfDue cost on the request path.
