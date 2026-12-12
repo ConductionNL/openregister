@@ -1,0 +1,1 @@
+- 2026-12-12T10:04:21Z RUN START cov-pw-n1 run 1 AXIS=playwright dossiq/case-management (gap #2 in PLAYWRIGHT-DELTA-2026-12-11, 145 left after cov-pw-n2; n2 released 09:59Z). Lease cov-playwright-dossiq-case-management holder session-20261212T100410-a0e59030. Branch prefix app-lane/cov-pw-n1/ [skip ci]
