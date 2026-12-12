@@ -14466,3 +14466,4 @@ MERGE PLEASE hermiq#2354 (cov-pw-n5, 2026-12-12T18:10:08Z): moves identical-repo
 - 2026-12-12T18:17:01Z local-pw-local-4 decidiq p4-integration: +3 covered [skip ci]
 MERGE PLEASE openregister#15346 (cov-pw-n5, 2026-12-12T18:16:58Z): new tests/e2e/ci/records-map-markers.spec.ts, geo-metadata-kaart display-objects-as-map-markers (+ on-pdok-base-map) + map-accessibility-compliance. 2/2 x2 under CI config on NC34+PG16, 3 bundle mutations fail. gate-19 openregister covered 817 -> 820. Merge with [skip ci].
 - 2026-12-12T18:19Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed 18:15Z by previous run against cfee18fc; main 417e5c71 adds 6 commits touching no X49 file, top of stack merges clean), left: nothing, awaiting lander [skip ci]
+- 2026-12-12T18:20:08Z TAKEN (dossiq-n1) local-pw-local-1 16:20:34Z NOTE dossiq case-type-create-as-draft (full profile) + integrations-page missing-required-app. Lease dossiq-n1-dossiq-e2e-full-profile. [skip ci]
