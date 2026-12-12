@@ -139,17 +139,24 @@ single() {
 	land "$p" "$br"
 }
 
+# main_conflicts REF: the files outside the generated ones that conflict when REF is merged with main.
+main_conflicts() {
+	git merge-tree --write-tree --name-only "$MAIN" "$1" 2>/dev/null | sed -n '2,/^$/p' | grep . | while read -r f; do case " $GEN " in *" $f "*) ;; *) echo "$f" ;; esac; done
+}
+
 # build START PR...: merge each PR in turn onto START, each step through gates. Sets BMEM (members that
 # made it) and BCHAIN (the commit after each member). A PR that conflicts with an earlier member is
 # put in DROP for a later batch; one that conflicts with START itself is skipped.
 build() {
-	local start=$1 prev p br; shift
+	local start=$1 prev p br mc; shift
 	BMEM=""; BCHAIN=""
 	git checkout -q --detach "$start"; git reset -q --hard
 	for p in "$@"; do
 		br=${BR[$p]}; prev=$(git rev-parse HEAD)
 		if ! merge_in "origin/$br" ours "Merge #$p ($br) into the batch"; then
-			if [ "$prev" = "$(git rev-parse "$MAIN")" ]; then skip "$p" "code conflict: $CONFLICT"; else say "drop $p from this batch: conflicts with an earlier member ($CONFLICT)"; DROP="$DROP $p"; fi
+			if [ "$prev" = "$(git rev-parse "$MAIN")" ]; then skip "$p" "code conflict: $CONFLICT"
+			elif mc=$(main_conflicts "origin/$br"); [ -n "$mc" ]; then skip "$p" "code conflict: $(echo $mc)"
+			else say "drop $p from this batch: conflicts with an earlier member ($CONFLICT)"; DROP="$DROP $p"; fi
 			continue
 		fi
 		if ! gates "$prev"; then git reset -q --hard "$prev"; skip "$p" "$REASON"; continue; fi
