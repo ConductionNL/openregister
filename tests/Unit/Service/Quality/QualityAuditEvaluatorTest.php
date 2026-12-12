@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use OCA\OpenRegister\Service\Quality\QualityAuditPass;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityScoreRun;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * The address register scenario, against the real scorer.
  */
 #[CoversClass(QualityAuditEvaluator::class)]
+#[UsesClass(QualityAuditPass::class)]
 #[UsesClass(QualityScorer::class)]
 #[UsesClass(QualityScoreRun::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -105,10 +107,12 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testARunReportsOneScoreAndAVerdict(): void {
 		$run = $this->evaluator->evaluate(
-			audit: self::AUDIT,
-			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]),
-			now: new DateTimeImmutable('2026-11-01T09:00:00+00:00'),
-			startedBy: 'steward'
+			pass: new QualityAuditPass(
+				audit: self::AUDIT,
+				now: new DateTimeImmutable('2026-11-01T09:00:00+00:00'),
+				startedBy: 'steward'
+			),
+			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7])
 		);
 
 		$this->assertSame('2026-11-01T09:00:00+00:00', $run['startedAt']);
@@ -127,10 +131,12 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testTheFailuresNameTheirRules(): void {
 		$run = $this->evaluator->evaluate(
-			audit: self::AUDIT,
-			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]),
-			now: new DateTimeImmutable(),
-			startedBy: 'schedule'
+			pass: new QualityAuditPass(
+				audit: self::AUDIT,
+				now: new DateTimeImmutable(),
+				startedBy: 'schedule'
+			),
+			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7])
 		);
 
 		$this->assertSame(
@@ -149,10 +155,12 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testAPopulationAtTheTolerancePasses(): void {
 		$run = $this->evaluator->evaluate(
-			audit: array_merge(self::AUDIT, ['tolerance' => 0.925]),
-			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]),
-			now: new DateTimeImmutable(),
-			startedBy: 'steward'
+			pass: new QualityAuditPass(
+				audit: array_merge(self::AUDIT, ['tolerance' => 0.925]),
+				now: new DateTimeImmutable(),
+				startedBy: 'steward'
+			),
+			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7])
 		);
 
 		$this->assertSame('pass', $run['verdict']);
@@ -165,7 +173,7 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testAPastRunKeepsItsVerdict(): void {
 		$audit = array_merge(self::AUDIT, ['tolerance' => 0.90]);
-		$past = $this->evaluator->evaluate(audit: $audit, population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]), now: new DateTimeImmutable(), startedBy: 'steward');
+		$past = $this->evaluator->evaluate(pass: new QualityAuditPass(audit: $audit, now: new DateTimeImmutable(), startedBy: 'steward'), population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]));
 
 		$audit['tolerance'] = 0.98;
 
@@ -182,10 +190,12 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testArrayMembersAreReportedByTheirId(): void {
 		$run = $this->evaluator->evaluate(
-			audit: self::AUDIT,
-			population: [['id' => 'a', 'postcode' => '1234AB', 'houseNumber' => 1], ['uuid' => 'b', 'postcode' => '']],
-			now: new DateTimeImmutable(),
-			startedBy: 'steward'
+			pass: new QualityAuditPass(
+				audit: self::AUDIT,
+				now: new DateTimeImmutable(),
+				startedBy: 'steward'
+			),
+			population: [['id' => 'a', 'postcode' => '1234AB', 'houseNumber' => 1], ['uuid' => 'b', 'postcode' => '']]
 		);
 
 		$this->assertSame(2, $run['evaluated']);
@@ -199,7 +209,7 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPopulation(): void {
-		$run = $this->evaluator->evaluate(audit: self::AUDIT, population: [], now: new DateTimeImmutable(), startedBy: 'schedule');
+		$run = $this->evaluator->evaluate(pass: new QualityAuditPass(audit: self::AUDIT, now: new DateTimeImmutable(), startedBy: 'schedule'), population: []);
 
 		$this->assertSame(0, $run['evaluated']);
 		$this->assertSame(1.0, $run['score']);
@@ -272,13 +282,15 @@ class QualityAuditEvaluatorTest extends TestCase {
 	public function testAFailureSinkReceivesEachFailureInsteadOfTheResult(): void {
 		$seen = [];
 		$run = $this->evaluator->evaluate(
-			audit: self::AUDIT,
-			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]),
-			now: new DateTimeImmutable(),
-			startedBy: 'steward',
-			onFailure: static function (array $failure) use (&$seen): void {
-				$seen[] = $failure;
-			}
+			pass: new QualityAuditPass(
+				audit: self::AUDIT,
+				now: new DateTimeImmutable(),
+				startedBy: 'steward',
+				onFailure: static function (array $failure) use (&$seen): void {
+					$seen[] = $failure;
+				}
+			),
+			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7])
 		);
 
 		$this->assertSame(
@@ -300,10 +312,12 @@ class QualityAuditEvaluatorTest extends TestCase {
 	 */
 	public function testWithoutASinkTheFailuresAreCounted(): void {
 		$run = $this->evaluator->evaluate(
-			audit: self::AUDIT,
-			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7]),
-			now: new DateTimeImmutable(),
-			startedBy: 'steward'
+			pass: new QualityAuditPass(
+				audit: self::AUDIT,
+				now: new DateTimeImmutable(),
+				startedBy: 'steward'
+			),
+			population: self::addresses(noPostcode: [3], noHouseNumber: [3, 7])
 		);
 
 		$this->assertSame(2, $run['failed']);

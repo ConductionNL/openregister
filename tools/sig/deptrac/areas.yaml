@@ -193,6 +193,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/PermissionCheckInterface[.]php$'
             - type: directory
+              value: 'lib/Service/Quality/QualityAuditPass[.]php$'
+            - type: directory
               value: 'lib/Service/Rbac/AppDeclaredVerbs[.]php$'
             - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
@@ -7377,6 +7379,8 @@ deptrac:
           value: 'lib/Controller/Support/ConversationDomain[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConversationFailure[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
         - type: directory
           value: 'lib/Dashboard/IntegrationDashboardWidget[.]php$'
         - type: directory
