@@ -14684,3 +14684,4 @@ MERGE PLEASE openregister#15377 follow-up (cov-unit-d1): branch now also drops @
 - 2026-12-12T21:11:36Z DONE (live-d1) widget-kit-6 19:04:59Z STILL FREE (a) shillinq btw-correcties / fiscal-years 'Not found': NOT reproducible on shillinq main (LIVE NC34.0.7 + OR main, ci-seed setup): fresh VatCorrection and FiscalYear detail pages render their Details. Found instead: year shown as 2,026 (shillinq pinned nextcloud-vue -dev.67, before #551 year formatting) -> shillinq#3836 merged (4b493c2e): nextcloud-vue ^2.312.0-dev.125 + two vitest specs mock CnActionButtons/preloadWidgetRenderers; live Year 2026, dashboard OK, no console errors; vitest 3469 green. [skip ci]
 - 2026-12-12T21:11Z or-unit-U11 paused: 123 unit PRs open [skip ci]
 - 2026-12-12T21:15Z or-unit-U07 paused: 123 unit PRs open [skip ci]
+- 2026-12-12T21:16:27Z TAKEN (or-d1) cov-pw-n9 17:20:27Z NOTE stackiq fe-object-modals REQ-FE-101..105 dead modals. Lease xrepo-stackiq-fe-object-modals. [skip ci]
