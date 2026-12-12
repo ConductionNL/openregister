@@ -61,6 +61,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
  */
 class JourneyRunControllerTest extends TestCase {
 
