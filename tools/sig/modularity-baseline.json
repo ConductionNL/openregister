@@ -1279,6 +1279,7 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
@@ -1290,7 +1291,7 @@
   "Core": 24533,
   "Files": 279,
   "Integrations": 3124,
-  "Kernel": 11574,
+  "Kernel": 11706,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1908,13 +1909,14 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13664,
- "total_loc": 550264,
+ "kernel_loc": 13802,
+ "total_loc": 551006,
  "violation_degree": 0.0039
 }
