@@ -15,3 +15,4 @@
 - 2026-12-12T07:16:26Z coordinator merged nextcloud-vue #3505 #3506 #3508 #3509; #3507 development merged in (CHANGELOG), re-posted. @dev now dev.113: portaliq#4267 needs a -dev that has #3509 (check before bump)
 - 2026-12-12T07:21:34Z PR nextcloud-vue#3510 (check:docs-mdx red on development, 15 pages) MERGE PLEASE queued; #3507 CI reds (stylelint, docs-mdx, smoke) shown to be development's, commented on the PR
 - 2026-12-12T07:24:01Z nextcloud-vue#3510 extended: check:docs + check:docs-fresh also red on development, fixed; re-posted MERGE PLEASE
+- 2026-12-12T07:47:52Z portaliq#4267 merged (by rubenvdlinde 07:47Z); portaliq development pins nc-vue dev.114. Open: dialog-shell 4.3 portaliq line in nc-vue tasks
