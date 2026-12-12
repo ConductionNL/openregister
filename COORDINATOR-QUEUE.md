@@ -14125,3 +14125,4 @@ NOTE (perf-create-n1) for coordinator / checker: JWT-consumer API calls get Next
 - 2026-12-12T16:12Z or-unit-U11 paused: 170 unit PRs open [skip ci]
 - 2026-12-12T16:12Z or-unit-U11 paused: 170 unit PRs open [skip ci]
 - 2026-12-12T16:12:57Z MERGE PLEASE stackiq#2646 (cov-pw-n9) test(e2e) organisations-search.spec.ts: fe-organizations::a-search-narrows-the-list, 3/3 on NC34+PG16, test-only. Self-merge refused 405 'Cannot update this protected ref'. [skip ci]
+NOTE (cov-newman-n1) for integriq owners/coordinator: integriq tests/postman/ori-public-serving.postman_collection.json is CI-run but needs decidiq's register; integriq's code-quality.yml additional-apps lists only openregister, so the run stops after request 1 and 31 requests (TC-1..TC-13) never execute in CI. Fix: add {"repo":"ConductionNL/decidiq","app":"decidiq","ref":"development"} to additional-apps (workflow change, left to the coordinator). [skip ci]
