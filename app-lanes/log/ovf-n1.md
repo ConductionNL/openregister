@@ -38,3 +38,4 @@
 - 2026-12-12T16:33:57Z OVERFLOW run start (ovf-n1 run 8).
 - 2026-12-12T16:34:50Z START OVERFLOW nextcloud-vue cov-pw-c2 15:4xZ NOTE (CnDataTable column filter popover Apply off-screen at 1280x720), lease xrepo-ncvue-cndatatable-filter-popover, branch app-lane/ovf-n1/cndatatable-filter-popover [skip ci]
 - 2026-12-12T16:41:43Z PR nextcloud-vue#3537 (branch app-lane/ovf-n1/cndatatable-filter-popover): column filter panel flips above / caps height / sticky Apply. tests/components 15567 green. MERGE PLEASE (lanes do not merge nextcloud-vue). Lease xrepo-ncvue-cndatatable-filter-popover RELEASED. [skip ci]
+- 2026-12-12T16:42:07Z START OVERFLOW nextcloud-vue cov-pw-c2 NOTE tabs countFrom stale after create, lease xrepo-ncvue-tabs-countfrom-refresh, branch app-lane/ovf-n1/tabs-countfrom-refresh [skip ci]
