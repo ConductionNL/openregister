@@ -225,7 +225,10 @@ class ActiveOrganisationManagementTest extends TestCase {
 		// Mock: No active organisation in session cache (both session keys return null).
 		// The service checks session cache keys: openregister_active_organisation_alice
 		// and openregister_active_organisation_timestamp_alice.
-		$this->session->method('get')->willReturn(null);
+		// Alice's own login session: Nextcloud keeps her user id in it.
+		$this->session->method('get')->willReturnCallback(
+			static fn (string $key): ?string => ($key === 'user_id' ? 'alice' : null)
+		);
 
 		// Mock: No active organisation in persistent config either.
 		$this->config->method('getUserValue')->willReturn('');
