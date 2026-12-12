@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude feature not yet implemented — no UI surface exists
 Add geospatial metadata support and map visualization to register objects. Objects MUST support storing coordinates (point), polygons, and references to BAG/BGT base registrations. A map widget using Leaflet MUST visualize object locations, support clustering, and enable spatial queries for filtering objects by geographic area.
 
 **Tender demand**: 35% of analyzed government tenders require geo/map capabilities.
@@ -665,7 +664,6 @@ Saving a record SHALL validate every property declared as a geometry against Geo
 - **GIVEN** a schema with a geometry property `area`
 - **WHEN** a client saves a record whose `area` is a polygon with an unclosed ring
 - **THEN** the API answers 400 and the message names `area`
-- @e2e exclude {specified only; task 1 adds the test}
 
 ### Requirement: REQ-GEOMAP-002 Records with a geometry can be seen and searched on a map
 

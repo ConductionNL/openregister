@@ -293,7 +293,6 @@ other schemas SHALL keep their entries.
 - **GIVEN** pipelinq's `leadProduct` count was cached as 8
 - **WHEN** a person adds a line item (an object in register 20, schema 34)
 - **THEN** the next count reads 9 and is not served from the cache
-- @e2e exclude {cache eviction; covered by tests/Unit/Listener/AggregationCacheEvictionBySlugTest.php and a live check on :8099}
 
 ### Requirement: REQ-ABN-002 AggregationRunner MUST dispatch Postgres-native then PHP fallback
 

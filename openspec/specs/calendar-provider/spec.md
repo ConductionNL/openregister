@@ -411,14 +411,12 @@ archived or that has been deleted SHALL be correct at the next refresh.
 - **GIVEN** a feed token that has been revoked
 - **WHEN** the client refreshes
 - **THEN** the response is 404
-- @e2e exclude {token lifecycle, covered by unit tests}
 
 #### Scenario: an archived object leaves the feed
 
 - **GIVEN** a subscribed feed holding an object's deadline
 - **WHEN** the object is archived and the client refreshes
 - **THEN** the event is absent
-- @e2e exclude {covered by the archive e2e and unit tests}
 
 ### Requirement: A date property declares what kind of date it is (REQ-ODF-002)
 
@@ -441,14 +439,12 @@ property with no declared kind SHALL NOT publish.
 - **GIVEN** a term whose raw date falls on a closure day in the active working calendar
 - **WHEN** the feed is read
 - **THEN** the event is on the date the term engine resolves, not the raw date
-- @e2e exclude {term engine integration, covered by unit tests with a calendar fixture}
 
 #### Scenario: an undeclared date stays out of the agenda
 
 - **GIVEN** a schema whose only date properties are `created` and `modified`
 - **WHEN** the feed is read
 - **THEN** the calendar is empty
-- @e2e exclude {generator behaviour, covered by unit tests}
 
 ### Requirement: Attendee answers are recorded on the object (REQ-ODF-003)
 
@@ -462,7 +458,6 @@ organiser's calendar.
 - **GIVEN** an appointment created from an object with three invitees
 - **WHEN** two accept and one declines
 - **THEN** reading the object returns the three responses with responder and time
-- @e2e exclude {scheduling integration, covered by unit tests with a calendar fixture}
 
 ### Requirement: Declared object dates appear as platform calendars (REQ-PCB-001)
 

@@ -417,4 +417,75 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(403, $response->getStatus());
 	}//end testAPurposeBoundSchemaRefusesTheDownloadWithoutAPurpose()
+
+	/**
+	 * #3976: a read whose purpose the guard accepts gets its archive; the guard is asked about the route's register and schema.
+	 *
+	 * @return void
+	 */
+	public function testAPurposeTheGuardAcceptsGetsTheArchive(): void {
+		$register = new \OCA\OpenRegister\Db\Register();
+		$schema   = new \OCA\OpenRegister\Db\Schema();
+		$object   = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('obj-1');
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
+		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
+		$this->objectService->method('find')->willReturn($object);
+		$guard = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class);
+		$guard->expects($this->once())->method('enforce')->with($register, $schema);
+		$this->purposeGuard = $guard;
+
+		$zip = (string) tempnam(sys_get_temp_dir(), 'purpose_zip_');
+		file_put_contents($zip, 'zip-bytes');
+		$archive = $this->createMock(ObjectFilesArchiveInterface::class);
+		$archive->expects($this->once())->method('createZip')
+			->willReturn(['path' => $zip, 'filename' => 'obj-1.zip', 'mimeType' => 'application/zip', 'size' => 9]);
+		$this->archive = $archive;
+
+		$response = $this->controller()->downloadFiles('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		$this->assertSame('zip-bytes', $response->render());
+		$this->assertFileDoesNotExist($zip, 'the temporary ZIP is removed');
+	}//end testAPurposeTheGuardAcceptsGetsTheArchive()
+
+	/**
+	 * A built ZIP that cannot be read back answers 500, is still removed, and is not audited.
+	 *
+	 * @return void
+	 */
+	public function testAZipThatCannotBeReadBackAnswers500AndIsRemoved(): void {
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('find')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
+		$tempZip = (string) tempnam(directory: sys_get_temp_dir(), prefix: 'test_zip_');
+		file_put_contents(filename: $tempZip, data: 'zip');
+		\OCA\OpenRegister\Tests\Support\FunctionShadow::override(
+			name: 'file_get_contents',
+			override: static function (array $args, callable $real) use ($tempZip): string|false {
+				if ($args[0] === $tempZip) {
+					return false;
+				}
+
+				return $real(...$args);
+			}
+		);
+		$archive = $this->createMock(originalClassName: ObjectFilesArchiveInterface::class);
+		$archive->method('createZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
+		$archive->expects($this->never())->method('recordDownload');
+		$this->archive = $archive;
+
+		try {
+			$response = $this->controller()->downloadFiles(id: 'obj-1', register: 'zaken', schema: 'persoon', objectService: $this->objectService);
+		} finally {
+			\OCA\OpenRegister\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Internal server error'], actual: $response->getData());
+		$this->assertFileDoesNotExist(filename: $tempZip);
+	}//end testAZipThatCannotBeReadBackAnswers500AndIsRemoved()
 }//end class

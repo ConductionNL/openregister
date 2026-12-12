@@ -13,12 +13,10 @@ A schema MAY declare `x-openregister.expiry` with an `action` of `delete`, `anon
 #### Scenario: portaliq sets an expiry on a submission
 - **WHEN** portaliq saves a completed submission with `@self.expires` 30 days ahead on the opted-in `portalIntakeSubmission` schema
 - **THEN** the object's expiry holds that date
-- @e2e exclude backend save path; covered by PHPUnit
 
 #### Scenario: a schema with a typo in its expiry
 - **WHEN** a schema is saved with `expiry.action` `remove`
 - **THEN** the save is refused naming the allowed actions
-- @e2e exclude backend validation; covered by PHPUnit
 
 ### Requirement: A daily sweep deletes or anonymises expired objects (REQ-EXP-002)
 
@@ -87,4 +85,3 @@ OpenRegister MUST offer a dry run that reports, per opted-in schema, how many ob
 #### Scenario: a dry run before switching the sweep on
 - **WHEN** an administrator runs `occ openregister:expiry:sweep --dry-run`
 - **THEN** the counts per schema are printed and no object changes
-- @e2e exclude admin command; covered by PHPUnit
