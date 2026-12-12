@@ -38,6 +38,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
  * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 
