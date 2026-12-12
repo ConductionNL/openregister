@@ -39,7 +39,7 @@
 			"@composer bin all update --ansi"
 		],
 		"check:migration-version": "php scripts/check-migration-version-bump.php",
-		"check:modularity": "python3 tools/sig/modularity_check.py --check && python3 tools/sig/deptrac_areas.py --check && if [ -x vendor-bin/deptrac/vendor/bin/deptrac ]; then tools/sig/deptrac.sh areas --check; else echo 'deptrac SKIPPED, the second reading did not run: composer --working-dir=vendor-bin/deptrac install'; fi",
+		"check:modularity": "python3 tools/sig/modularity_check.py --check && python3 tools/sig/unit_ratchet.py --check && python3 tools/sig/deptrac_areas.py --check && if [ -x vendor-bin/deptrac/vendor/bin/deptrac ]; then tools/sig/deptrac.sh areas --check; else echo 'deptrac SKIPPED, the second reading did not run: composer --working-dir=vendor-bin/deptrac install'; fi",
 		"lint": "find . -name \\*.php -not -path './vendor/*' -not -path './vendor-bin/*' -not -path './build/*' -print0 | xargs -0 -n1 php -l",
 		"cs:check": "php-cs-fixer fix --dry-run --diff",
 		"cs:fix": "php-cs-fixer fix",
