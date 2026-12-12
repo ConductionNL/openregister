@@ -91,3 +91,12 @@ WHY lean-minimal NEVER ENGAGED (checker run on main 4aefee35, official nextcloud
 - Add a debug response header, for example X-OpenRegister-Lean-Reason, naming why a request fell back (config unreadable, upgrade pending, listener manifest, apps path, other). The benchmark runner can then report it.
 - Even step 1 already lifts throughput and Apdex clearly on the benchmark. The minimal boot is the lever that should reach the next load band.
  When the bootstrap lands, add a line to the lean guide: on the official Nextcloud image, apps.config.php needs Nextcloud loaded, and earlier versions silently fell back to step 1 there; the X-OpenRegister-Lean-Reason header shows why a request fell back. Post MEASURE PLEASE with the FULL main sha. The benchmark counts the reason header per operation.
+
+TWO LEAN FINDINGS FROM THE CHECKER (run on main d05f21c9, 12 Dec evening). Settle these before further speed work:
+1. **CORRECTNESS RISK: creates answered X-OpenRegister-Entry 'lean-minimal'** on every create, with no reason header. The guide and ADR-015 say creates always boot completely ('lean'). Either the docs are behind the code, or creates now run without the full stack. The second would skip create listeners, validators, webhooks, flows or audit.
+   - Find out which.
+   - If creates take the minimal boot, prove every listener and validator still runs: a v1/v2 create comparison test covering events, audit row, webhook and flow trigger, plus a schema with a listening app. Otherwise send creates through the full boot.
+   - Then fix the docs or the code, whichever is wrong.
+2. **Apps with listeners: is the fallback by design?** With dossiq installed, the v2 probe answered WITHOUT an X-OpenRegister-Entry header. dossiq's objects go to the full stack, probably through the listener-manifest fallback.
+   - If that is by design, the fallback path must still send X-OpenRegister-Lean-Reason (and an Entry header saying 'full'), so it is visible.
+   - Decide and document whether apps that listen to OpenRegister events can take the lean path at all (#15236 registers listening apps in the minimal boot), and make the behaviour match.
