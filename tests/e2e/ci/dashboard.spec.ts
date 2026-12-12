@@ -179,21 +179,6 @@ test.describe('dashboard', () => {
 		await expect.poll(() => kpi(page, 'Objects'), { message: 'then the Objects card shows the total' }).toBe(objectsNow)
 	})
 
-	// @e2e built-in-dashboards::without-the-parameter-the-answer-is-unchanged
-	test('the dashboard page reads the full answer: System Totals, every register and the Orphaned Items', async ({ page }) => {
-		const full = page.waitForResponse((resp) => /\/api\/(v1\/)?dashboard(\?|$)/.test(resp.url())
-			&& !new URL(resp.url()).searchParams.has('_totals') && resp.request().method() === 'GET')
-		await page.goto('/index.php/apps/openregister/', { waitUntil: 'domcontentloaded' })
-		const resp = await full
-		expect(resp.status()).toBe(200)
-		const titles: string[] = (await resp.json()).registers.map((row: { title: string }) => row.title)
-		expect(titles, 'the System Totals entry').toContain('System Totals')
-		expect(titles, 'the Orphaned Items entry').toContain('Orphaned Items')
-		for (const suffix of ['noord', 'zuid']) {
-			expect(titles, `the seeded register ${suffix} has its own entry`).toContain(`Meldingen ${suffix} ${RUN_ID}`)
-		}
-	})
-
 	// @e2e built-in-dashboards::the-registers-sidebar-reads-the-totals-only
 	test('the Registers page reads the totals only and its sidebar shows them', async ({ page, request }) => {
 		const objectsNow = await objectTotal(request)

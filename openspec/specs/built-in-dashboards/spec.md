@@ -197,6 +197,7 @@ take register and schema counts from the register list it already holds.
 - **GIVEN** the OpenRegister dashboard page
 - **WHEN** it reads `GET /api/dashboard`
 - **THEN** the answer holds the System Totals, every register entry and the Orphaned Items
+- @e2e exclude {no screen: no page sends the read without a parameter any more (the dashboard and Registers pages read `_totals=1`, the register list reads `_schemas=stats`), so this is an API compatibility promise and belongs in Newman; asserted by DashboardControllerTest::testIndexWithoutTheFlagAsksForTheFullAnswer}
 
 ### Requirement: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)
 
