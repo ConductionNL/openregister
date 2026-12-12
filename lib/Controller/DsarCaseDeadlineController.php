@@ -80,6 +80,9 @@ class DsarCaseDeadlineController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-handler-extends-a-cases-deadline-once
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: the case loads through the accessor under object RBAC (404 otherwise) and
+	 *   accessControl->mayAct refuses 403 unless the caller may act on that case.
 	 */
 	public function extend(string $id): JSONResponse {
 		if ($this->userSession->getUser() === null) {
