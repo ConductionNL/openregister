@@ -30,3 +30,4 @@
 - 2026-12-12T15:11:27Z MERGED openregister#15191 shared-master-data-once
 - 2026-12-12T15:11:37Z MERGED openregister#15197 flow-reads-across-requests, #15202 import-register-details-units; nothing of this run left open
 - 2026-12-12T15:12:41Z START perf-create-n1 run 5 (perf-create-n1-20261212T151206-6c132ccc): 5xx under concurrent load (lease perf-or-create-5xx-under-load): reproduce on NC34 + PG16 behind PgBouncer transaction pooling, log the exception behind each 5xx, fix in small PRs
+- 2026-12-12T15:26:14Z combined check:strict (#15191+#15197+#15202) finished: phpstan 6 errors, none in these files (same as main); psalm OOM at 2G cap; test:all died on PHP memory in ObjectWriteConfigGoldenTest (the known sandbox accumulation, as earlier runs logged); phpmd/phpcs reds outside the diff
