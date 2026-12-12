@@ -2938,6 +2938,8 @@ components:
       - ".*/lib/Db/SchemaMapper/HandoffDeclarationRefusals[.]php"
       - ".*/lib/Db/SchemaMapper/McpDeclarationCheck[.]php"
       - ".*/lib/Db/Source/[^/]*"
+      - ".*/lib/Db/Support/ConsumerRowsByName[.]php"
+      - ".*/lib/Db/Support/OpenedSecretMemo[.]php"
       - ".*/lib/Db/Support/SealedSecret[.]php"
       - ".*/lib/Db/Support/SecretAtRest[.]php"
       - ".*/lib/Db/Webhook/[^/]*"
