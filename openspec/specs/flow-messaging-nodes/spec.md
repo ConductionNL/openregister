@@ -39,7 +39,6 @@ not out-rank the recipient's own settings.
 - **THEN** the delivered notifications MUST be identical in channel, body and
   recipients
 - **AND** both MUST have passed through the same channel sender
-- @e2e exclude covered by a unit test dispatching both paths against a
   recorded sender double
 
 #### Scenario: A recipient's channel preference is respected
@@ -50,7 +49,6 @@ not out-rank the recipient's own settings.
 - **THEN** no email MUST be sent to them
 - **AND** the run log MUST record the recipient as skipped by preference,
   not as failed
-- @e2e exclude covered by FlowMessagingService unit tests
 
 #### Scenario: Items flow through unchanged
 
@@ -58,7 +56,6 @@ not out-rank the recipient's own settings.
 - **WHEN** it executes with three items
 - **THEN** it MUST return the three items unchanged for downstream steps —
   sending is a side effect, not a transformation
-- @e2e exclude covered by the node's unit tests
 
 ### Requirement: Flow sends are attributed, logged and bounded
 
@@ -111,7 +108,6 @@ engine's specs consistently refuse.
 - **WHEN** an object event fires a declarative `x-openregister-notifications` rule
 - **THEN** the declarative notification MUST still be delivered
 - **AND** no flow send MUST occur, because the run never reaches its hop
-- @e2e exclude covered by FlowMessagingService unit tests
 
 #### Scenario: The budget is shared, not parallel
 
@@ -120,7 +116,6 @@ engine's specs consistently refuse.
 - **WHEN** a flow send addresses the same recipient in the same window
 - **THEN** the flow send MUST be rate-limited
 - **AND** the reason MUST be recorded on the run log entry
-- @e2e exclude covered by RateLimiter integration tests
 
 #### Scenario: An exploding recipient list is refused, not sent
 
@@ -130,7 +125,6 @@ engine's specs consistently refuse.
 - **THEN** no message MUST be sent
 - **AND** the failure MUST name the resolved count and the bound, and follow
   the step's `onError` policy
-- @e2e exclude covered by the node's unit tests
 
 #### Scenario: A send is attributed to the acting user
 
@@ -139,7 +133,6 @@ engine's specs consistently refuse.
 - **THEN** the message MUST be attributed to `alice`
 - **AND** a run with no resolvable acting user MUST fail the step rather
   than send anonymously
-- @e2e exclude covered by FlowMessagingService unit tests
 
 ### Requirement: The messaging boundary between the two subsystems is stated and enforced
 
@@ -164,7 +157,6 @@ people". The engine SHALL NOT blur that line:
 - **THEN** no `openregister.send-webhook` node MUST exist
 - **AND** the documented path is an `openconnector.source-call` node against
   a configured source
-- @e2e exclude a palette composition assertion — covered by
   FlowNodeRegistryTest
 
 #### Scenario: Web-push rides along with a notification send
@@ -174,7 +166,6 @@ people". The engine SHALL NOT blur that line:
 - **WHEN** the step executes
 - **THEN** the web-push delivery MUST follow the nc-notification send under
   the dispatcher's existing rules, with no flow-side configuration
-- @e2e exclude covered by FlowMessagingService unit tests
 
 ### Requirement: A flow notification about a stored object links to it
 
