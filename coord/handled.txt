@@ -4664,3 +4664,13 @@ launchpad#4203 handled 2026-12-11T14:12:02Z coordinator-r1
 dossiq#9551 handled 2026-12-11T14:12:02Z coordinator-r1
 dossiq#9553 handled 2026-12-11T14:12:02Z coordinator-r1
 pipelinq#5001 handled 2026-12-11T14:12:02Z coordinator-r1
+dossiq#9552
+dossiq#9554
+dossiq#9555
+openregister#14846
+openregister#14847
+nextcloud-vue#3505
+nextcloud-vue#3506
+nextcloud-vue#3508
+nextcloud-vue#3509
+pipelinq#5004
