@@ -4724,6 +4724,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ExportHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ExportHandlerMappers[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ExportSlugMaps[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/FetchHandler[.]php$'
@@ -5296,6 +5298,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/HardeningStatementControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/HeldGrantApplier[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/MergeControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ProcessingActivityAuditCounts[.]php$'
@@ -5397,6 +5401,8 @@ deptrac:
           value: 'lib/Service/Anonymisation/DetectorEvaluationService[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/DetectorEvaluationStore[.]php$'
+        - type: directory
+          value: 'lib/Service/Anonymisation/DetectorMeasurement[.]php$'
         - type: directory
           value: 'lib/Service/Anonymisation/DetectorRecord[.]php$'
         - type: directory
@@ -6366,7 +6372,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ArchiveWalk[.]php$'
         - type: directory
+          value: 'lib/Service/File/ChunkedUploadOutput[.]php$'
+        - type: directory
           value: 'lib/Service/File/ChunkedUploadService[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ChunkedUploadStorage[.]php$'
         - type: directory
           value: 'lib/Service/File/CreateFileHandler[.]php$'
         - type: directory
