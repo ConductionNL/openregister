@@ -273,6 +273,23 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	}//end testAScheduleSwitchedOffTellsTheFlowOwner()
 
 	/**
+	 * A flow without a name is called by its id in the notice.
+	 *
+	 * @return void
+	 */
+	public function testANamelessFlowIsCalledByItsIdInTheNotice(): void {
+		$flow = new Flow();
+		$flow->setEnabled(true);
+		$flow->setOwner('marloes');
+		$sent = $this->withNotifications(flow: $flow);
+
+		$this->invoke(method: 'recordUnattributed', args: [new FlowUnattributed(flowId: 'flow-9', trigger: 'schedule')]);
+
+		$this->assertCount(1, $sent);
+		$this->assertSame('flow-9', $sent[0]['parameters']['flow']);
+	}//end testANamelessFlowIsCalledByItsIdInTheNotice()
+
+	/**
 	 * Nobody is told when there is nobody to tell, nothing was switched off, or the run was not a schedule.
 	 *
 	 * @return void

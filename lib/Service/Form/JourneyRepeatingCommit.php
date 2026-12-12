@@ -124,25 +124,12 @@ final class JourneyRepeatingCommit {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function commit(JourneyStepCommit $step): array {
-		$once      = [];
-		$repeating = [];
-		foreach (array_values($step->writes) as $index => $write) {
-			$name = self::nameOf(write: $write, index: $index);
-			if (self::repeats(write: $write) === true) {
-				$repeating[$name] = $write;
-				continue;
-			}
-
-			$once[$name] = $write;
-		}
+		[$once, $repeating] = self::partition(writes: $step->writes);
 
 		$lists   = $this->listsOf(repeating: $repeating, answers: $step->answers);
 		$payload = self::withoutItemFields(answers: $step->answers);
 		$first   = $this->commitOnce(once: $once, payload: $payload, step: $step);
-		$ids     = [];
-		foreach ($first['objects'] as $object) {
-			$ids[(string)$object['as']] = (string)$object['id'];
-		}
+		$ids     = self::idsOf(objects: $first['objects']);
 
 		$items = [];
 		foreach ($repeating as $name => $write) {
@@ -166,6 +153,45 @@ final class JourneyRepeatingCommit {
 	}//end commit()
 
 	/**
+	 * The step's writes by name, split into those committed once and those that repeat.
+	 *
+	 * @param array<array-key, array<string, mixed>> $writes The step's writes.
+	 *
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>} The once and the repeating writes.
+	 */
+	private static function partition(array $writes): array {
+		$once      = [];
+		$repeating = [];
+		foreach (array_values($writes) as $index => $write) {
+			$name = self::nameOf(write: $write, index: $index);
+			if (self::repeats(write: $write) === true) {
+				$repeating[$name] = $write;
+				continue;
+			}
+
+			$once[$name] = $write;
+		}
+
+		return [$once, $repeating];
+	}//end partition()
+
+	/**
+	 * The first commit's object ids by write name.
+	 *
+	 * @param list<array<string, mixed>> $objects The first commit's objects.
+	 *
+	 * @return array<string, string> The ids by `as`.
+	 */
+	private static function idsOf(array $objects): array {
+		$ids = [];
+		foreach ($objects as $object) {
+			$ids[(string)$object['as']] = (string)$object['id'];
+		}
+
+		return $ids;
+	}//end idsOf()
+
+	/**
 	 * Commit the writes that do not repeat, together; a previous submit's objects are kept.
 	 *
 	 * @param array<string, array<string, mixed>> $once    The writes by name.
@@ -181,21 +207,9 @@ final class JourneyRepeatingCommit {
 			return ['reference' => null, 'id' => null, 'objects' => []];
 		}
 
-		$uuids = [];
-		foreach (array_keys($once) as $name) {
-			$uuid = $this->stamp(step: $step, name: (string)$name, index: null);
-			if ($uuid !== null) {
-				$uuids[(string)$name] = $uuid;
-			}
-		}
-
-		if ($uuids !== [] && count($uuids) === count($once) && $this->allExist(uuids: $uuids) === true) {
-			$objects = [];
-			foreach ($uuids as $name => $uuid) {
-				$objects[] = ['as' => $name, 'id' => $uuid, 'reference' => $uuid, 'status' => self::KEPT];
-			}
-
-			return ['reference' => $objects[0]['reference'], 'id' => $objects[0]['id'], 'objects' => $objects];
+		$uuids = $this->stampsOf(once: $once, step: $step);
+		if ($this->allKept(uuids: $uuids, once: $once) === true) {
+			return self::keptOutcome(uuids: $uuids);
 		}
 
 		$answer = $this->submits->submit(
@@ -208,6 +222,54 @@ final class JourneyRepeatingCommit {
 			'objects' => array_values((array)($answer['objects'] ?? [])),
 		];
 	}//end commitOnce()
+
+	/**
+	 * The stamped uuid of each write committed once, by name; none without a run reference.
+	 *
+	 * @param array<string, array<string, mixed>> $once The writes by name.
+	 * @param JourneyStepCommit                   $step The step.
+	 *
+	 * @return array<string, string> The uuids by write name.
+	 */
+	private function stampsOf(array $once, JourneyStepCommit $step): array {
+		$uuids = [];
+		foreach (array_keys($once) as $name) {
+			$uuid = $this->stamp(step: $step, name: (string)$name, index: null);
+			if ($uuid !== null) {
+				$uuids[(string)$name] = $uuid;
+			}
+		}
+
+		return $uuids;
+	}//end stampsOf()
+
+	/**
+	 * Whether a previous submit of this run already wrote every write committed once.
+	 *
+	 * @param array<string, string>               $uuids The stamped uuids by write name.
+	 * @param array<string, array<string, mixed>> $once  The writes by name.
+	 *
+	 * @return bool True when every write has a uuid and every uuid's object exists.
+	 */
+	private function allKept(array $uuids, array $once): bool {
+		return $uuids !== [] && count($uuids) === count($once) && $this->allExist(uuids: $uuids) === true;
+	}//end allKept()
+
+	/**
+	 * The first commit's outcome when every one of its objects was kept.
+	 *
+	 * @param array<string, string> $uuids The uuids by write name.
+	 *
+	 * @return array{reference: string|null, id: string|null, objects: list<array<string, mixed>>} The outcome.
+	 */
+	private static function keptOutcome(array $uuids): array {
+		$objects = [];
+		foreach ($uuids as $name => $uuid) {
+			$objects[] = ['as' => $name, 'id' => $uuid, 'reference' => $uuid, 'status' => self::KEPT];
+		}
+
+		return ['reference' => $objects[0]['reference'], 'id' => $objects[0]['id'], 'objects' => $objects];
+	}//end keptOutcome()
 
 	/**
 	 * Commit one item, all or none on its own; a refusal is its outcome, not a throw.
@@ -223,18 +285,11 @@ final class JourneyRepeatingCommit {
 	private function commitItem(array $write, string $name, JourneyListItem $item, array $ids, JourneyStepCommit $step): array {
 		$target = $this->targetOf(write: $write, item: $item->values);
 		if ($target === null) {
-			$message = $this->l10n->t('This item has no destination for its value.');
-
-			return [
-				'status' => self::REFUSED,
-				'code' => 422,
-				'message' => $message,
-				'findings' => [['field' => (string)($write['targetBy'] ?? ''), 'code' => 'item-target-missing', 'message' => $message]],
-			];
+			return $this->targetMissing(write: $write);
 		}
 
 		$uuid = $this->stamp(step: $step, name: $name, index: $item->index);
-		if ($uuid !== null && $this->exists(uuid: $uuid) === true) {
+		if ($this->isKept(uuid: $uuid) === true) {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}
 
@@ -253,16 +308,56 @@ final class JourneyRepeatingCommit {
 				)
 			);
 		} catch (FormSubmitRefusedException $refused) {
-			return [
-				'status' => self::REFUSED,
-				'code' => $refused->getStatus(),
-				'message' => $refused->getMessage(),
-				'findings' => $refused->getFindings(),
-			];
+			return self::refusedOutcome(refused: $refused);
 		}
 
 		return ['status' => self::WRITTEN, 'id' => ($answer['id'] ?? null), 'reference' => ($answer['reference'] ?? null)];
 	}//end commitItem()
+
+	/**
+	 * The outcome of an item its submit refused.
+	 *
+	 * @param FormSubmitRefusedException $refused The refusal.
+	 *
+	 * @return array<string, mixed> The refusal: status, code, message and findings.
+	 */
+	private static function refusedOutcome(FormSubmitRefusedException $refused): array {
+		return [
+			'status' => self::REFUSED,
+			'code' => $refused->getStatus(),
+			'message' => $refused->getMessage(),
+			'findings' => $refused->getFindings(),
+		];
+	}//end refusedOutcome()
+
+	/**
+	 * Whether a previous submit of this run already wrote the object stamped with this uuid.
+	 *
+	 * @param string|null $uuid The stamped uuid, or null without a run reference.
+	 *
+	 * @return bool True when the object exists.
+	 */
+	private function isKept(?string $uuid): bool {
+		return $uuid !== null && $this->exists(uuid: $uuid) === true;
+	}//end isKept()
+
+	/**
+	 * The outcome of an item whose value names no target.
+	 *
+	 * @param array<string, mixed> $write The repeating write.
+	 *
+	 * @return array<string, mixed> The refusal: status, code, message and findings.
+	 */
+	private function targetMissing(array $write): array {
+		$message = $this->l10n->t('This item has no destination for its value.');
+
+		return [
+			'status' => self::REFUSED,
+			'code' => 422,
+			'message' => $message,
+			'findings' => [['field' => (string)($write['targetBy'] ?? ''), 'code' => 'item-target-missing', 'message' => $message]],
+		];
+	}//end targetMissing()
 
 	/**
 	 * One item's write: the target's destination, the bundle's ids and the type value fixed in.
@@ -276,17 +371,7 @@ final class JourneyRepeatingCommit {
 	 */
 	private static function itemWrite(array $write, string $name, array $target, array $ids): array {
 		$mapping = (array)($write['mapping'] ?? []);
-		$fixed   = (array)($mapping['fixed'] ?? []);
-		foreach ($fixed as $property => $value) {
-			$reference = null;
-			if (is_array($value) === true && count($value) === 1) {
-				$reference = ($value['$write'] ?? null);
-			}
-
-			if (is_string($reference) === true && isset($ids[$reference]) === true) {
-				$fixed[$property] = $ids[$reference];
-			}
-		}
+		$fixed   = self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $ids);
 
 		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
 		$typeValue    = (string)($target['typeValue'] ?? '');
@@ -308,6 +393,45 @@ final class JourneyRepeatingCommit {
 	}//end itemWrite()
 
 	/**
+	 * The fixed values with each `{ "$write": "<as>" }` that names a write of the first commit replaced by its id.
+	 *
+	 * @param array<string, mixed>  $fixed The write's fixed values.
+	 * @param array<string, string> $ids   The first commit's ids by write name.
+	 *
+	 * @return array<string, mixed> The fixed values; a reference to another write is left as written.
+	 */
+	private static function withBundleIds(array $fixed, array $ids): array {
+		foreach ($fixed as $property => $value) {
+			$reference = self::writeReference(value: $value);
+			if ($reference !== null && isset($ids[$reference]) === true) {
+				$fixed[$property] = $ids[$reference];
+			}
+		}
+
+		return $fixed;
+	}//end withBundleIds()
+
+	/**
+	 * The write name a fixed value `{ "$write": "<as>" }` refers to, or null for any other value.
+	 *
+	 * @param mixed $value The fixed value.
+	 *
+	 * @return string|null The write's name.
+	 */
+	private static function writeReference(mixed $value): ?string {
+		if (is_array($value) === false || count($value) !== 1) {
+			return null;
+		}
+
+		$reference = ($value['$write'] ?? null);
+		if (is_string($reference) === false) {
+			return null;
+		}
+
+		return $reference;
+	}//end writeReference()
+
+	/**
 	 * The item's destination: its `targetBy` value's target, else the write's own; null when its value has none.
 	 *
 	 * @param array<string, mixed> $write The repeating write.
@@ -321,18 +445,40 @@ final class JourneyRepeatingCommit {
 			return ['register' => ($write['register'] ?? null), 'schema' => ($write['schema'] ?? null)];
 		}
 
-		$value  = $item[(string)($write['targetBy'] ?? '')] ?? null;
-		$target = null;
-		if (is_scalar($value) === true) {
-			$target = ($targets[(string)$value] ?? null);
-		}
-
-		if (is_array($target) === false || trim((string)($target['schema'] ?? '')) === '') {
+		$target = self::targetFor(targets: $targets, value: ($item[(string)($write['targetBy'] ?? '')] ?? null));
+		if (self::isUsableTarget(target: $target) === false) {
 			return null;
 		}
 
 		return $target;
 	}//end targetOf()
+
+	/**
+	 * Whether a declared target is one an item can be written to: a target with a schema.
+	 *
+	 * @param mixed $target The target as declared, or null.
+	 *
+	 * @return bool True for an array with a non-blank schema.
+	 */
+	private static function isUsableTarget(mixed $target): bool {
+		return is_array($target) === true && trim((string)($target['schema'] ?? '')) !== '';
+	}//end isUsableTarget()
+
+	/**
+	 * The target a scalar `targetBy` value names; null for a value that is not scalar.
+	 *
+	 * @param array<array-key, mixed> $targets The write's targets by value.
+	 * @param mixed                   $value   The item's `targetBy` value.
+	 *
+	 * @return mixed The target as declared, or null.
+	 */
+	private static function targetFor(array $targets, mixed $value): mixed {
+		if (is_scalar($value) === false) {
+			return null;
+		}
+
+		return ($targets[(string)$value] ?? null);
+	}//end targetFor()
 
 	/**
 	 * Each repeating write's items; a list answer that is not a list of items is refused before anything is written.
@@ -350,7 +496,7 @@ final class JourneyRepeatingCommit {
 		foreach ($repeating as $name => $write) {
 			$field = trim((string)$write['forEach']);
 			$list  = ($answers[$field] ?? []);
-			if (is_array($list) === false || array_is_list($list) === false || in_array(false, array_map('is_array', $list), true) === true) {
+			if (self::isListOfItems(list: $list) === false) {
 				$findings[$field] = [
 					'field' => $field,
 					'code' => 'not-a-list',
@@ -372,6 +518,19 @@ final class JourneyRepeatingCommit {
 
 		return $lists;
 	}//end listsOf()
+
+	/**
+	 * Whether a list answer is a list of items (each an array).
+	 *
+	 * @param mixed $list The answer.
+	 *
+	 * @return bool True for a list whose every element is an array.
+	 */
+	private static function isListOfItems(mixed $list): bool {
+		return is_array($list) === true
+			&& array_is_list($list) === true
+			&& in_array(false, array_map('is_array', $list), true) === false;
+	}//end isListOfItems()
 
 	/**
 	 * The uuid an object of this run is stamped with, or null without a run reference.
