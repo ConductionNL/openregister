@@ -139,7 +139,6 @@ the author's knowledge exceeds the diff and can only be added to it.
 - **WHEN** the author publishes it as minor
 - **THEN** the publish MUST be refused
 - **AND** the refusal MUST name the removed step
-- @e2e exclude {the Publish dialog offers only a raise (its checkbox is absent on a breaking change, asserted in tests/e2e/ci/flow-publish-version.spec.ts), so the refusal is reachable over the API only; PHPUnit FlowSemanticVersionTest::testAnAuthorCannotTalkARemovalDown, FlowSemanticVersionPublishBehaviourTest::testARemovalIsAMajorBumpAndCannotBeTalkedDown and FlowVersionPublishGoldenTest::testAMinorBumpOverARemovalIsRefusedAndRolledBack}
 
 ---
 
@@ -162,4 +161,3 @@ The repair SHALL NOT fail an upgrade over a version it cannot stamp.
 - **WHEN** the repair runs
 - **THEN** they MUST read `1.0.0`, `1.1.0`, `1.2.0`, `1.3.0`
 - **AND** each MUST be marked as back-filled rather than derived
-- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit BackfillFlowSemanticVersionsTest::testPublishedVersionsAreNumberedInOrdinalOrder, BackfillFlowSemanticVersionsBehaviourTest::testStampsBlanksOldestFirstSkipsDraftsAndKeepsExistingNumbers and FlowSemanticVersionTest::testTheBackfillCountsMinorsBecauseItDoesNotKnow}

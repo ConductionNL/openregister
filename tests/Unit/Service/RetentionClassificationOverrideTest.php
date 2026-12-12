@@ -287,6 +287,23 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: []));
 	}
 
+	public function testAnArchivistsAssignmentWinsOverAChangedProperty(): void {
+		$schema = $this->schema();
+		$object = $this->object(['selectielijstCategorie' => '2.3']);
+		$object->setRetention(
+			[
+				'classification' => '1.1',
+				'archiefstatus' => RecordState::SEMI_STATIC,
+				'nomination' => ['status' => 'nominated'],
+				ClassificationOverride::ASSIGNMENT_KEY => ['classification' => '1.1'],
+			]
+		);
+
+		// Nominated, yet not refused: with an assignment the property change changes nothing.
+		$before = $object->getRetention();
+		$this->assertSame($before, $this->service->applyClassification(update: new RecordUpdate(object: $object, schema: $schema, previousData: []))->getRetention());
+	}
+
 	public function testAnInvalidCategoryIsRefusedOnUpdate(): void {
 		$object = $this->object(['selectielijstCategorie' => '9.9']);
 		$object->setRetention(['classification' => '1.1', 'archiefstatus' => RecordState::ACTIVE]);

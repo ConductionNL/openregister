@@ -626,7 +626,6 @@ store fetch actions and MUST NOT apply event payloads as data.
 - **WHEN** a subscribe attempt fails (e.g. slugs cannot be resolved)
 - **THEN** the view renders and behaves exactly as before this change (manual refresh only) and logs a console warning
 
-@e2e exclude Live-updates transport requires a notify_push-enabled instance and a second mutating session; covered by nc-vue unit tests on the shared plugin and manual verification.
 
 ### Requirement: A closing tab can say it left
 
@@ -661,7 +660,6 @@ object, its audit trail or its versions.
 - **GIVEN** two users with read on one object, both with its detail open
 - **WHEN** either lists the object's presence
 - **THEN** the other user is returned with the time they arrived
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/object-presence.spec.ts when the component ships}
 
 #### Scenario: a closed tab disappears within two beats
 
@@ -695,7 +693,6 @@ and the departure call for the component's lifetime.
 - **GIVEN** a manifest that places the presence component in a detail header
 - **WHEN** a user opens the detail
 - **THEN** the component shows the other readers and stops the heartbeat when the page unmounts
-- @e2e exclude {client plugin, covered by vitest on the plugin and the e2e spec of task 3.1}
 
 ### Requirement: The dashboard MUST consume live update events for its sidebar-scoped register+schema
 
@@ -736,7 +733,6 @@ payloads as data.
 - **WHEN** the dashboard shows the default "all registers" view (no register+schema selected)
 - **THEN** no live subscription is held and the widgets refresh only via mount fetches or the manual refresh action
 
-@e2e exclude Live-updates transport requires a notify_push-enabled instance and a second mutating session; covered by nc-vue unit tests on the shared plugin and manual verification.
 
 ### Requirement: A collection hint without reader groups MUST reach the users who can be connected
 

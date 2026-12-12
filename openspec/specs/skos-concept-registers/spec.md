@@ -34,7 +34,6 @@ writes MUST be admin-gated.
 - AND A's `narrower` MUST list B,
 - AND B's `inScheme` MUST resolve to the scheme object.
 
-> @e2e exclude Backend schema/relation contract; covered by PHPUnit against the seeded register.
 
 ### Requirement: Idempotent SKOS import keyed on URI (SKOS-002)
 
@@ -53,7 +52,6 @@ marker), never hard-deleted, so leaf references cannot dangle.
 - THEN the report MUST show 0 created, 0 updated,
 - AND the concept count in the register MUST be unchanged.
 
-> @e2e exclude Backend import contract; PHPUnit with fixture files.
 
 #### Scenario: removed concept is deprecated, not deleted
 
@@ -62,7 +60,6 @@ marker), never hard-deleted, so leaf references cannot dangle.
 - THEN X MUST remain retrievable with a deprecated marker set,
 - AND resolution of X by URI MUST still succeed.
 
-> @e2e exclude Backend import contract; PHPUnit.
 
 ### Requirement: Bundled TOOI seed vocabularies (SKOS-003)
 
@@ -80,7 +77,6 @@ and therefore MUST be safe to run repeatedly.
 - THEN all 17 Woo informatiecategorieën MUST be present with TOOI URIs and
   Dutch prefLabels.
 
-> @e2e exclude Install/repair backend contract; PHPUnit + existing repair-step test harness.
 
 ### Requirement: Concept resolution API (SKOS-004)
 
@@ -96,7 +92,6 @@ URIs MUST return HTTP 404 with the standard error shape, never an empty 200.
 - WHEN a concept is requested by its exact TOOI URI,
 - THEN the concept object MUST be returned with prefLabel and inScheme.
 
-> @e2e exclude Public API backend contract; covered by PHPUnit controller tests (leaf-side consumption UIs ship their own e2e in the leaf repos).
 
 #### Scenario: label search within a scheme
 
@@ -105,7 +100,6 @@ URIs MUST return HTTP 404 with the standard error shape, never an empty 200.
 - THEN exactly the matching concepts MUST be returned in the standard
   paginated envelope.
 
-> @e2e exclude Same backend contract; PHPUnit.
 
 ### Requirement: A concept carries its own fields and its own validity window (REQ-CLH-001)
 
@@ -136,7 +130,6 @@ of one group SHALL be refused.
 - **GIVEN** a scheme declaring concepts with `bewaartermijn` and `grondslag`
 - **WHEN** a concept is imported without `grondslag`
 - **THEN** the import reports that concept as invalid, naming `grondslag`
-- @e2e exclude {importer, covered by unit tests}
 
 #### Scenario: two concepts of one exclusive group are refused
 
@@ -172,14 +165,12 @@ evaluated by the calculation engine.
 - **GIVEN** a property declaring leaf concepts only
 - **WHEN** an object is saved with a concept that has narrower concepts
 - **THEN** the save fails with 422 naming the concept
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: the weights roll up to a score
 
 - **GIVEN** a multi-valued coded property with weights 3 and 5 on the concepts held, and a declared rolled-up score
 - **WHEN** the object is read
 - **THEN** the score reads 8
-- @e2e exclude {calculation engine, covered by unit tests}
 
 ### Requirement: A code-list value is retired, never deleted out from under its records (REQ-CLH-006)
 
@@ -206,7 +197,6 @@ does not define, SHALL stay deletable.
 - **GIVEN** a concept no object holds and the product does not define
 - **WHEN** it is deleted
 - **THEN** the delete succeeds
-- @e2e exclude {counting, covered by ConceptDeleteGuard unit tests}
 
 ### Requirement: A coded property takes its allowed values from a concept scheme (REQ-MSR-003)
 
@@ -243,14 +233,12 @@ refused unless allowed, and the error SHALL name the scheme.
 - **GIVEN** a property with `x-openregister-concepts: {scheme: "https://example.org/themes"}` and a save with a URI the scheme does not hold
 - **WHEN** the object is saved
 - **THEN** the response is 422 naming the property and the scheme
-- @e2e exclude {validation, covered by ValidationHandler unit tests}
 
 #### Scenario: a new concept is accepted without a schema save
 
 - **GIVEN** the same property and a concept added to the scheme a minute ago
 - **WHEN** an object is saved with it
 - **THEN** the save succeeds
-- @e2e exclude {live read, covered by unit tests with a scheme fixture}
 
 ### Requirement: Options and labels are served for the form and the reader
 
@@ -265,7 +253,6 @@ SHALL group by concept and show labels.
 - **GIVEN** a scheme of twelve concepts with Dutch and English labels
 - **WHEN** the schema is read with `Accept-Language: nl`
 - **THEN** the property carries twelve options with Dutch labels
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/concept-code-list.spec.ts when the form consumes options}
 
 ### Requirement: A choice property must have a source of values
 
@@ -286,4 +273,3 @@ can never be filled correctly.
 - **GIVEN** the same property with `x-openregister-concepts` naming a scheme and no `enum`
 - **WHEN** the schema is saved
 - **THEN** the save succeeds
-- @e2e exclude {validator, covered by unit tests}
