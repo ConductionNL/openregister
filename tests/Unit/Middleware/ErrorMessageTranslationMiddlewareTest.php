@@ -422,6 +422,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The configuration, GitHub/GitLab publish, federation share, mapping, import preview and
+	 * inbound message refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Configuration not found',
+			'Owner and repo parameters are required',
+			'Namespace and project parameters are required',
+			'Only administrators may publish configurations to GitHub',
+			'Only administrators may publish configurations to GitLab',
+			'Only local configurations can be published',
+			'Invalid source. Must be "github" or "gitlab"',
+			'Missing required parameters: owner, repo, path',
+			'Invalid, unaccepted or revoked share',
+			'Could not read shared object',
+			'Invalid share or read-only',
+			'This share does not cover the object to create',
+			'Not permitted for this recipient',
+			'Mapping not found',
+			'Import preview not found',
+			'File not found or access denied',
+			'This file is not a message',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The audit trail, bulk write, bulk job and deleted-object refusals are keys in every
 	 * backend locale, translated everywhere but English (#1904).
 	 *
