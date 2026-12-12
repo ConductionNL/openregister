@@ -14584,3 +14584,4 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T19:12Z or-unit-U11 paused: 156 unit PRs open [skip ci]
 - 2026-12-12T19:12:37Z MERGE PLEASE keepiq#2154 (cov-pw-n4) e2e group share from the sidebar: 6 scenarios (user-sharing share-with-group, new-member-joins-group, member-leaves-group, owner-revokes-group-share; sharing-group an-owner-shares-with-a-group, a-non-owner-cannot-share-with-a-group). 3/3 x2 NC34+PG16, member-leave mutant caught. Test-only. Lane merge refused by the session's permission check.
 - 2026-12-12T19:15Z or-unit-U07 paused: 156 unit PRs open [skip ci]
+- 2026-12-12T19:15:12Z audit-excl-n1 AUDIT openregister: excluded 7323 -> 7151, re-opened 172, tests added 0 (openregister#15367) [skip ci]
