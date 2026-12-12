@@ -14740,3 +14740,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:56:19Z NOTE (widget-kit-7) launchpad main had check:l10n-parity red (6 Today first card keys only in en/nl since about e28210d); fixed in launchpad#4306 (merged). Lanes adding launchpad strings: fill all 36 locales. [skip ci]
 - 2026-12-12T21:56Z or-mod-builder X52 FIX: PRs 14356 (merged main a35bc3f899, all gates green; stale 11:33 lander skip keeps re-selecting it), left: nothing [skip ci]
 - 2026-12-12T22:02Z or-unit-U06 paused: 116 unit PRs open [skip ci]
+- 2026-12-12T22:03Z or-unit-U05 frontend: PR 15401 files PreviewConfiguration.vue flowDetail.js attachTargets.js js interfacing 3.794%->3.583%, vue size 6.896%->6.768%, vue interfacing 0.484%->0.469%; merged main into #15099 for the lander conflict [skip ci]
