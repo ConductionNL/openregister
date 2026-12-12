@@ -28,6 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
@@ -135,11 +138,9 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 
 		$services = new PersonalTokenGrantsServices(
 			store: new PersonalTokenGrantStore($config),
-			binder: $binder,
-			source: $this->source,
-			validator: new TokenGrantValidator($catalogue),
-			catalogue: $catalogue,
-			schemas: $schemas
+			callers: new PersonalTokenGrantCallers(binder: $binder, source: $this->source),
+			issuing: new PersonalTokenGrantIssuing(validator: new TokenGrantValidator($catalogue), catalogue: $catalogue),
+			previewing: new PersonalTokenGrantPreviewing(schemas: $schemas)
 		);
 
 		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));

@@ -27,6 +27,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -140,14 +143,9 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 
 		$services = new PersonalTokenGrantsServices(
 			new PersonalTokenGrantStore($config),
-			$binder,
-			$this->source,
-			new TokenGrantValidator($catalogue),
-			$catalogue,
-			$this->tokens,
-			$this->gate,
-			$this->schemas,
-			$this->preview
+			new PersonalTokenGrantCallers($binder, $this->source, $this->tokens),
+			new PersonalTokenGrantIssuing(new TokenGrantValidator($catalogue), $catalogue),
+			new PersonalTokenGrantPreviewing($this->gate, $this->schemas, $this->preview)
 		);
 
 		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling($this->ceilingAllowingEverything(), $this->schemas));

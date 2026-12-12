@@ -199,7 +199,7 @@ class CascadeRestoreService {
 			$this->objects->restoreObject(uuid: (string)$root->getUuid());
 			$dependants = [];
 			foreach ($plan->ofClass(class: self::CLASS_RESTORE) as $item) {
-				$dependants[] = $this->objects->restoreObject(uuid: $item->uuid);
+				$dependants[] = $this->objects->restoreObject(uuid: $item->subject->uuid);
 			}
 
 			$relinks = $plan->ofClass(class: self::CLASS_RELINK);
@@ -226,9 +226,9 @@ class CascadeRestoreService {
 	private function relink(CascadeRestoreItem $item): void {
 		$this->operations->patchObject(
 			patch: new ObjectPatch(
-				objectId: $item->uuid,
-				data: [(string)$item->property => $item->relinkTo],
-				target: new ObjectFindTarget(register: $item->register, schema: $item->schemaRef)
+				objectId: $item->subject->uuid,
+				data: [(string)$item->relink->property => $item->relink->relinkTo],
+				target: new ObjectFindTarget(register: $item->relink->register, schema: $item->relink->schemaRef)
 			)
 		);
 	}//end relink()
@@ -279,7 +279,11 @@ class CascadeRestoreService {
 	private function classify(AuditRecordInterface $row, ?ObjectEntity $object, ObjectEntity $root, DateTimeImmutable $now): CascadeRestoreItem {
 		$uuid = (string)$row->getObjectUuid();
 		if ($object === null) {
-			return new CascadeRestoreItem(uuid: $uuid, class: self::CLASS_GONE, reason: 'destroyed', schema: self::schemaOfRow(row: $row));
+			return new CascadeRestoreItem(
+				class: self::CLASS_GONE,
+				reason: 'destroyed',
+				subject: new CascadeRestoreSubject(uuid: $uuid, schema: self::schemaOfRow(row: $row))
+			);
 		}
 
 		if ($row->getAction() === self::ACTION_CASCADE_DELETE) {
@@ -469,6 +473,27 @@ class CascadeRestoreService {
 	 * @return CascadeRestoreItem The item.
 	 */
 	private function item(ObjectEntity $object, string $class, string $reason, ?string $property=null, mixed $relinkTo=null): CascadeRestoreItem {
+		return new CascadeRestoreItem(
+			class: $class,
+			reason: $reason,
+			subject: $this->subjectOf(object: $object),
+			relink: new CascadeRelink(
+				property: $property,
+				relinkTo: $relinkTo,
+				register: $object->getRegister(),
+				schemaRef: $object->getSchema()
+			)
+		);
+	}//end item()
+
+	/**
+	 * An object that exists, named the way the caller may see it.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return CascadeRestoreSubject Its uuid, its schema as the caller may name it, and whether the caller may read it.
+	 */
+	private function subjectOf(ObjectEntity $object): CascadeRestoreSubject {
 		$schema = $this->authorizer->resolveSchema(object: $object);
 		$name   = null;
 		if ($schema !== null) {
@@ -477,18 +502,12 @@ class CascadeRestoreService {
 			$name = (string)$object->getSchema();
 		}
 
-		return new CascadeRestoreItem(
+		return new CascadeRestoreSubject(
 			uuid: (string)$object->getUuid(),
-			class: $class,
-			reason: $reason,
 			schema: $name,
-			visible: $this->authorizer->userMayActOnDeletedObject(object: $object, action: 'read'),
-			property: $property,
-			relinkTo: $relinkTo,
-			register: $object->getRegister(),
-			schemaRef: $object->getSchema()
+			visible: $this->authorizer->userMayActOnDeletedObject(object: $object, action: 'read')
 		);
-	}//end item()
+	}//end subjectOf()
 
 	/**
 	 * The item, or a forbidden one when the caller may not write the object.
@@ -504,11 +523,9 @@ class CascadeRestoreService {
 		}
 
 		return new CascadeRestoreItem(
-			uuid: $item->uuid,
 			class: self::CLASS_FORBIDDEN,
 			reason: 'you may not update it',
-			schema: $item->schema,
-			visible: false
+			subject: new CascadeRestoreSubject(uuid: $item->subject->uuid, schema: $item->subject->schema, visible: false)
 		);
 	}//end writable()
 

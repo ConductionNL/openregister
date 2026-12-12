@@ -2327,6 +2327,8 @@ Service/Delegation/DelegationResolver.php,127,Service,Access,Access/Service/Dele
 Service/Delegation/DelegationService.php,92,Service,Access,Access/Service/Delegation/DelegationService.php,0,290,Core
 Service/Delegation/DelegationVerdict.php,50,Service,Access,Access/Service/Delegation/DelegationVerdict.php,0,387,Core
 Service/Deletion/CascadeRestoreItem.php,30,Service,Service,Service/Deletion/CascadeRestoreItem.php,0,,Core
+Service/Deletion/CascadeRelink.php,25,Service,Service,Service/Deletion/CascadeRelink.php,0,,Core
+Service/Deletion/CascadeRestoreSubject.php,25,Service,Service,Service/Deletion/CascadeRestoreSubject.php,0,,Core
 Service/Deletion/CascadeRestorePlan.php,45,Service,Service,Service/Deletion/CascadeRestorePlan.php,0,,Core
 Service/Deletion/CascadeRestoreRefusedException.php,30,Service,Service,Service/Deletion/CascadeRestoreRefusedException.php,0,,Core
 Service/Deletion/CascadeRestoreResult.php,25,Service,Service,Service/Deletion/CascadeRestoreResult.php,0,,Core
@@ -4889,6 +4891,9 @@ Service/IdentifierSchemeMigrationService.php,,Service,,,,,Core
 Service/IdentifierSchemePass.php,,Service,,,,,Core
 Controller/PersonalTokenGrantsController.php,,Controller,Access,Access/Controller/PersonalTokenGrantsController.php,0,,Core
 Controller/Support/PersonalTokenGrantsServices.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantsServices.php,0,,Core
+Controller/Support/PersonalTokenGrantCallers.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCallers.php,0,,Core
+Controller/Support/PersonalTokenGrantIssuing.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantIssuing.php,0,,Core
+Controller/Support/PersonalTokenGrantPreviewing.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantPreviewing.php,0,,Core
 Middleware/PersonalTokenGrantMiddleware.php,,Middleware,Platform,Platform/Middleware/PersonalTokenGrantMiddleware.php,0,,Platform
 Service/Rbac/PersonalTokenGrantBinder.php,,Service,Access,Access/Service/Rbac/PersonalTokenGrantBinder.php,0,,Core
 Kernel/Contracts/PersonalTokenGrantBinderInterface.php,,Kernel,,,,,Kernel

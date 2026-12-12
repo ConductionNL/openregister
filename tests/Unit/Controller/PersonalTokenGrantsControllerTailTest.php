@@ -21,6 +21,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
@@ -60,10 +63,8 @@ final class PersonalTokenGrantsControllerTailTest extends TestCase {
 
 		$services = new PersonalTokenGrantsServices(
 			store: $store,
-			binder: $this->createMock(PersonalTokenGrantBinder::class),
-			source: $this->createMock(TokenGrantSource::class),
-			validator: $this->createMock(TokenGrantValidator::class),
-			catalogue: $this->createMock(PermissionCatalogueInterface::class)
+			callers: new PersonalTokenGrantCallers(binder: $this->createMock(PersonalTokenGrantBinder::class), source: $this->createMock(TokenGrantSource::class)),
+			issuing: new PersonalTokenGrantIssuing(validator: $this->createMock(TokenGrantValidator::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 		);
 
 		return new PersonalTokenGrantsController($request, $session, $services, new TokenGrantCeiling());
