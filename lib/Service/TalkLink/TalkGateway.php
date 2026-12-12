@@ -132,6 +132,8 @@ final class TalkGateway {
 	 * @param string      $roomToken Talk room token.
 	 *
 	 * @return object|null Talk Room, or null when the user cannot see it.
+	 *
+	 * @spec openspec/specs/integration-talk/spec.md#requirement-permission-inheritance
 	 */
 	public function findRoomForUser(TalkSession $session, string $roomToken): ?object {
 		$manager = $session->manager;

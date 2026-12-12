@@ -153,7 +153,7 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 
 		// Only an album the caller owns, as the picker lists them; another user's album answers the same 404.
 		$run       = new AlbumLinkRun(uid: $uid, albumId: $albumId);
-		$run->info = $this->fetchAlbumInfo(run: $run, ownedOnly: true) ?? throw new Exception('Photos album not found', 404);
+		$run->info = $this->fetchAlbumInfo(run: $run, requiredOwner: $uid) ?? throw new Exception('Photos album not found', 404);
 
 		return $this->persistLink(target: $target, run: $run);
 	}//end linkAlbum()
@@ -489,18 +489,18 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 * Fetch normalised album metadata from NC Photos.
 	 *
 	 * @param AlbumLinkRun $run The owning user and the album id.
-	 * @param bool         $ownedOnly True to answer null for an album the run's user does not own.
+	 * @param string|null  $requiredOwner When set, an album this user does not own answers null.
 	 *
 	 * @return array{name:string,coverPhotoUrl:?string,photoCount:?int,lastEdited:?DateTime}|null
 	 */
-	private function fetchAlbumInfo(AlbumLinkRun $run, bool $ownedOnly = false): ?array {
+	private function fetchAlbumInfo(AlbumLinkRun $run, ?string $requiredOwner = null): ?array {
 		$mapper = $this->getAlbumMapper();
 		$album  = $this->findAlbum(mapper: $mapper, albumId: $run->albumId);
 		if ($album === null) {
 			return null;
 		}
 
-		if ($ownedOnly === true && $this->albumOwner(album: $album) !== $run->uid) {
+		if ($requiredOwner !== null && $this->albumOwner(album: $album) !== $requiredOwner) {
 			return null;
 		}
 
