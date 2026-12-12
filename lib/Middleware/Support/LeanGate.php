@@ -75,7 +75,7 @@ final class LeanGate {
 		bool $instanceAvailable,
 		bool $listenersMatch,
 	): bool {
-		if ($enabled === false || $instanceAvailable === false || self::isBearerJwt($authorization) === false) {
+		if ($enabled === false || $instanceAvailable === false || self::isBearerJwt(authorization: $authorization) === false) {
 			return false;
 		}
 

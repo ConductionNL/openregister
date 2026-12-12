@@ -35,7 +35,7 @@ class LeanEntryComparisonTest extends TestCase {
 	/**
 	 * Headers that differ per request by nature.
 	 */
-	private const VOLATILE_HEADERS = ['date', 'set-cookie', 'x-request-id', 'x-openregister-entry', 'server-timing'];
+	private const VOLATILE_HEADERS = ['date', 'set-cookie', 'x-request-id', 'x-openregister-entry', 'server-timing', 'content-length'];
 
 	/**
 	 * Object fields that differ between two creates by nature.

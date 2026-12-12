@@ -53,13 +53,7 @@ $openRegisterLeanRoot = (static function (): string {
 	exit('Nextcloud root not found');
 })();
 
-/**
- * Hand the request to Nextcloud's own front controller, in this process.
- *
- * @param string $root The Nextcloud root.
- *
- * @return never
- */
+// Hand the request to Nextcloud's own front controller, in this process.
 $openRegisterLeanFallback = static function (string $root): never {
 	chdir($root);
 	require $root . '/index.php';
@@ -81,7 +75,10 @@ $_SERVER['SCRIPT_NAME']     = '/index.php';
 $_SERVER['SCRIPT_FILENAME'] = $openRegisterLeanRoot . '/index.php';
 $_SERVER['PHP_SELF']        = '/index.php' . $openRegisterLeanV1Path;
 $_SERVER['PATH_INFO']       = $openRegisterLeanV1Path;
-$_SERVER['REQUEST_URI']     = '/index.php' . $openRegisterLeanV1Path . ($openRegisterLeanQuery !== '' ? '?' . $openRegisterLeanQuery : '');
+$_SERVER['REQUEST_URI']     = '/index.php' . $openRegisterLeanV1Path;
+if ($openRegisterLeanQuery !== '') {
+	$_SERVER['REQUEST_URI'] .= '?' . $openRegisterLeanQuery;
+}
 
 $openRegisterLeanRoute = (new LeanRouter())->match(method: $openRegisterLeanMethod, requestUri: $openRegisterLeanUri);
 $openRegisterLeanAuth  = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
