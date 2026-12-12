@@ -226,33 +226,67 @@ class WooComplianceReport {
 
 		$status = 'notPublished';
 		if ($published !== null && $published <= $todayDay) {
-			$status = 'publishedWithoutDeadline';
-			if ($deadline !== null) {
-				$status = 'late';
-				if ($published <= $deadline) {
-					$status = 'onTime';
-				}
-			}
+			$status = self::publishedStatus(published: $published, deadline: $deadline);
 		} else if ($deadline !== null && $deadline < $todayDay) {
 			$status = 'overdue';
 		}
 
-		$reference = ($deadline ?? $published ?? $created);
-		$year = null;
-		if ($reference !== null) {
-			$year = (int)substr($reference, 0, 4);
-		}
-
 		return [
-			'identifier' => (string)(ReportRowFields::valueOf(row: $row, field: '@self.id') ?? ReportRowFields::valueOf(row: $row, field: '@self.uuid') ?? ''),
+			'identifier' => self::identifier(row: $row),
 			'title' => self::title(row: $row, field: $fields->title),
 			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
 			'deadline' => $deadline,
 			'publicationDate' => $published,
 			'status' => $status,
-			'year' => $year,
+			'year' => self::yearOf(reference: ($deadline ?? $published ?? $created)),
 		];
 	}//end judge()
+
+	/**
+	 * The status of a document published by today: on time or late against its deadline, if it has one.
+	 *
+	 * @param string      $published The publication day, Y-m-d.
+	 * @param string|null $deadline  The deadline day, Y-m-d, or null.
+	 *
+	 * @return string `onTime`, `late` or `publishedWithoutDeadline`.
+	 */
+	private static function publishedStatus(string $published, ?string $deadline): string {
+		if ($deadline === null) {
+			return 'publishedWithoutDeadline';
+		}
+
+		if ($published <= $deadline) {
+			return 'onTime';
+		}
+
+		return 'late';
+	}//end publishedStatus()
+
+	/**
+	 * The document's id, else its uuid, else empty.
+	 *
+	 * @param array<string, mixed> $row The rendered object.
+	 *
+	 * @return string The identifier.
+	 */
+	private static function identifier(array $row): string {
+		return (string)(ReportRowFields::valueOf(row: $row, field: '@self.id') ?? ReportRowFields::valueOf(row: $row, field: '@self.uuid') ?? '');
+	}//end identifier()
+
+	/**
+	 * The year of a Y-m-d day, or null without one.
+	 *
+	 * @param string|null $reference The day the document is counted in.
+	 *
+	 * @return int|null The year.
+	 */
+	private static function yearOf(?string $reference): ?int {
+		if ($reference === null) {
+			return null;
+		}
+
+		return (int)substr($reference, 0, 4);
+	}//end yearOf()
 
 	/**
 	 * Per-category and total counts of judged documents.
@@ -265,35 +299,59 @@ class WooComplianceReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function figures(array $documents, bool $allCategories): array {
-		$rows = [];
-		if ($allCategories === true) {
-			foreach (self::tooi() as $uri => $label) {
-				$rows[$label] = self::emptyRow(category: $label, uri: $uri);
-			}
-		}
-
+		$rows   = self::startingRows(allCategories: $allCategories);
 		$totals = self::emptyRow(category: 'Totaal', uri: null);
 		foreach ($documents as $document) {
-			$categories = $document['categories'];
-			if ($categories === []) {
-				$categories = [['label' => 'Zonder categorie', 'uri' => null]];
-			}
-
-			foreach ($categories as $category) {
-				$rows[$category['label']] ??= self::emptyRow(category: $category['label'], uri: $category['uri']);
-				$rows[$category['label']] = self::count(row: $rows[$category['label']], status: $document['status']);
-			}
-
+			$rows   = self::countPerCategory(rows: $rows, document: $document);
 			$totals = self::count(row: $totals, status: $document['status']);
 		}
 
-		$categories = [];
-		foreach ($rows as $row) {
-			$categories[] = self::withCompliance(row: $row);
-		}
+		$categories = array_map(static fn (array $row): array => self::withCompliance(row: $row), array_values($rows));
 
 		return ['categories' => $categories, 'totals' => self::withCompliance(row: $totals)];
 	}//end figures()
+
+	/**
+	 * The category rows before any document is counted: every TOOI category, or none.
+	 *
+	 * @param bool $allCategories List every TOOI category, also with no documents.
+	 *
+	 * @return array<string, array<string, mixed>> Empty rows by category label.
+	 */
+	private static function startingRows(bool $allCategories): array {
+		$rows = [];
+		if ($allCategories === false) {
+			return $rows;
+		}
+
+		foreach (self::tooi() as $uri => $label) {
+			$rows[$label] = self::emptyRow(category: $label, uri: $uri);
+		}
+
+		return $rows;
+	}//end startingRows()
+
+	/**
+	 * Count one document in the row of each of its categories, or under "Zonder categorie".
+	 *
+	 * @param array<string, array<string, mixed>> $rows     The category rows by label.
+	 * @param array<string, mixed>                $document The judged document.
+	 *
+	 * @return array<string, array<string, mixed>> The rows with the document counted.
+	 */
+	private static function countPerCategory(array $rows, array $document): array {
+		$categories = $document['categories'];
+		if ($categories === []) {
+			$categories = [['label' => 'Zonder categorie', 'uri' => null]];
+		}
+
+		foreach ($categories as $category) {
+			$rows[$category['label']] ??= self::emptyRow(category: $category['label'], uri: $category['uri']);
+			$rows[$category['label']] = self::count(row: $rows[$category['label']], status: $document['status']);
+		}
+
+		return $rows;
+	}//end countPerCategory()
 
 	/**
 	 * Every document of the register/schema, judged and grouped by year.
@@ -554,17 +612,8 @@ class WooComplianceReport {
 		}
 
 		self::$tooi = [];
-		$document = [];
-		if (is_readable(self::CATEGORY_VOCABULARY) === true) {
-			$document = json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
-		}
-
-		foreach (($document['@graph'] ?? []) as $concept) {
-			$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
-			if (is_array($label) === true) {
-				$label = ($label['@value'] ?? $label[0]['@value'] ?? $label[0] ?? null);
-			}
-
+		foreach ((self::vocabulary()['@graph'] ?? []) as $concept) {
+			$label = self::conceptLabel(concept: $concept);
 			if (is_string($label) === true && is_string(($concept['@id'] ?? null)) === true) {
 				self::$tooi[$concept['@id']] = $label;
 			}
@@ -572,6 +621,35 @@ class WooComplianceReport {
 
 		return self::$tooi;
 	}//end tooi()
+
+	/**
+	 * The TOOI category vocabulary as decoded JSON-LD, or empty when it cannot be read.
+	 *
+	 * @return mixed The decoded document.
+	 */
+	private static function vocabulary(): mixed {
+		if (is_readable(self::CATEGORY_VOCABULARY) === false) {
+			return [];
+		}
+
+		return json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
+	}//end vocabulary()
+
+	/**
+	 * The preferred label of one concept, a plain or a language-tagged value.
+	 *
+	 * @param mixed $concept The SKOS concept; anything but an array has no label.
+	 *
+	 * @return mixed The label; anything but a string is skipped.
+	 */
+	private static function conceptLabel(mixed $concept): mixed {
+		$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
+		if (is_array($label) === false) {
+			return $label;
+		}
+
+		return ($label['@value'] ?? $label[0]['@value'] ?? $label[0] ?? null);
+	}//end conceptLabel()
 
 	/**
 	 * A date value as `Y-m-d`, or null.

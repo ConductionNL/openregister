@@ -2393,6 +2393,7 @@ Service/ExampleSet/ExampleSetCollectivesStore.php,77,Service,Configuration,Confi
 Service/ExampleSet/ExampleSetDailyRefresh.php,55,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDailyRefresh.php,0,,Configuration
 Service/ExampleSet/ExampleSetDeckCards.php,179,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeckCards.php,0,,Configuration
 Service/ExampleSet/ExampleSetDeckStore.php,184,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeckStore.php,0,,Configuration
+Service/ExampleSet/ExampleSetDeclaredPreference.php,22,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeclaredPreference.php,0,,Configuration
 Service/ExampleSet/ExampleSetEmailLinks.php,157,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEmailLinks.php,0,,Configuration
 Service/ExampleSet/ExampleSetEngineKinds.php,154,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEngineKinds.php,0,,Configuration
 Service/ExampleSet/ExampleSetEngineRows.php,147,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEngineRows.php,0,203,Configuration
