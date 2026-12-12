@@ -7,7 +7,6 @@ retrofit: true
 
 ## Purpose
 
-@e2e exclude backend TMLO metadata foundation — covered by PHPUnit
 
 Foundation capability for TMLO (Toepassingsprofiel Metadatastandaard Lokale Overheden) archival metadata on OpenRegister objects. Owns the cross-cutting contract that the sibling specs (`tmlo-metadata-schema`, `tmlo-auto-populate`, `tmlo-export`, `tmlo-query-api`) compose against:
 
@@ -32,11 +31,13 @@ The system SHALL expose canonical TMLO constants on `OCA\OpenRegister\Service\Tm
 - `VALID_TRANSITIONS` — the `from => [allowed targets]` map of archival status transitions.
 
 #### Scenario: Constants referenced by TmloController for status summary
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `TmloController::summary()` builds its zeroed count array
 - **THEN** it SHALL key the array with `TmloService::ARCHIEFSTATUS_ACTIEF`, `ARCHIEFSTATUS_SEMI_STATISCH`, `ARCHIEFSTATUS_OVERGEBRACHT`, `ARCHIEFSTATUS_VERNIETIGD`
 
 #### Scenario: MDTO export uses the namespace constant
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** MDTO XML elements are created
 - **THEN** every element SHALL be created in the `TmloService::MDTO_NAMESPACE` XML namespace
@@ -46,18 +47,21 @@ The system SHALL expose canonical TMLO constants on `OCA\OpenRegister\Service\Tm
 The system SHALL gate every TMLO operation behind a register-level enablement check. `TmloService::isTmloEnabled(Register $register): bool` SHALL return `true` if and only if the register's `configuration['tmloEnabled']` is strictly equal to boolean `true`. Any other value (missing key, `null`, `false`, `'true'` as a string, `1` as an int) SHALL return `false`.
 
 #### Scenario: Register with tmloEnabled=true returns true
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a register whose `configuration` contains `['tmloEnabled' => true]`
 - **WHEN** `TmloService::isTmloEnabled($register)` is called
 - **THEN** the method SHALL return `true`
 
 #### Scenario: Register without tmloEnabled key returns false
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a register whose `configuration` does not contain a `tmloEnabled` key
 - **WHEN** `TmloService::isTmloEnabled($register)` is called
 - **THEN** the method SHALL return `false`
 
 #### Scenario: populateDefaults short-circuits when TMLO disabled
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an object whose register has TMLO disabled
 - **WHEN** `TmloService::populateDefaults()` is called
@@ -75,21 +79,25 @@ The system SHALL provide `TmloService::validateFieldValues(array $tmlo): array` 
 Each error message SHALL include the offending value and (for enum-typed fields) the allowed values, to aid API consumers.
 
 #### Scenario: All-null TMLO array is valid
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `validateFieldValues([])` is called
 - **THEN** the method SHALL return an empty array
 
 #### Scenario: Invalid archiefnominatie produces a descriptive error
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `validateFieldValues(['archiefnominatie' => 'foo'])` is called
 - **THEN** the returned array SHALL contain one error mentioning `blijvend_bewaren, vernietigen` and the offending value `foo`
 
 #### Scenario: Malformed bewaarTermijn produces an error
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `validateFieldValues(['bewaarTermijn' => 'not-a-duration'])` is called
 - **THEN** the returned array SHALL contain one error referencing valid ISO-8601 duration examples and the offending value
 
 #### Scenario: Non-strict calendar date is rejected
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `validateFieldValues(['archiefactiedatum' => '2025-13-99'])` is called
 - **THEN** the returned array SHALL contain one error indicating the value is not a valid `YYYY-MM-DD` date
@@ -106,26 +114,31 @@ The system SHALL enforce a strict state-machine for `archiefstatus` transitions 
 Additionally, when transitioning to `overgebracht`, the object SHALL have non-empty values for `archiefactiedatum`, `classificatie`, and `archiefnominatie`, and `archiefnominatie` SHALL be `blijvend_bewaren`. When transitioning to `vernietigd`, the object SHALL have non-empty values for `archiefactiedatum`, `classificatie`, `archiefnominatie`, and `vernietigingsCategorie`, and `archiefnominatie` SHALL be `vernietigen`. A no-op transition (new status equal to old, or new status null) SHALL return an empty error array.
 
 #### Scenario: Allowed transition with all required fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** transitioning from `semi_statisch` to `overgebracht` with `archiefactiedatum`, `classificatie`, and `archiefnominatie='blijvend_bewaren'` set
 - **THEN** `validateStatusTransition` SHALL return an empty array
 
 #### Scenario: Disallowed transition is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** transitioning from `actief` directly to `vernietigd`
 - **THEN** the returned array SHALL contain an error listing the allowed targets from `actief` (`semi_statisch`)
 
 #### Scenario: Transition to terminal state from terminal state is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** transitioning from `overgebracht` to any other status
 - **THEN** the returned array SHALL contain an error indicating `overgebracht` is a terminal state with no allowed transitions
 
 #### Scenario: Missing required field for destruction is reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** transitioning to `vernietigd` without `vernietigingsCategorie`
 - **THEN** the returned array SHALL contain an error stating `vernietigingsCategorie` is required for the transition
 
 #### Scenario: archiefnominatie mismatch for transfer is reported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** transitioning to `overgebracht` with `archiefnominatie='vernietigen'`
 - **THEN** the returned array SHALL contain an error stating `archiefnominatie` must be `blijvend_bewaren` for the transition
@@ -141,12 +154,14 @@ The system SHALL standardise the error envelope returned by `TmloController` end
 Successful XML responses SHALL be wrapped in a `DataResponse` with HTTP `200 OK` and the `Content-Type: application/xml; charset=UTF-8` header explicitly set.
 
 #### Scenario: Export of object without TMLO metadata returns 422
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an object whose `tmlo` field is null or empty
 - **WHEN** `GET /api/objects/{register}/{schema}/{id}/export/mdto` is called
 - **THEN** the response SHALL be HTTP 422 with body `{"error": "Object <uuid> has no TMLO metadata. MDTO export requires TMLO metadata."}`
 
 #### Scenario: Summary on register with TMLO disabled returns 400
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a register whose `configuration.tmloEnabled` is not `true`
 - **WHEN** `GET /api/objects/{register}/{schema}/tmlo/summary` is called
@@ -154,6 +169,7 @@ Successful XML responses SHALL be wrapped in a `DataResponse` with HTTP `200 OK`
 - **AND** no object queries SHALL be issued
 
 #### Scenario: Unexpected failure during export returns 500 and is logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the object store raises an unexpected `Exception` during `exportSingle`
 - **WHEN** the controller catches the exception

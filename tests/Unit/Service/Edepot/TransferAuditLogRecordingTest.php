@@ -40,7 +40,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Edepot\TransferAuditLog
  * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
  * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
