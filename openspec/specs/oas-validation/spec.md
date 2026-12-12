@@ -471,7 +471,6 @@ schema in `BaseOas.json` MUST document these fields, retaining the legacy
 Open Register SHALL keep a catalogue of all 34 rules of NLGov REST API Design Rules 2.2.1, each with its id, title and kind (`document`, `response`, `functional` or `module`). The conformance report SHALL list every rule in the catalogue with exactly one result: `pass`, `fail`, `deviation`, `manual` or `not-probed`. A rule SHALL read `pass` only when a check ran and found nothing. A functional or module rule SHALL read `manual`. A response rule that has not been probed SHALL read `not-probed`.
 
 #### Scenario: an integrator reads the full report
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a register `zaken` with two schemas
 - **WHEN** an anonymous integrator calls `GET /api/registers/zaken/oas/conformance`
@@ -480,7 +479,6 @@ Open Register SHALL keep a catalogue of all 34 rules of NLGov REST API Design Ru
 - **AND** `counts` adds up to 34
 
 #### Scenario: a rule nobody probed does not read as passed
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** no administrator has probed register `zaken`
 - **WHEN** an integrator calls `GET /api/registers/zaken/oas/conformance`
@@ -492,7 +490,6 @@ Open Register SHALL keep a catalogue of all 34 rules of NLGov REST API Design Ru
 The OAS generator SHALL check every `document` rule of the catalogue during validation and SHALL record each finding with the rule id it breaks, the JSON path it found, and a message. The existing issue codes in the validation report SHALL stay, so a consumer of `x-validation-summary` keeps working.
 
 #### Scenario: a version that is not semantic fails the semver rule
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a generated document whose `info.version` is `1.0`
 - **WHEN** an integrator calls `GET /api/registers/zaken/oas/conformance`
@@ -511,7 +508,6 @@ The OAS generator SHALL check every `document` rule of the catalogue during vali
 The generated OpenAPI document SHALL carry a root extension `x-nl-api-design-rules` with the ruleset version and the ids of the document and functional rules under `pass`, `fail`, `deviation` and `manual`. The marker SHALL agree with the report for every rule it lists. It SHALL NOT carry probe results, so the document's ETag changes only when the document changes.
 
 #### Scenario: a tender assessor finds the marker in the document
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a register `zaken`
 - **WHEN** a tender assessor calls `GET /api/registers/zaken/oas`
@@ -523,7 +519,6 @@ The generated OpenAPI document SHALL carry a root extension `x-nl-api-design-rul
 A rule that Open Register breaks on purpose SHALL be declared as a deviation in the rule catalogue with a reason. The report and the marker SHALL show it under `deviation` with that reason. No setting or API call SHALL add a deviation or turn a deviation into a pass.
 
 #### Scenario: the missing version segment is a deviation with its reason
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the server URL of the generated document has no `/v{major}` segment
 - **WHEN** an integrator calls `GET /api/registers/zaken/oas/conformance`
@@ -535,7 +530,6 @@ A rule that Open Register breaks on purpose SHALL be declared as a deviation in 
 A functional administrator SHALL be able to probe the response rules against the live instance through `POST /api/registers/{id}/oas/conformance/probe` or the occ command `openregister:api:conformance {register} --probe`. A probe SHALL send at most five requests, each with a 10 second timeout, as the calling administrator. The report SHALL show each probed rule's result with the time of the probe. A user who is not an administrator SHALL be refused.
 
 #### Scenario: an administrator sees the version header rule fail on a major-only value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the instance answers with `API-Version: 1`
 - **WHEN** a functional administrator opens the register list, chooses "Check Dutch API design rules" on `zaken` and presses "Probe responses"
@@ -543,7 +537,6 @@ A functional administrator SHALL be able to probe the response rules against the
 - **AND** a later `GET /api/registers/zaken/oas/conformance` returns the same result with the probe time
 
 #### Scenario: a caseworker cannot run the probe
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/registers/zaken/oas/conformance/probe`
