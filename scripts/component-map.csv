@@ -457,7 +457,7 @@ Controller/Support/ConfigurationsControllerServices.php,16,Controller,Configurat
 Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/ContactsControllerServices.php,0,,Integrations
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
-Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Core
+Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
 Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
@@ -5711,3 +5711,4 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/GraphQLObjectResolverInterface.php,,Kernel,,,,,Kernel
