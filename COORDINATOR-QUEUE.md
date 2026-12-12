@@ -14055,3 +14055,4 @@ MERGE PLEASE shillinq#3814 (cov-newman-n1, 2026-12-12T15:34:51Z): 60 status-only
 - 2026-12-12T15:42Z or-unit-U14 paused: 172 unit PRs open [skip ci]
 - 2026-12-12T15:42:28Z MERGE PLEASE stackiq#2642 (cov-pw-n9) fix(facets): FacetService 500 when a module links a real reference component (ObjectEntity read as array) + values resolved by uuid; new gemma-facets-in-the-browser.spec.ts (11 scenarios) + 2 stale supplier-facet assertions fixed. Facet e2e 11 pass x3 on NC34+PG16. Self-merge refused 405 'Cannot update this protected ref' (also larpinq#1296): self-merges by cloud lanes look blocked fleet-wide since ~15:15Z.
 - 2026-12-12T15:42Z or-unit-U14 paused: 172 unit PRs open [skip ci]
+- 2026-12-12T15:42:56Z or-mod-builder X61 FIX: PRs 14499, left: nothing (merged main, edges only shrink; awaiting lander) [skip ci]
