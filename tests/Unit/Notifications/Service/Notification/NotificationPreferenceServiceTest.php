@@ -265,6 +265,22 @@ class NotificationPreferenceServiceTest extends TestCase {
 	}//end testGetEffectiveForUserListsMemberOrganisationsOnly()
 
 	/**
+	 * A reader in no organisation lists only the active organisation's schemas: the
+	 * unscoped lookup, which would also return rows held by no organisation, never runs.
+	 *
+	 * @return void
+	 */
+	public function testGetEffectiveForUserInNoOrganisationListsOnlyTheActiveRows(): void {
+		$lead = $this->heldSchema(id: 1, slug: 'lead', organisation: 'org-zuiddrecht', key: 'newLead');
+		$unheld = $this->heldSchema(id: 2, slug: 'loose', organisation: '', key: 'looseThing');
+		$service = $this->serviceForMember(active: [$lead], all: [$lead, $unheld], members: []);
+
+		$entries = $service->getEffectiveForUser('daan');
+
+		$this->assertSame(['newLead'], array_column($entries, 'notification'));
+	}//end testGetEffectiveForUserInNoOrganisationListsOnlyTheActiveRows()
+
+	/**
 	 * Without a membership reader the list stays the active organisation's.
 	 *
 	 * @return void
