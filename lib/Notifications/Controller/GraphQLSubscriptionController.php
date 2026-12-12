@@ -44,6 +44,21 @@ use OCP\IRequest;
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
 class GraphQLSubscriptionController extends Controller {
+
+	/**
+	 * How long one request streams before the client has to reconnect, in seconds.
+	 *
+	 * @var int
+	 */
+	private const MAX_STREAM_SECONDS = 30;
+
+	/**
+	 * Seconds between two polls of the event buffer.
+	 *
+	 * @var int
+	 */
+	private const POLL_INTERVAL_SECONDS = 1;
+
 	/**
 	 * Constructor.
 	 *
@@ -78,79 +93,121 @@ class GraphQLSubscriptionController extends Controller {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function subscribe(): Response {
-		$schemaId = $this->request->getParam('schema');
-		$registerId = $this->request->getParam('register');
+		$filter = $this->requestedFilter();
+		$this->openEventStream();
+
+		// Send initial events (replay from buffer since lastEventId).
+		$events = $this->subscriptionService->eventsMatching(filter: $filter);
+		$lastEventId = $this->streamEvents(events: $events, lastEventId: $filter->lastEventId);
+		$this->sendHeartbeat();
+
+		$this->pollForEvents(filter: $filter, lastEventId: $lastEventId);
+
+		// Return empty response (output already sent via echo).
+		return new Response();
+	}//end subscribe()
+
+	/**
+	 * The stream filter the request asks for: schema, register and the reconnection id.
+	 *
+	 * @return EventStreamFilter The filter; absent parameters stay null.
+	 */
+	private function requestedFilter(): EventStreamFilter {
 		$lastId = $this->request->getHeader('Last-Event-ID');
-
-		if ($schemaId !== null) {
-			$schemaId = (int)$schemaId;
+		if (empty($lastId) === true) {
+			$lastId = null;
 		}
 
-		if ($registerId !== null) {
-			$registerId = (int)$registerId;
+		return new EventStreamFilter(
+			lastEventId: $lastId,
+			schemaId: self::optionalInt(value: $this->request->getParam('schema')),
+			registerId: self::optionalInt(value: $this->request->getParam('register'))
+		);
+	}//end requestedFilter()
+
+	/**
+	 * A query parameter as an integer, or null when it is absent.
+	 *
+	 * @param mixed $value The parameter value.
+	 *
+	 * @return int|null The integer, or null.
+	 */
+	private static function optionalInt(mixed $value): ?int {
+		if ($value === null) {
+			return null;
 		}
 
-		$lastEventId = null;
-		if (empty($lastId) === false) {
-			$lastEventId = $lastId;
-		}
+		return (int)$value;
+	}//end optionalInt()
 
-		// Set SSE headers.
+	/**
+	 * Send the SSE headers and end one level of output buffering, so frames reach the client at once.
+	 *
+	 * @return void
+	 */
+	private function openEventStream(): void {
 		header('Content-Type: text/event-stream');
 		header('Cache-Control: no-cache');
 		header('Connection: keep-alive');
 		header('X-Accel-Buffering: no');
 
-		// Disable output buffering.
 		if (ob_get_level() > 0) {
 			ob_end_flush();
 		}
+	}//end openEventStream()
 
-		// Send initial events (replay from buffer since lastEventId).
-		$events = $this->subscriptionService->eventsMatching(
-			filter: new EventStreamFilter(lastEventId: $lastEventId, schemaId: $schemaId, registerId: $registerId)
-		);
-
-		foreach ($events as $event) {
-			echo $this->subscriptionService->formatAsSSE($event);
-		}
-
-		// Send heartbeat comment to keep connection alive.
-		echo ": heartbeat\n\n";
-		flush();
-
-		// Poll for new events (max 30 seconds to avoid PHP timeout).
+	/**
+	 * Poll for new events until the time budget runs out or the client disconnects.
+	 *
+	 * The budget is 30 seconds, to stay inside the PHP time limit; a heartbeat
+	 * follows every poll.
+	 *
+	 * @param EventStreamFilter $filter      The schema and register filter.
+	 * @param string|null       $lastEventId The id of the last event sent, or null.
+	 *
+	 * @return void
+	 */
+	private function pollForEvents(EventStreamFilter $filter, ?string $lastEventId): void {
 		$startTime = time();
-		$maxDuration = 30;
-		$pollInterval = 1;
-		$currentLastId = $lastEventId;
-		if (empty($events) === false) {
-			$currentLastId = end($events)['id'];
-		}
-
-		while ((time() - $startTime) < $maxDuration) {
-			sleep($pollInterval);
+		while ((time() - $startTime) < self::MAX_STREAM_SECONDS) {
+			sleep(self::POLL_INTERVAL_SECONDS);
 
 			$newEvents = $this->subscriptionService->eventsMatching(
-				filter: new EventStreamFilter(lastEventId: $currentLastId, schemaId: $schemaId, registerId: $registerId)
+				filter: new EventStreamFilter(lastEventId: $lastEventId, schemaId: $filter->schemaId, registerId: $filter->registerId)
 			);
+			$lastEventId = $this->streamEvents(events: $newEvents, lastEventId: $lastEventId);
+			$this->sendHeartbeat();
 
-			foreach ($newEvents as $event) {
-				echo $this->subscriptionService->formatAsSSE($event);
-				$currentLastId = $event['id'];
-			}
-
-			// Send heartbeat every poll interval.
-			echo ": heartbeat\n\n";
-			flush();
-
-			// Check if client disconnected.
 			if (connection_aborted() === 1) {
 				break;
 			}
-		}//end while
+		}
+	}//end pollForEvents()
 
-		// Return empty response (output already sent via echo).
-		return new Response();
-	}//end subscribe()
+	/**
+	 * Echo events as SSE frames.
+	 *
+	 * @param array<int, array<string, mixed>> $events      The events, oldest first.
+	 * @param string|null                      $lastEventId The id of the last event sent before these.
+	 *
+	 * @return string|null The id of the last event sent, unchanged when there were none.
+	 */
+	private function streamEvents(array $events, ?string $lastEventId): ?string {
+		foreach ($events as $event) {
+			echo $this->subscriptionService->formatAsSSE($event);
+			$lastEventId = $event['id'];
+		}
+
+		return $lastEventId;
+	}//end streamEvents()
+
+	/**
+	 * Echo a heartbeat comment and flush, which keeps the connection alive.
+	 *
+	 * @return void
+	 */
+	private function sendHeartbeat(): void {
+		echo ": heartbeat\n\n";
+		flush();
+	}//end sendHeartbeat()
 }//end class

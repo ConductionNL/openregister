@@ -33,6 +33,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\VersionsControllerServices;
+use OCA\OpenRegister\Controller\Support\VersionsObjectLookup;
 use OCA\OpenRegister\Controller\VersionsController;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -69,6 +71,10 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Controller\Support\DraftTarget
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
+ * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -114,13 +120,17 @@ class VersionsControllerRoutesTest extends TestCase {
 	private function controller(): VersionsController {
 		return new VersionsController(
 			request: $this->request,
-			registers: $this->registers,
-			schemas: $this->schemas,
-			objects: $this->objects,
-			drafts: $this->drafts,
-			userSession: $this->userSession,
-			promoter: $this->createMock(DraftPromoter::class),
-			links: $this->createMock(AccessLinkServiceInterface::class)
+			lookup: new VersionsObjectLookup(
+				registers: $this->registers,
+				schemas: $this->schemas,
+				objects: $this->objects,
+				userSession: $this->userSession
+			),
+			services: new VersionsControllerServices(
+				drafts: $this->drafts,
+				promoter: $this->createMock(DraftPromoter::class),
+				links: $this->createMock(AccessLinkServiceInterface::class)
+			)
 		);
 	}
 
