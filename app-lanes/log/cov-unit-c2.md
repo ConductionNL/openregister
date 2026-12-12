@@ -6,3 +6,4 @@
 - 2026-12-12T11:44:06Z MERGED openregister#14997 (MagicMapper 6352/6358 loadLiveMagicTables row skips; @uses for #14989's 3 risky tests so their coverage counts under beStrictAboutCoverageMetadata; 0 risky). [skip ci]
 - 2026-12-12T11:47:11Z MERGED openregister#15005 (MagicMapper 6028-6030: failing object index logged, lookup scans instead; mutant killed). [skip ci]
 - 2026-12-12T11:50:25Z MERGED openregister#15012 (PdfImageBurner 333: unreadable burned image refuses the burn; GD warning captured for failOnWarning). [skip ci]
+- 2026-12-12T11:52:45Z MERGED openregister#15016 (MagicMapper 6673-6684: failed row fetch logged with table, not found). [skip ci]
