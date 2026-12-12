@@ -36,3 +36,4 @@
 - 2026-12-12T16:34:16Z START/PR openregister#15302 graphql-event-per-key (branch perf/graphql-event-per-key, lease perf-or-create-graphql-event-buffer): pushEvent no longer reads/rewrites the whole APCu buffer per write; touched tests green; check:strict ran once, psalm/phpstan/phpunit skipped (sandbox composer cannot fetch GitHub dists; phpstan/phpcs ran via phars, phpunit via phar + git-cloned OCP stubs). MERGE PLEASE queued. Lease released. (run 6, perf-create-n1-20261212T161200-20332)
 - 2026-12-12T17:11:53Z MERGED openregister#15302 graphql-event-per-key
 - 2026-12-12T17:12:08Z MERGED openregister#15273 build-lock-pooling-safe, #15274 rule-run-log-savepoint; pipelinq#5044 still open, MERGE PLEASE stands
+- 2026-12-12T17:12:26Z MERGED pipelinq#5044 sequence-allocation-savepoint; all three 5xx-under-load fixes of run 5 are in main
