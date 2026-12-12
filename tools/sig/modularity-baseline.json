@@ -1288,10 +1288,10 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24606,
+  "Core": 24583,
   "Files": 279,
   "Integrations": 3124,
-  "Kernel": 11713,
+  "Kernel": 11740,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1432,6 +1432,7 @@
   "lib/Event/ObjectUnlockedEvent.php",
   "lib/Event/ObjectUpdatedEvent.php",
   "lib/Event/ObjectUpdatingEvent.php",
+  "lib/Event/ObjectWriteRequestEvent.php",
   "lib/Event/ObjectsMergedEvent.php",
   "lib/Event/OrganisationCreatedEvent.php",
   "lib/Event/OrganisationDeletedEvent.php",
@@ -1916,7 +1917,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13809,
- "total_loc": 552447,
+ "kernel_loc": 13836,
+ "total_loc": 552576,
  "violation_degree": 0.0039
 }
