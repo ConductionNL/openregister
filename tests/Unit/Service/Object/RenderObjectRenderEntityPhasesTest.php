@@ -107,6 +107,8 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 * @param ContainerInterface|null $container The DI container.
 	 * @param LensResolver|null       $lens      The lens resolver.
 	 * @param TranslationCompletenessInterface|null $completeness The completeness service (default: the status service mock).
+	 * @param TranslationMapper|null                $translationMapper The translation sidecar (default: a mock).
+	 * @param LanguageService|null                  $languageService   The request languages (default: a mock).
 	 *
 	 * @return RenderObject
 	 */
@@ -114,7 +116,9 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		?IRequest $request = null,
 		?ContainerInterface $container = null,
 		?LensResolver $lens = null,
-		?TranslationCompletenessInterface $completeness = null
+		?TranslationCompletenessInterface $completeness = null,
+		?TranslationMapper $translationMapper = null,
+		?LanguageService $languageService = null
 	): RenderObject {
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -133,8 +137,8 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationHandler,
 					translationStatus: ($completeness ?? $this->translationStatus),
-					translationMapper: $this->createMock(TranslationMapper::class),
-					languageService: $this->createMock(LanguageService::class)
+					translationMapper: ($translationMapper ?? $this->createMock(TranslationMapper::class)),
+					languageService: ($languageService ?? $this->createMock(LanguageService::class))
 				),
 				derivations: new \OCA\OpenRegister\Service\Object\RenderDerivations(
 					computedFieldHandler: $this->createMock(ComputedFieldHandler::class),
@@ -909,6 +913,89 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->assertCount(1, $languageMeta);
 		$this->assertSame('[RenderObject] languageMeta attach failed for '.self::UUID.': boom', $languageMeta[0]);
 	}//end testALanguageMetaFailureIsOnlyLogged()
+
+	/**
+	 * A request asking _translationMeta=true.
+	 *
+	 * @return IRequest
+	 */
+	private function languageMetaRequest(): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($key === '_translationMeta' ? 'true' : $default)
+		);
+
+		return $request;
+	}//end languageMetaRequest()
+
+	/**
+	 * The served-language status of each row's title in its language meta.
+	 *
+	 * @param list<ObjectEntity> $rows The rendered rows.
+	 *
+	 * @return list<string|null>
+	 */
+	private static function titleStatuses(array $rows): array {
+		return array_map(
+			static fn (ObjectEntity $row): ?string => ($row->getObject()['_meta']['languageMeta']['title']['status'] ?? null),
+			$rows
+		);
+	}//end titleStatuses()
+
+	/**
+	 * A page asking the language meta reads the sidecar statuses of all its rows once, and no row asks per property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	public function testAPageAsksItsSidecarStatusesOnce(): void {
+		$this->givenSchema();
+		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$languages = $this->createMock(LanguageService::class);
+		$languages->method('getPreferredLanguage')->willReturn('en');
+		$sidecar = $this->createMock(TranslationMapper::class);
+		$sidecar->expects($this->once())->method('rowStatusesFor')->with(['u-1', 'u-2', 'u-3'], 'en')
+			->willReturn(['u-1' => ['title' => 'published'], 'u-3' => ['title' => 'draft']]);
+		$sidecar->expects($this->never())->method('rowStatus');
+
+		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $sidecar, languageService: $languages)
+			->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame(['published', 'missing', 'draft'], self::titleStatuses($rows));
+	}//end testAPageAsksItsSidecarStatusesOnce()
+
+	/**
+	 * Without _translationMeta nothing is asked; a failed page ask and a single read ask per property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	public function testSidecarStatusesArePrimedOnlyWhenAskedAndItCan(): void {
+		$this->givenSchema();
+		$this->translationHandler->method('getTranslatableProperties')->willReturn(['title']);
+		$languages = $this->createMock(LanguageService::class);
+		$languages->method('getPreferredLanguage')->willReturn('en');
+
+		$unasked = $this->createMock(TranslationMapper::class);
+		$unasked->expects($this->never())->method('rowStatusesFor');
+		$this->render(translationMapper: $unasked, languageService: $languages)->renderEntities(entities: $this->pageOf(['u-1']));
+
+		$failing = $this->createMock(TranslationMapper::class);
+		$failing->method('rowStatusesFor')->willThrowException(new RuntimeException('down'));
+		$failing->expects($this->exactly(2))->method('rowStatus')->willReturn('published');
+		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $failing, languageService: $languages)
+			->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame(['published', 'published'], self::titleStatuses($rows));
+
+		$single = $this->createMock(TranslationMapper::class);
+		$single->expects($this->never())->method('rowStatusesFor');
+		$single->expects($this->once())->method('rowStatus')->willReturn(null);
+		$rendered = $this->render(request: $this->languageMetaRequest(), translationMapper: $single, languageService: $languages)
+			->renderEntity(entity: $this->entity());
+		$this->assertSame(['missing'], self::titleStatuses([$rendered]));
+	}//end testSidecarStatusesArePrimedOnlyWhenAskedAndItCan()
 
 	/**
 	 * An unknown schema is looked up once per render.
