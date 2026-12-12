@@ -30,6 +30,7 @@ use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -43,18 +44,15 @@ use Throwable;
 class LeanListenerManifestMiddleware extends Middleware {
 
 	/**
-	 * Build the middleware.
+	 * Constructor.
 	 *
-	 * @param IAppConfig       $appConfig    The app configuration.
-	 * @param IAppManager      $appManager   The app manager, for the enabled apps and versions.
-	 * @param IEventDispatcher $dispatcher   The event dispatcher whose listeners are counted.
-	 * @param ICacheFactory    $cacheFactory The cache factory.
+	 * @param IAppConfig         $appConfig The app config, for the flag.
+	 * @param ContainerInterface $container The server container; the dispatcher, app manager and cache are
+	 *                                      resolved only while the flag is on.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IAppManager $appManager,
-		private readonly IEventDispatcher $dispatcher,
-		private readonly ICacheFactory $cacheFactory,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -65,6 +63,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * @param string            $methodName The method.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
@@ -72,22 +72,27 @@ class LeanListenerManifestMiddleware extends Middleware {
 		}
 
 		try {
-			if ($this->appConfig->getValueString('openregister', LeanGate::FLAG_ENABLED, '0') !== '1') {
-				return;
+			if ($this->appConfig->getValueString('openregister', LeanGate::FLAG_ENABLED, '0') === '1') {
+				$this->record();
 			}
-
-			$counts = LeanListenerManifest::snapshot(dispatcher: $this->dispatcher);
-			if ($counts === null) {
-				return;
-			}
-
-			$manifest = new LeanListenerManifest(cache: $this->cacheFactory->createDistributed('openregister_lean'));
-			$manifest->record(
-				key: LeanListenerManifest::key(appVersions: $this->appManager->getAppInstalledVersions(true)),
-				counts: $counts
-			);
 		} catch (Throwable $exception) {
 			return;
 		}
 	}//end beforeController()
+
+	/**
+	 * Write the listener counts for the installed app versions.
+	 *
+	 * @return void
+	 */
+	private function record(): void {
+		$counts = LeanListenerManifest::snapshot(dispatcher: $this->container->get(IEventDispatcher::class));
+		if ($counts === null) {
+			return;
+		}
+
+		$cache    = $this->container->get(ICacheFactory::class)->createDistributed('openregister_lean');
+		$versions = $this->container->get(IAppManager::class)->getAppInstalledVersions(true);
+		(new LeanListenerManifest(cache: $cache))->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+	}//end record()
 }//end class

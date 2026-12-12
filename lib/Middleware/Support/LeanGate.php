@@ -58,24 +58,19 @@ final class LeanGate {
 	/**
 	 * Decide.
 	 *
-	 * @param LeanRoute $route             The matched route.
-	 * @param string    $authorization     The Authorization header, empty when absent.
-	 * @param bool      $enabled           Whether `lean_api_enabled` is on.
-	 * @param bool      $createEnabled     Whether `lean_api_create` is on.
-	 * @param bool      $instanceAvailable False in maintenance mode or when an upgrade is pending.
-	 * @param bool      $listenersMatch    For a write: the write listeners equal the recorded manifest.
+	 * @param LeanRoute                $route The matched route.
+	 * @param array<string, bool|string> $state What the entry point read: `authorization` (the Authorization
+	 *                                          header), `enabled` (`lean_api_enabled`), `createEnabled`
+	 *                                          (`lean_api_create`), `instanceAvailable` (false in maintenance
+	 *                                          or with an upgrade pending), `listenersMatch` (for a write: the
+	 *                                          write listeners equal the recorded manifest). Missing is false.
 	 *
 	 * @return bool True to serve on the lean path, false to fall back.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public function serves(
-		LeanRoute $route,
-		string $authorization,
-		bool $enabled,
-		bool $createEnabled,
-		bool $instanceAvailable,
-		bool $listenersMatch,
-	): bool {
-		if ($enabled === false || $instanceAvailable === false || self::isBearerJwt(authorization: $authorization) === false) {
+	public function serves(LeanRoute $route, array $state): bool {
+		if (self::opens(state: $state) === false) {
 			return false;
 		}
 
@@ -83,6 +78,19 @@ final class LeanGate {
 			return true;
 		}
 
-		return $createEnabled === true && $listenersMatch === true;
+		return ($state['createEnabled'] ?? false) === true && ($state['listenersMatch'] ?? false) === true;
 	}//end serves()
+
+	/**
+	 * Whether the lean path is open at all: flag on, instance available, consumer JWT.
+	 *
+	 * @param array<string, bool|string> $state See {@see self::serves()}.
+	 *
+	 * @return bool True when open.
+	 */
+	private static function opens(array $state): bool {
+		return ($state['enabled'] ?? false) === true
+			&& ($state['instanceAvailable'] ?? false) === true
+			&& self::isBearerJwt(authorization: (string)($state['authorization'] ?? '')) === true;
+	}//end opens()
 }//end class
