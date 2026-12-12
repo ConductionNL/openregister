@@ -116,6 +116,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
  * @uses \OCA\OpenRegister\Service\Object\NotSuppliedHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperRefusedCreateComposedTest extends TestCase {
 
