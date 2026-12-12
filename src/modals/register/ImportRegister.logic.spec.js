@@ -124,7 +124,11 @@ describe('ImportRegister import', () => {
 		const ctx = context()
 		ctx.selectedFile = file('r.json')
 		await ctx.importRegister()
-		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function))
+		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function), {
+			includeObjects: ctx.includeObjects,
+			validation: ctx.validation,
+			events: ctx.events,
+		})
 		expect(ctx.importSummary).toEqual(summary)
 		expect(ctx.importResults).toEqual(summary)
 		expect(ctx.success).toBe(true)
