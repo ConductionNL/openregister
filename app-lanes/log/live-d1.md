@@ -2,3 +2,4 @@
 - 2026-12-12T20:45:54Z PR nextcloud-vue#3544 (MERGE PLEASE queued): CnFormDialog child rows of an @self-id record were never saved (cov-pw-d1 NOTE). jest red/green. Not live. [skip ci]
 - 2026-12-12T20:47:17Z PR nextcloud-vue#3545 (MERGE PLEASE queued): CnChildRecordsField cell aria-label + normalizeMetricFormat sibling decimals (cov-pw-d1 NOTE). jest red/green. Not live. [skip ci]
 - 2026-12-12T20:49:06Z MERGED portaliq#4359 (949a15e3, main): cov-pw-d5 NOTE contributions block keys + page lookup across contributions of one app. node --test 14/14, eslint clean. Not live. [skip ci]
+- 2026-12-12T20:55:57Z MERGED portaliq#4360 (6fb343d9, main): header menu items honour a portal's --nldesign-website-nav-text-color (cov-pw-d5 NOTE). LIVE red/green on NC34.0.7 sqlite + OR main + thematiq: override rgb(243,108,33), default unchanged rgb(10,23,47). [skip ci]
