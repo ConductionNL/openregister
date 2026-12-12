@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\Authentication\Token\IToken;
 use OCP\IRequest;
 use OCP\IUserSession;
 
@@ -116,6 +117,33 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
 		$uid = $this->uid();
+		$now = new DateTimeImmutable();
+		$grant = $this->request->getParam(TokenGrant::KEY);
+		$refusal = ($this->changeRefusal(uid: $uid) ?? $this->grantRefusal(grant: $grant, now: $now));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$record = $this->services->store->write(
+			uid: (string) $uid,
+			tokenId: $tokenId,
+			grant: $grant,
+			actor: (string) $uid,
+			now: $now,
+			label: self::labelOf(label: $this->request->getParam('label'))
+		);
+
+		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));
+	}//end update()
+
+	/**
+	 * Refuse a change to a token grant without a signed-in user (401) or from a token (403).
+	 *
+	 * @param string|null $uid The calling user's uid.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the change may go ahead (then $uid is set).
+	 */
+	private function changeRefusal(?string $uid): ?JSONResponse {
 		if ($uid === null) {
 			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
 		}
@@ -124,12 +152,22 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_FORBIDDEN, message: 'A token grant can only be changed from an interactive sign-in');
 		}
 
-		$grant = $this->request->getParam(TokenGrant::KEY);
+		return null;
+	}//end changeRefusal()
+
+	/**
+	 * Refuse a grant that is not an object or cannot be issued (422), or that exceeds the issuer's own rights (403).
+	 *
+	 * @param mixed             $grant The grant as sent.
+	 * @param DateTimeImmutable $now   The moment of issue.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the grant may be stored.
+	 */
+	private function grantRefusal(mixed $grant, DateTimeImmutable $now): ?JSONResponse {
 		if (is_array($grant) === false) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'a grant must be an object');
 		}
 
-		$now     = new DateTimeImmutable();
 		$refusal = $this->services->validator->refusalFor(
 			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->catalogue->verbs(), now: $now)
 		);
@@ -137,23 +175,8 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
 		}
 
-		$ceilingRefusal = $this->grantCeilingRefusal(grant: $grant);
-		if ($ceilingRefusal !== null) {
-			return $ceilingRefusal;
-		}
-
-		$label  = $this->request->getParam('label');
-		$record = $this->services->store->write(
-			uid: $uid,
-			tokenId: $tokenId,
-			grant: $grant,
-			actor: $uid,
-			now: $now,
-			label: self::labelOf(label: $label)
-		);
-
-		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));
-	}//end update()
+		return $this->grantCeilingRefusal(grant: $grant);
+	}//end grantRefusal()
 
 	/**
 	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
@@ -185,15 +208,12 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function destroy(string $tokenId): JSONResponse {
 		$uid = $this->uid();
-		if ($uid === null) {
-			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
+		$refusal = $this->changeRefusal(uid: $uid);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		if ($this->isTokenCaller() === true) {
-			return self::refusal(status: Http::STATUS_FORBIDDEN, message: 'A token grant can only be changed from an interactive sign-in');
-		}
-
-		$this->services->store->remove(uid: $uid, tokenId: $tokenId);
+		$this->services->store->remove(uid: (string) $uid, tokenId: $tokenId);
 
 		return new JSONResponse(data: ['tokenId' => $tokenId, 'grant' => null]);
 	}//end destroy()
@@ -212,6 +232,17 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
 		}
 
+		return new JSONResponse(data: ['results' => $this->describedGrants(uid: $uid)]);
+	}//end index()
+
+	/**
+	 * The described records of every token of one user that carries a grant.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @return list<array<string, mixed>> The answers, in store order.
+	 */
+	private function describedGrants(string $uid): array {
 		$results = [];
 		foreach ($this->services->store->all() as $entry) {
 			if ($entry['uid'] !== $uid) {
@@ -224,8 +255,8 @@ class PersonalTokenGrantsController extends Controller {
 			}
 		}
 
-		return new JSONResponse(data: ['results' => $results]);
-	}//end index()
+		return $results;
+	}//end describedGrants()
 
 	/**
 	 * Name one of the caller's app passwords by the password itself.
@@ -243,45 +274,77 @@ class PersonalTokenGrantsController extends Controller {
 	#[NoAdminRequired]
 	public function resolve(): JSONResponse {
 		$uid = $this->uid();
-		if ($uid === null) {
-			return self::refusal(status: Http::STATUS_UNAUTHORIZED, message: 'not-logged-in');
+		$refusal = $this->changeRefusal(uid: $uid);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		if ($this->isTokenCaller() === true) {
-			return self::refusal(status: Http::STATUS_FORBIDDEN, message: 'A token grant can only be changed from an interactive sign-in');
+		$token = $this->requestedToken(uid: (string) $uid);
+		if ($token instanceof JSONResponse) {
+			return $token;
 		}
 
+		return new JSONResponse(data: $this->resolved(uid: (string) $uid, token: $token));
+	}//end resolve()
+
+	/**
+	 * The caller's token named by the pasted app password.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return IToken|JSONResponse The token; 422 without a password, 404 when it is not one of the caller's.
+	 */
+	private function requestedToken(string $uid): IToken|JSONResponse {
 		$password = $this->request->getParam('password');
 		if (is_string($password) === false || trim($password) === '') {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'an app password is required');
 		}
 
-		try {
-			$token = $this->services->tokenProvider?->getToken(trim($password));
-		} catch (\Throwable $unknown) {
-			$token = null;
-		}
-
+		$token = $this->tokenOf(password: trim($password));
 		if ($token === null || $token->getUID() !== $uid) {
 			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'This is not one of your app passwords');
 		}
 
-		$tokenId = (string) $token->getId();
-		$record  = $this->services->store->read(uid: $uid, tokenId: $tokenId);
+		return $token;
+	}//end requestedToken()
 
+	/**
+	 * The app password's token, or null when it is not one.
+	 *
+	 * @param string $password The pasted app password, trimmed.
+	 *
+	 * @return IToken|null The token.
+	 */
+	private function tokenOf(string $password): ?IToken {
+		try {
+			return $this->services->tokenProvider?->getToken($password);
+		} catch (\Throwable $unknown) {
+			return null;
+		}
+	}//end tokenOf()
+
+	/**
+	 * The answer naming one of the caller's tokens and its grant.
+	 *
+	 * @param string $uid   The caller.
+	 * @param IToken $token The caller's token.
+	 *
+	 * @return array<string, mixed> `{tokenId, name, grant}`.
+	 */
+	private function resolved(string $uid, IToken $token): array {
+		$tokenId   = (string) $token->getId();
+		$record    = $this->services->store->read(uid: $uid, tokenId: $tokenId);
 		$described = null;
 		if ($record !== null) {
 			$described = self::describe(tokenId: $tokenId, record: $record);
 		}
 
-		return new JSONResponse(
-			data: [
-				'tokenId' => $tokenId,
-				'name'    => $token->getName(),
-				'grant'   => $described,
-			]
-		);
-	}//end resolve()
+		return [
+			'tokenId' => $tokenId,
+			'name'    => $token->getName(),
+			'grant'   => $described,
+		];
+	}//end resolved()
 
 	/**
 	 * What a grant would let its token do on one object the caller can read.
@@ -309,21 +372,37 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'a grant, a register, a schema and an object are required');
 		}
 
+		$preview = $this->previewOf(grant: $grant, ref: $ref);
+		if ($preview === null) {
+			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'Object not found');
+		}
+
+		return new JSONResponse(data: $preview);
+	}//end preview()
+
+	/**
+	 * What the grant would let its token do on the object, or null when the
+	 * object cannot be read or the preview is not wired.
+	 *
+	 * @param TokenGrant $grant The grant.
+	 * @param ObjectRef  $ref   The object asked about.
+	 *
+	 * @return array<string, mixed>|null The preview.
+	 */
+	private function previewOf(TokenGrant $grant, ObjectRef $ref): ?array {
 		$object = $this->readableObject(ref: $ref);
 		if ($object === null || $this->services->schemas === null || $this->services->preview === null) {
-			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'Object not found');
+			return null;
 		}
 
 		try {
 			$schema = $this->services->schemas->find((string) $object->getSchema());
 		} catch (\Throwable $unreadable) {
-			return self::refusal(status: Http::STATUS_NOT_FOUND, message: 'Object not found');
+			return null;
 		}
 
-		return new JSONResponse(
-			data: $this->services->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable())
-		);
-	}//end preview()
+		return $this->services->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
+	}//end previewOf()
 
 	/**
 	 * The object the preview is asked about, from the request.
@@ -408,10 +487,7 @@ class PersonalTokenGrantsController extends Controller {
 	 * @return array<string, mixed> The answer.
 	 */
 	private static function describe(string $tokenId, array $record): array {
-		$grant = $record['grant'] ?? null;
-		if (is_array($grant) === false) {
-			$grant = null;
-		}
+		$grant = self::grantOf(record: $record);
 
 		return [
 			'tokenId'  => $tokenId,
@@ -424,6 +500,22 @@ class PersonalTokenGrantsController extends Controller {
 			'renewals' => ($record['renewals'] ?? []),
 		];
 	}//end describe()
+
+	/**
+	 * The grant of a stored record, or null when it holds none.
+	 *
+	 * @param array<string, mixed> $record The stored record.
+	 *
+	 * @return array<string, mixed>|null The grant.
+	 */
+	private static function grantOf(array $record): ?array {
+		$grant = ($record['grant'] ?? null);
+		if (is_array($grant) === false) {
+			return null;
+		}
+
+		return $grant;
+	}//end grantOf()
 
 	/**
 	 * A refusal naming its reason.

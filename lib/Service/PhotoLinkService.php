@@ -151,8 +151,9 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 			throw new Exception('Album already linked to this object', 409);
 		}
 
+		// Only an album the caller owns, as the picker lists them; another user's album answers the same 404.
 		$run       = new AlbumLinkRun(uid: $uid, albumId: $albumId);
-		$run->info = $this->fetchAlbumInfo(run: $run) ?? throw new Exception('Photos album not found', 404);
+		$run->info = $this->fetchAlbumInfo(run: $run, requiredOwner: $uid) ?? throw new Exception('Photos album not found', 404);
 
 		return $this->persistLink(target: $target, run: $run);
 	}//end linkAlbum()
@@ -488,13 +489,18 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 * Fetch normalised album metadata from NC Photos.
 	 *
 	 * @param AlbumLinkRun $run The owning user and the album id.
+	 * @param string|null  $requiredOwner When set, an album this user does not own answers null.
 	 *
 	 * @return array{name:string,coverPhotoUrl:?string,photoCount:?int,lastEdited:?DateTime}|null
 	 */
-	private function fetchAlbumInfo(AlbumLinkRun $run): ?array {
+	private function fetchAlbumInfo(AlbumLinkRun $run, ?string $requiredOwner = null): ?array {
 		$mapper = $this->getAlbumMapper();
 		$album  = $this->findAlbum(mapper: $mapper, albumId: $run->albumId);
 		if ($album === null) {
+			return null;
+		}
+
+		if ($requiredOwner !== null && $this->albumOwner(album: $album) !== $requiredOwner) {
 			return null;
 		}
 
@@ -508,6 +514,21 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 			'lastEdited' => $lastEdited,
 		];
 	}//end fetchAlbumInfo()
+
+	/**
+	 * The uid of the album's owner, or null when Photos does not say.
+	 *
+	 * @param object $album The Photos AlbumInfo.
+	 *
+	 * @return string|null The owner's uid.
+	 */
+	private function albumOwner(object $album): ?string {
+		try {
+			return (string)$album->getUserId();
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end albumOwner()
 
 	/**
 	 * Look an album up in NC Photos, or null when it is missing or the lookup fails.
