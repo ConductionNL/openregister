@@ -218,17 +218,20 @@ final class LeanPreflight {
 	/**
 	 * Read the system config the way `OC\Config` does: config.php, then every `*.config.php` beside it.
 	 *
-	 * @param string $configDir The config directory, with a trailing slash.
-	 *
 	 * A config file that needs Nextcloud's classes (the official image's `apps.config.php` uses
-	 * `OC::$SERVERROOT`) cannot be read before boot; the result then carries {@see self::CONFIG_UNREADABLE}
-	 * and the request boots normally.
+	 * `OC::$SERVERROOT`) cannot be read before boot. `$unreadable` gets a second chance at it (the lean entry
+	 * passes {@see LeanServerRoot::read()}); when that returns null too, the result carries
+	 * {@see self::CONFIG_UNREADABLE} and the request boots normally.
+	 *
+	 * @param string        $configDir  The config directory, with a trailing slash.
+	 * @param \Closure|null $unreadable Called as `(string $file, array $configSoFar): ?array` for a file that
+	 *                                  failed to read; returns its `$CONFIG` or null.
 	 *
 	 * @return array<string, mixed> The merged config, empty when config.php is missing.
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public static function readConfig(string $configDir): array {
+	public static function readConfig(string $configDir, ?\Closure $unreadable=null): array {
 		$files = glob($configDir . '*.config.php');
 		if (is_array($files) === false) {
 			$files = [];
@@ -237,9 +240,10 @@ final class LeanPreflight {
 		$merged = [];
 		foreach ([$configDir . 'config.php', ...$files] as $file) {
 			try {
-				$merged = array_merge($merged, self::readConfigFile(file: $file));
+				$merged = array_merge($merged, self::configFile(file: $file));
 			} catch (\Throwable $exception) {
-				$merged[self::CONFIG_UNREADABLE] = basename($file);
+				$read   = ($unreadable === null) ? null : static fn (): mixed => $unreadable($file, $merged);
+				$merged = array_merge($merged, self::secondChance(read: $read, file: $file));
 			}
 		}
 
@@ -247,13 +251,33 @@ final class LeanPreflight {
 	}//end readConfig()
 
 	/**
+	 * The values of a file the plain read failed on, from the caller's reader, else the unreadable mark.
+	 *
+	 * @param \Closure|null $read Returns the file's values or null; null when there is no second reader.
+	 * @param string        $file The file.
+	 *
+	 * @return array<string, mixed> The file's values, or {@see self::CONFIG_UNREADABLE} set to its name.
+	 */
+	private static function secondChance(?\Closure $read, string $file): array {
+		try {
+			$values = ($read === null) ? null : $read();
+		} catch (\Throwable $exception) {
+			$values = null;
+		}
+
+		return is_array($values) === true ? $values : [self::CONFIG_UNREADABLE => basename($file)];
+	}//end secondChance()
+
+	/**
 	 * The `$CONFIG` array one config file sets.
 	 *
 	 * @param string $file The file.
 	 *
 	 * @return array<string, mixed> Its values, empty when the file is missing or sets none.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	private static function readConfigFile(string $file): array {
+	public static function configFile(string $file): array {
 		if (is_file($file) === false) {
 			return [];
 		}
@@ -267,5 +291,5 @@ final class LeanPreflight {
 		}
 
 		return $values;
-	}//end readConfigFile()
+	}//end configFile()
 }//end class

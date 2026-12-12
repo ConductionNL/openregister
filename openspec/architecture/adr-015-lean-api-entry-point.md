@@ -88,6 +88,12 @@ Step 2 replaces `OC::init()` for reads with a minimal boot, `LeanBoot`, without 
   `overwritehost`, no `trusted_proxies`, so Nextcloud's own trusted-domain logic is never second-guessed);
   `base.php` ends in exactly one `OC::init();`; and the query asks no `_extend` (or `extend`). Creates follow
   Rule 2b.
+- The preflight reads the config as `OC\Config` does: `config.php`, then every `*.config.php`. A file that
+  needs Nextcloud's classes cannot be read before boot. The official image's `apps.config.php` reads only
+  `OC::$SERVERROOT`; `LeanServerRoot` reads it from a copy (beside the `base.php` copy in the data directory)
+  with each `OC::$SERVERROOT` replaced, token by token, by the real path of the Nextcloud root, the value
+  `OC::initPaths()` gives it. Any other file that cannot be read sends the read to the step-1 path. The copy
+  serves the preflight only: the boot reads the config again through `OC\Config` with the real `OC` class.
 - **What the minimal boot runs**, in `OC::init()`'s order: the PHP settings and the auth-header copy, the
   libxml guard, UTC, the composer and 3rdparty autoloaders, `initPaths()` (config, web root), the server
   container (`new \OC\Server`, `boot()`: database connection with the same settings and table prefix, the
