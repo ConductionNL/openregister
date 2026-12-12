@@ -14238,3 +14238,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:53:14Z TAKEN (live-n1) cov-pw-n1 16:37:14Z FINDING humaniq item (1) indexScaffold sort param ignored. Lease xrepo-humaniq-index-sort-default-order. [skip ci]
 - 2026-12-12T16:53:22Z or-mod-builder X52 FIX: PRs 14356 (merged main 0c0726bc, all gates green), left: X52 slice 2/2 after 14356 lands [skip ci]
 - 2026-12-12T16:53:32Z or-mod-builder X61 FIX: PRs 14499, left: nothing (PR already fixed earlier; merged main again, green, awaiting lander) [skip ci]
+- 2026-12-12T16:53Z or-mod-builder X86 FIX: PRs 14652 14683 already fixed at 16:43Z by another run (after last lander skip); both merge clean into main 0c0726bc, no change pushed. left: ReportRenderSources, AggregationControllerServices (waits X84), View/ViewMapper, ViewMapperAccess [skip ci]
