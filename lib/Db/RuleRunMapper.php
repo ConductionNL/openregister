@@ -70,6 +70,13 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	public const PRUNE_BATCH = 2000;
 
 	/**
+	 * The most rows one multi-row INSERT carries (ten parameters each).
+	 *
+	 * @var integer
+	 */
+	public const INSERT_BATCH = 100;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -290,4 +297,80 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 
 		return (int)$del->executeStatement();
 	}//end deleteIds()
+	/**
+	 * Insert many rows: one multi-row INSERT per 100 rows; one insert() per row on Oracle.
+	 *
+	 * One save evaluates every calculation of its schema; their rows go in
+	 * together instead of one statement each.
+	 *
+	 * @param array<int, RuleRun> $runs The rows to insert.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function insertAll(array $runs): void {
+		if ($this->db->getDatabaseProvider() === IDBConnection::PLATFORM_ORACLE) {
+			foreach ($runs as $run) {
+				$this->insert(entity: $run);
+			}
+
+			return;
+		}
+
+		foreach (array_chunk($runs, self::INSERT_BATCH) as $chunk) {
+			$this->insertChunk(runs: $chunk);
+		}
+	}//end insertAll()
+
+	/**
+	 * One multi-row INSERT for up to INSERT_BATCH rows.
+	 *
+	 * @param array<int, RuleRun> $runs The rows.
+	 *
+	 * @return void
+	 */
+	private function insertChunk(array $runs): void {
+		$values = [];
+		$params = [];
+		$types = [];
+		foreach ($runs as $run) {
+			$values[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+			array_push(
+				$params,
+				$run->getRuleId(),
+				$run->getSchemaSlug(),
+				$run->getRegisterSlug(),
+				$run->getObjectUuid(),
+				$run->getVerdict(),
+				$run->getOperand(),
+				$run->getOperandValue(),
+				$run->getMessage(),
+				$run->getActor(),
+				$run->getCreated()
+			);
+			array_push(
+				$types,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_STR,
+				IQueryBuilder::PARAM_DATETIME_MUTABLE
+			);
+		}
+
+		$this->db->executeStatement(
+			'INSERT INTO *PREFIX*' . $this->getTableName()
+			. ' (rule_id, schema_slug, register_slug, object_uuid, verdict, operand, operand_value, message, actor, created) VALUES '
+			. implode(', ', $values),
+			$params,
+			$types
+		);
+	}//end insertChunk()
 }//end class

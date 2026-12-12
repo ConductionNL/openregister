@@ -48,6 +48,27 @@ use RuntimeException;
 class RuleRunRecorderTest extends TestCase {
 
 	/**
+	 * The run store of the last recorder built.
+	 *
+	 * @var RuleRunMapper&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $runMapper;
+
+	/**
+	 * How often the run rows were inserted together.
+	 *
+	 * @var integer
+	 */
+	private int $insertAllCalls = 0;
+
+	/**
+	 * Whether inserting the run rows together fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $insertAllFails = false;
+
+	/**
 	 * The summary store of the last recorder built.
 	 *
 	 * @var RuleRunSummaryMapper&\PHPUnit\Framework\MockObject\MockObject
@@ -71,10 +92,21 @@ class RuleRunRecorderTest extends TestCase {
 		bool $summaryThrows = false,
 	): RuleRunRecorder {
 		$runs = $this->createMock(RuleRunMapper::class);
+		$this->runMapper = $runs;
 		$runs->method('insert')->willReturnCallback(
 			static function (RuleRun $run) use (&$rows): RuleRun {
 				$rows[] = $run;
 				return $run;
+			}
+		);
+		$runs->method('insertAll')->willReturnCallback(
+			function (array $batch) use (&$rows): void {
+				if ($this->insertAllFails === true) {
+					throw new RuntimeException('multi-row insert refused');
+				}
+
+				$this->insertAllCalls++;
+				array_push($rows, ...$batch);
 			}
 		);
 
@@ -309,6 +341,9 @@ class RuleRunRecorderTest extends TestCase {
 		$recorder->endBatch();
 
 		$this->assertSame(['calculation:zaak:a', 'calculation:zaak:b'], array_map(static fn (RuleRun $r): string => $r->getRuleId(), $rows));
+		$this->assertSame(1, $this->insertAllCalls, 'the run rows go in together');
+		$this->assertSame(RuleVocabulary::VERDICT_ERROR, $rows[1]->getVerdict());
+		$this->assertSame('boom', $rows[1]->getMessage());
 		$this->assertSame([null, 5], array_column($summaries, 'known'));
 		$this->assertSame('boom', $summaries[1]['error']);
 	}//end testABatchReadsTheSummariesOnceAndWritesEveryEvaluationInOrder()
@@ -358,5 +393,46 @@ class RuleRunRecorderTest extends TestCase {
 		$this->assertCount(2, $rows);
 		$this->assertSame(['r1', 'r2'], array_column($summaries, 'ruleId'));
 	}//end testAFailedBatchReadFallsBackToOneReadPerRule()
+
+	/**
+	 * When the rows cannot go in together, each is inserted on its own, as record() does.
+	 *
+	 * @return void
+	 */
+	public function testAFailedMultiRowInsertFallsBackToOneInsertPerRow(): void {
+		$rows = [];
+		$summaries = [];
+		$this->insertAllFails = true;
+		$recorder = $this->recorder(logEnabled: '', rows: $rows, summaries: $summaries);
+		$this->summaryMapper->method('findByRules')->willReturn([]);
+		$this->runMapper->expects($this->exactly(2))->method('insert');
+
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r1', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->record(new RuleRunSubject(ruleId: 'r2', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->endBatch();
+
+		$this->assertSame(['r1', 'r2'], array_map(static fn (RuleRun $r): string => $r->getRuleId(), $rows));
+	}//end testAFailedMultiRowInsertFallsBackToOneInsertPerRow()
+
+	/**
+	 * With the detail log off a batch writes summaries only.
+	 *
+	 * @return void
+	 */
+	public function testABatchWithTheDetailLogOffWritesNoRows(): void {
+		$rows = [];
+		$summaries = [];
+		$recorder = $this->recorder(logEnabled: 'off', rows: $rows, summaries: $summaries);
+		$this->summaryMapper->method('findByRules')->willReturn([]);
+		$this->runMapper->expects($this->never())->method('insertAll');
+
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r1', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->endBatch();
+
+		$this->assertSame([], $rows);
+		$this->assertCount(1, $summaries);
+	}//end testABatchWithTheDetailLogOffWritesNoRows()
 
 }//end class
