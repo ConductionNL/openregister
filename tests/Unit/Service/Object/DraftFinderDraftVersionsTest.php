@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -86,7 +87,7 @@ final class DraftFinderDraftVersionsTest extends TestCase {
 		$object  = new ObjectEntity();
 		$created = new DraftVersion();
 		$this->versions->expects($this->once())->method('create')
-			->with($this->identicalTo($object), 'pending-1', 'chain', ['title' => 'b'], 'alice')
+			->with($this->identicalTo($object), new NewDraft(key: 'pending-1', name: 'chain', changes: ['title' => 'b'], actor: 'alice'))
 			->willReturn($created);
 
 		$result = $this->finder->createDraftVersion(object: $object, key: 'pending-1', name: 'chain', changes: ['title' => 'b'], actor: 'alice');

@@ -34,7 +34,9 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
 use OCA\OpenRegister\Service\Import\BaseImportRollback;
+use OCA\OpenRegister\Service\Import\BaseImportOptions;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\BaseImportUpload;
 use OCA\OpenRegister\Service\Import\NocoDbConnection;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
@@ -434,13 +436,13 @@ class ImportPreviewController extends Controller {
 			}
 
 			$job = $this->baseRun->queue(
-				uid: $uid,
-				format: (string)$this->request->getParam('format', 'baserow'),
-				filePath: $source['path'],
-				overrides: $overrides,
-				policy: $this->request->getParam('policy'),
-				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
-				views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
+				upload: new BaseImportUpload(uid: $uid, format: (string)$this->request->getParam('format', 'baserow'), filePath: $source['path']),
+				options: new BaseImportOptions(
+					overrides: $overrides,
+					policy: $this->request->getParam('policy'),
+					trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
+					views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
+				)
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);

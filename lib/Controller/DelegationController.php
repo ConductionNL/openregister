@@ -173,6 +173,9 @@ class DelegationController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
+	 *
+	 * @no-admin-idor-exempt Session-scoped: the three lists are the session user's own grants; actingAs another user goes through
+	 *   grantsOverUser(), which refuses 403 unless the caller is an administrator.
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

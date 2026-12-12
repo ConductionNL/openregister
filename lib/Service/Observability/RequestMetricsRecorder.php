@@ -256,17 +256,15 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	private static function rowsOf(array $taken): array {
 		$rows = [];
 		foreach ($taken as $key => $value) {
-			$parts = explode('|', substr($key, strlen(self::PREFIX)));
-			$kind  = array_shift($parts);
-
-			if (($kind === 'r' || $kind === 't') && count($parts) === 3) {
-				self::addRequestRow(rows: $rows, kind: $kind, parts: $parts, key: $key, value: $value);
+			$counter = new MetricCounter(key: $key, value: $value);
+			if (($counter->kind === 'r' || $counter->kind === 't') && count($counter->parts) === 3) {
+				self::addRequestRow(rows: $rows, counter: $counter);
 				continue;
 			}
 
-			$shape = self::countShape(kind: (string) $kind, parts: $parts);
+			$shape = self::countShape(counter: $counter);
 			if ($shape !== null) {
-				$rows[$kind.'|'.implode('|', $parts)] = [
+				$rows[$counter->id()] = [
 					...self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
 					'count' => $value,
 					'keys' => [$key => $value],
@@ -280,36 +278,35 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	/**
 	 * Fold one request counter (kind r: the count, kind t: the duration sum) into the store rows.
 	 *
-	 * @param array<string, array<string, mixed>> $rows  The rows so far, by id.
-	 * @param string                              $kind  The counter kind, r or t.
-	 * @param array<int, string>                  $parts The method, route and status.
-	 * @param string                              $key   The APCu key.
-	 * @param int                                 $value The counter value.
+	 * @param array<string, array<string, mixed>> $rows    The rows so far, by id.
+	 * @param MetricCounter                       $counter The counter, kind r or t, labelled method, route and status.
 	 *
 	 * @return void
 	 */
-	private static function addRequestRow(array &$rows, string $kind, array $parts, string $key, int $value): void {
-		$id = 'r|'.implode('|', $parts);
+	private static function addRequestRow(array &$rows, MetricCounter $counter): void {
+		$parts = $counter->parts;
+		$id    = 'r|'.implode('|', $parts);
 		$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_REQUEST, entityType: $parts[0], entityId: $parts[1], status: $parts[2]);
 		$field = 'sumMs';
-		if ($kind === 'r') {
+		if ($counter->kind === 'r') {
 			$field = 'count';
 		}
 
-		$rows[$id][$field] += $value;
-		$rows[$id]['keys'][$key] = $value;
+		$rows[$id][$field] += $counter->value;
+		$rows[$id]['keys'][$counter->key] = $counter->value;
 	}//end addRequestRow()
 
 	/**
 	 * The metric type, entity type, entity id and status of a bucket (b), cache (c) or error (e) counter,
 	 * or null when the kind is none of these or the key has the wrong number of parts.
 	 *
-	 * @param string             $kind  The counter kind.
-	 * @param array<int, string> $parts The key parts after the kind.
+	 * @param MetricCounter $counter The counter.
 	 *
 	 * @return array{0: string, 1: string, 2: string, 3: string}|null
 	 */
-	private static function countShape(string $kind, array $parts): ?array {
+	private static function countShape(MetricCounter $counter): ?array {
+		$kind  = $counter->kind;
+		$parts = $counter->parts;
 		$arity = ['b' => 3, 'c' => 2, 'e' => 1];
 		if (isset($arity[$kind]) === false || count($parts) !== $arity[$kind]) {
 			return null;
@@ -332,10 +329,9 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	private static function queryRowsOf(array $taken): array {
 		$rows = [];
 		foreach ($taken as $key => $value) {
-			$parts = explode('|', substr($key, strlen(self::PREFIX)));
-			$kind  = (string) array_shift($parts);
-			if (str_starts_with($kind, 'q') === true) {
-				self::addQueryRow(rows: $rows, kind: $kind, parts: $parts, key: $key, value: $value);
+			$counter = new MetricCounter(key: $key, value: $value);
+			if (str_starts_with($counter->kind, 'q') === true) {
+				self::addQueryRow(rows: $rows, counter: $counter);
 			}
 		}
 
@@ -345,21 +341,20 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	/**
 	 * Fold one database query counter (kinds q, qt, qb, qs) into the store rows.
 	 *
-	 * @param array<string, array<string, mixed>> $rows  The rows so far, by id.
-	 * @param string                              $kind  The counter kind.
-	 * @param array<int, string>                  $parts The key's label parts.
-	 * @param string                              $key   The APCu key.
-	 * @param int                                 $value The taken value.
+	 * @param array<string, array<string, mixed>> $rows    The rows so far, by id.
+	 * @param MetricCounter                       $counter The counter, kind q, qt, qb or qs.
 	 *
 	 * @return void
 	 */
-	private static function addQueryRow(array &$rows, string $kind, array $parts, string $key, int $value): void {
+	private static function addQueryRow(array &$rows, MetricCounter $counter): void {
+		$kind  = $counter->kind;
+		$parts = $counter->parts;
 		$field = ['q' => 'count', 'qt' => 'sumMs'][$kind] ?? null;
 		if ($field !== null && count($parts) === 1) {
 			$id = 'q|'.$parts[0];
 			$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
-			$rows[$id][$field]      += $value;
-			$rows[$id]['keys'][$key] = $value;
+			$rows[$id][$field] += $counter->value;
+			$rows[$id]['keys'][$counter->key] = $counter->value;
 			return;
 		}
 
@@ -368,10 +363,10 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 			return;
 		}
 
-		$rows[$kind.'|'.implode('|', $parts)] = [
+		$rows[$counter->id()] = [
 			...self::row(metricType: $shape[0], entityType: $parts[0], entityId: '', status: ($parts[1] ?? '')),
-			'count' => $value,
-			'keys' => [$key => $value],
+			'count' => $counter->value,
+			'keys' => [$counter->key => $counter->value],
 		];
 	}//end addQueryRow()
 

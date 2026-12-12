@@ -188,9 +188,8 @@ class QualityAuditService {
 	private function evaluated(QualityAudit $audit, QualityAuditRun $run, DateTimeImmutable $now): array {
 		$runId = (int)$run->getId();
 		$buffer = [];
-		$result = $this->evaluator->evaluate(
+		$pass   = new QualityAuditPass(
 			audit: $audit->definition(),
-			population: $this->population(audit: $audit),
 			now: $now,
 			startedBy: (string)$run->getStartedBy(),
 			onFailure: function (array $failure) use (&$buffer, $runId): void {
@@ -201,6 +200,7 @@ class QualityAuditService {
 				}
 			}
 		);
+		$result = $this->evaluator->evaluate(pass: $pass, population: $this->population(audit: $audit));
 		if ($buffer !== []) {
 			$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
 		}

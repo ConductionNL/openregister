@@ -482,4 +482,64 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->assertNull($result['frozen']);
 		$this->assertFalse($object->isFrozen());
 	}//end testUnfreezeClearsTheMarker()
+	/**
+	 * The clearing verbs and a repeated freeze change nothing and write nothing
+	 * when the object is already in the state asked for.
+	 *
+	 * @return void
+	 */
+	public function testAVerbOnAnObjectAlreadyInThatStateWritesNothing(): void {
+		$object = $this->object();
+		$object->freeze(userSession: $this->session, reason: 'bezwaar');
+		$frozen = $object->getFrozen();
+		$this->resolvesTo(object: $object);
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+		$this->audit->expects($this->never())->method('recordChange');
+		$request = new ObjectStateRequest(identifier: self::OBJ, reason: 'nogmaals', register: null, schema: null);
+
+		$this->assertSame(['uuid' => self::OBJ, 'archived' => null], $this->handler()->unarchiveWith($request));
+		$this->assertSame(['uuid' => self::OBJ, 'frozen' => $frozen], $this->handler()->freeze($request, 'besloten'));
+	}//end testAVerbOnAnObjectAlreadyInThatStateWritesNothing()
+
+	/**
+	 * Unfreezing an object that is not frozen answers null and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnfreezingAnOpenObjectWritesNothing(): void {
+		$this->resolvesTo(object: $this->object());
+		$this->magic->expects($this->never())->method('updateObjectEntity');
+
+		$result = $this->handler()->unfreezeWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+
+		$this->assertSame(['uuid' => self::OBJ, 'frozen' => null], $result);
+	}//end testUnfreezingAnOpenObjectWritesNothing()
+
+	/**
+	 * An object in another schema than the url names is not found there, and the message names the schema.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectInAnotherSchemaIsNotFoundThere(): void {
+		$this->resolvesTo(object: $this->object());
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('Object "' . self::OBJ . '" is not in schema "melding".');
+
+		$this->handler()->freeze(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: 'zaken', schema: 'melding'));
+	}//end testAnObjectInAnotherSchemaIsNotFoundThere()
+
+	/**
+	 * An object whose schema cannot be resolved cannot be archived.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvedSchemaRefuses(): void {
+		$this->magic->method('findAcrossAllSources')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
+
+		$this->expectException(ArchiveNotOfferedException::class);
+		$this->expectExceptionMessage('its register and schema could not be resolved');
+
+		$this->handler()->archiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
+	}//end testAnUnresolvedSchemaRefuses()
 }//end class

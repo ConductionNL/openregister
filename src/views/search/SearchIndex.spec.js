@@ -703,7 +703,7 @@ describe('SearchIndex — map presentation and area search (REQ-GEOMAP-002)', ()
 
 		await methodCall('handleMapArea', ctx, POLYGON)
 
-		expect(mockSearchWithinArea).toHaveBeenCalledWith(mockObjectStore.searchParams, POLYGON, 'location')
+		expect(mockSearchWithinArea).toHaveBeenCalledWith(mockObjectStore.searchParams, { area: POLYGON, property: 'location' })
 		expect(ctx.mapAreaObjects).toEqual([{ '@self': { id: 'r-1' }, title: 'Inside' }])
 		expect(ctx.mapLoading).toBe(false)
 		expect(computedCall('mapObjects', { ...ctx, normalizedObjects: [{ id: 'r-2' }] })).toEqual([{ '@self': { id: 'r-1' }, title: 'Inside', id: 'r-1' }])

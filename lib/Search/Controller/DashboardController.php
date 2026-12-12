@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardScope;
 use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DashboardPanelRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -699,14 +700,25 @@ class DashboardController extends Controller {
 		?int $limit = 10,
 		?string $panels = null,
 	): JSONResponse {
+		$window = (new DashboardScope(registerId: $registerId, schemaId: $schemaId))->mostActive(limit: $limit, hours: $hours);
+
+		return $this->panelsFor(request: new DashboardPanelRequest(window: $window, from: $from, till: $till), panels: $panels);
+	}//end getPanels()
+
+	/**
+	 * The answers of the panels a caller asked for, for an administrator.
+	 *
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
+	 * @param string|null           $panels  Comma-separated panel keys to answer (default: every panel).
+	 *
+	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
+	 */
+	private function panelsFor(DashboardPanelRequest $request, ?string $panels): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(['error' => 'Admin privileges required'], 403);
 		}
 
-		$reads = self::onlyPanels(
-			reads: $this->panelReads(from: $from, till: $till, scope: [$registerId, $schemaId], window: [$hours, $limit]),
-			panels: $panels
-		);
+		$reads = self::onlyPanels(reads: $this->panelReads(request: $request), panels: $panels);
 
 		// The two object charts count the same tables: count each once.
 		return new JSONResponse(
@@ -714,7 +726,7 @@ class DashboardController extends Controller {
 				work: fn (): array => self::answersOf(reads: $reads)
 			)
 		);
-	}//end getPanels()
+	}//end panelsFor()
 
 	/**
 	 * The panel reads a caller asked for.
@@ -743,42 +755,39 @@ class DashboardController extends Controller {
 	/**
 	 * Each dashboard panel's read, by panel key, through its own endpoint.
 	 *
-	 * @param string|null              $from   Start date of the audit action chart (Y-m-d).
-	 * @param string|null              $till   End date of the audit action chart (Y-m-d).
-	 * @param array{0: ?int, 1: ?int}  $scope  The register id and the schema id.
-	 * @param array{0: ?int, 1: ?int}  $window The look-back hours and the most-active limit.
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
 	 *
 	 * @return array<string, \Closure(): JSONResponse>
 	 */
-	private function panelReads(?string $from, ?string $till, array $scope, array $window): array {
-		[$registerId, $schemaId] = $scope;
-		[$hours, $limit] = $window;
+	private function panelReads(DashboardPanelRequest $request): array {
+		$window = $request->window;
+		$scope  = $window->scope;
 
 		return [
 			'auditTrailActions'  => fn (): JSONResponse => $this->getAuditTrailActionChart(
-				from: $from,
-				till: $till,
-				registerId: $registerId,
-				schemaId: $schemaId
+				from: $request->from,
+				till: $request->till,
+				registerId: $scope->registerId,
+				schemaId: $scope->schemaId
 			),
-			'objectsByRegister'  => fn (): JSONResponse => $this->getObjectsByRegisterChart(registerId: $registerId, schemaId: $schemaId),
-			'objectsBySchema'    => fn (): JSONResponse => $this->getObjectsBySchemaChart(registerId: $registerId, schemaId: $schemaId),
-			'objectsBySize'      => fn (): JSONResponse => $this->getObjectsBySizeChart(registerId: $registerId, schemaId: $schemaId),
+			'objectsByRegister'  => fn (): JSONResponse => $this->getObjectsByRegisterChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
+			'objectsBySchema'    => fn (): JSONResponse => $this->getObjectsBySchemaChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
+			'objectsBySize'      => fn (): JSONResponse => $this->getObjectsBySizeChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
 			'auditTrailStats'    => fn (): JSONResponse => $this->getAuditTrailStatistics(
-				registerId: $registerId,
-				schemaId: $schemaId,
-				hours: $hours
+				registerId: $scope->registerId,
+				schemaId: $scope->schemaId,
+				hours: $window->hours
 			),
 			'actionDistribution' => fn (): JSONResponse => $this->getAuditTrailActionDistribution(
-				registerId: $registerId,
-				schemaId: $schemaId,
-				hours: $hours
+				registerId: $scope->registerId,
+				schemaId: $scope->schemaId,
+				hours: $window->hours
 			),
 			'mostActiveObjects'  => fn (): JSONResponse => $this->getMostActiveObjects(
-				registerId: $registerId,
-				schemaId: $schemaId,
-				limit: $limit,
-				hours: $hours
+				registerId: $scope->registerId,
+				schemaId: $scope->schemaId,
+				limit: $window->limit,
+				hours: $window->hours
 			),
 		];
 	}//end panelReads()

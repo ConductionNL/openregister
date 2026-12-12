@@ -82,6 +82,9 @@ class ActivityFeedController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md#requirement-every-merged-feed-row-carries-a-visibility-and-the-feed-filters-on-it
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: ActivityFeedReader::page reads the object through ObjectService (read RBAC + multitenancy), 404
+	 *   otherwise, and filters the feed to the visibility the caller may see (visibility->effectiveFilter).
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$query = [];
@@ -117,6 +120,9 @@ class ActivityFeedController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: ActivityFeedReader::csv answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the CSV only formats the rows the caller sent, so it carries nothing the caller did not already hold.
 	 */
 	public function export(string $register, string $schema, string $id): DataDownloadResponse|JSONResponse {
 		$rows = $this->request->getParam('rows', []);

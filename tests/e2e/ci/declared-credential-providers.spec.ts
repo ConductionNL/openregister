@@ -196,4 +196,34 @@ test.describe('declared credential providers, reviewed by the administrator', ()
 		const row = ((await listed.json()).results ?? []).find((one: { identifier: string }) => one.identifier === FORGEJO)
 		expect(row?.status).toBe('rejected')
 	})
+
+	/**
+	 * @e2e app-declared-credential-providers::the-approved-rule-set-is-preserved
+	 */
+	test('the approval record keeps the approved host and rules once the declaring app is gone', async ({ page }) => {
+		const [approved] = await approvals(CODEBERG)
+		expect(approved?.status).toBe('approved')
+
+		// The declaring app goes away: its declarations leave the review.
+		await setAppEnabled(false)
+		const section = await openReview(page)
+		await expect(entry(section, CODEBERG)).toHaveCount(0)
+
+		// The approval record is still there, on the credential-broker register's
+		// Tables page, with the host and the rule set the administrator approved.
+		const register = approved['@self'].register
+		const schema = approved['@self'].schema
+		await page.goto(`/index.php/apps/openregister/tables?register=${register}&schema=${schema}`, { waitUntil: 'domcontentloaded' })
+		const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
+		if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
+			await wizard.getByRole('button', { name: 'Cancel' }).click()
+			await wizard.waitFor({ state: 'hidden', timeout: 5_000 })
+		}
+		await page.getByPlaceholder('Type to search...').fill('codeberg')
+		const rows = page.locator('table tbody tr').filter({ hasText: CODEBERG })
+		await expect(rows).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.first()).toContainText('https://codeberg.org/api/v1')
+		await expect(rows.first()).toContainText('/repos/*/issues')
+		await expect(rows.first()).toContainText('approved')
+	})
 })

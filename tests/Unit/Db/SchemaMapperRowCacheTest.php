@@ -65,6 +65,7 @@ use OCP\ICacheFactory;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class SchemaMapperRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -383,6 +383,7 @@ class OrganisationServiceCharacterisationTest extends TestCase {
 			[
 				['openregister_active_organisation_alice', $entry],
 				['openregister_active_organisation_timestamp_alice', $timestamp],
+				['user_id', 'alice'],
 			]
 		);
 		$this->config->method('getUserValue')->willReturn('');

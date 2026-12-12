@@ -251,6 +251,13 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 		$expr->method('eq')->willReturn('condition');
 		$this->db->method('getQueryBuilder')->willReturn($qb);
 
+		$failures = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message, array $context) use (&$failures): void {
+				$failures[] = $context;
+			}
+		);
+
 		$callCount = 0;
 		$this->entityMapper->method('findEntitiesPublic')
 			->willThrowException(new DoesNotExistException('not found'));
@@ -301,6 +308,40 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 		// First entity failed, second succeeded.
 		$this->assertEquals(1, $result['entities_found']);
 		$this->assertEquals(1, $result['relations_created']);
+
+		// The failure log names the chunk, the type and the value, then the error.
+		$this->assertCount(1, $failures);
+		$this->assertSame(['file', 'line', 'chunk_id', 'type', 'value', 'error'], array_keys($failures[0]));
+		$this->assertSame([10, 'EMAIL', 'email@test.com', 'DB insert failure'], [$failures[0]['chunk_id'], $failures[0]['type'], $failures[0]['value'], $failures[0]['error']]);
+	}
+
+	/**
+	 * A stored entity of the same type and value is reused: its timestamp is touched, nothing new is inserted.
+	 *
+	 * @return void
+	 */
+	public function testFindOrCreateEntityReusesTheStoredEntity(): void {
+		$existing = new GdprEntity();
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		foreach (['select', 'from', 'where', 'setMaxResults'] as $chained) {
+			$qb->method($chained)->willReturnSelf();
+		}
+
+		$qb->expects($this->exactly(2))->method('andWhere')->willReturnSelf();
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn('param');
+		$expr->method('eq')->willReturn('condition');
+		$expr->expects($this->once())->method('isNull')->with('organisation')->willReturn('no-organisation');
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+		$this->entityMapper->method('findEntitiesPublic')->willReturn([$existing]);
+		$this->entityMapper->expects($this->once())->method('update')->with($existing);
+		$this->entityMapper->expects($this->never())->method('insert');
+
+		$found = $this->invokePrivate('findOrCreateEntity', [['type' => 'EMAIL', 'value' => ' a@b.nl '], null]);
+
+		$this->assertSame($existing, $found);
+		$this->assertNotNull($existing->getUpdatedAt());
 	}
 
 	/**

@@ -834,18 +834,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	public function applyRbacFilters(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
-
-		// The token ceiling binds every caller, the administrator included.
-		$ceiling = $this->tokenCeilingSqlFor(call: $call);
-		if ($ceiling !== null) {
-			$call->qb->andWhere($call->qb->createFunction($ceiling));
-		}
+		$this->applyTokenCeiling(call: $call);
 
 		// A scope requiring a second factor is final, administrators included;
 		// only the userless system reads it without one.
-		if ($this->isTrustedSystemCaller(user: $user) === false
-			&& $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId) === true
-		) {
+		if ($this->secondFactorBlocksFilter(call: $call, user: $user) === true) {
 			$call->denyAll();
 			return;
 		}
@@ -853,15 +846,56 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		// Admin users bypass all RBAC checks, and so does the userless system;
 		// a scale that binds administrators still narrows an administrator.
 		if ($call->callerIsAdmin() === true || $this->isTrustedSystemCaller(user: $user) === true) {
-			if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
-				$this->applyClassification(call: $call);
-			}
-
+			$this->narrowBoundAdministrator(call: $call, user: $user);
 			return;
 		}
 
 		$this->applyCallerNarrowing(call: $call);
 	}//end applyRbacFilters()
+
+	/**
+	 * AND the token ceiling onto the query: it binds every caller, the administrator included.
+	 *
+	 * @param RbacFilterCall $call The query being filtered.
+	 *
+	 * @return void
+	 */
+	private function applyTokenCeiling(RbacFilterCall $call): void {
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($ceiling !== null) {
+			$call->qb->andWhere($call->qb->createFunction($ceiling));
+		}
+	}//end applyTokenCeiling()
+
+	/**
+	 * Whether a scope requiring a second factor refuses this filtered read; the userless system is never refused.
+	 *
+	 * @param RbacFilterCall $call The query being filtered.
+	 * @param IUser|null     $user The identified caller.
+	 *
+	 * @return bool True when every row is refused.
+	 */
+	private function secondFactorBlocksFilter(RbacFilterCall $call, ?IUser $user): bool {
+		if ($this->isTrustedSystemCaller(user: $user) === true) {
+			return false;
+		}
+
+		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+	}//end secondFactorBlocksFilter()
+
+	/**
+	 * Narrow an administrator (or the userless system) by classification, when the scale binds administrators.
+	 *
+	 * @param RbacFilterCall $call The query being filtered.
+	 * @param IUser|null     $user The identified caller.
+	 *
+	 * @return void
+	 */
+	private function narrowBoundAdministrator(RbacFilterCall $call, ?IUser $user): void {
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+			$this->applyClassification(call: $call);
+		}
+	}//end narrowBoundAdministrator()
 
 	/**
 	 * Narrow a non-admin caller's query: classification, confidentiality, the schema's authorization, deny rules, access conditions.
@@ -1216,9 +1250,30 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		ConfidentialityReadGate::logFailClosed(logger: $this->logger, schema: $call->schema, rule: $rule);
+		$conditions = $this->confidentialityConditionsSql(call: $call, derivedRules: $rule->readRules());
+		if ($conditions === null) {
+			return null;
+		}
+
+		if ($conditions === []) {
+			return false;
+		}
+
+		return '(' . implode(' OR ', array_map(static fn (string $condition): string => "({$condition})", $conditions)) . ')';
+	}//end confidentialityTermSql()
+
+	/**
+	 * The caller's owner admits plus the compiled conditions a confidentiality block derives.
+	 *
+	 * @param RbacAccessCall                                              $call         The call, its caller identified.
+	 * @param array<int, array{group: string, match: array<string, mixed>}> $derivedRules The derived read rules.
+	 *
+	 * @return array<int, string>|null The conditions to OR together; null when a derived rule admits unconditionally.
+	 */
+	private function confidentialityConditionsSql(RbacAccessCall $call, array $derivedRules): ?array {
 		$caller     = array_merge($this->ruleCaller(call: $call), ['inheritFromPublic' => true]);
 		$conditions = $this->ownerAdmitConditionsSql(call: $call);
-		foreach ($rule->readRules() as $derived) {
+		foreach ($derivedRules as $derived) {
 			$condition = $this->processAuthorizationRuleSql(rule: $derived, caller: $caller);
 			if ($condition === true) {
 				return null;
@@ -1229,12 +1284,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			}
 		}
 
-		if ($conditions === []) {
-			return false;
-		}
-
-		return '(' . implode(' OR ', array_map(static fn (string $condition): string => "({$condition})", $conditions)) . ')';
-	}//end confidentialityTermSql()
+		return $conditions;
+	}//end confidentialityConditionsSql()
 
 	/**
 	 * The classification term every listed row must satisfy, as raw SQL.
@@ -2531,18 +2582,44 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return $this->bypassedConditions(call: $call);
 		}
 
+		$terms = $this->narrowingTermsSql(call: $call);
+		if ($terms === false) {
+			return ['bypass' => false, 'conditions' => []];
+		}
+
+		return $this->narrowedConditions(result: $this->unclassifiedAccessConditions(call: $call), terms: $terms);
+	}//end uncappedAccessConditions()
+
+	/**
+	 * The classification and confidentiality terms that narrow a call, in that order.
+	 *
+	 * @param RbacAccessCall $call The call.
+	 *
+	 * @return array<int, string>|false The terms that apply; false when either admits nothing.
+	 */
+	private function narrowingTermsSql(RbacAccessCall $call): array|false {
 		$classification = $this->classificationTermSql(call: $call);
 		if ($classification === false) {
-			return ['bypass' => false, 'conditions' => []];
+			return false;
 		}
 
 		$confidentiality = $this->confidentialityTermSql(call: $call);
 		if ($confidentiality === false) {
-			return ['bypass' => false, 'conditions' => []];
+			return false;
 		}
 
-		$result = $this->unclassifiedAccessConditions(call: $call);
-		$terms  = array_values(array_filter([$classification, $confidentiality], static fn (?string $term): bool => $term !== null));
+		return array_values(array_filter([$classification, $confidentiality], static fn (?string $term): bool => $term !== null));
+	}//end narrowingTermsSql()
+
+	/**
+	 * Narrow access conditions by every classification and confidentiality term.
+	 *
+	 * @param array{bypass: bool, conditions: array<int, string>} $result The unnarrowed conditions.
+	 * @param array<int, string>                                  $terms  The narrowing terms.
+	 *
+	 * @return array{bypass: bool, conditions: array<int, string>} The narrowed result.
+	 */
+	private function narrowedConditions(array $result, array $terms): array {
 		if ($terms === []) {
 			return $result;
 		}
@@ -2559,7 +2636,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		return ['bypass' => false, 'conditions' => $conditions];
-	}//end uncappedAccessConditions()
+	}//end narrowedConditions()
 
 	/**
 	 * The bypass flag and the SQL conditions of one access call before classification and confidentiality; fails closed.
@@ -2605,14 +2682,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$user = $this->identifyCaller(call: $call);
 
 		// A token's ceiling binds the administrator who issued it, on a read that skips the rules too.
-		$ceiling = $this->tokenCeilingSqlFor(call: $call);
-		if ($ceiling !== null) {
-			$call->qb->andWhere($call->qb->createFunction($ceiling));
-		}
-
-		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
-			$this->applyClassification(call: $call);
-		}
+		$this->applyTokenCeiling(call: $call);
+		$this->narrowBoundAdministrator(call: $call, user: $user);
 	}//end applyAdministratorClassification()
 
 	/**
@@ -2735,11 +2806,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		$notPrivate = $this->reachableRowSqlFor(call: $call);
 		$ownerAdmits = $this->ownerAdmitConditionsSql(call: $call);
-		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
-			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
-		}
-
-		if ($this->defaultClosesReads(call: $call) === true) {
+		if ($this->onlyOwnersRead(call: $call) === true) {
 			return $this->withDenyTerm(conditions: $ownerAdmits, denyTerm: $denyTerm);
 		}
 
@@ -2756,6 +2823,22 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$conditions = array_merge($ownerAdmits, $grantAdmits, $this->ruleConditionsSql(call: $call, notPrivate: $notPrivate));
 		return $this->withDenyTerm(conditions: $conditions, denyTerm: $denyTerm);
 	}//end conditionsSql()
+
+	/**
+	 * Whether the block's default leaves only the owner admits: it refuses an anonymous
+	 * caller, or it closes reads.
+	 *
+	 * @param RbacAccessCall $call The call.
+	 *
+	 * @return bool True when only owners read.
+	 */
+	private function onlyOwnersRead(RbacAccessCall $call): bool {
+		if (NarrowedAuthorization::defaultRefusesAnonymous(authorization: $call->authorization, userId: $call->userId) === true) {
+			return true;
+		}
+
+		return $this->defaultClosesReads(call: $call);
+	}//end onlyOwnersRead()
 
 	/**
 	 * Fold the deny term into every OR-ed condition.
