@@ -422,6 +422,87 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The object API refusals (create and update rights, key lookups, upserts, locks, copy,
+	 * move, merge and whole-schema validation) are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheObjectApiRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Schema not found.',
+			'This schema declares no identity, so its objects have no key.',
+			'No object has this key.',
+			'More than one object has this key.',
+			'You may not create objects in this schema.',
+			'You may not update this object.',
+			'An upsert needs a signed-in caller.',
+			'Object not found in specified register/schema',
+			'Only an administrator may break a lock',
+			'This object was not locked, so no lock was released.',
+			'A copy always creates a new object; it cannot upsert.',
+			'Name the register and the schema this object is moving to.',
+			'No such register or schema',
+			'You may not move this object there.',
+			'You may not merge these objects.',
+			'Validating every object of a schema is for administrators.',
+			'Register and schema parameters are required',
+			'Name the property whose options you want, with ?property=<name>.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheObjectApiRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The configuration, GitHub/GitLab publish, federation share, mapping, import preview and
+	 * inbound message refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Configuration not found',
+			'Owner and repo parameters are required',
+			'Namespace and project parameters are required',
+			'Only administrators may publish configurations to GitHub',
+			'Only administrators may publish configurations to GitLab',
+			'Only local configurations can be published',
+			'Invalid source. Must be "github" or "gitlab"',
+			'Missing required parameters: owner, repo, path',
+			'Invalid, unaccepted or revoked share',
+			'Could not read shared object',
+			'Invalid share or read-only',
+			'This share does not cover the object to create',
+			'Not permitted for this recipient',
+			'Mapping not found',
+			'Import preview not found',
+			'File not found or access denied',
+			'This file is not a message',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheConfigurationFederationAndImportRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The audit trail, bulk write, bulk job and deleted-object refusals are keys in every
 	 * backend locale, translated everywhere but English (#1904).
 	 *
