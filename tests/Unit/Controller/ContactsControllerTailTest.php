@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tail test for ContactsController::match(): the organisation reaches the matcher.
+ * Tail tests for ContactsController: what match() passes the matcher, and a write without a schema.
  *
  * A match request with an email and an organisation passes the organisation
  * on to the matcher as text, next to the email; the name stays absent.
@@ -75,5 +75,64 @@ final class ContactsControllerTailTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['matches' => [], 'total' => 0], $response->getData());
+	}
+
+	public function testANameOnlyMatchSendsAnEmptyEmailAndTheNameAsText(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = '') => match ($key) {
+				'name' => 'Jan de Vries',
+				default => $default,
+			}
+		);
+
+		$matching = $this->createMock(ContactMatchingService::class);
+		$matching->expects($this->once())->method('matchContact')
+			->with($this->callback(static fn (ContactDetails $contact): bool => $contact->email === '' && $contact->name === 'Jan de Vries' && $contact->organization === null))
+			->willReturn([]);
+
+		$response = $this->controller(request: $request, matching: $matching)->match();
+
+		$this->assertSame(200, $response->getStatus());
+	}
+
+	public function testAContactWriteWithoutASchemaIsRefusedWithoutAskingForTheRight(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['userId' => 'jan']);
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('abc-123');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('getObject')->willReturn($object);
+		$objects->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+		$links = $this->createMock(PersonLinkService::class);
+		$links->expects($this->never())->method('linkPerson');
+
+		$response = $this->controller(request: $request, objects: $objects, links: $links, permissions: $permissions)
+			->create('reg', 'sch', 'oid');
+
+		$this->assertSame(403, $response->getStatus());
+	}
+
+	private function controller(
+		IRequest $request,
+		?ContactMatchingService $matching = null,
+		?ObjectService $objects = null,
+		?PersonLinkService $links = null,
+		?PermissionHandler $permissions = null
+	): ContactsController {
+		return ContactsControllerFactory::create(
+			'openregister',
+			$request,
+			$this->createMock(ContactService::class),
+			$objects ?? $this->createMock(ObjectService::class),
+			$matching ?? $this->createMock(ContactMatchingService::class),
+			$this->createMock(DeepLinkRegistryService::class),
+			$this->createMock(IL10N::class),
+			$this->createMock(LoggerInterface::class),
+			$links ?? $this->createMock(PersonLinkService::class),
+			$permissions ?? $this->createMock(PermissionHandler::class)
+		);
 	}
 }

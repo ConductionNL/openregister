@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use Closure;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -86,43 +87,93 @@ class RepairSharedPrincipalLists implements IRepairStep {
 	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
 	 */
 	public function run(IOutput $output): void {
+		$services = $this->resolveServices(output: $output);
+		if ($services === null) {
+			return;
+		}
+
+		[$objects, $deriver] = $services;
+		$report = (new SharePrincipalRepair(deriver: $deriver))->repair(
+			page: self::pageReader(objects: $objects),
+			write: self::credentialWriter(objects: $objects)
+		);
+		$this->reportOutcome(output: $output, report: $report);
+	}//end run()
+
+	/**
+	 * The object service, scoped to the credential schema, and the deriver; null, reported, when either is missing.
+	 *
+	 * @param IOutput $output The output.
+	 *
+	 * @return array{0: ObjectServiceInterface, 1: SharePrincipalDeriverInterface}|null
+	 */
+	private function resolveServices(IOutput $output): ?array {
 		try {
 			// The operations key, as LocalStoreRegistry does: not every container aliases the contract interface.
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 			$deriver = $this->container->get(SharePrincipalDeriverInterface::class);
 			if ($objects instanceof ObjectServiceInterface === false) {
 				$output->info('Shared credential lists not checked: no object service');
-				return;
+				return null;
 			}
 
 			$objects->setRegister(self::REGISTER)->setSchema(self::SCHEMA);
 		} catch (Throwable $e) {
 			$output->info('Shared credential lists not checked: ' . $e->getMessage());
-			return;
+			return null;
 		}
 
-		$report = (new SharePrincipalRepair(deriver: $deriver))->repair(
-			page: static fn (int $offset, int $limit): array => $objects->findAll(
-				config: ['limit' => $limit, 'offset' => $offset],
+		return [$objects, $deriver];
+	}//end resolveServices()
+
+	/**
+	 * Reads one page of credentials as the system.
+	 *
+	 * @param ObjectServiceInterface $objects The object service, scoped to the credential schema.
+	 *
+	 * @return Closure(int, int): array<int, mixed> The page reader.
+	 */
+	private static function pageReader(ObjectServiceInterface $objects): Closure {
+		return static fn (int $offset, int $limit): array => $objects->findAll(
+			config: ['limit' => $limit, 'offset' => $offset],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end pageReader()
+
+	/**
+	 * Writes one credential back as the system, in the credential schema.
+	 *
+	 * @param ObjectServiceInterface $objects The object service.
+	 *
+	 * @return Closure(ObjectEntity, array): void The writer.
+	 */
+	private static function credentialWriter(ObjectServiceInterface $objects): Closure {
+		return static function (ObjectEntity $object, array $data) use ($objects): void {
+			$objects->saveObject(
+				object: $data,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+					uuid: (string)$object->getUuid()
+				),
 				_rbac: false,
 				_multitenancy: false
-			),
-			write: static function (ObjectEntity $object, array $data) use ($objects): void {
-				$objects->saveObject(
-					object: $data,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-						uuid: (string)$object->getUuid()
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-			}
-		);
+			);
+		};
+	}//end credentialWriter()
 
+	/**
+	 * Report how many lists were checked and recomputed, and warn about those that could not be written.
+	 *
+	 * @param IOutput                                                         $output The output.
+	 * @param array{checked: int, repaired: int, failed: array<int, string>} $report The repair's report.
+	 *
+	 * @return void
+	 */
+	private function reportOutcome(IOutput $output, array $report): void {
 		$output->info(sprintf('Shared credential lists: %d checked, %d recomputed.', $report['checked'], $report['repaired']));
 		if ($report['failed'] !== []) {
 			$output->warning('Shared credential lists could not be rewritten for: ' . implode(', ', $report['failed']));
 		}
-	}//end run()
+	}//end reportOutcome()
 }//end class
