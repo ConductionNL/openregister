@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend entity relation mapper — covered by PHPUnit
 TBD - created by archiving change nextcloud-entity-relations. Update Purpose after archive.
 ## Requirements
 ### Requirement: Email Relations via Nextcloud Mail
@@ -35,6 +34,7 @@ openregister_email_links
 ```
 
 #### Scenario: Link an existing email to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user `behandelaar-1` and an object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/emails` with body `{"mailAccountId": 1, "mailMessageId": 42}`
 - **THEN** the system MUST verify the email exists by querying Nextcloud Mail's message table
@@ -43,6 +43,7 @@ openregister_email_links
 - **AND** return HTTP 201 with the email link as JSON including `id`, `objectUuid`, `mailAccountId`, `mailMessageId`, `subject`, `sender`, `date`, `linkedBy`, `linkedAt`
 
 #### Scenario: List email relations for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 4 linked emails
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/emails?limit=10&offset=0`
 - **THEN** the response MUST return `{"results": [...], "total": 4}` with all 4 email links
@@ -50,6 +51,7 @@ openregister_email_links
 - **AND** results MUST be ordered by `date` descending (newest first)
 
 #### Scenario: Remove an email relation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email link with ID 7 exists on object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/emails/7`
 - **THEN** the record MUST be removed from `openregister_email_links`
@@ -57,16 +59,19 @@ openregister_email_links
 - **AND** the response MUST return HTTP 200 with `{"success": true}`
 
 #### Scenario: Link email that does not exist
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a POST request with `mailMessageId: 99999` that does not exist in Nextcloud Mail
 - **WHEN** the system verifies the email
 - **THEN** the API MUST return HTTP 404 with `{"error": "Mail message not found"}`
 
 #### Scenario: Prevent duplicate email links
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email message 42 is already linked to object `abc-123`
 - **WHEN** a POST request tries to link the same email again
 - **THEN** the API MUST return HTTP 409 with `{"error": "Email already linked to this object"}`
 
 #### Scenario: Search objects by linked email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** multiple objects have email links
 - **WHEN** a GET request is sent to `/api/emails/search?sender=burger@test.local`
 - **THEN** the response MUST return all objects that have a linked email from that sender
@@ -83,6 +88,7 @@ The system SHALL provide a `CalendarEventService` that creates, reads, and delet
 Cases have associated deadlines, hearings, meetings, and milestones that are best represented as calendar events. Unlike tasks (which track work items), calendar events represent time-bound occurrences that may involve multiple participants. Storing them in CalDAV ensures they appear in the user's Nextcloud Calendar app.
 
 #### Scenario: Create a calendar event linked to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with UUID `abc-123` in register 5, schema 12
 - **WHEN** a POST request is sent to `/api/objects/5/12/abc-123/events` with body:
   ```json
@@ -104,18 +110,21 @@ Cases have associated deadlines, hearings, meetings, and milestones that are bes
 - **AND** the response MUST return HTTP 201 with the event as JSON including `id`, `uid`, `calendarId`, `summary`, `dtstart`, `dtend`, `location`, `description`, `attendees`, `objectUuid`, `registerId`, `schemaId`
 
 #### Scenario: List calendar events for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 2 VEVENTs exist with `X-OPENREGISTER-OBJECT:abc-123`
 - **WHEN** a GET request is sent to `/api/objects/5/12/abc-123/events`
 - **THEN** the response MUST return `{"results": [...], "total": 2}` with all 2 events
 - **AND** each event MUST include: `id` (URI), `uid`, `calendarId`, `summary`, `dtstart`, `dtend`, `location`, `description`, `attendees`, `status`, `objectUuid`, `registerId`, `schemaId`
 
 #### Scenario: Link an existing calendar event to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a VEVENT already exists in the user's calendar (e.g., created via NC Calendar UI)
 - **WHEN** a POST request is sent to `/api/objects/5/12/abc-123/events/link` with `{"calendarId": 1, "eventUri": "meeting-123.ics"}`
 - **THEN** the system MUST update the VEVENT to add X-OPENREGISTER-* properties
 - **AND** return HTTP 200 with the updated event JSON
 
 #### Scenario: Delete a calendar event relation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a VEVENT linked to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/5/12/abc-123/events/{eventId}`
 - **THEN** the X-OPENREGISTER-* properties MUST be removed from the VEVENT
@@ -123,12 +132,14 @@ Cases have associated deadlines, hearings, meetings, and milestones that are bes
 - **AND** the response MUST return `{"success": true}`
 
 #### Scenario: Force-delete calendar event with object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a VEVENT linked to object `abc-123` and the object is being deleted
 - **WHEN** `ObjectCleanupListener` handles `ObjectDeletedEvent`
 - **THEN** the X-OPENREGISTER-* properties MUST be removed from all linked VEVENTs
 - **AND** the VEVENTs MUST NOT be deleted (only unlinked)
 
 #### Scenario: Calendar selection for events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the user has calendars `personal` (VEVENT+VTODO) and `birthdays` (VEVENT only)
 - **WHEN** an event is created via the API
 - **THEN** the service MUST use the user's default calendar or the first VEVENT-supporting calendar
@@ -177,6 +188,7 @@ openregister_contact_links
 - **AND** return HTTP 201 with the contact link as JSON including `id`, `objectUuid`, `contactUid`, `displayName`, `email`, `role`, `linkedBy`, `linkedAt`
 
 #### Scenario: Create a new contact and link to object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and an object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/contacts` with body:
   ```json
@@ -192,18 +204,21 @@ openregister_contact_links
 - **AND** the response MUST return HTTP 201 with the contact link JSON
 
 #### Scenario: List contacts for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 3 linked contacts (applicant, handler, advisor)
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/contacts`
 - **THEN** the response MUST return `{"results": [...], "total": 3}`
 - **AND** each contact MUST include: `id`, `contactUid`, `addressbookId`, `displayName`, `email`, `phone`, `role`, `linkedBy`, `linkedAt`
 
 #### Scenario: Update contact role on an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** contact link with ID 5 exists with role `"applicant"`
 - **WHEN** a PUT request is sent to `/api/objects/{register}/{schema}/abc-123/contacts/5` with `{"role": "co-applicant"}`
 - **THEN** the role MUST be updated in both the `openregister_contact_links` table and the vCard's `X-OPENREGISTER-ROLE` property
 - **AND** the response MUST return the updated contact link JSON
 
 #### Scenario: Remove a contact relation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** contact link with ID 5 exists on object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/contacts/5`
 - **THEN** the record MUST be removed from `openregister_contact_links`
@@ -212,12 +227,14 @@ openregister_contact_links
 - **AND** the response MUST return HTTP 200 with `{"success": true}`
 
 #### Scenario: Find all objects linked to a contact
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** contact `jan-de-vries` is linked to objects `abc-123` and `def-456`
 - **WHEN** a GET request is sent to `/api/contacts/{contactUid}/objects`
 - **THEN** the response MUST return both objects with their respective roles
 - **AND** this enables the "case history for this person" view in consuming apps
 
 #### Scenario: Contact with multiple object links
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** contact `jan-de-vries` is already linked to object `abc-123` as applicant
 - **WHEN** the same contact is linked to object `def-456` as co-applicant
 - **THEN** the vCard MUST contain multiple `X-OPENREGISTER-OBJECT` properties
@@ -249,6 +266,7 @@ openregister_deck_links
 ```
 
 #### Scenario: Create a Deck card linked to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user, an object with UUID `abc-123`, and a Deck board with ID 1
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/deck` with body:
   ```json
@@ -265,6 +283,7 @@ openregister_deck_links
 - **AND** the response MUST return HTTP 201 with the deck link as JSON including `id`, `objectUuid`, `boardId`, `stackId`, `cardId`, `cardTitle`, `linkedBy`, `linkedAt`
 
 #### Scenario: Link an existing Deck card to an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a Deck card with ID 15 already exists
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/deck` with body `{"cardId": 15}`
 - **THEN** the system MUST verify the card exists via Deck API
@@ -273,6 +292,7 @@ openregister_deck_links
 - **AND** return HTTP 201 with the deck link JSON
 
 #### Scenario: List Deck cards for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` is linked to 2 Deck cards (one in "Nieuw", one in "In behandeling")
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/deck`
 - **THEN** the response MUST return `{"results": [...], "total": 2}`
@@ -280,6 +300,7 @@ openregister_deck_links
 - **AND** the `stackTitle` MUST be resolved from the Deck API (e.g., "Nieuw", "In behandeling")
 
 #### Scenario: Remove a Deck card relation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** deck link with ID 3 exists on object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/deck/3`
 - **THEN** the record MUST be removed from `openregister_deck_links`
@@ -288,6 +309,7 @@ openregister_deck_links
 - **AND** the response MUST return HTTP 200 with `{"success": true}`
 
 #### Scenario: Find objects by Deck board
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a Deck board "Vergunningen Pipeline" with cards linked to multiple objects
 - **WHEN** a GET request is sent to `/api/deck/boards/{boardId}/objects`
 - **THEN** the response MUST return all objects linked to cards on that board
@@ -300,6 +322,7 @@ openregister_deck_links
 The system SHALL provide a unified endpoint to retrieve ALL relations (files, notes, tasks, emails, events, contacts, deck cards) for an object in a single request. This enables consuming apps to build a complete "object dossier" view without multiple API calls.
 
 #### Scenario: Get all relations for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has 2 files, 3 notes, 1 task, 4 emails, 2 events, 3 contacts, and 1 deck card
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/relations`
 - **THEN** the response MUST return:
@@ -316,11 +339,13 @@ The system SHALL provide a unified endpoint to retrieve ALL relations (files, no
   ```
 
 #### Scenario: Filter relations by type
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the unified relations endpoint
 - **WHEN** a GET request includes `?types=emails,contacts`
 - **THEN** only email and contact relations MUST be returned
 
 #### Scenario: Relations timeline view
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** all relations have a date field (creation date, send date, event date)
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/relations?view=timeline`
 - **THEN** all relations MUST be returned in a flat array sorted by date
@@ -333,18 +358,21 @@ The system SHALL provide a unified endpoint to retrieve ALL relations (files, no
 The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, calendar event links, contact links, and deck card links when an object is deleted. This follows the existing cleanup pattern for notes and tasks.
 
 #### Scenario: Delete object with email links
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `abc-123` has 4 email links
 - **WHEN** the object is deleted (triggering `ObjectDeletedEvent`)
 - **THEN** all 4 records in `openregister_email_links` with `object_uuid: "abc-123"` MUST be deleted
 - **AND** the actual emails in Nextcloud Mail MUST NOT be affected
 
 #### Scenario: Delete object with calendar event links
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** object `abc-123` has 2 linked VEVENTs
 - **WHEN** the object is deleted
 - **THEN** X-OPENREGISTER-* properties MUST be removed from both VEVENTs
 - **AND** the VEVENTs MUST remain in the calendar
 
 #### Scenario: Delete object with contact links
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `abc-123` has 3 linked contacts
 - **WHEN** the object is deleted
 - **THEN** all 3 records in `openregister_contact_links` MUST be deleted
@@ -352,6 +380,7 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the vCards MUST NOT be deleted
 
 #### Scenario: Delete object with Deck card links
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `abc-123` has 1 linked Deck card
 - **WHEN** the object is deleted
 - **THEN** the record in `openregister_deck_links` MUST be deleted
@@ -359,6 +388,7 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the Deck card MUST NOT be deleted
 
 #### Scenario: Partial cleanup failure does not block deletion
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with relations across all entity types
 - **WHEN** the cleanup of one entity type fails (e.g., Deck API unavailable)
 - **THEN** cleanup of other entity types MUST still proceed
@@ -372,22 +402,27 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 The system SHALL fire typed events when relations are created or removed. These events follow the CloudEvents format from [event-driven-architecture](../../../specs/event-driven-architecture/spec.md).
 
 #### Scenario: Email link created fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an email is linked to object `abc-123`
 - **THEN** an event `nl.openregister.object.email.linked` MUST be dispatched with the object UUID and mail message details
 
 #### Scenario: Contact linked fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a contact is linked to object `abc-123` with role `applicant`
 - **THEN** an event `nl.openregister.object.contact.linked` MUST be dispatched with the object UUID, contact UID, and role
 
 #### Scenario: Calendar event linked fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a calendar event is linked to object `abc-123`
 - **THEN** an event `nl.openregister.object.event.linked` MUST be dispatched with the object UUID and event summary/dates
 
 #### Scenario: Deck card linked fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a Deck card is linked to object `abc-123`
 - **THEN** an event `nl.openregister.object.deck.linked` MUST be dispatched with the object UUID, board ID, and card title
 
 #### Scenario: Relation removed fires event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** any relation is removed from an object
 - **THEN** an `*.unlinked` event MUST be dispatched (e.g., `nl.openregister.object.email.unlinked`)
 
@@ -398,6 +433,7 @@ The system SHALL fire typed events when relations are created or removed. These 
 All relation mutations SHALL generate audit trail entries per [audit-trail-immutable](../../../specs/audit-trail-immutable/spec.md).
 
 #### Scenario: Audit entries for relation actions
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the following relation actions occur
 - **THEN** the corresponding audit entries MUST be created:
   - `email.linked` / `email.unlinked`
@@ -412,22 +448,26 @@ All relation mutations SHALL generate audit trail entries per [audit-trail-immut
 The system SHALL gracefully handle cases where a required Nextcloud app (Mail, Deck) is not installed or disabled. CalDAV/CardDAV are core Nextcloud features and always available; Mail and Deck are optional apps.
 
 #### Scenario: Mail app not installed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Nextcloud Mail app is not installed
 - **WHEN** a request is made to `/api/objects/{register}/{schema}/{id}/emails`
 - **THEN** the API MUST return HTTP 501 with `{"error": "Nextcloud Mail app is not installed", "code": "APP_NOT_AVAILABLE"}`
 
 #### Scenario: Deck app not installed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Nextcloud Deck app is not installed
 - **WHEN** a request is made to `/api/objects/{register}/{schema}/{id}/deck`
 - **THEN** the API MUST return HTTP 501 with `{"error": "Nextcloud Deck app is not installed", "code": "APP_NOT_AVAILABLE"}`
 
 #### Scenario: Relations API with missing apps
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the unified relations endpoint and Mail app is not installed
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/{id}/relations`
 - **THEN** the `emails` section MUST be omitted from the response (not an error)
 - **AND** all other relation types MUST still be returned normally
 
 #### Scenario: CalDAV/CardDAV always available
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** CalDAV and CardDAV are core Nextcloud services
 - **WHEN** calendar event or contact relation endpoints are called
 - **THEN** these MUST always work regardless of which apps are installed

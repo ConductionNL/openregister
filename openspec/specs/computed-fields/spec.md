@@ -1182,7 +1182,6 @@ evaluator's own dispatch, so an operator added to the evaluator appears
 without a second edit.
 
 #### Scenario: an expression builder offers what the engine has
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an evaluator accepting arithmetic, comparison, logical, string and date operators
 - **WHEN** the operator catalogue is read
@@ -1207,7 +1206,6 @@ reads SHALL be derived from the expression itself, and circular dependency
 detection SHALL run on the derived list.
 
 #### Scenario: an administrator tries an expression before committing it
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an unsaved calculation that adds six weeks to `ontvangstdatum`
 - **WHEN** it is evaluated against a sample payload holding that date
@@ -1215,7 +1213,6 @@ detection SHALL run on the derived list.
 - **AND** no schema was written
 
 #### Scenario: an invalid operator is refused at schema save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a forwarded calculation naming an operator the catalogue does not hold
 - **WHEN** the schema is saved
@@ -1658,7 +1655,6 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **THEN** the result says 40 touched, 0 unchanged, 0 failed, and the other 260 are untouched
 
 #### Scenario: a dry run writes nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a selection whose values would change
 - **WHEN** it is posted with `dryRun`
 - **THEN** the counts are returned and no object's `updated` moves
@@ -1675,7 +1671,6 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 On every object update, OpenRegister SHALL determine, from the declared calculations, which schemas read the updated object's schema through a relation, and which of the read properties changed between the old and the new object. When at least one changed, it SHALL re-derive the children whose relation points at the updated object: up to 200 within the save, and for a larger set it SHALL queue one recorded recompute run over all of them, deduplicated per parent while a run for it is pending, listed on the operations console with its counts. When none of the read properties changed, nothing SHALL be queued.
 
 #### Scenario: renaming a case type updates its cases' derived label
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** cases with a calculation `typeLabel` reading `@ref.caseType.title`
 - **WHEN** an administrator renames the case type
 - **THEN** every case's `typeLabel` holds the new name and is found by searching it: within the save for up to 200 cases, and above that after the recompute run that appears on the operations console ends
