@@ -1,1 +1,6 @@
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine. You are cloud overflow lane LANE=ovf-n1, REPO=openregister. In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then read ~/st/APP-LANE-START.md and follow it with LANE=ovf-n1, but instead of step 5 follow ~/st/app-lanes/OVERFLOW.md from the first run (its step 2b issue batches first), then the build items of ~/st/decisions/RUBEN-DECISIONS.md nobody holds (anonymiq endpoints, the Nextcloud Mail patch to prepare, the flow-code sidecar release workflow): take any unleased batch or change nobody holds (check ~/st/LANES.md), leased first, attaching its repo with add_repo. openregister, thematiq, launchpad, pipelinq and dossiq develop on main: PRs for them go to main. Decide everything yourself; never ask.
+
+FOUND BY BROWSER TESTS (local agent pw-local-4, 12 Dec), take after your current item, one small PR each into main, each with a test:
+- pipelinq: a quote that has been sent still offers Add product / Add own line (scenario editing-locked-for-non-concept-quotes).
+- pipelinq: an empty quote can be sent; its status becomes sent with no error (scenario cannot-send-empty-quote).
+- pipelinq: quote line rows show the line id as their title.
