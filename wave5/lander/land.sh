@@ -259,8 +259,10 @@ $page"
 		[ "$(echo "$page" | grep -c .)" -lt 100 ] && break
 		pg=$((pg + 1))
 	done
-	# unit PRs first (small, rarely blocked), then wave 6, then wave 5; oldest first within each
-	set -- $(for w in U Y X; do echo "$all" | awk -v w="$w" '$2 ~ "^cloud/mod-" w "[0-9][0-9]-" {print $1}'; done)
+	# alternate unit PRs with wave 6 and wave 5 PRs (in that order), oldest first within each, so the
+	# modularity waves are not starved by a long unit queue
+	set -- $(paste -d' ' <(echo "$all" | awk '$2 ~ "^cloud/mod-U[0-9][0-9]-" {print $1}') \
+		<(for w in Y X; do echo "$all" | awk -v w="$w" '$2 ~ "^cloud/mod-" w "[0-9][0-9]-" {print $1}'; done))
 fi
 declare -A BR LIBS
 QUEUE=""
