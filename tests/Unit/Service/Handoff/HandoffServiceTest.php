@@ -503,6 +503,26 @@ class HandoffServiceTest extends TestCase {
 	}//end testDrainSkipsUnresolvableKind()
 
 	/**
+	 * An entry parked without a target kind stays parked, even while a provider
+	 * for the usual kind exists: there is nothing to resolve it against.
+	 *
+	 * @return void
+	 */
+	public function testDrainSkipsAnEntryWithoutATargetKind(): void {
+		$this->wireSourceSchema(whenUnavailable: 'queue');
+		$this->wireProvider();
+		$entry = $this->queueEntry();
+		$entry->setTargetKind('');
+		$this->queueMapper->method('findParked')->willReturn([$entry]);
+		$this->queueMapper->expects($this->never())->method('update');
+		$this->objectService->expects($this->never())->method('find');
+		// No schema is searched for an empty kind.
+		$this->schemaMapper->expects($this->never())->method('findAll');
+
+		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $this->service->drainParked());
+	}//end testDrainSkipsAnEntryWithoutATargetKind()
+
+	/**
 	 * Drain re-evaluates RBAC as the recorded requester: lost create
 	 * permission → failed-permission + requester notification, never
 	 * escalation.
