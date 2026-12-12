@@ -22,3 +22,5 @@
 - 2026-12-12T12:54:55Z OVERFLOW run end (ovf-n1 run 4). No leases held. [skip ci]
 - 2026-12-12T12:56:50Z MERGED openregister#15092 (f8e769c2, own merge, main): LinkObjectNode also asks for LookupReadInterface; baseline drops LinkObjectNode -> WriteCause (1363 module edges). ComponentDependencyRulesTest, D6 bindings, link-object node tests green. Lease or-linkobject-lookup-contract RELEASED. [skip ci]
 - 2026-12-12T12:56:50Z OVERFLOW run end (ovf-n1 run 4, final). openregister#15089 #15092 merged: main architecture green again, one baseline edge fewer. No leases held. [skip ci]
+- 2026-12-12T13:34:00Z OVERFLOW run start (ovf-n1 run 5).
+- 2026-12-12T13:34:18Z START OVERFLOW shillinq calculation empty operands (wipBalance, recognisedRevenue), lease xrepo-shillinq-calculation-empty-operands, branch app-lane/ovf-n1/shillinq-calc-empty-operands [skip ci]
