@@ -101,35 +101,17 @@ class ArchivalOverviewService {
 		$transfers = $this->transferLists();
 		$selection = $this->selectionList();
 
-		$awaiting = count(
-			array_filter(
-				$lists,
-				static fn (array $list): bool => in_array(
-					$list['status'],
-					[DestructionService::STATUS_IN_REVIEW, DestructionService::STATUS_AWAITING_SECOND],
-					true
-				)
-			)
-		);
-
-		$heldOffLists = 0;
-		foreach ($lists as $list) {
-			if ($list['status'] !== DestructionService::STATUS_COMPLETED) {
-				$heldOffLists += $list['excludedCount'];
-			}
-		}
-
 		return [
 			'configured' => $configured,
 			'counts' => [
 				'destructionLists' => count($lists),
-				'awaitingApproval' => $awaiting,
+				'awaitingApproval' => $this->awaitingApproval(lists: $lists),
 				'legalHolds' => count($held['rows']),
 				'transfers' => count($transfers),
 				'selectionListVersions' => $selection['versionCount'],
 			],
 			'destructionLists' => $lists,
-			'heldOffLists' => $heldOffLists,
+			'heldOffLists' => $this->heldOffLists(lists: $lists),
 			'legalHolds' => $held['rows'],
 			'legalHoldsTruncated' => $held['truncated'],
 			'transfers' => $transfers,
@@ -138,6 +120,37 @@ class ArchivalOverviewService {
 			'selectionListVersions' => $selection['versions'],
 		];
 	}//end overview()
+
+	/**
+	 * How many destruction lists wait for a (second) approval.
+	 *
+	 * @param array<int, array<string, mixed>> $lists The destruction list rows.
+	 *
+	 * @return int The count.
+	 */
+	private function awaitingApproval(array $lists): int {
+		$awaiting = [DestructionService::STATUS_IN_REVIEW, DestructionService::STATUS_AWAITING_SECOND];
+
+		return count(array_filter($lists, static fn (array $list): bool => in_array($list['status'], $awaiting, true)));
+	}//end awaitingApproval()
+
+	/**
+	 * How many records are held off the destruction lists that are not carried out yet.
+	 *
+	 * @param array<int, array<string, mixed>> $lists The destruction list rows.
+	 *
+	 * @return int The count.
+	 */
+	private function heldOffLists(array $lists): int {
+		$heldOff = 0;
+		foreach ($lists as $list) {
+			if ($list['status'] !== DestructionService::STATUS_COMPLETED) {
+				$heldOff += $list['excludedCount'];
+			}
+		}
+
+		return $heldOff;
+	}//end heldOffLists()
 
 	/**
 	 * Draw up a destruction list now from every record the daily sweep would put on one.
@@ -287,29 +300,7 @@ class ArchivalOverviewService {
 	private function transferLists(): array {
 		$rows = [];
 		foreach ($this->transfers->listTransferLists() as $list) {
-			$status = (string) ($list['status'] ?? '');
-			$result = ($list['transferResult'] ?? null);
-			$completedAt = null;
-			if (is_array($result) === true) {
-				$completedAt = ($result['completedAt'] ?? null);
-			}
-
-			$attempts = ($list['attempts'] ?? null);
-			$lastAttempt = null;
-			if (is_array($attempts) === true && $attempts !== []) {
-				$lastAttempt = end($attempts);
-			}
-
-			$rows[] = [
-				'uuid' => ($list['uuid'] ?? ($list['id'] ?? null)),
-				'status' => $status,
-				'statusLabel' => $this->transferStatusLabel(status: $status),
-				'recordCount' => (int) ($list['objectCount'] ?? count(($list['objectReferences'] ?? []))),
-				'packageFormat' => ($list['packageFormat'] ?? null),
-				'createdAt' => ($list['createdAt'] ?? null),
-				'completedAt' => $completedAt,
-				'lastAttempt' => $lastAttempt,
-			];
+			$rows[] = $this->transferRow(list: $list);
 		}
 
 		usort(
@@ -319,6 +310,49 @@ class ArchivalOverviewService {
 
 		return $rows;
 	}//end transferLists()
+
+	/**
+	 * One transfer list as a row.
+	 *
+	 * @param array<string, mixed> $list The stored transfer list.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function transferRow(array $list): array {
+		$status = (string) ($list['status'] ?? '');
+		$result = ($list['transferResult'] ?? null);
+		$completedAt = null;
+		if (is_array($result) === true) {
+			$completedAt = ($result['completedAt'] ?? null);
+		}
+
+		return [
+			'uuid' => ($list['uuid'] ?? ($list['id'] ?? null)),
+			'status' => $status,
+			'statusLabel' => $this->transferStatusLabel(status: $status),
+			'recordCount' => (int) ($list['objectCount'] ?? count(($list['objectReferences'] ?? []))),
+			'packageFormat' => ($list['packageFormat'] ?? null),
+			'createdAt' => ($list['createdAt'] ?? null),
+			'completedAt' => $completedAt,
+			'lastAttempt' => $this->lastAttempt(list: $list),
+		];
+	}//end transferRow()
+
+	/**
+	 * The last transfer attempt a transfer list records.
+	 *
+	 * @param array<string, mixed> $list The stored transfer list.
+	 *
+	 * @return mixed The last attempt, or null when there was none.
+	 */
+	private function lastAttempt(array $list): mixed {
+		$attempts = ($list['attempts'] ?? null);
+		if (is_array($attempts) === false || $attempts === []) {
+			return null;
+		}
+
+		return end($attempts);
+	}//end lastAttempt()
 
 	/**
 	 * The label a transfer status is shown with.
@@ -348,22 +382,11 @@ class ArchivalOverviewService {
 	 * @return array<string, mixed> The facts; null values when nothing was transferred yet.
 	 */
 	private function edepotFacts(array $transfers): array {
-		$completed = null;
-		$failed = null;
-		foreach ($transfers as $row) {
-			if ($completed === null && $row['status'] === TransferListService::STATUS_COMPLETED) {
-				$completed = $row;
-			}
-
-			$isFailure = in_array(
-				$row['status'],
-				[TransferListService::STATUS_FAILED, TransferListService::STATUS_PARTIALLY_FAILED],
-				true
-			);
-			if ($failed === null && $isFailure === true) {
-				$failed = $row;
-			}
-		}
+		$completed = $this->firstTransferIn(transfers: $transfers, statuses: [TransferListService::STATUS_COMPLETED]);
+		$failed = $this->firstTransferIn(
+			transfers: $transfers,
+			statuses: [TransferListService::STATUS_FAILED, TransferListService::STATUS_PARTIALLY_FAILED]
+		);
 
 		$lastTransfer = null;
 		if ($completed !== null) {
@@ -384,45 +407,122 @@ class ArchivalOverviewService {
 	}//end edepotFacts()
 
 	/**
+	 * The first (newest) transfer row in one of the given statuses.
+	 *
+	 * @param array<int, array<string, mixed>> $transfers The transfer rows, newest first.
+	 * @param array<int, string>               $statuses  The statuses to look for.
+	 *
+	 * @return array<string, mixed>|null The row, or null when none is in those statuses.
+	 */
+	private function firstTransferIn(array $transfers, array $statuses): ?array {
+		foreach ($transfers as $row) {
+			if (in_array($row['status'], $statuses, true) === true) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end firstTransferIn()
+
+	/**
 	 * The selection lists stored here and the one in force.
 	 *
 	 * @return array{versionCount: int, versions: array<int, array<string, mixed>>, inUse: array<string, mixed>} The versions.
 	 */
 	private function selectionList(): array {
+		$counts = $this->storedSelectionLists();
+		$inUse = $this->selectionListInUse();
+		$versions = $this->selectionListVersions(counts: $counts, inUse: $inUse);
+
+		return [
+			'versionCount' => count($versions),
+			'versions' => $versions,
+			'inUse' => $this->currentSelectionList(counts: $counts, inUse: $inUse),
+		];
+	}//end selectionList()
+
+	/**
+	 * The stored selection list versions with their category counts; empty (logged) when unreadable.
+	 *
+	 * @return array<string|int, int|string> Category count per version.
+	 */
+	private function storedSelectionLists(): array {
 		try {
-			$counts = $this->selectielijst->versions();
+			return $this->selectielijst->versions();
 		} catch (Throwable $e) {
 			$this->logger->warning('[ArchivalOverviewService] Could not read the selection lists: ' . $e->getMessage());
-			$counts = [];
+			return [];
 		}
+	}//end storedSelectionLists()
 
-		$inUse = null;
+	/**
+	 * The selection list version the archival settings put in force.
+	 *
+	 * @return string|null The version, or null when none is set or the settings are unreadable (logged).
+	 */
+	private function selectionListInUse(): ?string {
 		try {
 			$setting = ($this->settingsHandler->getArchivalSettingsOnly()['selectielijstVersion'] ?? null);
-			if (is_string($setting) === true && trim($setting) !== '') {
-				$inUse = trim($setting);
-			}
 		} catch (Throwable $e) {
 			$this->logger->warning('[ArchivalOverviewService] Could not read the archival settings: ' . $e->getMessage());
+			return null;
 		}
 
+		if (is_string($setting) === true && trim($setting) !== '') {
+			return trim($setting);
+		}
+
+		return null;
+	}//end selectionListInUse()
+
+	/**
+	 * The stored selection list versions as rows.
+	 *
+	 * @param array<string|int, int|string> $counts Category count per stored version.
+	 * @param string|null                   $inUse  The version in force.
+	 *
+	 * @return array<int, array<string, mixed>> One row per version.
+	 */
+	private function selectionListVersions(array $counts, ?string $inUse): array {
 		$versions = [];
 		foreach ($counts as $version => $categories) {
 			$active = ((string) $version === $inUse);
-			$statusLabel = $this->l10n->t('Stored');
-			if ($active === true) {
-				$statusLabel = $this->l10n->t('Active');
-			}
-
 			$versions[] = [
 				'version' => (string) $version,
 				'categoryCount' => (int) $categories,
 				'categories' => $this->l10n->n('%n category', '%n categories', (int) $categories),
 				'active' => $active,
-				'statusLabel' => $statusLabel,
+				'statusLabel' => $this->selectionListStatusLabel(active: $active),
 			];
 		}
 
+		return $versions;
+	}//end selectionListVersions()
+
+	/**
+	 * The label a stored selection list version is shown with.
+	 *
+	 * @param bool $active Whether it is the version in force.
+	 *
+	 * @return string The translated label.
+	 */
+	private function selectionListStatusLabel(bool $active): string {
+		if ($active === true) {
+			return $this->l10n->t('Active');
+		}
+
+		return $this->l10n->t('Stored');
+	}//end selectionListStatusLabel()
+
+	/**
+	 * The selection list in force, as the fact card shows it.
+	 *
+	 * @param array<string|int, int|string> $counts Category count per stored version.
+	 * @param string|null                   $inUse  The version in force.
+	 *
+	 * @return array<string, mixed> The card.
+	 */
+	private function currentSelectionList(array $counts, ?string $inUse): array {
 		$current = [
 			'version' => $inUse,
 			'categoryCount' => (int) ($counts[$inUse] ?? 0),
@@ -434,8 +534,8 @@ class ArchivalOverviewService {
 			$current['statusLabel'] = $this->l10n->t('Active');
 		}
 
-		return ['versionCount' => count($versions), 'versions' => $versions, 'inUse' => $current];
-	}//end selectionList()
+		return $current;
+	}//end currentSelectionList()
 
 	/**
 	 * A user's display name, falling back to the user id.
