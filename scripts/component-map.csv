@@ -3018,6 +3018,7 @@ Service/Object/LanguageKeyedMap.php,20,Service,Service,Service/Object/LanguageKe
 Service/Object/LanguageMetaSubject.php,14,Service,Service,Service/Object/LanguageMetaSubject.php,0,,Core
 Service/Object/LinkedEntityEnricher.php,245,Service,Service,Service/Object/LinkedEntityEnricher.php,0,,Core
 Service/Object/LockHandler.php,344,Service,Service,Service/Object/LockHandler.php,0,,Core
+Service/Object/LookupReads.php,,Service,,,,,Core
 Service/Object/MergeHandler.php,314,Service,Service,Service/Object/MergeHandler.php,0,,Core
 Service/Object/MergeRun.php,41,Service,Service,Service/Object/MergeRun.php,0,,Core
 Service/Object/MetadataHandler.php,15,Service,Service,Service/Object/MetadataHandler.php,0,,Core

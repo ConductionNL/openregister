@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
+use OCA\OpenRegister\Service\Object\LookupReads;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
@@ -81,7 +82,8 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 			new ExtendInputNode(
 				objects: $this->createMock(ObjectOperationsInterface::class),
 				userManager: $this->createMock(IUserManager::class),
-				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+				lookups: new LookupReads()
 			),
 		];
 

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Object\LookupReads;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -58,6 +59,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Service\Object\LookupReads
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExtendInputNodeTest extends TestCase {
@@ -125,7 +127,8 @@ class ExtendInputNodeTest extends TestCase {
 		$this->node = new ExtendInputNode(
 			objects: $this->objects,
 			userManager: $users,
-			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+			presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+			lookups: new LookupReads()
 		);
 	}//end setUp()
 

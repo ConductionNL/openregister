@@ -192,6 +192,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 				$prefix = substr($source, max(0, $offset - 40), min(40, $offset));
 
 				if (str_contains($prefix, 'WriteCause::asLookup(fn () => ') === true
+					|| str_contains($prefix, '$this->lookups->asLookup(fn () => ') === true
 					|| $this->skipsTheAuditRow(call: $call) === true
 					|| in_array($method, (self::OPENED[$relative] ?? []), true) === true
 					|| in_array($method, (self::NOT_OBJECT_SERVICE[$relative] ?? []), true) === true

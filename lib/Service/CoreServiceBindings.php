@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LookupReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
@@ -122,6 +123,7 @@ use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder;
 use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
+use OCA\OpenRegister\Service\Object\LookupReads;
 use OCA\OpenRegister\Service\Object\ObjectActivityAudit;
 use OCA\OpenRegister\Service\Object\ArchiveHandler;
 use OCA\OpenRegister\Service\Object\ObjectReadRights;
@@ -613,6 +615,7 @@ final class CoreServiceBindings {
 		SchemaBatchMigratorInterface::class => SchemaMigrationService::class,
 		SchemaMigrationServiceInterface::class => SchemaMigrationService::class,
 		SchemaObjectReaderInterface::class => SchemaObjectReader::class,
+		LookupReadsInterface::class => LookupReads::class,
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
 		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
