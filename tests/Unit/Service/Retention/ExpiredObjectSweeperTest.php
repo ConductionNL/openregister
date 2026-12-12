@@ -92,13 +92,14 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	 * @param array{0?: int, 1?: bool}  $config  Batch size and enabled flag.
 	 * @param LoggerInterface|null     $logger  The logger.
 	 * @param int|null                 $total   How many are expired in all.
+	 * @param Schema|null              $schema  The opted-in schema (default the submission schema).
 	 *
 	 * @return ExpiredObjectSweeper
 	 */
-	private function sweeper(array $objects, array $held=[], array $config=[], ?LoggerInterface $logger=null, ?int $total=null): ExpiredObjectSweeper {
+	private function sweeper(array $objects, array $held=[], array $config=[], ?LoggerInterface $logger=null, ?int $total=null, ?Schema $schema=null): ExpiredObjectSweeper {
 		$register = new Register();
 		$register->setSlug('portal');
-		$table   = ['register' => $register, 'schema' => self::schema()];
+		$table   = ['register' => $register, 'schema' => ($schema ?? self::schema())];
 		$writes  = &$this->writes;
 		$store   = new class($table, $objects, $total ?? count($objects), $writes) implements ExpiredObjectStoreInterface {
 			/**
@@ -319,6 +320,30 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$this->assertSame([1, 1, 1], [$report[0]['deleted'], $report[0]['anonymised'], $report[0]['held']]);
 		$this->assertSame([['limit', 500]], $this->writes);
 	}//end testADryRunChangesNothing()
+
+	/**
+	 * A schema without an expiry declaration reports zeros and reads nothing from the store.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutExpiryReportsZeros(): void {
+		$schema = new Schema();
+		$schema->setSlug('plain');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[ExpiredObjectSweep] portal/plain deleted=0 anonymised=0 archived=0 kept=0 held=0 failed=0 left=0',
+			$this->anything()
+		);
+		$sweeper = $this->sweeper(objects: [self::submission('draft', 'delete')], logger: $logger, schema: $schema);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame(
+			[['register' => 'portal', 'schema' => 'plain', 'deleted' => 0, 'anonymised' => 0, 'archived' => 0, 'kept' => 0, 'held' => 0, 'failed' => 0, 'left' => 0]],
+			$report
+		);
+		$this->assertSame([], $this->writes);
+	}//end testASchemaWithoutExpiryReportsZeros()
 
 	/**
 	 * The switch reads the app config, default on.
