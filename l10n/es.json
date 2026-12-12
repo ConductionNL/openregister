@@ -4289,7 +4289,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" debe ser una matriz de enteros 0-6.",
         "\"days\" entries must be integers 0-6.": "Las entradas de \"days\" deben ser enteros 0-6.",
         "A feed token must name the schema or view it covers.": "Un token de feed debe indicar el esquema o la vista que cubre.",
-        "A logged-in user is required to mint a calendar feed token.": "Se requiere un usuario con sesión iniciada para crear un token de feed de calendario."
+        "A logged-in user is required to mint a calendar feed token.": "Se requiere un usuario con sesión iniciada para crear un token de feed de calendario.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" debe ser un objeto de tipo de nodo a derecho.",
+        "Each address allowlist must be a list of addresses and ranges.": "Cada lista de direcciones permitidas debe ser una lista de direcciones y rangos.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor debe estar vacío para la primera página o ser el _nextCursor de la página anterior",
+        "A logged-in user is required to register a series": "Se requiere un usuario con sesión iniciada para registrar una serie",
+        "seriesKey is required to register a series": "seriesKey es obligatorio para registrar una serie",
+        "A query-backed schema may contain only one statement.": "Un esquema basado en una consulta solo puede contener una sentencia.",
+        "A query-backed schema must begin with SELECT or WITH.": "Un esquema basado en una consulta debe empezar por SELECT o WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Un esquema basado en una consulta no puede vincular marcadores de posición; se ejecuta como tabla derivada.",
+        "A query is required.": "Se requiere una consulta."
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

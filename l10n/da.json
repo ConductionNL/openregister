@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" skal være en liste med heltal 0-6.",
         "\"days\" entries must be integers 0-6.": "Posterne i \"days\" skal være heltal 0-6.",
         "A feed token must name the schema or view it covers.": "Et feed-token skal angive det skema eller den visning, det dækker.",
-        "A logged-in user is required to mint a calendar feed token.": "Der kræves en logget ind bruger for at oprette et kalender-feed-token."
+        "A logged-in user is required to mint a calendar feed token.": "Der kræves en logget ind bruger for at oprette et kalender-feed-token.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" skal være et objekt fra nodetype til rettighed.",
+        "Each address allowlist must be a list of addresses and ranges.": "Hver adresse-tilladelsesliste skal være en liste over adresser og intervaller.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor skal være tom for den første side eller være _nextCursor fra den forrige side",
+        "A logged-in user is required to register a series": "En logget ind bruger er påkrævet for at registrere en serie",
+        "seriesKey is required to register a series": "seriesKey er påkrævet for at registrere en serie",
+        "A query-backed schema may contain only one statement.": "Et forespørgselsbaseret skema må kun indeholde én sætning.",
+        "A query-backed schema must begin with SELECT or WITH.": "Et forespørgselsbaseret skema skal begynde med SELECT eller WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Et forespørgselsbaseret skema må ikke binde pladsholdere; det kører som en afledt tabel.",
+        "A query is required.": "En forespørgsel er påkrævet."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

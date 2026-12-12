@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" on oltava kokonaislukujen 0-6 taulukko.",
         "\"days\" entries must be integers 0-6.": "\"days\"-merkintöjen on oltava kokonaislukuja 0-6.",
         "A feed token must name the schema or view it covers.": "Syötetunnisteen on nimettävä skeema tai näkymä, jota se koskee.",
-        "A logged-in user is required to mint a calendar feed token.": "Kalenterisyötteen tunnisteen luominen vaatii kirjautuneen käyttäjän."
+        "A logged-in user is required to mint a calendar feed token.": "Kalenterisyötteen tunnisteen luominen vaatii kirjautuneen käyttäjän.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" on oltava objekti, joka liittää solmutyypin oikeuteen.",
+        "Each address allowlist must be a list of addresses and ranges.": "Jokaisen osoitteiden sallittujen luettelon on oltava luettelo osoitteista ja alueista.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor on oltava tyhjä ensimmäisellä sivulla tai edellisen sivun _nextCursor",
+        "A logged-in user is required to register a series": "Sarjan rekisteröinti edellyttää kirjautunutta käyttäjää",
+        "seriesKey is required to register a series": "seriesKey vaaditaan sarjan rekisteröintiin",
+        "A query-backed schema may contain only one statement.": "Kyselyyn perustuva skeema saa sisältää vain yhden lauseen.",
+        "A query-backed schema must begin with SELECT or WITH.": "Kyselyyn perustuvan skeeman on alettava SELECT- tai WITH-sanalla.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Kyselyyn perustuva skeema ei voi sitoa paikkamerkkejä; se suoritetaan johdettuna tauluna.",
+        "A query is required.": "Kysely vaaditaan."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
