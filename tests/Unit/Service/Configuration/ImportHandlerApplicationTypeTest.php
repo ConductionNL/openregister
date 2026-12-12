@@ -345,4 +345,74 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 
 	}//end testLibraryTypedConfigDoesNotCreateRegister()
 
+	/**
+	 * REQ + SCENARIO: "Application import that declares its own registers".
+	 *
+	 * An application configuration whose components.registers declares a
+	 * register already places each schema; no application register listing
+	 * every imported schema is created or reconciled beside it.
+	 */
+	public function testApplicationConfigDeclaringRegistersCreatesNoApplicationRegister(): void {
+		$data = [
+			'info' => ['title' => 'OpenCatalogi'],
+			'x-openregister' => [
+				'type' => 'application',
+				'app' => 'opencatalogi',
+			],
+			'components' => [
+				'registers' => [
+					'publication' => ['slug' => 'publication', 'schemas' => ['catalog', 'listing']],
+				],
+			],
+		];
+
+		$declared = $this->makeRegister(28, 'publication', [101, 102]);
+		$schemas = [$this->makeSchema(101, 'catalog'), $this->makeSchema(102, 'listing')];
+
+		$this->registerMapper->expects($this->never())->method('findAll');
+		$this->registerMapper->expects($this->never())->method('createFromArray');
+		$this->registerMapper->expects($this->never())->method('update');
+		$this->configurationMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->never())->method('ensureTableForRegisterSchema');
+
+		$configuration = new Configuration();
+		$configuration->setRegisters([28]);
+		$result = ['registers' => [$declared], 'schemas' => $schemas];
+
+		$this->invokeAutoCreate($data, 'opencatalogi', $schemas, $configuration, $result);
+
+		$this->assertSame([$declared], $result['registers']);
+		$this->assertSame([28], $configuration->getRegisters());
+
+	}//end testApplicationConfigDeclaringRegistersCreatesNoApplicationRegister()
+
+	/**
+	 * An empty components.registers declares nothing: the application register is still made.
+	 */
+	public function testApplicationConfigWithEmptyRegistersStillCreatesApplicationRegister(): void {
+		$data = [
+			'info' => ['title' => 'OpenBuild'],
+			'x-openregister' => [
+				'type' => 'application',
+				'app' => 'openbuild',
+			],
+			'components' => ['registers' => []],
+		];
+
+		$schemas = [$this->makeSchema(101, 'application')];
+		$newRegister = $this->makeRegister(7, 'openbuild', [101]);
+
+		$this->registerMapper->expects($this->once())->method('findAll')->willReturn([]);
+		$this->registerMapper->expects($this->once())->method('createFromArray')->willReturn($newRegister);
+
+		$configuration = new Configuration();
+		$configuration->setRegisters([]);
+		$result = ['registers' => [], 'schemas' => $schemas];
+
+		$this->invokeAutoCreate($data, 'openbuild', $schemas, $configuration, $result);
+
+		$this->assertSame([$newRegister], $result['registers']);
+
+	}//end testApplicationConfigWithEmptyRegistersStillCreatesApplicationRegister()
+
 }//end class
