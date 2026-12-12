@@ -326,6 +326,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DraftKeysOnList[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DraftTarget[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DraftVersionRead[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DsarCasePlatform[.]php$'
@@ -623,6 +625,12 @@ deptrac:
           value: 'lib/Controller/Support/VersionClaim[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VersionMismatch[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsObjectLookup[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/VersionsTarget[.]php$'
         - type: directory
           value: 'lib/Controller/Support/VocabularyControllerServices[.]php$'
         - type: directory

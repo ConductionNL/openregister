@@ -5729,6 +5729,10 @@ Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Controller/Support/DraftTarget.php,,Controller,,,,,Core
+Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
+Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
+Controller/Support/VersionsTarget.php,,Controller,,,,,Core
 Search/Controller/Support/DashboardPanelRequest.php,,Search,,,,,Search
 Service/Sync/ConflictCase.php,,Service,,,,,Integrations
 Service/Sync/ResolutionAsk.php,,Service,,,,,Integrations
