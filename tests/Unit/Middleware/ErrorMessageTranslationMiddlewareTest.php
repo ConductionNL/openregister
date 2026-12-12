@@ -65,6 +65,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'An access link must expire in the future.' => 'Een toegangslink moet in de toekomst verlopen.',
+					'scheduleHour must be between 0 and 23.' => 'scheduleHour moet tussen 0 en 23 liggen.',
 					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
 					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
 					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
@@ -2199,4 +2201,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheFlowAndHaltRefusalsAreInEveryCatalogue()
+	/**
+	 * A scheduled report refusal the controller returns as 422, and an access
+	 * link refusal it returns as 400 under "message", read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAScheduledReportOrAccessLinkRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'scheduleHour must be between 0 and 23.'], 422));
+		$this->assertSame('scheduleHour moet tussen 0 en 23 liggen.', $out->getData()['error']);
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'An access link must expire in the future.'], 400));
+		$this->assertSame('Een toegangslink moet in de toekomst verlopen.', $out->getData()['message']);
+	}//end testAScheduledReportOrAccessLinkRefusalIsTranslated()
+
+	/**
+	 * The scheduled report and access link refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheScheduledReportAndAccessLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A name is required.',
+			'A connection-health report is delivered by e-mail.',
+			'Report templates are not available on this instance.',
+			'A registerId is required.',
+			'Register not found or not accessible.',
+			'Schema not found or not accessible.',
+			'CSV export requires a specific schemaId.',
+			'scheduleHour must be between 0 and 23.',
+			'scheduleDayOfWeek (0-6) is required when scheduleType is weekly.',
+			'scheduleDayOfMonth (1-28) is required when scheduleType is monthly.',
+			'recipients must be an array of email addresses.',
+			'A logged-in user is required to mint an access link.',
+			'A draft preview link can only read.',
+			'An access link must name the subject it opens.',
+			'Only a link that declares edit can carry a journey.',
+			'Only a link over one object can declare edit.',
+			'A link that declares edit must name the journey it changes the object through.',
+			'A capability must be named as a string.',
+			'An access link must carry an expiry: pass expiresAt as a date this instance can read.',
+			'An access link must expire in the future.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheScheduledReportAndAccessLinkRefusalsAreInEveryCatalogue()
 }//end class
