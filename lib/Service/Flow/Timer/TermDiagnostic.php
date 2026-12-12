@@ -96,53 +96,110 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function explain(TermQuery $query): array {
-		$calendar   = $query->calendar;
 		$normalised = $this->calculator->validateSla(sla: $query->sla);
-		$roll = $this->validateRoll(sla: $query->sla);
-
-		$collector = new WalkCollector();
-		$start = $query->start();
-
-		$landed = $this->calculator->addWatched(
-			addition: new SlaAddition(
-				start: $start,
-				value: (float)$normalised['value'],
-				unit: $normalised['unit'],
-				calendar: $calendar
-			),
-			collector: $collector
-		);
+		$roll       = $this->validateRoll(sla: $query->sla);
+		$collector  = new WalkCollector();
+		$landed     = $this->calculator->addWatched(addition: self::additionOf(query: $query, normalised: $normalised), collector: $collector);
 
 		// The ENGINE'S roll, not a second one. Two implementations of the same
 		// walk would agree until the day they did not, and the diagnostic is
 		// the surface somebody would believe.
-		$rolled = $this->calculator->roll(moment: $landed, rule: new RollRule(roll: $roll, calendar: $calendar));
+		$rolled = $this->calculator->roll(moment: $landed, rule: new RollRule(roll: $roll, calendar: $query->calendar));
+
+		return self::placeOf(query: $query) + ['sla' => $normalised, 'roll' => $roll]
+			+ self::firesOf(calendar: $query->calendar, rolled: $rolled)
+			+ self::walkOf(collector: $collector)
+			+ ['ladder' => $this->rungs(query: $query)]
+			+ self::serviceHoursOf(calendar: $query->calendar, unit: $normalised['unit'])
+			+ self::resolutionOf(query: $query);
+	}//end explain()
+
+	/**
+	 * The addition of a validated SLA to the query's anchor on its calendar.
+	 *
+	 * @param TermQuery            $query      The calendar and the anchor.
+	 * @param array<string, mixed> $normalised The validated SLA.
+	 *
+	 * @return SlaAddition The addition the engine walks.
+	 */
+	private static function additionOf(TermQuery $query, array $normalised): SlaAddition {
+		return new SlaAddition(
+			start: $query->start(),
+			value: (float)$normalised['value'],
+			unit: $normalised['unit'],
+			calendar: $query->calendar
+		);
+	}//end additionOf()
+
+	/**
+	 * The calendar, its zone and the anchor the term is measured from.
+	 *
+	 * @param TermQuery $query The query.
+	 *
+	 * @return array{calendar: string, zone: string, anchorAt: string}
+	 */
+	private static function placeOf(TermQuery $query): array {
+		return [
+			'calendar' => $query->calendar->getSlug(),
+			'zone' => $query->calendar->getTimezone(),
+			'anchorAt' => $query->start()->format(DATE_ATOM),
+		];
+	}//end placeOf()
+
+	/**
+	 * Where the term fires, and what the roll moved.
+	 *
+	 * @param WorkingCalendar      $calendar The resolved calendar.
+	 * @param array<string, mixed> $rolled   The engine's roll result.
+	 *
+	 * @return array<string, mixed> The firing part of the explanation.
+	 */
+	private static function firesOf(WorkingCalendar $calendar, array $rolled): array {
 		$firesAt = $rolled['at'];
 
 		return [
-			'calendar' => $calendar->getSlug(),
-			'zone' => $calendar->getTimezone(),
-			'anchorAt' => $start->format(DATE_ATOM),
-			'sla' => $normalised,
-			'roll' => $roll,
 			'firesAt' => $firesAt->format(DATE_ATOM),
 			// Absent when the roll changed nothing: `unrolledAt` equal to
 			// `firesAt` would read as a roll that happened and did nothing.
 			'unrolledAt' => $rolled['unrolledAt']?->format(DATE_ATOM),
 			'rolledBy' => $rolled['rolledBy'],
 			'firesOnWorkingDay' => $calendar->isWorkingDay($firesAt),
+		];
+	}//end firesOf()
+
+	/**
+	 * The days the walk counted and skipped.
+	 *
+	 * @param WalkCollector $collector The collector the walk filled.
+	 *
+	 * @return array<string, mixed> The walk part of the explanation.
+	 */
+	private static function walkOf(WalkCollector $collector): array {
+		return [
 			'walk' => $collector->walk(),
 			'skipped' => $collector->skipped(),
 			'examinedDays' => $collector->examinedCount(),
 			'walkTruncated' => $collector->isTruncated(),
-			'ladder' => $this->rungs(query: $query),
-			// The windows the calendar keeps, and whether this term ran inside
-			// them: an hours term on a calendar with windows counts only open
-			// time, so two calendars can answer one term differently.
+		];
+	}//end walkOf()
+
+	/**
+	 * The windows the calendar keeps, and whether this term ran inside them.
+	 *
+	 * An hours term on a calendar with windows counts only open time, so two
+	 * calendars can answer one term differently.
+	 *
+	 * @param WorkingCalendar $calendar The resolved calendar.
+	 * @param string          $unit     The unit of the validated SLA.
+	 *
+	 * @return array{serviceHours: array<string, array<int, string>>, serviceHoursApplied: bool}
+	 */
+	private static function serviceHoursOf(WorkingCalendar $calendar, string $unit): array {
+		return [
 			'serviceHours' => self::windowsOf(calendar: $calendar),
-			'serviceHoursApplied' => $normalised['unit'] === SlaCalculatorInterface::UNIT_HOURS && $calendar->getServiceHours()->areDeclared() === true,
-		] + self::resolutionOf(query: $query);
-	}//end explain()
+			'serviceHoursApplied' => $unit === SlaCalculatorInterface::UNIT_HOURS && $calendar->getServiceHours()->areDeclared() === true,
+		];
+	}//end serviceHoursOf()
 
 	/**
 	 * Which scope named the calendar and whether a person's pattern applied.
@@ -227,7 +284,6 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 */
 	private function rungs(TermQuery $query): array {
 		$ladder = $query->ladder;
-		$anchor = $query->start();
 		if (count($ladder) > self::MAX_RUNGS) {
 			throw new FlowTimerValidationException(
 				message: sprintf('A ladder may have at most %d rungs; %d were given.', self::MAX_RUNGS, count($ladder))
@@ -236,25 +292,31 @@ class TermDiagnostic implements TermDiagnosticInterface {
 
 		$rungs = [];
 		foreach ($ladder as $index => $rung) {
-			$normalised = $this->calculator->validateSla(sla: $rung);
-			$firesAt = $this->calculator->add(
-				addition: new SlaAddition(
-					start: DateTimeImmutable::createFromInterface($anchor),
-					value: (float)$normalised['value'],
-					unit: $normalised['unit'],
-					calendar: $query->calendar
-				)
-			);
-
-			$rungs[] = [
-				'rung' => (int)$index,
-				'sla' => $normalised,
-				'firesAt' => $firesAt->format(DATE_ATOM),
-			];
+			$rungs[] = ['rung' => (int)$index] + $this->rungOf(query: $query, rung: $rung);
 		}
 
 		return $rungs;
 	}//end rungs()
+
+	/**
+	 * The SLA and the instant of one rung, measured from the anchor.
+	 *
+	 * @param TermQuery $query The calendar and the anchor.
+	 * @param mixed     $rung  The rung's SLA, as submitted.
+	 *
+	 * @return array{sla: array<string, mixed>, firesAt: string} The rung's SLA and instant.
+	 *
+	 * @throws FlowTimerValidationException When the rung is refused.
+	 */
+	private function rungOf(TermQuery $query, mixed $rung): array {
+		$normalised = $this->calculator->validateSla(sla: $rung);
+		$firesAt    = $this->calculator->add(addition: self::additionOf(query: $query, normalised: $normalised));
+
+		return [
+			'sla' => $normalised,
+			'firesAt' => $firesAt->format(DATE_ATOM),
+		];
+	}//end rungOf()
 
 	/**
 	 * The roll the caller asked for.
@@ -270,22 +332,7 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 * @throws FlowTimerValidationException On a roll outside the vocabulary.
 	 */
 	private function validateRoll(array $sla): string {
-		$roll = ($sla['rollToWorkingDay'] ?? 'none');
-
-		// 🔴 `true` IS READ FIRST, and the order is the whole point. A boolean
-		// `true` means "roll to the next working day"; normalising non-strings
-		// before this would turn it into `none`, which is the opposite
-		// instruction and refuses nothing on the way through.
-		if ($roll === true) {
-			$roll = 'next';
-		}
-
-		if (is_string($roll) === false) {
-			// `false`, `null`, a number or an array all mean "not a roll this
-			// vocabulary knows". Asked as a type rather than as two literals,
-			// so a third shape cannot pass straight through.
-			$roll = 'none';
-		}
+		$roll = self::normaliseRoll(roll: ($sla['rollToWorkingDay'] ?? 'none'));
 
 		if (in_array($roll, self::ROLLS, true) === false) {
 			throw new FlowTimerValidationException(
@@ -299,4 +346,30 @@ class TermDiagnostic implements TermDiagnosticInterface {
 
 		return $roll;
 	}//end validateRoll()
+
+	/**
+	 * The submitted roll with its boolean and non-string shorthands read.
+	 *
+	 * @param mixed $roll The submitted `rollToWorkingDay`.
+	 *
+	 * @return string The roll word, not yet checked against the vocabulary.
+	 */
+	private static function normaliseRoll(mixed $roll): string {
+		// 🔴 `true` IS READ FIRST, and the order is the whole point. A boolean
+		// `true` means "roll to the next working day"; normalising non-strings
+		// before this would turn it into `none`, which is the opposite
+		// instruction and refuses nothing on the way through.
+		if ($roll === true) {
+			return 'next';
+		}
+
+		if (is_string($roll) === false) {
+			// `false`, `null`, a number or an array all mean "not a roll this
+			// vocabulary knows". Asked as a type rather than as two literals,
+			// so a third shape cannot pass straight through.
+			return 'none';
+		}
+
+		return $roll;
+	}//end normaliseRoll()
 }//end class
