@@ -1855,25 +1855,18 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private function cacheActiveOrganisation(Organisation $organisation, string $userId): void {
-		$cacheKey = self::SESSION_ACTIVE_ORGANISATION . '_' . $userId;
-		$timestampKey = self::SESSION_ACTIVE_ORGANISATION_TIMESTAMP . '_' . $userId;
-
-		// Store organisation data as array to avoid serialization issues.
-		// Convert DateTime objects to ISO strings for proper caching.
-		$orgData = [
-			'id' => $organisation->getId(),
-			'uuid' => $organisation->getUuid(),
-			'name' => $organisation->getName(),
-			'description' => $organisation->getDescription(),
-			'owner' => $organisation->getOwner(),
-			'users' => $organisation->getUsers(),
-			'created' => $this->formatCreatedDate(organisation: $organisation),
-			'updated' => $this->formatUpdatedDate(organisation: $organisation),
-		];
-
-		$this->session->set($cacheKey, $orgData);
-		$this->session->set($timestampKey, time());
 		$this->activeOrganisations[$userId] = [$organisation, time()];
+
+		// Only a session that is the user's own login carries the copy. A request
+		// that acts for a user without logging in (an API consumer's token) has a
+		// session nobody reads again; writing to it made Nextcloud store a new
+		// session on every such request.
+		if ($this->sessionIsLoginOf(userId: $userId) === false) {
+			return;
+		}
+
+		$this->session->set(self::SESSION_ACTIVE_ORGANISATION . '_' . $userId, $this->sessionCopy(organisation: $organisation));
+		$this->session->set(self::SESSION_ACTIVE_ORGANISATION_TIMESTAMP . '_' . $userId, time());
 
 		$this->logger->debug(
 			message: '[OrganisationService] Cached active organisation in session',
@@ -1886,6 +1879,41 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			]
 		);
 	}//end cacheActiveOrganisation()
+
+	/**
+	 * Whether the session is the given user's own login (Nextcloud keeps the user id in it).
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return bool True when the session belongs to that user's login.
+	 */
+	private function sessionIsLoginOf(string $userId): bool {
+		try {
+			return $this->session->get('user_id') === $userId;
+		} catch (\Throwable $e) {
+			return false;
+		}
+	}//end sessionIsLoginOf()
+
+	/**
+	 * The session copy of an organisation: plain values, timestamps as ISO strings.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return array<string, mixed> The copy.
+	 */
+	private function sessionCopy(Organisation $organisation): array {
+		return [
+			'id' => $organisation->getId(),
+			'uuid' => $organisation->getUuid(),
+			'name' => $organisation->getName(),
+			'description' => $organisation->getDescription(),
+			'owner' => $organisation->getOwner(),
+			'users' => $organisation->getUsers(),
+			'created' => $this->formatCreatedDate(organisation: $organisation),
+			'updated' => $this->formatUpdatedDate(organisation: $organisation),
+		];
+	}//end sessionCopy()
 
 	/**
 	 * Reconstruct Organisation object from cached data

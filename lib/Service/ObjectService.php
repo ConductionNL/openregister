@@ -166,6 +166,8 @@ use OCA\OpenRegister\Service\Object\SavedScopeIds;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use Closure;
+use Error;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
@@ -357,7 +359,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ObjectRemovalServices
      */
-    private readonly ObjectRemovalServices $removal;
+    private ObjectRemovalServices $removal;
 
     /**
      * Storage collaborators (object folders, cache handler, object sources), the platform bundle's own group.
@@ -385,14 +387,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var SaveObjectInterface
      */
-    private readonly SaveObjectInterface $saveHandler;
+    private SaveObjectInterface $saveHandler;
 
     /**
      * Collaborator taken from the save bundle.
      *
      * @var SaveObjects
      */
-    private readonly SaveObjects $saveObjectsHandler;
+    private SaveObjects $saveObjectsHandler;
 
     /**
      * Search collaborators (search query, query, facets), the query bundle's own group.
@@ -406,14 +408,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ValidateObjectInterface
      */
-    private readonly ValidateObjectInterface $validateHandler;
+    private ValidateObjectInterface $validateHandler;
 
     /**
      * Collaborator taken from the history bundle.
      *
      * @var LockHandler
      */
-    private readonly LockHandler $lockHandler;
+    private LockHandler $lockHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -427,7 +429,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var ValidationHandler
      */
-    private readonly ValidationHandler $validationHandler;
+    private ValidationHandler $validationHandler;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -490,36 +492,55 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @var SaveBoundaryInterface|null
      */
-    private readonly ?SaveBoundaryInterface $autoTransitions;
+    private ?SaveBoundaryInterface $autoTransitions;
+
+    /**
+     * The properties the write bundle fills. Not readonly: they are filled once, either by the constructor or
+     * on first use from the deferred bundle ({@see self::__get()}), and never reassigned.
+     */
+    private const WRITE_PROPERTIES = [
+        'removal',
+        'saveHandler',
+        'saveObjectsHandler',
+        'validateHandler',
+        'lockHandler',
+        'validationHandler',
+        'autoTransitions',
+    ];
+
+    /**
+     * Builds the write bundle on the first use of a write property; null once built, or when it came built.
+     *
+     * @var Closure(): ObjectWriteServices|null
+     */
+    private ?Closure $deferredWrite = null;
 
     /**
      * Constructor for ObjectService.
      *
-     * The collaborators arrive in four autowired bundles; each is unpacked into
-     * its own property here, except the caller bundle, which is kept whole.
+     * The collaborators arrive in four bundles; each is unpacked into its own
+     * property here, except the caller bundle, which is kept whole. The write
+     * bundle may arrive as a factory (the container registers one): its
+     * properties are then filled on first use, so a read never builds the save,
+     * removal and history handlers.
      *
-     * @param ObjectWriteServices    $write    Save, removal and history handlers.
-     * @param ObjectQueryServices    $query    Read, search and shaping handlers.
-     * @param ObjectAccessServices   $access   Caller identity and authorisation.
-     * @param ObjectPlatformServices $platform Mappers, storage and runtime services.
+     * @param ObjectWriteServices|Closure $write Save, removal and history handlers, or a factory of them.
+     * @param ObjectQueryServices         $query    Read, search and shaping handlers.
+     * @param ObjectAccessServices        $access   Caller identity and authorisation.
+     * @param ObjectPlatformServices      $platform Mappers, storage and runtime services.
      */
     public function __construct(
-        ObjectWriteServices $write,
+        ObjectWriteServices|Closure $write,
         ObjectQueryServices $query,
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->removal = $write->removal;
+        $this->takeWrite(write: $write);
         $this->storage = $platform->storage;
         $this->read = $query->read;
         $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->saveHandler = $write->save->saveHandler;
-        $this->saveObjectsHandler = $write->save->saveObjectsHandler;
         $this->search = $query->search;
-        $this->validateHandler = $write->save->validateHandler;
-        $this->lockHandler = $write->history->lockHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
-        $this->validationHandler = $write->save->validationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
@@ -528,7 +549,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->logger = $platform->runtime->logger;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
-        $this->autoTransitions = $write->history->autoTransitions;
 
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
             registerMapper: $this->registerMapper,
@@ -540,6 +560,71 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             context: ['file' => __FILE__, 'line' => __LINE__]
         );
     }//end __construct()
+
+    /**
+     * Fill the write properties now, or leave them unset until first use when the bundle is a factory.
+     *
+     * @param ObjectWriteServices|Closure $write The bundle, or a factory of it.
+     *
+     * @return void
+     */
+    private function takeWrite(ObjectWriteServices|Closure $write): void
+    {
+        if ($write instanceof ObjectWriteServices) {
+            $this->assignWrite(write: $write);
+            return;
+        }
+
+        // An unset typed property sends its first read to __get(), which builds the bundle.
+        foreach (self::WRITE_PROPERTIES as $property) {
+            unset($this->$property);
+        }
+
+        $this->deferredWrite = $write;
+    }//end takeWrite()
+
+    /**
+     * Fill the write properties from the bundle.
+     *
+     * @param ObjectWriteServices $write The bundle.
+     *
+     * @return void
+     */
+    private function assignWrite(ObjectWriteServices $write): void
+    {
+        $this->removal = $write->removal;
+        $this->saveHandler = $write->save->saveHandler;
+        $this->saveObjectsHandler = $write->save->saveObjectsHandler;
+        $this->validateHandler = $write->save->validateHandler;
+        $this->lockHandler = $write->history->lockHandler;
+        $this->validationHandler = $write->save->validationHandler;
+        $this->autoTransitions = $write->history->autoTransitions;
+    }//end assignWrite()
+
+    /**
+     * Build the deferred write bundle on the first read of one of its properties from this class.
+     *
+     * Only a write property, only while it is still deferred, and only from inside ObjectService: any other
+     * read is refused as PHP refuses reading a private property.
+     *
+     * @param string $name The property read.
+     *
+     * @return mixed The property's value.
+     *
+     * @throws Error For any other property, or a read from outside this class.
+     */
+    public function __get(string $name): mixed
+    {
+        $factory = $this->deferredWrite;
+        $caller  = (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['class'] ?? '');
+        if ($factory === null || in_array($name, self::WRITE_PROPERTIES, true) === false || is_a($caller, self::class, true) === false) {
+            throw new Error('Cannot access private property '.self::class.'::$'.$name);
+        }
+
+        $this->deferredWrite = null;
+        $this->assignWrite(write: $factory());
+        return $this->$name;
+    }//end __get()
 
     /**
      * The id of the register this service is set to, or null when none is set.

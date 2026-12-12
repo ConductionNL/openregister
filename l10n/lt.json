@@ -4320,7 +4320,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Gaunamo saityno kablio paleidiklio \"runAs\" nurodo \"%s\", tačiau tokios naudotojo paskyros nėra.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Tvarkaraščio paleidiklio \"runAs\" nurodo \"%s\", tačiau tokios naudotojo paskyros nėra. Vykdymas, kuris negali nustatyti savo veikiančiosios tapatybės, atmetamas, o ne paleidžiamas.",
         "The schema \"%s\" has no property \"%s\".": "Schema \"%s\" neturi savybės \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Saityno kablio paleidiklis \"%s\" deklaruoja atsakymą, tačiau srautas vykdomas asinchroniškai, todėl kviečiantysis jo niekada negautų. Nustatykite srauto vykdymo režimą į \"sync\" arba pašalinkite atsakymą."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Saityno kablio paleidiklis \"%s\" deklaruoja atsakymą, tačiau srautas vykdomas asinchroniškai, todėl kviečiantysis jo niekada negautų. Nustatykite srauto vykdymo režimą į \"sync\" arba pašalinkite atsakymą.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Objekto paleidiklis turi nurodyti lygiai vieną \"%s\". Paleidiklis be %s arba neatitinka nieko ir niekada nesuveikia, arba atitinka viską — ir abu atvejai lieka nepastebėti.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "\"transition\" filtras yra sąrašų objektas: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tuščias objektas paleidžia srautą kiekvieno perėjimo metu.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "\"transition\" filtras neturi sąrašo \"%s\"; jame yra: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtruoja tik %s; šis paleidiklis nurodo \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" turi būti netuščias pavadinimų sąrašas. Praleiskite jį, kad tiktų bet kuri reikšmė.",
+        "\"%s\" holds only non-blank names.": "\"%s\" gali turėti tik netuščius pavadinimus.",
+        "An object trigger must name an \"event\" — one of: %s": "Objekto paleidiklis turi nurodyti \"event\" — vieną iš: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Nežinomas paleidiklio įvykis \"%s\". Variklis sukelia: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objekto paleidiklio apimtis nurodo vieną \"property\" ir vieną skaliarinę \"value\", pavyzdžiui, {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

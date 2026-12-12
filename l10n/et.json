@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Sissetuleva veebihaagi päästiku \"runAs\" viitab väärtusele \"%s\", mis ei ole olemasolev kasutajakonto.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Ajastatud päästiku \"runAs\" viitab väärtusele \"%s\", mis ei ole olemasolev kasutajakonto. Käivitus, mis ei suuda tuvastada oma toimivat identiteeti, lükatakse tagasi, selle asemel et see käivitada.",
         "The schema \"%s\" has no property \"%s\".": "Skeemil \"%s\" ei ole omadust \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Veebihaagi päästik \"%s\" määratleb vastuse, kuid voog töötab asünkroonselt, seega ei saaks väljakutsuja seda kunagi. Määrake voo täitmisrežiimiks \"sync\" või eemaldage vastus."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Veebihaagi päästik \"%s\" määratleb vastuse, kuid voog töötab asünkroonselt, seega ei saaks väljakutsuja seda kunagi. Määrake voo täitmisrežiimiks \"sync\" või eemaldage vastus.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Objektipäästik peab nimetama täpselt ühe \"%s\". Päästik ilma väärtuseta %s kas ei vasta millelegi ega käivitu kunagi, või vastab kõigele — ja mõlemad juhtuvad märkamatult.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "\"transition\"-filter on loendite objekt: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tühi objekt käivitab voo igal üleminekul.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "\"transition\"-filtril pole loendit \"%s\"; see sisaldab: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtreerib ainult sündmust %s; see päästik nimetab \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" peab olema mittetühi nimede loend. Jäta see välja, et lubada iga väärtus.",
+        "\"%s\" holds only non-blank names.": "\"%s\" tohib sisaldada ainult mittetühje nimesid.",
+        "An object trigger must name an \"event\" — one of: %s": "Objektipäästik peab nimetama \"event\" — üks järgmistest: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Tundmatu päästiku sündmus \"%s\". Mootor käivitab: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektipäästiku ulatus nimetab ühe \"property\" ja ühe skalaarse \"value\", näiteks {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

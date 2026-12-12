@@ -411,7 +411,6 @@ Computed properties MUST be displayed as read-only fields in the object edit for
 - **AND** the UI MUST display the updated value
 
 #### Scenario: Computed field tooltip shows expression
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a computed property with `computed.description: "Voornaam + achternaam"`
 - **WHEN** the user hovers over the computed field
 - **THEN** a tooltip SHOULD display the description explaining how the value is derived

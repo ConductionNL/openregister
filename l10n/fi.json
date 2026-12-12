@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Saapuvan webhookin liipaisimen \"runAs\" nimeää kohteen \"%s\", joka ei ole olemassa oleva käyttäjätili.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Ajastetun liipaisimen \"runAs\" nimeää kohteen \"%s\", joka ei ole olemassa oleva käyttäjätili. Ajo, joka ei pysty selvittämään suorittavaa identiteettiään, hylätään eikä sitä käynnistetä.",
         "The schema \"%s\" has no property \"%s\".": "Skeemalla \"%s\" ei ole ominaisuutta \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-liipaisin \"%s\" määrittelee vastauksen, mutta työnkulku suoritetaan asynkronisesti, joten kutsuja ei koskaan saisi sitä. Aseta työnkulun suoritustilaksi \"sync\" tai poista vastaus."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-liipaisin \"%s\" määrittelee vastauksen, mutta työnkulku suoritetaan asynkronisesti, joten kutsuja ei koskaan saisi sitä. Aseta työnkulun suoritustilaksi \"sync\" tai poista vastaus.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Objektiliipaisimen on nimettävä täsmälleen yksi \"%s\". Liipaisin ilman kohdetta %s joko ei vastaa mitään eikä koskaan laukea, tai vastaa kaikkea — ja kumpikin tapahtuu huomaamatta.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "\"transition\"-suodatin on luetteloiden objekti: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tyhjä objekti käynnistää työnkulun jokaisella siirtymällä.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "\"transition\"-suodattimessa ei ole luetteloa \"%s\"; se sisältää: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" suodattaa vain tapahtumaa %s; tämä liipaisin nimeää tapahtuman \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" on oltava ei-tyhjä nimiluettelo. Jätä se pois, jos haluat hyväksyä minkä tahansa arvon.",
+        "\"%s\" holds only non-blank names.": "\"%s\" saa sisältää vain ei-tyhjiä nimiä.",
+        "An object trigger must name an \"event\" — one of: %s": "Objektiliipaisimen on nimettävä \"event\" — jokin seuraavista: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Tuntematon liipaisintapahtuma \"%s\". Moottori laukaisee: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektiliipaisimen rajaus nimeää yhden \"property\"-ominaisuuden ja yhden skalaarisen \"value\"-arvon, esimerkiksi {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

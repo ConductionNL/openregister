@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Gelen webhook tetikleyicisinin \"runAs\" değeri \"%s\" olarak belirtilmiş, ancak bu mevcut bir kullanıcı hesabı değil.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Zamanlama tetikleyicisinin \"runAs\" değeri \"%s\" olarak belirtilmiş, ancak bu mevcut bir kullanıcı hesabı değil. Adına hareket edeceği kimliği belirleyemeyen bir çalıştırma, başlatılmak yerine reddedilir.",
         "The schema \"%s\" has no property \"%s\".": "\"%s\" şemasının \"%s\" adlı bir özelliği yok.",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "\"%s\" webhook tetikleyicisi bir yanıt tanımlıyor, ancak akış eşzamansız çalıştığı için çağıran bu yanıtı hiçbir zaman almaz. Akışın yürütme modunu \"sync\" olarak ayarlayın veya yanıtı kaldırın."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "\"%s\" webhook tetikleyicisi bir yanıt tanımlıyor, ancak akış eşzamansız çalıştığı için çağıran bu yanıtı hiçbir zaman almaz. Akışın yürütme modunu \"sync\" olarak ayarlayın veya yanıtı kaldırın.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Bir nesne tetikleyicisi tam olarak bir \"%s\" belirtmelidir. %s içermeyen bir tetikleyici ya hiçbir şeyle eşleşmez ve hiç çalışmaz ya da her şeyle eşleşir — ve her iki durum da fark edilmeden gerçekleşir.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Bir \"transition\" filtresi listelerden oluşan bir nesnedir: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Boş bir nesne akışı her geçişte başlatır.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Bir \"transition\" filtresinde \"%s\" listesi yoktur; şunları içerir: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" yalnızca %s olayını filtreler; bu tetikleyici \"%s\" olayını belirtiyor.",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" boş olmayan bir ad listesi olmalıdır. Her değerle eşleşmesi için bunu belirtmeyin.",
+        "\"%s\" holds only non-blank names.": "\"%s\" yalnızca boş olmayan adlar içerebilir.",
+        "An object trigger must name an \"event\" — one of: %s": "Bir nesne tetikleyicisi bir \"event\" belirtmelidir — şunlardan biri: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Bilinmeyen tetikleyici olayı \"%s\". Motorun tetiklediği olaylar: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Bir nesne tetikleyicisinin kapsamı tek bir \"property\" ve tek bir skaler \"value\" belirtir, örneğin {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
