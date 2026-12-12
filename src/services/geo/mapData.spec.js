@@ -112,6 +112,17 @@ describe('buildMarkers', () => {
 	it('returns an empty list for non-array input', () => {
 		expect(buildMarkers(null)).toEqual([])
 	})
+
+	it('labels a record by the name its schema derives (@self.name)', () => {
+		const geo = { type: 'Point', coordinates: [5, 52] }
+		const uuid = '0b6c3e0e-1111-4a2b-9c3d-123456789abc'
+		const markers = buildMarkers([
+			{ id: uuid, naam: 'Stadhuis', '@self': { id: uuid, uuid, name: 'Stadhuis' }, geo },
+			{ id: uuid, title: 'Kantoor', '@self': { id: uuid, uuid, name: uuid }, geo },
+			{ id: uuid, '@self': { id: uuid, uuid, name: '' }, geo },
+		])
+		expect(markers.map((m) => m.title)).toEqual(['Stadhuis', 'Kantoor', uuid])
+	})
 })
 
 describe('markerBounds', () => {
