@@ -185,7 +185,6 @@ each register SHALL be counted on its own. The answer SHALL be the same as befor
 #### Scenario: a non-admin lists the registers with stats
 - **WHEN** a signed-in non-admin lists the registers with stats
 - **THEN** no audit trail SHALL be read and each register's audit totals SHALL be zero
-- @e2e exclude {covered by RegistersControllerTest}
 
 ### Requirement: The registers boot read carries schema ids with their object totals
 
@@ -211,4 +210,3 @@ same as before.
 #### Scenario: a register names a schema the reader's schema list does not hold
 - **WHEN** a register lists a schema id that is not in the schema list
 - **THEN** the page SHALL read the registers with `_extend[]=schemas` and `_extend[]=@self.stats`
-- @e2e exclude {covered by registerSchemaJoin.spec.js}

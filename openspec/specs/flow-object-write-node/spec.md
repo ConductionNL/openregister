@@ -110,7 +110,6 @@ writes one execution may perform.
 - **GIVEN** the node's declared configuration contract
 - **WHEN** the available operations are listed
 - **THEN** they are exactly `create`, `update`, `upsert` and `delete`
-- @e2e exclude the validator's enum, whose refusal of a fifth value is driven in the browser by an-unknown-operation-is-refused; the four accepted values are covered by ObjectWriteNodeTest::testAWorkableConfigurationValidatesForEveryOperation
 
 ### Requirement: The write executes as the flow run's owner (REQ-OWN-003)
 

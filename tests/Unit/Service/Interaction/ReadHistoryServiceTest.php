@@ -109,7 +109,7 @@ class ReadHistoryServiceTest extends TestCase {
 		$readRules->expects($this->once())->method('resolve')->with($object)
 			->willReturn(new ReadRuleMatch(rule: $rule, digest: RuleDigest::ofEntry(entry: $rule), version: '1.4.0'));
 		$row = new AuditTrail();
-		$this->auditTrails->expects($this->once())->method('recordRead')
+		$this->auditTrails->expects($this->once())->method('deferRead')
 			->with($object, RuleDigest::ofEntry(entry: $rule), '1.4.0')
 			->willReturn($row);
 
@@ -127,7 +127,7 @@ class ReadHistoryServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$readRules = $this->createMock(ReadRuleResolverInterface::class);
 		$readRules->method('resolve')->willReturn(null);
-		$this->auditTrails->expects($this->once())->method('recordRead')->with($object, null, null)->willReturn(new AuditTrail());
+		$this->auditTrails->expects($this->once())->method('deferRead')->with($object, null, null)->willReturn(new AuditTrail());
 
 		$this->service(readRules: $readRules)->registerAuditRead(object: $object);
 	}//end testAnUnmediatedReadWritesNoDigest()
@@ -140,7 +140,7 @@ class ReadHistoryServiceTest extends TestCase {
 	public function testAnUnauditedLoadDoesNotResolveARule(): void {
 		$readRules = $this->createMock(ReadRuleResolverInterface::class);
 		$readRules->expects($this->never())->method('resolve');
-		$this->auditTrails->expects($this->never())->method('recordRead');
+		$this->auditTrails->expects($this->never())->method('deferRead');
 
 		$this->assertNull($this->service(readRules: $readRules)->registerAuditRead(object: new ObjectEntity(), audit: false));
 	}//end testAnUnauditedLoadDoesNotResolveARule()
@@ -154,7 +154,7 @@ class ReadHistoryServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$row = new AuditTrail();
 		$this->auditTrails->expects($this->once())
-			->method('recordRead')
+			->method('deferRead')
 			->with($object, null, null)
 			->willReturn($row);
 
@@ -167,7 +167,7 @@ class ReadHistoryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnauditedLoadWritesNothing(): void {
-		$this->auditTrails->expects($this->never())->method('recordRead');
+		$this->auditTrails->expects($this->never())->method('deferRead');
 
 		$this->assertNull($this->service()->registerAuditRead(object: new ObjectEntity(), audit: false));
 	}//end testAnUnauditedLoadWritesNothing()
@@ -178,7 +178,7 @@ class ReadHistoryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAuditOffWritesNothing(): void {
-		$this->auditTrails->expects($this->never())->method('recordRead');
+		$this->auditTrails->expects($this->never())->method('deferRead');
 
 		$this->assertNull($this->service(auditOn: false)->registerAuditRead(object: new ObjectEntity()));
 	}//end testAuditOffWritesNothing()
@@ -189,7 +189,7 @@ class ReadHistoryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSettingKeepsAuditOn(): void {
-		$this->auditTrails->expects($this->once())->method('recordRead')->willReturn(new AuditTrail());
+		$this->auditTrails->expects($this->once())->method('deferRead')->willReturn(new AuditTrail());
 
 		$this->service(auditOn: null)->registerAuditRead(object: new ObjectEntity());
 	}//end testAnUnreadableSettingKeepsAuditOn()
@@ -207,7 +207,7 @@ class ReadHistoryServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$this->processingLog->expects($this->once())->method('recordRead')->with($object, new ProcessingRead(action: 'read'));
 		$this->processingLog->expects($this->once())->method('flush');
-		$this->auditTrails->expects($this->never())->method('recordRead');
+		$this->auditTrails->expects($this->never())->method('deferRead');
 
 		$this->service(auditOn: false)->registerProcessingRead(object: $object);
 	}//end testAProcessingReadIsLoggedEvenWithAuditOff()

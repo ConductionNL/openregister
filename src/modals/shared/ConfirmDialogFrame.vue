@@ -2,6 +2,7 @@
 	<CnDialog
 		:name="name"
 		:size="size"
+		:variant="showConfirm ? 'danger' : 'default'"
 		:noClose="!closable"
 		@closing="closable && $emit('cancel')">
 		<p v-if="message">
@@ -17,6 +18,7 @@
 
 		<template #actions>
 			<CloseCancelButton
+				data-cn-dialog-cancel
 				:label="closeLabel"
 				:disabled="cancelDisabled || undefined"
 				@click="$emit('cancel')" />

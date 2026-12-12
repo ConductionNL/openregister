@@ -53,6 +53,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
@@ -76,6 +77,7 @@ use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -200,6 +202,20 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private readonly SchemaRowCache $rowCache;
 
 	/**
+	 * Probe answers kept across requests, under the shared catalogue generation.
+	 *
+	 * @var MagicCatalogueCache|null
+	 */
+	private ?MagicCatalogueCache $lookups = null;
+
+	/**
+	 * The cache factory the cross-request caches are built from.
+	 *
+	 * @var ICacheFactory|null
+	 */
+	private readonly ?ICacheFactory $cacheFactory;
+
+	/**
 	 * The encoded parameterless list a signed-in reader gets, across requests.
 	 *
 	 * @var SchemaListAnswerCache
@@ -285,6 +301,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->logger             = $services->logger;
 		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
+		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
 
 		// Assign appConfig to trait's protected property.
@@ -527,10 +544,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$this->filterByOrganisation(qb: $qb, multitenancy: $lookup->multitenancy);
 			$qb->setMaxResults(2);
 
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-
+			$rows = $this->probeAnswer(qb: $qb, first: false);
 			if ($rows === []) {
 				continue;
 			}
@@ -982,10 +996,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $this->firstResolved(qb: $qb);
 		}
 
-		$result = $qb->executeQuery();
-		$probe  = $result->fetch();
-		$result->closeCursor();
-
+		$probe = ($this->probeAnswer(qb: $qb, first: true)[0] ?? null);
 		if (is_array($probe) === false) {
 			return null;
 		}
@@ -997,6 +1008,70 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $this->composition()->resolve(schema: Schema::fromRow($row));
 	}//end firstStoredResolved()
+
+	/**
+	 * The rows an identifier query answers, kept across requests.
+	 *
+	 * The key is the query itself (SQL and parameters), so the organisation
+	 * filter it carries is part of the key. Only a probe is worth keeping: the
+	 * full row it picks comes from the row cache by its `updated` stamp. Every
+	 * schema write starts a new generation (see bumpLookups()).
+	 *
+	 * @param IQueryBuilder $qb    The query.
+	 * @param bool          $first Whether only the first row is read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 */
+	private function probeAnswer(IQueryBuilder $qb, bool $first): array {
+		$key    = MagicCatalogueCache::queryKey(qb: $qb);
+		$cached = $this->lookups()->get(kind: 'schema-probe', table: $key);
+		if (is_array($cached) === true) {
+			return $cached;
+		}
+
+		$result = $qb->executeQuery();
+		$rows   = [];
+		if ($first === true) {
+			$row = $result->fetch();
+			if (is_array($row) === true) {
+				$rows = [$row];
+			}
+		}
+
+		if ($first === false) {
+			$rows = $result->fetchAll();
+		}
+
+		$result->closeCursor();
+		$this->lookups()->set(kind: 'schema-probe', table: $key, value: $rows);
+
+		return $rows;
+	}//end probeAnswer()
+
+	/**
+	 * The cross-request lookup cache, built on first use.
+	 *
+	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of the cache.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 */
+	private function lookups(): MagicCatalogueCache {
+		if ($this->lookups !== null) {
+			return $this->lookups;
+		}
+
+		$this->lookups = new MagicCatalogueCache(local: null, shared: null);
+		if ($this->cacheFactory !== null) {
+			$version       = $this->appConfig->getValueString('openregister', 'installed_version', '');
+			$this->lookups = MagicCatalogueCache::fromFactory(factory: $this->cacheFactory, version: $version);
+		}
+
+		return $this->lookups;
+	}//end lookups()
 
 	/**
 	 * The match of the id column against a list.
@@ -1276,6 +1351,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->findCache->forget(entityId: $schemaId);
 		$this->forgetRequestLoads();
 		$this->rowCache->forget(schemaId: $schemaId);
+		$this->lookups()->bump();
 	}//end clearFindCache()
 
 	/**
@@ -1975,6 +2051,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$entity = parent::insert(entity: $entity);
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 
 		// Dispatch creation event.
 		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
@@ -2468,6 +2545,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$entity = parent::update(entity: $prepared);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 		$this->announceUpdate(old: $oldSchema, new: $entity);
 
 		return $entity;
@@ -2725,6 +2803,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$result = parent::delete(entity: $entity);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(
