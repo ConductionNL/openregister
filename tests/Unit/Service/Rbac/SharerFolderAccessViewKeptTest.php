@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\MountRefresh;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Service\Rbac\SharerRights;
+use OCA\OpenRegister\Service\Rbac\SharerViewMount;
 use OCP\Constants;
 use OCP\Files\Config\IMountProviderCollection;
 use OCP\Files\Config\IUserMountCache;
@@ -104,12 +106,17 @@ final class SharerFolderAccessViewKeptTest extends TestCase {
 
 		return new SharerFolderAccess(
 			shareManager: $this->shareManager,
-			fileAccess: $fileAccess,
-			grantManage: $grantManage,
-			userManager: $users,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			mounts: new MountRefresh(providers: $this->providers, cache: $this->createMock(IUserMountCache::class), manager: $this->mountManager)
+			rights: new SharerRights(
+				fileAccess: $fileAccess,
+				grantManage: $grantManage,
+				userManager: $users,
+				groupManager: $this->createMock(IGroupManager::class)
+			),
+			viewMount: new SharerViewMount(
+				userManager: $users,
+				mounts: new MountRefresh(providers: $this->providers, cache: $this->createMock(IUserMountCache::class), manager: $this->mountManager)
+			),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end access()
 

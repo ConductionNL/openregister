@@ -30,8 +30,10 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -144,12 +146,9 @@ class LockHandler {
 		$before  = clone $context['object'];
 		$claimed = $this->stores->magicMapper->claimObjectEntity(
 			entity: $context['object'],
-			register: $context['register'],
-			schema: $context['schema'],
+			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
 			ownerId: $ownerId,
-			lockDuration: $request->duration,
-			process: $request->process,
-			runUuid: $request->runUuid
+			terms: new LockTerms(process: $request->process, duration: $request->duration, runUuid: $request->runUuid)
 		);
 		if ($claimed === false) {
 			return false;
