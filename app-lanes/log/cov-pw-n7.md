@@ -25,3 +25,4 @@
 - 2026-12-12T16:14:06Z MERGED learniq#3325 (by coordinator) double-marking: coordinator-allocates-two-markers-to-every-hand-in, average-rule-proposes. Run 4 all landed [skip ci]
 - 2026-12-12T16:17:05Z RUN START cov-pw-n7 run 5 (holder cov-pw-n7-20261212T161635-2d3a19b2). gate-19 before: decidiq (main 0258815) covered 626 uncovered 1479; learniq (main 8960b91) covered 237 uncovered 1166. Leases cov-pw-learniq-assignments (46), cov-pw-decidiq-decision-management (21). Integration branch now main (ADR-122) [skip ci]
 - 2026-12-12T16:29:30Z MERGED decidiq#2956 (215ae4fc) decision-superseded-banner.spec.ts: decision-management::superseded-banner-with-chain-navigation. 2/2 repeat 2 on NC34+PG16. gate-19 decidiq covered 626 -> 627 [skip ci]
+- 2026-12-12T16:32:45Z MERGED decidiq#2957 (72ff2424) decision-chair-only-step.spec.ts: decision-management::a-member-tries-a-chair-only-step. 2/2 repeat 2 on NC34+PG16. gate-19 decidiq 627 -> 628 [skip ci]
