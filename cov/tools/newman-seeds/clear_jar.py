@@ -48,7 +48,23 @@ for f in sys.argv[1:]:
     elif pre:
         pre[0]['script']['exec'] = new + list(pre[0]['script'].get('exec', []))
     else:
+        # v3 (cov-newman-d1, run 2): no collection-level event yet -> insert the block as text before the
+        # top-level "item", so hand-indented files and \u escapes stay byte-identical (keepiq: 526 -> 20 lines).
+        import re as _re
+        m = _re.search(r'\n([ \t]+)"item": \[', src)
+        if m:  # the first '"item": [' in a collection file is the top-level one (nested items live inside it)
+            ws = m.group(1)
+            unit = '\t' if ws.startswith('\t') else ' ' * len(ws)
+            block = json.dumps([{'listen': 'prerequest', 'script': {'type': 'text/javascript', 'exec': new}}], indent=unit, ensure_ascii='\\u' in src)
+            block = ('\n' + ws).join(block.split('\n'))
+            out = src.replace(m.group(0), '\n' + ws + '"event": ' + block + ',' + m.group(0), 1)
+            json.loads(out); open(f, 'w').write(out)
+            print('jar-clear written', f, '(inherited = anonymous)' if anon else '', '(text insert)'); continue
         ev.insert(0, {'listen': 'prerequest', 'script': {'type': 'text/javascript', 'exec': new}})
-    indent = '\t' if '\n\t' in src[:200] else 2
+    # Keep the file's own indentation (tab, 1, 2 or 4 spaces): a re-indent buries the guard in a whole-file diff.
+    import re as _re
+    m = _re.search(r'\n([ \t]+)"', src)
+    ws = m.group(1) if m else '  '
+    indent = '\t' if ws.startswith('\t') else len(ws)
     open(f, 'w').write(json.dumps(d, indent=indent, ensure_ascii=False) + ('\n' if src.endswith('\n') else ''))
     print('jar-clear written', f, '(inherited = anonymous)' if anon else '')
