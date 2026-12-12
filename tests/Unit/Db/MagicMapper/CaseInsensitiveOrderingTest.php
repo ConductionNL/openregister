@@ -47,6 +47,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
+ * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
  */
 class CaseInsensitiveOrderingTest extends TestCase {
 

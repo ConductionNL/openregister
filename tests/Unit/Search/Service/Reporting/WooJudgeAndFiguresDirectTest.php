@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -145,10 +146,10 @@ final class WooJudgeAndFiguresDirectTest extends TestCase {
 			yield self::row(null, null, ['@self' => ['id' => 'c', 'created' => null]]);
 		});
 
-		$set = (new WooComplianceReport($reader))->documents('woo', 'doc', 2025, new WooReportFields(), new DateTimeImmutable(self::TODAY));
+		$set = (new WooComplianceReport($reader))->documents(new WooReportRequest('woo', 'doc', 2025, new WooReportFields(), new DateTimeImmutable(self::TODAY)));
 		$this->assertSame('woo', $set['register']);
 		$this->assertSame('31', $set['schema'], 'a schema without slug is named by id');
 		$this->assertSame(['a'], array_column($set['documents'], 'identifier'));
-		$this->assertSame([], (new WooComplianceReport($reader))->documents('woo', 'doc', 2019, new WooReportFields(), new DateTimeImmutable(self::TODAY))['documents']);
+		$this->assertSame([], (new WooComplianceReport($reader))->documents(new WooReportRequest('woo', 'doc', 2019, new WooReportFields(), new DateTimeImmutable(self::TODAY)))['documents']);
 	}//end testDocumentsAreOneYearsJudgedRowsWithTheRegisterAndSchemaSlugs()
 }//end class

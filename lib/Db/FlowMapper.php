@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -42,17 +43,101 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<Flow>
  *
  * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) insert, update and delete are QBMapper's own write methods, overridden only to drop the
+ * shared lookup answers (FlowReadCache) on every flow write.
  */
 class FlowMapper extends QBMapper implements FlowMapperInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db The database connection.
+	 * @param IDBConnection      $db    The database connection.
+	 * @param FlowReadCache|null $reads The per-write lookup answers shared across requests, null to read every time.
 	 */
-	public function __construct(IDBConnection $db) {
+	public function __construct(
+		IDBConnection $db,
+		private readonly ?FlowReadCache $reads = null,
+	) {
 		parent::__construct(db: $db, tableName: 'openregister_flows', entityClass: Flow::class);
 
 	}//end __construct()
+
+	/**
+	 * Insert a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The inserted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function insert(Entity $entity): Entity {
+		$this->reads?->forget();
+		$inserted = parent::insert(entity: $entity);
+		$this->reads?->forget();
+
+		return $inserted;
+	}//end insert()
+
+	/**
+	 * Update a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The updated flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function update(Entity $entity): Entity {
+		$this->reads?->forget();
+		$updated = parent::update(entity: $entity);
+		$this->reads?->forget();
+
+		return $updated;
+	}//end update()
+
+	/**
+	 * Delete a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The deleted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function delete(Entity $entity): Entity {
+		$this->reads?->forget();
+		$deleted = parent::delete(entity: $entity);
+		$this->reads?->forget();
+
+		return $deleted;
+	}//end delete()
+
+	/**
+	 * The flows a select answers, from the answers shared across requests when there are any.
+	 *
+	 * @param IQueryBuilder $qb The select, run only when nothing is shared.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function sharedFlows(IQueryBuilder $qb): array {
+		if ($this->reads === null) {
+			return $this->findEntities(query: $qb);
+		}
+
+		$rows = $this->reads->remember(
+			question: 'flows' . "\0" . $qb->getSQL() . "\0" . json_encode($qb->getParameters()),
+			read: static function () use ($qb): array {
+				$result = $qb->executeQuery();
+				$rows = $result->fetchAll();
+				$result->closeCursor();
+
+				return $rows;
+			}
+		);
+
+		return array_map(callback: fn (array $row): Flow => $this->mapRowToEntity(row: $row), array: $rows);
+	}//end sharedFlows()
 
 	/**
 	 * Find a flow by its public uuid.
@@ -332,7 +417,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		$this->applySelection(qb: $qb, selection: new FlowSelection(organisation: $lookup->organisation));
 
-		return $this->findEntities(query: $qb);
+		return $this->sharedFlows(qb: $qb);
 	}//end findByTrigger()
 
 	/**
@@ -398,7 +483,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 				)
 			);
 
-		return $this->findEntities(query: $qb);
+		return $this->sharedFlows(qb: $qb);
 	}//end findWithNodeType()
 
 	/**

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend referential integrity enforcer — covered by PHPUnit
 Enforce referential integrity between register objects connected via `$ref` schema properties so that modifications or deletions of referenced objects propagate correctly according to configurable integrity actions (CASCADE, SET_NULL, SET_DEFAULT, RESTRICT, NO_ACTION). The system MUST maintain data consistency across schemas, detect circular reference chains, support cross-register references, and provide auditable, transactional enforcement that prevents orphaned references while respecting performance constraints on deep reference graphs.
 
 **Source**: Core OpenRegister capability for data consistency across related objects. Aligns with SQL standard referential integrity semantics adapted for a document-oriented register model with JSON Schema `$ref` relations.
@@ -19,6 +18,7 @@ Enforce referential integrity between register objects connected via `$ref` sche
 Properties that reference other schemas via `$ref` MUST define what happens when the referenced object is deleted. The system MUST support five onDelete actions: `CASCADE`, `SET_NULL`, `SET_DEFAULT`, `RESTRICT`, and `NO_ACTION` (default). The `onDelete` value MUST be stored on the schema property definition alongside `$ref` and SHALL be validated against the `VALID_ON_DELETE_ACTIONS` constant in `ReferentialIntegrityService`.
 
 #### Scenario: Configure CASCADE delete
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` via `$ref`
 - **AND** the property has `onDelete: CASCADE`
 - **WHEN** person `person-1` is deleted
@@ -27,6 +27,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** each cascade-deleted object MUST appear in the `DeletionAnalysis.cascadeTargets` array
 
 #### Scenario: Configure SET_NULL on a non-required property
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` with `onDelete: SET_NULL`
 - **AND** `assignee` is NOT in the schema's `required` array
 - **WHEN** person `person-1` is deleted
@@ -35,6 +36,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** `ReferentialIntegrityService::applySetNull()` MUST update via `MagicMapper::update()`
 
 #### Scenario: SET_NULL falls back to RESTRICT on required property
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` with `onDelete: SET_NULL`
 - **AND** `assignee` IS in the schema's `required` array
 - **WHEN** person `person-1` deletion is analyzed via `canDelete()`
@@ -43,6 +45,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** the chain path MUST include the annotation `(SET_NULL on required -> RESTRICT)`
 
 #### Scenario: Configure SET_DEFAULT with a valid default value
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` with `onDelete: SET_DEFAULT`
 - **AND** the property has `default: "system-user-uuid"`
 - **WHEN** person `person-1` is deleted
@@ -50,6 +53,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** `ReferentialIntegrityService::getDefaultValue()` MUST resolve the default from the schema property definition
 
 #### Scenario: SET_DEFAULT without a default falls back to SET_NULL or RESTRICT
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `order` with property `assignee` with `onDelete: SET_DEFAULT` but no `default` defined
 - **AND** `assignee` is NOT required
 - **WHEN** person `person-1` is deleted
@@ -66,6 +70,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** the API MUST return HTTP 409 Conflict with `ReferentialIntegrityException::toResponseBody()` containing the blocker list
 
 #### Scenario: Configure NO_ACTION (default)
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** no `onDelete` is specified on the property (defaults to NO_ACTION)
 - **WHEN** the referenced person is deleted
 - **THEN** `ReferentialIntegrityService::extractOnDelete()` returns `null` or `NO_ACTION`
@@ -85,6 +90,7 @@ All integrity actions (CASCADE, SET_NULL, SET_DEFAULT) and the root deletion MUS
 - **AND** the error MUST be logged via `LoggerInterface::error()` with context including UUID and error message
 
 #### Scenario: Mixed actions in a single transaction
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** person `person-1` is referenced by 2 orders (CASCADE) and 3 tasks (SET_NULL)
 - **WHEN** person `person-1` is deleted
 - **THEN** `applyDeletionActions()` MUST process SET_NULL first, then SET_DEFAULT, then CASCADE (deepest first)
@@ -92,6 +98,7 @@ All integrity actions (CASCADE, SET_NULL, SET_DEFAULT) and the root deletion MUS
 - **AND** `DeleteObject::getLastCascadeCount()` MUST return 5 (2 cascade + 3 nullify)
 
 #### Scenario: Nested transaction via Doctrine savepoints
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a CASCADE chain: person -> order -> line-item (all CASCADE)
 - **WHEN** person is deleted
 - **THEN** Nextcloud's database abstraction (Doctrine DBAL) MUST handle nested transactions via savepoints
@@ -101,6 +108,7 @@ All integrity actions (CASCADE, SET_NULL, SET_DEFAULT) and the root deletion MUS
 The system MUST detect circular reference chains and prevent infinite cascades. `ReferentialIntegrityService` MUST enforce two safeguards: visited-UUID tracking (cycle detection) and `MAX_DEPTH = 10` (depth limiting).
 
 #### Scenario: Circular CASCADE detection via visited set
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema A references schema B (CASCADE) and schema B references schema A (CASCADE)
 - **AND** object `a-1` references `b-1`, and `b-1` references `a-1`
 - **WHEN** object `a-1` is deleted
@@ -110,6 +118,7 @@ The system MUST detect circular reference chains and prevent infinite cascades. 
 - **AND** each object MUST be processed at most once
 
 #### Scenario: Depth limit prevents pathological chains
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a chain of 15 schemas each referencing the next with CASCADE
 - **WHEN** the root object is deleted
 - **THEN** `walkDeletionGraph()` MUST stop at `$depth >= MAX_DEPTH` (10)
@@ -133,6 +142,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **AND** the error message MUST include: `"Referenced object 'nonexistent-uuid' not found in schema 'person' for property 'assignee'"`
 
 #### Scenario: Validate reference on save (disabled, default)
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** property `assignee` with `$ref: "person"` and no `validateReference` set
 - **WHEN** an order is created with `assignee: "nonexistent-uuid"`
 - **THEN** the save MUST succeed (eventual consistency pattern)
@@ -144,6 +154,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 - **THEN** the save MUST fail with HTTP 422 identifying `nonexistent-uuid` as invalid
 
 #### Scenario: Update with unchanged reference skips validation
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** an existing object with `assignee: "person-uuid"` and `validateReference: true`
 - **AND** the referenced person has since been soft-deleted
 - **WHEN** the object is updated with `assignee: "person-uuid"` (same value)
@@ -154,6 +165,7 @@ The system MUST support a `validateReference` boolean on schema properties. When
 When a parent object is updated and sub-objects are removed from an `inversedBy` array property, the system MUST detect and soft-delete orphaned sub-objects. `SaveObject::deleteOrphanedRelatedObjects()` handles this cleanup. The cleanup is opt-in per parent schema through `configuration.orphanCleanup` (default false: the child stays and only loses the reference), and it deletes only a row the caller may delete within the caller's organisations.
 
 #### Scenario: Sub-objects removed during update are soft-deleted
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** an `incident` object with property `notes` (array, `inversedBy: "incident"`, `cascade: true`)
 - **AND** the incident has 3 notes: `[note-1, note-2, note-3]`
 - **WHEN** the incident is updated with `notes: [note-1, note-3]`
@@ -161,11 +173,13 @@ When a parent object is updated and sub-objects are removed from an `inversedBy`
 - **AND** `note-2` MUST be soft-deleted with deletion metadata `reason: "orphaned-related-object"`
 
 #### Scenario: Orphan removal respects writeBack configuration
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a property with `inversedBy` and `writeBack: true`
 - **WHEN** the parent object is updated and sub-objects are removed
 - **THEN** `SaveObject` MUST skip orphan cleanup for writeBack-enabled properties (handled by the write-back method instead)
 
 #### Scenario: No orphan removal for properties without cascade
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a property with `$ref` but without `cascade: true` or `inversedBy`
 - **WHEN** the parent object is updated and referenced UUIDs are removed
 - **THEN** no orphan cleanup SHALL occur (the references are plain pointers, not owned sub-objects)
@@ -174,6 +188,7 @@ When a parent object is updated and sub-objects are removed from an `inversedBy`
 When a schema property has `inversedBy` configuration, the system MUST maintain bidirectional consistency. Creating or deleting a child object MUST update the parent's reference array, and vice versa. The `CascadingHandler` and `RelationCascadeHandler` coordinate this.
 
 #### Scenario: Cascade create populates inverse reference
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `incident` has property `notes` with `type: array`, `items.$ref: "note"`, `items.inversedBy: "incident"`
 - **WHEN** an incident is created with inline note objects in the `notes` array
 - **THEN** `CascadingHandler::handlePreValidationCascading()` MUST create each note via `SaveObject::saveObject()`
@@ -181,6 +196,7 @@ When a schema property has `inversedBy` configuration, the system MUST maintain 
 - **AND** the incident's `notes` array MUST be replaced with the created note UUIDs
 
 #### Scenario: WriteBack updates the inverse side
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a property with `inversedBy: "incident"` and `writeBack: true`
 - **WHEN** a note is saved referencing `incident: "incident-uuid"`
 - **THEN** the incident's `notes` array MUST be updated to include the note's UUID
@@ -195,18 +211,21 @@ When a schema property has `inversedBy` configuration, the system MUST maintain 
 When a `$ref` property includes a `register` configuration pointing to a different register, referential integrity MUST apply across register boundaries. `ReferentialIntegrityService::buildSchemaRegisterMap()` maps schemas to registers via magic table naming conventions.
 
 #### Scenario: Cross-register CASCADE delete
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `order` in register `commerce` references schema `person` in register `crm` with `onDelete: CASCADE`
 - **WHEN** person `person-1` in register `crm` is deleted
 - **THEN** `findReferencingInMagicTable()` MUST query the magic table `oc_openregister_table_{commerceId}_{orderId}`
 - **AND** all orders referencing `person-1` MUST be cascade-deleted
 
 #### Scenario: Cross-register RESTRICT block
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `contract` in register `legal` references schema `organisation` in register `crm` with `onDelete: RESTRICT`
 - **WHEN** organisation deletion is attempted
 - **THEN** the RESTRICT block MUST apply even though the blocker is in a different register
 - **AND** the blocker info MUST include the source schema ID from the `legal` register
 
 #### Scenario: Schema-register map built from magic table names
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** magic tables exist with naming convention `oc_openregister_table_{registerId}_{schemaId}`
 - **WHEN** `buildSchemaRegisterMap()` runs
 - **THEN** it MUST query `information_schema.tables` for tables matching the pattern
@@ -217,17 +236,20 @@ When a `$ref` property includes a `register` configuration pointing to a differe
 References stored in object data MUST be valid UUIDs (or resolvable reference formats). `RelationCascadeHandler::isReference()` and `looksLikeObjectReference()` define what constitutes a valid reference.
 
 #### Scenario: UUID reference (with dashes)
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a property with `$ref` pointing to another schema
 - **WHEN** the value `"550e8400-e29b-41d4-a716-446655440000"` is stored
 - **THEN** `isReference()` MUST return `true`
 - **AND** the value MUST be accepted as a valid reference
 
 #### Scenario: UUID reference (without dashes)
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a `$ref` property
 - **WHEN** the value `"550e8400e29b41d4a716446655440000"` is stored
 - **THEN** `isReference()` MUST return `true` (32 hex chars pattern)
 
 #### Scenario: URL reference with /objects/ path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a `$ref` property
 - **WHEN** the value `"https://example.com/api/objects/550e8400-e29b-41d4-a716-446655440000"` is stored
 - **THEN** `isReference()` MUST return `true`
@@ -243,6 +265,7 @@ References stored in object data MUST be valid UUIDs (or resolvable reference fo
 Bulk delete operations via `ObjectService::deleteObjects()` MUST process integrity rules for each affected object individually. Objects blocked by RESTRICT MUST be skipped, and the response MUST include aggregate counts.
 
 #### Scenario: Bulk delete with CASCADE
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** 10 persons are selected for bulk deletion
 - **AND** each person has 2 related orders with CASCADE
 - **WHEN** the bulk delete is executed
@@ -251,6 +274,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **AND** the response MUST include `cascade_count: 20` and `total_affected: 30`
 
 #### Scenario: Bulk delete with RESTRICT-blocked items
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** 5 persons are selected for bulk deletion
 - **AND** 2 persons have RESTRICT-constrained references
 - **WHEN** the bulk delete is executed
@@ -294,23 +318,27 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 The API MUST support an `_extend` query parameter that controls whether referenced objects are resolved inline (eager) or returned as UUIDs (lazy, default). `RelationHandler::bulkLoadRelationshipsBatched()` handles bulk resolution.
 
 #### Scenario: Lazy resolution (default)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an order object with `assignee: "person-uuid"`
 - **WHEN** `GET /api/objects/{register}/{schema}/{uuid}` is called without `_extend`
 - **THEN** the response MUST return `assignee: "person-uuid"` (UUID only)
 
 #### Scenario: Eager resolution with _extend
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an order object with `assignee: "person-uuid"`
 - **WHEN** `GET /api/objects/{register}/{schema}/{uuid}?_extend=assignee` is called
 - **THEN** `RelationHandler::bulkLoadRelationshipsBatched()` MUST resolve the UUID
 - **AND** the response MUST return the full person object inline under `assignee`
 
 #### Scenario: Performance circuit breaker on relationship loading
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an object with 500 relationship IDs across multiple properties
 - **WHEN** `_extend` is requested
 - **THEN** `bulkLoadRelationshipsBatched()` MUST cap the load at 200 relationship ids, logging a warning
 - **AND** `bulkLoadRelationshipsBatched()` MUST process in batches of 50
 
 #### Scenario: _extend across registers
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an order with `customer` referencing a person in a different register
 - **WHEN** `_extend=customer` is requested
 - **THEN** `getUses()` MUST search across all magic tables (register+schema pairs) to find the referenced object
@@ -320,6 +348,7 @@ The API MUST support an `_extend` query parameter that controls whether referenc
 The system MUST provide API endpoints to traverse the relation graph in both directions: outgoing references (uses) and incoming references (usedBy). `RelationHandler::getUses()` and `RelationHandler::getUsedBy()` implement this.
 
 #### Scenario: Get outgoing references (uses)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an order object that references person `p-1` and product `prod-1`
 - **WHEN** `GET /api/objects/{register}/{schema}/{uuid}/uses` is called
 - **THEN** `RelationHandler::getUses()` MUST extract UUIDs from `getRelations()` on the object
@@ -327,6 +356,7 @@ The system MUST provide API endpoints to traverse the relation graph in both dir
 - **AND** MUST return paginated results with `total`, `limit`, `offset`
 
 #### Scenario: Get incoming references (usedBy)
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** person `p-1` is referenced by 5 orders and 3 tasks
 - **WHEN** `GET /api/objects/{register}/{schema}/{uuid}/used` is called
 - **THEN** `RelationHandler::getUsedBy()` MUST search `_relations_contains` across all magic tables
@@ -334,6 +364,7 @@ The system MUST provide API endpoints to traverse the relation graph in both dir
 - **AND** the object itself MUST be excluded from results (no self-references)
 
 #### Scenario: Self-reference filtered from uses
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose `_relations` array includes its own UUID
 - **WHEN** `getUses()` is called
 - **THEN** the object's own UUID MUST be filtered out before loading related objects
@@ -342,12 +373,14 @@ The system MUST provide API endpoints to traverse the relation graph in both dir
 The system MUST enforce performance boundaries to prevent timeout on complex reference graphs. This includes depth limits, batch sizes, and circuit breakers.
 
 #### Scenario: Relation index cached per request
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** 50 schemas exist in the system
 - **WHEN** multiple objects are deleted in a single request
 - **THEN** `ensureRelationIndex()` MUST build the index only once (cached in `$relationIndex`)
 - **AND** subsequent `canDelete()` calls MUST reuse the cached index
 
 #### Scenario: Magic table direct query for referencing objects
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema has a known register+schema mapping in `$schemaRegisterMap`
 - **WHEN** `findReferencingObjects()` looks for objects referencing a deleted UUID
 - **THEN** it MUST use `findReferencingInMagicTable()` to query the specific magic table column directly
@@ -357,12 +390,14 @@ The system MUST enforce performance boundaries to prevent timeout on complex ref
 - **AND** results MUST be limited to 100 rows per query
 
 #### Scenario: Fallback to findByRelation when no magic table mapping exists
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema without a register mapping in `$schemaRegisterMap`
 - **WHEN** `findReferencingObjects()` is called
 - **THEN** it MUST fall back to `MagicMapper::findByRelation()` for broad search
 - **AND** MUST filter results by schema and property name in PHP
 
 #### Scenario: Batch CASCADE delete grouped by register+schema
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** 20 objects need to be cascade-deleted, spread across 3 schemas
 - **WHEN** `applyBatchCascadeDelete()` is called
 - **THEN** targets MUST be grouped by `registerId::schemaId`
@@ -373,6 +408,7 @@ The system MUST enforce performance boundaries to prevent timeout on complex ref
 Properties with `type: array` and `items.$ref` MUST be handled differently from scalar `$ref` properties for all integrity actions (SET_NULL removes the UUID from the array rather than nullifying the whole property).
 
 #### Scenario: SET_NULL on array property removes specific UUID
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `team` has property `members` with `type: array`, `items.$ref: "person"`, `onDelete: SET_NULL`
 - **AND** a team has `members: ["p-1", "p-2", "p-3"]`
 - **WHEN** person `p-2` is deleted
@@ -381,11 +417,13 @@ Properties with `type: array` and `items.$ref` MUST be handled differently from 
 - **AND** MUST NOT set the entire `members` property to `null`
 
 #### Scenario: CASCADE on array property applies to each referenced object
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** schema `department` has property `employees` with `type: array`, `items.$ref: "person"`, `onDelete: CASCADE`
 - **WHEN** a person referenced in the employees array is deleted
 - **THEN** the department itself MUST be cascade-deleted (the department references the person, so the department is the dependent)
 
 #### Scenario: Relation index correctly identifies array properties
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema property with `type: array` and `items.$ref`
 - **WHEN** `indexRelationsForSchema()` builds the relation index
 - **THEN** the index entry MUST have `isArray: true`
@@ -395,12 +433,14 @@ Properties with `type: array` and `items.$ref` MUST be handled differently from 
 Referential integrity operations MUST bypass RBAC and multi-tenancy filters when scanning for dependent objects (system-level enforcement), but MUST respect them when loading schemas and registers for user-facing operations.
 
 #### Scenario: Integrity scan bypasses RBAC
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a user deletes object X which triggers CASCADE on objects owned by other users
 - **WHEN** `ReferentialIntegrityService::ensureRelationIndex()` loads all schemas
 - **THEN** it MUST pass `_rbac: false` and `_multitenancy: false` to `SchemaMapper::findAll()` and `RegisterMapper::findAll()`
 - **AND** ALL schemas MUST be indexed regardless of user permissions
 
 #### Scenario: Cascade delete applies to all matching objects regardless of ownership
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** person `p-1` is referenced by orders owned by 3 different users
 - **AND** the deleting user only has access to their own orders
 - **WHEN** person `p-1` is deleted with CASCADE
@@ -408,6 +448,7 @@ Referential integrity operations MUST bypass RBAC and multi-tenancy filters when
 - **AND** `MagicMapper::deleteObjects()` MUST operate without RBAC filtering
 
 #### Scenario: usedBy and uses endpoints respect RBAC for display
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** person `p-1` is referenced by 5 orders, but the current user only has RBAC access to 3
 - **WHEN** `getUses()` is called with `_rbac: true`
 - **THEN** `filterByRbac()` MUST check schema authorization for each result
@@ -429,6 +470,7 @@ A schema property whose values cite rows of another schema by a key property (a 
 - **THEN** the delete MUST be refused with a blocker whose `reason` is `unverifiable`
 
 #### Scenario: A key reference does not cascade
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a key reference declared with `onDelete: CASCADE`
 - **WHEN** the relation index is built
 - **THEN** the relation MUST be left out and a warning logged
@@ -444,35 +486,35 @@ which bound stopped it when more objects exist past it. A schema without a decla
 parent SHALL answer with the root alone.
 
 #### Scenario: a holding's subsidiaries by level
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an organisation schema declaring `x-openregister-party` with `parentProperty` `parentOrganisation`
 - **AND** a holding with two subsidiaries, one of which has a subsidiary of its own
 - **WHEN** a client reads the tree of the holding
 - **THEN** it gets four nodes with levels 0, 1, 1 and 2, each with its name and parent
-- @e2e exclude {API read, covered by ObjectTreeServiceTest with a real schema fragment}
 
 #### Scenario: a cycle in the data ends the walk
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** three organisations whose parents form a cycle
 - **WHEN** a client reads the tree of one of them
 - **THEN** each organisation appears once and the answer returns
-- @e2e exclude {cycle guard, covered by ObjectTreeServiceTest}
 
 #### Scenario: a level wider than the node cap is not read in full
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a holding with fifty subsidiaries and an instance node cap of ten
 - **WHEN** a client reads the holding's tree
 - **THEN** the level is read with a row limit of at most one more than the cap still admits, never in full
 - **AND** `truncated` is true with `truncatedBy` `cap`
-- @e2e exclude {work bound, covered by ObjectTreeServiceTest}
 
 #### Scenario: a depth below the tree's height is reported
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the holding of the first scenario
 - **WHEN** a client reads its tree with depth 1
 - **THEN** it gets the holding and its two subsidiaries
 - **AND** `truncated` is true with `truncatedBy` `depth`
-- @e2e exclude {bound logic, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree read honours the caller's read access (REQ-OTR-002)
 
@@ -482,33 +524,33 @@ MUST stop at the first ancestor the caller may not read. A root the caller may n
 SHALL be answered with 404 before anything is walked.
 
 #### Scenario: a hidden subsidiary is not returned
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the holding of REQ-OTR-001 and a user who may read the holding, the second subsidiary and the grandchild, but not the first subsidiary
 - **WHEN** that user reads the holding's tree
 - **THEN** only the holding and the second subsidiary are returned
-- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest; a live check is task 3.1}
 
 #### Scenario: an unreadable root is not found
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an organisation the user may not read
 - **WHEN** the user requests its tree
 - **THEN** the answer is 404 and no level is read
-- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
 
 #### Scenario: a failing access check is an incomplete tree
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a holding with subsidiaries and an access check that cannot be established
 - **WHEN** a client reads the holding's tree
 - **THEN** no subsidiary is returned
 - **AND** `truncated` is true with `truncatedBy` `unreadable`, not `null`
-- @e2e exclude {fail-closed path, covered by ObjectTreeServiceTest}
 
 #### Scenario: the topmost ancestor does not name a hidden parent
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a subsidiary below a parent the caller may read, which is below a grandparent the caller may not
 - **WHEN** the caller reads the subsidiary's ancestors
 - **THEN** the parent is returned with `parent` null
-- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree carries only what the caller may read of an object's properties (REQ-OTR-003)
 
@@ -519,11 +561,11 @@ decrypted for a caller who may read it. This holds for the root and for every an
 and descendant, and `fields` is a projection of that result.
 
 #### Scenario: a write-only secret is not returned by naming it
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema property `secret` with `writeOnly: true` and a property the caller's groups may not read
 - **WHEN** the caller reads the tree with both names in `fields`
 - **THEN** neither value is returned on any node
-- @e2e exclude {redaction seam, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree read honours doelbinding (REQ-OTR-004)
 
@@ -532,11 +574,11 @@ graph and its CSV) SHALL refuse a request that names none, with the same 403 bod
 object read answers, after the read check and before anything is walked.
 
 #### Scenario: a purpose-bound schema refuses an unbound tree read
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a schema that requires a declared purpose and a caller who may read the object
 - **WHEN** the caller reads the tree without a purpose
 - **THEN** the answer is 403 and no level is read
-- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
 
 ### Requirement: A reference property declares how it reads from both sides
 
@@ -553,11 +595,11 @@ not hold. Labels SHALL be i18n keys.
 - **THEN** the save fails with HTTP 422 naming the property
 
 #### Scenario: a vocabulary key is shared by two properties
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 
 - **GIVEN** a schema declaring `x-openregister-relation-types: [{key: "blocks", label: "blocks", inverseLabel: "blocked by"}]` and two properties with `type: "blocks"`
 - **WHEN** the schema is saved and read back
 - **THEN** both properties resolve to the same label pair
-- @e2e exclude {a schema read with no object in it; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php}
 
 ### Requirement: Relation rows carry the property and the label for each direction
 
@@ -567,17 +609,18 @@ not hold. Labels SHALL be i18n keys.
 "referenced by" when the property declares no relation.
 
 #### Scenario: the far side reads "blocked by"
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** case A whose `blocks` property references case B, with `inverseLabel` "blocked by"
 - **WHEN** `GET .../B/used` is called
 - **THEN** the row for A carries property `blocks` and label "blocked by"
 
 #### Scenario: an unannotated reference still reads
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a property `owner` with a `$ref` and no relation annotation
 - **WHEN** `GET .../used` is called on the referenced object
 - **THEN** the row carries property `owner`, the property's title as label and "referenced by" as the inverse label
-- @e2e exclude {needs a second schema declaring nothing, which the e2e register does not carry; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php and tests/Unit/Service/Object/RelationHandlerLabelsTest.php}
 
 ### Requirement: A split keeps its provenance, and a relation may declare inheritance (REQ-RTI-003)
 
@@ -589,12 +632,14 @@ Inheritance SHALL happen once, at creation, SHALL be recorded on the
 relation, and a later change to the parent SHALL NOT change the child.
 
 #### Scenario: one melding becomes two zaken, traceably
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 
 - **GIVEN** an object with a timeline entry
 - **WHEN** a new object is created from that entry
 - **THEN** a typed relation names the source object and the entry
 
 #### Scenario: a sub-case starts with the parent's access triad
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 
 - **GIVEN** a relation type declaring inheritance of classification, confidentiality and responsible principal
 - **WHEN** a child is created under a parent
@@ -614,17 +659,18 @@ recorded from text on an object SHALL create a typed relation row on both
 sides, and removing the text SHALL remove the row.
 
 #### Scenario: a link to another system is part of the record
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an external address added as a relation with a title and a type
 - **WHEN** the object's relations are read
 - **THEN** it is listed like any other relation
 
 #### Scenario: the graph follows from the prose
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 
 - **GIVEN** a declared reference pattern and a note naming another object
 - **WHEN** the note is saved
 - **THEN** both objects hold a typed relation, and deleting the text removes it
-- @e2e exclude {the pattern resolution that turns a note into a reference is owned by timeline-entries-are-records; this change owns the row, driven over HTTP in tests/newman/openregister-relation-types.postman_collection.json and asserted in tests/Unit/Service/Relation/ObjectRelationServiceTest.php}
 
 ### Requirement: The relation graph is readable and exportable within a bounded depth (REQ-RTI-005)
 
@@ -634,12 +680,14 @@ relation type and direction on each edge. The answer SHALL say whether it
 was truncated by the depth or by a result cap, and SHALL be exportable.
 
 #### Scenario: what is this case linked to
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an object with relations two steps deep
 - **WHEN** the graph is requested at depth two
 - **THEN** the objects and the typed, directed edges between them are returned
 
 #### Scenario: a truncated graph says so
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a request at a depth above the administered maximum
 - **WHEN** it runs
@@ -655,24 +703,25 @@ principal, SHALL never include a record the caller may not read, and SHALL
 report truncation by depth or by cap exactly as the graph read does.
 
 #### Scenario: who else hears about this decision
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a case referencing two objects, each referencing a party, within the administered depth
 - **WHEN** the affected set is read for the relation types that carry an interest
 - **THEN** both objects and both parties are returned, each with the path that reached it
 
 #### Scenario: a record the caller may not read is absent
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a reachable object the caller has no read access to
 - **WHEN** the affected set is read
 - **THEN** that object is not in the answer
-- @e2e exclude {access evaluation, covered by unit tests}
 
 #### Scenario: a truncated answer says so
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a graph deeper than the administered maximum
 - **WHEN** the affected set is read
 - **THEN** the answer is bounded and marked truncated
-- @e2e exclude {traversal bound, covered by unit tests}
 
 ### Requirement: A branch of the walk is pruned, and the prune is reported (REQ-RTE-002)
 
@@ -682,6 +731,7 @@ relation type, and the node the walk stopped at. An excluded branch SHALL
 NOT be silently omitted.
 
 #### Scenario: the archive branch is not notified
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a root whose relations include an archival reference reaching forty objects
 - **WHEN** the affected set is read excluding that relation type
@@ -689,6 +739,7 @@ NOT be silently omitted.
 - **AND** the exclusion is reported naming the relation type and the node it stopped at
 
 #### Scenario: nothing excluded behaves as the unpruned walk
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same root and no exclusions
 - **WHEN** the affected set is read
@@ -706,6 +757,7 @@ a party SHALL return its relationships with the label for the direction it
 is read from.
 
 #### Scenario: a guardian and a ward are one fact read two ways
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a relationship type `guardian of` with reciprocal label `in guardianship of` and two person parties
 - **WHEN** the relationship is created and each party is read
@@ -716,7 +768,6 @@ is read from.
 - **GIVEN** a relationship type declaring person at both ends
 - **WHEN** a relationship is created with an organisation at one end
 - **THEN** it is refused with HTTP 422 naming that end
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: an ended relationship stops being current
 
@@ -732,17 +783,20 @@ The system MUST find an object's incoming references (`_relations_contains`, the
 stored as a reference URL that ends in the object's uuid.
 
 #### Scenario: The magic tables are listed on MySQL/MariaDB
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an instance on MySQL or MariaDB with magic tables `oc_openregister_table_<register>_<schema>`
 - **WHEN** `getExistingRegisterSchemaTables()` runs
 - **THEN** it MUST read `information_schema.tables` limited to the connection's own database
 - **AND** MUST return every magic table, not an empty list
 
 #### Scenario: A relation stored as an object URL is found
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a record whose `_relations` holds `https://host/index.php/apps/openregister/api/objects/5/12/<uuid>`
 - **WHEN** a search runs with `_relations_contains=<uuid>`
 - **THEN** the record MUST be returned, on PostgreSQL and on MySQL/MariaDB
 
 #### Scenario: A uuid is not read as a pattern
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a `_relations_contains` value holding `%` or `_`
 - **WHEN** the URL-suffix match is built
 - **THEN** those characters MUST be escaped, so they match only themselves
@@ -850,6 +904,7 @@ naming it would name an object the caller cannot open. A magic table without a
 - **THEN** the delete is not refused because of the draft
 
 #### Scenario: A CASCADE does not reach into a draft
+@e2e exclude a referential-integrity data rule applied on write; its effect lands on other stored objects and the relation index, not on a screen
 - **GIVEN** a draft cites an object through a CASCADE relation
 - **WHEN** the object is deleted
 - **THEN** the draft is not deleted with it
