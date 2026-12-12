@@ -14182,3 +14182,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::skip-unchanged-d
 - 2026-12-12T16:30Z or-mod-builder X52 FIX: PRs 14356 (merged main 4aefee35, all checks green, no code change), left: nothing beyond landing 14356 [skip ci]
 - 2026-12-12T16:30Z or-unit-U13 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:31Z or-unit-U02 size-other: PR 15297 files lib/Listener/ChangeGateListener.php lib/Controller/SchemasController.php lib/Db/MagicMapper/MagicSearchHandler.php php size >15 24.319%->24.281%, >30 3.723%->3.649% [skip ci]
+- 2026-12-12T16:31Z or-unit-U02 size-other: PR 15299 files MagicBulkHandler.php FileExtractionController.php RematerialiseCalculationsCommand.php php size>15 24.319% -> 24.223% [skip ci]
