@@ -1822,6 +1822,7 @@ Repair/RegisterRiskLevelMetadata.php,19,Repair,Platform,Platform/Repair/Register
 Repair/RemoveRetiredCronJobs.php,45,Repair,Platform,Platform/Repair/RemoveRetiredCronJobs.php,0,,Platform
 Repair/RenameDutchColumns.php,194,Repair,Platform,Platform/Repair/RenameDutchColumns.php,0,,Platform
 Repair/NarrowMagicJsonColumns.php,,Repair,,,,,Core
+Repair/CreateMissingMagicTableIndexes.php,,Repair,,,,,Core
 Repair/RepointMovedBackgroundJobs.php,47,Repair,Platform,Platform/Repair/RepointMovedBackgroundJobs.php,0,,Platform
 Repair/SeedAppVirtualSchemas.php,159,Repair,Platform,Platform/Repair/SeedAppVirtualSchemas.php,0,,Platform
 Repair/SeedCaseFixtures.php,191,Repair,Work,Work/Repair/SeedCaseFixtures.php,0,,Processes
