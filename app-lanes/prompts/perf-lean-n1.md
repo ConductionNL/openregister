@@ -114,3 +114,4 @@ UPSTREAM DRAFT LOCATION (correction, 12 Dec): a cloud lane cannot write to the l
 - Mark it as a DRAFT for Ruben to rewrite in his own words and submit himself, per the Nextcloud AI policy: Assisted-by only, no Signed-off-by.
 - Never open or comment on anything upstream.
 - Add the queue line "- <UTC> perf-lean-n1 UPSTREAM DRAFT research/upstream-drafts/base-php-token-requests.md [skip ci]". The laptop copies it to Ruben's folder.
+ CANCELLED (12 Dec 21:25Z): the upstream base.php draft is now written on the laptop by a local agent, with Ruben's approval, directly into his folder. Do NOT write research/upstream-drafts/base-php-token-requests.md. If you already wrote part of it, leave it as is and add a queue NOTE with its path so the local agent can use it.
