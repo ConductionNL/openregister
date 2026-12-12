@@ -7,3 +7,5 @@
 - 2026-12-12T12:33:35Z START root-hidden-parents-once branch perf/root-hidden-parents-once (54b623be)
 - 2026-12-12T12:33:35Z perf-read-n1: check:strict running on branch 1 and on a local merge of all ten branches; PRs open once it reports
 - 2026-12-12T13:02:39Z perf-read-n1 run 2 resumes run 1 (same lane holder; previous run silent since 12:35Z): verify, merge main, open PRs for the 11 pushed branches
+- 2026-12-12T13:14:04Z START registry-state-per-page branch perf/registry-state-per-page (166cfd02); all 11 run-1 branches re-merged with origin/main a2812833 and pushed, php -l green; vendor install in progress
+- 2026-12-12T13:22:06Z perf-read-n1: PRs opened to main: #15120 catalogue cache, #15121 lookups (after #15120), #15122 indexes+repair, #15123 extras via _extend, #15124 read audit at request end, #15125 schema change header, #15126 list total, #15127 lens once, #15128 search probes, #15129 root hidden parents, #15130 row redaction plan, #15131 registry state per page; diff checks green; check:strict running on a merge of all 12
