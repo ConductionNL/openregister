@@ -89,7 +89,7 @@ final class WebhookMapperEnabledReadsTest extends TestCase {
 	}//end missingTable()
 
 	public function testEnabledWebhooksAreOrganisationScopedButTheInterceptionScanIsNot(): void {
-		$this->results = [[], [['id' => 1]], [], [['id' => 1], ['id' => 2]]];
+		$this->results = [[], [['id' => 1]], [['id' => 1], ['id' => 2]]];
 		$mapper = $this->mapper();
 
 		$this->assertCount(1, $mapper->findEnabled());
@@ -100,8 +100,47 @@ final class WebhookMapperEnabledReadsTest extends TestCase {
 		$this->assertSame('select(COUNT(*)) from(openregister_webhooks) setMaxResults(1) executeQuery()', $this->sql(0), 'the table probe');
 		$this->assertSame('select(*) from(openregister_webhooks) where(eq(enabled, :p0)) executeQuery()', $this->sql(1));
 		$this->assertSame([true, IQueryBuilder::PARAM_BOOL], $this->params[':p0']);
-		$this->assertSame($this->sql(1), str_replace(':p1', ':p0', $this->sql(3)));
+		$this->assertSame(expected: $this->sql(1), actual: str_replace(':p1', ':p0', $this->sql(2)), message: 'the table is probed once per mapper');
 	}//end testEnabledWebhooksAreOrganisationScopedButTheInterceptionScanIsNot()
+
+	/**
+	 * Every object event asks for the enabled webhooks; one request reads them once.
+	 *
+	 * @return void
+	 */
+	public function testOneRequestReadsTheEnabledWebhooksOnceForEveryEvent(): void {
+		$this->results = [[], [['id' => 1, 'events' => '[]']]];
+		$mapper = $this->mapper();
+
+		$this->assertCount(expectedCount: 1, haystack: $mapper->findForEvent(eventClass: 'OCA\\X\\Creating'));
+		$this->assertCount(expectedCount: 1, haystack: $mapper->findForEvent(eventClass: 'OCA\\X\\Created'));
+		$this->assertCount(expectedCount: 1, haystack: $mapper->findEnabled());
+
+		$executed = array_filter(
+			array: $this->queries,
+			callback: static fn (array $calls): bool => in_array(needle: 'executeQuery()', haystack: $calls, strict: true)
+		);
+		$this->assertCount(expectedCount: 2, haystack: $executed, message: 'one table probe and one read for three asks');
+		$this->assertSame(expected: 3, actual: $this->organisationFilters, message: 'the organisation filter is still applied to every ask');
+	}//end testOneRequestReadsTheEnabledWebhooksOnceForEveryEvent()
+
+	/**
+	 * A write through the mapper drops what it held, so the next ask reads the table again.
+	 *
+	 * @return void
+	 */
+	public function testAWriteThroughTheMapperReadsTheEnabledWebhooksAgain(): void {
+		$this->results = [[], [['id' => 1]], [['id' => 1], ['id' => 2]], [['id' => 2]]];
+		$mapper = $this->mapper();
+
+		$this->assertCount(expectedCount: 1, haystack: $mapper->findEnabled());
+		$mapper->disableOwnedBy(uid: 'alice');
+		$this->assertCount(expectedCount: 2, haystack: $mapper->findEnabled(), message: 'read again after an owner\'s webhooks were disabled');
+
+		$webhook = Webhook::fromRow(row: ['id' => 2]);
+		$mapper->updateStatistics(webhook: $webhook, success: true);
+		$this->assertCount(expectedCount: 1, haystack: $mapper->findEnabled(), message: 'read again after a delivery was counted');
+	}//end testAWriteThroughTheMapperReadsTheEnabledWebhooksAgain()
 
 	public function testAWebhookMatchesAnEventByNameByPatternOrByListeningToAll(): void {
 		$this->results = [

@@ -186,6 +186,55 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The action %s refuses a selection spanning more than one schema version. This selection holds %s.',
 		'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
 		'Property not owned by the registry: %s',
+		"'_registry' does not know '%s'; it takes 'state' and 'updatedBefore'.",
+		"'_registry[state]' takes %s.",
+		"'_element[%s]' must name the fields one of its elements carries.",
+		"'_element' block %s must name the fields one element carries.",
+		...self::LOCATED_TEMPLATES,
+	];
+
+	/**
+	 * Refusals of the schema authorization validator. Each unquoted `%s` but a
+	 * trailing list carries a location built from LOCATIONS (`action 'read' in
+	 * property 'title'`), which is translated too, so the sentence reads in one
+	 * language. A quoted `'%s'` is a name (action, property, role, operator) and
+	 * stays as written.
+	 *
+	 * @var list<string>
+	 */
+	public const LOCATED_TEMPLATES = [
+		"Invalid authorization action '%s' in %s. Must be one of: %s",
+		'Authorization rules for %s must be an array',
+		"Authorization for property '%s' must be an array",
+		'Authorization rule for %s must be a string or conditional object',
+		'Group ID in authorization for %s must be a non-empty string',
+		"Conditional authorization 'match' for %s must be an array",
+		"Conditional authorization rule for %s must have a 'group' key",
+		"Conditional authorization 'group' for %s must be a non-empty string",
+		"Authorization 'crossOrganisation' for %s must be true or false; set it to true only on a rule that may read other organisations' rows",
+		"Authorization match for %s needs a list as the '%s' operand",
+		"Authorization match for %s needs an object naming 'schema' and 'property' as the '\$memberOf' operand",
+		"Authorization match for %s uses the unsupported operator '%s'; supported are %s",
+		"Authorization flag '%s' in %s must be a boolean",
+		"Authorization 'roles' in %s must be a map of role name to group ids",
+		"Authorization 'roles' in %s names a role with no name",
+		"Role '%s' in %s must list at least one group id",
+		"Role '%s' in %s lists a group id that is not a non-empty string",
+		'Authorization scope in %s must be one of: %s',
+		'Authorization key \'onUndecidable\' in %s must be "closed" or "open"',
+		'Authorization key \'reveal\' in %s must be "explicit"',
+	];
+
+	/**
+	 * The locations the authorization validator splices into its refusals, most
+	 * specific first. The bare location `schema` is a catalogue key of its own.
+	 *
+	 * @var list<string>
+	 */
+	public const LOCATIONS = [
+		"%s, property '%s'",
+		"action '%s' in %s",
+		"property '%s'",
 	];
 
 	/**
@@ -510,12 +559,83 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 */
 	private function fromTemplate(string $message): string {
 		foreach (self::TEMPLATES as $template) {
-			$pattern = '/^' . str_replace('%s', '(.+?)', preg_quote($template, '/')) . '$/su';
-			if (preg_match($pattern, $message, $values) === 1) {
-				return (string)$this->l10n->t($template, array_slice($values, 1));
+			$values = $this->valuesOf(template: $template, message: $message);
+			if ($values === null) {
+				continue;
 			}
+
+			if (in_array($template, self::LOCATED_TEMPLATES, true) === true) {
+				$values = $this->locatedValues(template: $template, values: $values, depth: 0);
+			}
+
+			return (string)$this->l10n->t($template, $values);
 		}
 
 		return $message;
 	}//end fromTemplate()
+
+	/**
+	 * The values a message carries where the template has its `%s`, or null when it is not built from it.
+	 *
+	 * @param string $template The template.
+	 * @param string $message  The message as thrown.
+	 *
+	 * @return list<string>|null
+	 */
+	private function valuesOf(string $template, string $message): ?array {
+		$pattern = '/^' . str_replace('%s', '(.+?)', preg_quote($template, '/')) . '$/su';
+		if (preg_match($pattern, $message, $values) !== 1) {
+			return null;
+		}
+
+		return array_slice($values, 1);
+	}//end valuesOf()
+
+	/**
+	 * The values of a located template with every unquoted one read as a location and translated.
+	 *
+	 * @param string       $template The template the values were taken from.
+	 * @param list<string> $values   The values, in order.
+	 * @param int          $depth    How deep in a nested location this is.
+	 *
+	 * @return list<string>
+	 */
+	private function locatedValues(string $template, array $values, int $depth): array {
+		$parts = explode('%s', $template);
+		foreach ($values as $index => $value) {
+			$before = substr($parts[$index], -1);
+			if ($before !== "'" && $before !== '"') {
+				$values[$index] = $this->location(value: $value, depth: $depth);
+			}
+		}
+
+		return $values;
+	}//end locatedValues()
+
+	/**
+	 * A location the authorization validator spliced in, translated; anything else (a list of names) as it is.
+	 *
+	 * @param string $value The value.
+	 * @param int    $depth How deep in a nested location this is.
+	 *
+	 * @return string
+	 */
+	private function location(string $value, int $depth): string {
+		if ($value === 'schema') {
+			return (string)$this->l10n->t('schema');
+		}
+
+		if ($depth >= 4) {
+			return $value;
+		}
+
+		foreach (self::LOCATIONS as $location) {
+			$values = $this->valuesOf(template: $location, message: $value);
+			if ($values !== null) {
+				return (string)$this->l10n->t($location, $this->locatedValues(template: $location, values: $values, depth: $depth + 1));
+			}
+		}
+
+		return $value;
+	}//end location()
 }//end class
