@@ -94,7 +94,6 @@ alternative is one bad app removing leaves from the instance.
 - **WHEN** the leaf catalogue is built
 - **THEN** the built-in leaves and every other announced leaf are still present
 
-@e2e exclude registration is backend-only — covered by PHPUnit
 
 ### Requirement: A leaf declares how its render bundle reaches the page (REQ-LPR-021)
 
@@ -165,7 +164,6 @@ whose providing app is disabled or unresolvable SHALL NOT be reported for this r
 - **GIVEN** a render-surface leaf whose providing app is disabled
 - **WHEN** it is contributed
 - **THEN** it registers and is reported unusable
-- @e2e exclude {registration behaviour, covered by unit tests}
 
 ### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-022)
 
@@ -178,4 +176,3 @@ Why: the apps' leaf listeners call `new LeafDescriptor(id: ..., label: ..., ...)
 - **GIVEN** hermiq's leaf listener builds its descriptor with `id`, `label`, `icon`, `kinds`, `requiredApp`, `group` and `surfaces`
 - **WHEN** OpenRegister collects the leaf providers
 - **THEN** the descriptor equals the one built from the value objects, and the leaf is registered
-- @e2e exclude {constructor shape, covered by LeafDescriptorFlatFormTest}

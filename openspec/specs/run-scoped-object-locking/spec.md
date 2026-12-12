@@ -28,13 +28,11 @@ otherwise match. A malformed lock fails closed.
 - **GIVEN** a stored lock payload carrying `user` and `expiration` and no `kind`
 - **WHEN** ownership is evaluated for that same user
 - **THEN** the lock MUST be held by that user, and no migration MUST be required
-- @e2e exclude entity-level payload semantics, covered by ObjectEntityTest
 
 #### Scenario: A malformed run lock admits nobody
 - **GIVEN** a lock payload with `kind` of `run` and no `runUuid`
 - **WHEN** any caller, run or person, is evaluated against it
 - **THEN** the lock MUST be held against that caller
-- @e2e exclude entity-level payload semantics, covered by ObjectEntityTest
 
 ### Requirement: Ownership is decided by one predicate
 
@@ -310,7 +308,6 @@ error naming the node.
 - **WHEN** the catalogue is built
 - **THEN** the node MUST still be listed, with the app icon, and an error naming
   the node MUST be logged
-- @e2e exclude covered by FlowNodePaletteIconsTest
 
 ### Requirement: A lock is released through its own endpoint, and a release says whether there was one
 
@@ -324,20 +321,17 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **GIVEN** an object locked by the caller
 - **WHEN** they release it
 - **THEN** the answer MUST be 200 and MUST report that a lock was released
-- @e2e exclude covered by ObjectsControllerUnlockTest
 
 #### Scenario: Releasing a lock that is not there answers 404, not success
 - **GIVEN** an object carrying no live lock
 - **WHEN** a caller releases it
 - **THEN** the answer MUST be 404 naming that the object was not locked
 - **AND** the caller MUST NOT be refused and nothing MUST throw
-- @e2e exclude covered by ObjectsControllerUnlockTest
 
 #### Scenario: DELETE on the lock reaches the same release
 - **GIVEN** a client that releases a lock by deleting it
 - **WHEN** `DELETE` is sent to the object's `/lock` path
 - **THEN** the route MUST resolve to the same controller method as `POST /unlock`
-- @e2e exclude covered by LockRoutesTest
 
 ### Requirement: A lock records what it was taken for
 
@@ -355,4 +349,3 @@ place. The caller's `process` SHALL reach the stored payload.
 - **WHEN** the lock payload is read back
 - **THEN** its `process` MUST be null, not an internal tag
 - **AND** the record page MUST read "This object is locked by {user}" without a process
-- @e2e exclude covered by MagicMapperLockAndBatchDeleteGoldenTest::testALockWithoutAProcessStoresNone
