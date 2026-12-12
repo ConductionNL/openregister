@@ -92,4 +92,34 @@ final class DmnImportEdgesTest extends TestCase {
 		self::assertStringContainsString('Not part of the decision table the evaluator runs.', $refusals);
 		self::assertStringContainsString('annotation', $refusals);
 	}
+
+	public function testAnEmptyFileIsNotWellFormed(): void {
+		$result = (new DmnImport(validator: new DecisionTableValidator(), export: new DmnExport()))->import(xml: '  ');
+
+		self::assertNull($result['table']);
+		self::assertSame(['document: The file is not well-formed XML.'], self::refusals($result));
+	}
+
+	public function testARootInAnotherNamespaceIsNotDmn(): void {
+		$result = (new DmnImport(validator: new DecisionTableValidator(), export: new DmnExport()))->import(xml: '<definitions xmlns="urn:other"/>');
+
+		self::assertNull($result['table']);
+		self::assertStringContainsString('this is definitions in urn:other', implode("\n", self::refusals($result)));
+	}
+
+	public function testADecisionDescriptionIsCarriedAndItsQuestionIsIgnored(): void {
+		$decision = '<decision id="approve" name="Approve"><description> Approve small amounts </description>'
+			. '<question>Approve?</question><allowedAnswers>yes or no</allowedAnswers>' . self::table('hitPolicy="UNIQUE"') . '</decision>';
+		$result   = self::import($decision);
+
+		self::assertSame([], self::refusals($result));
+		self::assertSame('Approve small amounts', $result['table']['description']);
+	}
+
+	public function testASecondDecisionTableInADecisionIsRefused(): void {
+		$result = self::import('<decision id="approve" name="Approve">' . self::table('hitPolicy="UNIQUE"') . self::table('hitPolicy="FIRST"') . '</decision>');
+
+		self::assertNull($result['table']);
+		self::assertContains('decisionTable#t: Only the decision table of a decision is imported.', self::refusals($result));
+	}
 }

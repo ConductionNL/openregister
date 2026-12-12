@@ -73,6 +73,19 @@ final class DmnImport {
 	];
 
 	/**
+	 * The DMN children of a decision that are read, by the part they are; a second
+	 * decision table, and every other child, is refused.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const DECISION_PARTS = [
+		'table'       => ['decisionTable'],
+		'copy'        => ['extensionElements'],
+		'description' => ['description'],
+		'ignored'     => ['question', 'allowedAnswers', 'variable'],
+	];
+
+	/**
 	 * DOM reads.
 	 *
 	 * @var DmnElements
@@ -112,21 +125,9 @@ final class DmnImport {
 	 */
 	public function import(string $xml, ?string $decision=null): array {
 		$report = new DmnMappingReport();
-		$root   = $this->definitions(xml: $xml, report: $report);
-		$chosen = null;
-		if ($root !== null) {
-			$chosen = (new DmnDecisionChoice(dom: $this->dom))->choose(root: $root, wanted: $decision, report: $report);
-		}
-
-		$table = null;
-		if ($chosen !== null) {
-			$table = $this->mapDecision(decision: $chosen, report: $report);
-		}
-
+		$table  = $this->tableIn(xml: $xml, wanted: $decision, report: $report);
 		if ($table !== null && $report->refused() === false) {
-			foreach ($this->validator->validate(table: $table) as $problem) {
-				$report->refuse(element: 'decisionTable', reason: $problem);
-			}
+			$this->validate(table: $table, report: $report);
 		}
 
 		if ($report->refused() === true) {
@@ -135,6 +136,43 @@ final class DmnImport {
 
 		return ['table' => $table, 'report' => $report];
 	}//end import()
+
+	/**
+	 * The table read from the chosen decision of a document.
+	 *
+	 * @param string           $xml    The DMN 1.3 XML.
+	 * @param string|null      $wanted The id or name of the decision to take.
+	 * @param DmnMappingReport $report Takes refusals and notes.
+	 *
+	 * @return array<string, mixed>|null The table, null when no decision could be read.
+	 */
+	private function tableIn(string $xml, ?string $wanted, DmnMappingReport $report): ?array {
+		$root = $this->definitions(xml: $xml, report: $report);
+		if ($root === null) {
+			return null;
+		}
+
+		$chosen = (new DmnDecisionChoice(dom: $this->dom))->choose(root: $root, wanted: $wanted, report: $report);
+		if ($chosen === null) {
+			return null;
+		}
+
+		return $this->mapDecision(decision: $chosen, report: $report);
+	}//end tableIn()
+
+	/**
+	 * Refuse what a save refuses.
+	 *
+	 * @param array<string, mixed> $table  The table read.
+	 * @param DmnMappingReport     $report Takes the refusals.
+	 *
+	 * @return void
+	 */
+	private function validate(array $table, DmnMappingReport $report): void {
+		foreach ($this->validator->validate(table: $table) as $problem) {
+			$report->refuse(element: 'decisionTable', reason: $problem);
+		}
+	}//end validate()
 
 	/**
 	 * Parse the document and return its `definitions` root.
@@ -150,20 +188,13 @@ final class DmnImport {
 			return null;
 		}
 
-		$doc = new DOMDocument();
-		$doc->preserveWhiteSpace = false;
-		$previous = libxml_use_internal_errors(true);
-		$loaded   = trim($xml) !== '' && $doc->loadXML($xml, LIBXML_NONET) === true;
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
-		$root = $doc->documentElement;
-		if ($loaded === false || $root === null) {
+		$root = $this->documentElement(xml: $xml);
+		if ($root === null) {
 			$report->refuse(element: 'document', reason: 'The file is not well-formed XML.');
 			return null;
 		}
 
-		if ($root->localName !== 'definitions' || $root->namespaceURI !== DmnExport::NS_DMN) {
+		if ($this->isDefinitions(root: $root) === false) {
 			$report->refuse(
 				element: (string)$root->localName,
 				reason: sprintf(
@@ -178,6 +209,43 @@ final class DmnImport {
 
 		return $root;
 	}//end definitions()
+
+	/**
+	 * Whether a document element is a DMN 1.3 `definitions`.
+	 *
+	 * @param DOMElement $root The document element.
+	 *
+	 * @return bool
+	 */
+	private function isDefinitions(DOMElement $root): bool {
+		return $root->localName === 'definitions' && $root->namespaceURI === DmnExport::NS_DMN;
+	}//end isDefinitions()
+
+	/**
+	 * Parse the XML without network access.
+	 *
+	 * @param string $xml The XML.
+	 *
+	 * @return DOMElement|null The document element, null when the XML is empty or not well-formed.
+	 */
+	private function documentElement(string $xml): ?DOMElement {
+		if (trim($xml) === '') {
+			return null;
+		}
+
+		$doc = new DOMDocument();
+		$doc->preserveWhiteSpace = false;
+		$previous = libxml_use_internal_errors(true);
+		$loaded   = $doc->loadXML($xml, LIBXML_NONET);
+		libxml_clear_errors();
+		libxml_use_internal_errors($previous);
+
+		if ($loaded !== true) {
+			return null;
+		}
+
+		return $doc->documentElement;
+	}//end documentElement()
 
 	/**
 	 * The stored table for one decision.
@@ -199,26 +267,43 @@ final class DmnImport {
 		}
 
 		$elements = new DmnMappingReport();
-		$table    = $this->mapTable(decision: $decision, decisionTable: $parts['table'], report: $elements);
-		if ($parts['description'] !== '') {
-			$table['description'] = $parts['description'];
+		$table    = $this->described(
+			table: $this->mapTable(decision: $decision, decisionTable: $parts['table'], report: $elements),
+			description: $parts['description']
+		);
+		if ($parts['copy'] === null) {
+			$report->absorb(other: $elements);
+			return $table;
 		}
 
-		if ($parts['copy'] !== null && $this->copies->matches(decision: $decision, copy: $parts['copy']) === true) {
+		if ($this->copies->matches(decision: $decision, copy: $parts['copy']) === true) {
 			return $parts['copy'];
 		}
 
-		if ($parts['copy'] !== null) {
-			$elements->note(
-				element: 'extensionElements',
-				note: 'The decision was changed after it was exported here; it is read from the DMN elements and the OpenRegister copy is set aside.'
-			);
-		}
-
+		$elements->note(
+			element: 'extensionElements',
+			note: 'The decision was changed after it was exported here; it is read from the DMN elements and the OpenRegister copy is set aside.'
+		);
 		$report->absorb(other: $elements);
 
 		return $table;
 	}//end mapDecision()
+
+	/**
+	 * The table with the decision's description, when it has one.
+	 *
+	 * @param array<string, mixed> $table       The table read from the elements.
+	 * @param string               $description The decision's description.
+	 *
+	 * @return array<string, mixed> The table.
+	 */
+	private function described(array $table, string $description): array {
+		if ($description !== '') {
+			$table['description'] = $description;
+		}
+
+		return $table;
+	}//end described()
 
 	/**
 	 * A decision's table, copy and description; anything else in it is refused.
@@ -231,28 +316,39 @@ final class DmnImport {
 	private function decisionParts(DOMElement $decision, DmnMappingReport $report): array {
 		$parts = ['table' => null, 'copy' => null, 'description' => ''];
 		foreach ($this->dom->children(parent: $decision) as $child) {
-			if ($this->dom->isDmn(element: $child, names: ['decisionTable']) === true && $parts['table'] === null) {
-				$parts['table'] = $child;
-				continue;
+			$part = $this->partOf(child: $child);
+			if ($part === 'table' && $parts['table'] !== null) {
+				$part = null;
 			}
 
-			if ($this->dom->isDmn(element: $child, names: ['extensionElements']) === true) {
-				$parts['copy'] = $this->copies->read(extension: $child);
-				continue;
-			}
-
-			if ($this->dom->isDmn(element: $child, names: ['description']) === true) {
-				$parts['description'] = trim((string)$child->textContent);
-				continue;
-			}
-
-			if ($this->dom->isDmn(element: $child, names: ['question', 'allowedAnswers', 'variable']) === false) {
-				$report->refuse(element: $this->dom->named(element: $child), reason: 'Only the decision table of a decision is imported.');
-			}
+			match ($part) {
+				'table' => $parts['table'] = $child,
+				'copy' => $parts['copy'] = $this->copies->read(extension: $child),
+				'description' => $parts['description'] = trim((string)$child->textContent),
+				'ignored' => null,
+				default => $report->refuse(element: $this->dom->named(element: $child), reason: 'Only the decision table of a decision is imported.'),
+			};
 		}
 
 		return $parts;
 	}//end decisionParts()
+
+	/**
+	 * Which part of a decision a child is (see DECISION_PARTS), null when it is none.
+	 *
+	 * @param DOMElement $child A child of the decision.
+	 *
+	 * @return string|null The part.
+	 */
+	private function partOf(DOMElement $child): ?string {
+		foreach (self::DECISION_PARTS as $part => $names) {
+			if ($this->dom->isDmn(element: $child, names: $names) === true) {
+				return $part;
+			}
+		}
+
+		return null;
+	}//end partOf()
 
 	/**
 	 * The stored table read from a decision table's elements.

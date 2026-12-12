@@ -56,7 +56,7 @@ final class FlowDraftPins {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function normalise(mixed $pins, array $nodes): ?array {
-		if ($pins === null || $pins === '' || $pins === []) {
+		if (in_array($pins, [null, '', []], true) === true) {
 			return null;
 		}
 
@@ -64,27 +64,69 @@ final class FlowDraftPins {
 			throw new InvalidArgumentException('Pins must be a JSON object of step id to items.');
 		}
 
-		$steps = self::stepIds(nodes: $nodes);
+		return self::withinLimit(stored: self::entries(pins: $pins, steps: self::stepIds(nodes: $nodes)));
+	}//end normalise()
+
+	/**
+	 * Every pinned step's items, keyed by step id.
+	 *
+	 * @param array<int|string, mixed> $pins  The map as sent.
+	 * @param array<int, string>       $steps The ids of the flow's steps.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The normalised map.
+	 *
+	 * @throws InvalidArgumentException When an entry is malformed.
+	 */
+	private static function entries(array $pins, array $steps): array {
 		$stored = [];
 		foreach ($pins as $stepId => $items) {
-			$stepId = (string)$stepId;
-			if (in_array($stepId, $steps, true) === false) {
-				throw new InvalidArgumentException('The flow has no step "'.$stepId.'" to pin.');
-			}
-
-			if (is_array($items) === false) {
-				throw new InvalidArgumentException('The pinned output of step "'.$stepId.'" must be a list of items or a record.');
-			}
-
-			$stored[$stepId] = FlowItems::normalise(value: $items);
+			$stored[(string)$stepId] = self::entry(stepId: (string)$stepId, items: $items, steps: $steps);
 		}
 
+		return $stored;
+	}//end entries()
+
+	/**
+	 * One pinned step's items, as the engine's item list.
+	 *
+	 * @param string             $stepId The pinned step.
+	 * @param mixed              $items  Its pinned output as sent.
+	 * @param array<int, string> $steps  The ids of the flow's steps.
+	 *
+	 * @return array<int, array<string, mixed>> The item list.
+	 *
+	 * @throws InvalidArgumentException When the step is unknown or the output is not a list or record.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function entry(string $stepId, mixed $items, array $steps): array {
+		if (in_array($stepId, $steps, true) === false) {
+			throw new InvalidArgumentException('The flow has no step "'.$stepId.'" to pin.');
+		}
+
+		if (is_array($items) === false) {
+			throw new InvalidArgumentException('The pinned output of step "'.$stepId.'" must be a list of items or a record.');
+		}
+
+		return FlowItems::normalise(value: $items);
+	}//end entry()
+
+	/**
+	 * The map, refused when its JSON is larger than MAX_BYTES.
+	 *
+	 * @param array<string, array<int, array<string, mixed>>> $stored The normalised map.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> The same map.
+	 *
+	 * @throws InvalidArgumentException When the map is too large.
+	 */
+	private static function withinLimit(array $stored): array {
 		if (strlen((string)json_encode($stored)) > self::MAX_BYTES) {
 			throw new InvalidArgumentException('Pins may hold at most '.self::MAX_BYTES.' bytes.');
 		}
 
 		return $stored;
-	}//end normalise()
+	}//end withinLimit()
 
 	/**
 	 * The ids of the flow's steps.
