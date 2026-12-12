@@ -178,4 +178,16 @@ class ConfigurationEntryRulesBranchesTest extends TestCase {
 		$this->assertSame(['title'], self::rules()->validateConfigurationEntry('objectNameField', 'title'));
 		$this->assertSame([null], self::rules()->validateConfigurationEntry('objectSlugField', ''));
 	}//end testAStringFieldIsValidated()
+	/**
+	 * The schema-level markers other apps read back are kept as given: `x-schema-org`
+	 * and opencatalogi's OOAPI resource annotation `x-ooapi` (OOAPI-004). An unknown
+	 * non-`x-openregister` key is still dropped.
+	 *
+	 * @return void
+	 */
+	public function testSchemaLevelMarkersPassThrough(): void {
+		$this->assertSame(['schema:Course'], self::rules()->validateConfigurationEntry('x-schema-org', 'schema:Course'));
+		$this->assertSame([['resource' => 'course']], self::rules()->validateConfigurationEntry('x-ooapi', ['resource' => 'course']));
+		$this->assertSame([], self::rules()->validateConfigurationEntry('x-unknown-marker', ['resource' => 'course']));
+	}//end testSchemaLevelMarkersPassThrough()
 }//end class
