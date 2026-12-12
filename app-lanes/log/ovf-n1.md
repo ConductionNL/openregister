@@ -43,3 +43,4 @@
 - 2026-12-12T16:50:04Z OVERFLOW run end (ovf-n1 run 8). nextcloud-vue#3537 (filter popover inside the window) and #3538 (tab counts after write) wait on MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-12T17:12:25Z MERGED nextcloud-vue#3537 (coordinator merge): CnDataTable column filter panel stays inside the window. [skip ci]
 - 2026-12-12T17:12:25Z MERGED nextcloud-vue#3538 (coordinator merge): countFrom tabs recount after a list write. [skip ci]
+- 2026-12-12T17:36:03Z OVERFLOW run start (ovf-n1 run 9). OR main modularity red (perf-read-n1 17:19Z NOTE) already green on 78ea3102 (ComponentDefinitionTest 5/5, check:modularity pass). START OVERFLOW openregister cov-pw-n9 17:20Z NOTE (missing magic table read inside a save aborts the PG transaction), lease xrepo-openregister-missing-magic-table-lookup, branch app-lane/ovf-n1/missing-magic-table-lookup [skip ci]
