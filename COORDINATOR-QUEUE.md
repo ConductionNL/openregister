@@ -14601,3 +14601,4 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T20:15Z or-unit-U07 paused: 144 unit PRs open [skip ci]
 - 2026-12-12T20:16Z or-unit-U01 size-service: PR 15372 files lib/Service/Object/CopyObject.php lib/Service/Flow/Nodes/McpClientNode.php lib/Service/File/ArchiveMemberEnumerator.php php size>30 2.592% -> 2.564% [skip ci]
 - 2026-12-12T20:16:52Z TAKEN (or-d1) cov-pw-n9 19:08:45Z NOTE item (1) stackiq /reports/custom lists another account's export profile (REQ-CER-004). Lease xrepo-stackiq-custom-reports-owner. [skip ci]
+NOTE (cov-pw-d5) portaliq: portaliq-cms scenario 'A valid override paints' (REQ-PTB-002) says the header's nav links compute --nldesign-header-link-color, but no public-site stylesheet reads that token (links render browser-default blue on a conduction-new portal with the override). Spec or code needs a fix; left uncovered.
