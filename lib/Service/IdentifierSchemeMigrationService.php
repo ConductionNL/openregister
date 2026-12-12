@@ -38,12 +38,8 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\IdentifierSchemeMigrationJob;
 use OCA\OpenRegister\Db\IdentifierSchemeRun;
-use OCA\OpenRegister\Db\IdentifierSchemeRunMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
@@ -52,7 +48,6 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCP\BackgroundJob\IJobList;
 use OCP\DB\Exception as DbException;
-use OCP\IConfig;
 use Throwable;
 
 /**
@@ -75,35 +70,23 @@ class IdentifierSchemeMigrationService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IdentifierSchemeRunMapper $runs       The runs and their progress.
-	 * @param SchemaMapperInterface     $schemas    The schema whose property is migrated.
-	 * @param ObjectOperationsInterface $objects    Reads and saves the objects.
-	 * @param ForeignIdentifierRegistry $foreignIds Keeps each previous value findable.
-	 * @param RunningNumbersInterface   $sequences  Keeps the counter past every rewritten number.
-	 * @param IJobList                  $jobList    Queues the background job.
-	 * @param IConfig                   $config     The instance id, which names the issuer.
+	 * @param IdentifierSchemeMigrationStores $stores    The runs, the schema and the objects.
+	 * @param IdentifierSchemeCarryOver       $carryOver Keeps each previous value findable and the counter past it.
+	 * @param IJobList                        $jobList   Queues the background job.
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
-		private readonly IdentifierSchemeRunMapper $runs,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ForeignIdentifierRegistry $foreignIds,
-		private readonly RunningNumbersInterface $sequences,
+		private readonly IdentifierSchemeMigrationStores $stores,
+		private readonly IdentifierSchemeCarryOver $carryOver,
 		private readonly IJobList $jobList,
-		private readonly IConfig $config,
 	) {
 	}//end __construct()
 
 	/**
 	 * Start rewriting a property's issued identifiers from a previous format.
 	 *
-	 * @param int         $registerId     The register of the objects.
-	 * @param int         $schemaId       The schema whose property's format changed.
-	 * @param string      $property       The generated identifier property.
-	 * @param string      $previousFormat The format the identifiers were issued in.
-	 * @param string|null $startedBy      Who starts it.
+	 * @param IdentifierSchemeMigrationRequest $request The register, schema, property, previous format and who starts it.
 	 *
 	 * @return IdentifierSchemeRun The running run, queued for the background job.
 	 *
@@ -112,13 +95,13 @@ class IdentifierSchemeMigrationService {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
-	public function start(int $registerId, int $schemaId, string $property, string $previousFormat, ?string $startedBy=null): IdentifierSchemeRun {
-		$schema = $this->schemas->find($schemaId);
-		$current = $this->declarationOf(schema: $schema, property: $property);
-		$this->previousDeclaration(schema: $schema, property: $property, previousFormat: $previousFormat);
+	public function start(IdentifierSchemeMigrationRequest $request): IdentifierSchemeRun {
+		$schema = $this->stores->schemas->find($request->schemaId);
+		$current = $this->declarationOf(schema: $schema, property: $request->property);
+		$this->previousDeclaration(schema: $schema, property: $request->property, previousFormat: $request->previousFormat);
 
 		$sequence = $current->sequence();
-		$running = $this->runs->findRunning(sequence: $sequence);
+		$running = $this->stores->runs->findRunning(sequence: $sequence);
 		if ($running !== null) {
 			throw new IdentifierSchemeMigrationRunningException(sequence: $sequence, running: $running);
 		}
@@ -126,13 +109,13 @@ class IdentifierSchemeMigrationService {
 		$run = new IdentifierSchemeRun();
 		$run->setSequence($sequence);
 		$run->setActiveSequence($sequence);
-		$run->setRegisterId($registerId);
-		$run->setSchemaId($schemaId);
-		$run->setProperty($property);
-		$run->setPreviousFormat(trim($previousFormat));
+		$run->setRegisterId($request->registerId);
+		$run->setSchemaId($request->schemaId);
+		$run->setProperty($request->property);
+		$run->setPreviousFormat(trim($request->previousFormat));
 		$run->setState(IdentifierSchemeRun::STATE_RUNNING);
 		$run->setTotal($this->population(run: $run));
-		$run->setStartedBy($startedBy);
+		$run->setStartedBy($request->startedBy);
 		$run->setStarted(new DateTime());
 
 		$run = $this->insertRunning(run: $run);
@@ -151,7 +134,7 @@ class IdentifierSchemeMigrationService {
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function find(int $id): ?IdentifierSchemeRun {
-		return $this->runs->findById(id: $id);
+		return $this->stores->runs->findById(id: $id);
 	}//end find()
 
 	/**
@@ -169,7 +152,7 @@ class IdentifierSchemeMigrationService {
 			return false;
 		}
 
-		$schema = $this->schemas->find((int)$run->getSchemaId());
+		$schema = $this->stores->schemas->find((int)$run->getSchemaId());
 		$pass = new IdentifierSchemePass(
 			run: $run,
 			schema: $schema,
@@ -188,7 +171,7 @@ class IdentifierSchemeMigrationService {
 		}
 
 		$run->setProcessed($run->getProcessed() + count($objects));
-		$this->runs->update($run);
+		$this->stores->runs->update($run);
 
 		return true;
 	}//end processBatch()
@@ -219,7 +202,7 @@ class IdentifierSchemeMigrationService {
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function previousIssuer(): string {
-		$instance = trim($this->config->getSystemValueString('instanceid', ''));
+		$instance = trim($this->carryOver->config->getSystemValueString('instanceid', ''));
 		if ($instance === '') {
 			$instance = 'local';
 		}
@@ -321,7 +304,7 @@ class IdentifierSchemeMigrationService {
 	 */
 	private function population(IdentifierSchemeRun $run): int {
 		try {
-			return $this->objects->count(config: ['filters' => self::filters(run: $run)]);
+			return $this->stores->objects->count(config: ['filters' => self::filters(run: $run)]);
 		} catch (Throwable) {
 			return 0;
 		}
@@ -339,7 +322,7 @@ class IdentifierSchemeMigrationService {
 	 */
 	private function insertRunning(IdentifierSchemeRun $run): IdentifierSchemeRun {
 		try {
-			return $this->runs->insert($run);
+			return $this->stores->runs->insert($run);
 		} catch (DbException $e) {
 			if ($e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
 				throw $e;
@@ -348,7 +331,7 @@ class IdentifierSchemeMigrationService {
 			$sequence = (string)$run->getSequence();
 			throw new IdentifierSchemeMigrationRunningException(
 				sequence: $sequence,
-				running: $this->runs->findRunning(sequence: $sequence),
+				running: $this->stores->runs->findRunning(sequence: $sequence),
 				previous: $e
 			);
 		}
@@ -363,7 +346,7 @@ class IdentifierSchemeMigrationService {
 	 * @return ObjectEntity[]
 	 */
 	private function nextBatch(IdentifierSchemeRun $run, int $batchSize): array {
-		$found = $this->objects->findAll(
+		$found = $this->stores->objects->findAll(
 			config: [
 				'limit'   => $batchSize,
 				'offset'  => $run->getProcessed(),
@@ -416,9 +399,9 @@ class IdentifierSchemeMigrationService {
 		}
 
 		try {
-			$this->foreignIds->record(objectUuid: (string)$object->getUuid(), issuer: $this->previousIssuer(), value: $old);
+			$this->carryOver->foreignIds->record(objectUuid: (string)$object->getUuid(), issuer: $this->previousIssuer(), value: $old);
 			$this->save(pass: $pass, object: $object, data: array_replace($data, [$property => $new]));
-			$this->sequences->advanceTo(
+			$this->carryOver->sequences->advanceTo(
 				'gen:'.$pass->current->sequence().'|'.$pass->current->periodAt(moment: $moment),
 				reserved: $parsed['sequence']
 			);
@@ -441,7 +424,7 @@ class IdentifierSchemeMigrationService {
 	 */
 	private function save(IdentifierSchemePass $pass, ObjectEntity $object, array $data): void {
 		IdentityRewriteScope::run(
-			fn (): ObjectEntity => $this->objects->saveObject(
+			fn (): ObjectEntity => $this->stores->objects->saveObject(
 				object: $data,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: (int)$pass->run->getRegisterId(), schema: $pass->schema),
@@ -498,6 +481,6 @@ class IdentifierSchemeMigrationService {
 		$run->setState($state);
 		$run->setActiveSequence(null);
 		$run->setFinished(new DateTime());
-		$this->runs->update($run);
+		$this->stores->runs->update($run);
 	}//end finish()
 }//end class

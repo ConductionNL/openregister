@@ -132,6 +132,46 @@ class LifecycleGraphMovesValidatorTest extends TestCase {
 		$this->assertStringContainsString('property "integer" is not declared', $errors[0]['message']);
 	}//end testAFormPropertyThatIsNotAStringIsShownByItsType()
 
+	public function testEveryErrorKeepsItsMessageAndOrder(): void {
+		$graph = [
+			'form' => ['properties' => ['comment', 'status', 7, 'nope'], 'required' => ['result', 3, 'comment'], 'on' => 'never'],
+			'sideMoves' => [
+				'reopen' => ['field' => 'suspended', 'set' => true],
+				'odd' => 5,
+				'skip' => ['field' => 'status', 'set' => 'x', 'label' => 7, 'form' => ['properties' => ['deadline'], 'required' => 'deadline']],
+				'nudge' => ['label' => 'Nudge'],
+				'extend' => ['form' => 'x', 'label' => ''],
+			],
+			'reopen' => ['to' => '', 'requires' => 5, 'form' => ['properties' => []]],
+		];
+
+		$errors = (new LifecycleGraphMovesValidator())->validate(graph: $graph, schema: self::SCHEMA, field: 'status');
+
+		$this->assertSame(
+			[
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form may not name the lifecycle field "status".'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form property "integer" is not declared in `properties`.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form property "nope" is not declared in `properties`.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form.required "result" is not one of its `properties`.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form.required "integer" is not one of its `properties`.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.form.on must be one of any|final.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves "reopen" takes an action name the graph already uses.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves "odd" must be an object.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves.skip.field must name a declared property other than the lifecycle field.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves.skip.set must be true or false.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves.skip.label must be a non-empty string.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.sideMoves.skip.form.required must be a list.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves.nudge must declare a `field` or a `form`.'],
+				['lifecycle-graph-sidemove-invalid', 'x-openregister-lifecycle.graph.sideMoves.extend.label must be a non-empty string.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.sideMoves.extend.form must declare a non-empty `properties` list.'],
+				['lifecycle-graph-reopen-invalid', 'x-openregister-lifecycle.graph.reopen.to must be "first", a sibling uuid or a {property: value} filter.'],
+				['lifecycle-graph-reopen-invalid', 'x-openregister-lifecycle.graph.reopen.requires must name an action.'],
+				['lifecycle-graph-form-invalid', 'x-openregister-lifecycle.graph.reopen.form must declare a non-empty `properties` list.'],
+			],
+			array_map(static fn (array $error): array => [$error['code'], $error['message']], $errors)
+		);
+	}//end testEveryErrorKeepsItsMessageAndOrder()
+
 	public function testTheGraphValidatorReportsTheExtras(): void {
 		$annotation = [
 			'field' => 'status',

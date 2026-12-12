@@ -112,6 +112,9 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse The binding, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bind(string $id): JSONResponse {
 		try {
@@ -143,6 +146,9 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse Whether a binding was removed.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function unbind(string $id, string $subject): JSONResponse {
 		$removed = $this->bundles->unbind(subject: $subject);
@@ -172,6 +178,9 @@ class ConfigurationBundleController extends Controller {
 	 * @return JSONResponse What was drafted, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function copy(string $id): JSONResponse {
 		try {

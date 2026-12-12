@@ -45,7 +45,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\ApiCallersControllerServices;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -125,9 +125,9 @@ class ApiCallersController extends Controller {
 	/**
 	 * The declared contract versions.
 	 *
-	 * @var ApiVersionCatalogueInterface
+	 * @var ApiVersionsInterface
 	 */
-	private readonly ApiVersionCatalogueInterface $catalogue;
+	private readonly ApiVersionsInterface $catalogue;
 
 	/**
 	 * Reads and writes the declaration.
@@ -269,7 +269,7 @@ class ApiCallersController extends Controller {
 					static fn (JsonSerializable $version): array => $version->jsonSerialize(),
 					$this->catalogue->all()
 				)),
-				'currentVersion' => $this->catalogue->current()->id,
+				'currentVersion' => $this->catalogue->current()->identifier(),
 				'rejections' => $this->catalogue->rejections(),
 				'administered' => ($this->storedDeclaration() !== ''),
 			]
@@ -353,7 +353,7 @@ class ApiCallersController extends Controller {
 		try {
 			$this->appConfig->setValueString(
 				'openregister',
-				ApiVersionCatalogueInterface::CONFIG_KEY,
+				ApiVersionsInterface::DECLARATION_CONFIG_KEY,
 				(string)json_encode(array_values($declared))
 			);
 		} catch (Throwable $e) {
@@ -395,7 +395,7 @@ class ApiCallersController extends Controller {
 	 */
 	private function storedDeclaration(): string {
 		try {
-			return trim((string)$this->appConfig->getValueString('openregister', ApiVersionCatalogueInterface::CONFIG_KEY, ''));
+			return trim((string)$this->appConfig->getValueString('openregister', ApiVersionsInterface::DECLARATION_CONFIG_KEY, ''));
 		} catch (Throwable) {
 			return '';
 		}

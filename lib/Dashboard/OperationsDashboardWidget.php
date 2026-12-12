@@ -22,21 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Dashboard;
 
-use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
-use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\Model\WidgetItem;
 use OCP\Dashboard\Model\WidgetItems;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Lists total objects, registers and schemas, and the errors and average response time of
@@ -61,24 +53,16 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N                      $l10n    Translations.
-	 * @param IURLGenerator              $urls    Builds the links and the icon.
-	 * @param IUserSession               $session The viewer.
-	 * @param IGroupManager              $groups  Decides who is an administrator.
-	 * @param IDBConnection              $db      Counts registers and schemas.
-	 * @param ObjectCountMetricsProvider $objects Counts the live objects.
-	 * @param RequestAlertEvaluator      $windows Holds the last judged request window.
-	 * @param LoggerInterface            $logger  Logs a figure that cannot be read.
+	 * @param IL10N             $l10n    Translations.
+	 * @param IURLGenerator     $urls    Builds the links and the icon.
+	 * @param OperationsViewer  $viewer  Decides whether the viewer is an administrator.
+	 * @param OperationsFigures $figures Reads the counts and the last judged request window.
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		private readonly IUserSession $session,
-		private readonly IGroupManager $groups,
-		private readonly IDBConnection $db,
-		private readonly ObjectCountMetricsProvider $objects,
-		private readonly RequestAlertEvaluator $windows,
-		private readonly LoggerInterface $logger,
+		private readonly OperationsViewer $viewer,
+		private readonly OperationsFigures $figures,
 	) {
 	}//end __construct()
 
@@ -166,8 +150,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function isEnabled(): bool {
-		$user = $this->session->getUser();
-		return $user !== null && $this->groups->isAdmin($user->getUID()) === true;
+		return $this->viewer->isAdministrator();
 	}//end isEnabled()
 
 	/**
@@ -184,26 +167,26 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
 	public function getItemsV2(string $userId, ?string $since=null, int $limit=7): WidgetItems {
-		if ($this->groups->isAdmin($userId) === false) {
+		if ($this->viewer->isAdmin(userId: $userId) === false) {
 			return new WidgetItems(items: [], emptyContentMessage: $this->l10n->t('Only administrators see the OpenRegister operations figures.'));
 		}
 
 		$dashboard = $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
 		$items     = [];
 
-		$objects = $this->objectTotal();
+		$objects = $this->figures->objectTotal();
 		if ($objects !== null) {
 			$items[] = new WidgetItem(title: (string) $objects, subtitle: $this->l10n->t('Objects'), link: $dashboard);
 		}
 
 		foreach (['openregister_registers' => $this->l10n->t('Registers'), 'openregister_schemas' => $this->l10n->t('Schemas')] as $table => $label) {
-			$count = $this->rowCount(table: $table);
+			$count = $this->figures->rowCount(table: $table);
 			if ($count !== null) {
 				$items[] = new WidgetItem(title: (string) $count, subtitle: $label, link: $dashboard);
 			}
 		}
 
-		$window = $this->lastWindow();
+		$window = $this->figures->lastWindow();
 		if ($window !== null) {
 			$minutes  = (string) $window['minutes'];
 			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
@@ -226,57 +209,4 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 
 		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
 	}//end getItemsV2()
-
-	/**
-	 * The live objects over every register and schema, or null when they cannot be counted.
-	 *
-	 * @return int|null
-	 */
-	private function objectTotal(): ?int {
-		try {
-			$families = $this->objects->metrics();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] objects could not be counted: '.$e->getMessage());
-			return null;
-		}
-
-		$samples = array_merge(...array_map(static fn (MetricSample $family): array => $family->samples, $families));
-		return array_sum(array_map(static fn (array $sample): int => (int) $sample['value'], $samples));
-	}//end objectTotal()
-
-	/**
-	 * The row count of a table, or null when it cannot be counted.
-	 *
-	 * @param string $table The table.
-	 *
-	 * @return int|null
-	 */
-	private function rowCount(string $table): ?int {
-		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->func()->count('*', 'cnt'))->from($table);
-			$result = $qb->executeQuery();
-			$count  = (int) $result->fetchOne();
-			$result->closeCursor();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] '.$table.' could not be counted: '.$e->getMessage());
-			return null;
-		}
-
-		return $count;
-	}//end rowCount()
-
-	/**
-	 * The last judged request window, or null before there is one or when it cannot be read.
-	 *
-	 * @return array{minutes: int, requests: int, errors: int, averageMs: int|null}|null
-	 */
-	private function lastWindow(): ?array {
-		try {
-			return $this->windows->lastWindow();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] the request window could not be read: '.$e->getMessage());
-			return null;
-		}
-	}//end lastWindow()
 }//end class

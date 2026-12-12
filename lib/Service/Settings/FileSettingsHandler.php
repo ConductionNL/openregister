@@ -195,6 +195,23 @@ class FileSettingsHandler implements
 	];
 
 	/**
+	 * The anonymisation settings a save that does not name them keeps from the stored ones (REQ-DKP-001).
+	 *
+	 * @var array<string, true>
+	 */
+	private const KEPT_ANONYMISATION_KEYS = [
+		'capacityPolicy'               => true,
+		'officialsSource'              => true,
+		'personRegister'               => true,
+		'personRegisterBoost'          => true,
+		'placeRegister'                => true,
+		self::REQUIRE_REVIEW_KEY       => true,
+		self::FOUR_EYES_KEY            => true,
+		self::ORIGINAL_RETENTION_KEY   => true,
+		BackendStatement::SETTINGS_KEY => true,
+	];
+
+	/**
 	 * Constructor for FileSettingsHandler
 	 *
 	 * The app id comes from AppIdentity::APP_ID (ADR-011 Rule 4).
@@ -417,16 +434,28 @@ class FileSettingsHandler implements
 	 * @return int|null
 	 */
 	private static function partSizeOrNull(mixed $value): ?int {
-		if (is_string($value) === true && ctype_digit($value) === true) {
-			$value = (int) $value;
-		}
-
+		$value = self::wholeNumber(value: $value);
 		if (is_int($value) === false || $value < self::MIN_PART_SIZE || $value > self::MAX_PART_SIZE) {
 			return null;
 		}
 
 		return $value;
 	}//end partSizeOrNull()
+
+	/**
+	 * A string of digits as the integer it spells; any other value unchanged.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private static function wholeNumber(mixed $value): mixed {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int) $value;
+		}
+
+		return $value;
+	}//end wholeNumber()
 
 	/**
 	 * Whether a value is an ISO 8601 duration DateInterval reads.
@@ -492,25 +521,38 @@ class FileSettingsHandler implements
 			$fileConfig['openAnonymiserPasswordSet'] = $this->hasOpenAnonymiserPassword();
 
 			return $fileConfig;
-		} catch (ConfidenceThresholdOutOfRangeException $e) {
-			// The caller's value to correct, kept recognisable so the controller answers 400.
-			throw $e;
-		} catch (UnknownPatternSetException $e) {
-			// A refused value, answered as 400 naming the code: not a failure to store.
-			throw $e;
-		} catch (UnknownMaskFormException $e) {
-			// A refused mask form, answered as 400 naming the entity type.
-			throw $e;
-		} catch (UploadPartSizeOutOfRangeException $e) {
-			// A refused part size, answered as 400 naming the bounds.
-			throw $e;
-		} catch (PersonRegisterPurposeMissingException $e) {
-			// A persons register without a purpose, answered as 400 (REQ-DKP-003).
-			throw $e;
 		} catch (Exception $e) {
+			if (self::isUpdateRefusal(exception: $e) === true) {
+				throw $e;
+			}
+
 			throw new RuntimeException('Failed to update File Management settings: ' . $e->getMessage());
 		}//end try
 	}//end updateFileSettingsOnly()
+
+	/**
+	 * Whether an update failed on a refused value rather than on storing it.
+	 *
+	 * A refusal is passed on unchanged, so the controller answers 400 naming what to correct:
+	 * a threshold out of range, an unknown pattern set or mask form, a part size outside the
+	 * bounds, or a persons register without a purpose (REQ-DKP-003).
+	 *
+	 * @param Exception $exception What the update threw.
+	 *
+	 * @return bool
+	 */
+	private static function isUpdateRefusal(Exception $exception): bool {
+		$refusals = [
+			ConfidenceThresholdOutOfRangeException::class,
+			UnknownPatternSetException::class,
+			UnknownMaskFormException::class,
+			UploadPartSizeOutOfRangeException::class,
+			PersonRegisterPurposeMissingException::class,
+		];
+		$matches  = array_filter($refusals, static fn (string $class): bool => $exception instanceof $class);
+
+		return $matches !== [];
+	}//end isUpdateRefusal()
 
 	/**
 	 * Store the file settings and the anonymiser password, recording the change.
@@ -547,27 +589,13 @@ class FileSettingsHandler implements
 	 */
 	private function submittedFileSettings(array $fileData): array {
 		$stored     = $this->storedFileSettings();
-		$fileConfig = [];
-		foreach ($this->fileDefaults() as $key => $default) {
-			// A key the save does not name keeps its stored value (PATCH semantics);
-			// a key it names, null included, is taken as sent with null meaning the default.
-			if (array_key_exists($key, $fileData) === false && array_key_exists($key, $stored) === true) {
-				$fileConfig[$key] = $stored[$key];
-				continue;
-			}
-
-			$fileConfig[$key] = $fileData[$key] ?? $default;
-		}
+		$fileConfig = $this->patchedOverDefaults(fileData: $fileData, stored: $stored);
 
 		unset($fileConfig['openAnonymiserPasswordSet']);
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileConfig);
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
-		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
-			// Only a save that names the upload settings changes them (PATCH semantics, as above).
-			$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
-		}
+		$fileConfig[self::UPLOAD_KEY] = self::uploadToStore(fileData: $fileData, stored: $stored);
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
 		$fileConfig[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
@@ -579,6 +607,49 @@ class FileSettingsHandler implements
 
 		return $fileConfig;
 	}//end submittedFileSettings()
+
+	/**
+	 * Every default key from the save, PATCH style.
+	 *
+	 * A key the save does not name keeps its stored value; a key it names, null
+	 * included, is taken as sent, with null meaning the default.
+	 *
+	 * @param array<string, mixed> $fileData The submitted settings.
+	 * @param array<string, mixed> $stored   The stored settings.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function patchedOverDefaults(array $fileData, array $stored): array {
+		$fileConfig = [];
+		foreach ($this->fileDefaults() as $key => $default) {
+			if (array_key_exists($key, $fileData) === false && array_key_exists($key, $stored) === true) {
+				$fileConfig[$key] = $stored[$key];
+				continue;
+			}
+
+			$fileConfig[$key] = $fileData[$key] ?? $default;
+		}
+
+		return $fileConfig;
+	}//end patchedOverDefaults()
+
+	/**
+	 * The upload settings to store: only a save that names them changes them (PATCH semantics).
+	 *
+	 * @param array<string, mixed> $fileData The submitted settings.
+	 * @param array<string, mixed> $stored   The stored settings.
+	 *
+	 * @return array{partSizeBytes: int, sessionTtl: string}
+	 *
+	 * @throws UploadPartSizeOutOfRangeException When a named part size is outside the bounds.
+	 */
+	private static function uploadToStore(array $fileData, array $stored): array {
+		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
+			return self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
+		}
+
+		return self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
+	}//end uploadToStore()
 
 	/**
 	 * The minimum confidence a detection needs, from the organisation's file settings.
@@ -616,35 +687,51 @@ class FileSettingsHandler implements
 			$settings = $stored;
 		}
 
-		$threshold = ($settings['confidenceThreshold'] ?? null);
-		$settings['confidenceThreshold'] = self::DEFAULT_CONFIDENCE_THRESHOLD;
-		if (self::isThreshold(value: $threshold) === true) {
-			$settings['confidenceThreshold'] = (float) $threshold;
-		}
-
+		$settings['confidenceThreshold'] = self::readableThreshold(value: ($settings['confidenceThreshold'] ?? null));
 		$settings['capacityPolicy'] = CapacityPolicy::fromStored(stored: ($settings['capacityPolicy'] ?? null))->rules();
 		$settings['officialsSource'] = OfficialsSource::normalise(value: ($settings['officialsSource'] ?? null));
 		$settings['personRegister'] = PersonRegisterSource::personRegister(value: ($settings['personRegister'] ?? null));
 		$settings['personRegisterBoost'] = PersonRegisterSource::boost(value: ($settings['personRegisterBoost'] ?? null));
 		$settings['placeRegister'] = PersonRegisterSource::placeRegister(value: ($settings['placeRegister'] ?? null));
-		if (array_key_exists(self::REQUIRE_REVIEW_KEY, $settings) === true) {
-			$settings[self::REQUIRE_REVIEW_KEY] = ($settings[self::REQUIRE_REVIEW_KEY] === true);
+
+		return self::withReadableOptionalKeys(settings: $settings);
+	}//end readableAnonymisation()
+
+	/**
+	 * A stored threshold between 0 and 1 as a float, else the default.
+	 *
+	 * @param mixed $value The stored threshold.
+	 *
+	 * @return float
+	 */
+	private static function readableThreshold(mixed $value): float {
+		if (self::isThreshold(value: $value) === true) {
+			return (float) $value;
 		}
 
-		if (array_key_exists(self::FOUR_EYES_KEY, $settings) === true) {
-			$settings[self::FOUR_EYES_KEY] = ($settings[self::FOUR_EYES_KEY] === true);
-		}
+		return self::DEFAULT_CONFIDENCE_THRESHOLD;
+	}//end readableThreshold()
 
-		if (array_key_exists(self::ORIGINAL_RETENTION_KEY, $settings) === true) {
-			$settings[self::ORIGINAL_RETENTION_KEY] = self::normaliseRetention(value: $settings[self::ORIGINAL_RETENTION_KEY]);
-		}
-
-		if (array_key_exists(BackendStatement::SETTINGS_KEY, $settings) === true) {
-			$settings[BackendStatement::SETTINGS_KEY] = AnonymisationSettingsNormaliser::statedBackends(statements: $settings[BackendStatement::SETTINGS_KEY]);
+	/**
+	 * Normalise the optional anonymisation keys a stored value names; absent ones stay absent.
+	 *
+	 * @param array<string, mixed> $settings The anonymisation settings.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withReadableOptionalKeys(array $settings): array {
+		$normalisers = [
+			self::REQUIRE_REVIEW_KEY       => static fn (mixed $value): bool => ($value === true),
+			self::FOUR_EYES_KEY            => static fn (mixed $value): bool => ($value === true),
+			self::ORIGINAL_RETENTION_KEY   => static fn (mixed $value): string => self::normaliseRetention(value: $value),
+			BackendStatement::SETTINGS_KEY => static fn (mixed $value): array => AnonymisationSettingsNormaliser::statedBackends(statements: $value),
+		];
+		foreach (array_intersect_key($normalisers, $settings) as $key => $normalise) {
+			$settings[$key] = $normalise($settings[$key]);
 		}
 
 		return $settings;
-	}//end readableAnonymisation()
+	}//end withReadableOptionalKeys()
 
 	/**
 	 * Whether anonymised output waits for a person's check of every detection.
@@ -802,38 +889,13 @@ class FileSettingsHandler implements
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	private function submittedAnonymisation(array $fileData): array {
-		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
-		if (is_array($submitted) === false) {
-			$submitted = ['confidenceThreshold' => $this->confidenceThreshold()];
-		}
-
-		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === true) {
-			$submitted[self::MASK_FORMS_KEY] = $this->rules()->normaliseMaskForms(maskForms: $submitted[self::MASK_FORMS_KEY]);
-		}
-
-		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === false) {
-			$submitted = $this->withStoredMaskForms(settings: $submitted);
-		}
-
+		$submitted = $this->anonymisationSubmission(fileData: $fileData);
 		if (array_key_exists('confidenceThreshold', $submitted) === false) {
 			$submitted['confidenceThreshold'] = $this->confidenceThreshold();
 		}
 
-		// A save that does not name the capacity policy or the officials
-		// source keeps the stored ones (REQ-DKP-001); what is kept is
-		// normalised, so an unknown capacity or decision never reaches a run.
-		$kept       = [
-			'capacityPolicy'               => true,
-			'officialsSource'              => true,
-			'personRegister'               => true,
-			'personRegisterBoost'          => true,
-			'placeRegister'                => true,
-			self::REQUIRE_REVIEW_KEY       => true,
-			self::FOUR_EYES_KEY            => true,
-			self::ORIGINAL_RETENTION_KEY   => true,
-			BackendStatement::SETTINGS_KEY => true,
-		];
-		$submitted += array_intersect_key($this->storedAnonymisation(), $kept);
+		// What is kept is normalised, so an unknown capacity or decision never reaches a run.
+		$submitted += array_intersect_key($this->storedAnonymisation(), self::KEPT_ANONYMISATION_KEYS);
 		$submitted  = AnonymisationSettingsNormaliser::normalised(settings: $submitted);
 
 		if (self::isThreshold(value: $submitted['confidenceThreshold']) === false) {
@@ -844,6 +906,30 @@ class FileSettingsHandler implements
 
 		return $submitted;
 	}//end submittedAnonymisation()
+
+	/**
+	 * The anonymisation settings the save names, or only the current threshold when it names none,
+	 * with their mask forms normalised or, when not named, the stored ones.
+	 *
+	 * @param array<string, mixed> $fileData The settings being saved.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws UnknownMaskFormException When a mask form is unknown or its n is below 1.
+	 */
+	private function anonymisationSubmission(array $fileData): array {
+		$submitted = ($fileData[self::ANONYMISATION_KEY] ?? null);
+		if (is_array($submitted) === false) {
+			$submitted = ['confidenceThreshold' => $this->confidenceThreshold()];
+		}
+
+		if (array_key_exists(self::MASK_FORMS_KEY, $submitted) === true) {
+			$submitted[self::MASK_FORMS_KEY] = $this->rules()->normaliseMaskForms(maskForms: $submitted[self::MASK_FORMS_KEY]);
+			return $submitted;
+		}
+
+		return $this->withStoredMaskForms(settings: $submitted);
+	}//end anonymisationSubmission()
 
 	/**
 	 * The mask form per entity type, from the organisation's file settings.
@@ -894,7 +980,7 @@ class FileSettingsHandler implements
 	 * @return bool
 	 */
 	private static function isThreshold(mixed $value): bool {
-		if (is_int($value) === false && is_float($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
+		if (is_numeric($value) === false) {
 			return false;
 		}
 

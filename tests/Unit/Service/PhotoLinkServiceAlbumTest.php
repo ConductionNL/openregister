@@ -157,7 +157,7 @@ final class PhotoLinkServiceAlbumTest extends TestCase {
 	}
 
 	public function testLinkAlbumStoresTheAlbumsNameCountCoverAndLastAddedPhoto(): void {
-		$this->albumMapper = $this->mapper([5 => $this->album(['getTitle' => 'Zomer 2026', 'getLastAddedPhoto' => '1700000000'])], ['f1', 'f2', 'f3']);
+		$this->albumMapper = $this->mapper([5 => $this->album(['getTitle' => 'Zomer 2026', 'getLastAddedPhoto' => '1700000000', 'getUserId' => 'alice'])], ['f1', 'f2', 'f3']);
 		$service = $this->service();
 		$this->links->method('findByObjectAndAlbum')->with('obj-1', 5)->willReturn(null);
 
@@ -171,7 +171,7 @@ final class PhotoLinkServiceAlbumTest extends TestCase {
 
 	public function testNoLastAddedPhotoOrAThrowingGetterLeavesLastEditedEmptyAndAFailingCountIsNull(): void {
 		$this->albumMapper = $this->mapper(
-			[5 => $this->album(['getTitle' => 'A', 'getLastAddedPhoto' => 0]), 6 => $this->album(['getTitle' => 'B', 'getLastAddedPhoto' => new RuntimeException('old photos')])],
+			[5 => $this->album(['getTitle' => 'A', 'getLastAddedPhoto' => 0, 'getUserId' => 'alice']), 6 => $this->album(['getTitle' => 'B', 'getLastAddedPhoto' => new RuntimeException('old photos'), 'getUserId' => 'alice'])],
 			new RuntimeException('no files')
 		);
 		$service = $this->service();
@@ -184,6 +184,20 @@ final class PhotoLinkServiceAlbumTest extends TestCase {
 		$this->assertNull($b->getLastEdited());
 		$this->assertNull($a->getPhotoCount());
 		$this->assertSame(['debug: PhotoLinkService::countPhotos failed: no files', 'debug: PhotoLinkService::countPhotos failed: no files'], $this->logs);
+	}
+
+	public function testLinkingAnotherUsersAlbumIsRefusedAsGone(): void {
+		$this->albumMapper = $this->mapper([5 => $this->album(['getTitle' => 'Bobs album', 'getLastAddedPhoto' => 0, 'getUserId' => 'bob'])]);
+		$service = $this->service();
+		$this->links->method('findByObjectAndAlbum')->willReturn(null);
+		$this->links->expects($this->never())->method('insert');
+
+		try {
+			$service->linkAlbum($this->target(), 5);
+			$this->fail('An album the caller does not own must be refused.');
+		} catch (Exception $e) {
+			$this->assertSame([404, 'Photos album not found'], [$e->getCode(), $e->getMessage()]);
+		}
 	}
 
 	public function testLinkingAnAlbumThatIsGoneIs404AndLogged(): void {

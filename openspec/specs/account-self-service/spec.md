@@ -22,4 +22,3 @@ The account page MUST render the `TokensSection` scoped app password editor, whi
 - **WHEN** it loads its data
 - **THEN** its only request MUST be `GET /apps/openregister/api/v1/tokens/grants`
 - **AND** a failed read MUST show "No app password carries a grant yet." without an error line
-- @e2e exclude {request shape asserted by TokensSection.spec.js with mocked axios}
