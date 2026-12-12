@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Cal un motiu per a la retenció legal",
         "A reason for releasing the legal hold is required": "Cal un motiu per aixecar la retenció legal",
         "objectId or schemaId is required": "Cal objectId o schemaId",
-        "registerId is required for a schema-wide legal hold": "Cal registerId per a una retenció legal de tot l'esquema"
+        "registerId is required for a schema-wide legal hold": "Cal registerId per a una retenció legal de tot l'esquema",
+        "Audit trail entries cannot be deleted": "Les entrades del registre d'auditoria no es poden suprimir",
+        "Audit trail entries cannot be modified": "Les entrades del registre d'auditoria no es poden modificar",
+        "Audit trail not found": "No s'ha trobat el registre d'auditoria",
+        "identifier parameter is required": "Cal el paràmetre identifier",
+        "Invalid register ID. Must be numeric.": "ID de registre no vàlid. Ha de ser numèric.",
+        "Invalid schema ID. Must be numeric.": "ID d'esquema no vàlid. Ha de ser numèric.",
+        "Invalid input. \"uuids\" array is required.": "Entrada no vàlida. Cal la matriu \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Entrada no vàlida. Cal la matriu \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "L'usuari no té permís per escriure objectes en bloc en aquest esquema",
+        "Deleting every object of a schema or register is for administrators.": "Suprimir tots els objectes d'un esquema o registre és per als administradors.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Els desaments en bloc en flux són per als administradors. Envieu el lot sense \"stream\".",
+        "No such bulk job": "No existeix aquesta tasca en bloc",
+        "Object is not deleted": "L'objecte no està suprimit",
+        "User does not have permission to restore this object": "L'usuari no té permís per restaurar aquest objecte",
+        "No object IDs provided": "No s'han proporcionat ID d'objectes"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

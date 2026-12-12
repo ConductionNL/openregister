@@ -3634,7 +3634,22 @@
         "A reason for the legal hold is required": "A reason for the legal hold is required",
         "A reason for releasing the legal hold is required": "A reason for releasing the legal hold is required",
         "objectId or schemaId is required": "objectId or schemaId is required",
-        "registerId is required for a schema-wide legal hold": "registerId is required for a schema-wide legal hold"
+        "registerId is required for a schema-wide legal hold": "registerId is required for a schema-wide legal hold",
+        "Audit trail entries cannot be deleted": "Audit trail entries cannot be deleted",
+        "Audit trail entries cannot be modified": "Audit trail entries cannot be modified",
+        "Audit trail not found": "Audit trail not found",
+        "identifier parameter is required": "identifier parameter is required",
+        "Invalid register ID. Must be numeric.": "Invalid register ID. Must be numeric.",
+        "Invalid schema ID. Must be numeric.": "Invalid schema ID. Must be numeric.",
+        "Invalid input. \"uuids\" array is required.": "Invalid input. \"uuids\" array is required.",
+        "Invalid input. \"objects\" array is required.": "Invalid input. \"objects\" array is required.",
+        "User does not have permission to bulk-write objects on this schema": "User does not have permission to bulk-write objects on this schema",
+        "Deleting every object of a schema or register is for administrators.": "Deleting every object of a schema or register is for administrators.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Streaming bulk saves are for administrators. Send the batch without \"stream\".",
+        "No such bulk job": "No such bulk job",
+        "Object is not deleted": "Object is not deleted",
+        "User does not have permission to restore this object": "User does not have permission to restore this object",
+        "No object IDs provided": "No object IDs provided"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

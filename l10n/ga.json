@@ -3644,7 +3644,22 @@
         "A reason for the legal hold is required": "Teastaíonn cúis leis an gcoinneáil dlí",
         "A reason for releasing the legal hold is required": "Teastaíonn cúis le deireadh a chur leis an gcoinneáil dlí",
         "objectId or schemaId is required": "Tá objectId nó schemaId riachtanach",
-        "registerId is required for a schema-wide legal hold": "Tá registerId riachtanach le haghaidh coinneáil dlí ar an scéimre ar fad"
+        "registerId is required for a schema-wide legal hold": "Tá registerId riachtanach le haghaidh coinneáil dlí ar an scéimre ar fad",
+        "Audit trail entries cannot be deleted": "Ní féidir iontrálacha an rian iniúchta a scriosadh",
+        "Audit trail entries cannot be modified": "Ní féidir iontrálacha an rian iniúchta a athrú",
+        "Audit trail not found": "Níor aimsíodh an rian iniúchta",
+        "identifier parameter is required": "Tá an paraiméadar identifier riachtanach",
+        "Invalid register ID. Must be numeric.": "ID cláir neamhbhailí. Caithfidh sé a bheith uimhriúil.",
+        "Invalid schema ID. Must be numeric.": "ID scéimre neamhbhailí. Caithfidh sé a bheith uimhriúil.",
+        "Invalid input. \"uuids\" array is required.": "Ionchur neamhbhailí. Tá an t-eagar \"uuids\" riachtanach.",
+        "Invalid input. \"objects\" array is required.": "Ionchur neamhbhailí. Tá an t-eagar \"objects\" riachtanach.",
+        "User does not have permission to bulk-write objects on this schema": "Níl cead ag an úsáideoir oibiachtaí a scríobh ar an mórchóir sa scéimre seo",
+        "Deleting every object of a schema or register is for administrators.": "Is do riarthóirí amháin gach oibiacht de scéimre nó clár a scriosadh.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Is do riarthóirí sábhálacha mórchóir sruthaithe. Seol an baisc gan \"stream\".",
+        "No such bulk job": "Níl a leithéid de jab mórchóir ann",
+        "Object is not deleted": "Níl an oibiacht scriosta",
+        "User does not have permission to restore this object": "Níl cead ag an úsáideoir an oibiacht seo a athchóiriú",
+        "No object IDs provided": "Níor tugadh aon ID oibiachta"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

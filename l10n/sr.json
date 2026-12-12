@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "Потребан је разлог за правно задржавање",
         "A reason for releasing the legal hold is required": "Потребан је разлог за укидање правног задржавања",
         "objectId or schemaId is required": "objectId или schemaId је обавезан",
-        "registerId is required for a schema-wide legal hold": "За правно задржавање целе шеме потребан је registerId"
+        "registerId is required for a schema-wide legal hold": "За правно задржавање целе шеме потребан је registerId",
+        "Audit trail entries cannot be deleted": "Уноси ревизорског трага не могу да се бришу",
+        "Audit trail entries cannot be modified": "Уноси ревизорског трага не могу да се мењају",
+        "Audit trail not found": "Ревизорски траг није пронађен",
+        "identifier parameter is required": "Параметар identifier је обавезан",
+        "Invalid register ID. Must be numeric.": "Неважећи ID регистра. Мора бити број.",
+        "Invalid schema ID. Must be numeric.": "Неважећи ID шеме. Мора бити број.",
+        "Invalid input. \"uuids\" array is required.": "Неважећи унос. Потребан је низ \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Неважећи унос. Потребан је низ \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Корисник нема дозволу за масовни упис објеката у ову шему",
+        "Deleting every object of a schema or register is for administrators.": "Брисање свих објеката шеме или регистра је за администраторе.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Масовна чувања у току су за администраторе. Пошаљите пакет без \"stream\".",
+        "No such bulk job": "Нема таквог масовног посла",
+        "Object is not deleted": "Објекат није обрисан",
+        "User does not have permission to restore this object": "Корисник нема дозволу да врати овај објекат",
+        "No object IDs provided": "Нису наведени ID-ови објеката"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

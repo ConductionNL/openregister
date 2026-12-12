@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Потребна е причина за правното задржување",
         "A reason for releasing the legal hold is required": "Потребна е причина за укинување на правното задржување",
         "objectId or schemaId is required": "objectId или schemaId е задолжителен",
-        "registerId is required for a schema-wide legal hold": "За правно задржување на цела шема потребен е registerId"
+        "registerId is required for a schema-wide legal hold": "За правно задржување на цела шема потребен е registerId",
+        "Audit trail entries cannot be deleted": "Записите во ревизорската трага не можат да се бришат",
+        "Audit trail entries cannot be modified": "Записите во ревизорската трага не можат да се менуваат",
+        "Audit trail not found": "Ревизорската трага не е пронајдена",
+        "identifier parameter is required": "Параметарот identifier е задолжителен",
+        "Invalid register ID. Must be numeric.": "Неважечки ID на регистар. Мора да биде број.",
+        "Invalid schema ID. Must be numeric.": "Неважечки ID на шема. Мора да биде број.",
+        "Invalid input. \"uuids\" array is required.": "Неважечки внес. Потребна е низата \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Неважечки внес. Потребна е низата \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Корисникот нема дозвола за масовно запишување објекти во оваа шема",
+        "Deleting every object of a schema or register is for administrators.": "Бришењето на сите објекти од шема или регистар е за администратори.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Масовните зачувувања со проток се за администратори. Испратете го пакетот без \"stream\".",
+        "No such bulk job": "Нема таква масовна задача",
+        "Object is not deleted": "Објектот не е избришан",
+        "User does not have permission to restore this object": "Корисникот нема дозвола да го врати овој објект",
+        "No object IDs provided": "Не се дадени ID на објекти"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "En motivering för det rättsliga kvarhållandet krävs",
         "A reason for releasing the legal hold is required": "En motivering för att häva det rättsliga kvarhållandet krävs",
         "objectId or schemaId is required": "objectId eller schemaId krävs",
-        "registerId is required for a schema-wide legal hold": "registerId krävs för ett rättsligt kvarhållande av hela schemat"
+        "registerId is required for a schema-wide legal hold": "registerId krävs för ett rättsligt kvarhållande av hela schemat",
+        "Audit trail entries cannot be deleted": "Granskningsloggens poster kan inte tas bort",
+        "Audit trail entries cannot be modified": "Granskningsloggens poster kan inte ändras",
+        "Audit trail not found": "Granskningsloggen hittades inte",
+        "identifier parameter is required": "Parametern identifier krävs",
+        "Invalid register ID. Must be numeric.": "Ogiltigt register-ID. Det måste vara numeriskt.",
+        "Invalid schema ID. Must be numeric.": "Ogiltigt schema-ID. Det måste vara numeriskt.",
+        "Invalid input. \"uuids\" array is required.": "Ogiltig indata. Arrayen \"uuids\" krävs.",
+        "Invalid input. \"objects\" array is required.": "Ogiltig indata. Arrayen \"objects\" krävs.",
+        "User does not have permission to bulk-write objects on this schema": "Användaren har inte behörighet att massskriva objekt i detta schema",
+        "Deleting every object of a schema or register is for administrators.": "Att ta bort alla objekt i ett schema eller register är för administratörer.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Strömmade masslagringar är för administratörer. Skicka batchen utan \"stream\".",
+        "No such bulk job": "Inget sådant massjobb",
+        "Object is not deleted": "Objektet är inte borttaget",
+        "User does not have permission to restore this object": "Användaren har inte behörighet att återställa detta objekt",
+        "No object IDs provided": "Inga objekt-ID:n angavs"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

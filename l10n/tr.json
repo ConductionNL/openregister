@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Yasal saklama için bir gerekçe gerekli",
         "A reason for releasing the legal hold is required": "Yasal saklamanın kaldırılması için bir gerekçe gerekli",
         "objectId or schemaId is required": "objectId veya schemaId zorunludur",
-        "registerId is required for a schema-wide legal hold": "Şemanın tamamı için yasal saklamada registerId zorunludur"
+        "registerId is required for a schema-wide legal hold": "Şemanın tamamı için yasal saklamada registerId zorunludur",
+        "Audit trail entries cannot be deleted": "Denetim izi kayıtları silinemez",
+        "Audit trail entries cannot be modified": "Denetim izi kayıtları değiştirilemez",
+        "Audit trail not found": "Denetim izi bulunamadı",
+        "identifier parameter is required": "identifier parametresi zorunludur",
+        "Invalid register ID. Must be numeric.": "Geçersiz kayıt defteri ID'si. Sayısal olmalıdır.",
+        "Invalid schema ID. Must be numeric.": "Geçersiz şema ID'si. Sayısal olmalıdır.",
+        "Invalid input. \"uuids\" array is required.": "Geçersiz girdi. \"uuids\" dizisi zorunludur.",
+        "Invalid input. \"objects\" array is required.": "Geçersiz girdi. \"objects\" dizisi zorunludur.",
+        "User does not have permission to bulk-write objects on this schema": "Kullanıcının bu şemaya toplu nesne yazma izni yok",
+        "Deleting every object of a schema or register is for administrators.": "Bir şemanın veya kayıt defterinin tüm nesnelerini silmek yöneticilere aittir.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Akışlı toplu kayıtlar yöneticilere aittir. Grubu \"stream\" olmadan gönderin.",
+        "No such bulk job": "Böyle bir toplu iş yok",
+        "Object is not deleted": "Nesne silinmemiş",
+        "User does not have permission to restore this object": "Kullanıcının bu nesneyi geri yükleme izni yok",
+        "No object IDs provided": "Nesne ID'si verilmedi"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

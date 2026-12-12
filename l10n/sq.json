@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Kërkohet një arsye për mbajtjen ligjore",
         "A reason for releasing the legal hold is required": "Kërkohet një arsye për heqjen e mbajtjes ligjore",
         "objectId or schemaId is required": "objectId ose schemaId është i detyrueshëm",
-        "registerId is required for a schema-wide legal hold": "registerId është i detyrueshëm për një mbajtje ligjore të gjithë skemës"
+        "registerId is required for a schema-wide legal hold": "registerId është i detyrueshëm për një mbajtje ligjore të gjithë skemës",
+        "Audit trail entries cannot be deleted": "Hyrjet e gjurmës së auditimit nuk mund të fshihen",
+        "Audit trail entries cannot be modified": "Hyrjet e gjurmës së auditimit nuk mund të ndryshohen",
+        "Audit trail not found": "Gjurma e auditimit nuk u gjet",
+        "identifier parameter is required": "Parametri identifier është i detyrueshëm",
+        "Invalid register ID. Must be numeric.": "ID e regjistrit e pavlefshme. Duhet të jetë numër.",
+        "Invalid schema ID. Must be numeric.": "ID e skemës e pavlefshme. Duhet të jetë numër.",
+        "Invalid input. \"uuids\" array is required.": "Hyrje e pavlefshme. Kërkohet vargu \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Hyrje e pavlefshme. Kërkohet vargu \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Përdoruesi nuk ka leje të shkruajë objekte në masë në këtë skemë",
+        "Deleting every object of a schema or register is for administrators.": "Fshirja e të gjitha objekteve të një skeme ose regjistri është për administratorët.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Ruajtjet në masë me rrjedhë janë për administratorët. Dërgoje paketën pa \"stream\".",
+        "No such bulk job": "Nuk ka punë të tillë në masë",
+        "Object is not deleted": "Objekti nuk është fshirë",
+        "User does not have permission to restore this object": "Përdoruesi nuk ka leje ta rikthejë këtë objekt",
+        "No object IDs provided": "Nuk u dhanë ID objektesh"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "È richiesto un motivo per il blocco legale",
         "A reason for releasing the legal hold is required": "È richiesto un motivo per revocare il blocco legale",
         "objectId or schemaId is required": "objectId o schemaId è obbligatorio",
-        "registerId is required for a schema-wide legal hold": "registerId è obbligatorio per un blocco legale su tutto lo schema"
+        "registerId is required for a schema-wide legal hold": "registerId è obbligatorio per un blocco legale su tutto lo schema",
+        "Audit trail entries cannot be deleted": "Le voci dell'audit trail non possono essere eliminate",
+        "Audit trail entries cannot be modified": "Le voci dell'audit trail non possono essere modificate",
+        "Audit trail not found": "Audit trail non trovato",
+        "identifier parameter is required": "Il parametro identifier è obbligatorio",
+        "Invalid register ID. Must be numeric.": "ID registro non valido. Deve essere numerico.",
+        "Invalid schema ID. Must be numeric.": "ID schema non valido. Deve essere numerico.",
+        "Invalid input. \"uuids\" array is required.": "Input non valido. È richiesto l'array \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Input non valido. È richiesto l'array \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "L'utente non ha il permesso di scrivere oggetti in blocco in questo schema",
+        "Deleting every object of a schema or register is for administrators.": "Eliminare tutti gli oggetti di uno schema o registro è riservato agli amministratori.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "I salvataggi in blocco in streaming sono riservati agli amministratori. Invia il lotto senza \"stream\".",
+        "No such bulk job": "Nessun lavoro in blocco di questo tipo",
+        "Object is not deleted": "L'oggetto non è eliminato",
+        "User does not have permission to restore this object": "L'utente non ha il permesso di ripristinare questo oggetto",
+        "No object IDs provided": "Nessun ID oggetto fornito"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

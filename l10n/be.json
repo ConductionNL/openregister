@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Патрэбна прычына юрыдычнага ўтрымання",
         "A reason for releasing the legal hold is required": "Патрэбна прычына зняцця юрыдычнага ўтрымання",
         "objectId or schemaId is required": "Патрэбны objectId або schemaId",
-        "registerId is required for a schema-wide legal hold": "Для юрыдычнага ўтрымання на ўсю схему патрэбны registerId"
+        "registerId is required for a schema-wide legal hold": "Для юрыдычнага ўтрымання на ўсю схему патрэбны registerId",
+        "Audit trail entries cannot be deleted": "Запісы журнала аўдыту нельга выдаляць",
+        "Audit trail entries cannot be modified": "Запісы журнала аўдыту нельга змяняць",
+        "Audit trail not found": "Журнал аўдыту не знойдзены",
+        "identifier parameter is required": "Патрэбны параметр identifier",
+        "Invalid register ID. Must be numeric.": "Няправільны ID рэестра. Ён павінен быць лікам.",
+        "Invalid schema ID. Must be numeric.": "Няправільны ID схемы. Ён павінен быць лікам.",
+        "Invalid input. \"uuids\" array is required.": "Няправільныя даныя. Патрэбны масіў \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Няправільныя даныя. Патрэбны масіў \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Карыстальнік не мае права масава запісваць аб'екты ў гэтай схеме",
+        "Deleting every object of a schema or register is for administrators.": "Выдаляць усе аб'екты схемы або рэестра могуць толькі адміністратары.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Струменевае масавае захаванне толькі для адміністратараў. Адпраўце пакет без \"stream\".",
+        "No such bulk job": "Няма такога масавага задання",
+        "Object is not deleted": "Аб'ект не выдалены",
+        "User does not have permission to restore this object": "Карыстальнік не мае права аднаўляць гэты аб'ект",
+        "No object IDs provided": "ID аб'ектаў не перададзены"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

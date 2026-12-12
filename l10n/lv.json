@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "Juridiskajai aizturēšanai vajadzīgs iemesls",
         "A reason for releasing the legal hold is required": "Juridiskās aizturēšanas atcelšanai vajadzīgs iemesls",
         "objectId or schemaId is required": "objectId vai schemaId ir obligāts",
-        "registerId is required for a schema-wide legal hold": "Visas shēmas juridiskajai aizturēšanai vajadzīgs registerId"
+        "registerId is required for a schema-wide legal hold": "Visas shēmas juridiskajai aizturēšanai vajadzīgs registerId",
+        "Audit trail entries cannot be deleted": "Audita pieraksta ierakstus nevar dzēst",
+        "Audit trail entries cannot be modified": "Audita pieraksta ierakstus nevar mainīt",
+        "Audit trail not found": "Audita pieraksts nav atrasts",
+        "identifier parameter is required": "Parametrs identifier ir obligāts",
+        "Invalid register ID. Must be numeric.": "Nederīgs reģistra ID. Tam jābūt skaitlim.",
+        "Invalid schema ID. Must be numeric.": "Nederīgs shēmas ID. Tam jābūt skaitlim.",
+        "Invalid input. \"uuids\" array is required.": "Nederīga ievade. Vajadzīgs masīvs \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Nederīga ievade. Vajadzīgs masīvs \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Lietotājam nav atļaujas masveidā rakstīt objektus šajā shēmā",
+        "Deleting every object of a schema or register is for administrators.": "Visu shēmas vai reģistra objektu dzēšana ir administratoriem.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Straumētas masveida saglabāšanas ir administratoriem. Sūtiet paketi bez \"stream\".",
+        "No such bulk job": "Šāda masveida darba nav",
+        "Object is not deleted": "Objekts nav dzēsts",
+        "User does not have permission to restore this object": "Lietotājam nav atļaujas atjaunot šo objektu",
+        "No object IDs provided": "Nav norādīti objektu ID"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

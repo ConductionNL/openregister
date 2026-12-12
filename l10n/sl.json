@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Za pravno zadržanje je potreben razlog",
         "A reason for releasing the legal hold is required": "Za odpravo pravnega zadržanja je potreben razlog",
         "objectId or schemaId is required": "objectId ali schemaId je obvezen",
-        "registerId is required for a schema-wide legal hold": "Za pravno zadržanje celotne sheme je potreben registerId"
+        "registerId is required for a schema-wide legal hold": "Za pravno zadržanje celotne sheme je potreben registerId",
+        "Audit trail entries cannot be deleted": "Vnosov revizijske sledi ni mogoče izbrisati",
+        "Audit trail entries cannot be modified": "Vnosov revizijske sledi ni mogoče spremeniti",
+        "Audit trail not found": "Revizijske sledi ni mogoče najti",
+        "identifier parameter is required": "Parameter identifier je obvezen",
+        "Invalid register ID. Must be numeric.": "Neveljaven ID registra. Biti mora število.",
+        "Invalid schema ID. Must be numeric.": "Neveljaven ID sheme. Biti mora število.",
+        "Invalid input. \"uuids\" array is required.": "Neveljaven vnos. Potrebno je polje \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Neveljaven vnos. Potrebno je polje \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Uporabnik nima dovoljenja za množično pisanje objektov v tej shemi",
+        "Deleting every object of a schema or register is for administrators.": "Brisanje vseh objektov sheme ali registra je za skrbnike.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Pretočna množična shranjevanja so za skrbnike. Pošljite paket brez \"stream\".",
+        "No such bulk job": "Takšnega množičnega opravila ni",
+        "Object is not deleted": "Objekt ni izbrisan",
+        "User does not have permission to restore this object": "Uporabnik nima dovoljenja za obnovitev tega objekta",
+        "No object IDs provided": "Navedeni niso bili nobeni ID-ji objektov"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

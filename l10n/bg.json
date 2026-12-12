@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Нужна е причина за правното задържане",
         "A reason for releasing the legal hold is required": "Нужна е причина за отмяната на правното задържане",
         "objectId or schemaId is required": "objectId или schemaId е задължителен",
-        "registerId is required for a schema-wide legal hold": "За правно задържане на цяла схема е нужен registerId"
+        "registerId is required for a schema-wide legal hold": "За правно задържане на цяла схема е нужен registerId",
+        "Audit trail entries cannot be deleted": "Записите в одитния журнал не могат да се изтриват",
+        "Audit trail entries cannot be modified": "Записите в одитния журнал не могат да се променят",
+        "Audit trail not found": "Одитният журнал не е намерен",
+        "identifier parameter is required": "Параметърът identifier е задължителен",
+        "Invalid register ID. Must be numeric.": "Невалиден ID на регистър. Трябва да е число.",
+        "Invalid schema ID. Must be numeric.": "Невалиден ID на схема. Трябва да е число.",
+        "Invalid input. \"uuids\" array is required.": "Невалидни данни. Нужен е масив \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Невалидни данни. Нужен е масив \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Потребителят няма право да записва масово обекти в тази схема",
+        "Deleting every object of a schema or register is for administrators.": "Изтриването на всички обекти на схема или регистър е само за администратори.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Поточното масово записване е само за администратори. Изпратете пакета без \"stream\".",
+        "No such bulk job": "Няма такава масова задача",
+        "Object is not deleted": "Обектът не е изтрит",
+        "User does not have permission to restore this object": "Потребителят няма право да възстанови този обект",
+        "No object IDs provided": "Не са подадени ID на обекти"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

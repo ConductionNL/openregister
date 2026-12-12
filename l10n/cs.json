@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Je potřeba důvod právního pozastavení",
         "A reason for releasing the legal hold is required": "Je potřeba důvod zrušení právního pozastavení",
         "objectId or schemaId is required": "objectId nebo schemaId je povinné",
-        "registerId is required for a schema-wide legal hold": "Pro právní pozastavení celého schématu je potřeba registerId"
+        "registerId is required for a schema-wide legal hold": "Pro právní pozastavení celého schématu je potřeba registerId",
+        "Audit trail entries cannot be deleted": "Záznamy auditní stopy nelze mazat",
+        "Audit trail entries cannot be modified": "Záznamy auditní stopy nelze měnit",
+        "Audit trail not found": "Auditní stopa nebyla nalezena",
+        "identifier parameter is required": "Parametr identifier je povinný",
+        "Invalid register ID. Must be numeric.": "Neplatné ID registru. Musí být číslo.",
+        "Invalid schema ID. Must be numeric.": "Neplatné ID schématu. Musí být číslo.",
+        "Invalid input. \"uuids\" array is required.": "Neplatný vstup. Je potřeba pole \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Neplatný vstup. Je potřeba pole \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Uživatel nemá oprávnění hromadně zapisovat objekty v tomto schématu",
+        "Deleting every object of a schema or register is for administrators.": "Mazání všech objektů schématu nebo registru je pro správce.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Proudové hromadné ukládání je pro správce. Pošlete dávku bez \"stream\".",
+        "No such bulk job": "Taková hromadná úloha neexistuje",
+        "Object is not deleted": "Objekt není smazán",
+        "User does not have permission to restore this object": "Uživatel nemá oprávnění obnovit tento objekt",
+        "No object IDs provided": "Nebyla zadána žádná ID objektů"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "En begrundelse for den juridiske tilbageholdelse er påkrævet",
         "A reason for releasing the legal hold is required": "En begrundelse for at ophæve den juridiske tilbageholdelse er påkrævet",
         "objectId or schemaId is required": "objectId eller schemaId er påkrævet",
-        "registerId is required for a schema-wide legal hold": "registerId er påkrævet for en juridisk tilbageholdelse af hele skemaet"
+        "registerId is required for a schema-wide legal hold": "registerId er påkrævet for en juridisk tilbageholdelse af hele skemaet",
+        "Audit trail entries cannot be deleted": "Revisionsspor kan ikke slettes",
+        "Audit trail entries cannot be modified": "Revisionsspor kan ikke ændres",
+        "Audit trail not found": "Revisionsspor blev ikke fundet",
+        "identifier parameter is required": "Parameteren identifier er påkrævet",
+        "Invalid register ID. Must be numeric.": "Ugyldigt register-ID. Skal være et tal.",
+        "Invalid schema ID. Must be numeric.": "Ugyldigt skema-ID. Skal være et tal.",
+        "Invalid input. \"uuids\" array is required.": "Ugyldigt input. Arrayet \"uuids\" er påkrævet.",
+        "Invalid input. \"objects\" array is required.": "Ugyldigt input. Arrayet \"objects\" er påkrævet.",
+        "User does not have permission to bulk-write objects on this schema": "Brugeren har ikke tilladelse til at masseskrive objekter i dette skema",
+        "Deleting every object of a schema or register is for administrators.": "Sletning af alle objekter i et skema eller register er for administratorer.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Streamede massegemninger er for administratorer. Send batchen uden \"stream\".",
+        "No such bulk job": "Intet sådant massejob",
+        "Object is not deleted": "Objektet er ikke slettet",
+        "User does not have permission to restore this object": "Brugeren har ikke tilladelse til at gendanne dette objekt",
+        "No object IDs provided": "Ingen objekt-ID'er angivet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

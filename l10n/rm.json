@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Ina motivaziun per la retegnida legala è necessaria",
         "A reason for releasing the legal hold is required": "Ina motivaziun per aboli la retegnida legala è necessaria",
         "objectId or schemaId is required": "objectId u schemaId è obligatoric",
-        "registerId is required for a schema-wide legal hold": "registerId è obligatoric per ina retegnida legala da l'entira schema"
+        "registerId is required for a schema-wide legal hold": "registerId è obligatoric per ina retegnida legala da l'entira schema",
+        "Audit trail entries cannot be deleted": "Endataziuns dal protocol da revisiun na pon betg vegnir stizzadas",
+        "Audit trail entries cannot be modified": "Endataziuns dal protocol da revisiun na pon betg vegnir midadas",
+        "Audit trail not found": "Protocol da revisiun betg chattà",
+        "identifier parameter is required": "Il parameter identifier è obligatoric",
+        "Invalid register ID. Must be numeric.": "ID dal register nunvalid. El sto esser numeric.",
+        "Invalid schema ID. Must be numeric.": "ID da la schema nunvalid. El sto esser numeric.",
+        "Invalid input. \"uuids\" array is required.": "Endataziun nunvalida. Il array \"uuids\" è obligatoric.",
+        "Invalid input. \"objects\" array is required.": "Endataziun nunvalida. Il array \"objects\" è obligatoric.",
+        "User does not have permission to bulk-write objects on this schema": "L'utilisader n'ha betg il dretg da scriver objects en massa en questa schema",
+        "Deleting every object of a schema or register is for administrators.": "Stizzar tut ils objects d'ina schema u d'in register è per administraturs.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Memorisaziuns en massa en flux èn per administraturs. Tramette il pachet senza \"stream\".",
+        "No such bulk job": "Nagina incumbensa en massa uschia",
+        "Object is not deleted": "L'object n'è betg stizzà",
+        "User does not have permission to restore this object": "L'utilisader n'ha betg il dretg da restaurar quest object",
+        "No object IDs provided": "Nagins IDs d'objects inditgads"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

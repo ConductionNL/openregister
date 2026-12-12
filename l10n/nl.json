@@ -3915,7 +3915,22 @@
         "A reason for the legal hold is required": "Een reden voor de bewaarplicht is verplicht",
         "A reason for releasing the legal hold is required": "Een reden voor het opheffen van de bewaarplicht is verplicht",
         "objectId or schemaId is required": "objectId of schemaId is verplicht",
-        "registerId is required for a schema-wide legal hold": "registerId is verplicht voor een schemabrede bewaarplicht"
+        "registerId is required for a schema-wide legal hold": "registerId is verplicht voor een schemabrede bewaarplicht",
+        "Audit trail entries cannot be deleted": "Audittrailregels kunnen niet worden verwijderd",
+        "Audit trail entries cannot be modified": "Audittrailregels kunnen niet worden gewijzigd",
+        "Audit trail not found": "Audittrail niet gevonden",
+        "identifier parameter is required": "Parameter identifier is verplicht",
+        "Invalid register ID. Must be numeric.": "Ongeldig register-ID. Het moet een getal zijn.",
+        "Invalid schema ID. Must be numeric.": "Ongeldig schema-ID. Het moet een getal zijn.",
+        "Invalid input. \"uuids\" array is required.": "Ongeldige invoer. De lijst \"uuids\" is verplicht.",
+        "Invalid input. \"objects\" array is required.": "Ongeldige invoer. De lijst \"objects\" is verplicht.",
+        "User does not have permission to bulk-write objects on this schema": "Gebruiker mag in dit schema geen objecten in bulk schrijven",
+        "Deleting every object of a schema or register is for administrators.": "Alle objecten van een schema of register verwijderen is voor beheerders.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Bulkopslag als stream is voor beheerders. Stuur de batch zonder \"stream\".",
+        "No such bulk job": "Geen bulktaak met dit kenmerk",
+        "Object is not deleted": "Object is niet verwijderd",
+        "User does not have permission to restore this object": "Gebruiker mag dit object niet herstellen",
+        "No object IDs provided": "Geen object-ID's opgegeven"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

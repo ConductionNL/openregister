@@ -3641,7 +3641,22 @@
         "A reason for the legal hold is required": "Требуется причина юридического удержания",
         "A reason for releasing the legal hold is required": "Требуется причина снятия юридического удержания",
         "objectId or schemaId is required": "Требуется objectId или schemaId",
-        "registerId is required for a schema-wide legal hold": "Для юридического удержания всей схемы требуется registerId"
+        "registerId is required for a schema-wide legal hold": "Для юридического удержания всей схемы требуется registerId",
+        "Audit trail entries cannot be deleted": "Записи журнала аудита нельзя удалять",
+        "Audit trail entries cannot be modified": "Записи журнала аудита нельзя изменять",
+        "Audit trail not found": "Журнал аудита не найден",
+        "identifier parameter is required": "Требуется параметр identifier",
+        "Invalid register ID. Must be numeric.": "Неверный ID реестра. Он должен быть числом.",
+        "Invalid schema ID. Must be numeric.": "Неверный ID схемы. Он должен быть числом.",
+        "Invalid input. \"uuids\" array is required.": "Неверные данные. Требуется массив \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Неверные данные. Требуется массив \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "У пользователя нет права массово записывать объекты в этой схеме",
+        "Deleting every object of a schema or register is for administrators.": "Удалять все объекты схемы или реестра могут только администраторы.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Потоковое массовое сохранение только для администраторов. Отправьте пакет без \"stream\".",
+        "No such bulk job": "Нет такого массового задания",
+        "Object is not deleted": "Объект не удалён",
+        "User does not have permission to restore this object": "У пользователя нет права восстанавливать этот объект",
+        "No object IDs provided": "ID объектов не переданы"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

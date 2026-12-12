@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "Potreban je razlog za pravno zadržavanje",
         "A reason for releasing the legal hold is required": "Potreban je razlog za ukidanje pravnog zadržavanja",
         "objectId or schemaId is required": "objectId ili schemaId je obavezan",
-        "registerId is required for a schema-wide legal hold": "Za pravno zadržavanje cijele sheme potreban je registerId"
+        "registerId is required for a schema-wide legal hold": "Za pravno zadržavanje cijele sheme potreban je registerId",
+        "Audit trail entries cannot be deleted": "Unosi revizijskog traga ne mogu se brisati",
+        "Audit trail entries cannot be modified": "Unosi revizijskog traga ne mogu se mijenjati",
+        "Audit trail not found": "Revizijski trag nije pronađen",
+        "identifier parameter is required": "Parametar identifier je obavezan",
+        "Invalid register ID. Must be numeric.": "Nevažeći ID registra. Mora biti broj.",
+        "Invalid schema ID. Must be numeric.": "Nevažeći ID sheme. Mora biti broj.",
+        "Invalid input. \"uuids\" array is required.": "Nevažeći unos. Potrebno je polje \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Nevažeći unos. Potrebno je polje \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Korisnik nema dopuštenje za skupni upis objekata u ovu shemu",
+        "Deleting every object of a schema or register is for administrators.": "Brisanje svih objekata sheme ili registra je za administratore.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Skupna spremanja u toku su za administratore. Pošaljite paket bez \"stream\".",
+        "No such bulk job": "Nema takvog skupnog posla",
+        "Object is not deleted": "Objekt nije obrisan",
+        "User does not have permission to restore this object": "Korisnik nema dopuštenje vratiti ovaj objekt",
+        "No object IDs provided": "Nisu navedeni ID-jevi objekata"
     },
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;",
     "plurals": {

@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "Απαιτείται αιτιολογία για τη νομική δέσμευση",
         "A reason for releasing the legal hold is required": "Απαιτείται αιτιολογία για την άρση της νομικής δέσμευσης",
         "objectId or schemaId is required": "Απαιτείται objectId ή schemaId",
-        "registerId is required for a schema-wide legal hold": "Για νομική δέσμευση σε όλο το σχήμα απαιτείται registerId"
+        "registerId is required for a schema-wide legal hold": "Για νομική δέσμευση σε όλο το σχήμα απαιτείται registerId",
+        "Audit trail entries cannot be deleted": "Οι εγγραφές του ιχνολογίου ελέγχου δεν μπορούν να διαγραφούν",
+        "Audit trail entries cannot be modified": "Οι εγγραφές του ιχνολογίου ελέγχου δεν μπορούν να τροποποιηθούν",
+        "Audit trail not found": "Το ιχνολόγιο ελέγχου δεν βρέθηκε",
+        "identifier parameter is required": "Απαιτείται η παράμετρος identifier",
+        "Invalid register ID. Must be numeric.": "Μη έγκυρο ID μητρώου. Πρέπει να είναι αριθμός.",
+        "Invalid schema ID. Must be numeric.": "Μη έγκυρο ID σχήματος. Πρέπει να είναι αριθμός.",
+        "Invalid input. \"uuids\" array is required.": "Μη έγκυρη είσοδος. Απαιτείται ο πίνακας \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Μη έγκυρη είσοδος. Απαιτείται ο πίνακας \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Ο χρήστης δεν έχει δικαίωμα μαζικής εγγραφής αντικειμένων σε αυτό το σχήμα",
+        "Deleting every object of a schema or register is for administrators.": "Η διαγραφή όλων των αντικειμένων ενός σχήματος ή μητρώου είναι για διαχειριστές.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Οι μαζικές αποθηκεύσεις με ροή είναι για διαχειριστές. Στείλτε τη δέσμη χωρίς \"stream\".",
+        "No such bulk job": "Δεν υπάρχει τέτοια μαζική εργασία",
+        "Object is not deleted": "Το αντικείμενο δεν έχει διαγραφεί",
+        "User does not have permission to restore this object": "Ο χρήστης δεν έχει δικαίωμα επαναφοράς αυτού του αντικειμένου",
+        "No object IDs provided": "Δεν δόθηκαν ID αντικειμένων"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

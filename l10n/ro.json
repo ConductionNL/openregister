@@ -3638,7 +3638,22 @@
         "A reason for the legal hold is required": "Este necesar un motiv pentru reținerea legală",
         "A reason for releasing the legal hold is required": "Este necesar un motiv pentru ridicarea reținerii legale",
         "objectId or schemaId is required": "objectId sau schemaId este obligatoriu",
-        "registerId is required for a schema-wide legal hold": "registerId este obligatoriu pentru o reținere legală pe toată schema"
+        "registerId is required for a schema-wide legal hold": "registerId este obligatoriu pentru o reținere legală pe toată schema",
+        "Audit trail entries cannot be deleted": "Intrările din jurnalul de audit nu pot fi șterse",
+        "Audit trail entries cannot be modified": "Intrările din jurnalul de audit nu pot fi modificate",
+        "Audit trail not found": "Jurnalul de audit nu a fost găsit",
+        "identifier parameter is required": "Parametrul identifier este obligatoriu",
+        "Invalid register ID. Must be numeric.": "ID de registru nevalid. Trebuie să fie numeric.",
+        "Invalid schema ID. Must be numeric.": "ID de schemă nevalid. Trebuie să fie numeric.",
+        "Invalid input. \"uuids\" array is required.": "Date nevalide. Este necesar tabloul \"uuids\".",
+        "Invalid input. \"objects\" array is required.": "Date nevalide. Este necesar tabloul \"objects\".",
+        "User does not have permission to bulk-write objects on this schema": "Utilizatorul nu are permisiunea de a scrie obiecte în masă în această schemă",
+        "Deleting every object of a schema or register is for administrators.": "Ștergerea tuturor obiectelor unei scheme sau ale unui registru este pentru administratori.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Salvările în masă prin flux sunt pentru administratori. Trimite lotul fără \"stream\".",
+        "No such bulk job": "Nu există o astfel de sarcină în masă",
+        "Object is not deleted": "Obiectul nu este șters",
+        "User does not have permission to restore this object": "Utilizatorul nu are permisiunea de a restaura acest obiect",
+        "No object IDs provided": "Nu au fost furnizate ID-uri de obiecte"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

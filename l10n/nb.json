@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "En begrunnelse for den rettslige tilbakeholdelsen kreves",
         "A reason for releasing the legal hold is required": "En begrunnelse for å oppheve den rettslige tilbakeholdelsen kreves",
         "objectId or schemaId is required": "objectId eller schemaId kreves",
-        "registerId is required for a schema-wide legal hold": "registerId kreves for en rettslig tilbakeholdelse av hele skjemaet"
+        "registerId is required for a schema-wide legal hold": "registerId kreves for en rettslig tilbakeholdelse av hele skjemaet",
+        "Audit trail entries cannot be deleted": "Revisjonsspor kan ikke slettes",
+        "Audit trail entries cannot be modified": "Revisjonsspor kan ikke endres",
+        "Audit trail not found": "Revisjonsspor ble ikke funnet",
+        "identifier parameter is required": "Parameteren identifier er påkrevd",
+        "Invalid register ID. Must be numeric.": "Ugyldig register-ID. Må være et tall.",
+        "Invalid schema ID. Must be numeric.": "Ugyldig skjema-ID. Må være et tall.",
+        "Invalid input. \"uuids\" array is required.": "Ugyldig inndata. Tabellen \"uuids\" er påkrevd.",
+        "Invalid input. \"objects\" array is required.": "Ugyldig inndata. Tabellen \"objects\" er påkrevd.",
+        "User does not have permission to bulk-write objects on this schema": "Brukeren har ikke tillatelse til å masseskrive objekter i dette skjemaet",
+        "Deleting every object of a schema or register is for administrators.": "Sletting av alle objekter i et skjema eller register er for administratorer.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "Strømmede masselagringer er for administratorer. Send partiet uten \"stream\".",
+        "No such bulk job": "Ingen slik massejobb",
+        "Object is not deleted": "Objektet er ikke slettet",
+        "User does not have permission to restore this object": "Brukeren har ikke tillatelse til å gjenopprette dette objektet",
+        "No object IDs provided": "Ingen objekt-ID-er oppgitt"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

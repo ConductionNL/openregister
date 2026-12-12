@@ -3635,7 +3635,22 @@
         "A reason for the legal hold is required": "A jogi visszatartáshoz indoklás szükséges",
         "A reason for releasing the legal hold is required": "A jogi visszatartás feloldásához indoklás szükséges",
         "objectId or schemaId is required": "objectId vagy schemaId megadása kötelező",
-        "registerId is required for a schema-wide legal hold": "Az egész sémára kiterjedő jogi visszatartáshoz registerId szükséges"
+        "registerId is required for a schema-wide legal hold": "Az egész sémára kiterjedő jogi visszatartáshoz registerId szükséges",
+        "Audit trail entries cannot be deleted": "A naplóbejegyzések nem törölhetők",
+        "Audit trail entries cannot be modified": "A naplóbejegyzések nem módosíthatók",
+        "Audit trail not found": "A napló nem található",
+        "identifier parameter is required": "Az identifier paraméter kötelező",
+        "Invalid register ID. Must be numeric.": "Érvénytelen nyilvántartás-azonosító. Számnak kell lennie.",
+        "Invalid schema ID. Must be numeric.": "Érvénytelen sémaazonosító. Számnak kell lennie.",
+        "Invalid input. \"uuids\" array is required.": "Érvénytelen bemenet. A \"uuids\" tömb kötelező.",
+        "Invalid input. \"objects\" array is required.": "Érvénytelen bemenet. Az \"objects\" tömb kötelező.",
+        "User does not have permission to bulk-write objects on this schema": "A felhasználó nem írhat tömegesen objektumokat ebbe a sémába",
+        "Deleting every object of a schema or register is for administrators.": "Egy séma vagy nyilvántartás összes objektumának törlése a rendszergazdák dolga.",
+        "Streaming bulk saves are for administrators. Send the batch without \"stream\".": "A folyamatos tömeges mentés a rendszergazdáké. Küldd a köteget \"stream\" nélkül.",
+        "No such bulk job": "Nincs ilyen tömeges feladat",
+        "Object is not deleted": "Az objektum nincs törölve",
+        "User does not have permission to restore this object": "A felhasználó nem állíthatja vissza ezt az objektumot",
+        "No object IDs provided": "Nincsenek megadva objektumazonosítók"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
