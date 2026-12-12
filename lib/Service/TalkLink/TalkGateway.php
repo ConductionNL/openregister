@@ -47,6 +47,13 @@ final class TalkGateway {
 	private const REQUIRED_APP = 'spreed';
 
 	/**
+	 * Talk's owner participant type (OCA\Talk\Participant::OWNER).
+	 *
+	 * @var int
+	 */
+	private const TALK_OWNER = 1;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Container for late-bound Talk classes.
@@ -162,10 +169,12 @@ final class TalkGateway {
 	}//end descriptionRoomService()
 
 	/**
-	 * Invite a user into a room so it appears in their Talk UI, best-effort.
+	 * Add the creator of a room as its owner, best-effort.
 	 *
-	 * The owner is implicitly a participant in many Talk versions, so a
-	 * failure here is non-fatal.
+	 * Talk adds an actor without a participant type as a plain user, who may
+	 * not invite others, so the creator is added with Talk's owner type. The
+	 * owner is implicitly a participant in many Talk versions, so a failure
+	 * here is non-fatal.
 	 *
 	 * @param object $room    The Talk room.
 	 * @param string $userUid The user to add.
@@ -178,7 +187,7 @@ final class TalkGateway {
 		try {
 			$participantService = $this->participantService();
 			if ($participantService !== null && method_exists($participantService, 'addUsers') === true) {
-				$participantService->addUsers($room, [['actorType' => 'users', 'actorId' => $userUid]]);
+				$participantService->addUsers($room, [['actorType' => 'users', 'actorId' => $userUid, 'participantType' => self::TALK_OWNER]]);
 			}
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('Failed to add owner as Talk participant: ' . $e->getMessage());
