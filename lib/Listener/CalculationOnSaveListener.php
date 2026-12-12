@@ -166,12 +166,18 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function applyAll(CalculationSaveRun $run, array $calcs): void {
-		foreach ($calcs as $name => $spec) {
-			$calc = new CalculationApplyRun();
-			$calc->pass = $run;
-			$calc->name = (string)$name;
-			$calc->expression = ($spec['expression'] ?? null);
-			$this->applyOne(calc: $calc, spec: $spec);
+		// One batch per save: the rule summaries of every calculation are read together.
+		$this->ruleRuns->beginBatch();
+		try {
+			foreach ($calcs as $name => $spec) {
+				$calc = new CalculationApplyRun();
+				$calc->pass = $run;
+				$calc->name = (string)$name;
+				$calc->expression = ($spec['expression'] ?? null);
+				$this->applyOne(calc: $calc, spec: $spec);
+			}
+		} finally {
+			$this->ruleRuns->endBatch();
 		}
 
 		$data = $this->engine->payloadBuilder->stripSyntheticKeys(data: $run->payload());

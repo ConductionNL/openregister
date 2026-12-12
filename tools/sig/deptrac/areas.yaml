@@ -348,6 +348,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/HiddenObjectAnswer[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/JsonLinesScan[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/LazyObjectTransfer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LinkJourneyGate[.]php$'
@@ -722,6 +724,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/FieldComparison[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/FieldOrder[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/FolderRecord[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/IdentifierFilterLift[.]php$'
@@ -880,7 +884,13 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicStatisticsInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableAlreadyExists[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTableAlterer[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableBuildLock[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableBusyException[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableColumnReader[.]php$'
         - type: directory
