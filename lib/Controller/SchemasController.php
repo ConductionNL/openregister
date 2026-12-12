@@ -67,13 +67,7 @@ use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
-use OCA\OpenRegister\Service\Calculation\CalculationDeclarationException;
-use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
 use OCA\OpenRegister\Service\Hinge\ListPresentationResolverInterface;
-use OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException;
-use OCA\OpenRegister\Service\Decision\ReviewDeclarationException;
-use OCA\OpenRegister\Service\Relation\RelationDeclarationException;
-use OCA\OpenRegister\Service\Rules\DependentValueDeclarationException;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
@@ -151,17 +145,14 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	/**
 	 * The exceptions that answer 422 with the errors of the declaration.
 	 *
+	 * Every area's declaration exception carries the Core refusal marker, so the
+	 * marker covers them; the two listed by class do not carry it.
+	 *
 	 * @var array<int, class-string>
 	 */
 	private const DECLARATION_REFUSALS = [
 		UniqueHintException::class,
 		PropertyVocabularyException::class,
-		ReversibilityDeclarationException::class,
-		ReviewDeclarationException::class,
-		RelationDeclarationException::class,
-		CalculationDeclarationException::class,
-		ConsentDeclarationException::class,
-		DependentValueDeclarationException::class,
 		DeclarationRefusalInterface::class,
 	];
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;

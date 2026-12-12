@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use Psr\Log\LoggerInterface;
 use stdClass;
 use Throwable;

@@ -24,7 +24,7 @@ OpenRegister SHALL have no login page and no identity provider integration of it
 
 ### Requirement: Accounts and groups come from Nextcloud user backends (REQ-PPC-002)
 
-OpenRegister SHALL read users through `OCP\IUserManager` and groups through `OCP\IGroupManager`, and SHALL NOT keep a user list or password store of its own. The `POST /api/user/login` route SHALL verify credentials through `IUserManager::checkPassword()`, so an account served by LDAP, Active Directory or another user backend signs in the same way as a local account.
+OpenRegister SHALL read users through `OCP\IUserManager` and groups through `OCP\IGroupManager`, and SHALL NOT keep a user list or password store of its own. OpenRegister SHALL serve no password login route of its own: every sign-in goes through Nextcloud, so an account served by LDAP, Active Directory or another user backend signs in the same way as a local account.
 
 #### Scenario: An LDAP account is used in an authorisation rule
 - **GIVEN** a group `vergunningen` served by the LDAP backend and a schema with `read: ["vergunningen"]`
@@ -32,11 +32,11 @@ OpenRegister SHALL read users through `OCP\IUserManager` and groups through `OCP
 - **THEN** the objects are returned
 - @e2e exclude {needs an LDAP server in the stack; group resolution through IGroupManager is covered by the RBAC unit tests}
 
-#### Scenario: The login route checks the password through Nextcloud
-- **GIVEN** a user whose account lives in a user backend other than the database
-- **WHEN** the user calls `POST /api/user/login` with valid credentials
-- **THEN** the credentials are checked by `IUserManager::checkPassword()` and the call succeeds
-- @e2e exclude {asserted by UserControllerTest with a mocked IUserManager in task 2.3}
+#### Scenario: OpenRegister serves no password login route
+- **GIVEN** the app's route table
+- **WHEN** it is searched for `/api/user/login`, `/api/user/logout` or `/api/user/me`
+- **THEN** none is found, unversioned or under `/api/v1/`
+- @e2e exclude {asserted by RemovedUserRoutesTest against appinfo/routes.php}
 
 ### Requirement: Sessions are Nextcloud sessions (REQ-PPC-003)
 
@@ -57,21 +57,6 @@ OpenRegister SHALL accept whichever sign-in method Nextcloud completed, includin
 - **WHEN** the user opens OpenRegister after signing in
 - **THEN** OpenRegister loads without a further prompt
 - @e2e exclude {needs a virtual authenticator; covered by the route posture test in task 2.1}
-
-#### Scenario: The login route meets a user with two-factor enabled
-- **GIVEN** a user with a second factor enabled
-- **WHEN** the user calls `POST /api/user/login` with only a valid password
-- **THEN** no signed-in session is created
-- **AND** the response is the same throttled 401 `Invalid username or password` as for a wrong password, so it does not confirm the password
-- **AND** the refusal is recorded as a failed login attempt with reason `second_factor_required`
-- @e2e exclude {asserted by UserControllerTest in task 2.3}
-
-#### Scenario: The login route meets a user the instance requires two-factor for
-- **GIVEN** `twofactor_enforced` is on (the string `'true'` or a boolean `true`) and the user is in an enforced group, or no enforced groups are listed and the user is in no excluded group
-- **AND** the user has no second factor set up yet
-- **WHEN** the user calls `POST /api/user/login` with only a valid password
-- **THEN** no signed-in session is created and the response is the same as for a wrong password
-- @e2e exclude {asserted by UserControllerTest and LoginSecondFactorGateTest}
 
 ### Requirement: Administrator rights pass Nextcloud's admin network check (REQ-PPC-005)
 

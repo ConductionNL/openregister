@@ -22,7 +22,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
@@ -50,6 +50,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
@@ -219,7 +221,7 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 			reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
 			references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
 			views: $this->views,
-			watchers: $this->createMock(WatcherMapperInterface::class),
+			follows: $this->createMock(ObjectFollowsInterface::class),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);
@@ -290,6 +292,15 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 
 		$this->assertFalse($this->section()->restore(userId: 'carol', row: $row));
 	}//end testARowNamingAMissingRegisterIsNotRestored()
+
+	/**
+	 * A view whose register reference is not a slug (a nested value) is not restored; nothing is created for it.
+	 */
+	public function testARowWhoseReferenceIsNotASlugIsNotRestored(): void {
+		$this->views->expects($this->never())->method('insert');
+
+		$this->assertFalse($this->section()->restore(userId: 'carol', row: ['name' => 'Los', 'query' => ['registers' => [['slug' => 'zaken']]]]));
+	}//end testARowWhoseReferenceIsNotASlugIsNotRestored()
 
 	/**
 	 * A view the store refuses is reported as not restored.

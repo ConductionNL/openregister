@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
@@ -73,6 +74,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Files\Service\NoteService
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
+ * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  */
 class FilesRegistrarTest extends TestCase
 {
@@ -89,6 +91,13 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertCount(48, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
+
+        // FileService's own contracts follow, from the Files map next to the service.
+        foreach (FilesServiceBindings::BINDINGS as $contract => $service) {
+            $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
+            $expected[] = ['alias' => $contract, 'target' => $service];
+        }
+
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 

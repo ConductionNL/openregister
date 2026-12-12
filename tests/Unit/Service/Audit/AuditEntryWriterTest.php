@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class AuditEntryWriterTest extends TestCase {
 
@@ -197,4 +199,55 @@ class AuditEntryWriterTest extends TestCase {
 		$this->assertNull($rows[1]->getRegister());
 		$this->assertSame(24, $rows[1]->getSchema());
 	}//end testAPlacedEntryIsFiledUnderItsRegisterAndSchema()
+
+	/**
+	 * An object line is on the object, by the user, now, given the object's retention expiry before it is inserted.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectLineIsOnTheObjectWithItsRetentionExpiry(): void {
+		$object = new ObjectEntity();
+		$object->setId(31);
+		$object->setUuid('app-uuid');
+		$object->setRegister('4');
+		$object->setSchema('9');
+
+		$calls  = [];
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->expects($this->once())->method('applyRetentionExpiry')->with($this->isInstanceOf(AuditTrail::class), $this->identicalTo($object))
+			->willReturnCallback(
+				function (AuditTrail $row) use (&$calls): AuditTrail {
+					$calls[] = 'retention';
+					return $row;
+				}
+			);
+		$written = [];
+		$mapper->expects($this->once())->method('insert')->willReturnCallback(
+			function (AuditTrail $row) use (&$calls, &$written): AuditTrail {
+				$calls[]   = 'insert';
+				$written[] = $row;
+				return $row;
+			}
+		);
+
+		(new AuditEntryWriter(mapper: $mapper))->recordObjectLine(
+			object: $object,
+			action: 'schedule.run_as_changed',
+			user: 'anna',
+			changed: ['schedule' => 'nightly', 'from' => 'bert', 'to' => 'anna']
+		);
+
+		$this->assertSame(['retention', 'insert'], $calls);
+		$this->assertCount(1, $written);
+		$row = $written[0];
+		$this->assertSame('schedule.run_as_changed', $row->getAction());
+		$this->assertSame('anna', $row->getUser());
+		$this->assertSame(31, $row->getObject());
+		$this->assertSame('app-uuid', $row->getObjectUuid());
+		$this->assertSame(4, $row->getRegister());
+		$this->assertSame(9, $row->getSchema());
+		$this->assertSame(['schedule' => 'nightly', 'from' => 'bert', 'to' => 'anna'], $row->getChanged());
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', (string)$row->getUuid());
+		$this->assertNotNull($row->getCreated());
+	}//end testAnObjectLineIsOnTheObjectWithItsRetentionExpiry()
 }//end class

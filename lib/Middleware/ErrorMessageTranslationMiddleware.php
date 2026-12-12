@@ -149,6 +149,12 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The base holds two tables named "%s".',
 		'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.',
 		'Required when %s',
+		'Register or schema not found: %s',
+		'Invalid method; expected one of: %s',
+		'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
+		'Upload refused: archive member "%s" could not be scanned (%s)',
+		'Upload refused: malware found in "%s" (%s)',
+		'No %s token provided',
 	];
 
 	/**

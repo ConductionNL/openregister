@@ -27,11 +27,13 @@
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\LeafScriptListener;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCP\App\IAppManager;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -81,15 +83,30 @@ class LeafScriptListenerTest extends TestCase {
 	}
 
 	/**
+	 * The real leaf registry over an app manager, with only its collected descriptors stubbed.
+	 *
+	 * @param IAppManager      $apps        The app manager the registry's bundle check reads.
+	 * @param LeafDescriptor[] $descriptors The descriptors it collected.
+	 *
+	 * @return LeafRegistry&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function registryOver(IAppManager $apps, array $descriptors): LeafRegistry {
+		$registry = $this->getMockBuilder(LeafRegistry::class)
+			->setConstructorArgs([$this->createMock(IEventDispatcher::class), $this->createMock(IntegrationRegistry::class), $apps, $this->createMock(LoggerInterface::class)])
+			->onlyMethods(['getDescriptors'])
+			->getMock();
+		$registry->method('getDescriptors')->willReturn($descriptors);
+
+		return $registry;
+	}
+
+	/**
 	 * @param LeafDescriptor[] $descriptors Leaves the registry returns.
 	 * @param string[]         $enabled     Apps reported enabled.
 	 *
 	 * @return LeafScriptListener The listener under test.
 	 */
 	private function listener(array $descriptors, array $enabled): LeafScriptListener {
-		$registry = $this->createMock(LeafRegistry::class);
-		$registry->method('getDescriptors')->willReturn($descriptors);
-
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')
 			->willReturnCallback(fn (string $app): bool => in_array($app, $enabled, true));
@@ -104,7 +121,7 @@ class LeafScriptListenerTest extends TestCase {
 			});
 
 		return new LeafScriptListener(
-			$registry,
+			$this->registryOver(apps: $appManager, descriptors: $descriptors),
 			$appManager,
 			$this->createMock(IRequest::class),
 			$this->createMock(LoggerInterface::class)

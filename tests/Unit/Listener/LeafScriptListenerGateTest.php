@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\LeafScriptListener;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\LeafAvailability;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCA\OpenRegister\Service\Integration\LeafIdentity;
@@ -18,6 +19,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -79,7 +81,7 @@ class LeafScriptListenerGateTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$registry = $this->createMock(LeafRegistry::class);
-		$registry->expects($this->never())->method('getDescriptors');
+		$registry->expects($this->never())->method('renderSurfaceApps');
 		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($consulted === true ? $this->once() : $this->never())->method('getAppPath')
 			->with('procest')->willThrowException(new RuntimeException('no path'));
@@ -131,15 +133,12 @@ class LeafScriptListenerGateTest extends TestCase {
 		$root = sys_get_temp_dir() . '/or-leafgate-' . bin2hex(random_bytes(4));
 		mkdir($root . '/procest/lib/Settings', 0777, true);
 		file_put_contents($root . '/procest/lib/Settings/procest_register.json', '{}');
-		$registry = $this->createMock(LeafRegistry::class);
-		$registry->method('getDescriptors')->willReturn(
-			[
-				new LeafDescriptor(identity: new LeafIdentity(id: 'a', label: 'a', icon: 'X'), kinds: ['data-provider'], availability: new LeafAvailability(requiredApp: 'pipelinq')),
-				new LeafDescriptor(identity: new LeafIdentity(id: 'b', label: 'b', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: null)),
-				new LeafDescriptor(identity: new LeafIdentity(id: 'c', label: 'c', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: 'procest')),
-				new LeafDescriptor(identity: new LeafIdentity(id: 'd', label: 'd', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: 'zaakafhandel')),
-			]
-		);
+		$descriptors = [
+			new LeafDescriptor(identity: new LeafIdentity(id: 'a', label: 'a', icon: 'X'), kinds: ['data-provider'], availability: new LeafAvailability(requiredApp: 'pipelinq')),
+			new LeafDescriptor(identity: new LeafIdentity(id: 'b', label: 'b', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: null)),
+			new LeafDescriptor(identity: new LeafIdentity(id: 'c', label: 'c', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: 'procest')),
+			new LeafDescriptor(identity: new LeafIdentity(id: 'd', label: 'd', icon: 'X'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], availability: new LeafAvailability(requiredApp: 'zaakafhandel')),
+		];
 		$asked = [];
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturnCallback(
@@ -158,6 +157,11 @@ class LeafScriptListenerGateTest extends TestCase {
 				return false;
 			}
 		);
+		$registry = $this->getMockBuilder(LeafRegistry::class)
+			->setConstructorArgs([$this->createMock(IEventDispatcher::class), $this->createMock(IntegrationRegistry::class), $apps, $this->createMock(LoggerInterface::class)])
+			->onlyMethods(['getDescriptors'])
+			->getMock();
+		$registry->method('getDescriptors')->willReturn($descriptors);
 		$listener = new LeafScriptListener($registry, $apps, $this->createMock(IRequest::class), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame([], $listener->leafAppsFor(''));

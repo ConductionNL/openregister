@@ -386,9 +386,6 @@
 	"OCP\\Comments\\CommentsEntityEvent": [
 		"OCA\\OpenRegister\\Listener\\CommentsEntityListener"
 	],
-	"OCP\\ContextChat\\Events\\ContentProviderRegisterEvent": [
-		"OCA\\OpenRegister\\ContextChat\\ContentProviderRegistrationListener"
-	],
 	"OCP\\Files\\Events\\Node\\BeforeNodeCreatedEvent": [
 		"OCA\\OpenRegister\\Listener\\FrozenNodeWriteListener"
 	],

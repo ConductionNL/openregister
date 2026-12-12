@@ -69,7 +69,7 @@ import Refresh from 'vue-material-design-icons/Refresh.vue'
 
 /**
  * Reusable settings section wrapper component that provides consistent layout and functionality
- * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi, SoftwareCatalog).
+ * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi).
  *
  * Features:
  * - Consistent action menu positioning (top-right, aligned with title)

@@ -3,8 +3,8 @@
 /**
  * Golden record of the AuditTrailMapper read path: the queries it builds, what it groups, which activity it tags.
  *
- * Pins the exact queries and results of findByActor(), getProcessingActivities()
- * and countByPurpose(), the precedence and fall-through of the AVG processing
+ * Pins the exact queries and results of getProcessingActivities() and
+ * countByPurpose(), the precedence and fall-through of the AVG processing
  * activity a row is tagged with (override, then schema, then register; with
  * every lookup that refuses or misses, and the RBAC/multitenancy flags each
  * lookup is made with), and the version handling and refusal of revertObject().
@@ -32,8 +32,6 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ActionWindow;
-use OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -56,8 +54,6 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionWindow
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
@@ -90,18 +86,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	 */
 	public function testOutcomesMatchGolden(): void {
 		$actual = [];
-		foreach (self::actorCases() as $name => $args) {
-			$actual['actor: ' . $name] = $this->recorded(
-				rows: [[['id' => 1, 'uuid' => 'a-1', 'user' => 'alice']], [['total_count' => '7']]],
-				call: fn (AuditTrailMapper $m): mixed => $this->summary(result: $m->findActorTrail(new ActorTrailQuery($args[0], $args[1] ?? 25, $args[2] ?? 0, new ActionWindow($args[3] ?? null, $args[4] ?? null, $args[5] ?? null))))
-			);
-		}
-
-		$actual['actor: no count row'] = $this->recorded(
-			rows: [[], []],
-			call: fn (AuditTrailMapper $m): mixed => $this->summary(result: $m->findActorTrail(new ActorTrailQuery('alice')))
-		);
-
 		foreach (self::activityRowCases() as $name => $rows) {
 			foreach ([null, 'org-1'] as $organisation) {
 				$actual['activities: ' . $name . ' / ' . var_export($organisation, true)] = $this->recorded(
@@ -153,23 +137,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	public function keep(string $call): void {
 		$this->calls[] = $call;
 	}//end keep()
-
-	/**
-	 * Argument sets for findByActor().
-	 *
-	 * @return array<string, array<int, mixed>>
-	 */
-	private static function actorCases(): array {
-		return [
-			'user only' => ['alice'],
-			'paged' => ['alice', 10, 30],
-			'action' => ['alice', 25, 0, 'update'],
-			'empty strings' => ['alice', 25, 0, '', '', ''],
-			'from' => ['bob', 25, 0, null, '2026-01-01'],
-			'to' => ['bob', 25, 0, null, null, '2026-02-01'],
-			'all' => ['bob', 5, 5, 'read', '2026-01-01', '2026-02-01'],
-		];
-	}//end actorCases()
 
 	/**
 	 * Row sets for getProcessingActivities().
@@ -261,17 +228,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 
 		return ['result' => $result, 'queries' => $this->queryLog];
 	}//end recorded()
-
-	/**
-	 * The ids and total of a findByActor() answer.
-	 *
-	 * @param array{results: array, total: int} $result The answer.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function summary(array $result): array {
-		return ['ids' => array_map(static fn ($trail) => $trail->getId(), $result['results']), 'total' => $result['total']];
-	}//end summary()
 
 	/**
 	 * The activity uuid a row for the case's object is tagged with, and the calls made.

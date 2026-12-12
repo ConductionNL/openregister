@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals
  * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
  * @covers \OCA\OpenRegister\Db\Flow

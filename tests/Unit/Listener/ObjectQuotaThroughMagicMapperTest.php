@@ -49,10 +49,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
-use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 
 /**
  * Live (5 Oct): cap 2, three creates, three 201s. The count went through
@@ -146,7 +144,8 @@ class ObjectQuotaThroughMagicMapperTest extends TestCase {
 
 		return new ObjectQuotaListener(
 			quotas: new ObjectQuotaService(objects: $mapper, registers: $registers),
-			lookup: $this->eventSchemaLookup($schemas, $this->createMock(LoggerInterface::class))
+			schemas: new RegisterScopedSchemaResolver($this->createMock(RegisterMapperInterface::class), $schemas),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end listener()
 
@@ -201,13 +200,4 @@ class ObjectQuotaThroughMagicMapperTest extends TestCase {
 		$this->assertSame(ObjectQuotaListener::ERROR_CODE_UNCHECKED, $event->getErrors()['code']);
 	}//end testACountThatCannotBeMadeRefusesTheCreate()
 
-	/**
-	 * The schema lookup a listener under test resolves through.
-	 */
-	private function eventSchemaLookup(SchemaMapperInterface $schemas, LoggerInterface $logger): EventSchemaLookup {
-		return new EventSchemaLookup(
-			new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $schemas, $this->createMock(MagicMapperInterface::class)),
-			$logger
-		);
-	}
 }//end class

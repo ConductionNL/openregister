@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Reads what one user personally holds: the views they own and the objects they watch.
+ * Reads what one user personally holds: the views they own (the watches come through the follows port).
  *
  * Read straight from the tables by owner, because the mappers' list reads
  * answer what a signed-in caller may see (public views of others, the
@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTime;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -37,7 +35,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 
 /**
- * The owned views and the watches of one user.
+ * The owned views of one user, and the rest of their personal state.
  *
  * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
@@ -208,24 +206,6 @@ class PersonalStateReader {
 
 		return $views;
 	}//end ownedViews()
-
-	/**
-	 * The objects this user watches (a favourite is a watch), oldest first.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return list<Watcher>
-	 *
-	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
-	 */
-	public function watches(string $userId): array {
-		$watches = [];
-		foreach ($this->rowsOf(table: WatcherMapperInterface::TABLE, column: 'user_id', userId: $userId) as $row) {
-			$watches[] = Watcher::fromRow($row);
-		}
-
-		return $watches;
-	}//end watches()
 
 	/**
 	 * The calendar feed tokens the user created, revoked ones included: their details, never their value.

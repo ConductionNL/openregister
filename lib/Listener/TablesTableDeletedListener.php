@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -53,13 +53,13 @@ class TablesTableDeletedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param TablesSchemaReconcilerInterface $syncService Schema retirement logic.
+	 * @param TablesSchemaRetirementInterface $syncService Schema retirement logic.
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly TablesSchemaReconcilerInterface $syncService,
+		private readonly TablesSchemaRetirementInterface $syncService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

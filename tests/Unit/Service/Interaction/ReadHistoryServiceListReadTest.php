@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Service\Interaction\ProcessingListRead;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
-use OCA\OpenRegister\Service\ProcessingLogService;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Service\ProcessingRead;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -95,7 +95,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 		$entity->setSchema('2');
 
 		$groups = [];
-		$log    = $this->createMock(ProcessingLogService::class);
+		$log    = $this->createMock(ProcessingReadLogInterface::class);
 		$log->expects($this->exactly(2))
 			->method('recordReadList')
 			->willReturnCallback(
@@ -108,7 +108,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 				}
 			);
 		$log->expects($this->once())->method('flush');
-		$this->container->method('get')->with(ProcessingLogService::class)->willReturn($log);
+		$this->container->method('get')->with(ProcessingReadLogInterface::class)->willReturn($log);
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->service()->registerListRead(
@@ -142,7 +142,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 		$entity->setSchema('2');
 
 		$reads = [];
-		$log   = $this->createMock(ProcessingLogService::class);
+		$log   = $this->createMock(ProcessingReadLogInterface::class);
 		$log->expects($this->once())
 			->method('recordReadList')
 			->willReturnCallback(
@@ -150,7 +150,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 					$reads[] = [count($objects), $read->action, $read->query];
 				}
 			);
-		$this->container->method('get')->with(ProcessingLogService::class)->willReturn($log);
+		$this->container->method('get')->with(ProcessingReadLogInterface::class)->willReturn($log);
 
 		$service = $this->service();
 		$this->assertInstanceOf(ProcessingReadsInterface::class, $service);
@@ -167,7 +167,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 	 */
 	public function testARenderedRowCarriesItsDataAndOrganisation(): void {
 		$seen = null;
-		$log  = $this->createMock(ProcessingLogService::class);
+		$log  = $this->createMock(ProcessingReadLogInterface::class);
 		$log->method('recordReadList')->willReturnCallback(
 			static function (array $objects) use (&$seen): void {
 				$seen = $objects[0];

@@ -33,8 +33,8 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -272,14 +272,13 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 * @return array{register: int, schema: int}|null
 	 */
 	private function target(string $uuid): ?array {
-		$object = $this->container->get(PartyService::class)->findUnscoped(uuid: $uuid);
+		$object = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $uuid);
 		if ($object !== null) {
 			return ['register' => (int) $object->getRegister(), 'schema' => (int) $object->getSchema()];
 		}
 
-		try {
-			$task = $this->container->get(TaskMapper::class)->findByUuid($uuid);
-		} catch (Throwable) {
+		$task = $this->container->get(TaskSeedInterface::class)->find(uuid: $uuid);
+		if ($task === null) {
 			return null;
 		}
 

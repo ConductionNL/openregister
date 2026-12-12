@@ -61,7 +61,7 @@ class ApplicationFactoriesBuildTest extends TestCase
     }
 
     /**
-     * Resolve one id: a recorded factory, else a mock, else an uninitialised final class, else the app id.
+     * Resolve one id: a recorded factory, else a mock (of its alias's target when that is doubled too), else an uninitialised final class, else the app id.
      *
      * @param string $id The service id.
      *
@@ -89,12 +89,45 @@ class ApplicationFactoriesBuildTest extends TestCase
             return $this->built[$id];
         }
 
-        $this->built[$id] = $this->createMock($id);
+        $this->built[$id] = $this->createMock($this->aliasTarget(id: $id));
         if ($id === IAppManager::class) {
             $this->built[$id]->method('getInstalledApps')->willReturn([]);
         }
 
         return $this->built[$id];
+    }
+
+    /**
+     * The class to double for an id: the end of its recorded alias chain when that is a class or interface
+     * that is doubled too (no factory, not final), as the server container hands out the alias's target.
+     *
+     * @param string $id The service id.
+     *
+     * @return string The id to double.
+     */
+    private function aliasTarget(string $id): string
+    {
+        $target = $id;
+        for ($hop = 0; $hop < 5; $hop++) {
+            $next = null;
+            foreach ($this->context->aliases as $alias) {
+                if ($alias['alias'] === $target) {
+                    $next = $alias['target'];
+                }
+            }
+
+            if ($next === null || $next === $target || isset($this->context->factories[$next]) === true
+                || (class_exists($next) === false && interface_exists($next) === false)
+                || (new ReflectionClass($next))->isFinal() === true
+                || is_a($next, $id, true) === false
+            ) {
+                break;
+            }
+
+            $target = $next;
+        }
+
+        return $target;
     }
 
     /**

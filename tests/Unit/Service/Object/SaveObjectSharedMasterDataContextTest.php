@@ -77,7 +77,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
@@ -107,7 +107,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
@@ -122,7 +122,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
  * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
@@ -145,7 +145,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext

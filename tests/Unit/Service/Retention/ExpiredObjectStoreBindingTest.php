@@ -28,7 +28,10 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ComplianceMapperBindings;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
@@ -49,6 +52,7 @@ final class ExpiredObjectStoreBindingTest extends TestCase {
 
 	public function testTheStoresCollaboratorsResolveToTheAuditTrailAndTheFileService(): void {
 		$this->assertSame(AuditTrailMapper::class, ComplianceMapperBindings::BINDINGS[AuditTrailMapperInterface::class] ?? null);
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFilesInterface::class] ?? null);
+		$this->assertTrue(is_subclass_of(ObjectFilesInterface::class, StoredFileWriterInterface::class));
+		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[FileServiceInterface::class] ?? null);
 	}
 }

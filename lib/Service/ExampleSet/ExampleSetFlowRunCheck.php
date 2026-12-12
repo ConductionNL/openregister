@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
-use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use Throwable;
 
 /**
@@ -105,12 +105,12 @@ class ExampleSetFlowRunCheck {
 	 */
 	private function statusRefusal(array $run, mixed $nodes): string {
 		$status = ($run['status'] ?? null);
-		if ($status === FlowRun::STATUS_SUSPENDED) {
+		if ($status === FlowRunSeedInterface::STATUS_SUSPENDED) {
 			return $this->waitRefusal(run: $run, nodes: $nodes);
 		}
 
-		if (in_array($status, FlowRun::TERMINAL, true) === false) {
-			return 'a run is finished (status is one of '.implode(', ', FlowRun::TERMINAL).') or waits on a step (suspended)';
+		if (in_array($status, FlowRunSeedInterface::TERMINAL, true) === false) {
+			return 'a run is finished (status is one of '.implode(', ', FlowRunSeedInterface::TERMINAL).') or waits on a step (suspended)';
 		}
 
 		return '';

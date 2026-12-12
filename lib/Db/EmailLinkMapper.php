@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
@@ -31,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<EmailLink>
  */
-class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
+class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface, EmailLinkParentInterface {
 
 	use ObjectKeyLinkTrait;
 	use DeleteLinksByObjectUuidTrait;
@@ -101,6 +102,23 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 
 		return $this->findEntity(query: $qb);
 	}//end find()
+
+	/**
+	 * The parent object of an email link.
+	 *
+	 * @param int $emailLinkId The email link row id.
+	 *
+	 * @return array{objectUuid: string|null, registerId: int|null} The parent's uuid and register id, as stored.
+	 *
+	 * @throws DoesNotExistException When the id does not resolve.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function parentOf(int $emailLinkId): array {
+		$link = $this->find(id: $emailLinkId);
+
+		return ['objectUuid' => $link->getObjectUuid(), 'registerId' => $link->getRegisterId()];
+	}//end parentOf()
 
 	/**
 	 * Find email links by object UUID.

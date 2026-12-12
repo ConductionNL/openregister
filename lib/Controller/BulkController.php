@@ -1163,16 +1163,26 @@ class BulkController extends Controller {
 	/**
 	 * Run validation for all objects belonging to a specific schema.
 	 *
+	 * The run reads every object of the schema, across organisations, so it is
+	 * for instance administrators only.
+	 *
 	 * @param string $schema The schema identifier
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @return JSONResponse JSON response with validation result
+	 * @return JSONResponse JSON response with validation result, or 403 for a caller who is no administrator
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[Sheddable]
 	public function runSchemaValidation(string $schema): JSONResponse {
+		if ($this->manageGate()->callerIsAdministrator() === false) {
+			return new JSONResponse(
+				data: ['error' => 'Validating every object of a schema is for administrators.'],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
+		}
+
 		try {
 			// Validate input.
 			if (is_numeric($schema) === false) {

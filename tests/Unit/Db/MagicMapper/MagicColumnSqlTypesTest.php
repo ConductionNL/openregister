@@ -27,6 +27,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,34 @@ class MagicColumnSqlTypesTest extends TestCase {
 		$this->assertSame('DECIMAL(10,2)', $sql->type('decimal', []));
 		$this->assertSame('DECIMAL(20,6)', $sql->type('decimal', ['precision' => 20, 'scale' => 6]));
 	}//end testSizedTypesUseTheColumnSizeOrTheDefault()
+
+	public function testADigitStringSizeIsWrittenAsItsNumber(): void {
+		$sql = new MagicColumnSql(false);
+
+		$this->assertSame('VARCHAR(80)', $sql->type('string', ['length' => '80']));
+		$this->assertSame('DECIMAL(12,3)', $sql->type('decimal', ['precision' => '12', 'scale' => '3']));
+	}//end testADigitStringSizeIsWrittenAsItsNumber()
+
+	#[DataProvider('unsafeSizes')]
+	public function testASizeThatIsNoWholeNumberInRangeNeverReachesTheStatement(string $type, array $column): void {
+		$this->expectException(\InvalidArgumentException::class);
+
+		(new MagicColumnSql(false))->type($type, $column);
+	}//end testASizeThatIsNoWholeNumberInRangeNeverReachesTheStatement()
+
+	public static function unsafeSizes(): array {
+		return [
+			'injected length' => ['string', ['length' => '1); DROP TABLE oc_users; --']],
+			'zero length' => ['string', ['length' => 0]],
+			'oversized length' => ['string', ['length' => 70000]],
+			'float length' => ['string', ['length' => 12.5]],
+			'injected precision' => ['decimal', ['precision' => '10,2); DROP TABLE x; --']],
+			'injected scale' => ['decimal', ['precision' => 10, 'scale' => '2) --']],
+			'scale above precision' => ['decimal', ['precision' => 4, 'scale' => 6]],
+			'negative scale' => ['decimal', ['precision' => 4, 'scale' => -1]],
+			'precision above limit' => ['decimal', ['precision' => 1001]],
+		];
+	}//end unsafeSizes()
 
 	public function testDateTimeAndJsonDependOnThePlatform(): void {
 		$mysql = new MagicColumnSql(false);

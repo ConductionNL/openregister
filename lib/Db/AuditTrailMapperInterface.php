@@ -29,13 +29,13 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
@@ -813,15 +813,6 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	 * @return array Matching audit trail entries grouped by schema
 	 */
 	public function findByIdentifier(string $identifier): array;
-
-	/**
-	 * One page of the entries one actor produced, with the unbounded total.
-	 *
-	 * @param AuditTrail\ActorTrailQuery $query The actor, the page and the optional action and date range.
-	 *
-	 * @return array{results: array<int, AuditTrail>, total: int}
-	 */
-	public function findActorTrail(AuditTrail\ActorTrailQuery $query): array;
 
 	/**
 	 * Create one immutable, hash-chained audit record for a write that was

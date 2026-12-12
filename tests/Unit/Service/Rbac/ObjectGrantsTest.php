@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -161,6 +162,10 @@ final class ObjectGrantsTest extends TestCase {
 	public function testTheSpecialRightLiteralsEqualTheSpecialRightsService(): void {
 		$this->assertSame(OrganisationSpecialRightsInterface::AGENT_USE, ObjectGrantsInterface::AGENT_USE);
 		$this->assertSame(OrganisationSpecialRightsInterface::LLM_USE, ObjectGrantsInterface::LLM_USE);
+	}
+
+	public function testTheTokenGrantKeyLiteralEqualsTheTokenGrants(): void {
+		$this->assertSame(TokenGrant::KEY, ObjectGrantsInterface::TOKEN_GRANT_KEY);
 	}
 
 	/**

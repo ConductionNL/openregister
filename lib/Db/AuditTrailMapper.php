@@ -27,11 +27,9 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics;
-use OCA\OpenRegister\Db\AuditTrail\ActionWindow;
-use OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
@@ -45,6 +43,7 @@ use DateTimeZone;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
@@ -53,8 +52,8 @@ use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
@@ -104,7 +103,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessivePublicCount) Same reason: the slug backfill's run entry
  *   (recordSlugBackfill) is one more entry point that must seal into the hash chain here.
  */
-class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
+class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, AuditEventsInterface {
 
 	// The audit trail is never cleared wholesale (#1774): the trait's clear-all stays private here.
 	use TrailRetentionTrait {
@@ -1912,6 +1911,28 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end insert()
 
 	/**
+	 * Store a row a caller built itself, through the same path as insert().
+	 *
+	 * The typed form of insert() for the areas above the trail, which write
+	 * through AuditEventsInterface: the category and retention are stamped
+	 * exactly as insert() stamps them.
+	 *
+	 * @param AuditTrail $row The row.
+	 *
+	 * @return AuditTrail The stored row.
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs during insert
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	#[\Override]
+	public function insertRow(AuditTrail $row): AuditTrail {
+		$this->insert(entity: $row);
+
+		return $row;
+	}//end insertRow()
+
+	/**
 	 * Give a row its category, from its action unless a writer set one, and
 	 * give an administrative row the administrative retention.
 	 *
@@ -3525,83 +3546,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end findByIdentifier()
 
 	/**
-	 * One page of the entries one actor produced, with the unbounded total.
-	 *
-	 * @param ActorTrailQuery $query The actor, the page and the optional action and date range.
-	 *
-	 * @return array{results: array<int, AuditTrail>, total: int}
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md
-	 */
-	public function findActorTrail(ActorTrailQuery $query): array {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('user', $qb->createNamedParameter($query->userId)))
-			->orderBy('created', 'DESC')
-			->setMaxResults($query->limit)
-			->setFirstResult($query->offset);
-
-		self::andActionWindow(qb: $qb, window: $query->window);
-
-		return [
-			'results' => $this->findEntities(query: $qb),
-			'total' => $this->countActorTrail(query: $query),
-		];
-	}//end findActorTrail()
-
-	/**
-	 * How many entries one actor produced within the window, unbounded by the page.
-	 *
-	 * @param ActorTrailQuery $query The actor and the optional action and date range.
-	 *
-	 * @return int The total.
-	 */
-	private function countActorTrail(ActorTrailQuery $query): int {
-		$count = $this->db->getQueryBuilder();
-		$count->select($count->func()->count('*', 'total_count'))
-			->from($this->getTableName())
-			->where($count->expr()->eq('user', $count->createNamedParameter($query->userId)));
-
-		self::andActionWindow(qb: $count, window: $query->window);
-
-		$result = $count->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return (int)($row['total_count'] ?? 0);
-	}//end countActorTrail()
-
-	/**
-	 * Narrow a query to an action and a `created` range, each only when given.
-	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param ActionWindow  $window The optional action and date range.
-	 *
-	 * @return void
-	 */
-	private static function andActionWindow(IQueryBuilder $qb, ActionWindow $window): void {
-		self::andActionIs(qb: $qb, action: $window->action);
-		self::andCreatedFrom(qb: $qb, from: $window->from);
-		self::andCreatedUntil(qb: $qb, until: $window->to);
-	}//end andActionWindow()
-
-	/**
-	 * The optional action filter of findActorTrail(), only when non-empty.
-	 *
-	 * @param IQueryBuilder $qb     The query being built.
-	 * @param string|null   $action Action filter.
-	 *
-	 * @return void
-	 */
-	private static function andActionIs(IQueryBuilder $qb, string|null $action): void {
-		if ($action !== null && $action !== '') {
-			$qb->andWhere($qb->expr()->eq('action', $qb->createNamedParameter($action)));
-		}
-	}//end andActionIs()
-
-	/**
 	 * Record a write refused because the resource is shared master data another organisation holds.
 	 *
 	 * The actor is pseudonymous and the context is redacted before it arrives;
@@ -3731,7 +3675,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Bound `created` from below, only when a bound is given.
 	 *
-	 * A DateTime is bound as a date; a string (findActorTrail()'s ISO-8601 filter)
+	 * A DateTime is bound as a date; an ISO-8601 string
 	 * is bound as it was given, and an empty one is no bound.
 	 *
 	 * @param IQueryBuilder        $qb   The query being built.

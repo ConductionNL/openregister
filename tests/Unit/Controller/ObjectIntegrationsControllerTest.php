@@ -850,7 +850,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				$this->permissionHandlerAnswering(false),
 				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
 			),
-			$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(
@@ -884,7 +884,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				$this->permissionHandlerAnswering(false),
 				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
 			),
-			$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(

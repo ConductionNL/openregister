@@ -61,4 +61,32 @@ interface ListenerDeferralInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function deferEntry(DeferredEntry $deferred, DeferralOptions $options=new DeferralOptions()): void;
+
+	/**
+	 * Buffer one entry for a deferred job class; fail-soft.
+	 *
+	 * @param string               $jobClass  Job class the entry is enqueued for.
+	 * @param array<string, mixed> $entry     The entry payload.
+	 * @param int                  $chunkSize Maximum entries per enqueued job.
+	 * @param string|null          $dedupeKey Optional coalescing key within the buffer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function defer(
+		string $jobClass,
+		array $entry,
+		int $chunkSize=self::DEFAULT_CHUNK_SIZE,
+		?string $dedupeKey=null,
+	): void;
+
+	/**
+	 * Flush every remaining buffer to the job list now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function flushAll(): void;
 }//end interface

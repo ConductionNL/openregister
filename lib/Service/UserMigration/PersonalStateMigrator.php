@@ -34,8 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IConfig;
@@ -136,7 +135,7 @@ class PersonalStateMigrator implements IMigrator {
 	 * @param PersonalStateReader    $reader     Reads what the user holds.
 	 * @param RegisterReferences     $references Translates register and schema references.
 	 * @param ViewMapperInterface    $views      Stores a restored view.
-	 * @param WatcherMapperInterface $watchers   Stores a restored watch.
+	 * @param ObjectFollowsInterface $follows    Reads and stores the watches.
 	 * @param IL10N                  $l10n       The display name and description.
 	 * @param IConfig|null           $config     Stores a restored notification preference.
 	 */
@@ -144,7 +143,7 @@ class PersonalStateMigrator implements IMigrator {
 		private readonly PersonalStateReader $reader,
 		private readonly RegisterReferences $references,
 		private readonly ViewMapperInterface $views,
-		private readonly WatcherMapperInterface $watchers,
+		private readonly ObjectFollowsInterface $follows,
 		private readonly IL10N $l10n,
 		private readonly ?IConfig $config = null,
 	) {
@@ -172,7 +171,7 @@ class PersonalStateMigrator implements IMigrator {
 		$uid = $user->getUID();
 
 		$views = array_map(fn (View $view): array => $this->portableView(view: $view), $this->reader->ownedViews(userId: $user->getUID()));
-		$watches = array_map(fn (Watcher $watch): array => $this->portableWatch(watch: $watch), $this->reader->watches(userId: $user->getUID()));
+		$watches = array_map(fn (array $watch): array => $this->portableWatch(watch: $watch), $this->follows->followsOf(userId: $user->getUID()));
 		$tokens = array_map(fn (array $token): array => $this->portableFeedToken(token: $token), $this->reader->feedTokens(userId: $uid));
 		$notes = $this->reader->notes(userId: $uid);
 		$timeline = array_map(fn (array $entry): array => $this->archivedEntry(entry: $entry), $this->reader->timelineEntries(userId: $uid));
@@ -400,16 +399,16 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * A watch as the export holds it: the object's uuid and where it lives, never the object.
 	 *
-	 * @param Watcher $watch The watch.
+	 * @param array{objectUuid: string, register: string|null, schema: string|null, notify: bool|null} $watch The watch, as the follows port gives it.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function portableWatch(Watcher $watch): array {
+	private function portableWatch(array $watch): array {
 		return [
-			'objectUuid' => $watch->getObjectUuid(),
-			'register' => $this->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch->getRegister()),
-			'schema' => $this->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch->getSchema()),
-			'notify' => $watch->getNotify(),
+			'objectUuid' => $watch['objectUuid'],
+			'register' => $this->references->portable(kind: RegisterReferences::REGISTER, reference: (string)$watch['register']),
+			'schema' => $this->references->portable(kind: RegisterReferences::SCHEMA, reference: (string)$watch['schema']),
+			'notify' => $watch['notify'],
 		];
 	}//end portableWatch()
 
@@ -584,14 +583,15 @@ class PersonalStateMigrator implements IMigrator {
 			return;
 		}
 
-		$watch = new Watcher();
-		$watch->setUserId($userId);
-		$watch->setObjectUuid($objectUuid);
-		$watch->setRegister($register);
-		$watch->setSchema($schema);
+		$watch = [
+			'objectUuid' => $objectUuid,
+			'register' => $register,
+			'schema' => $schema,
+			'notify' => (($data['notify'] ?? true) !== false),
+		];
 
 		try {
-			$this->watchers->subscribe($watch, ($data['notify'] ?? true) !== false);
+			$this->follows->restoreFollow(userId: $userId, follow: $watch);
 			$report->restored(what: $what);
 		} catch (Throwable $e) {
 			$report->skipped(what: $what, reason: 'it could not be stored: ' . $e->getMessage());

@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
 
 /**
  * What a caller outside Core asks of the process reveal audit (core.md section 3.2).

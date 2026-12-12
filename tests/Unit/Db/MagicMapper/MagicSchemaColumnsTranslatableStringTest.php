@@ -55,6 +55,19 @@ class MagicSchemaColumnsTranslatableStringTest extends TestCase {
 		$this->assertSame(30, $column['length']);
 	}//end testAPlainStringKeepsItsLength()
 
+	public function testADigitStringMaxLengthKeepsItsLength(): void {
+		$column = $this->column(['type' => 'string', 'maxLength' => '80']);
+
+		$this->assertSame('string', $column['type']);
+		$this->assertSame(80, $column['length']);
+	}//end testADigitStringMaxLengthKeepsItsLength()
+
+	public function testAMaxLengthThatIsNoWholeNumberIsText(): void {
+		$this->assertSame('text', $this->column(['type' => 'string', 'maxLength' => '1); DROP TABLE x; --'])['type']);
+		$this->assertSame('text', $this->column(['type' => 'string', 'maxLength' => 0])['type']);
+		$this->assertSame('text', $this->column(['type' => 'string', 'maxLength' => 12.5])['type']);
+	}//end testAMaxLengthThatIsNoWholeNumberIsText()
+
 	public function testATranslatableStringWithAFormatIsText(): void {
 		$this->assertSame('text', $this->column(['type' => 'string', 'format' => 'email', 'translatable' => true])['type']);
 	}//end testATranslatableStringWithAFormatIsText()

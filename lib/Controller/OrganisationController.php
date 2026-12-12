@@ -1438,9 +1438,17 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
+		$newParent = self::normalisedParent(parent: $data['parent']);
+
+		// The edit forms save the whole stored organisation, parent included: an
+		// unchanged parent is no assignment, so it needs no right on that parent.
+		if ($newParent === $organisation->getParent()) {
+			return null;
+		}
+
 		return $this->assignParent(
 			organisation: $organisation,
-			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: self::normalisedParent(parent: $data['parent']))
+			run: new ParentAssignmentRun(uuid: $edit->uuid, newParent: $newParent)
 		);
 	}//end handleParentUpdate()
 

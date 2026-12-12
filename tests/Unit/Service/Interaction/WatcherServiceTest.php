@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -194,6 +195,90 @@ class WatcherServiceTest extends TestCase {
 
 		$this->makeService()->followAssigned(new AddressedObject(object: $this->makeObject(), register: 'zaken', schema: 'zaak'), 'jan');
 	}//end testFollowAssignedSwitchesNotificationsOn()
+
+	/**
+	 * The follows port's assignee follow is the same notifying follow as followAssigned().
+	 *
+	 * @return void
+	 */
+	public function testFollowAssigneeIsTheNotifyingAssignedFollow(): void {
+		$this->mapper->expects($this->once())
+			->method('subscribe')
+			->with(self::follow('jan', 'uuid-case-1', 'zaken', 'zaak'), true)
+			->willReturn(new Watcher());
+
+		$service = $this->makeService();
+		$this->assertInstanceOf(ObjectFollowsInterface::class, $service);
+		$object = $this->makeObject();
+		$object->setRegister('zaken');
+		$object->setSchema('zaak');
+		$service->followAssignee($object, 'jan');
+	}//end testFollowAssigneeIsTheNotifyingAssignedFollow()
+
+	/**
+	 * A user's follows leave as portable arrays, in the order the mapper stored them; an empty uid holds none.
+	 *
+	 * @return void
+	 */
+	public function testFollowsOfAreTheUsersRowsAsPortableArrays(): void {
+		$quiet = self::follow('alice', 'uuid-1', '3', '9');
+		$quiet->setNotify(false);
+		$this->mapper->expects($this->once())->method('findByUser')->with('alice')->willReturn([$quiet, self::follow('alice', 'uuid-2')]);
+
+		$this->assertSame(
+			[
+				['objectUuid' => 'uuid-1', 'register' => '3', 'schema' => '9', 'notify' => false],
+				['objectUuid' => 'uuid-2', 'register' => null, 'schema' => null, 'notify' => true],
+			],
+			$this->makeService()->followsOf('alice')
+		);
+		$this->assertSame([], $this->makeService()->followsOf(''));
+	}//end testFollowsOfAreTheUsersRowsAsPortableArrays()
+
+	/**
+	 * Whether a user follows an object is whether the mapper finds the row.
+	 *
+	 * @return void
+	 */
+	public function testIsFollowingAsksTheMapperForTheRow(): void {
+		$this->mapper->method('findOne')->with('alice', 'uuid-1')->willReturnOnConsecutiveCalls(new Watcher(), null);
+
+		$service = $this->makeService();
+		$this->assertTrue($service->isFollowing('alice', 'uuid-1'));
+		$this->assertFalse($service->isFollowing('alice', 'uuid-1'));
+	}//end testIsFollowingAsksTheMapperForTheRow()
+
+	/**
+	 * A restored follow is subscribed with its references and notify switch; a missing switch keeps the default.
+	 *
+	 * @return void
+	 */
+	public function testRestoreFollowSubscribesThePortableFollow(): void {
+		$seen = [];
+		$this->mapper->expects($this->exactly(2))->method('subscribe')->willReturnCallback(
+			function (Watcher $follow, ?bool $notify) use (&$seen): Watcher {
+				$seen[] = [$follow->getUserId(), $follow->getObjectUuid(), $follow->getRegister(), $follow->getSchema(), $notify];
+				return $follow;
+			}
+		);
+
+		$service = $this->makeService();
+		$service->restoreFollow('carol', ['objectUuid' => 'uuid-1', 'register' => '3', 'schema' => '9', 'notify' => false]);
+		$service->restoreFollow('carol', ['objectUuid' => 'uuid-2']);
+
+		$this->assertSame([['carol', 'uuid-1', '3', '9', false], ['carol', 'uuid-2', null, null, null]], $seen);
+	}//end testRestoreFollowSubscribesThePortableFollow()
+
+	/**
+	 * Forgetting a follow unsubscribes that user from that object.
+	 *
+	 * @return void
+	 */
+	public function testForgetFollowUnsubscribes(): void {
+		$this->mapper->expects($this->once())->method('unsubscribe')->with('carol', 'uuid-1')->willReturn(true);
+
+		$this->assertTrue($this->makeService()->forgetFollow('carol', 'uuid-1'));
+	}//end testForgetFollowUnsubscribes()
 
 	/**
 	 * The dispatcher is handed only the follows that notify.
