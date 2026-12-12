@@ -83,7 +83,7 @@ final class LeanPreflight {
 	private static function checks(array $request): array {
 		return [
 			'flag off'                        => self::flagOn(request: $request),
-			'config needs Nextcloud loaded'   => isset(($request['config'] ?? [])[self::CONFIG_UNREADABLE]) === false,
+			'config needs Nextcloud loaded'   => self::configReadable(request: $request),
 			'not installed or in maintenance' => self::installed(request: $request),
 			'unsupported Nextcloud version'   => self::supportedMajor(request: $request),
 			'core upgrade pending'            => self::coreCurrent(request: $request),
@@ -103,6 +103,18 @@ final class LeanPreflight {
 	private static function flagOn(array $request): bool {
 		return (($request['config'] ?? [])[self::SYSTEM_FLAG] ?? false) === true;
 	}//end flagOn()
+
+	/**
+	 * Whether every config file could be read before boot.
+	 *
+	 * @param array<string, mixed> $request See {@see self::reason()}.
+	 *
+	 * @return bool False when a config file needs Nextcloud loaded.
+	 */
+	private static function configReadable(array $request): bool {
+		$config = ($request['config'] ?? []);
+		return array_key_exists(self::CONFIG_UNREADABLE, $config) === false;
+	}//end configReadable()
 
 	/**
 	 * Whether Nextcloud is installed and not in maintenance.
