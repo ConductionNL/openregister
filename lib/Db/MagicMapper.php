@@ -971,10 +971,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function createProbeCache(): ?\OCP\ICache {
 		try {
 			$factory = $this->container->get(ICacheFactory::class);
-			if ($factory instanceof ICacheFactory === false || $factory->isLocalCacheAvailable() === false) {
+			if ($factory instanceof ICacheFactory === false) {
 				return null;
 			}
 
+			// Without a configured local cache Nextcloud hands back a null cache,
+			// which keeps nothing: every request then asks, as before.
 			return $factory->createLocal('openregister_search_probes');
 		} catch (\Throwable $e) {
 			return null;
