@@ -462,9 +462,9 @@ final class BaseImportRunTest extends TestCase {
 		$calls   = [];
 		$history = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportHistory::class);
 		$history->method('write')->willReturnCallback(
-			static function (\OCA\OpenRegister\Service\Import\BaseTable $table, array $entry, \OCA\OpenRegister\Service\Import\BaseImportPass $pass, string $source) use (&$calls): array {
-				$calls[] = [$table->name, $entry, $pass->uuidOf(table: 'Projecten', rowId: '1'), $source];
-				return ['table' => $table->name, 'parent' => $entry['parent'], 'entries' => 2, 'skipped' => 0];
+			static function (\OCA\OpenRegister\Service\Import\BaseHistoryWrite $write, \OCA\OpenRegister\Service\Import\BaseImportPass $pass) use (&$calls): array {
+				$calls[] = [$write->table->name, $write->entry, $pass->uuidOf(table: 'Projecten', rowId: '1'), $write->source];
+				return ['table' => $write->table->name, 'parent' => $write->entry['parent'], 'entries' => 2, 'skipped' => 0];
 			}
 		);
 

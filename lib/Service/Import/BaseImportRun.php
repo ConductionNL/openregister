@@ -338,12 +338,8 @@ class BaseImportRun {
 			}
 
 			$outcomes[] = $this->history->write(
-				table: $table,
-				entry: $entry,
-				pass: $pass,
-				source: $read->source,
-				actorId: $user?->getUID(),
-				actorName: $user?->getDisplayName()
+				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $user),
+				pass: $pass
 			);
 		}
 
