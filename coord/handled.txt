@@ -4684,3 +4684,8 @@ dossiq#9565
 nextcloud-vue#3513
 stackiq#2608
 portaliq#4272
+portaliq#4307
+planninq#1556
+planninq#1559
+planninq#1560
+planninq#1561
