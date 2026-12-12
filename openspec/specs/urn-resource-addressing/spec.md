@@ -633,7 +633,6 @@ SHALL return the record at its new address.
 
 - **WHEN** a record is moved to another schema and a client resolves the URN it had before the move
 - **THEN** the resolver returns the record's new URL, and the record keeps its uuid
-- @e2e exclude {backend resolver, covered by a unit test in task 2.1}
 
 ## Current Implementation Status
 

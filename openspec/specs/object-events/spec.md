@@ -15,14 +15,12 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 `ObjectActivatedEvent` is for the moment of receipt alone. A listener SHALL NOT do creation work on it as well as on `ObjectCreatedEvent`.
 
 #### Scenario: A half-typed object reaches no webhook, flow or notification
-@e2e exclude unit; ObjectEventGateTest delivers events the way Nextcloud does, by the event's own class, with an object that is no draft as control
 
 - **GIVEN** a webhook, a flow and a notification rule on "ticket created"
 - **WHEN** an agent's draft ticket is saved and autosaved
 - **THEN** none of the three runs
 
 #### Scenario: Leaving draft is the creation
-@e2e exclude unit; ObjectEventGateTest covers the order and the count, DraftActivationTest and FormSubmitServiceTest the two paths that leave draft
 
 - **GIVEN** the same draft
 - **WHEN** its owner makes it definitive
@@ -31,7 +29,6 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 - **AND** no `ObjectUpdatedEvent` is dispatched for the save that left draft
 
 #### Scenario: An object created outright is unchanged
-@e2e exclude unit; ObjectEventGateTest covers active, no stored status and a status that only looks like draft
 
 - **WHEN** an object is created in status `active`, or without a stored status
 - **THEN** `ObjectCreatedEvent` is dispatched at the save, as before
@@ -65,7 +62,6 @@ The listeners that run before a write (`ObjectCreatingEvent`, `ObjectUpdatingEve
 A save of an object that is still a draft SHALL dispatch `DraftUpdatedEvent` and no `ObjectUpdatedEvent`: an autosave is not a change anybody was told about. A delete of a draft SHALL dispatch `DraftDeletedEvent` and no `ObjectDeletedEvent`: a listener that never saw the object created is not told it is gone. That holds for the owner's discard and for the draft cleanup. This is deliberate and it is the whole rule for a draft's delete: no side-effect listener is told, on any path, and no "deleted" webhook, flow, activity entry or push follows a draft that was never announced. The audit-trail entry of a removed draft (`draft.removed`) is written by the delete itself and does not depend on an event.
 
 #### Scenario: An autosave and a discard reach no side effect
-@e2e exclude unit; ObjectEventGateTest covers both, with an ordinary object's update and delete as control
 
 - **GIVEN** a webhook on "ticket updated" and one on "ticket deleted"
 - **WHEN** a draft ticket is autosaved and then discarded

@@ -122,7 +122,6 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **THEN** Nextcloud refuses it before the controller runs
 - **AND** the trash page sends the token on each of these calls
 - **AND** a client that sends `OCS-APIRequest: true` (a script signing in with basic auth or an app password) is not asked for it; without that header and without the token the call is refused
-- @e2e exclude {request-token check is Nextcloud middleware; DeletedControllerCsrfTest pins the route annotations and the store golden pins the token header}
 
 ### Requirement: Permanent deletion (purge) MUST require prior soft delete and authorization
 
@@ -615,7 +614,6 @@ evidence that the destruction happened SHALL NOT be inside the scope.
 - **GIVEN** the same destruction
 - **WHEN** the audit trail is read
 - **THEN** the destruction entry is present and readable
-- @e2e exclude {audit path, covered by unit tests}
 
 ### Requirement: The AVG clock and the Archiefwet clock stay apart (REQ-DWD-004)
 
@@ -636,14 +634,12 @@ legal hold SHALL be exempt from both clocks.
 - **GIVEN** the same object when the AVG date has passed and the archive date has not
 - **WHEN** the retention pass runs
 - **THEN** the object is not destroyed and the conflict is reported naming both rules
-- @e2e exclude {background pass, covered by unit tests}
 
 #### Scenario: a hold outranks both clocks
 
 - **GIVEN** an object under a legal hold with both dates in the past
 - **WHEN** the retention pass runs
 - **THEN** the object is untouched and the hold is named as the reason
-- @e2e exclude {background pass, covered by unit tests}
 
 ### Requirement: A restore brings back what the delete cascaded, as one act
 
@@ -661,21 +657,18 @@ per restored dependant naming the root.
 - **WHEN** the manager calls `POST /api/deleted/{leadUuid}/restore` inside the recovery window
 - **THEN** the response is 200 with `restored` 3 and `relinked` 1
 - **AND** the lead, both activities and the quote's `lead` reference are visible again through the normal object API
-- @e2e exclude {specified only; task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
 #### Scenario: a later edit is not overwritten
 
 - **GIVEN** the same delete, after which a colleague set the second quote's `lead` to another lead
 - **WHEN** the manager restores "Acme renewal"
 - **THEN** the second quote keeps the colleague's value and the response lists it under `skipped.changed`
-- @e2e exclude {specified only; task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
 #### Scenario: one object the caller may not restore stops the act
 
 - **GIVEN** a cascade that took an activity in a schema where the manager has no `update`
 - **WHEN** the manager restores the lead
 - **THEN** the response is 403 naming one object in that schema, and nothing is restored
-- @e2e exclude {specified only; task 2.3 adds DeletedControllerTest, task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
 ### Requirement: The restore can be previewed
 
@@ -689,7 +682,6 @@ window, already restored, or not permitted.
 - **GIVEN** the deleted lead from above
 - **WHEN** the manager opens "Restore with related records" on the Deleted page
 - **THEN** the dialog lists two activities to restore, one quote to re-link and one quote changed since, before anything is written
-- @e2e exclude {specified only; task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
 ### Requirement: The cascade evidence is findable and lasts as long as the recovery window
 
@@ -703,7 +695,6 @@ the triggering object's recovery window ends.
 - **GIVEN** a schema with a 90-day recovery window and a delete that cleared a reference 60 days ago
 - **WHEN** the object is restored
 - **THEN** the reference is put back, because its `set_null` audit entry has not expired
-- @e2e exclude {specified only; task 1.2 adds the ReferentialIntegrityServiceTest case, task 3.2 adds tests/e2e/ci/restore-with-cascade.spec.ts}
 
 ### Requirement: Schema-teardown cascade MUST audit every object before hard-deleting it
 
@@ -831,7 +822,6 @@ run a second, separate count walk.
 - **GIVEN** a bin of three deleted objects the caller may read
 - **WHEN** the caller asks for one object at offset one
 - **THEN** the answer holds the second-newest object and a total of 3, and every magic table was read once
-- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
 
 ### Requirement: Trash statistics count a window only when the wider one holds rows
 
@@ -858,7 +848,6 @@ number equals what a separate count with that window would answer.
 - **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
 - **WHEN** the statistics are asked
 - **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
-- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
 
 ### Requirement: Trash statistics name the top deleters and the oldest deletion from the same walk
 
@@ -877,14 +866,12 @@ since the earliest deletion the caller may read, and 0 for an empty trash.
 - **GIVEN** a trash where `pieter` deleted three objects, `anna` deleted one and one older row names no deleter
 - **WHEN** an admin asks for the top deleters
 - **THEN** they answer `pieter` with 3 first and `anna` with 1 second, and nobody else
-- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/DeletedMarkerTallyTest.php and tests/Unit/Controller/DeletedControllerTest.php}
 
 #### Scenario: The oldest deletion is a month old
 
 - **GIVEN** a trash whose earliest deletion was 30 days ago
 - **WHEN** the statistics are asked
 - **THEN** `oldestDays` is 30
-- @e2e exclude {asserted in tests/Unit/Controller/DeletedControllerTest.php}
 
 ## Current Implementation Status
 - **Fully implemented:**

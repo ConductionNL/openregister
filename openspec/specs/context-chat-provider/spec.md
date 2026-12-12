@@ -44,4 +44,3 @@ Content submission to Context Chat SHALL be scoped by two independent gates: (1)
 - **GIVEN** an opted-in schema with a mix of published objects, some claimed by a registered deep link and some not
 - **WHEN** `getItemUrl()` is resolved for those objects, and `triggerInitialImport()` or the reindex occ command is run
 - **THEN** each URL matches the deep-link registry result (or the `openregister.objects.show` fallback), and every published object of every opted-in schema is submitted
-- @e2e exclude backend initial-import/reindex batch job — asserted by PHPUnit
