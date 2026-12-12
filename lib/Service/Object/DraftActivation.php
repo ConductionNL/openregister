@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use Closure;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -93,12 +94,73 @@ class DraftActivation implements DraftActivationInterface {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function activate(DraftPromotion $promotion): ObjectEntity {
-		$address = $promotion->address;
-		$owner   = $promotion->owner;
-		$changes = $promotion->changes;
-		$draft   = $this->ownDraft(address: $address, owner: $owner);
-		$uuid = (string)$draft->getUuid();
+		$draft = $this->ownDraft(address: $promotion->address, owner: $promotion->owner);
+		$saved = $this->promote(promotion: $promotion, draft: $draft);
 
+		$receivedAt = DateTimeImmutable::createFromMutable($this->signals->time->getDateTime());
+		// Creation side effects run now, once (decision 227): the created event, then the receipt.
+		(new ObjectEventGate(events: $this->signals->events))->leftDraft(object: $saved, receivedAt: $receivedAt);
+
+		return $saved;
+	}//end activate()
+
+	/**
+	 * Judge the draft with the last changes laid over it in full, then save it once as `active`.
+	 *
+	 * @param DraftPromotion $promotion The draft's address, its owner and the last changes.
+	 * @param ObjectEntity   $draft     The stored draft, already proven the owner's.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws DraftActivationRefusedException 422 not valid in full, 409 already left, 403 not allowed.
+	 */
+	private function promote(DraftPromotion $promotion, ObjectEntity $draft): ObjectEntity {
+		$uuid    = (string) $draft->getUuid();
+		$object  = $this->definitiveObject(promotion: $promotion, draft: $draft);
+		$options = $this->saveOptions(promotion: $promotion, uuid: $uuid);
+
+		// RBAC stays on for a user. A scope-value owner has no Nextcloud
+		// user to judge: ownDraft() was the authorisation, exactly as
+		// DraftFinder::own() is on the form path.
+		return $this->withPromotionAllowance(
+			uuid: $uuid,
+			save: fn (): ObjectEntity => $this->objects->saveObject(
+				object: $object,
+				options: $options,
+				_rbac: $promotion->owner->isScoped() === false,
+				_multitenancy: true
+			)
+		);
+	}//end promote()
+
+	/**
+	 * Save the draft under its own uuid, in its register and schema, as its owner.
+	 *
+	 * @param DraftPromotion $promotion The draft's address and its owner.
+	 * @param string         $uuid      The draft's uuid.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function saveOptions(DraftPromotion $promotion, string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $promotion->address->register, schema: $promotion->address->schema),
+			uuid: $uuid,
+			actor: new SaveActor(currentUser: $promotion->owner->user())
+		);
+	}//end saveOptions()
+
+	/**
+	 * The object to save: the stored draft with the last changes over it, judged in full, marked `active`.
+	 *
+	 * @param DraftPromotion $promotion The draft's address, its owner and the last changes.
+	 * @param ObjectEntity   $draft     The stored draft.
+	 *
+	 * @return array<string, mixed> The object.
+	 *
+	 * @throws DraftActivationRefusedException 422 with one finding per property.
+	 */
+	private function definitiveObject(DraftPromotion $promotion, ObjectEntity $draft): array {
+		$changes = $promotion->changes;
 		unset($changes['@self'], $changes['id']);
 		// A stored draft holds null for every property nobody filled in (a
 		// table has a column for each), so a stored null is "not supplied":
@@ -106,24 +168,27 @@ class DraftActivation implements DraftActivationInterface {
 		// server fills. What the caller sends now is judged as sent.
 		$stored = array_filter(DraftFinder::dataOf(object: $draft), static fn (mixed $value): bool => $value !== null);
 		$object = array_merge($stored, $changes);
-		$this->validateInFull(schema: $address->schema, object: $object);
+		$this->validateInFull(schema: $promotion->address->schema, object: $object);
 
 		$object['@self'] = ['status' => ObjectEntity::STATUS_ACTIVE];
+
+		return $object;
+	}//end definitiveObject()
+
+	/**
+	 * Run a save under the one promotion allowance for this draft, and answer a failure as a refusal.
+	 *
+	 * @param string                $uuid The draft's uuid.
+	 * @param Closure(): ObjectEntity $save The save.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws DraftActivationRefusedException When the save is refused or another request promoted the draft first.
+	 */
+	private function withPromotionAllowance(string $uuid, Closure $save): ObjectEntity {
 		DraftStatusPolicy::allowPromotion(uuid: $uuid);
 		try {
-			// RBAC stays on for a user. A scope-value owner has no Nextcloud
-			// user to judge: ownDraft() above was the authorisation, exactly
-			// as DraftFinder::own() is on the form path.
-			$saved = $this->objects->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $address->register, schema: $address->schema),
-					uuid: $uuid,
-					actor: new SaveActor(currentUser: $owner->user())
-				),
-				_rbac: $owner->isScoped() === false,
-				_multitenancy: true
-			);
+			$saved = $save();
 			// Two requests on one draft can both pass the "still a draft" read.
 			// The save that did not use the allowance found it already sent:
 			// it announces nothing, and answers as for an object that is no draft.
@@ -136,12 +201,8 @@ class DraftActivation implements DraftActivationInterface {
 			DraftStatusPolicy::resetPromotions();
 		}
 
-		$receivedAt = DateTimeImmutable::createFromMutable($this->signals->time->getDateTime());
-		// Creation side effects run now, once (decision 227): the created event, then the receipt.
-		(new ObjectEventGate(events: $this->signals->events))->leftDraft(object: $saved, receivedAt: $receivedAt);
-
 		return $saved;
-	}//end activate()
+	}//end withPromotionAllowance()
 
 	/**
 	 * Make a signed-in user's own draft definitive.
@@ -180,26 +241,16 @@ class DraftActivation implements DraftActivationInterface {
 	 */
 	private function ownDraft(DraftAddress $address, DraftOwner $owner): ObjectEntity {
 		$draft = $this->readDraft(address: $address);
-
 		if ($draft === null) {
-			throw new DraftActivationRefusedException(
-				message: $this->checks->l10n->t('This draft does not exist.'),
-				reason: DraftActivationRefusedException::NOT_FOUND
-			);
+			throw $this->notFound();
 		}
 
 		if ($draft->isDraft() === false) {
-			throw new DraftActivationRefusedException(
-				message: $this->checks->l10n->t('This is not a draft, so there is nothing to make definitive.'),
-				reason: DraftActivationRefusedException::NOT_A_DRAFT
-			);
+			throw $this->alreadyLeft();
 		}
 
 		if ($owner->owns(object: $draft) === false) {
-			throw new DraftActivationRefusedException(
-				message: $this->checks->l10n->t('Only the person who started this draft can make it definitive.'),
-				reason: DraftActivationRefusedException::NOT_THE_OWNER
-			);
+			throw $this->notTheOwner();
 		}
 
 		return $draft;
@@ -298,6 +349,30 @@ class DraftActivation implements DraftActivationInterface {
 			reason: DraftActivationRefusedException::NOT_A_DRAFT
 		);
 	}//end alreadyLeft()
+
+	/**
+	 * The 404 refusal for a draft that does not exist or cannot be read.
+	 *
+	 * @return DraftActivationRefusedException The refusal.
+	 */
+	private function notFound(): DraftActivationRefusedException {
+		return new DraftActivationRefusedException(
+			message: $this->checks->l10n->t('This draft does not exist.'),
+			reason: DraftActivationRefusedException::NOT_FOUND
+		);
+	}//end notFound()
+
+	/**
+	 * The 403 refusal for a draft someone else started.
+	 *
+	 * @return DraftActivationRefusedException The refusal.
+	 */
+	private function notTheOwner(): DraftActivationRefusedException {
+		return new DraftActivationRefusedException(
+			message: $this->checks->l10n->t('Only the person who started this draft can make it definitive.'),
+			reason: DraftActivationRefusedException::NOT_THE_OWNER
+		);
+	}//end notTheOwner()
 
 	/**
 	 * The 422 refusal.
