@@ -28,6 +28,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use DateTimeZone;
 use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Db\FlowTimerFire;
 use OCA\OpenRegister\Db\FlowTimerEvent;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
@@ -132,6 +133,13 @@ class FlowTimerServiceTest extends TestCase {
 	 * @var array<int, FlowTimerFiredEvent>
 	 */
 	private array $dispatched = [];
+
+	/**
+	 * Run after each dispatched event, to let a test act as a concurrent pass.
+	 *
+	 * @var (callable(object): void)|null
+	 */
+	private $onDispatch = null;
 
 	private FlowTimerService $service;
 
@@ -239,6 +247,9 @@ class FlowTimerServiceTest extends TestCase {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
+			if ($this->onDispatch !== null) {
+				($this->onDispatch)($event);
+			}
 		});
 
 		return new FlowTimerService(
@@ -885,6 +896,30 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertCount(3, $this->dispatched);
 		self::assertCount(3, $this->store->fires, 'one ledger row per rung, decided by the unique key');
 	}//end testADowntimeGapFiresTheSkippedRungsInOrderOnceEachAndAddressesTheGroup()
+
+	public function testARungAnotherPassClaimsMidSweepIsSkippedNotFiredTwice(): void {
+		$this->task(performerType: Task::PERFORMER_GROUP, assignee: 'vergunningen');
+		$start = $this->at('2026-09-01 09:00');
+		$timer = $this->service->arm(config: $this->config(), act: FlowTimerAct::of(actor: null, now: $start));
+
+		// Both the 14-day and the 7-day rung are due; while this pass fires the first, another pass claims the second.
+		$this->onDispatch = function (object $event) use ($timer): void {
+			$this->onDispatch = null;
+			$theirs = new FlowTimerFire();
+			$theirs->setTimerUuid((string)$timer->getUuid());
+			$theirs->setRungKey('preBreach:7:calendarDays');
+			$theirs->setInherited(false);
+			self::assertNotNull($this->store->fireMapper()->claim(fire: $theirs));
+		};
+
+		self::assertSame(1, $this->service->fireRungs(timer: $timer, now: $start->modify('+51 days')));
+		self::assertSame(
+			['escalation:preBreach:14:calendarDays'],
+			array_map(static fn (FlowTimerFiredEvent $e): string => $e->getTransition(), $this->dispatched)
+		);
+		self::assertCount(2, $this->store->fires, 'one ledger row per rung, the second one theirs');
+		self::assertSame('2026-10-25 09:00', $timer->getNextRungAt()->format('Y-m-d H:i'), 'their rung counts as fired: next is the 2-day rung');
+	}//end testARungAnotherPassClaimsMidSweepIsSkippedNotFiredTwice()
 
 	public function testTheOrganisationCalendarIsResolvedWhenTheTimerNamesNone(): void {
 		// The seeded example-organisation calendar has 7 working hours and a local closure on 2026-10-05.
