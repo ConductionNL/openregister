@@ -41,3 +41,5 @@
 - 2026-12-12T16:42:07Z START OVERFLOW nextcloud-vue cov-pw-c2 NOTE tabs countFrom stale after create, lease xrepo-ncvue-tabs-countfrom-refresh, branch app-lane/ovf-n1/tabs-countfrom-refresh [skip ci]
 - 2026-12-12T16:50:04Z PR nextcloud-vue#3538 (branch app-lane/ovf-n1/tabs-countfrom-refresh): countFrom tab recounts after a list write. Full jest green. MERGE PLEASE. Lease xrepo-ncvue-tabs-countfrom-refresh RELEASED. [skip ci]
 - 2026-12-12T16:50:04Z OVERFLOW run end (ovf-n1 run 8). nextcloud-vue#3537 (filter popover inside the window) and #3538 (tab counts after write) wait on MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-12T17:12:25Z MERGED nextcloud-vue#3537 (coordinator merge): CnDataTable column filter panel stays inside the window. [skip ci]
+- 2026-12-12T17:12:25Z MERGED nextcloud-vue#3538 (coordinator merge): countFrom tabs recount after a list write. [skip ci]
