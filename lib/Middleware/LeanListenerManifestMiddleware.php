@@ -82,10 +82,12 @@ class LeanListenerManifestMiddleware extends Middleware {
 			}
 
 			$manifest = new LeanListenerManifest(cache: $this->cacheFactory->createDistributed('openregister_lean'));
-			$manifest->record(
-				key: LeanListenerManifest::key(appVersions: $this->appManager->getAppInstalledVersions(true)),
-				counts: $counts
-			);
+			$versions = $this->appManager->getAppInstalledVersions(true);
+			$manifest->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+			$foreign = LeanListenerManifest::foreignEvents(dispatcher: $this->dispatcher);
+			if ($foreign !== null) {
+				$manifest->recordForeign(key: LeanListenerManifest::foreignKey(appVersions: $versions), events: $foreign);
+			}
 		} catch (Throwable $exception) {
 			return;
 		}
