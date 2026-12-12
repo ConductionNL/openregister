@@ -30,7 +30,7 @@ MODE=${MODE:-batch}
 BATCH=${BATCH:-5}
 case "$MODE" in batch) ;; single) BATCH=1 ;; *) echo "MODE must be batch or single, not $MODE"; exit 2 ;; esac
 DRY=${DRY:-0}
-STOP_AFTER=${STOP_AFTER:-45}
+STOP_AFTER=${STOP_AFTER:-22}
 T=$(git rev-parse --absolute-git-dir)/lander
 mkdir -p "$T"
 START=$(date +%s)
@@ -227,7 +227,8 @@ $page"
 		[ "$(echo "$page" | grep -c .)" -lt 100 ] && break
 		pg=$((pg + 1))
 	done
-	set -- $(echo "$all" | awk '$2 ~ /^cloud\/mod-[XYU][0-9][0-9]-/ {print $1}')
+	# unit PRs first (small, rarely blocked), then wave 6, then wave 5; oldest first within each
+	set -- $(for w in U Y X; do echo "$all" | awk -v w="$w" '$2 ~ "^cloud/mod-" w "[0-9][0-9]-" {print $1}'; done)
 fi
 declare -A BR LIBS
 QUEUE=""
@@ -238,6 +239,13 @@ for p in "$@"; do
 	# a shallow checkout can cut main's history above the branch point: deepen main until they meet
 	d=0; while ! git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 && [ $d -lt 5 ]; do git fetch -q --deepen=300 origin main; d=$((d + 1)); done
 	git merge-base "$MAIN" "origin/$br" >/dev/null 2>&1 || { skip "$p" "no merge base with main"; continue; }
+	# a PR skipped before and not pushed to since waits for its builder (RESKIP=1 tries it anyway)
+	if [ "${RESKIP:-0}" != 1 ]; then
+		last=$(gh api "repos/$REPO/issues/$p/comments?per_page=100" -q '[.[]|select(.body|test("^Lander skip"))]|last|.created_at // empty' 2>/dev/null)
+		if [ -n "$last" ] && [[ "$last" > "$(git log -1 --format=%cI "origin/$br" | xargs -I{} date -u -d {} +%Y-%m-%dT%H:%M:%SZ)" ]]; then
+			say "WAIT $p: skipped at $last, no push since"; continue
+		fi
+	fi
 	BR[$p]=$br; LIBS[$p]=" $(git diff --name-only "$MAIN"...origin/"$br" -- lib | tr '\n' ' ')"
 	QUEUE="$QUEUE $p"
 done
