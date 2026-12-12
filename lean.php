@@ -87,7 +87,16 @@ if ($openRegisterLeanQuery !== '') {
 }
 
 $openRegisterLeanRoute = (new LeanRouter())->match(method: $openRegisterLeanMethod, requestUri: $openRegisterLeanUri);
-$openRegisterLeanAuth  = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+$openRegisterLeanHeaders = [];
+if (function_exists('apache_request_headers') === true && is_array(apache_request_headers()) === true) {
+	$openRegisterLeanHeaders = apache_request_headers();
+}
+
+$openRegisterLeanAuth = LeanGate::authorization(server: $_SERVER, headers: $openRegisterLeanHeaders);
+// Hand the header on as Nextcloud's .htaccess would, so the lean path and the fallback both see the caller.
+if ($openRegisterLeanAuth !== '' && isset($_SERVER['HTTP_AUTHORIZATION']) === false) {
+	$_SERVER['HTTP_AUTHORIZATION'] = $openRegisterLeanAuth;
+}
 if ($openRegisterLeanRoute === null || LeanGate::isBearerJwt(authorization: $openRegisterLeanAuth) === false) {
 	$openRegisterLeanFallback($openRegisterLeanRoot);
 }
