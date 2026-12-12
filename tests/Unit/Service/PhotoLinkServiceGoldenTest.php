@@ -73,13 +73,17 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 	 *
 	 * @return object
 	 */
-	private function album(int $id, string $title, mixed $lastAdded = 0): object {
-		return new class($id, $title, $lastAdded) {
-			public function __construct(private int $id, private string $title, private mixed $lastAdded) {
+	private function album(int $id, string $title, mixed $lastAdded = 0, string $owner = 'alice'): object {
+		return new class($id, $title, $lastAdded, $owner) {
+			public function __construct(private int $id, private string $title, private mixed $lastAdded, private string $owner) {
 			}
 
 			public function getId(): int {
 				return $this->id;
+			}
+
+			public function getUserId(): string {
+				return $this->owner;
 			}
 
 			public function getTitle(): string {
