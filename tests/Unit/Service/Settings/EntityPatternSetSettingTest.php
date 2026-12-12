@@ -100,6 +100,13 @@ final class EntityPatternSetSettingTest extends TestCase {
 		$this->setting('NL')->submitted(['nl', 'xx']);
 	}
 
+	public function testANonStringCodeIsRefusedAsGiven(): void {
+		$this->expectException(UnknownPatternSetException::class);
+		$this->expectExceptionMessage('Unknown pattern set: 31.');
+
+		$this->setting('NL')->submitted([' NL ', 31]);
+	}
+
 	public function testANonListIsRefused(): void {
 		$this->expectException(UnknownPatternSetException::class);
 
