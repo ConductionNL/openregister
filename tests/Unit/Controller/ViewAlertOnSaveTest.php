@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewAlertOnSaveTest extends TestCase {
 
