@@ -304,6 +304,101 @@ final class OrganisationReadCacheTest extends TestCase {
 	}//end testAMissingOrganisationThrowsEveryTime()
 
 	/**
+	 * A cache factory that fails while making the cache leaves the cache out: every question is read.
+	 *
+	 * @return void
+	 */
+	public function testAFactoryThatFailsWhileMakingTheCacheLeavesItOut(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willThrowException(new RuntimeException('no memcache'));
+
+		$cache = new OrganisationReadCache(cacheFactory: $factory, db: $this->connection());
+		$calls = 0;
+		$read  = $this->counting($calls);
+		$cache->remember(question: 'uuid a', read: $read);
+		$cache->remember(question: 'uuid a', read: $read);
+		$this->assertSame(2, $calls);
+	}//end testAFactoryThatFailsWhileMakingTheCacheLeavesItOut()
+
+	/**
+	 * A connection that cannot say whether a transaction is open counts as inside one: nothing is held.
+	 *
+	 * @return void
+	 */
+	public function testAConnectionThatCannotTellCountsAsInsideATransaction(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willThrowException(new RuntimeException('connection lost'));
+
+		$cache = new OrganisationReadCache(cacheFactory: $this->factory(), db: $db);
+		$calls = 0;
+		$read  = $this->counting($calls);
+		$this->assertSame(['r-1'], $cache->remember(question: 'uuid a', read: $read));
+		$this->assertSame(['r-2'], $cache->remember(question: 'uuid a', read: $read));
+		$this->assertSame([], $this->store, 'nothing reached the shared cache');
+	}//end testAConnectionThatCannotTellCountsAsInsideATransaction()
+
+	/**
+	 * A parent chain read by one request is reused by the next; a failed read is neither held nor kept.
+	 *
+	 * @return void
+	 */
+	public function testTheParentChainIsSharedAndAFailedChainReadIsRetried(): void {
+		$prepared = 0;
+		$fail     = false;
+		$db       = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(false);
+		$db->method('prepare')->willReturnCallback(
+			function () use (&$prepared, &$fail) {
+				$prepared++;
+				if ($fail === true) {
+					throw new \Exception('database gone');
+				}
+
+				$rows   = [['uuid' => 'parent-1'], ['uuid' => 'root-0'], false];
+				$result = $this->createMock(\OCP\DB\IResult::class);
+				$result->method('fetch')->willReturnCallback(static function () use (&$rows) {
+					return array_shift($rows);
+				});
+				$stmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+				$stmt->method('execute')->willReturn($result);
+				return $stmt;
+			}
+		);
+
+		$reads = new OrganisationReadCache(cacheFactory: $this->factory(), db: $db);
+		$this->assertSame(['parent-1', 'root-0'], $this->prefixedMapper($db, $reads)->findParentChain('org-a'));
+		$this->assertSame(['parent-1', 'root-0'], $this->prefixedMapper($db, $reads)->findParentChain('org-a'), 'the next request reuses it');
+		$this->assertSame(1, $prepared);
+
+		$fail   = true;
+		$mapper = $this->prefixedMapper($db, $reads);
+		$this->assertSame([], $mapper->findParentChain('org-b'));
+		$this->assertSame([], $mapper->findParentChain('org-b'));
+		$this->assertSame(3, $prepared, 'a failed read is retried, not held');
+	}//end testTheParentChainIsSharedAndAFailedChainReadIsRetried()
+
+	/**
+	 * A mapper whose system configuration answers the table prefix, for the raw hierarchy queries.
+	 *
+	 * @param IDBConnection         $db    The connection.
+	 * @param OrganisationReadCache $reads The shared cache.
+	 *
+	 * @return OrganisationMapper
+	 */
+	private function prefixedMapper(IDBConnection $db, OrganisationReadCache $reads): OrganisationMapper {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->willReturnCallback(static fn (string $key, mixed $default = '') => $default);
+
+		return new OrganisationMapper(
+			$db,
+			$this->createMock(LoggerInterface::class),
+			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new ConfigServices($this->createMock(IAppConfig::class), $config, $reads)
+		);
+	}//end prefixedMapper()
+
+	/**
 	 * The mapper under test, with or without the shared cache.
 	 *
 	 * @param IDBConnection              $db    The connection.
