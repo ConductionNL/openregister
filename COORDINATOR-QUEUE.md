@@ -14241,3 +14241,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:53Z or-mod-builder X86 FIX: PRs 14652 14683 already fixed at 16:43Z by another run (after last lander skip); both merge clean into main 0c0726bc, no change pushed. left: ReportRenderSources, AggregationControllerServices (waits X84), View/ViewMapper, ViewMapperAccess [skip ci]
 - 2026-12-12T16:54Z or-unit-U15 paused: 163 unit PRs open [skip ci]
 - 2026-12-12T16:54Z or-unit-U15 paused: 163 unit PRs open [skip ci]
+- 2026-12-12T16:54:43Z DONE (live-n1) cov-pw-n1 16:37:14Z FINDING humaniq item (1): humaniq#1515 merged (e022b7a0, main): every indexScaffold page now passes config.defaultOrder from its sort param (95 pages). [skip ci]
