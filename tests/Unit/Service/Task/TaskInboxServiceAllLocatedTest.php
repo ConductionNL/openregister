@@ -49,6 +49,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Task\TaskInboxRowServices;
 
 #[CoversClass(TaskInboxService::class)]
 #[UsesClass(TaskTemporalProjection::class)]
@@ -95,7 +96,9 @@ final class TaskInboxServiceAllLocatedTest extends TestCase {
 			tasks: $tasks = $this->createMock(TaskMapper::class),
 			logger: new NullLogger(),
 			objects: $objects,
-			locator: new TaskSubjectLocator(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			rows: new TaskInboxRowServices(
+				locator: new TaskSubjectLocator(new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			)
 		);
 
 		$task = new Task();

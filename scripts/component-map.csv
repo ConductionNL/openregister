@@ -5712,3 +5712,10 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Controller/Support/HardeningHeldGrantControllerServices.php,,Controller,,,,,Compliance
+Controller/Support/HardeningHeldGrantLogs.php,,Controller,,,,,Compliance
+Controller/Support/HardeningHeldGrantTargets.php,,Controller,,,,,Compliance
+Dashboard/OperationsFigures.php,,Dashboard,,,,,Integrations
+Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
+Service/Task/TaskInboxRowServices.php,,Service,,,,,Processes
+Service/Task/TaskInboxRowFlags.php,,Service,,,,,Processes

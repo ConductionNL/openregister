@@ -71,53 +71,66 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	private array $absences = [];
 
 	/**
+	 * Reads the delivery state of an EXTERNAL task's ask; null says so on the row.
+	 *
+	 * @var PortalTaskDeliveryMapper|null
+	 */
+	private readonly ?PortalTaskDeliveryMapper $deliveries;
+
+	/**
+	 * Reads located subjects from their own tables; null resolves every subject by the cross-table search.
+	 *
+	 * @var TaskSubjectLocator|null
+	 */
+	private readonly ?TaskSubjectLocator $locator;
+
+	/**
+	 * Answers which blockers are still open; null blocks no row.
+	 *
+	 * @var TaskBlockerMapperInterface|null
+	 */
+	private readonly ?TaskBlockerMapperInterface $blockers;
+
+	/**
+	 * The per-row `can` list; null leaves it empty.
+	 *
+	 * @var TaskVerbList|null
+	 */
+	private readonly ?TaskVerbList $verbs;
+
+	/**
+	 * Says whether a user assignee is away; null adds no absence fields.
+	 *
+	 * @var TaskSubstitution|null
+	 */
+	private readonly ?TaskSubstitution $substitution;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper $tasks The datastore queries.
-	 * @param LoggerInterface $logger Failure reporting.
-	 * @param MagicMapperInterface|null $objects Resolves subject objects for
-	 *                                           row context. Nullable so the
-	 *                                           service stays constructible
-	 *                                           without the object store; a
-	 *                                           row's subject context then
-	 *                                           reads null, which is honest —
-	 *                                           the TASK list never fails
-	 *                                           over a context lookup.
-	 * @param PortalTaskDeliveryMapper|null $deliveries Reads the delivery
-	 *                                                  state of an EXTERNAL
-	 *                                                  task's ask, attached
-	 *                                                  to its row so the
-	 *                                                  caseworker sees "not
-	 *                                                  yet delivered" instead
-	 *                                                  of silence. Nullable
-	 *                                                  for the same reason as
-	 *                                                  the object store; absent,
-	 *                                                  the row says so.
-	 * @param TaskSubjectLocator|null $locator Reads located subjects from
-	 *                                         their own tables. Nullable for
-	 *                                         hand-built test services;
-	 *                                         absent, every subject is
-	 *                                         resolved by the cross-table search.
-	 * @param TaskBlockerMapperInterface|null $blockers Answers which blockers are still
-	 *                                         open, for the derived `blocked`
-	 *                                         flag. Absent, no row is blocked.
-	 * @param TaskVerbList|null $verbs The per-row `can` list; without it a row read for someone carries an empty one.
-	 * @param TaskSubstitution|null $substitution Says whether a user
-	 *                                            assignee is away and until
-	 *                                            when; absent, rows carry no
-	 *                                            absence fields.
+	 * @param TaskMapper                $tasks   The datastore queries.
+	 * @param LoggerInterface           $logger  Failure reporting.
+	 * @param MagicMapperInterface|null $objects Resolves subject objects for row context. Nullable so
+	 *                                           the service stays constructible without the object
+	 *                                           store; a row's subject context then reads null, which
+	 *                                           is honest: the TASK list never fails over a context lookup.
+	 * @param TaskInboxRowServices|null $rows    The delivery state, subject locator and derived-flag
+	 *                                           services of a row; absent, the row says so, every subject
+	 *                                           is resolved by the cross-table search, no row is blocked,
+	 *                                           `can` is empty and no absence shows.
 	 */
 	public function __construct(
 		private readonly TaskMapper $tasks,
 		private readonly LoggerInterface $logger,
 		private readonly ?MagicMapperInterface $objects = null,
-		private readonly ?PortalTaskDeliveryMapper $deliveries = null,
-		private readonly ?TaskSubjectLocator $locator = null,
-		private readonly ?TaskBlockerMapperInterface $blockers = null,
-		private readonly ?TaskVerbList $verbs = null,
-		private readonly ?TaskSubstitution $substitution = null,
+		?TaskInboxRowServices $rows = null,
 	) {
-		$this->temporal = new TaskTemporalProjection();
+		$this->deliveries   = $rows?->deliveries;
+		$this->locator      = $rows?->locator;
+		$this->blockers     = $rows?->flags?->blockers;
+		$this->verbs        = $rows?->flags?->verbs;
+		$this->substitution = $rows?->flags?->substitution;
+		$this->temporal     = new TaskTemporalProjection();
 	}//end __construct()
 
 	/**
