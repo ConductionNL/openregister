@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
  */
 class ObjectRelationsRowRoutesAddressGoldenTest extends TestCase {
 

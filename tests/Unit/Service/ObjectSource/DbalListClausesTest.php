@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use OCA\OpenRegister\Service\ObjectSource\DbalListClauses;
 use OCA\OpenRegister\Service\ObjectSource\DbalStatement;
 use PHPUnit\Framework\TestCase;
@@ -113,5 +114,18 @@ class DbalListClausesTest extends TestCase
         $this->assertSame([3, 1, 4, 2], $this->ids(['_order' => ['title' => 'asc']], [], ['title']));
         $this->assertSame([1, 2, 3, 4], $this->ids(['sort' => ['secret' => 'desc']], [], ['title']));
         $this->assertSame([3, 1, 4, 2], $this->ids(['sort' => ['title' => 'sideways']], [], ['title']));
+        $this->assertSame([1, 2, 3, 4], $this->ids(['sort' => 'title DESC'], [], ['title']), 'a sort that is no map sorts nothing');
+        $this->assertSame([1, 2, 3, 4], $this->ids(['sort' => []], [], ['title']));
+    }
+
+    public function testOnMysqlTheSearchCastsToChar(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
+        $statement = new DbalStatement($this->connection->createQueryBuilder()->select('id')->from('zaak'), $connection);
+
+        (new DbalListClauses($statement, ['title']))->filter(['_search' => 'kap']);
+
+        $this->assertStringContainsString('CAST(`title` AS CHAR) LIKE', $statement->qb->getSQL());
     }
 }
