@@ -3828,6 +3828,7 @@ Service/File/,,Service,,,,,Core
 Service/File/ArchiveBounds.php,,Service,,,,,Files
 Service/File/ArchiveListing.php,,Service,,,,,Files
 Service/File/ArchiveMemberEnumerator.php,,Service,,,,,Files
+Service/File/ArchiveLevel.php,,Service,,,,,Files
 Service/File/ArchiveWalk.php,,Service,,,,,Files
 Service/File/FetchedFile.php,,Service,,,,,Files
 Service/File/UrlFetchRefused.php,,Service,,,,,Kernel
@@ -5414,6 +5415,9 @@ Collaboration/ObjectMembership.php,,Collaboration,,,,,Platform
 Controller/ObjectTransferController.php,,Controller,,,,,Core
 Service/Organisation/ObjectGraphTransfer.php,,Service,,,,,Core
 Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
+Service/Organisation/GraphTransferJournal.php,,Service,,,,,Core
+Service/Organisation/GraphTransferPorts.php,,Service,,,,,Core
+Service/Organisation/GraphTransferRequest.php,,Service,,,,,Core
 Search/Service/Aggregation/TimeseriesDateRangeFilter.php,,Search,,,,,Search
 Service/Authorization/ActingHumanGuard.php,,Service,,,,,Core
 Service/Authorization/ActingHumanGuardInterface.php,,Service,,,,,Core

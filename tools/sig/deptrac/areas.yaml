@@ -6348,6 +6348,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ArchiveBounds[.]php$'
         - type: directory
+          value: 'lib/Service/File/ArchiveLevel[.]php$'
+        - type: directory
           value: 'lib/Service/File/ArchiveListing[.]php$'
         - type: directory
           value: 'lib/Service/File/ArchiveMemberEnumerator[.]php$'
