@@ -64,6 +64,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
 					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
 					'schema' => 'het schema',
 					"property '%s'" => "eigenschap '%s'",
@@ -2035,4 +2036,64 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheViewAndReportRefusalsAreInEveryCatalogue()
+	/**
+	 * A timeseries, aggregation or geo query refusal a controller returns as 400 or
+	 * 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAQueryRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'bbox values MUST be numeric'], 422));
+		$this->assertSame('De waarden van bbox moeten getallen zijn', $out->getData()['error']);
+	}//end testAQueryRefusalIsTranslated()
+
+	/**
+	 * The timeseries, aggregation and geo query refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheQueryRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'`field` is required',
+			'`cumulative` requires `interval` (and `from`/`to`) to be set — it orders and accumulates over time buckets',
+			'`fields` members MUST be non-empty strings',
+			'`metrics` entries MUST be objects',
+			'`from` and `to` are required when `interval` is set',
+			'`from` and `to` MUST be parseable ISO-8601 datetimes',
+			'`dateField` bounds a count that is not bucketed; with `interval` the period applies to `field` itself',
+			'`from` and `to` are required when `dateField` is set',
+			'`from` must lie before `to`: the period is [from, to)',
+			'metrics list, when supplied, MUST NOT be empty',
+			'a multi-metric `metrics` list MUST NOT be combined with dateBucket (time-bucket) aggregation',
+			'each metrics entry MUST be an array with a `metric` key',
+			'groupBy MUST include a non-empty `field` or a non-empty `fields` list',
+			'groupBy fields MUST be distinct (duplicate field in groupBy list)',
+			'groupBy MUST include a non-empty `field`; every group field MUST be a non-empty string',
+			'groupBy and dateBucket MUST NOT be combined — pick one bucketing strategy',
+			'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation',
+			'dateBucket MUST include non-empty `field`, `start`, `end`, `gap`',
+			'bbox MUST be exactly 4 comma-separated decimal values',
+			'bbox values MUST be numeric',
+			'bbox west MUST be less than or equal to east',
+			'bbox south MUST be less than or equal to north',
+			'near coordinates and radius MUST be numeric',
+			'radius MUST be greater than 0 meters',
+			'geo.near and geo.radius MUST be used together — neither is meaningful alone',
+			'geo.near MUST be `lon,lat` — exactly two values',
+			'geo-search body MUST include a geometry object',
+			'geo-search body MUST include at least one of: geometry.within, geometry.intersects',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheQueryRefusalsAreInEveryCatalogue()
 }//end class
