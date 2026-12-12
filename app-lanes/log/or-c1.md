@@ -10,3 +10,4 @@
 - 2026-12-12T07:40:10Z START #1904 required-parameter refusals of the link/party/lookup APIs, lease or-issues-16-1904-required, branch app-lane/or-c1/or-issues-16-1904-required [skip ci]
 - 2026-12-12T07:41:17Z MERGED openregister#14870 (Refs #1904: 19 '<param> is required' refusals in all 37 catalogues, built from each locale's existing required-parameter wording; middleware test 25 green) [skip ci]
 - 2026-12-12T07:41:40Z START #1904 misc refusals (OAuth, config store, schema migration, suspended runs, timeline admin, tasks, sessions), lease or-issues-16-1904-misc, branch app-lane/or-c1/or-issues-16-1904-misc [skip ci]
+- 2026-12-12T07:44:30Z MERGED openregister#14872 (Refs #1904: 16 more refusals - OAuth connection, config store credential, schema migration, suspended-run signal, timeline admin, task notes, duplicate reversal, sessions, sender/mail params - in all 37 catalogues; middleware test 26 green) [skip ci]
