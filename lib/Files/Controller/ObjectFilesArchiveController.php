@@ -109,38 +109,63 @@ class ObjectFilesArchiveController extends Controller {
 
 			// DOELBINDING (#3976), before any file is read: the archive answers the
 			// object's content in bulk, so it needs the purpose the object GET needs.
-			$purposeRefusal = $this->purposeRefusal(objectService: $objectService);
-			if ($purposeRefusal !== null) {
-				return $purposeRefusal;
-			}
+			return ($this->purposeRefusal(objectService: $objectService) ?? $this->download(id: $id, objectService: $objectService));
+		} catch (\Exception $exception) {
+			return self::errorResponse(exception: $exception, id: $id);
+		}
+	}//end downloadFiles()
 
-			// Get the object to ensure it exists and we have access.
-			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+	/**
+	 * Build the archive of the object's files and answer it as a download.
+	 *
+	 * @param string                    $id            The identifier of the object.
+	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
+	 *
+	 * @return DataDownloadResponse The ZIP archive.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws MultipleObjectsReturnedException When the identifier matches more than one object.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function download(string $id, ObjectOperationsInterface $objectService): DataDownloadResponse {
+		// Get the object to ensure it exists and we have access.
+		$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
 
-			// Optional: get custom filename from query parameters.
-			$customFilename = $this->request->getParam(key: 'filename');
+		// Optional: get custom filename from query parameters.
+		$customFilename = $this->request->getParam(key: 'filename');
 
-			// Create the ZIP archive, with the same file set as GET .../files
-			// (FilesController: sharedFilesOnly for anonymous callers): published
-			// files only without a user. A signed-in caller already passed the
-			// object read check above and may list and download each file one by
-			// one, so the ZIP holds them too.
-			$publishedOnly = ($this->userSession->getUser() === null);
-			$zipInfo       = $this->archive->createZip(object: $object, zipName: $customFilename, publishedOnly: $publishedOnly);
+		// Create the ZIP archive, with the same file set as GET .../files
+		// (FilesController: sharedFilesOnly for anonymous callers): published
+		// files only without a user. A signed-in caller already passed the
+		// object read check above and may list and download each file one by
+		// one, so the ZIP holds them too.
+		$publishedOnly = ($this->userSession->getUser() === null);
+		$zipInfo       = $this->archive->createZip(object: $object, zipName: $customFilename, publishedOnly: $publishedOnly);
 
-			$zipContent = self::takeZipContent(path: $zipInfo['path']);
+		$zipContent = self::takeZipContent(path: $zipInfo['path']);
 
-			$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
+		$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
 
-			// Return the ZIP file as a download response.
-			return new DataDownloadResponse(
-				$zipContent,
-				$zipInfo['filename'],
-				$zipInfo['mimeType']
-			);
-		} catch (DoesNotExistException $exception) {
+		return new DataDownloadResponse($zipContent, $zipInfo['filename'], $zipInfo['mimeType']);
+	}//end download()
+
+	/**
+	 * The answer to a download that failed: 404 for a missing object, 409 for an ambiguous identifier, else 500.
+	 *
+	 * @param \Exception $exception What went wrong.
+	 * @param string     $id        The identifier the caller asked for.
+	 *
+	 * @return JSONResponse The error answer.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private static function errorResponse(\Exception $exception, string $id): JSONResponse {
+		if ($exception instanceof DoesNotExistException) {
 			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $exception) {
+		}
+
+		if ($exception instanceof MultipleObjectsReturnedException) {
 			return new JSONResponse(
 				data: [
 					'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
@@ -148,15 +173,10 @@ class ObjectFilesArchiveController extends Controller {
 				],
 				statusCode: Http::STATUS_CONFLICT
 			);
-		} catch (\Exception $exception) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Internal server error',
-				],
-				statusCode: 500
-			);
-		}//end try
-	}//end downloadFiles()
+		}
+
+		return new JSONResponse(data: ['error' => 'Internal server error'], statusCode: 500);
+	}//end errorResponse()
 
 	/**
 	 * The refusal of a download whose schema asks for a purpose the request does not carry, or null.
