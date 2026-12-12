@@ -295,6 +295,31 @@ class PartyMergeListenerGoldenTest extends TestCase {
 	}//end testAddressUnionAddsOnlyNewAddresses()
 
 	/**
+	 * A survivor whose stored address property is not a list gets the loser's
+	 * addresses as its whole list.
+	 *
+	 * @return void
+	 */
+	public function testAddressUnionReplacesAStoredValueThatIsNotAList(): void {
+		$survivor = $this->party(uuid: 'party-a', data: ['naam' => 'A', 'addresses' => 'see the old system']);
+		$loser = $this->party(uuid: 'party-b');
+		$this->parties->method('find')->willReturnCallback(
+			fn (string $partyUuid): ?ObjectEntity => ['party-a' => $survivor, 'party-b' => $loser][$partyUuid] ?? null
+		);
+		$this->parties->method('definitionFor')->willReturn(new PartyDefinition());
+		$this->parties->method('addresses')->willReturnCallback(
+			static fn (ObjectEntity $party): array => ($party === $loser ? [['kind' => 'email', 'value' => 'b@example.org']] : [])
+		);
+		$this->links->method('findByPartyUuid')->willReturn([]);
+		$this->objects->expects($this->once())->method('saveObject')->with(
+			['naam' => 'A', 'addresses' => [['kind' => 'email', 'value' => 'b@example.org']], 'id' => 'party-a'],
+			$this->anything()
+		)->willReturn($this->party(uuid: 'party-a'));
+
+		$this->listener()->handle(new ObjectsMergedEvent('party-a', ['party-b'], 'merge-1'));
+	}//end testAddressUnionReplacesAStoredValueThatIsNotAList()
+
+	/**
 	 * Nothing new to add: the survivor is not saved.
 	 *
 	 * @return void
@@ -352,6 +377,30 @@ class PartyMergeListenerGoldenTest extends TestCase {
 		$this->assertSame('party:party-b', $moved->getContactUid());
 		$this->assertNull($absorbedInto->getMetadata());
 	}//end testReversalRestoresOnlyThisMergesRows()
+
+	/**
+	 * An absorbed memo without its snapshot, or without the party it came from,
+	 * cannot be restored: the row and its memo are left as they are.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsorbedMemoMissingItsSnapshotOrOriginIsLeftAlone(): void {
+		$noSnapshot = $this->link(objectUuid: 'case-1', partyUuid: 'party-a', role: 'r');
+		$noSnapshot->setMetadata(
+			(string)json_encode([PartyMergeListener::MEMO_KEY => ['operation' => 'merge-1', 'from' => 'party-b', 'mode' => 'absorbed', 'absorbed' => 'lost']])
+		);
+		$noOrigin = $this->link(objectUuid: 'case-2', partyUuid: 'party-a', role: 'r');
+		$noOrigin->setMetadata(
+			(string)json_encode([PartyMergeListener::MEMO_KEY => ['operation' => 'merge-1', 'mode' => 'absorbed', 'absorbed' => ['objectUuid' => 'case-2']]])
+		);
+		$before = [$noSnapshot->getMetadata(), $noOrigin->getMetadata()];
+		$this->links->method('findByOperationMemo')->willReturn([$noSnapshot, $noOrigin]);
+
+		$this->listener()->handle(new ObjectsMergedEvent('party-a', ['party-b'], 'merge-1', true));
+
+		$this->assertSame([], $this->writes);
+		$this->assertSame($before, [$noSnapshot->getMetadata(), $noOrigin->getMetadata()]);
+	}//end testAnAbsorbedMemoMissingItsSnapshotOrOriginIsLeftAlone()
 
 	/**
 	 * The re-created row carries the snapshot, normalised.
