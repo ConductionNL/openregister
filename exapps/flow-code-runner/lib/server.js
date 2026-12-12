@@ -37,6 +37,19 @@ export function isSigned(request, secret) {
 }
 
 /**
+ * The routes that answer only a signed request: `METHOD /path` to the body of a
+ * 200 answer.
+ *
+ * @type {Map<string, function(import('node:http').IncomingMessage, object): Promise<object>>}
+ */
+const SIGNED_ROUTES = new Map([
+	['GET /health', async () => ({ status: 'ok' })],
+	['PUT /enabled', async () => ({ error: '' })],
+	['POST /init', async () => ({})],
+	['POST /run', async (request, runOptions) => runCode(await jsonBody(request), runOptions)],
+])
+
+/**
  * The request handler.
  *
  * @param {object} options The secret, the ceiling and the run seams
@@ -46,35 +59,47 @@ export function isSigned(request, secret) {
  */
 export function handlerFor({ secret, runOptions = {} }) {
 	return async (request, response) => {
-		const path = new URL(request.url ?? '/', 'http://runner').pathname
-		try {
-			if (request.method === 'GET' && path === '/heartbeat') {
-				return send(response, 200, { status: 'ok' })
-			}
-			if (!isSigned(request, secret)) {
-				return send(response, 401, { error: 'unsigned request' })
-			}
-			if (request.method === 'GET' && path === '/health') {
-				return send(response, 200, { status: 'ok' })
-			}
-			if (request.method === 'PUT' && path === '/enabled') {
-				return send(response, 200, { error: '' })
-			}
-			if (request.method === 'POST' && path === '/init') {
-				return send(response, 200, {})
-			}
-			if (request.method === 'POST' && path === '/run') {
-				const body = await jsonBody(request)
-				return send(response, 200, await runCode(body, runOptions))
-			}
-			return send(response, 404, { error: 'not found' })
-		} catch (error) {
-			if (error instanceof RunError) {
-				return send(response, error.status, { error: error.message, logs: error.logs })
-			}
-			return send(response, 500, { error: 'the runner failed', logs: [] })
-		}
+		const [status, data] = await answer(request, { secret, runOptions }).catch(failure)
+		send(response, status, data)
 	}
+}
+
+/**
+ * The status and body a request is answered with.
+ *
+ * @param {import('node:http').IncomingMessage} request The request
+ * @param {object} options The secret and the run seams
+ * @param {string} options.secret The ExApp secret
+ * @param {object} options.runOptions Passed to runCode
+ * @return {Promise<[number, object]>} The status and the body
+ */
+async function answer(request, { secret, runOptions }) {
+	const route = `${request.method} ${new URL(request.url ?? '/', 'http://runner').pathname}`
+	if (route === 'GET /heartbeat') {
+		return [200, { status: 'ok' }]
+	}
+	if (!isSigned(request, secret)) {
+		return [401, { error: 'unsigned request' }]
+	}
+	const handle = SIGNED_ROUTES.get(route)
+	if (handle === undefined) {
+		return [404, { error: 'not found' }]
+	}
+	return [200, await handle(request, runOptions)]
+}
+
+/**
+ * The status and body a failed request is answered with: a run error keeps its
+ * status and logs, anything else is the runner's own failure.
+ *
+ * @param {Error} error The failure
+ * @return {[number, object]} The status and the body
+ */
+function failure(error) {
+	if (error instanceof RunError) {
+		return [error.status, { error: error.message, logs: error.logs }]
+	}
+	return [500, { error: 'the runner failed', logs: [] }]
 }
 
 /**
@@ -85,6 +110,22 @@ export function handlerFor({ secret, runOptions = {} }) {
  * @throws {RunError} When the body is too large or not JSON
  */
 async function jsonBody(request) {
+	const raw = await bodyOf(request)
+	try {
+		return JSON.parse(raw)
+	} catch {
+		throw new RunError('the request body is not JSON', [], 400)
+	}
+}
+
+/**
+ * The request body as text, refused once it grows past MAX_REQUEST_BYTES.
+ *
+ * @param {import('node:http').IncomingMessage} request The request
+ * @return {Promise<string>} The body
+ * @throws {RunError} When the body is too large
+ */
+async function bodyOf(request) {
 	const chunks = []
 	let size = 0
 	for await (const chunk of request) {
@@ -94,11 +135,7 @@ async function jsonBody(request) {
 		}
 		chunks.push(chunk)
 	}
-	try {
-		return JSON.parse(Buffer.concat(chunks).toString('utf8'))
-	} catch {
-		throw new RunError('the request body is not JSON', [], 400)
-	}
+	return Buffer.concat(chunks).toString('utf8')
 }
 
 /**
