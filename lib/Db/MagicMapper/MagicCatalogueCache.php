@@ -100,11 +100,13 @@ final class MagicCatalogueCache {
 	 * @param ICache|null $local   The local cache the entries live in, null for none.
 	 * @param ICache|null $shared  The distributed cache the generation lives in, null for none.
 	 * @param string      $version The installed app version.
+	 * @param bool        $enabled False when the instance lacks a real local or distributed cache.
 	 */
 	public function __construct(
 		private readonly ?ICache $local,
 		private readonly ?ICache $shared,
 		private readonly string $version='',
+		private readonly bool $enabled=true,
 	) {
 	}//end __construct()
 
@@ -117,24 +119,24 @@ final class MagicCatalogueCache {
 	 * @return self The cache; a disabled one when either cache is missing.
 	 */
 	public static function fromFactory(ICacheFactory $factory, string $version): self {
-		if ($factory->isLocalCacheAvailable() === false || $factory->isAvailable() === false) {
-			return new self(local: null, shared: null, version: $version);
-		}
-
+		// The caches are always handed over (Nextcloud gives a null cache when
+		// none is configured); without a real local and distributed cache the
+		// catalogue cache stays switched off, so nothing is kept per node only.
 		return new self(
 			local: $factory->createLocal('openregister_catalogue'),
 			shared: $factory->createDistributed('openregister_catalogue'),
-			version: $version
+			version: $version,
+			enabled: ($factory->isLocalCacheAvailable() === true && $factory->isAvailable() === true)
 		);
 	}//end fromFactory()
 
 	/**
 	 * Whether entries are kept at all.
 	 *
-	 * @return bool True when both caches are present.
+	 * @return bool True when caching is switched on and both caches are present.
 	 */
 	public function isEnabled(): bool {
-		return $this->local !== null && $this->shared !== null;
+		return $this->enabled === true && $this->local !== null && $this->shared !== null;
 	}//end isEnabled()
 
 	/**
