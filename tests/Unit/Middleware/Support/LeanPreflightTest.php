@@ -232,4 +232,42 @@ class LeanPreflightTest extends TestCase {
 			LeanPreflight::reason(request: ['config' => $read, 'ocVersion' => self::VERSION, 'host' => 'registers.example.nl', 'baseSource' => self::BASE])
 		);
 	}//end testConfigThatNeedsNextcloudTakesTheNormalBoot()
+
+	/**
+	 * A file the plain read fails on gets the caller's second reading; when that gives nothing it stays unreadable.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigGivesAFailingFileASecondChance(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+		file_put_contents($dir . 'apps.config.php', "<?php\n\$CONFIG = ['x' => \\OCA\\NoSuchApp\\Root::\$PATH];\n");
+		$seen = [];
+
+		try {
+			$read = LeanPreflight::readConfig(
+				configDir: $dir,
+				unreadable: static function (string $file, array $config) use (&$seen): ?array {
+					$seen[] = [basename($file), $config];
+					return ['apps_paths' => []];
+				}
+			);
+			$refused = LeanPreflight::readConfig(configDir: $dir, unreadable: static fn (): ?array => null);
+			$thrown  = LeanPreflight::readConfig(
+				configDir: $dir,
+				unreadable: static function (): ?array {
+					throw new \RuntimeException('no');
+				}
+			);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true, 'apps_paths' => []], $read);
+		$this->assertSame([['apps.config.php', ['installed' => true]]], $seen);
+		$this->assertSame('apps.config.php', $refused[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+		$this->assertSame('apps.config.php', $thrown[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+	}//end testReadConfigGivesAFailingFileASecondChance()
 }//end class
