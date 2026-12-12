@@ -19,3 +19,4 @@ GRADE TARGETS (the checker grades every run now):
 - Today openregister grades below Open Klant on load. Aim for 5 response-time stars (every operation within 50 ms at 1 user) and at least Open Klant's load grade, which means a p50 at 10 users within 200 ms.
 - On 2 CPUs that means less CPU per request. Under load the token path still opens a PHP session per request; removing that is part of the work.
 - The laptop coordinator relays exact figures privately; never write them in public text.
+ OFFICIAL GRADE = DEFAULT PATH (Ruben 12 Dec): the grade is measured on the default setup (index.php, full boot, no lean entry). Every improvement must show on that path.
