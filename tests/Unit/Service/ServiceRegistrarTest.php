@@ -111,6 +111,20 @@ class ServiceRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAStoredFilePortWithoutTheObjectFilesRoleIsRefused(): void {
+		$context = new RecordingRegistrationContext();
+		ServiceRegistrar::register(context: $context);
+
+		// A port bound to a writer that does not also offer Core's object-files role.
+		$writer    = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class);
+		$container = $this->createMock(IAppContainer::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface', $writer]]);
+
+		$this->expectException(\LogicException::class);
+		$this->expectExceptionMessage('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
+		$context->factories[ObjectFilesInterface::class]($container);
+	}//end testAStoredFilePortWithoutTheObjectFilesRoleIsRefused()
+
 	public function testTheOfficeConverterIsTheConversionManagerConverter(): void {
 		$context = new RecordingRegistrationContext();
 		\OCA\OpenRegister\Files\FilesRegistrar::register(context: $context);

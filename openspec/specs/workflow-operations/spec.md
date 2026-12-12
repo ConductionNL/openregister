@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend workflow execution history — covered by PHPUnit
 TBD - created by archiving change workflow-operations. Update Purpose after archive.
 ## Requirements
 ### Requirement: Workflow Execution History
@@ -14,6 +13,7 @@ TBD - created by archiving change workflow-operations. Update Purpose after arch
 All hook executions MUST be persisted as `WorkflowExecution` entities in the database, providing a queryable execution history for monitoring, debugging, and audit purposes.
 
 #### Scenario: Hook execution is persisted to history
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a sync hook `validate-kvk` executes for object `obj-123`
 - WHEN the workflow returns `status: "approved"` in 45ms
@@ -21,6 +21,7 @@ All hook executions MUST be persisted as `WorkflowExecution` entities in the dat
 - AND the existing logger-based logging MUST continue alongside the entity persistence
 
 #### Scenario: Failed execution stores error details and payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a sync hook fails due to a timeout
 - WHEN the execution is persisted
@@ -28,6 +29,7 @@ All hook executions MUST be persisted as `WorkflowExecution` entities in the dat
 - AND the `metadata` field MUST include engine-specific error context
 
 #### Scenario: Async hook delivery is persisted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN an async hook `send-notification` fires
 - WHEN the webhook delivery succeeds
@@ -35,6 +37,7 @@ All hook executions MUST be persisted as `WorkflowExecution` entities in the dat
 - AND if delivery fails, `status` MUST be `"failed"` with error details
 
 #### Scenario: List executions with filters
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN 100 workflow executions exist in the database
 - WHEN an authenticated user sends `GET /api/workflow-executions/?objectUuid=obj-123&status=error&limit=10`
@@ -43,12 +46,14 @@ All hook executions MUST be persisted as `WorkflowExecution` entities in the dat
 - AND results MUST be sorted by `executedAt` descending (most recent first)
 
 #### Scenario: Get single execution detail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN a workflow execution with ID 42 exists
 - WHEN an authenticated user sends `GET /api/workflow-executions/42`
 - THEN the response MUST include all fields: hookId, eventType, objectUuid, schemaId, registerId, engine, workflowId, mode, status, durationMs, errors, metadata, payload, executedAt
 
 #### Scenario: Admin deletes execution record
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN a workflow execution with ID 42 exists
 - WHEN an admin sends `DELETE /api/workflow-executions/42`
@@ -60,6 +65,7 @@ All hook executions MUST be persisted as `WorkflowExecution` entities in the dat
 The system MUST support scheduled workflows that run on a recurring basis, independent of object lifecycle events. Scheduled workflows use Nextcloud's TimedJob infrastructure.
 
 #### Scenario: Create a scheduled workflow
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an admin is authenticated and an n8n engine is registered
 - WHEN they POST to `/api/scheduled-workflows/` with `name`, `engine`, `workflowId`, `registerId`, `schemaId`, `interval` (seconds), and `enabled: true`
@@ -67,6 +73,7 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 - AND the `ScheduledWorkflowJob` TimedJob MUST include this schedule in its next evaluation
 
 #### Scenario: TimedJob evaluates scheduled workflows
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a scheduled workflow `termijn-bewaking` with `interval: 86400` and `lastRun: 2026-03-23T02:00:00Z`
 - WHEN the `ScheduledWorkflowJob` runs at `2026-03-24T02:01:00Z` (more than 86400 seconds later)
@@ -77,6 +84,7 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 - AND persist a `WorkflowExecution` entity with `eventType: "scheduled"`
 
 #### Scenario: Scheduled workflow not yet due
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a scheduled workflow with `interval: 86400` and `lastRun: 2026-03-24T01:00:00Z`
 - WHEN the `ScheduledWorkflowJob` runs at `2026-03-24T02:00:00Z` (only 3600 seconds later)
@@ -84,12 +92,14 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 - AND MUST NOT execute the workflow
 
 #### Scenario: Disabled scheduled workflow is skipped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a scheduled workflow with `enabled: false`
 - WHEN the `ScheduledWorkflowJob` evaluates schedules
 - THEN it MUST skip this workflow entirely
 
 #### Scenario: Scheduled workflow engine is unreachable
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a scheduled workflow targets an engine that is currently down
 - WHEN the job attempts execution
@@ -99,6 +109,7 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 - AND MUST NOT crash the TimedJob (other schedules must still run)
 
 #### Scenario: Update scheduled workflow
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN a scheduled workflow with ID 1 exists
 - WHEN an admin sends `PUT /api/scheduled-workflows/1` with `interval: 3600`
@@ -106,6 +117,7 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 - AND the next evaluation MUST use the new interval
 
 #### Scenario: Delete scheduled workflow
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN a scheduled workflow with ID 1 exists
 - WHEN an admin sends `DELETE /api/scheduled-workflows/1`
@@ -117,6 +129,7 @@ The system MUST support scheduled workflows that run on a recurring basis, indep
 The system MUST support configurable multi-step approval workflows where objects require sign-off from one or more roles before proceeding. Approval chains are first-class entities that integrate with Nextcloud's group system.
 
 #### Scenario: Create an approval chain
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an admin is authenticated
 - WHEN they POST to `/api/approval-chains/` with `name: "Vergunning goedkeuring"`, `schemaId: 12`, `statusField: "status"`, and `steps: [{ "order": 1, "role": "teamleider", "statusOnApprove": "wacht_op_afdelingshoofd", "statusOnReject": "afgewezen" }, { "order": 2, "role": "afdelingshoofd", "statusOnApprove": "goedgekeurd", "statusOnReject": "afgewezen" }]`
@@ -124,6 +137,7 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND the steps MUST be validated (unique order values, non-empty roles, valid status values)
 
 #### Scenario: Object enters approval chain on creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an approval chain exists for schema `vergunningen` with 2 steps
 - WHEN a new vergunning object is created
@@ -131,6 +145,7 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND the object's `statusField` (e.g., `status`) MUST be set to the initial pending value
 
 #### Scenario: Approve a pending step
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN object `obj-123` has approval step 1 with `status: "pending"` and `role: "teamleider"`
 - WHEN a user who is a member of the `teamleider` Nextcloud group sends `POST /api/approval-steps/{stepId}/approve` with `comment: "Akkoord"`
@@ -140,6 +155,7 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND a `WorkflowExecution` MUST be persisted with `eventType: "approval"`, `status: "approved"`
 
 #### Scenario: Reject a pending step
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN object `obj-123` has approval step 1 with `status: "pending"` and `role: "teamleider"`
 - WHEN a user in the `teamleider` group sends `POST /api/approval-steps/{stepId}/reject` with `comment: "Onvoldoende onderbouwing"`
@@ -148,12 +164,14 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND the object's status field MUST be set to `statusOnReject` from step 1 (e.g., `"afgewezen"`)
 
 #### Scenario: Unauthorised user cannot approve
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN approval step 1 requires `role: "teamleider"`
 - WHEN a user who is NOT a member of the `teamleider` group sends `POST /api/approval-steps/{stepId}/approve`
 - THEN the response MUST be HTTP 403 with error message "You are not authorised for this approval step"
 
 #### Scenario: Final step approval completes the chain
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a 2-step chain where step 1 is `approved` and step 2 is `pending`
 - WHEN the afdelingshoofd approves step 2
@@ -161,12 +179,14 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND no further steps exist -- the chain is complete
 
 #### Scenario: List objects in approval chain with progress
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN 10 objects are in approval chain ID 1
 - WHEN an authenticated user sends `GET /api/approval-chains/1/objects`
 - THEN the response MUST include each object's UUID, current step, step status, and overall chain progress (e.g., "1 of 2 steps approved")
 
 #### Scenario: Query pending approvals for current user
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN the current user is a member of groups `teamleider` and `admin`
 - WHEN they send `GET /api/approval-steps/?status=pending&role=teamleider`
@@ -178,6 +198,7 @@ The system MUST support configurable multi-step approval workflows where objects
 Administrators MUST be able to test workflow execution with sample data without persisting any changes, to verify correct behavior before activating hooks in production.
 
 #### Scenario: Test hook via engine endpoint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an n8n engine is registered with ID 1 and a workflow `kvk-validator` is deployed
 - WHEN an admin sends `POST /api/engines/1/test-hook` with `workflowId: "kvk-validator"`, `sampleData: { "kvkNumber": "12345678" }`, `timeout: 10`
@@ -187,6 +208,7 @@ Administrators MUST be able to test workflow execution with sample data without 
 - AND NO database writes MUST occur (no object creation, no execution history entry)
 
 #### Scenario: Test hook with invalid workflow ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an engine is registered but the workflowId does not exist
 - WHEN the test-hook endpoint is called
@@ -194,6 +216,7 @@ Administrators MUST be able to test workflow execution with sample data without 
 - AND no database writes MUST occur
 
 #### Scenario: Test hook with engine down
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an engine is registered but currently unreachable
 - WHEN the test-hook endpoint is called
@@ -211,6 +234,7 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 - AND the tab MUST display a list of configured hooks from the schema's `hooks` JSON property
 
 #### Scenario: Add a new hook via UI
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN the admin clicks "Add hook" in the Workflows tab
 - WHEN the hook form is displayed
@@ -225,6 +249,7 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 - AND on save, the hook MUST be updated in-place in the `hooks` array
 
 #### Scenario: Delete a hook
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a hook `validate-kvk` exists in the schema's hooks array
 - WHEN the admin clicks the delete icon and confirms
@@ -252,6 +277,7 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 Workflow execution history records MUST be automatically pruned to prevent unbounded table growth.
 
 #### Scenario: Background job prunes old records
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a configurable retention period (default 90 days, stored in IAppConfig as `workflow_execution_retention_days`)
 - WHEN the `ExecutionHistoryCleanupJob` TimedJob runs (once daily)
@@ -259,12 +285,14 @@ Workflow execution history records MUST be automatically pruned to prevent unbou
 - AND it MUST log the number of deleted records
 
 #### Scenario: Retention period is configurable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an admin sets `workflow_execution_retention_days` to 30 via Nextcloud settings
 - WHEN the cleanup job runs
 - THEN it MUST use the configured 30-day period instead of the default 90
 
 #### Scenario: No records to prune
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN all execution records are within the retention period
 - WHEN the cleanup job runs
