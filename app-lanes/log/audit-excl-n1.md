@@ -1,0 +1,1 @@
+- 2026-12-12T12:12:08Z START audit openregister (all specs except the four cov-playwright-leased ones; lease audit-excl-openregister-all-specs) branch app-lane/audit-excl-n1/openregister-exclusions
