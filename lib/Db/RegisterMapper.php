@@ -340,6 +340,28 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException Never in practice; findEntity() declares it.
 	 */
 	private function findFiltered(RegisterLookup $lookup): Register {
+		$this->logSearch(lookup: $lookup);
+
+		// One column per query, so an index can serve each; the next arm is
+		// asked only when this one finds nothing (IdentifierArms).
+		foreach (IdentifierArms::of(id: $lookup->id) as $arm) {
+			$register = $this->lookupRegister(qb: $this->buildFilteredArmQuery(lookup: $lookup, arm: $arm));
+			if ($register !== null) {
+				return $register;
+			}
+		}
+
+		$this->reportMiss(lookup: $lookup, e: null);
+	}//end findFiltered()
+
+	/**
+	 * Log the start of one uncached register lookup.
+	 *
+	 * @param RegisterLookup $lookup The identifier and filter flags.
+	 *
+	 * @return void
+	 */
+	private function logSearch(RegisterLookup $lookup): void {
 		$this->logger->info(
 			message: '[RegisterMapper] Searching for register',
 			context: [
@@ -350,35 +372,35 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 				'multi' => $lookup->multitenancy,
 			]
 		);
+	}//end logSearch()
 
-		// One column per query, so an index can serve each; the next arm is
-		// asked only when this one finds nothing (IdentifierArms).
-		$arms = IdentifierArms::of(id: $lookup->id);
-		foreach ($arms as $arm) {
-			$qb = $this->buildFindByIdentifierQuery(id: $lookup->id, arm: $arm);
-			$this->applyOrganisationFilter(
-				qb: $qb,
-				columnName: 'organisation',
-				allowNullOrg: true,
-				multiTenancyEnabled: $lookup->multitenancy
-			);
+	/**
+	 * The query for one arm of a lookup, through the organisation filter.
+	 *
+	 * Deterministic slug/uuid resolution: env churn can leave several rows
+	 * sharing a slug, which would make findEntity() raise
+	 * MultipleObjectsReturnedException (a 500 fleet-wide). The oldest
+	 * (lowest-id) register wins; `openregister:registers:dedupe` merges
+	 * the duplicates.
+	 *
+	 * @param RegisterLookup $lookup The identifier and filter flags.
+	 * @param string         $arm    The column to match, one of the IdentifierArms constants.
+	 *
+	 * @return IQueryBuilder The filtered query, capped to the oldest row.
+	 */
+	private function buildFilteredArmQuery(RegisterLookup $lookup, string $arm): IQueryBuilder {
+		$qb = $this->buildFindByIdentifierQuery(id: $lookup->id, arm: $arm);
+		$this->applyOrganisationFilter(
+			qb: $qb,
+			columnName: 'organisation',
+			allowNullOrg: true,
+			multiTenancyEnabled: $lookup->multitenancy
+		);
+		$qb->orderBy('id', 'ASC');
+		$qb->setMaxResults(1);
 
-			// Deterministic slug/uuid resolution: env churn can leave several rows
-			// sharing a slug, which would make findEntity() raise
-			// MultipleObjectsReturnedException (a 500 fleet-wide). The oldest
-			// (lowest-id) register wins; `openregister:registers:dedupe` merges
-			// the duplicates.
-			$qb->orderBy('id', 'ASC');
-			$qb->setMaxResults(1);
-
-			$register = $this->lookupRegister(qb: $qb);
-			if ($register !== null) {
-				return $register;
-			}
-		}//end foreach
-
-		$this->reportMiss(lookup: $lookup, e: null);
-	}//end findFiltered()
+		return $qb;
+	}//end buildFilteredArmQuery()
 
 	/**
 	 * The register a lookup query answers, kept across requests.
@@ -499,6 +521,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	private function reportMiss(RegisterLookup $lookup, ?\OCP\AppFramework\Db\DoesNotExistException $e): never {
 		$e ??= new DoesNotExistException('Register not found: ' . $lookup->id);
 		$existsBeforeFilter = $this->probeRegisterBeforeFilters(id: $lookup->id, arms: IdentifierArms::of(id: $lookup->id));
+		$context = self::missContext(lookup: $lookup, existsBeforeFilter: $existsBeforeFilter) + ['error' => $e->getMessage()];
 
 		// `existsBeforeFilter` separates "no such row" from "the row matched
 		// and then a filter removed it": a bad identifier versus a scoping bug.
@@ -508,37 +531,32 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		// above has already logged the absence at warning level, so this line is
 		// debug to avoid reporting the same miss twice.
 		if ($existsBeforeFilter === false) {
-			$this->logger->debug(
-				message: '[RegisterMapper] Register does not exist',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $lookup->id,
-					'existsBeforeFilter' => $existsBeforeFilter,
-					'multiEnabled' => $lookup->multitenancy,
-					'rbacEnabled' => $lookup->rbac,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$this->logger->debug(message: '[RegisterMapper] Register does not exist', context: $context);
 			throw $e;
 		}
 
-		$this->logger->error(
-			message: '[RegisterMapper] Register not found after filters',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'identifier' => $lookup->id,
-				'existsBeforeFilter' => $existsBeforeFilter,
-				'multiEnabled' => $lookup->multitenancy,
-				'rbacEnabled' => $lookup->rbac,
-				'error' => $e->getMessage(),
-			]
-		);
-
+		$this->logger->error(message: '[RegisterMapper] Register not found after filters', context: $context);
 		throw $e;
 	}//end reportMiss()
+
+	/**
+	 * The log context of a register lookup that every arm missed, without the error.
+	 *
+	 * @param RegisterLookup $lookup             The identifier and filter flags.
+	 * @param bool           $existsBeforeFilter Whether a row matched before the filters.
+	 *
+	 * @return array<string, mixed> The context, in log order.
+	 */
+	private static function missContext(RegisterLookup $lookup, bool $existsBeforeFilter): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'identifier' => $lookup->id,
+			'existsBeforeFilter' => $existsBeforeFilter,
+			'multiEnabled' => $lookup->multitenancy,
+			'rbacEnabled' => $lookup->rbac,
+		];
+	}//end missContext()
 
 	/**
 	 * A query for the register one arm of an identifier matches.
@@ -575,31 +593,71 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	private function probeRegisterBeforeFilters(string|int $id, array $arms): bool {
 		$cause = \OCP\AppFramework\Db\DoesNotExistException::class;
 		foreach ($arms as $arm) {
-			$qbBeforeFilter = $this->buildFindByIdentifierQuery(id: $id, arm: $arm);
-			$qbBeforeFilter->orderBy('id', 'ASC');
-			$qbBeforeFilter->setMaxResults(1);
 			try {
-				$testResult = $this->findEntity(query: $qbBeforeFilter);
+				$testResult = $this->findEntity(query: $this->buildProbeQuery(id: $id, arm: $arm));
 			} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
 				$cause = $e::class;
 				continue;
 			}
 
-			$this->logger->debug(
-				message: '[RegisterMapper] Register exists before filters',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifier' => $id,
-					'registerId' => $testResult->getId(),
-					'organisation' => $testResult->getOrganisation(),
-				]
-			);
+			$this->logProbeHit(id: $id, register: $testResult);
 			return true;
-		}//end foreach
+		}
 
-		// The exception class is recorded in `cause` rather than hedged in
-		// prose: absence and duplication have different fixes (learniq#620).
+		$this->logProbeMiss(id: $id, cause: $cause);
+		return false;
+	}//end probeRegisterBeforeFilters()
+
+	/**
+	 * The unfiltered probe query for one arm, capped to the oldest row so
+	 * duplicate slugs cannot raise MultipleObjectsReturnedException.
+	 *
+	 * @param int|string $id  The identifier.
+	 * @param string     $arm The column to match, one of the IdentifierArms constants.
+	 *
+	 * @return IQueryBuilder The query, without filters.
+	 */
+	private function buildProbeQuery(string|int $id, string $arm): IQueryBuilder {
+		$qb = $this->buildFindByIdentifierQuery(id: $id, arm: $arm);
+		$qb->orderBy('id', 'ASC');
+		$qb->setMaxResults(1);
+
+		return $qb;
+	}//end buildProbeQuery()
+
+	/**
+	 * Log that the probe found the register before the filters.
+	 *
+	 * @param int|string $id       The identifier.
+	 * @param Register   $register The row the probe found.
+	 *
+	 * @return void
+	 */
+	private function logProbeHit(string|int $id, Register $register): void {
+		$this->logger->debug(
+			message: '[RegisterMapper] Register exists before filters',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'identifier' => $id,
+				'registerId' => $register->getId(),
+				'organisation' => $register->getOrganisation(),
+			]
+		);
+	}//end logProbeHit()
+
+	/**
+	 * Log that no arm found the register before the filters.
+	 *
+	 * The exception class is recorded in `cause` rather than hedged in prose:
+	 * absence and duplication have different fixes (learniq#620).
+	 *
+	 * @param int|string $id    The identifier.
+	 * @param string     $cause The class of the last arm's exception.
+	 *
+	 * @return void
+	 */
+	private function logProbeMiss(string|int $id, string $cause): void {
 		$this->logger->warning(
 			message: '[RegisterMapper] Register not resolvable before filters',
 			context: [
@@ -609,8 +667,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 				'cause' => $cause,
 			]
 		);
-		return false;
-	}//end probeRegisterBeforeFilters()
+	}//end logProbeMiss()
 
 	/**
 	 * Clear the request-scoped find cache for a specific register
