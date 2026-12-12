@@ -31,10 +31,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
-use OCA\OpenRegister\Service\Rbac\RbacChecks;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -59,16 +58,18 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	/**
 	 * Constructor
 	 *
-	 * @param SchemaMapperInterface          $schemaMapper Schema database mapper
-	 * @param DefinitionWriteRightsInterface $rights       The rights of the signed-in user
-	 * @param SchemaAccessChangeLogInterface $audit        Logs authorization changes, as the schema routes do
-	 * @param LoggerInterface                $logger       Notes an audit entry that could not be written
+	 * @param SchemaMapperInterface             $schemaMapper Schema database mapper
+	 * @param DefinitionWriteRightsInterface    $rights       The rights of the signed-in user
+	 * @param SchemaAccessChangeLogInterface    $audit        Logs authorization changes, as the schema routes do
+	 * @param LoggerInterface                   $logger       Notes an audit entry that could not be written
+	 * @param SchemaAuthorizationRulesInterface $rules        The authorization rules the schema routes apply
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly DefinitionWriteRightsInterface $rights,
 		private readonly SchemaAccessChangeLogInterface $audit,
 		private readonly LoggerInterface $logger,
+		private readonly SchemaAuthorizationRulesInterface $rules,
 	) {
 	}//end __construct()
 
@@ -264,7 +265,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function refuseOrphanCleanupChange(Schema $schema, array $document): void {
-		if (RbacRuleChecks::orphanCleanupFlag()->changedBy(schema: $schema, document: $document) === true && $this->rights->isAdmin() === false) {
+		if ($this->rules->changesOrphanCleanup(schema: $schema, document: $document) === true && $this->rights->isAdmin() === false) {
 			throw new InvalidArgumentException('Only an administrator can change orphanCleanup on a schema');
 		}
 	}//end refuseOrphanCleanupChange()
@@ -349,9 +350,8 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @throws RuntimeException When the block adds a crossing and the caller is not an administrator
 	 */
 	private function storedAuthorization(mixed $authorization, ?array $old): mixed {
-		$change = RbacRuleChecks::crossOrganisationMarkerChange();
-		$stored = $change->asStored(authorization: $authorization);
-		if ($change->widens(old: $old, new: $stored) === true && $this->rights->isAdmin() === false) {
+		$stored = $this->rules->authorizationAsStored(authorization: $authorization);
+		if ($this->rules->widensCrossOrganisation(old: $old, new: $stored) === true && $this->rights->isAdmin() === false) {
 			throw new RuntimeException('Only an administrator may let a rule read across organisations (crossOrganisation: true)');
 		}
 
@@ -368,7 +368,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * @throws RuntimeException When an external grant has no end
 	 */
 	private function refuseOpenEndedExternalGrant(array $stored): void {
-		if (RbacChecks::externalGrants()->refusalFor($stored) !== null) {
+		if ($this->rules->externalGrantRefusal(authorization: $stored) !== null) {
 			throw new RuntimeException('An external grant needs an end date');
 		}
 	}//end refuseOpenEndedExternalGrant()
