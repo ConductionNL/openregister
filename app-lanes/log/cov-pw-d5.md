@@ -1,0 +1,1 @@
+- 2026-12-12T19:58:56Z START portaliq-cms (portaliq, AXIS=playwright) branch app-lane/cov-pw-d5/portaliq-cms-e2e; before: gate-19 portaliq 685/2993 covered, portaliq-cms 127 uncovered
