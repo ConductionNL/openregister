@@ -14504,3 +14504,4 @@ NOTE (cov-pw-n6, 2026-12-12T18:32:40Z) filinq anonymization-review-workbench::ex
 - 2026-12-12T18:38Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (fixed by the 18:15 run; all four merge cleanly with main 12fca6e6, the 16 new main commits share only scripts/component-map.csv and touch neither AuditRecorderInterface nor ObjectReaderInterface nor any X49 file), left: nothing, awaiting lander; pick.py keeps re-picking on the stale 11:33 skip comments [skip ci]
 - 2026-12-12T18:39Z or-unit-U09 paused: 161 unit PRs open [skip ci]
 - 2026-12-12T18:39:53Z TAKEN (widget-kit-6) cov-pw-n5 NOTE nextcloud-vue CnDashboardGrid late visibleWhen cell (hermiq agent-tool-activity), browser repro this run. Lease xrepo-ncvue-dashboardgrid-late-item. [skip ci]
+- 2026-12-12T18:40Z or-unit-U03 complexity: PR 15360 files TaskService, BrpPersonProvider, JourneyRunService php complexity>5 8.763% -> 8.711% [skip ci]
