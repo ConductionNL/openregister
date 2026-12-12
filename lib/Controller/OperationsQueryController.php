@@ -81,31 +81,20 @@ class OperationsQueryController extends Controller {
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function run(): JSONResponse {
-		$query = (string) $this->request->getParam('query', '');
-		$variables = $this->variables();
-		$operationName = $this->operationName();
+		$request = $this->queryRequest();
 
 		try {
-			$result = $this->runner->run(query: $query, variables: $variables, operationName: $operationName);
+			$result = $this->runQuery(request: $request);
 		} catch (ReadOnlyQueryException $refusal) {
-			$this->audit->record(
-				action: AdminQueryAudit::ACTION_RUN,
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
+			$this->auditRun(
+				request: $request,
 				outcome: ['rows' => 0, 'truncated' => false, 'durationMs' => 0, 'outcome' => 'read-only-refused']
 			);
 
-			return new JSONResponse(['error' => 'READ_ONLY', 'message' => $refusal->getMessage()], Http::STATUS_BAD_REQUEST);
+			return $this->readOnlyResponse(refusal: $refusal);
 		}
 
-		$this->audit->record(
-			action: AdminQueryAudit::ACTION_RUN,
-			query: $query,
-			variables: $variables,
-			operation: $operationName,
-			outcome: $this->outcomeOf(result: $result)
-		);
+		$this->auditRun(request: $request, outcome: $this->outcomeOf(result: $result));
 
 		return new JSONResponse($result);
 	}//end run()
@@ -118,49 +107,112 @@ class OperationsQueryController extends Controller {
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
-		$query = (string) $this->request->getParam('query', '');
-		$variables = $this->variables();
-		$operationName = $this->operationName();
-		$format = 'csv';
-		if (strtolower((string) $this->request->getParam('format', 'csv')) === 'json') {
-			$format = 'json';
-		}
-
+		$request = $this->queryRequest();
+		$format = $this->exportFormat();
 
 		try {
-			$result = $this->runner->run(query: $query, variables: $variables, operationName: $operationName);
+			$result = $this->runQuery(request: $request);
 			$table = $this->export->tableOf(result: $result);
-		} catch (ReadOnlyQueryException $refusal) {
-			$this->auditExport(
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
-				outcome: $this->refusedOutcome(format: $format, outcome: 'read-only-refused')
-			);
+		} catch (ReadOnlyQueryException | NoTabularResultException $refusal) {
+			return $this->refuseExport(request: $request, format: $format, refusal: $refusal);
+		}
 
-			return new JSONResponse(['error' => 'READ_ONLY', 'message' => $refusal->getMessage()], Http::STATUS_BAD_REQUEST);
-		} catch (NoTabularResultException $empty) {
-			$this->auditExport(
-				query: $query,
-				variables: $variables,
-				operation: $operationName,
-				outcome: $this->refusedOutcome(format: $format, outcome: 'no-list')
-			);
+		$this->auditExport(request: $request, outcome: [...$this->outcomeOf(result: $result), 'format' => $format]);
 
-			return new JSONResponse(['error' => 'NO_LIST', 'message' => $empty->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-		}//end try
+		return $this->download(table: $table, format: $format);
+	}//end export()
 
-		$outcome = $this->outcomeOf(result: $result);
-		$outcome['format'] = $format;
-		$this->auditExport(query: $query, variables: $variables, operation: $operationName, outcome: $outcome);
+	/**
+	 * The query, variables and operation name the request carries.
+	 *
+	 * @return array{query: string, variables: array<string, mixed>, operation: string|null} The query request.
+	 */
+	private function queryRequest(): array {
+		return [
+			'query' => (string) $this->request->getParam('query', ''),
+			'variables' => $this->variables(),
+			'operation' => $this->operationName(),
+		];
+	}//end queryRequest()
 
+	/**
+	 * Run a query request through the bounded runner.
+	 *
+	 * @param array{query: string, variables: array<string, mixed>, operation: string|null} $request The query request.
+	 *
+	 * @return array<string, mixed> The GraphQL result.
+	 *
+	 * @throws ReadOnlyQueryException When the query writes.
+	 */
+	private function runQuery(array $request): array {
+		return $this->runner->run(
+			query: $request['query'],
+			variables: $request['variables'],
+			operationName: $request['operation']
+		);
+	}//end runQuery()
+
+	/**
+	 * The requested download format: `json` when asked for, `csv` otherwise.
+	 *
+	 * @return string `csv` or `json`.
+	 */
+	private function exportFormat(): string {
+		if (strtolower((string) $this->request->getParam('format', 'csv')) === 'json') {
+			return 'json';
+		}
+
+		return 'csv';
+	}//end exportFormat()
+
+	/**
+	 * Audit a refused export and answer 400 `READ_ONLY` for a writing query or 422 `NO_LIST` when there is nothing to download.
+	 *
+	 * @param array{query: string, variables: array<string, mixed>, operation: string|null} $request The query request.
+	 * @param string                                                                        $format  The requested format.
+	 * @param ReadOnlyQueryException|NoTabularResultException                               $refusal Why it was refused.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function refuseExport(array $request, string $format, ReadOnlyQueryException|NoTabularResultException $refusal): JSONResponse {
+		if ($refusal instanceof ReadOnlyQueryException) {
+			$this->auditExport(request: $request, outcome: $this->refusedOutcome(format: $format, outcome: 'read-only-refused'));
+
+			return $this->readOnlyResponse(refusal: $refusal);
+		}
+
+		$this->auditExport(request: $request, outcome: $this->refusedOutcome(format: $format, outcome: 'no-list'));
+
+		return new JSONResponse(['error' => 'NO_LIST', 'message' => $refusal->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end refuseExport()
+
+	/**
+	 * The 400 `READ_ONLY` answer to a query that writes.
+	 *
+	 * @param ReadOnlyQueryException $refusal The runner's refusal.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function readOnlyResponse(ReadOnlyQueryException $refusal): JSONResponse {
+		return new JSONResponse(['error' => 'READ_ONLY', 'message' => $refusal->getMessage()], Http::STATUS_BAD_REQUEST);
+	}//end readOnlyResponse()
+
+	/**
+	 * The table as a timestamped CSV or JSON download.
+	 *
+	 * @param array{columns: list<string>, rows: list<array<string, mixed>>} $table  The flattened first list.
+	 * @param string                                                         $format `csv` or `json`.
+	 *
+	 * @return DataDownloadResponse The download.
+	 */
+	private function download(array $table, string $format): DataDownloadResponse {
 		$stamp = (new DateTime())->format('Ymd-Hi');
 		if ($format === 'json') {
 			return new DataDownloadResponse($this->export->toJson(table: $table), 'query-' . $stamp . '.json', 'application/json');
 		}
 
 		return new DataDownloadResponse($this->export->toCsv(table: $table), 'query-' . $stamp . '.csv', 'text/csv');
-	}//end export()
+	}//end download()
 
 	/**
 	 * The request's variables, an object or none.
@@ -243,21 +295,37 @@ class OperationsQueryController extends Controller {
 	}//end refusedOutcome()
 
 	/**
-	 * Write a `query.export` audit row.
+	 * Write a `query.run` audit row.
 	 *
-	 * @param string               $query     The query text.
-	 * @param array<string, mixed> $variables The variables, named only.
-	 * @param string|null          $operation The operation name.
-	 * @param array<string, mixed> $outcome   The run outcome, including the requested format.
+	 * @param array{query: string, variables: array<string, mixed>, operation: string|null} $request The query request.
+	 * @param array<string, mixed>                                                          $outcome The run outcome.
 	 *
 	 * @return void
 	 */
-	private function auditExport(string $query, array $variables, ?string $operation, array $outcome): void {
+	private function auditRun(array $request, array $outcome): void {
+		$this->audit->record(
+			action: AdminQueryAudit::ACTION_RUN,
+			query: $request['query'],
+			variables: $request['variables'],
+			operation: $request['operation'],
+			outcome: $outcome
+		);
+	}//end auditRun()
+
+	/**
+	 * Write a `query.export` audit row.
+	 *
+	 * @param array{query: string, variables: array<string, mixed>, operation: string|null} $request The query request.
+	 * @param array<string, mixed>                                                          $outcome The run outcome, including the requested format.
+	 *
+	 * @return void
+	 */
+	private function auditExport(array $request, array $outcome): void {
 		$this->audit->record(
 			action: AdminQueryAudit::ACTION_EXPORT,
-			query: $query,
-			variables: $variables,
-			operation: $operation,
+			query: $request['query'],
+			variables: $request['variables'],
+			operation: $request['operation'],
 			outcome: $outcome
 		);
 	}//end auditExport()
