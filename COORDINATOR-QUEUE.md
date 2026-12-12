@@ -13442,3 +13442,4 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T11:55:30Z audit-excl-n2 AUDIT versioniq: excluded 153 -> 141, re-opened 12, tests added 0 [skip ci]
 - 2026-12-12T11:55:30Z audit-excl-n2 AUDIT larpinq: excluded 347 -> 205, re-opened 142, tests added 0 [skip ci]
 - 2026-12-12T11:55:30Z audit-excl-n2 AUDIT planninq: excluded 143 -> 142, re-opened 1, tests added 0 [skip ci]
+- 2026-12-12T11:59Z or-unit-U09 size-other: PR 15022 files lib/Reference/ObjectTeamResourceProvider.php lib/Notifications/Controller/GraphQLSubscriptionController.php lib/ContextChat/ContentProvider.php php size>15 24.881%->24.828%, >30 4.771%->4.739% [skip ci]
