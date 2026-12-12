@@ -876,6 +876,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function planRowRedaction(RowRedaction $pass, int|string $schemaId): void {
+		// A page is mostly one schema: its plan is made once, not per row.
+		if ($pass->plannedFor !== null && (string)$pass->plannedFor === (string)$schemaId) {
+			return;
+		}
+
+		$pass->plannedFor = $schemaId;
 		$pass->schema = $this->getSchema(id: $schemaId);
 		$pass->doWriteOnly = $this->schemaHasWriteOnlyRule(schema: $pass->schema);
 		$pass->doGated = ($pass->applyGatedStrips === true && $this->schemaNeedsReadStrip(schema: $pass->schema) === true);
