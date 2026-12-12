@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Изворната датотека не содржи листа на објекти. Испратете JSON низа или објект со низа \"results\".",
         "A register is required to preview an import.": "За преглед на увоз е потребен регистар.",
         "A schema is required to preview an import.": "За преглед на увоз е потребна шема.",
-        "The record file cannot be read.": "Датотеката со записи не може да се прочита."
+        "The record file cannot be read.": "Датотеката со записи не може да се прочита.",
+        "Parameter \"from\" must not be after \"to\".": "Параметарот \"from\" не смее да биде по \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity мора да биде \"runner\" или \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Закачувањата мора да бидат JSON објект од ID на чекор до ставки.",
+        "A halt needs an actor, and there is no session.": "Запирањето бара извршител, а нема сесија.",
+        "Releasing a halt needs an actor, and there is no session.": "Укинувањето на запирање бара извршител, а нема сесија.",
+        "A halt names the app whose work stops.": "Запирањето ја наведува апликацијата чија работа запира.",
+        "A halt carries a reason.": "Запирањето има причина.",
+        "The selectielijst file holds no rows": "Датотеката selectielijst не содржи редови",
+        "The selectielijst CSV has no header row": "CSV датотеката selectielijst нема ред со заглавија",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Увозот на selectielijst ја наведува својата верзија, за редовите што ги запишува да се разликуваат од постојните"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
