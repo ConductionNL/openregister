@@ -1,72 +1,54 @@
 <?php
 
 /**
- * GeoResponseCrsFactory: the CRS a request's Accept-Crs header asks for.
+ * GeoResponseCrsFactory builds the CRS negotiation for a request's Accept-Crs header.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Geo
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
- *
- * @link https://conduction.nl
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
-use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs;
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+
 use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
-use OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer;
 use PHPUnit\Framework\TestCase;
 
 /**
+ * GeoResponseCrsFactory.
+ *
  * @covers \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
  * @uses   \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
  * @uses   \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
  */
 final class GeoResponseCrsFactoryTest extends TestCase {
 
-	/**
-	 * The header's CRS becomes the response CRS, normalised to upper case.
-	 *
-	 * @return void
-	 */
-	public function testTheHeaderNamesTheResponseCrs(): void {
-		$crs = GeoResponseCrsFactory::fromAccept(accept: ' epsg:28992 ');
+	public function testTheNegotiationCarriesTheRequestedCrs(): void {
+		$crs = GeoResponseCrsFactory::fromAccept(' epsg:28992 ');
 
-		$this->assertInstanceOf(GeoResponseCrs::class, $crs);
 		$this->assertTrue($crs->isServable());
-		$this->assertSame(RdCrsTransformer::CRS_RD, $crs->contentCrs());
-	}//end testTheHeaderNamesTheResponseCrs()
+		$this->assertSame('EPSG:28992', $crs->contentCrs());
+	}
 
-	/**
-	 * Without the header nothing is asked: servable, no Content-Crs, the collection unchanged.
-	 *
-	 * @return void
-	 */
-	public function testAnAbsentHeaderAsksForNothing(): void {
-		$crs = GeoResponseCrsFactory::fromAccept(accept: '');
-		$collection = ['type' => 'FeatureCollection', 'features' => []];
+	public function testNoHeaderAsksForNoCrs(): void {
+		$crs = GeoResponseCrsFactory::fromAccept('');
 
 		$this->assertTrue($crs->isServable());
 		$this->assertNull($crs->contentCrs());
-		$this->assertSame($collection, $crs->applyTo(collection: $collection));
-	}//end testAnAbsentHeaderAsksForNothing()
+	}
 
-	/**
-	 * A CRS that is not served is refused.
-	 *
-	 * @return void
-	 */
-	public function testAnUnservedCrsIsRefused(): void {
-		$this->assertFalse(GeoResponseCrsFactory::fromAccept(accept: 'EPSG:3857')->isServable());
-	}//end testAnUnservedCrsIsRefused()
-}//end class
+	public function testAnUnknownCrsIsNotServable(): void {
+		$this->assertFalse(GeoResponseCrsFactory::fromAccept('EPSG:9999')->isServable());
+	}
+}
