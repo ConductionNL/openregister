@@ -28,18 +28,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Collaboration\ObjectCollections;
 use OCA\OpenRegister\Collaboration\ObjectMembership;
+use OCA\OpenRegister\Controller\Support\ObjectCollectionsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -51,20 +50,15 @@ class ObjectCollectionsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The request.
-	 * @param ObjectOperationsInterface $objects     The object read path (RBAC and multitenancy on).
-	 * @param ObjectCollections         $collections Reads the collections.
-	 * @param IUserSession              $userSession The reader.
-	 * @param ObjectMembership          $membership  Adds and removes the object, update right and audit included.
+	 * @param IRequest                            $request  The request.
+	 * @param ObjectCollectionsControllerServices $services The object read path, the collections, the reader
+	 *                                                      and the membership changes.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ObjectCollections $collections,
-		private readonly IUserSession $userSession,
-		private readonly ObjectMembership $membership,
+		private readonly ObjectCollectionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -86,17 +80,17 @@ class ObjectCollectionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		$reader = $this->userSession->getUser();
+		$reader = $this->services->userSession->getUser();
 		if ($reader === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$object = $this->read(register: $register, schema: $schema, id: $id);
+		$object = $this->read(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 		if ($object === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(['results' => $this->collections->forObject(object: $object, reader: $reader)]);
+		return new JSONResponse(['results' => $this->services->collections->forObject(object: $object, reader: $reader)]);
 	}//end index()
 
 	/**
@@ -116,7 +110,11 @@ class ObjectCollectionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id, int $collectionId = 0): JSONResponse {
-		return $this->changeMembership(register: $register, schema: $schema, id: $id, collectionId: $collectionId, adding: true);
+		return $this->changeMembership(
+			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
+			collectionId: $collectionId,
+			adding: true
+		);
 	}//end create()
 
 	/**
@@ -133,27 +131,29 @@ class ObjectCollectionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, int $collectionId): JSONResponse {
-		return $this->changeMembership(register: $register, schema: $schema, id: $id, collectionId: $collectionId, adding: false);
+		return $this->changeMembership(
+			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
+			collectionId: $collectionId,
+			adding: false
+		);
 	}//end destroy()
 
 	/**
 	 * Read the object, change its membership, and answer with its collections.
 	 *
-	 * @param string $register     The register id or slug.
-	 * @param string $schema       The schema id or slug.
-	 * @param string $id           The object id or uuid.
-	 * @param int    $collectionId The collection.
-	 * @param bool   $adding       True to add, false to remove.
+	 * @param ObjectRef $ref          The register, schema and id of the object.
+	 * @param int       $collectionId The collection.
+	 * @param bool      $adding       True to add, false to remove.
 	 *
 	 * @return JSONResponse
 	 */
-	private function changeMembership(string $register, string $schema, string $id, int $collectionId, bool $adding): JSONResponse {
-		$actor = $this->userSession->getUser();
+	private function changeMembership(ObjectRef $ref, int $collectionId, bool $adding): JSONResponse {
+		$actor = $this->services->userSession->getUser();
 		if ($actor === null) {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$object = $this->read(register: $register, schema: $schema, id: $id);
+		$object = $this->read(ref: $ref);
 		if ($object === null) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -163,8 +163,8 @@ class ObjectCollectionsController extends Controller {
 		}
 
 		$outcome = match ($adding === true) {
-			true => $this->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
-			false => $this->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
+			true => $this->services->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
+			false => $this->services->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
 		};
 
 		return match ($outcome) {
@@ -174,24 +174,22 @@ class ObjectCollectionsController extends Controller {
 				Http::STATUS_FORBIDDEN
 			),
 			ObjectMembership::NO_COLLECTION => new JSONResponse(['message' => 'Collection not found'], Http::STATUS_NOT_FOUND),
-			default => new JSONResponse(['results' => $this->collections->forObject(object: $object, reader: $actor)]),
+			default => new JSONResponse(['results' => $this->services->collections->forObject(object: $object, reader: $actor)]),
 		};
 	}//end changeMembership()
 
 	/**
 	 * The object as the signed-in caller may read it, or null.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
-	 * @param string $id       The object id or uuid.
+	 * @param ObjectRef $ref The register, schema and id of the object.
 	 *
 	 * @return ObjectEntity|null
 	 */
-	private function read(string $register, string $schema, string $id): ?ObjectEntity {
+	private function read(ObjectRef $ref): ?ObjectEntity {
 		try {
-			$object = $this->objects->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
+			$object = $this->services->objects->find(
+				id: $ref->id,
+				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false, audit: false),
 				_rbac: true,
 				_multitenancy: true
 			);

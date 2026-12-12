@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "e6e3182a9319",
+ "generated_on": "21daf34dee93",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1291,6 +1291,7 @@
   "lib/Service/Flow/FlowTriggerValidator.php -> lib/Service/Delegation/DelegationVerdict.php",
   "lib/Service/Flow/FlowWiring.php -> lib/Db/MagicMapperInterface.php",
   "lib/Service/Flow/FlowWiring.php -> lib/Service/Interaction/WatcherService.php",
+  "lib/Service/Flow/Nodes/ExtendInputNode.php -> lib/Service/WriteCause.php",
   "lib/Service/Flow/Nodes/LinkObjectNode.php -> lib/Service/WriteCause.php",
   "lib/Service/Form/FormDestinationValidator.php -> lib/Service/Object/ServerFilledProperty.php",
   "lib/Service/Form/FormSubmitDestinations.php -> lib/Service/Object/ObjectValidatorInterface.php",

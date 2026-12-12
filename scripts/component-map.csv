@@ -536,6 +536,7 @@ Controller/Support/MappingsControllerServices.php,16,Controller,Integrations,Int
 Controller/Support/ObjectActionsCatalogue.php,16,Controller,Flows,Flows/Controller/Support/ObjectActionsCatalogue.php,0,,Processes
 Controller/Support/ObjectActionsControllerServices.php,11,Controller,Flows,Flows/Controller/Support/ObjectActionsControllerServices.php,0,,Processes
 Controller/Support/ObjectActionsExecution.php,14,Controller,Flows,Flows/Controller/Support/ObjectActionsExecution.php,0,,Processes
+Controller/Support/ObjectCollectionsControllerServices.php,,Controller,,,,,Platform
 Controller/Support/ObjectDraftControllerServices.php,10,Controller,Service,Service/Controller/Support/ObjectDraftControllerServices.php,0,,Core
 Controller/Support/ObjectDraftDomain.php,16,Controller,Service,Service/Controller/Support/ObjectDraftDomain.php,0,,Core
 Controller/Support/ObjectDraftPlatform.php,14,Controller,Service,Service/Controller/Support/ObjectDraftPlatform.php,0,,Core
@@ -3256,6 +3257,7 @@ Service/PropertyRbacHandler.php,375,Service,Flows,Flows/Service/PropertyRbacHand
 Service/Quality/DedupAnnotationValidator.php,87,Service,Service,Service/Quality/DedupAnnotationValidator.php,0,,Core
 Service/Quality/QualityAnnotationValidator.php,80,Service,Service,Service/Quality/QualityAnnotationValidator.php,0,,Core
 Service/Quality/QualityAuditEvaluator.php,329,Service,Compliance,Compliance/Service/Quality/QualityAuditEvaluator.php,0,,Core
+Service/Quality/QualityAuditPass.php,,Service,,,,,Kernel
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
 Service/Quality/UniqueHintChecker.php,100,Service,Service,Service/Quality/UniqueHintChecker.php,0,,Core
@@ -4913,6 +4915,7 @@ Service/Observability/OpenRegisterHealthChecks.php,,Service,,,,,Integrations
 Service/Observability/ApcuCounters.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsStore.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsRecorder.php,,Service,,,,,Integrations
+Service/Observability/MetricCounter.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/RouteTemplates.php,,Service,,,,,Integrations
 Middleware/RequestMetricsMiddleware.php,,Middleware,,,,,Platform

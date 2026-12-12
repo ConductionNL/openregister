@@ -106,22 +106,18 @@ class QualityAuditEvaluator {
 	/**
 	 * Evaluate an audit over its population.
 	 *
-	 * @param array<string, mixed>                  $audit      The audit definition; its faults are checked by the caller.
-	 * @param iterable<ObjectEntity|array>          $population The objects the population query answered.
-	 * @param DateTimeImmutable                     $now        The moment of the run.
-	 * @param string                                $startedBy  The user id, or `schedule`, that started the run.
-	 * @param callable|null                         $onFailure  Receives each failing record as `array{record, rules}`
-	 *                                                          instead of the result collecting it, so a large
-	 *                                                          population is never held in memory (ADR-009).
+	 * @param QualityAuditPass             $pass       The audit definition, the moment, who started it, and
+	 *                                                 where each failing record goes.
+	 * @param iterable<ObjectEntity|array> $population The objects the population query answered.
 	 *
 	 * @return array{startedAt: string, startedBy: string, evaluated: int, score: float, tolerance: float, verdict: string,
 	 *     failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
-	public function evaluate(array $audit, iterable $population, DateTimeImmutable $now, string $startedBy, ?callable $onFailure = null): array {
-		$rules = array_values((array)($audit['rules'] ?? []));
-		$tolerance = (float)($audit['tolerance'] ?? 1.0);
+	public function evaluate(QualityAuditPass $pass, iterable $population): array {
+		$rules = array_values((array)($pass->audit['rules'] ?? []));
+		$tolerance = (float)($pass->audit['tolerance'] ?? 1.0);
 
 		$evaluated = 0;
 		$total = 0.0;
@@ -130,17 +126,17 @@ class QualityAuditEvaluator {
 		foreach ($population as $member) {
 			$object = $this->dataOf(member: $member);
 			$evaluated++;
-			$total += $this->scorer->score(object: $object, rules: $rules, now: $now);
+			$total += $this->scorer->score(object: $object, rules: $rules, now: $pass->now);
 
-			$failedRules = $this->failedRules(object: $object, rules: $rules, now: $now);
+			$failedRules = $this->failedRules(object: $object, rules: $rules, now: $pass->now);
 			if ($failedRules === []) {
 				continue;
 			}
 
 			$failed++;
 			$failure = ['record' => $this->idOf(member: $member, object: $object), 'rules' => $failedRules];
-			if ($onFailure !== null) {
-				$onFailure($failure);
+			if ($pass->onFailure !== null) {
+				($pass->onFailure)($failure);
 				continue;
 			}
 
@@ -153,8 +149,8 @@ class QualityAuditEvaluator {
 		}
 
 		return [
-			'startedAt' => $now->format(DATE_ATOM),
-			'startedBy' => $startedBy,
+			'startedAt' => $pass->now->format(DATE_ATOM),
+			'startedBy' => $pass->startedBy,
 			'evaluated' => $evaluated,
 			'score' => $score,
 			'tolerance' => $tolerance,
