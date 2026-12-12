@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar;
 use OCA\OpenRegister\Service\Object\CacheHandlerRuntime;
 use OCA\OpenRegister\Service\Object\CacheHandlerStores;
 use OCA\OpenRegister\Service\Object\CacheNameScopeSources;
@@ -69,6 +70,7 @@ final class ServiceRegistrar {
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
+		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
 	/**

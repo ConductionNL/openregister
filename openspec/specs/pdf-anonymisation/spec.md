@@ -257,3 +257,22 @@ The `composer.json` repository entry pointing at `ConductionNL/sapp` MUST be vis
 - **AND** the `ddn/sapp` constraint resolves to a commit-pinned dev-version of the fork branch
   carrying the chained filter / text-replacement work
 - **AND** the CHANGELOG entry documents the fork dependency + the upstream PR series tracking it
+
+### Requirement: A PDF whose page tree is not a tree MUST be refused, not crash the request
+
+sapp walks `/Pages` -> `/Kids` recursively without remembering which nodes it visited, so a crafted `/Kids` that points back at an ancestor (or at itself) recursed until `memory_limit`: a PHP fatal that no `try`/`catch` turns into a refusal, and the upload, sanitisation or anonymisation request died with a 500. Every place OpenRegister hands untrusted PDF bytes to sapp MUST first walk the page tree iteratively with a visited set (`PdfPageTreeGuard`) and treat a node reached twice (a cycle, or a shared node, which the PDF specification does not allow either) as a PDF that does not parse.
+
+#### Scenario: A self-referencing page tree is refused as unparseable
+
+- **GIVEN** a PDF whose catalog points at `2 0 obj << /Type /Pages /Kids [2 0 R] >>`
+- **WHEN** it is sanitised, anonymised or burned
+- **THEN** the caller's own "could not be parsed / load" refusal is raised (for the sanitiser a `SanitizationException` with reason `internal` and message `The PDF could not be parsed`)
+- **AND** the PHP process does not run out of memory
+- @e2e exclude {no screen: a crafted PDF's refusal is a server-side parse result with no distinct page; asserted by PdfPageTreeGuardTest and PdfDocumentSanitizerTest::testAPageTreeThatCyclesIsRefusedNotAFatal}
+
+#### Scenario: An ordinary nested page tree still loads
+
+- **GIVEN** a PDF whose `/Pages` has a page and a nested `/Pages` with two pages
+- **WHEN** it is loaded
+- **THEN** all three pages are found
+- @e2e exclude {no screen: the loader's page count is internal; asserted by PdfPageTreeGuardTest::testANestedTreeLoadsWithEveryPage}

@@ -46,7 +46,7 @@ php occ config:app:set openregister llm \
 # repository and app id. The repository of integriq still carries its old name.
 for app in "ConductionNL/openconnector integriq" "ConductionNL/hermiq hermiq"; do
 	read -r repo id <<< "${app}"
-	git clone --quiet --depth 1 --branch development "https://github.com/${repo}.git" "apps/${id}"
+	git clone --quiet --depth 1 --branch main "https://github.com/${repo}.git" "apps/${id}"
 	# soap and xsl are needed only by source types and reports no collection uses.
 	composer install --working-dir="apps/${id}" --no-dev --no-progress --prefer-dist \
 		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
