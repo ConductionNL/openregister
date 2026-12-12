@@ -4,3 +4,4 @@
 - 2026-12-12T20:58:21Z PR nextcloud-vue#3546 (MERGE PLEASE): filtersFromSchema accepts facetable configuration objects (stackiq organisation type filter, cov-pw-n9 NOTE); jest red/green, 5503 green, eslint. Not live (needs -dev + stackiq bump)
 - 2026-12-12T21:00:08Z MERGED pipelinq#5129 (3e15eab4, main, [skip ci], docs): OVERFLOW step 2: example-set-conduction archived (7/7 ticked; requirement synced into specs/example-data; ConductionExampleSetTest @spec -> living spec; 9 tests green)
 - 2026-12-12T21:00:08Z NOTE follow-up of #5128: code search (default branches) finds no other fleet app with an array inverse relation (CnChildRecordsField) besides pipelinq's quote/lead lines and stackiq (no listeners), so no other app needs fireEventsOnBulkWrites now
+- 2026-12-12T21:08:41Z nextcloud-vue#3546 verified live (stackiq Organisations: Organization type filter, Supplier 8 -> 2; control without: no filter)
