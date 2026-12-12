@@ -330,6 +330,9 @@ class ConsumersController extends Controller {
 	 * @return JSONResponse The updated consumer or error
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patch(int $id): JSONResponse {
 		return $this->update(id: $id);
