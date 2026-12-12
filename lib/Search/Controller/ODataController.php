@@ -108,6 +108,9 @@ class ODataController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: ODataService reads the page through ObjectService::searchObjectsPaginated (RBAC + multitenancy),
+	 *   after the schema-level read check (SchemaPermissionCheck) and with property read rules applied.
 	 */
 	public function entitySet(string $register, string $schema): JSONResponse {
 		try {
