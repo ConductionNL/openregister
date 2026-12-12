@@ -39,7 +39,6 @@ Organisation, n8n, and Publishing.
 - **AND** the merged result MUST be JSON-encoded and written back under the
   domain's app-config key
 - **AND** the merged settings MUST be returned to the caller
-- @e2e exclude the merge runs in the handler; a screen shows the values the server returns and cannot tell a merged key from one it re-sent (the LLM enable toggle sends only {enabled} via patchLlmSettings); PHPUnit LlmSettingsHandlerTest::testUpdateLlmSettingsPatchBehavior
 
 #### Scenario: All enumerated domains expose the get/update pair
 - **GIVEN** the settings facade
@@ -63,7 +62,6 @@ respective business-logic services.
 - **WHEN** `updateSolrSettingsOnly($data)` is called
 - **THEN** the call MUST be forwarded to `SolrSettingsHandler::updateSolrSettingsOnly`
 - **AND** the handler's result MUST be returned unchanged
-- @e2e exclude in-process delegation between PHP classes, invisible to a browser; PHPUnit SettingsStraightThroughTest::testWithNoGateWiredEveryDomainWritesStraightThrough
 
 #### Scenario: Bootstrap-critical reads avoid uninitialized handlers
 - **GIVEN** the search-backend configuration is needed during DI bootstrap
@@ -144,7 +142,6 @@ when data is unavailable (e.g. return `null`/empty rather than throwing), and
 - **WHEN** `hasPostgresExtension('vector')` is called
 - **THEN** it MUST return `false`
 - **AND** `getPostgresExtensions()` MUST return an empty array
-- @e2e exclude depends on the database engine, fixed per instance (the e2e stack runs PostgreSQL); PHPUnit SettingsServiceTest::testHasPostgresExtensionNotPostgres and ::testGetPostgresExtensionsNotPostgres
 
 #### Scenario: Rebase a selected component
 - **WHEN** `rebase(['components' => ['cache']])` is called
@@ -173,7 +170,6 @@ running instance, and SHALL write drafts rather than live values.
 - **GIVEN** drafting switched on
 - **WHEN** a setting in any domain is written
 - **THEN** it is written as a draft and the live value is unchanged
-- @e2e exclude {drafting is switched on by the instance flag configuration_drafting, which is reserved so it cannot travel inside a deployment and therefore has no HTTP door; asserted for all nine update methods in tests/Unit/Service/SettingsStraightThroughTest.php::testWithDraftingOnNoDomainEscapesTheLifecycle}
 
 #### Scenario: a new instance gets a working vocabulary to review
 

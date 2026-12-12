@@ -1266,7 +1266,6 @@ exists SHALL be archived rather than left unread.
 - **GIVEN** an unread notification about an object that is then deleted
 - **WHEN** the notification list is read
 - **THEN** that notification is archived and absent from the unread count
-- @e2e exclude {lifecycle, covered by unit tests}
 
 ### Requirement: A notification may be snoozed or archived, and the list has an axis (REQ-ORS-004)
 
@@ -1327,7 +1326,6 @@ list.
 - **GIVEN** a watcher whose group membership no longer grants read on the object
 - **WHEN** a rule addressed to watchers fires
 - **THEN** the user receives nothing and is no longer listed as a watcher
-- @e2e exclude {same timing race as above; asserted by NotificationRecipientResolverWatchersTest::testAWatcherWhoLostReadIsSkippedAndDropped}
 
 #### Scenario: the block is validated at schema save
 
@@ -1617,14 +1615,12 @@ actions only: an action added with `addAction()` never reached the client.
 - **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
 - **THEN** the notification link is the absolute URL of `/apps/pipelinq/clients/c-1`
 - **AND** the View action links there too and is returned by the notifications API
-- @e2e exclude {notifier rendering; covered by tests/Unit/Notification/AnnotationNotifierLinkTest.php}
 
 #### Scenario: an unclaimed schema links to OpenRegister
 
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification
 - **THEN** the link is OpenRegister's object view for that register, schema and uuid
-- @e2e exclude {notifier rendering; covered by tests/Unit/Notification/AnnotationNotifierLinkTest.php}
 
 ### Requirement: The preference list names each rule once
 
@@ -1679,7 +1675,6 @@ dispatch rather than delivered to nobody silently.
 - **GIVEN** a rule addressing a group that no longer exists
 - **WHEN** it fires
 - **THEN** the dispatch is recorded as failed, naming the group
-- @e2e exclude {failure path, covered by unit tests}
 
 ### Requirement: A declared role assignment is writable through the schema (REQ-NRG-007)
 
@@ -1700,7 +1695,6 @@ assignment SHALL be refused when it is written rather than at dispatch.
 - **GIVEN** a schema whose authorization assigns a role no group
 - **WHEN** the schema is saved
 - **THEN** the save is refused, naming the role
-- @e2e exclude {authoring-time refusal, covered by unit tests}
 
 ### Requirement: The effective preference merges schema, group and user, and names the layer (REQ-NRG-002)
 
@@ -1752,7 +1746,6 @@ came from the same event can be read together.
 - **GIVEN** the same rule with an outbound endpoint that is down
 - **WHEN** it fires
 - **THEN** the in-app notification is delivered and the outbound outcome is recorded as failed
-- @e2e exclude {transport failure, covered by unit tests}
 
 #### Scenario: an outbound transport without a handler is refused at save
 
@@ -1816,14 +1809,12 @@ with HTTP 422.
 - **GIVEN** the same notification
 - **WHEN** the recipient reads their effective preferences
 - **THEN** the kind is reported as forced on that channel with the reason
-- @e2e exclude {preferences read, covered by unit tests}
 
 #### Scenario: forcing a channel the rule does not have is refused
 
 - **GIVEN** a notification whose `channels` block holds only `nc-notification` and whose `forcedChannels` names `email`
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the channel
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: A notification kind may declare that it never leaves the organisation (REQ-NKF-002)
 
@@ -1847,14 +1838,12 @@ HTTP 422 naming the channel.
 - **GIVEN** the same dispatch
 - **WHEN** the notification history is read
 - **THEN** it holds an entry naming the kind, the external recipient and the refusal
-- @e2e exclude {history read, covered by unit tests}
 
 #### Scenario: an impossible pairing is refused at save
 
 - **GIVEN** an `internalOnly` notification declaring only a channel that reaches external parties
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the channel
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: An administrator can read what one recipient will get for one kind (REQ-NKF-003)
 
@@ -1875,7 +1864,6 @@ preferences.
 - **GIVEN** a caller without the permission
 - **WHEN** they request the answer for another user
 - **THEN** the request is refused
-- @e2e exclude {authorization, covered by unit tests}
 
 ### Requirement: A webhook rule may take its URL from the object (REQ-NRG-020)
 
@@ -1916,14 +1904,12 @@ characters.
 - **WHEN** a planner posts `POST /api/objects/{register}/{schema}/{id}/notes` with a message on that task
 - **THEN** the colleague receives a notification naming the planner and the task, linking to the task
 - **AND** the planner receives no notification for their own note
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
 
 #### Scenario: a watcher who lost access is not told
 
 - **GIVEN** the same rule and a watcher whose read access to the task was removed
 - **WHEN** a note is added to the task
 - **THEN** that watcher receives nothing
-- @e2e exclude {specified only; task 1.3 adds the dispatcher test, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
 
 ### Requirement: A rule can address the people behind referring objects
 
@@ -1942,14 +1928,12 @@ triggering object.
 - **AND** two `usage` objects pointing at module "Zaaksysteem X", readable by the members of two municipalities
 - **WHEN** a supplier creates a new `moduleVersion` for "Zaaksysteem X"
 - **THEN** the members of both municipalities receive the new version notification
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
 
 #### Scenario: a nested referrers block is refused
 
 - **GIVEN** a functional administrator importing a schema
 - **WHEN** a rule's `referrers` recipient nests another `referrers` block
 - **THEN** the import reports the rule invalid, naming `recipients`
-- @e2e exclude {specified only; task 2.1 adds the validator tests, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
 
 ### Requirement: Every dispatch of a declared notification leaves a readable record
 
@@ -1978,7 +1962,6 @@ A notification declaration MAY carry a `key`. Each evaluation of a declared noti
 - **GIVEN** records for objects of a schema the caller may not read
 - **WHEN** the caller reads `GET /api/automation-records?key=aut-`
 - **THEN** those records are not returned
-- @e2e exclude {authorisation; covered by a controller test with a real RBAC fixture}
 
 ### Requirement: A reminder is anchored to a named date property, with an offset (REQ-SHR-003)
 
@@ -2007,7 +1990,6 @@ change to the anchor property SHALL re-arm the reminder from the new date.
 - **GIVEN** a reminder anchored to a string property
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: A reminder repeats a bounded number of times (REQ-SHR-004)
 
@@ -2030,7 +2012,6 @@ notification history with its sequence number.
 - **GIVEN** a reminder declaring a repeat interval and no maximum
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: A reminder stops itself when the thing it chases is done (REQ-SHR-005)
 

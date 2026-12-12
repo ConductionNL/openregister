@@ -37,7 +37,6 @@ Link table SHALL store per-object hour total updated on entry write. Dashboard r
 - **WHEN** `CnTimeCard` renders with `surface='user-dashboard'`
 - **THEN** the card MUST fetch ONE row with the total
 - **AND** MUST NOT aggregate individual entries at render time
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); the denormalised total is asserted by TimeTrackerLinkMapperFindByEntryGoldenTest and TimeTrackerLinkAndSyncRecordQueriesTest; gap: no test renders CnTimeCard on the dashboard
 
 ### Requirement: Reconcile Command
 
@@ -112,14 +111,12 @@ caller cannot read it MUST answer 404.
 - **WHEN** `anna` posts `{"start": "2026-11-29T10:15:00+01:00", "durationMinutes": 45, "note": "Intake call"}`
 - **THEN** a time entry from `2026-11-29 09:15:00` to `2026-11-29 10:00:00` UTC with note `Intake call` is written on that task
 - **AND** the answer is 201 with a `time` link to the object carrying duration 45
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); REST capture (POST .../time-tracker/time) asserted by TimeEntryCaptureServiceTest::testTimeIsBookedOnTheObjectsLiveTaskAndLinked, CapturedTimeTest::testFieldsBecomeAUtcStartADurationAndANote and newman openregister-time-capture
 
 #### Scenario: A task is created under the client's project
 - **GIVEN** an object named `Zaak 12` with a linked client of `anna` and no linked task
 - **WHEN** `anna` posts a capture
 - **THEN** a task `Zaak 12` is created under `anna`'s project `Pipelinq` of that client, created first when missing
 - **AND** that task is linked to the object and carries the entry
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); asserted by TimeEntryCaptureServiceTest::testWithoutATaskOneIsCreatedUnderTheClientsExistingProjectAndLinked, TimeEntryCaptureServiceTest::testAMissingProjectIsCreatedUnderTheClient and newman openregister-time-capture 'capture: task created and linked'
 
 #### Scenario: Nowhere to book
 - **GIVEN** an object with no linked task or client of the caller
@@ -131,4 +128,3 @@ caller cannot read it MUST answer 404.
 - **GIVEN** a capture was posted with `Idempotency-Key: offline-7`
 - **WHEN** the same capture is posted again with the same key
 - **THEN** the answer is the first link with `Idempotent-Replayed: true` and no second entry exists
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); REST idempotency asserted by newman openregister-time-capture 'same key and body: replayed' and 'same key, other body: 409'; gap: no PHPUnit test of the replay

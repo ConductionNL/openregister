@@ -212,7 +212,6 @@ come from `loadState` (`@nextcloud/initial-state`).
 - **THEN** `useQualityStore` MUST be registered in `src/store/store.js`
 - **AND** its actions MUST perform only read (GET) requests against the MDM /
   webhook APIs
-- @e2e exclude a property of the store's source, not of a screen; the read-only half was overtaken when mdm-merge added its merge, override and reverse actions to this store (see the amended 'No merge or write action is present', whose browser test asserts the view writes nothing); jest src/store/modules/quality.spec.js and quality.golden.spec.js cover the store's requests
 
 #### Scenario: No DOM-attribute data reads
 
@@ -220,7 +219,6 @@ come from `loadState` (`@nextcloud/initial-state`).
 - **THEN** it MUST NOT read server-provided data from a DOM data-attribute
   (`document.getElementById(...).dataset.*`)
 - **AND** any bootstrap value MUST be obtained via `loadState`
-- @e2e exclude code inspection with no runtime outcome (an absence of dataset reads in src/views/quality and src/store/modules/quality.js); jest quality.spec.js mocks only axios and initial state
 
 ### Requirement: i18n source strings
 

@@ -35,7 +35,6 @@ producing a register schema where:
   the schema's objects is Schema.org-conformant without manual mapping;
 - an unknown type reference fails with HTTP 404 naming the reference.
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Import schema:Person with a property subset
 - GIVEN the bundled Schema.org snapshot
 - WHEN `Person` is imported with the property subset `["givenName", "familyName", "email", "birthDate"]`
@@ -43,21 +42,18 @@ producing a register schema where:
 - AND `birthDate` has type `string` with `format: date`, and `email` carries the Schema.org description
 - AND `configuration.jsonld` maps the schema to `https://schema.org/Person` and each property to its Schema.org term
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: JSON-LD output of an imported type is Schema.org-conformant
 - GIVEN a schema imported from `schema:Person`
 - WHEN an object of that schema is requested with `Accept: application/ld+json`
 - THEN the serialized `@type` resolves to `https://schema.org/Person`
 - AND the imported properties resolve to `https://schema.org/...` terms via the pre-filled mapping
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Ancestor properties are opt-in
 - GIVEN `Person` is a subtype of `Thing`
 - WHEN `Person` is imported without the include-ancestors option
 - THEN `Thing`-level properties such as `name` and `description` are not included
 - AND importing with include-ancestors adds them
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Unknown type fails clearly
 - WHEN a type `Persoon` (not in the Schema.org vocabulary) is imported
 - THEN the request fails with HTTP 404 identifying the unknown reference
@@ -82,27 +78,23 @@ an uploaded GGM export file — producing a register schema where:
   (string identifiers), NOT recursively imported;
 - the import records which GGM release version it came from.
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Import a GGM objecttype with Dutch metadata
 - GIVEN the bundled GGM snapshot
 - WHEN a GGM objecttype (e.g. a municipal domain objecttype) is imported
 - THEN the schema's title and description are the objecttype's Dutch name and definition
 - AND each attribute's type maps per the GGM mapping table
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Referentielijst becomes an enum
 - GIVEN an imported objecttype with an attribute bound to a referentielijst whose values are in the source
 - WHEN the import completes
 - THEN the property carries those values as `enum`
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Relations become references, not recursive imports
 - GIVEN an objecttype with a relation to another objecttype
 - WHEN it is imported
 - THEN the relation is a single reference property
 - AND no second schema is created implicitly
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: GGM export upload
 - GIVEN a GGM export file uploaded by an administrator
 - WHEN an objecttype from that file is imported
@@ -117,13 +109,11 @@ description, and (for Schema.org) its parent type. Discovery MUST also
 report the snapshot version in use. Administrators MUST be able to see
 which snapshot versions are bundled.
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Search Schema.org types
 - WHEN the Schema.org discovery endpoint is queried with `q=person`
 - THEN the results include `Person` with its IRI, description, and parent type `Thing`
 - AND the response carries the Schema.org snapshot version
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Search GGM objecttypes
 - WHEN the GGM discovery endpoint is queried with a Dutch term
 - THEN matching objecttypes are returned with their Dutch definitions and the GGM release version
@@ -142,19 +132,16 @@ schema.org) → `schema.org`; GGM export markers → `ggm`. An explicit
 HTTP 422 and a structured error instead of being mis-ingested as JSON
 Schema. Existing JSON Schema and OpenAPI uploads MUST behave unchanged.
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Explicit dialect overrides detection
 - GIVEN an uploaded document that detection would classify as `json-schema`
 - WHEN it is uploaded with `dialect: "schema.org"`
 - THEN it is processed by the Schema.org import path (and fails its validation if it is not Schema.org input)
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Undetectable input rejected
 - GIVEN an uploaded JSON document matching no known dialect
 - WHEN it is uploaded without an explicit dialect
 - THEN the upload fails with HTTP 422 and a structured error listing the supported dialects
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Existing uploads unaffected
 - GIVEN a plain JSON Schema document
 - WHEN it is uploaded without a dialect parameter
@@ -180,26 +167,22 @@ same source onto an existing schema MUST:
 
 Provenance MUST be visible via the schemas API.
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Provenance recorded on import
 - GIVEN a schema imported from `schema:Person` (snapshot vX)
 - WHEN the schema is read via the API
 - THEN its configuration exposes dialect `schema.org`, source `https://schema.org/Person`, snapshot version, and import timestamp
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Update-from-source previews the diff
 - GIVEN an imported schema and a newer source snapshot that adds a property
 - WHEN update-from-source is requested
 - THEN a diff preview lists the added property
 - AND nothing is applied until the update is confirmed
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Local additions survive re-import
 - GIVEN an imported schema to which a local property `internalNote` was added
 - WHEN update-from-source is confirmed
 - THEN `internalNote` is preserved unchanged
 
-<!-- @e2e exclude API/admin import surface verified via Newman (openregister-schema-import.postman_collection.json) + pure PHPUnit mapping tests; UI import wizard deferred (proposal out-of-scope). -->
 #### Scenario: Locally modified property conflicts are reported
 - GIVEN an imported property whose constraints were locally tightened
 - AND the new source also changes that property
@@ -216,14 +199,12 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **GIVEN** a stored LearnerProfile schema with 16 properties, a shipped baseline and a new release that both name 30, and a release that also edits `personalNumber.x-notes`
 - **WHEN** the upgrade runs
 - **THEN** the written schema has all 30 properties, `personalNumber` as shipped, and no conflict is reported
-- @e2e exclude {upgrade path, asserted with the real guard, merge and comparator in tests/Unit/Service/ShippedBaseline/ShippedConfigurationGuardTest.php (learniq live pass D11, 3 Oct 2026)}
 
 #### Scenario: a part removed locally from a property the instance has stays removed
 
 - **GIVEN** a stored property `toelichting` whose `maxLength` was removed locally
 - **WHEN** an upgrade that still ships `maxLength` runs
 - **THEN** `toelichting` keeps no `maxLength` and the part is reported as preserved
-- @e2e exclude {asserted in tests/Unit/Service/ShippedBaseline/ShippedConfigurationGuardTest.php}
 
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 
@@ -300,7 +281,6 @@ The reset of REQ-LCA-004 SHALL be reachable through an occ command and an admin-
 - **WHEN** a reset is applied with an empty part, or the command is run with `--apply` but without an `--actor` that is an administrator
 - **THEN** it is refused with a reason
 - **AND** nothing is written
-- @e2e exclude {refusal path; covered by unit tests}
 
 ### Requirement: An import adopts its app's own unlinked schema
 
@@ -313,7 +293,6 @@ new row. It SHALL NOT reuse another app's row.
 - **GIVEN** dossiq's `workDigest` 1.0.0 in no register
 - **WHEN** dossiq imports `workDigest` 1.0.1 into its register
 - **THEN** that row is updated and linked, and no second `workDigest` row is created
-- @e2e exclude {import-time row reuse with nothing on screen to tell a reused row from a new one; PHPUnit ImportHandlerPerRegisterSlugUniquenessTest::testAnAppsOwnUnlinkedSchemaIsAdoptedNotForked, ImportHandlerSchemaScopeLookupCharacterisationTest::testTheAppsOwnUnlinkedRowIsAdopted and ImportHandlerLookupFallbacksDirectTest::testAnOwnUnlinkedSchemaIsAdopted}
 
 #### Scenario: Another app's row
 
@@ -360,13 +339,11 @@ An import an administrator asked for (the occ re-import, the register descriptor
 - **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
 - **THEN** `portalAccount` gets `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
 - **AND** the audit trail records `configuration.conflict.decided` for `authorization` with `via: occ openregister:descriptors:list --import`
-- @e2e exclude {occ re-import of another app's descriptor (portaliq must be installed; CI installs OpenRegister alone); PHPUnit GuardedDescriptorMergeTest::testADecisionOnTheBlockTakesTheShippedPolicyWhole, ShippedConfigurationGuardTest::testADecisionIsOnTheRecord and ShippedConfigurationGuardAuditGoldenTest::testDecisionAndAppliedAuthorizationRows}
 
 #### Scenario: The decision ends with the import
 
 - **WHEN** the re-import finishes, or throws
 - **THEN** a later unattended import keeps local authorization again
-- @e2e exclude {the decision's lifetime inside one import run, not visible on screen; PHPUnit GuardedDescriptorMergeDecisionDirectTest::testADecisionOutsideItsRunDecidesNothing and ::testWithoutADecisionNothingDecided}
 
 ### Requirement: An app-shipped descriptor keeps the definition it shipped (REQ-LCA-001)
 
@@ -389,7 +366,6 @@ its parts are applied.
 - **WHEN** the upgrade applies the second property
 - **THEN** the baseline records the new shipped definition for that property
 - **AND** the baseline of the locally changed property still names the version it diverged from
-- @e2e exclude {import machinery, covered by unit tests}
 
 ### Requirement: The instance reports where it differs from what was shipped (REQ-LCA-002)
 
@@ -453,7 +429,6 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** it runs
 - **THEN** it completes
 - **AND** the conflicts are readable in the divergence report afterwards
-- @e2e exclude {upgrade path, covered by unit tests over the import service}
 
 #### Scenario: a decision is on the record
 
@@ -481,4 +456,3 @@ be performed by a repair step or by any unattended path.
 - **GIVEN** the same property
 - **WHEN** a reset is requested without confirmation
 - **THEN** the change it would make is reported and nothing is written
-- @e2e exclude {preview path, covered by unit tests}
