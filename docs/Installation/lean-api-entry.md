@@ -60,7 +60,8 @@ but skips the session and the browser checks. Neither starts a PHP session or se
 - the requested host written out in `trusted_domains` (no wildcard; not behind `overwritehost` or
   `trusted_proxies`);
 - a writable data directory: OpenRegister keeps a copy of Nextcloud's `lib/base.php` without its last line in
-  `<datadirectory>/openregister_lean/`;
+  `<datadirectory>/openregister_lean/` (on the official Docker image also a copy of `config/apps.config.php` with
+  `OC::$SERVERROOT` written out, because that file cannot be read before Nextcloud is loaded);
 - one normal request to OpenRegister after every app change, which records which apps listen to OpenRegister
   events and how many listeners each event has.
 
