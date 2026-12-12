@@ -22,6 +22,7 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PDOException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -159,9 +160,7 @@ final class MagicTableHandlerBuildRaceTest extends TestCase {
 		];
 	}//end alreadyExists()
 
-	/**
-	 * @dataProvider alreadyExists
-	 */
+	#[DataProvider('alreadyExists')]
 	public function testATableThatAppearedMeanwhileIsUsed(string $message): void {
 		$mapper = $this->mapper(exists: [false, false, true]);
 		$mapper->expects($this->once())->method('createTableForRegisterSchema')

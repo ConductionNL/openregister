@@ -5711,3 +5711,6 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
