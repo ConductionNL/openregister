@@ -106,6 +106,11 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private array $extraCatalogueRows = [];
 
 	/**
+	 * Whether the phase-2 full-row fetch fails (the database refuses it).
+	 */
+	private bool $fullRowFetchFails = false;
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -136,6 +141,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->liveSchemaIds = [];
 		$this->tableRows = [];
 		$this->extraCatalogueRows = [];
+		$this->fullRowFetchFails = false;
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
@@ -398,6 +404,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// the same row here — it must NOT double-count as a second
 				// full-row select.
 				$selectedFullRow = in_array('*', ($state['select'] ?? []), true);
+				if ($selectedFullRow === true && $this->fullRowFetchFails === true) {
+					throw new \RuntimeException('connection lost');
+				}
+
 				if ($selectedFullRow === true) {
 					$this->magicTableSelects++;
 				}
@@ -1135,6 +1145,25 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertSame('x', $found['object']->getUuid());
 		$this->assertNotSame([], $this->unionQueries(), 'the failed index probe hands over to the scan');
 	}//end testAFailingIndexFallsBackToTheScan()
+
+	/**
+	 * A located row whose full fetch fails is not returned: the lookup is not found.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRowFetchIsNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 4, uuid: 'uuid-4', slug: 'slug-4', uri: 'uri-4')]);
+		$this->fullRowFetchFails = true;
+
+		try {
+			$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-4'));
+			$this->fail('A row that cannot be fetched must not be found.');
+		} catch (DoesNotExistException $e) {
+			$this->assertStringContainsString('not found in any magic table', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->unionQueries(), 'the row was located before the fetch failed');
+	}//end testAFailingRowFetchIsNotFound()
 
 	/**
 	 * A numeric identifier also matches a table's own `_id`, which the index does not hold: it still scans.
