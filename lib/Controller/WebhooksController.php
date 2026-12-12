@@ -612,6 +612,20 @@ class WebhooksController extends Controller {
 			return $this->forbiddenResponse();
 		}
 
+		return $this->unownedRefusal(id: $id);
+	}//end ownedRefusal()
+
+	/**
+	 * The 404 for a webhook the caller holding `webhook.own` does not own, or
+	 * that does not exist; null when it is theirs.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 */
+	private function unownedRefusal(int $id): ?JSONResponse {
 		try {
 			$webhook = $this->webhookMapper->find($id);
 		} catch (DoesNotExistException $e) {
@@ -629,7 +643,7 @@ class WebhooksController extends Controller {
 		}
 
 		return null;
-	}//end ownedRefusal()
+	}//end unownedRefusal()
 
 	/**
 	 * Whether the caller is neither an administrator nor a holder of `webhook.own`.
@@ -870,19 +884,8 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->newWebhookInput();
-
-			// Validate required fields.
-			if (empty($data['name']) === true || empty($data['url']) === true) {
-				return new JSONResponse(
-					data: [
-						'error' => 'Name and URL are required',
-					],
-					statusCode: 400
-				);
-			}
-
-			$refused = $this->destinationRefused(url: $data['url']);
+			$data    = $this->newWebhookInput();
+			$refused = $this->newWebhookRefusal(data: $data);
 			if ($refused !== null) {
 				return $refused;
 			}
@@ -911,6 +914,28 @@ class WebhooksController extends Controller {
 	}//end create()
 
 	/**
+	 * The refusal of a new webhook's input: 400 without a name or URL, 422 for
+	 * a destination outside the outbound allowlist; null when it may be saved.
+	 *
+	 * @param array<string, mixed> $data The new webhook's input.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function newWebhookRefusal(array $data): ?JSONResponse {
+		// Validate required fields.
+		if (empty($data['name']) === true || empty($data['url']) === true) {
+			return new JSONResponse(
+				data: [
+					'error' => 'Name and URL are required',
+				],
+				statusCode: 400
+			);
+		}
+
+		return $this->destinationRefused(url: $data['url']);
+	}//end newWebhookRefusal()
+
+	/**
 	 * Update an existing webhook
 	 *
 	 * @param int $id Webhook ID
@@ -935,14 +960,7 @@ class WebhooksController extends Controller {
 			// Remove ID from data if present.
 			unset($data['id']);
 
-			if (array_key_exists('url', $data) === true) {
-				$refused = $this->destinationRefused(url: $data['url']);
-				if ($refused !== null) {
-					return $refused;
-				}
-			}
-
-			$data = $this->ownedUpdate(id: $id, data: $data);
+			$data = $this->checkedUpdate(id: $id, data: $data);
 			if ($data instanceof JSONResponse) {
 				return $data;
 			}
@@ -966,6 +984,28 @@ class WebhooksController extends Controller {
 			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook update failed'));
 		}//end try
 	}//end update()
+
+	/**
+	 * An update's input once its destination and ownership are checked, or the refusal.
+	 *
+	 * A URL sent is checked against the outbound allowlist first; then the
+	 * owner rules of ownedUpdate() apply.
+	 *
+	 * @param int                  $id   The webhook id.
+	 * @param array<string, mixed> $data The update's input, without its id.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 */
+	private function checkedUpdate(int $id, array $data): array|JSONResponse {
+		if (array_key_exists('url', $data) === true) {
+			$refused = $this->destinationRefused(url: $data['url']);
+			if ($refused !== null) {
+				return $refused;
+			}
+		}
+
+		return $this->ownedUpdate(id: $id, data: $data);
+	}//end checkedUpdate()
 
 	/**
 	 * Delete a webhook
@@ -1123,16 +1163,7 @@ class WebhooksController extends Controller {
 				new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: 'OCA\OpenRegister\Event\TestEvent', payload: $testPayload), attempt: 1)
 			);
 
-			if ($success === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'Test webhook delivered successfully',
-					]
-				);
-			}
-
-			return $this->failedDeliveryResponse(webhookId: $id, message: 'Test webhook delivery failed');
+			return $this->testOutcome(webhookId: $id, success: $success);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (GuzzleException $e) {
@@ -1151,6 +1182,27 @@ class WebhooksController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Webhook test failed');
 		}//end try
 	}//end test()
+
+	/**
+	 * The response to a test delivery: success, or the failed-delivery response.
+	 *
+	 * @param int  $webhookId The webhook id.
+	 * @param bool $success   Whether the test payload was delivered.
+	 *
+	 * @return JSONResponse
+	 */
+	private function testOutcome(int $webhookId, bool $success): JSONResponse {
+		if ($success === true) {
+			return new JSONResponse(
+				data: [
+					'success' => true,
+					'message' => 'Test webhook delivered successfully',
+				]
+			);
+		}
+
+		return $this->failedDeliveryResponse(webhookId: $webhookId, message: 'Test webhook delivery failed');
+	}//end testOutcome()
 
 	/**
 	 * List available events with metadata
@@ -1349,7 +1401,7 @@ class WebhooksController extends Controller {
 	private function readLogQuery(): WebhookLogQuery {
 		$query     = new WebhookLogQuery();
 		$webhookId = $this->request->getParam('webhook_id');
-		if ($webhookId !== null && $webhookId !== '' && $webhookId !== '0') {
+		if (in_array($webhookId, [null, '', '0'], true) === false) {
 			$query->webhookId = (int)$webhookId;
 		}
 
