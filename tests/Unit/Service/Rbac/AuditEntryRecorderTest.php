@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\Rbac\AuditEntryRecorder;
 use PHPUnit\Framework\TestCase;
@@ -43,8 +45,8 @@ class AuditEntryRecorderTest extends TestCase {
 		$created = new DateTimeImmutable();
 
 		return [
-			new AuditEntry(uuid: 'u-1', action: 'settings.updated', user: 'admin', userName: 'Admin', changed: [], created: $created),
-			new AuditEntry(uuid: 'u-2', action: 'settings.updated', user: 'admin', userName: 'Admin', changed: [], created: $created),
+			new AuditEntry(uuid: 'u-1', change: new AuditChange(action: 'settings.updated', changed: [], created: $created), actor: new AuditActor(user: 'admin', userName: 'Admin')),
+			new AuditEntry(uuid: 'u-2', change: new AuditChange(action: 'settings.updated', changed: [], created: $created), actor: new AuditActor(user: 'admin', userName: 'Admin')),
 		];
 	}//end entries()
 

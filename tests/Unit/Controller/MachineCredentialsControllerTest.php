@@ -252,8 +252,8 @@ class MachineCredentialsControllerTest extends TestCase {
 
 		$listed = json_encode($this->controller('admin', true)->index()->getData());
 		$this->assertStringNotContainsString($token, (string) $listed);
-		$this->assertSame(MachineCredentialsController::ACTION_ISSUED, $this->audit[0]->action);
-		$this->assertStringNotContainsString($token, (string) json_encode($this->audit[0]->changed));
+		$this->assertSame(MachineCredentialsController::ACTION_ISSUED, $this->audit[0]->change->action);
+		$this->assertStringNotContainsString($token, (string) json_encode($this->audit[0]->change->changed));
 	}//end testTheTokenIsReturnedOnce()
 
 	public function testTheListShowsOwnerContactAndExpiry(): void {
@@ -283,7 +283,7 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertArrayNotHasKey($token, $this->live);
 		$this->assertFalse($this->users['svc-leverancier-scan']->isEnabled());
 		$this->assertSame('[]', $this->appValues[PersonalTokenGrantStore::INDEX_KEY]);
-		$this->assertSame(MachineCredentialsController::ACTION_REVOKED, end($this->audit)->action);
+		$this->assertSame(MachineCredentialsController::ACTION_REVOKED, end($this->audit)->change->action);
 	}//end testRevokeTakesEffectImmediately()
 
 	public function testAGrantWithoutAnEndDateCreatesNothing(): void {

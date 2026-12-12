@@ -188,9 +188,9 @@ class OrganisationHaltStoreTest extends TestCase {
 			->with(
 				$this->callback(
 					static fn (array $rows): bool => $rows[0] instanceof AuditEntry
-						&& $rows[0]->action === OrganisationHaltService::ACTION_RELEASED
-						&& $rows[0]->changed['id'] === 'h-1'
-						&& $rows[0]->user === 'oversight'
+						&& $rows[0]->change->action === OrganisationHaltService::ACTION_RELEASED
+						&& $rows[0]->change->changed['id'] === 'h-1'
+						&& $rows[0]->actor->user === 'oversight'
 				)
 			);
 

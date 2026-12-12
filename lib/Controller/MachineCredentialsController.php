@@ -31,6 +31,8 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Service\Authorization\ServiceAccountRequest;
 use OCA\OpenRegister\Service\Rbac\AuditEntryRecorder;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
@@ -302,11 +304,8 @@ class MachineCredentialsController extends Controller {
 		$user = $this->userSession->getUser();
 		$row  = new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: $action,
-			user: (string)$user?->getUID(),
-			userName: (string)$user?->getDisplayName(),
-			changed: $changed,
-			created: new DateTimeImmutable()
+			change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+			actor: new AuditActor(user: (string)$user?->getUID(), userName: (string)$user?->getDisplayName()),
 		);
 
 		try {

@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
@@ -58,7 +60,7 @@ class KernelValueObjectsTest extends TestCase {
 	}
 
 	public function testAPlacedAuditEntryDefaultsToNoRegisterOrSchema(): void {
-		$entry = new AuditEntry('a-1', 'update', 'lars', 'Lars de Koning', ['title' => ['old' => 'a', 'new' => 'b']], new DateTimeImmutable('2026-12-01'));
+		$entry = new AuditEntry('a-1', new AuditChange('update', ['title' => ['old' => 'a', 'new' => 'b']], new DateTimeImmutable('2026-12-01')), new AuditActor('lars', 'Lars de Koning'));
 
 		$unplaced = new PlacedAuditEntry($entry);
 		$placed   = new PlacedAuditEntry($entry, 3, 12);
