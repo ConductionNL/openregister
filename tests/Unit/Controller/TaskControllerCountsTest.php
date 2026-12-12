@@ -232,4 +232,24 @@ class TaskControllerCountsTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(counts: [['scope' => 'pooled']], user: false)->counts()->getStatus());
 		$this->assertSame([], $this->asked);
 	}//end testTheBodyShapeAndTheSessionAreChecked()
+
+	/**
+	 * Each unparseable due bound is named; with both, the lower bound is the one reported. Fifty entries is still a list.
+	 *
+	 * @return void
+	 */
+	public function testEachDueBoundIsCheckedLowerFirstAndFiftyEntriesAreAllowed(): void {
+		$counts  = [
+			['scope' => 'all', 'dueBefore' => 'not-a-date'],
+			['scope' => 'all', 'dueAfter' => 'nope', 'dueBefore' => 'nope'],
+		];
+		$results = $this->controller(counts: $counts)->counts()->getData()['results'];
+
+		$this->assertSame(['count' => null, 'error' => 'dueBefore is not a valid instant'], $results[0]);
+		$this->assertSame(['count' => null, 'error' => 'dueAfter is not a valid instant'], $results[1]);
+
+		$response = $this->controller(counts: array_fill(0, 50, ['scope' => 'pooled']))->counts();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertCount(50, $response->getData()['results']);
+	}//end testEachDueBoundIsCheckedLowerFirstAndFiftyEntriesAreAllowed()
 }//end class

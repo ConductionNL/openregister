@@ -317,7 +317,7 @@ class DeletedController extends Controller {
 
 		// REQ-SYNC-003: an unbounded scan of every destruction is not a sync read.
 		$includeDestroyed = $this->includeDestroyed();
-		if ($includeDestroyed === true && $filter->deletedSince === null) {
+		if (self::isUnboundedScan(includeDestroyed: $includeDestroyed, filter: $filter) === true) {
 			return new JSONResponse(
 				data: ['error' => '_includeDestroyed needs deletedSince, an ISO 8601 date-time such as 2026-10-05T00:00:00+00:00', 'parameter' => 'deletedSince'],
 				statusCode: 400
@@ -337,39 +337,17 @@ class DeletedController extends Controller {
 				_multitenancy: $scoped,
 				filter: $filter
 			);
-			$deletedObjects = $deleted['objects'];
-			$total          = $deleted['total'];
-
-			// Same render boundary as a live row: no write-only or unreadable property leaves.
-			$deletedObjects = array_values($deletedObjects);
-			$this->services->access->renderObject->redactWriteOnlyFromRows(rows: $deletedObjects, _rbac: $scoped);
-
-			$results   = $this->withWindows(objects: $deletedObjects);
-			$destroyed = null;
+			$results  = $this->renderedRows(objects: $deleted['objects'], scoped: $scoped);
+			$total    = $deleted['total'];
+			$coverage = [];
 			if ($includeDestroyed === true) {
 				$destroyed = $this->destroyedListing(filter: $filter, scoped: $scoped, deletedTotal: $total, params: $params);
 				$results   = array_merge($results, $destroyed['results']);
 				$total    += $destroyed['total'];
+				$coverage  = ['destroyedCoverageFrom' => $destroyed['destroyedCoverageFrom']];
 			}
 
-			// Calculate pagination.
-			$pages = 1;
-			if (($params['limit'] ?? null) !== null && ($params['limit'] > 0) === true) {
-				$pages = ceil($total / $params['limit']);
-			}
-
-			$data = [
-				'results' => $results,
-				'total' => $total,
-				'page' => $params['page'] ?? 1,
-				'pages' => $pages,
-				'limit' => $params['limit'],
-				'offset' => $params['offset'],
-			];
-			if ($destroyed !== null) {
-				$data['destroyedCoverageFrom'] = $destroyed['destroyedCoverageFrom'];
-			}
-
+			$data     = ['results' => $results, 'total' => $total] + self::pagination(total: $total, params: $params) + $coverage;
 			$response = new JSONResponse(data: $data);
 
 			return $watermark->stamp(response: $response);
@@ -377,6 +355,64 @@ class DeletedController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Failed to retrieve deleted objects');
 		}//end try
 	}//end index()
+
+	/**
+	 * Whether tombstones are asked for without a `deletedSince` bound: an
+	 * unbounded scan of every destruction, which is not a sync read (REQ-SYNC-003).
+	 *
+	 * @param bool          $includeDestroyed Whether tombstones are asked for.
+	 * @param DeletedFilter $filter           The deleted list's filters.
+	 *
+	 * @return bool True for the refused, unbounded request.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 */
+	private static function isUnboundedScan(bool $includeDestroyed, DeletedFilter $filter): bool {
+		return $includeDestroyed === true && $filter->deletedSince === null;
+	}//end isUnboundedScan()
+
+	/**
+	 * The bin rows of a page as they are rendered: through the same render
+	 * boundary as a live row (no write-only or unreadable property leaves),
+	 * each with its deletion window.
+	 *
+	 * @param array<array-key, mixed> $objects The page's deleted rows.
+	 * @param bool                    $scoped  Whether the caller is read-scoped (not an administrator).
+	 *
+	 * @return array<int, array<string, mixed>> The rendered rows.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function renderedRows(array $objects, bool $scoped): array {
+		$objects = array_values($objects);
+		$this->services->access->renderObject->redactWriteOnlyFromRows(rows: $objects, _rbac: $scoped);
+
+		return $this->withWindows(objects: $objects);
+	}//end renderedRows()
+
+	/**
+	 * The page fields of the deleted list: page, pages, limit and offset.
+	 *
+	 * @param int|float            $total  Every row the listing matches.
+	 * @param array<string, mixed> $params The page parameters.
+	 *
+	 * @return array{page: mixed, pages: int|float, limit: mixed, offset: mixed} The page fields, in response order.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private static function pagination(int|float $total, array $params): array {
+		$pages = 1;
+		if (($params['limit'] ?? null) !== null && ($params['limit'] > 0) === true) {
+			$pages = ceil($total / $params['limit']);
+		}
+
+		return [
+			'page' => $params['page'] ?? 1,
+			'pages' => $pages,
+			'limit' => $params['limit'],
+			'offset' => $params['offset'],
+		];
+	}//end pagination()
 
 	/**
 	 * Whether the caller asked for tombstones of destroyed objects (`_includeDestroyed=true`).
@@ -469,15 +505,50 @@ class DeletedController extends Controller {
 	 */
 	private function deletedSince(): DateTimeImmutable|null|false {
 		$raw = $this->request->getParam('deletedSince');
-		if ($raw === null || $raw === '') {
+		if (self::isAbsent(raw: $raw) === true) {
 			return null;
 		}
 
-		$pattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/';
-		if (is_string($raw) === false || preg_match($pattern, $raw) !== 1) {
+		if (self::isIsoDateTime(raw: $raw) === false) {
 			return false;
 		}
 
+		return self::strictMoment(raw: $raw);
+	}//end deletedSince()
+
+	/**
+	 * Whether a query parameter was left out: not sent, or sent empty.
+	 *
+	 * @param mixed $raw The raw parameter.
+	 *
+	 * @return bool True for null or ''.
+	 */
+	private static function isAbsent(mixed $raw): bool {
+		return $raw === null || $raw === '';
+	}//end isAbsent()
+
+	/**
+	 * Whether a raw value has the shape of an ISO 8601 date or date-time.
+	 *
+	 * @param mixed $raw The raw parameter.
+	 *
+	 * @return bool True for a string of that shape.
+	 */
+	private static function isIsoDateTime(mixed $raw): bool {
+		$pattern = '/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/';
+
+		return is_string($raw) === true && preg_match($pattern, $raw) === 1;
+	}//end isIsoDateTime()
+
+	/**
+	 * The moment an ISO 8601 string names, or false when it does not parse or
+	 * parses only with a warning (an overflowing day or hour).
+	 *
+	 * @param string $raw The date-time.
+	 *
+	 * @return DateTimeImmutable|false The moment, or false.
+	 */
+	private static function strictMoment(string $raw): DateTimeImmutable|false {
 		try {
 			$moment = new DateTimeImmutable($raw);
 		} catch (\Exception $e) {
@@ -490,7 +561,7 @@ class DeletedController extends Controller {
 		}
 
 		return $moment;
-	}//end deletedSince()
+	}//end strictMoment()
 
 	/**
 	 * The id of the register or schema a filter names, null when absent, or a 404.
@@ -502,7 +573,7 @@ class DeletedController extends Controller {
 	 */
 	private function filterId(string $parameter, bool $scoped): int|JSONResponse|null {
 		$raw = $this->request->getParam($parameter);
-		if ($raw === null || $raw === '') {
+		if (self::isAbsent(raw: $raw) === true) {
 			return null;
 		}
 
@@ -512,20 +583,36 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			if ($parameter === 'register') {
-				return (int)$this->services->store->registerMapper->find(id: (string)$raw, _rbac: $scoped, _multitenancy: $scoped)->getId();
-			}
-
-			$schemas = $this->services->store->schemaMapper;
-			if ($schemas === null) {
-				return $notFound;
-			}
-
-			return (int)$schemas->find(id: (string)$raw, _rbac: $scoped, _multitenancy: $scoped)->getId();
+			return $this->foundFilterId(parameter: $parameter, scoped: $scoped) ?? $notFound;
 		} catch (DoesNotExistException $e) {
 			return $notFound;
 		}
 	}//end filterId()
+
+	/**
+	 * The id of the register or schema the (present, scalar) filter parameter
+	 * names, or null when there is no schema mapper to resolve a schema with.
+	 *
+	 * @param string $parameter `register` or `schema`.
+	 * @param bool   $scoped    Whether to resolve it as the caller (not an administrator).
+	 *
+	 * @return int|null The id.
+	 *
+	 * @throws DoesNotExistException When the caller has no such register or schema.
+	 */
+	private function foundFilterId(string $parameter, bool $scoped): ?int {
+		$id = (string)$this->request->getParam($parameter);
+		if ($parameter === 'register') {
+			return (int)$this->services->store->registerMapper->find(id: $id, _rbac: $scoped, _multitenancy: $scoped)->getId();
+		}
+
+		$schemas = $this->services->store->schemaMapper;
+		if ($schemas === null) {
+			return null;
+		}
+
+		return (int)$schemas->find(id: $id, _rbac: $scoped, _multitenancy: $scoped)->getId();
+	}//end foundFilterId()
 
 	/**
 	 * Get statistics for deleted objects
@@ -676,21 +763,9 @@ class DeletedController extends Controller {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function restoreFound(ObjectEntity $object): JSONResponse {
-		if ($object->isSoftDeleted() === false) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Object is not deleted',
-				],
-				statusCode: 400
-			);
-		}
-
-		// Restoring is a write.
-		if ($this->services->access->authorizer->userMayActOnDeletedObject(object: $object, action: 'update') === false) {
-			return new JSONResponse(
-				data: ['error' => 'User does not have permission to restore this object'],
-				statusCode: 403
-			);
+		$refusal = $this->restoreRefusal(object: $object);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$window = $this->services->store->deletion->window->windowOf(
@@ -706,15 +781,64 @@ class DeletedController extends Controller {
 		// this the trail shows an object deleted and then, without
 		// explanation, present again.
 		$this->recordRestore(object: $object, window: $window, extra: $this->restoreCounts(result: $result));
-		$dependants = [];
-		if ($result !== null) {
-			$dependants = $result->dependants;
+		$this->recordDependantRestores(object: $object, result: $result);
+
+		return new JSONResponse(data: self::restoredData(window: $window, result: $result));
+	}//end restoreFound()
+
+	/**
+	 * Why this object may not be restored by the caller, or null when it may:
+	 * 400 when it is not deleted, 403 without the update right (restoring is a write).
+	 *
+	 * @param ObjectEntity $object The stored row.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function restoreRefusal(ObjectEntity $object): ?JSONResponse {
+		if ($object->isSoftDeleted() === false) {
+			return new JSONResponse(data: ['error' => 'Object is not deleted'], statusCode: 400);
 		}
 
-		foreach ($dependants as $dependant) {
+		if ($this->services->access->authorizer->userMayActOnDeletedObject(object: $object, action: 'update') === false) {
+			return new JSONResponse(data: ['error' => 'User does not have permission to restore this object'], statusCode: 403);
+		}
+
+		return null;
+	}//end restoreRefusal()
+
+	/**
+	 * Record the restore of each dependant a cascade brought back, naming the root.
+	 *
+	 * @param ObjectEntity              $object The restored root.
+	 * @param CascadeRestoreResult|null $result The cascade outcome, null when restored alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function recordDependantRestores(ObjectEntity $object, ?CascadeRestoreResult $result): void {
+		if ($result === null) {
+			return;
+		}
+
+		foreach ($result->dependants as $dependant) {
 			$this->recordRestore(object: $dependant, window: null, extra: ['restoredWith' => (string)$object->getUuid()]);
 		}
+	}//end recordDependantRestores()
 
+	/**
+	 * The body of a successful restore: the window it was restored within and the cascade outcome.
+	 *
+	 * @param DeletionWindowInterface|null $window The deletion window, when known.
+	 * @param CascadeRestoreResult|null    $result The cascade outcome, null when restored alone.
+	 *
+	 * @return array<string, mixed> The body.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private static function restoredData(?DeletionWindowInterface $window, ?CascadeRestoreResult $result): array {
 		$data = [
 			'success' => true,
 			'message' => 'Object restored successfully',
@@ -727,8 +851,8 @@ class DeletedController extends Controller {
 			$data += $result->toArray();
 		}
 
-		return new JSONResponse(data: $data);
-	}//end restoreFound()
+		return $data;
+	}//end restoredData()
 
 	/**
 	 * Restore the object, with its cascade when the cascade service is wired.
@@ -815,20 +939,8 @@ class DeletedController extends Controller {
 
 		try {
 			$object = $this->services->store->objectEntityMapper->find(identifier: $id, register: null, schema: null, includeDeleted: true);
-			if ($object->isSoftDeleted() === false) {
-				return new JSONResponse(data: ['error' => 'Object is not deleted'], statusCode: 400);
-			}
 
-			if ($this->services->access->authorizer->userMayActOnDeletedObject(object: $object, action: 'update') === false) {
-				return new JSONResponse(data: ['error' => 'User does not have permission to restore this object'], statusCode: 403);
-			}
-
-			$cascadeRestore = $this->services->store->deletion->cascadeRestore;
-			if ($cascadeRestore === null) {
-				return new JSONResponse(data: ['root' => (string)$object->getUuid(), 'cascadeKnown' => false]);
-			}
-
-			return new JSONResponse(data: $cascadeRestore->preview(root: $object)->toArray());
+			return $this->previewFound(object: $object);
 		} catch (CascadeRestoreRefusedException $refusal) {
 			return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
 		} catch (DoesNotExistException $e) {
@@ -840,6 +952,31 @@ class DeletedController extends Controller {
 			);
 		}//end try
 	}//end restorePreview()
+
+	/**
+	 * The restore preview of one stored row, or why the caller may not restore it.
+	 *
+	 * @param ObjectEntity $object The stored row.
+	 *
+	 * @return JSONResponse The plan, `cascadeKnown: false` without the cascade service, or the refusal.
+	 *
+	 * @throws CascadeRestoreRefusedException Over the cascade cap.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	private function previewFound(ObjectEntity $object): JSONResponse {
+		$refusal = $this->restoreRefusal(object: $object);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
+		if ($cascadeRestore === null) {
+			return new JSONResponse(data: ['root' => (string)$object->getUuid(), 'cascadeKnown' => false]);
+		}
+
+		return new JSONResponse(data: $cascadeRestore->preview(root: $object)->toArray());
+	}//end previewFound()
 
 	/**
 	 * Record a restore with the actor who made it.

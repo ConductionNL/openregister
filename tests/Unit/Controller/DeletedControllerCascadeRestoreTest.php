@@ -297,6 +297,22 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertSame(409, $this->controller()->restorePreview(self::ROOT)->getStatus());
 	}//end testThePreviewOverTheCapAnswers409()
 
+	public function testRestoreAndPreviewAnswerTheSameRefusalBodies(): void {
+		$this->mayUpdate(may: false);
+		$denied = ['error' => 'User does not have permission to restore this object'];
+		self::assertSame([403, $denied], [$this->controller()->restore(self::ROOT)->getStatus(), $this->controller()->restore(self::ROOT)->getData()]);
+		self::assertSame([403, $denied], [$this->controller()->restorePreview(self::ROOT)->getStatus(), $this->controller()->restorePreview(self::ROOT)->getData()]);
+
+		$live = new ObjectEntity();
+		$live->setUuid('live');
+		$objects = $this->createMock(MagicMapper::class);
+		$objects->method('find')->willReturn($live);
+		$this->objects = $objects;
+		$notDeleted = ['error' => 'Object is not deleted'];
+		self::assertSame([400, $notDeleted], [$this->controller()->restore('live')->getStatus(), $this->controller()->restore('live')->getData()]);
+		self::assertSame([400, $notDeleted], [$this->controller()->restorePreview('live')->getStatus(), $this->controller()->restorePreview('live')->getData()]);
+	}//end testRestoreAndPreviewAnswerTheSameRefusalBodies()
+
 	public function testABulkRestoreRestoresEachRootWithItsCascade(): void {
 		$this->mayUpdate(may: true);
 		$this->params['ids'] = ['lead-a', 'lead-b'];
