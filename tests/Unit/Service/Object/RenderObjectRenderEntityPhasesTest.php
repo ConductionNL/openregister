@@ -897,6 +897,66 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testRegistryStateIsReadForAnAnnotatedSchema()
 
 	/**
+	 * A page of a registry schema asks the subscription state of all its rows once, and no row asks on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testAPageAsksTheRegistryStateOfItsRowsOnce(): void {
+		$this->givenSchema();
+		$registry = $this->createMock(RegistrySubscriptionService::class);
+		$registry->method('annotationFor')->willReturn(['source' => 'x']);
+		$registry->expects($this->once())->method('statesFor')->with(['u-1', 'u-2', 'u-3'])
+			->willReturn(['u-1' => ['status' => 'subscribed'], 'u-3' => ['status' => 'requested']]);
+		$registry->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(RegistrySubscriptionService::class)->willReturn($registry);
+
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame(
+			[['status' => 'subscribed'], null, ['status' => 'requested']],
+			array_map(fn (ObjectEntity $row): ?array => $row->getRegistryState(), $rows)
+		);
+	}//end testAPageAsksTheRegistryStateOfItsRowsOnce()
+
+	/**
+	 * A page without a registry schema asks nothing, a failed page ask falls back per row, and a single read asks per row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testARegistryStatePagePrimeOnlyWhenItCan(): void {
+		$this->givenSchema();
+		$plain = $this->createMock(RegistrySubscriptionService::class);
+		$plain->method('annotationFor')->willReturn(null);
+		$plain->expects($this->never())->method('statesFor');
+		$plain->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($plain);
+		$this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$failing = $this->createMock(RegistrySubscriptionService::class);
+		$failing->method('annotationFor')->willReturn(['source' => 'x']);
+		$failing->method('statesFor')->willThrowException(new RuntimeException('down'));
+		$failing->expects($this->exactly(2))->method('stateFor')->willReturn(['status' => 'subscribed']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($failing);
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame(['status' => 'subscribed'], $rows[1]->getRegistryState());
+
+		$single = $this->createMock(RegistrySubscriptionService::class);
+		$single->method('annotationFor')->willReturn(['source' => 'x']);
+		$single->expects($this->never())->method('statesFor');
+		$single->expects($this->once())->method('stateFor')->with(self::UUID)->willReturn(null);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($single);
+		$this->assertNull($this->render(container: $container)->renderEntity(entity: $this->entity())->getRegistryState());
+	}//end testARegistryStatePagePrimeOnlyWhenItCan()
+
+	/**
 	 * A failing language-meta attach is logged and leaves the object rendered.
 	 *
 	 * @return void
