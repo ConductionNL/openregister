@@ -1,7 +1,9 @@
 <?php
 
-// Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases([
+// Every unversioned API route is also served under /api/v1/, by the same route
+// (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that list
+// paths use ApiPathAliases::expanded() on this declaration.
+return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
     'resources' => [
         'Registers' => ['url' => 'api/registers'],
         'Schemas' => ['url' => 'api/schemas'],

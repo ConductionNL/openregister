@@ -5,7 +5,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude backend BI export/reporting service — covered by PHPUnit
 Provide a comprehensive reporting and business intelligence export layer for OpenRegister that enables government organisations to generate management reports, perform data aggregation queries, connect external BI tools, and satisfy Dutch public accountability requirements (WOO, jaarverslag, verantwoording). The system exposes a general-purpose aggregation API (count, sum, avg, min, max, count_distinct, group by) on top of the existing `MagicMapper` and `MagicStatisticsHandler` infrastructure, supports scheduled report generation via the `ReportRenderJob` daily TimedJob, produces exports in CSV, XLSX, ODS, HTML, and PDF formats via `ReportRenderService` (PhpSpreadsheet for spreadsheets, the office server for PDF), and provides GraphQL as the primary external-BI integration surface (Power BI, Tableau, Looker, Metabase all speak it via existing connectors). All reporting operations enforce RBAC via `PermissionHandler`, `MagicRbacHandler`, and `PropertyRbacHandler`, and respect multi-tenancy boundaries to guarantee data isolation between organisations.
 
 **Tender demand**: 89% of analyzed government tenders require reporting and BI export capabilities. Key recurring requirements include management dashboards, KPI tracking, periodic status reports (wekelijkse voortgangsrapportage), WOO transparency reporting, and integration with existing BI tooling (Power BI, Tableau, QlikView).
@@ -16,6 +15,7 @@ Provide a comprehensive reporting and business intelligence export layer for Ope
 REST API endpoints MUST support aggregation queries with `count`, `sum`, `avg`, `min`, and `max` metrics, `groupBy` for categorical breakdowns, `interval` for time-series bucketing, and `having` for post-aggregation filtering. The aggregation engine SHALL leverage SQL-level `GROUP BY` queries via `MagicMapper` for database-backed schemas and delegate to Solr/Elasticsearch facet aggregations when a search backend is configured. This extends the existing `MagicStatisticsHandler::getStatistics()` and `MagicFacetHandler` infrastructure with a user-facing API.
 
 #### Scenario: Count objects grouped by a categorical property
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `zaken` with schema `meldingen` containing objects with `status` values: nieuw (30), in_behandeling (45), afgehandeld (125)
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=status&metric=count`
 - **THEN** the response MUST return `{"results": [{"status": "nieuw", "count": 30}, {"status": "in_behandeling", "count": 45}, {"status": "afgehandeld", "count": 125}], "total": 200}`
@@ -23,6 +23,7 @@ REST API endpoints MUST support aggregation queries with `count`, `sum`, `avg`, 
 - **AND** RBAC filtering via `MagicRbacHandler` MUST be applied before aggregation
 
 #### Scenario: Sum a numeric property grouped by category
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `subsidies` with objects containing `bedrag` (number) and `categorie` (string) properties
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=categorie&metric=sum&field=bedrag`
 - **THEN** the response MUST return the sum of `bedrag` per `categorie`
@@ -30,6 +31,7 @@ REST API endpoints MUST support aggregation queries with `count`, `sum`, `avg`, 
 - **AND** the response MUST include `"metric": "sum"` and `"field": "bedrag"` for self-documentation
 
 #### Scenario: Time-series aggregation with monthly interval
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with objects created over the past 12 months
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=@self.created&interval=month&metric=count`
 - **THEN** the response MUST return monthly counts for each of the past 12 months
@@ -37,12 +39,14 @@ REST API endpoints MUST support aggregation queries with `count`, `sum`, `avg`, 
 - **AND** the date labels MUST use ISO 8601 format (`2026-01`, `2026-02`, etc.)
 
 #### Scenario: Multiple metrics in a single request
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `facturen` with numeric property `bedrag`
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=status&metric=count,sum,avg&field=bedrag`
 - **THEN** each result row MUST include `count`, `sum`, and `avg` values
 - **AND** the response format MUST be `{"results": [{"status": "betaald", "count": 50, "sum": 125000.00, "avg": 2500.00}, ...]}`
 
 #### Scenario: Aggregation with filters applied
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with 200 objects across three statuses
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=locatie&metric=count&status=nieuw`
 - **THEN** the aggregation MUST only include objects where `status = nieuw`
@@ -58,6 +62,7 @@ Administrators MUST be able to define report templates that specify data sources
 - **AND** the template MUST be usable by the report generation endpoint
 
 #### Scenario: Render a report from a template
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** report template `Wekelijks Meldingen Rapport` exists
 - **WHEN** the API receives `POST /api/reports/generate` with `{"templateId": "<uuid>", "dateRange": {"from": "2026-03-01", "to": "2026-03-07"}}`
 - **THEN** the system MUST query `meldingen` objects matching the template filters and date range
@@ -108,6 +113,7 @@ Reports MUST be configurable to run on a cron schedule and be delivered via Next
 Register objects MUST be exportable in CSV (already implemented via `ExportService::exportToCsv()`), Excel XLSX (already implemented via `ExportService::exportToExcel()`), PDF (new), and ODS (new) formats. The existing `ExportHandler` SHALL be extended with `exportToPdf()` and `exportToOds()` methods. PDF generation SHALL delegate to an office server through Nextcloud's file conversion API.
 
 #### Scenario: Export filtered results to CSV
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 200 `meldingen` objects, 45 with status `afgehandeld`
 - **AND** the user has applied filter `status=afgehandeld`
 - **WHEN** the user exports to CSV format via `GET /api/objects/{register}/{schema}/export?format=csv&status=afgehandeld`
@@ -150,18 +156,21 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 Dedicated API endpoints MUST return data in a format optimized for chart rendering (labels + series arrays), extending the existing `MagicStatisticsHandler::getRegisterChartData()` and `MagicStatisticsHandler::getSchemaChartData()` methods with user-configurable chart queries. These endpoints power the built-in-dashboards spec and provide data for custom frontends.
 
 #### Scenario: Bar chart data for status distribution
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with objects across 5 status values
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/chart?type=bar&groupBy=status&metric=count`
 - **THEN** the response MUST return `{"labels": ["nieuw", "in_behandeling", "wacht_op_info", "afgehandeld", "gesloten"], "series": [{"name": "count", "data": [30, 45, 12, 125, 8]}]}`
 - **AND** the format MUST be directly consumable by Chart.js or Apache ECharts
 
 #### Scenario: Time-series line chart data
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with objects created over the past 6 months
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/chart?type=line&groupBy=@self.created&interval=month&metric=count`
 - **THEN** the response MUST return monthly labels and a series with monthly counts
 - **AND** gap-filled months (zero objects) MUST be included for continuous chart rendering
 
 #### Scenario: Pie chart with percentage calculation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with 200 objects across 4 categories
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/chart?type=pie&groupBy=categorie&metric=count`
 - **THEN** the response MUST include both absolute counts and percentages
@@ -171,6 +180,7 @@ Dedicated API endpoints MUST return data in a format optimized for chart renderi
 Reports and aggregation queries MUST be able to span multiple registers and schemas in a single query, enabling organisation-wide KPI dashboards. Cross-register queries SHALL execute individual aggregations per register-schema pair and merge results, leveraging the `MagicStatisticsHandler::getAllRegisterSchemaPairs()` discovery mechanism.
 
 #### Scenario: Organisation-wide object count across all registers
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** 3 registers (`zaken`, `klanten`, `documenten`) with multiple schemas each
 - **WHEN** the API receives `GET /api/reports/aggregate?metric=count` (no register/schema specified)
 - **THEN** the response MUST return the total object count across all registers
@@ -178,6 +188,7 @@ Reports and aggregation queries MUST be able to span multiple registers and sche
 - **AND** the query MUST use `MagicStatisticsHandler::getStatistics()` for efficient cross-table counting
 
 #### Scenario: Cross-register comparison report
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** registers `zaken` and `klanten`
 - **WHEN** the API receives `GET /api/reports/aggregate?registers=zaken,klanten&groupBy=@self.created&interval=month&metric=count`
 - **THEN** the response MUST return time-series data with one series per register
@@ -193,12 +204,14 @@ Reports and aggregation queries MUST be able to span multiple registers and sche
 All reporting endpoints MUST accept `from` and `to` date parameters for date range filtering. Period comparison reports MUST allow comparing two date ranges side-by-side (e.g., this month vs. last month, Q1 2026 vs. Q1 2025).
 
 #### Scenario: Date range filter on aggregation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with objects spanning 2025 and 2026
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/aggregate?groupBy=status&metric=count&from=2026-01-01&to=2026-03-31`
 - **THEN** only objects created between January 1 and March 31, 2026 MUST be included in the aggregation
 - **AND** the `from` and `to` parameters MUST filter on the `@self.created` metadata field by default
 
 #### Scenario: Period-over-period comparison
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` with data for 2025 and 2026
 - **WHEN** the API receives `GET /api/reports/compare?register=zaken&schema=meldingen&metric=count&period1.from=2026-01-01&period1.to=2026-03-31&period2.from=2025-01-01&period2.to=2025-03-31`
 - **THEN** the response MUST return side-by-side counts for both periods
@@ -281,6 +294,7 @@ Aggregation query results and generated report files MUST be cached to avoid red
 The system MUST generate reports that satisfy Dutch WOO (Wet Open Overheid) transparency requirements. WOO reports MUST include: document categories (besluitenlijsten, vergaderstukken, onderzoeksrapporten), publication status per category, compliance metrics (percentage published within statutory deadlines), and export in a format suitable for submission to the WOO platform (PLOOI/PlatformOpenOverheidsinformatie).
 
 #### Scenario: WOO compliance dashboard data
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `woo-publicaties` with schema `documenten` containing properties: categorie, publicatiedatum, wettelijke_deadline, publicatiestatus
 - **WHEN** the API receives `GET /api/reports/woo-compliance?register=woo-publicaties&year=2025`
 - **THEN** the response MUST include per-category counts: total documents, published on time, published late, not yet published
@@ -307,6 +321,7 @@ The system MUST generate reports that satisfy Dutch WOO (Wet Open Overheid) tran
 The system MUST generate audit reports from the existing `AuditTrailMapper` data, showing who accessed, created, modified, or deleted which objects and when. Audit reports extend the existing `DashboardService::getAuditTrailStatistics()` and `DashboardService::getAuditTrailActionChartData()` with downloadable report output.
 
 #### Scenario: Generate audit report for a date range
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** register `zaken` with audit trail data for March 2026
 - **WHEN** an administrator requests `GET /api/reports/audit?register=zaken&from=2026-03-01&to=2026-03-31&format=xlsx`
 - **THEN** the Excel file MUST contain one row per audit trail entry with columns: timestamp, action (create/read/update/delete), object UUID, object name, user ID, IP address, changes summary
@@ -320,6 +335,7 @@ The system MUST generate audit reports from the existing `AuditTrailMapper` data
 - **AND** the most active objects list as computed by `DashboardService::getMostActiveObjects()`
 
 #### Scenario: User activity audit report
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an administrator needs a report of all actions by user `medewerker-1`
 - **WHEN** they request `GET /api/reports/audit?userId=medewerker-1&from=2026-03-01&to=2026-03-31`
 - **THEN** the report MUST contain only audit trail entries for `medewerker-1`
@@ -352,6 +368,7 @@ In multi-tenant deployments, reports MUST only include objects belonging to the 
 External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrate via the GraphQL API at `POST /api/graphql`, which auto-generates a schema spanning every register and supports cross-register queries with filters, pagination, RBAC, and multi-tenancy. For BI tools that prefer REST/JDBC, the REST API MUST accept query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
 
 #### Scenario: Full data sync with cursor pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external ETL tool needs to sync all 50,000 `meldingen` objects
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000&_cursor=<last_uuid>` repeatedly
 - **THEN** each page MUST return 1000 objects sorted by a stable cursor (UUID or internal ID)
@@ -359,6 +376,7 @@ External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrat
 - **AND** the full sync MUST complete without missing or duplicating objects
 
 #### Scenario: Incremental sync with If-Modified-Since
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an ETL tool last synced at 2026-03-18T00:00:00Z
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000` with header `If-Modified-Since: 2026-03-18T00:00:00Z`
 - **THEN** the response MUST include only objects created or updated after the specified timestamp
@@ -375,6 +393,7 @@ External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrat
 An OData v4 compatible endpoint MUST be available for integration with Power BI, Tableau, QlikView, and other BI tools that support OData data sources. The endpoint SHALL translate OData query parameters (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`) to OpenRegister's internal query format using `MagicSearchHandler` as the backend.
 
 #### Scenario: Connect Power BI to OData endpoint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the OData endpoint is configured for register `zaken` with schema `meldingen`
 - **WHEN** Power BI connects to `GET /api/odata/{register}/{schema}` with OData query parameters
 - **THEN** the endpoint MUST return an OData v4 JSON response with `@odata.context`, `@odata.count`, and `value` array
@@ -422,6 +441,7 @@ to reading each schema on its own.
 For BI tools that do not support OData (or prefer REST/JDBC), the existing REST API MUST support query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
 
 #### Scenario: Full data sync with cursor pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external ETL tool needs to sync all 50,000 `meldingen` objects
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000&_cursor=<last_uuid>` repeatedly
 - **THEN** each page MUST return 1000 objects sorted by a stable cursor (UUID or internal ID)
@@ -429,6 +449,7 @@ For BI tools that do not support OData (or prefer REST/JDBC), the existing REST 
 - **AND** the full sync MUST complete without missing or duplicating objects
 
 #### Scenario: Incremental sync with If-Modified-Since
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an ETL tool last synced at 2026-03-18T00:00:00Z
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000` with header `If-Modified-Since: 2026-03-18T00:00:00Z`
 - **THEN** the response MUST include only objects created or updated after the specified timestamp
@@ -455,6 +476,7 @@ fault-tolerant: a widget whose data source fails to resolve MUST yield `null`
 data (logged at warning level) and MUST NOT abort the whole render.
 
 #### Scenario: Unsupported format is rejected before any work
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a dashboard object with a `widgets` array
 - **WHEN** `ReportRenderService::render($dashboard, 'docx')` is called
 - **THEN** the service MUST throw `InvalidArgumentException` naming the supported formats
@@ -480,6 +502,7 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **AND** the returned `mime` MUST be the XLSX spreadsheet MIME type
 
 #### Scenario: Spreadsheet writer produces one sheet per widget plus a cover sheet
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a dashboard with two widgets rendered to `xlsx`
 - **WHEN** `SpreadsheetReportWriter::write()` runs
 - **THEN** the workbook MUST contain an `Overview` cover sheet summarising the dashboard and listing each widget with its source and headline
@@ -513,6 +536,7 @@ server the writer MUST throw `OfficeServerRequiredException` before rendering,
 which the reports endpoint answers with HTTP 501 `office_server_required`.
 
 #### Scenario: Smuggled stylesheet reference never reaches the document
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a dashboard whose rendered HTML contains a `<link rel="stylesheet" href="file:///etc/passwd">`
 - **WHEN** `PdfReportWriter::write()` runs
 - **THEN** neither the link nor its target appears in the ODT handed to the office server

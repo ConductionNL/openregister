@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
@@ -49,7 +48,6 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
  * @uses   \OCA\OpenRegister\Command\Support\RematerialiseStorage
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
@@ -109,7 +107,9 @@ final class CalculationRematerialiserTableDirectTest extends TestCase {
 		);
 
 		$storage = new RematerialiseStorage(
-			new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)),
+			$registers,
+			$schemas,
+			$this->createMock(ObjectReaderInterface::class),
 			$this->createMock(ObjectOperationsInterface::class)
 		);
 		$evaluation = new RematerialiseEvaluation(

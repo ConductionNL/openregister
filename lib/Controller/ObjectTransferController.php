@@ -83,6 +83,9 @@ class ObjectTransferController extends Controller {
 	 * @return JSONResponse The plan, or the refusal with its status.
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function preview(string $register, string $schema, string $id): JSONResponse {
 		$root = $this->read(register: $register, schema: $schema, id: $id);
@@ -109,6 +112,9 @@ class ObjectTransferController extends Controller {
 	 * @return JSONResponse What moved, was copied and was dropped, with the correlation; or the refusal.
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function run(string $register, string $schema, string $id): JSONResponse {
 		$root = $this->read(register: $register, schema: $schema, id: $id);

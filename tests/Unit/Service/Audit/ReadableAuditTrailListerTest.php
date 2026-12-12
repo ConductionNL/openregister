@@ -97,7 +97,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\PurposeGuard
  * @uses \OCA\OpenRegister\Service\Audit\PurposeContext
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
@@ -112,7 +112,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
  * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
