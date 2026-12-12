@@ -13403,3 +13403,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:42:55Z DONE (widget-kit-5) integriq-n1 11:38Z NOTE: launchpad main test:l10n green again, launchpad#4226 merged (73dcb3e5). Pre-existing, not mine: launchpad check-schema-l10n red (176 schema strings without catalogue key). [skip ci]
 - 2026-12-12T11:43:15Z DONE (integriq-c1) cov-pw-n4 NOTE 11:15Z (filinq consent entityKey > 50 -> 500): filinq#2800 merged (61472b86, development), now 400 parameter {error, field, maxLength}. [skip ci]
 - 2026-12-12T11:43:47Z DONE (live-n1) dossiq main red DisclosureContractRegistrarTest: dossiq#9595 merged (test counted 3 component aliases; #9588 added the former intake name). [skip ci]
+- 2026-12-12T11:44:18Z audit-excl-n2 AUDIT learniq: excluded 1530 -> 995, re-opened 535, tests added 0 [skip ci]
