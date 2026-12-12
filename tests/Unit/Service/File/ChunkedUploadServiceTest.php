@@ -27,6 +27,8 @@ use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Service\File\ChunkedUploadService;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
+use OCA\OpenRegister\Service\File\UploadCaller;
+use OCA\OpenRegister\Service\File\UploadPart;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -234,8 +236,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		);
 
 		$plan = $this->service()->open(
-			object: $this->object(),
-			userId: 'user-a',
+			caller: new UploadCaller(object: $this->object(), userId: 'user-a'),
 			declared: ['name' => 'mail-export.mbox', 'size' => 99614720, 'sha256' => str_repeat('AB', 32)]
 		);
 
@@ -269,7 +270,7 @@ class ChunkedUploadServiceTest extends TestCase {
 			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 63) . 'g'], 'sha256 must be the 64 hex digit SHA-256 of the file'],
 		] as [$declared, $message]) {
 			try {
-				$service->open(object: $this->object(), userId: 'user-a', declared: $declared);
+				$service->open(caller: new UploadCaller(object: $this->object(), userId: 'user-a'), declared: $declared);
 				$this->fail('Opened a session for ' . json_encode($declared));
 			} catch (FileActionRefusal $e) {
 				$this->assertSame([400, $message], [$e->getCode(), $e->getMessage()]);
@@ -286,8 +287,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		$this->fileSettings = ['upload' => ['partSizeBytes' => 1048576, 'sessionTtl' => 'PT2H']];
 
 		$plan = $this->service()->open(
-			object: $this->object(),
-			userId: 'user-a',
+			caller: new UploadCaller(object: $this->object(), userId: 'user-a'),
 			declared: ['name' => 'scan.pdf', 'size' => 3000000, 'sha256' => str_repeat('a', 64)]
 		);
 
@@ -304,7 +304,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		$session = $this->session(size: 99614720, partSize: 10485760);
 
 		try {
-			$this->service()->storePart(session: $session, n: 3, bytes: str_repeat('x', 9000000));
+			$this->service()->storePart(session: $session, part: new UploadPart(n: 3, bytes: str_repeat('x', 9000000)));
 			$this->fail('A part of the wrong length was stored');
 		} catch (FileActionRefusal $e) {
 			$this->assertSame([400, 'Part 3 must be 10485760 bytes, received 9000000'], [$e->getCode(), $e->getMessage()]);
@@ -322,7 +322,7 @@ class ChunkedUploadServiceTest extends TestCase {
 	public function testAPartOutsideThePlanIsRefused(): void {
 		$this->expectExceptionObject(new FileActionRefusal(message: 'Part 4 is not in this upload; it has parts 1 to 3', code: 400));
 
-		$this->service()->storePart(session: $this->session(size: 25, partSize: 10), n: 4, bytes: 'xxxxx');
+		$this->service()->storePart(session: $this->session(size: 25, partSize: 10), part: new UploadPart(n: 4, bytes: 'xxxxx'));
 	}//end testAPartOutsideThePlanIsRefused()
 
 	/**
@@ -338,8 +338,8 @@ class ChunkedUploadServiceTest extends TestCase {
 		$session->setExpiresAt(new DateTime('2026-11-14T13:00:00+00:00'));
 		$service = $this->service();
 
-		$service->storePart(session: $session, n: 3, bytes: 'ccccc');
-		$status = $service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, part: new UploadPart(n: 3, bytes: 'ccccc'));
+		$status = $service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
 
 		$this->assertSame(
 			['uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f' => ['part-000003' => 'ccccc', 'part-000001' => 'aaaaaaaaaa']],
@@ -359,9 +359,9 @@ class ChunkedUploadServiceTest extends TestCase {
 		$bytes   = 'aaaaaaaaaabbbbbbbbbbccccc';
 		$session = $this->session(size: 25, partSize: 10, sha256: hash('sha256', $bytes));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 2, bytes: 'bbbbbbbbbb');
-		$service->storePart(session: $session, n: 3, bytes: 'ccccc');
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, part: new UploadPart(n: 2, bytes: 'bbbbbbbbbb'));
+		$service->storePart(session: $session, part: new UploadPart(n: 3, bytes: 'ccccc'));
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
 
 		$created = $this->createMock(File::class);
 		$written = null;
@@ -388,8 +388,8 @@ class ChunkedUploadServiceTest extends TestCase {
 		$bytes   = 'aaaaaaaaaabbbbb';
 		$session = $this->session(size: 15, partSize: 10, sha256: hash('sha256', $bytes));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
-		$service->storePart(session: $session, n: 2, bytes: 'bbbbb');
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
+		$service->storePart(session: $session, part: new UploadPart(n: 2, bytes: 'bbbbb'));
 
 		$created = $this->createMock(File::class);
 		$this->files->expects($this->once())->method('addFile')->willReturnCallback(
@@ -411,8 +411,8 @@ class ChunkedUploadServiceTest extends TestCase {
 	public function testAChecksumMismatchCreatesNoFile(): void {
 		$session = $this->session(size: 20, partSize: 10, sha256: hash('sha256', 'aaaaaaaaaabbbbbbbbbb'));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
-		$service->storePart(session: $session, n: 2, bytes: 'bbbbbbbbbX');
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
+		$service->storePart(session: $session, part: new UploadPart(n: 2, bytes: 'bbbbbbbbbX'));
 		$this->files->expects($this->never())->method('addFile');
 		$this->sessions->expects($this->never())->method('delete');
 
@@ -434,8 +434,8 @@ class ChunkedUploadServiceTest extends TestCase {
 	public function testASizeMismatchCreatesNoFile(): void {
 		$session = $this->session(size: 20, partSize: 10, sha256: hash('sha256', 'aaaaaaaaaabbbbbbbbbb'));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
-		$service->storePart(session: $session, n: 2, bytes: 'bbbbbbbbbb');
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
+		$service->storePart(session: $session, part: new UploadPart(n: 2, bytes: 'bbbbbbbbbb'));
 		$folder = 'uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f';
 		foreach (array_keys($this->store[$folder]) as $name) {
 			$this->store[$folder][$name] .= 'x';
@@ -458,8 +458,7 @@ class ChunkedUploadServiceTest extends TestCase {
 	 */
 	public function testASizeGivenAsDigitsIsANumber(): void {
 		$plan = $this->service()->open(
-			object: $this->object(),
-			userId: 'user-a',
+			caller: new UploadCaller(object: $this->object(), userId: 'user-a'),
 			declared: ['name' => 'scan.pdf', 'size' => '25', 'sha256' => str_repeat('a', 64)]
 		);
 
@@ -475,8 +474,8 @@ class ChunkedUploadServiceTest extends TestCase {
 	public function testAMissingPartIsNamed(): void {
 		$session = $this->session(size: 45, partSize: 10, sha256: str_repeat('a', 64));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
-		$service->storePart(session: $session, n: 3, bytes: 'cccccccccc');
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
+		$service->storePart(session: $session, part: new UploadPart(n: 3, bytes: 'cccccccccc'));
 		$this->files->expects($this->never())->method('addFile');
 
 		$status = $service->status(session: $session);
@@ -494,7 +493,7 @@ class ChunkedUploadServiceTest extends TestCase {
 	public function testAPartGoneFromTheStoreIsNamed(): void {
 		$session = $this->session(size: 20, partSize: 10, sha256: str_repeat('a', 64));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: 'aaaaaaaaaa'));
 		$session->markReceived(n: 2);
 		$this->files->expects($this->never())->method('addFile');
 
@@ -511,7 +510,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		$bytes   = "MZ\x90\x00executable";
 		$session = $this->session(size: strlen($bytes), partSize: 1048576, sha256: hash('sha256', $bytes));
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: $bytes);
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: $bytes));
 		$this->files->method('addFile')->willThrowException(new Exception('File mail-export.mbox contains executable code (Windows executable (PE/EXE))'));
 		$this->sessions->expects($this->never())->method('delete');
 
@@ -538,7 +537,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		$session = $this->session(size: strlen($bytes), partSize: 1048576, sha256: hash('sha256', $bytes));
 		$this->malwareCheck = PassingUploadMalwareCheck::refusing('mail-export.mbox');
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: $bytes);
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: $bytes));
 		$this->files->expects($this->never())->method('addFile');
 		$this->sessions->expects($this->never())->method('delete');
 
@@ -563,7 +562,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		$session = $this->session(size: strlen($bytes), partSize: 1048576, sha256: hash('sha256', $bytes));
 		$this->malwareCheck = new PassingUploadMalwareCheck();
 		$service = $this->service();
-		$service->storePart(session: $session, n: 1, bytes: $bytes);
+		$service->storePart(session: $session, part: new UploadPart(n: 1, bytes: $bytes));
 		$created = $this->createMock(File::class);
 		$created->method('getId')->willReturn(812);
 		$this->files->method('addFile')->willReturn($created);
@@ -584,7 +583,7 @@ class ChunkedUploadServiceTest extends TestCase {
 			static fn (string $id): ?UploadSession => ($id === '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f' ? $session : null)
 		);
 		$service = $this->service();
-		$this->assertSame($session, $service->sessionFor(uploadId: '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', userId: 'user-a', object: $this->object()));
+		$this->assertSame($session, $service->sessionFor(uploadId: '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', caller: new UploadCaller(object: $this->object(), userId: 'user-a')));
 
 		$other = new ObjectEntity();
 		$other->setUuid('another-object');
@@ -595,7 +594,7 @@ class ChunkedUploadServiceTest extends TestCase {
 			['00000000-0000-4000-8000-000000000000', 'user-a', $this->object()],
 		] as [$uploadId, $userId, $object]) {
 			try {
-				$service->sessionFor(uploadId: $uploadId, userId: $userId, object: $object);
+				$service->sessionFor(uploadId: $uploadId, caller: new UploadCaller(object: $object, userId: $userId));
 				$this->fail('Handed the session to ' . $userId);
 			} catch (FileActionRefusal $e) {
 				$this->assertSame([404, 'Upload session not found'], [$e->getCode(), $e->getMessage()]);
@@ -604,6 +603,6 @@ class ChunkedUploadServiceTest extends TestCase {
 
 		$session->setExpiresAt(new DateTime('2026-11-14T11:59:59+00:00'));
 		$this->expectExceptionObject(new FileActionRefusal(message: 'Upload session not found', code: 404));
-		$service->sessionFor(uploadId: '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', userId: 'user-a', object: $this->object());
+		$service->sessionFor(uploadId: '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', caller: new UploadCaller(object: $this->object(), userId: 'user-a'));
 	}//end testOnlyItsOwnerGetsTheSession()
 }//end class

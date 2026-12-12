@@ -182,9 +182,10 @@ class SchemaChangeNoticeService {
 		$entry = $this->delivery->changelog->find($changelogId);
 		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
-		$told = 0;
+		$message = new SchemaChangeNoticeMessage(schema: $schema, entry: $entry, note: $note);
+		$told    = 0;
 		foreach ($this->recipients(schema: $schema) as $uid) {
-			if ($this->notify(uid: $uid, schema: $schema, entry: $entry, note: $note) === true) {
+			if ($this->notify(uid: $uid, message: $message) === true) {
 				$told++;
 			}
 		}
@@ -303,34 +304,24 @@ class SchemaChangeNoticeService {
 	/**
 	 * Send one notification.
 	 *
-	 * @param string          $uid    The recipient.
-	 * @param Schema          $schema The schema.
-	 * @param SchemaChangelog $entry  The changelog entry.
-	 * @param string|null     $note   The administrator's note.
+	 * @param string                    $uid     The recipient.
+	 * @param SchemaChangeNoticeMessage $message The schema, changelog entry and note.
 	 *
 	 * @return bool True when it was sent.
 	 */
-	private function notify(string $uid, Schema $schema, SchemaChangelog $entry, ?string $note): bool {
+	private function notify(string $uid, SchemaChangeNoticeMessage $message): bool {
 		try {
 			$notification = $this->delivery->notifications->createNotification();
 			$notification->setApp('openregister')
 				->setUser($uid)
 				->setDateTime(new DateTime())
-				->setObject('schema_changelog', (string)$entry->getId())
-				->setSubject(
-					self::SUBJECT,
-					[
-						'schemaId' => (int)$schema->getId(),
-						'schema' => (string)($schema->getTitle() ?? $schema->getSlug() ?? $schema->getId()),
-						'version' => (string)($entry->getVersion() ?? ''),
-						'note' => (string)($note ?? ''),
-					]
-				);
+				->setObject('schema_changelog', $message->objectId())
+				->setSubject(self::SUBJECT, $message->parameters());
 			$this->delivery->notifications->notify($notification);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] A breaking-change notice could not be sent',
-				context: ['uid' => $uid, 'changelogId' => $entry->getId(), 'error' => $e->getMessage()]
+				context: ['uid' => $uid, 'changelogId' => $message->entry->getId(), 'error' => $e->getMessage()]
 			);
 			return false;
 		}

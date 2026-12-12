@@ -5785,3 +5785,6 @@ Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
 Service/Anonymisation/DetectorMeasurement.php,,Service,,,,,Compliance
 Dashboard/OperationsFigures.php,,Dashboard,,,,,Integrations
 Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
+Service/Schema/SchemaChangeNoticeMessage.php,,Service,,,,,Core
+Service/File/UploadCaller.php,,Service,,,,,Files
+Service/File/UploadPart.php,,Service,,,,,Files
