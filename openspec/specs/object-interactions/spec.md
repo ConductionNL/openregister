@@ -111,14 +111,12 @@ machine-readable identity resolvable to a Nextcloud account.
   - `STATUS:NEEDS-ACTION`, `PRIORITY:1`, `SUMMARY:Review documents`, `DUE:20260301T170000Z`
 - **AND** the VTODO MUST carry no engine task identity property
 - **AND** the response MUST return HTTP 201 with the task as JSON including `id`, `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
-- @e2e exclude covered by TaskService creation unit tests
 
 #### Scenario: List tasks for an object
 - **GIVEN** 3 VTODOs exist with `X-OPENREGISTER-OBJECT:abc-123`
 - **WHEN** a GET request is sent to `/api/objects/5/12/abc-123/tasks`
 - **THEN** the response MUST return `{"results": [...], "total": 3}` with all 3 tasks
 - **AND** each task MUST include: `id` (URI), `uid`, `calendarId`, `summary`, `description`, `status`, `priority`, `due`, `completed`, `created`, `objectUuid`, `registerId`, `schemaId`
-- @e2e exclude covered by TaskService listing unit tests
 
 #### Scenario: Update task status to completed
 - **GIVEN** a standalone VTODO linked to object `abc-123` with status `NEEDS-ACTION`
@@ -127,34 +125,29 @@ machine-readable identity resolvable to a Nextcloud account.
 - **AND** the `COMPLETED` timestamp MUST be set to the current UTC time
 - **AND** the `X-OPENREGISTER-*` properties MUST remain unchanged
 - **AND** the response MUST return the updated task as JSON
-- @e2e exclude covered by TaskService update unit tests
 
 #### Scenario: Delete a task
 - **GIVEN** a standalone VTODO linked to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/5/12/abc-123/tasks/{taskId}`
 - **THEN** the VTODO MUST be removed from the calendar via `CalDavBackend::deleteCalendarObject()`
 - **AND** the response MUST return `{"success": true}`
-- @e2e exclude covered by TaskService deletion unit tests
 
 #### Scenario: Task summary is required
 - **GIVEN** a POST request to create a task with empty summary
 - **WHEN** the controller validates the request
 - **THEN** the API MUST return HTTP 400 with `{"error": "Task summary is required"}`
-- @e2e exclude covered by TasksController validation unit tests
 
 #### Scenario: An engine task cannot be forged through this endpoint
 - **GIVEN** a POST request to `/api/objects/5/12/abc-123/tasks` whose payload attempts to set an engine task identity
 - **WHEN** the request is processed
 - **THEN** it MUST be refused
 - **AND** no VTODO carrying an engine task identity MUST be created
-- @e2e exclude covered by TasksController validation unit tests
 
 #### Scenario: Deleting a projected VTODO does not cancel the task
 - **GIVEN** a projected VTODO for an engine task in a non-terminal state
 - **WHEN** it is deleted through this capability's endpoint
 - **THEN** the engine task MUST remain in its current state
 - **AND** the projection MUST be restored on the next reconciliation
-- @e2e exclude covered by projection-reconciliation unit tests
 
 ### Requirement: Task Status Mapping
 
@@ -177,13 +170,11 @@ applied.
 - **GIVEN** a VTODO with `STATUS:NEEDS-ACTION`
 - **WHEN** the task is returned via the API
 - **THEN** the `status` field MUST be `"needs-action"`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Status normalization on write
 - **GIVEN** an API request with `{"status": "in-process"}`
 - **WHEN** the task is updated
 - **THEN** the VTODO STATUS MUST be set to `IN-PROCESS`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: Complete status mapping table
 - **GIVEN** the following CalDAV STATUS values
@@ -192,14 +183,12 @@ applied.
   - `IN-PROCESS` to/from `"in-process"`
   - `COMPLETED` to/from `"completed"`
   - `CANCELLED` to/from `"cancelled"`
-- @e2e exclude covered by status-mapping unit tests
 
 #### Scenario: A VTODO status maps to a transition, not to a state
 - **GIVEN** a projected VTODO whose engine task is in a state from which the requested transition is not legal
 - **WHEN** its status is changed in a calendar client
 - **THEN** the change MUST be refused
 - **AND** the engine task's state MUST NOT be set directly from the VTODO status
-- @e2e exclude covered by write-back gate unit tests
 
 ### Requirement: Calendar Selection for Tasks
 
@@ -227,21 +216,18 @@ other surface.
 - **GIVEN** the user has calendars `personal` (VEVENT+VTODO) and `birthdays` (VEVENT only)
 - **WHEN** a standalone task is created or listed
 - **THEN** the service MUST use the `personal` calendar
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: No VTODO-supporting calendar available
 - **GIVEN** the user has no calendars that support VTODO
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No VTODO-supporting calendar found for user {uid}"`
 - **AND** the controller MUST return HTTP 500
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: The Tasks tab says there is no task list and offers one (#977)
 - **GIVEN** the session user has no calendar that supports VTODO
 - **WHEN** the object's tasks are listed (`GET /api/objects/{register}/{schema}/{id}/tasks`)
 - **THEN** the response MUST be HTTP 200 with `{results: [], total: 0, calendarMissing: true}`
 - **AND** the Tasks tab MUST show that there is no task list yet, with a button to create one
-- @e2e exclude covered by TasksControllerA24GoldenTest and the nextcloud-vue CnTasksTab spec
 
 #### Scenario: Create a task list for the session user (#977)
 - **GIVEN** the session user has no calendar that supports VTODO
@@ -249,27 +235,23 @@ other surface.
 - **THEN** a calendar that takes tasks only MUST be created in the session user's calendar home under uri `tasks` (or `tasks-2`, ... when taken)
 - **AND** the response MUST be HTTP 201 with `{id, uri, created: true}`
 - **AND** a user who already has a task list MUST get it back with HTTP 200 and `created: false`, and nothing is created
-- @e2e exclude covered by VtodoCalendarLocatorTest and TaskListsControllerTest
 
 #### Scenario: No user logged in
 - **GIVEN** no user session is active
 - **WHEN** a standalone task operation is attempted
 - **THEN** the service MUST throw an Exception with message `"No user logged in"`
-- @e2e exclude covered by calendar-selection unit tests
 
 #### Scenario: A projection targets the assignee's calendar
 - **GIVEN** an engine task assigned to a user, transitioned by a different user
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
-- @e2e exclude covered by projection unit tests
 
 #### Scenario: A missing calendar skips the projection, not the task
 - **GIVEN** an assignee with no VTODO-supporting calendar
 - **WHEN** a task is assigned to them
 - **THEN** the assignment MUST succeed
 - **AND** the skipped projection MUST be logged naming the task
-- @e2e exclude covered by projection failure-isolation unit tests
 
 ### Requirement: File Attachments on Objects
 
@@ -545,20 +527,17 @@ the surface that can actually answer it.
 - **GIVEN** a task created via OpenRegister's API on object `abc-123`
 - **WHEN** the user opens the Nextcloud Tasks app
 - **THEN** the task MUST appear in the user's calendar with its summary, due date, priority, and status
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: Task edited in Nextcloud Tasks app
 - **GIVEN** a STANDALONE task linked to object `abc-123` is edited in the Nextcloud Tasks app (e.g., status changed to completed)
 - **WHEN** the task is queried via OpenRegister's API
 - **THEN** the updated status MUST be reflected in the API response
 - **AND** the `X-OPENREGISTER-*` linking properties MUST remain intact
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: X-properties ignored by third-party CalDAV clients
 - **GIVEN** a third-party CalDAV client syncs the user's calendar
 - **WHEN** it encounters `X-OPENREGISTER-REGISTER`, `X-OPENREGISTER-SCHEMA`, `X-OPENREGISTER-OBJECT`
 - **THEN** the client MUST ignore these properties per RFC 5545 section 3.8.8.2 (non-standard properties)
-- @e2e exclude covered by CalDAV round-trip unit tests
 
 #### Scenario: Projected task edited in Nextcloud Tasks app
 - **GIVEN** a projected VTODO for an engine task assigned to the acting user
@@ -655,20 +634,17 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - **THEN** the lifecycle state filter MUST be applied by the inbox query
 - **AND** the reported total MUST be the total matching the filter, not the number of rows returned
 - **AND** `assignee` MUST NOT be honoured as a filter: the aggregate is already scoped to the caller, and a free-text assignee filter over description prose no longer exists
-- @e2e exclude covered by TasksController unit tests
 
 #### Scenario: Aggregate pagination caps the limit
 - **GIVEN** a GET request to `/api/tasks?_limit=500`
 - **WHEN** the controller computes the limit
 - **THEN** the effective limit MUST be capped at 200
-- @e2e exclude covered by TasksController unit tests
 
 #### Scenario: The aggregate does not leak another user's tasks
 - **GIVEN** a GET request to `/api/tasks` carrying a parameter naming another user
 - **WHEN** the request is processed
 - **THEN** the response MUST contain only the session user's visible tasks
 - **AND** the reported total MUST NOT include tasks the caller may not see
-- @e2e exclude covered by TasksController authorization unit tests
 
 ### Requirement: Deck Card Linkage on Objects
 
@@ -789,7 +765,6 @@ The object query SHALL accept `_recent=true`, returning the current user's viewe
 - **GIVEN** a user who opened three cases, one of them with status `open`
 - **WHEN** the index page queries with `_recent=true` and `status=open`
 - **THEN** only that open case is returned
-- @e2e exclude {composition with a property filter is the generic `_ids` restriction; covered by SearchQueryHandlerPersonalLensesTest and the favourites e2e composition test}
 
 ### Requirement: An edited note keeps what it said before and who changed it
 
@@ -812,7 +787,6 @@ edit with HTTP 423.
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
-- @e2e exclude {nothing sets the verb yet: the lock ships with notes-leaf-rich-text-lock-export. Asserted in tests/Unit/Service/NoteServiceTest.php::testALockedNoteRefusesTheEditAndWritesNoVersion}
 
 #### Scenario: a colleague with update cannot rewrite another's note
 
@@ -874,14 +848,12 @@ The object query SHALL accept `_watching=true` returning the current user's foll
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
-- @e2e exclude {query construction; asserted by SearchQueryHandlerWatchingLensTest}
 
 #### Scenario: the lens is resolved in the query
 
 - **GIVEN** a signed-in user
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
-- @e2e exclude {query construction; asserted by SearchQueryHandlerWatchingLensTest}
 
 ### Requirement: Deleting an object removes its watchers
 
@@ -921,7 +893,6 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - **WHEN** each queries `_recent=true`
 - **THEN** each sees only the cases they opened themselves
 - **AND** a request carrying `_recentViews`, `_recentFor` or `_recentLens` cannot change that
-- @e2e exclude {per-user separation is asserted by the existing per-user e2e test; the stripping of forged keys by SearchQueryHandlerPersonalLensesTest}
 
 ### Requirement: The recent lens says why it is empty
 
@@ -933,7 +904,6 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** a user queries `_recent=true`
 - **THEN** the page is empty
 - **AND** `@self.lenses.recent` is `{"available": false, "reason": "audit-trail-disabled"}`
-- @e2e exclude {switching the instance audit setting would disturb every other e2e spec running against the shared instance; covered by ReadHistoryServiceTest and SearchQueryHandlerPersonalLensesTest}
 
 #### Scenario: an anonymous caller
 
@@ -941,7 +911,6 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** the caller queries `_recent=true`
 - **THEN** the page is empty, never the whole register
 - **AND** `@self.lenses.recent.reason` is `anonymous`
-- @e2e exclude {an anonymous object list is usually refused before the lens runs; the lens answer is covered by ReadHistoryServiceTest and SearchQueryHandlerPersonalLensesTest}
 
 ### Requirement: Only a person opening an object counts as recently opened
 
@@ -961,14 +930,12 @@ The `_recent` lens SHALL count an audit `read` row only when its cause is `perso
 - **WHEN** the file controller checks the user may read A
 - **THEN** A is not on the user's `_recent=true` page
 - **AND** the audit trail holds the guard's `read` row for A with cause `lookup`
-- @e2e exclude {asserted from the caller in RecentLensLookupCallSitesTest; an e2e upload would also open the record page}
 
 #### Scenario: a read inside an import keeps its cause
 
 - **GIVEN** an import running with cause `import`
 - **WHEN** code inside it reads an object through a lookup site
 - **THEN** the `read` row carries cause `import`, not `lookup`
-- @e2e exclude {ambient frame behaviour; covered by WriteCauseTest}
 
 ### Requirement: Cross-table searches honour the recent lens like one schema
 
@@ -1007,7 +974,6 @@ The upgrade that ships this change SHALL move every favourite into the follow ta
 - **GIVEN** a user who starred case A and both starred and followed case B
 - **WHEN** the instance upgrades
 - **THEN** the user follows A with notifications off and B with notifications on, and `openregister_favourites` no longer exists
-- @e2e exclude {an upgrade step has no HTTP surface; asserted by Version1Date20261009130000Test}
 
 ### Requirement: Being assigned an object follows it with notifications on
 
@@ -1025,7 +991,6 @@ When a create or update sets the property a schema marks `x-openregister-role: a
 - **GIVEN** the same schema
 - **WHEN** a case is saved with `assignee` set to the group id `behandelaars`
 - **THEN** no follow is written
-- @e2e exclude {asserted by AssigneeFollowListenerTest::testAValueThatIsNotAUserIsSkipped}
 
 ### Requirement: A list renders each extended object once
 
@@ -1107,7 +1072,6 @@ a total.
 - **GIVEN** a request that writes a note with `audienceGroups` and `visibility: public`
 - **WHEN** it is sent
 - **THEN** the response is 400 and nothing is written
-- @e2e exclude {validation, covered by unit tests when built}
 
 ### Requirement: A timeline entry has a kind that declares its own fields and follow-up (REQ-TER-001)
 
@@ -1160,7 +1124,6 @@ detected language of an inbound message SHALL be recorded on the entry.
 - **GIVEN** an inbound message written in Polish
 - **WHEN** the entry is read
 - **THEN** the detected language is recorded on it
-- @e2e exclude {detection library, covered by unit tests}
 
 ### Requirement: An administered reference pattern links a short code from any text (REQ-TER-003)
 
@@ -1181,7 +1144,6 @@ reference.
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
 - **THEN** it renders as plain text
-- @e2e exclude {asserts the absence of instance-wide configuration, which a shared CI instance where other specs declare patterns cannot provide; covered by ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing}
 
 ### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
 
@@ -1276,21 +1238,18 @@ OpenRegister's record page SHALL show, beside the record's title, one Follow con
 - **GIVEN** a record the user may read and does not follow
 - **WHEN** the user clicks Follow and then turns notifications off
 - **THEN** `PUT .../watch` is sent with `{"notify": false}`, the control shows following without notifications, and a reload of the page still shows that
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/record-star-follow-and-unread.spec.ts}
 
 #### Scenario: a failed follow does not pretend
 
 - **GIVEN** a record the user may read
 - **WHEN** the user clicks Follow and the watch route answers with an error
 - **THEN** the toggle returns to not following and the page shows the server's message
-- @e2e exclude {specified only; covered by the component test of the toggle with a failing request}
 
 #### Scenario: following a record whose schema notifies nobody says so
 
 - **GIVEN** a record whose schema has no notification rule that targets watchers
 - **WHEN** the user hovers the Follow toggle
 - **THEN** the toggle says that following adds the record to the Following list and sends no change notifications
-- @e2e exclude {covered by `recordFollow.spec.js` and `ObjectDetails.follow.spec.js` (task 2.1, D-4)}
 
 ### Requirement: The Tables page filters on following and recent
 
@@ -1301,7 +1260,6 @@ The Tables page SHALL offer quick filters Following and Recent that add `_watchi
 - **GIVEN** a user who follows three records of a schema, two of them with status `open` and one of those quietly
 - **WHEN** the user filters the Tables page on that schema with status `open` and turns on Following
 - **THEN** the list shows exactly those two records and the total says 2
-- @e2e exclude {specified only; task 3.1 covers it}
 
 ### Requirement: The record read says whether the reader may change who follows it
 
@@ -1312,7 +1270,6 @@ When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manag
 - **GIVEN** a record owned by `annemarie`
 - **WHEN** `annemarie` reads it with `_extend=@self.can`
 - **THEN** `@self.can` is `{"update": true, "manage": true}`
-- @e2e exclude {backend marker; covered by a unit test on RenderObject and the Newman request in task 1.3}
 
 #### Scenario: an editor who does not own the record may not
 
@@ -1320,14 +1277,12 @@ When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manag
 - **WHEN** `jan` reads it with `_extend=@self.can`
 - **THEN** `@self.can.update` is true and `@self.can.manage` is false
 - **AND** `PUT .../watchers/piet` by `jan` answers 403
-- @e2e exclude {backend marker; covered by a unit test that runs the marker and the endpoint against one fixture}
 
 #### Scenario: no extend, no marker
 
 - **GIVEN** any record
 - **WHEN** it is read without `_extend=@self.can`
 - **THEN** the response carries no `@self.can`
-- @e2e exclude {backend marker; covered by a unit test on RenderObject}
 
 ### Requirement: A note carries a visibility, internal by default
 
@@ -1341,21 +1296,18 @@ write an audit entry on the object naming the note and both values.
 - **GIVEN** a note created with only a message
 - **WHEN** it is read
 - **THEN** `visibility` is `internal`
-- @e2e exclude {default, covered by NoteService unit tests}
 
 #### Scenario: making a note public is audited
 
 - **GIVEN** an internal note and a user with `update`
 - **WHEN** the user sets `visibility` to `public`
 - **THEN** the object's audit trail gains an entry naming the note, `internal` and `public`
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/timeline-visibility.spec.ts when the toggle ships}
 
 #### Scenario: a reader cannot flip the flag
 
 - **GIVEN** a user with `read` but not `update` on the object
 - **WHEN** the user tries to set `visibility`
 - **THEN** the response is 403 and the note is unchanged
-- @e2e exclude {RBAC guard, covered by unit tests}
 
 ### Requirement: Notes accept a bounded Markdown subset rendered sanitised
 
@@ -1369,7 +1321,6 @@ SHALL offer its editor; otherwise a Markdown textarea.
 - **GIVEN** a note whose body is `# Contact\n<script>x()</script>`
 - **WHEN** the note is rendered on the object
 - **THEN** the heading "Contact" renders as a heading and the script tag appears as escaped text
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/notes-leaf-lock.spec.ts when the leaf ships}
 
 ### Requirement: A note can be locked and a locked note is immutable
 
@@ -1383,14 +1334,12 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
-- @e2e exclude {the guard is covered by unit tests on NoteService}
 
 #### Scenario: a reader cannot lock
 
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
 - **THEN** the request is refused with 403
-- @e2e exclude {authorization is covered by unit tests on NoteService}
 
 ### Requirement: An object's notes export as a journal sheet
 
@@ -1403,7 +1352,6 @@ format and as Markdown.
 - **GIVEN** an object with three notes of which the second is locked
 - **WHEN** the journal sheet is exported as Markdown
 - **THEN** the document lists the three notes in chronological order and marks the second as locked with the locker's name
-- @e2e exclude {export contents are covered by unit tests on the exporter}
 
 ## Non-Functional Requirements
 

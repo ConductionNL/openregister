@@ -74,7 +74,6 @@ When the schema declares a property as `type: string`, the converter SHALL retur
 
 The decode above is only safe if it has an inverse. A read hands back an array for a `type: string` property, so any read-merge-save cycle feeds that array into validation, which refuses it. The converter SHALL therefore expose `restoreStringTypedValues()`, and every merging write path (`ObjectService::patchObject()`, `ObjectsController::patch()`, `ObjectsController::postPatch()`) SHALL call it after its merge and before its save.
 
-@e2e exclude backend write-path symmetry, covered by PHPUnit and by a live probe against both patch doors.
 
 The restore SHALL apply only to keys the caller did NOT supply, and only to declared types the converter routes through its string path. It MUST encode with `JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`, so the stored bytes match what `JSON.stringify()` wrote. It MUST NOT descend below the top level, because the read decodes one column per declared property and nothing deeper. Where it cannot answer confidently it MUST return the data unchanged, leaving the validation refusal in place rather than guessing.
 

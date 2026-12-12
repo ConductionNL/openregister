@@ -160,7 +160,6 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a preview that has not been approved
 - **WHEN** the move endpoint is called
 - **THEN** it is refused and nothing is written
-- @e2e exclude {guard behaviour, covered by unit tests}
 
 ### Requirement: A schema can derive an object's organisation from a property (REQ-OOP-001)
 
@@ -173,21 +172,18 @@ to the audit trail of both organisations under one correlation.
 - **AND** a user who is only a member of `Gemeente Voorbeeld` does not see it in the list
 
 #### Scenario: a non-member cannot plant an object in another unit
-<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testANonMemberIsRefusedWithoutFallback through SaveObject. -->
 
 - **GIVEN** a caller who is not a member of `Omgevingsdienst Voorbeeld`
 - **WHEN** they save an object whose property names it
 - **THEN** the save is refused with 403 and nothing is stored
 
 #### Scenario: a contradicting @self.organisation is refused
-<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testAContradictingSelfOrganisationIsRefused. -->
 
 - **GIVEN** a body whose property names unit A and whose `@self.organisation` names unit B
 - **WHEN** it is saved
 - **THEN** the response is 422 naming both values
 
 #### Scenario: an empty property is filled
-<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testAnEmptyPropertyIsFilledWithTheStampedOrganisation. -->
 
 - **GIVEN** a body with no value for the property
 - **WHEN** it is saved by a member of the active organisation

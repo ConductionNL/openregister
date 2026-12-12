@@ -19,14 +19,12 @@ task-form description.
 - **GIVEN** a task creation payload with `onTimeout: 'explode'`
 - **WHEN** the task is built
 - **THEN** the build is refused with a message naming the value and the vocabulary
-- @e2e exclude {intake validation is a service boundary; covered by unit tests}
 
 #### Scenario: a timeout behaviour with no deadline is refused
 
 - **GIVEN** a task creation payload with `onTimeout: 'error'` and no `expiresAt`
 - **WHEN** the task is built
 - **THEN** the build is refused naming both fields
-- @e2e exclude {intake validation is a service boundary; covered by unit tests}
 
 ### Requirement: The timer sweep enforces a declared task expiry
 
@@ -49,7 +47,6 @@ NOT stop the pass. No second scheduler SHALL be introduced.
 - **GIVEN** a non-terminal task with `expiresAt` in the past and no `onTimeout`
 - **WHEN** the sweep pass runs
 - **THEN** the task is not selected and keeps its state
-- @e2e exclude {absence of background mutation is only observable in a unit test}
 
 ### Requirement: A non-enforcing expiry timer falls back to the task's declared behaviour
 
@@ -63,7 +60,6 @@ declared behaviour.
 - **GIVEN** a task declaring `onTimeout: 'error'` with a fired, non-enforcing expiry timer
 - **WHEN** the timer's outcome is applied
 - **THEN** the task ends in state `terminated` with outcome `failed`
-- @e2e exclude {timer firing is a background path; covered by unit tests}
 
 ### Requirement: A rejecting completion honours the task's declared reject behaviour
 
@@ -78,14 +74,12 @@ stored and serialized without changing the completion itself.
 - **GIVEN** a task declaring `onReject: 'dead_letter'`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `disabled` with outcome `dead_letter`, and the audit names the original rejection
-- @e2e exclude {reject routing is a service-boundary rule; covered by unit tests}
 
 #### Scenario: a rejection without a declared behaviour stays a rejection
 
 - **GIVEN** a task with no declared `onReject`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `completed` with outcome `rejected`
-- @e2e exclude {existing behaviour retained; covered by unit tests}
 
 ### Requirement: A completion outcome is one the task offers
 
@@ -100,18 +94,15 @@ offered outcomes.
 - **GIVEN** an open task whose metadata offers `endorsed`, `rejected` and `returned`
 - **WHEN** its assignee completes it with outcome `approved`
 - **THEN** the completion is refused naming the offered outcomes, and the task stays open
-- @e2e exclude {service-boundary validation; covered by unit tests}
 
 #### Scenario: an offered outcome completes the task
 
 - **GIVEN** the same task
 - **WHEN** its assignee completes it with outcome `endorsed`
 - **THEN** the task ends in state `completed` with outcome `endorsed`
-- @e2e exclude {existing behaviour retained; covered by unit tests}
 
 #### Scenario: a task without offered outcomes accepts any outcome
 
 - **GIVEN** an open task whose metadata declares no outcomes
 - **WHEN** its assignee completes it with outcome `done`
 - **THEN** the task ends in state `completed` with outcome `done`
-- @e2e exclude {existing behaviour retained; covered by unit tests}

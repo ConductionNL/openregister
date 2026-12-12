@@ -30,7 +30,6 @@ method is missing, not public, static or requires an argument.
 - WHEN an app declares it
 - THEN the declaration is refused and nothing is subscribed
 
-`@e2e exclude a refused declaration subscribes nothing and leaves no trace on any screen; asserted by AppWebhookEventsTest::testARefusedDeclarationSubscribesNothing (OpenRegister's own namespace among its cases)`
 
 ### Requirement: A declared event is delivered with its own payload
 

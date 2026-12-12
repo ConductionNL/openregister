@@ -448,7 +448,6 @@ The OAS generator SHALL check every `document` rule of the catalogue during vali
 - **GIVEN** a schema whose extended path is documented as `/objects/zaken/meldingen/`
 - **WHEN** the document is generated with `GET /api/registers/zaken/oas?validate=true`
 - **THEN** `x-validation-summary.issues` holds an issue with code `nlgov_rule`, rule `/core/no-trailing-slash` and path `paths./objects/zaken/meldingen/`
-- @e2e exclude {needs a path the generator does not write; covered by OasServiceNlGovPathRulesTest}
 
 ### Requirement: The generated document carries the NLGov marker
 
@@ -498,7 +497,6 @@ The repository SHALL pin a copy of the official NLGov Spectral ruleset and SHALL
 - **GIVEN** a pull request that makes the generator emit `/objects/zaken/meldingen/`
 - **WHEN** the `api-test-coverage` workflow runs
 - **THEN** the Spectral lint step fails naming `/core/no-trailing-slash`
-- @e2e exclude {a CI lint, not a page; task 6.1 adds the step to .github/workflows/api-test-coverage.yml}
 
 ## Current Implementation Status
 - **Fully implemented — OAS generation**: `OasService` (`lib/Service/OasService.php`) implements `createOas()` (line ~122) which generates OpenAPI specifications from register/schema definitions. The service reads from a `BaseOas.json` template (`lib/Service/Resources/BaseOas.json`).
