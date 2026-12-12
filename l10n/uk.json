@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Вихідний файл не містить списку об'єктів. Передайте масив JSON або об'єкт із масивом \"results\".",
         "A register is required to preview an import.": "Для попереднього перегляду імпорту потрібен реєстр.",
         "A schema is required to preview an import.": "Для попереднього перегляду імпорту потрібна схема.",
-        "The record file cannot be read.": "Не вдається прочитати файл записів."
+        "The record file cannot be read.": "Не вдається прочитати файл записів.",
+        "Parameter \"from\" must not be after \"to\".": "Параметр \"from\" не може бути пізніше за \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity має бути \"runner\" або \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Закріплення мають бути об'єктом JSON з ID кроку на елементи.",
+        "A halt needs an actor, and there is no session.": "Для зупинки потрібен виконавець, а сеансу немає.",
+        "Releasing a halt needs an actor, and there is no session.": "Для зняття зупинки потрібен виконавець, а сеансу немає.",
+        "A halt names the app whose work stops.": "Зупинка називає застосунок, робота якого припиняється.",
+        "A halt carries a reason.": "Зупинка має причину.",
+        "The selectielijst file holds no rows": "Файл selectielijst не містить рядків",
+        "The selectielijst CSV has no header row": "У CSV selectielijst немає рядка заголовків",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Імпорт selectielijst вказує свою версію, щоб записані ним рядки можна було відрізнити від наявних"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

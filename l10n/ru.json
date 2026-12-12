@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Исходный файл не содержит списка объектов. Передайте массив JSON или объект с массивом \"results\".",
         "A register is required to preview an import.": "Для предпросмотра импорта нужен реестр.",
         "A schema is required to preview an import.": "Для предпросмотра импорта нужна схема.",
-        "The record file cannot be read.": "Не удаётся прочитать файл записей."
+        "The record file cannot be read.": "Не удаётся прочитать файл записей.",
+        "Parameter \"from\" must not be after \"to\".": "Параметр \"from\" не может быть позже \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity должен быть \"runner\" или \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Закрепления должны быть объектом JSON из ID шага в элементы.",
+        "A halt needs an actor, and there is no session.": "Для остановки нужен исполнитель, а сеанса нет.",
+        "Releasing a halt needs an actor, and there is no session.": "Для снятия остановки нужен исполнитель, а сеанса нет.",
+        "A halt names the app whose work stops.": "Остановка называет приложение, работа которого прекращается.",
+        "A halt carries a reason.": "У остановки есть причина.",
+        "The selectielijst file holds no rows": "Файл selectielijst не содержит строк",
+        "The selectielijst CSV has no header row": "В CSV selectielijst нет строки заголовков",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Импорт selectielijst указывает свою версию, чтобы записанные им строки можно было отличить от уже существующих"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

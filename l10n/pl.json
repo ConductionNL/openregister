@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Plik źródłowy nie zawiera listy obiektów. Przekaż tablicę JSON lub obiekt z tablicą \"results\".",
         "A register is required to preview an import.": "Do podglądu importu potrzebny jest rejestr.",
         "A schema is required to preview an import.": "Do podglądu importu potrzebny jest schemat.",
-        "The record file cannot be read.": "Nie można odczytać pliku rekordów."
+        "The record file cannot be read.": "Nie można odczytać pliku rekordów.",
+        "Parameter \"from\" must not be after \"to\".": "Parametr \"from\" nie może być późniejszy niż \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity musi mieć wartość \"runner\" lub \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Przypięcia muszą być obiektem JSON z identyfikatora kroku na elementy.",
+        "A halt needs an actor, and there is no session.": "Wstrzymanie wymaga wykonawcy, a nie ma sesji.",
+        "Releasing a halt needs an actor, and there is no session.": "Zniesienie wstrzymania wymaga wykonawcy, a nie ma sesji.",
+        "A halt names the app whose work stops.": "Wstrzymanie wskazuje aplikację, której praca się zatrzymuje.",
+        "A halt carries a reason.": "Wstrzymanie ma powód.",
+        "The selectielijst file holds no rows": "Plik selectielijst nie zawiera wierszy",
+        "The selectielijst CSV has no header row": "Plik CSV selectielijst nie ma wiersza nagłówka",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Import selectielijst podaje swoją wersję, aby zapisane przez niego wiersze można było odróżnić od już istniejących"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

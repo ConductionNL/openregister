@@ -4207,7 +4207,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Avota failā nav objektu saraksta. Nododiet JSON masīvu vai objektu ar masīvu \"results\".",
         "A register is required to preview an import.": "Importa priekšskatījumam nepieciešams reģistrs.",
         "A schema is required to preview an import.": "Importa priekšskatījumam nepieciešama shēma.",
-        "The record file cannot be read.": "Ierakstu failu nevar nolasīt."
+        "The record file cannot be read.": "Ierakstu failu nevar nolasīt.",
+        "Parameter \"from\" must not be after \"to\".": "Parametrs \"from\" nedrīkst būt pēc \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity jābūt \"runner\" vai \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Piespraudēm jābūt JSON objektam no soļa ID uz vienumiem.",
+        "A halt needs an actor, and there is no session.": "Apturēšanai vajag izpildītāju, bet sesijas nav.",
+        "Releasing a halt needs an actor, and there is no session.": "Apturēšanas atcelšanai vajag izpildītāju, bet sesijas nav.",
+        "A halt names the app whose work stops.": "Apturēšana nosauc lietotni, kuras darbs apstājas.",
+        "A halt carries a reason.": "Apturēšanai ir iemesls.",
+        "The selectielijst file holds no rows": "Selectielijst failā nav rindu",
+        "The selectielijst CSV has no header row": "Selectielijst CSV nav galvenes rindas",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Selectielijst imports nosauc savu versiju, lai tā ierakstītās rindas varētu atšķirt no jau esošajām"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

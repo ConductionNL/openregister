@@ -4484,7 +4484,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Het bronbestand bevat geen lijst met objecten. Geef een JSON-array, of een object met een array \"results\".",
         "A register is required to preview an import.": "Er is een register nodig om een import te bekijken.",
         "A schema is required to preview an import.": "Er is een schema nodig om een import te bekijken.",
-        "The record file cannot be read.": "Het recordbestand kan niet worden gelezen."
+        "The record file cannot be read.": "Het recordbestand kan niet worden gelezen.",
+        "Parameter \"from\" must not be after \"to\".": "Parameter \"from\" mag niet na \"to\" liggen.",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity moet \"runner\" of \"owner\" zijn.",
+        "Pins must be a JSON object of step id to items.": "Pins moeten een JSON-object van stap-id naar items zijn.",
+        "A halt needs an actor, and there is no session.": "Een stilzetting heeft een uitvoerder nodig, en er is geen sessie.",
+        "Releasing a halt needs an actor, and there is no session.": "Het opheffen van een stilzetting heeft een uitvoerder nodig, en er is geen sessie.",
+        "A halt names the app whose work stops.": "Een stilzetting noemt de app waarvan het werk stopt.",
+        "A halt carries a reason.": "Een stilzetting heeft een reden.",
+        "The selectielijst file holds no rows": "Het selectielijstbestand bevat geen rijen",
+        "The selectielijst CSV has no header row": "De selectielijst-CSV heeft geen kopregel",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Een selectielijstimport noemt welke versie het is, zodat de rijen die hij schrijft te onderscheiden zijn van de rijen die er al zijn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

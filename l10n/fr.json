@@ -4207,7 +4207,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Le fichier source ne contient pas de liste d'objets. Fournissez un tableau JSON, ou un objet avec un tableau \"results\".",
         "A register is required to preview an import.": "Un registre est requis pour prévisualiser un import.",
         "A schema is required to preview an import.": "Un schéma est requis pour prévisualiser un import.",
-        "The record file cannot be read.": "Le fichier d'enregistrements ne peut pas être lu."
+        "The record file cannot be read.": "Le fichier d'enregistrements ne peut pas être lu.",
+        "Parameter \"from\" must not be after \"to\".": "Le paramètre \"from\" ne doit pas être postérieur à \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity doit valoir \"runner\" ou \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Les épingles doivent être un objet JSON associant un identifiant d'étape à des éléments.",
+        "A halt needs an actor, and there is no session.": "Un arrêt nécessite un acteur, et il n'y a pas de session.",
+        "Releasing a halt needs an actor, and there is no session.": "La levée d'un arrêt nécessite un acteur, et il n'y a pas de session.",
+        "A halt names the app whose work stops.": "Un arrêt nomme l'application dont le travail s'arrête.",
+        "A halt carries a reason.": "Un arrêt comporte un motif.",
+        "The selectielijst file holds no rows": "Le fichier selectielijst ne contient aucune ligne",
+        "The selectielijst CSV has no header row": "Le CSV selectielijst n'a pas de ligne d'en-tête",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Un import selectielijst indique sa version, afin que les lignes qu'il écrit se distinguent de celles déjà présentes"
     },
     "pluralForm": "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

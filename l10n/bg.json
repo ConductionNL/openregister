@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Изходният файл не съдържа списък с обекти. Подайте JSON масив или обект с масив \"results\".",
         "A register is required to preview an import.": "За преглед на импорт е нужен регистър.",
         "A schema is required to preview an import.": "За преглед на импорт е нужна схема.",
-        "The record file cannot be read.": "Файлът със записи не може да бъде прочетен."
+        "The record file cannot be read.": "Файлът със записи не може да бъде прочетен.",
+        "Parameter \"from\" must not be after \"to\".": "Параметърът \"from\" не може да е след \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity трябва да е \"runner\" или \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Закачванията трябва да са JSON обект от ID на стъпка към елементи.",
+        "A halt needs an actor, and there is no session.": "Спирането изисква изпълнител, а няма сесия.",
+        "Releasing a halt needs an actor, and there is no session.": "Отмяната на спиране изисква изпълнител, а няма сесия.",
+        "A halt names the app whose work stops.": "Спирането посочва приложението, чиято работа спира.",
+        "A halt carries a reason.": "Спирането има причина.",
+        "The selectielijst file holds no rows": "Файлът selectielijst не съдържа редове",
+        "The selectielijst CSV has no header row": "CSV файлът selectielijst няма заглавен ред",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Импортът на selectielijst посочва версията си, за да могат редовете, които записва, да се различават от вече наличните"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

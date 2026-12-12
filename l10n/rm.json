@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "La datoteca da funtauna na cuntegna nagina glista d'objects. Transmetta in array JSON, u in object cun in array \"results\".",
         "A register is required to preview an import.": "I dovra in register per prevesair in import.",
         "A schema is required to preview an import.": "I dovra in schema per prevesair in import.",
-        "The record file cannot be read.": "La datoteca da registraziuns na po betg vegnir legida."
+        "The record file cannot be read.": "La datoteca da registraziuns na po betg vegnir legida.",
+        "Parameter \"from\" must not be after \"to\".": "Il parameter \"from\" na dastga betg esser suenter \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity sto esser \"runner\" u \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Ils pins ston esser in object JSON dad ID da pass ad elements.",
+        "A halt needs an actor, and there is no session.": "Ina fermada dovra in actur, e n'exista nagina sesida.",
+        "Releasing a halt needs an actor, and there is no session.": "Per annullar ina fermada dovri in actur, e n'exista nagina sesida.",
+        "A halt names the app whose work stops.": "Ina fermada numna l'app da la quala la lavur sa ferma.",
+        "A halt carries a reason.": "Ina fermada ha in motiv.",
+        "The selectielijst file holds no rows": "La datoteca selectielijst na cuntegna naginas lingias",
+        "The selectielijst CSV has no header row": "Il CSV selectielijst n'ha nagina lingia da titel",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "In import selectielijst numna sia versiun, per che las lingias ch'el scriva sajan distinguiblas da quellas ch'èn gia qua"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

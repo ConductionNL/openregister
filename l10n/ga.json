@@ -4213,7 +4213,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Níl liosta réad sa chomhad foinse. Seol eagar JSON, nó réad le heagar \"results\".",
         "A register is required to preview an import.": "Teastaíonn clár chun réamhamharc a fháil ar iompórtáil.",
         "A schema is required to preview an import.": "Teastaíonn scéimre chun réamhamharc a fháil ar iompórtáil.",
-        "The record file cannot be read.": "Ní féidir an comhad taifead a léamh."
+        "The record file cannot be read.": "Ní féidir an comhad taifead a léamh.",
+        "Parameter \"from\" must not be after \"to\".": "Ní féidir leis an bparaiméadar \"from\" a bheith i ndiaidh \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "Caithfidh credentialIdentity a bheith \"runner\" nó \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Caithfidh na bioráin a bheith ina réad JSON ó ID céime go míreanna.",
+        "A halt needs an actor, and there is no session.": "Teastaíonn gníomhaí ó stopadh, agus níl seisiún ann.",
+        "Releasing a halt needs an actor, and there is no session.": "Teastaíonn gníomhaí chun stopadh a bhaint, agus níl seisiún ann.",
+        "A halt names the app whose work stops.": "Ainmníonn stopadh an aip a stopann a cuid oibre.",
+        "A halt carries a reason.": "Tá cúis le stopadh.",
+        "The selectielijst file holds no rows": "Níl aon sraith sa chomhad selectielijst",
+        "The selectielijst CSV has no header row": "Níl sraith cheanntáisc sa CSV selectielijst",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Ainmníonn iompórtáil selectielijst a leagan, ionas gur féidir na sraitheanna a scríobhann sí a aithint ó na cinn atá ann cheana"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

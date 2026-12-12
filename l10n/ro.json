@@ -4207,7 +4207,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Fișierul sursă nu conține o listă de obiecte. Transmiteți un array JSON sau un obiect cu un array \"results\".",
         "A register is required to preview an import.": "Este necesar un registru pentru a previzualiza un import.",
         "A schema is required to preview an import.": "Este necesară o schemă pentru a previzualiza un import.",
-        "The record file cannot be read.": "Fișierul de înregistrări nu poate fi citit."
+        "The record file cannot be read.": "Fișierul de înregistrări nu poate fi citit.",
+        "Parameter \"from\" must not be after \"to\".": "Parametrul \"from\" nu poate fi după \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity trebuie să fie \"runner\" sau \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Fixările trebuie să fie un obiect JSON de la ID-ul pasului la elemente.",
+        "A halt needs an actor, and there is no session.": "O oprire are nevoie de un actor, iar sesiunea lipsește.",
+        "Releasing a halt needs an actor, and there is no session.": "Ridicarea unei opriri are nevoie de un actor, iar sesiunea lipsește.",
+        "A halt names the app whose work stops.": "O oprire numește aplicația a cărei activitate se oprește.",
+        "A halt carries a reason.": "O oprire are un motiv.",
+        "The selectielijst file holds no rows": "Fișierul selectielijst nu conține rânduri",
+        "The selectielijst CSV has no header row": "CSV-ul selectielijst nu are rând de antet",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Un import selectielijst își numește versiunea, ca rândurile pe care le scrie să poată fi deosebite de cele existente"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Il-fajl sors ma fihx lista ta' oġġetti. Għaddi array JSON, jew oġġett b'array \"results\".",
         "A register is required to preview an import.": "Hemm bżonn reġistru biex tara importazzjoni minn qabel.",
         "A schema is required to preview an import.": "Hemm bżonn skema biex tara importazzjoni minn qabel.",
-        "The record file cannot be read.": "Il-fajl tar-rekords ma jistax jinqara."
+        "The record file cannot be read.": "Il-fajl tar-rekords ma jistax jinqara.",
+        "Parameter \"from\" must not be after \"to\".": "Il-parametru \"from\" ma jistax ikun wara \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity irid ikun \"runner\" jew \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Il-pins iridu jkunu oġġett JSON minn ID tal-pass għal oġġetti.",
+        "A halt needs an actor, and there is no session.": "Waqfien jeħtieġ attur, u m'hemmx sessjoni.",
+        "Releasing a halt needs an actor, and there is no session.": "It-tneħħija ta' waqfien teħtieġ attur, u m'hemmx sessjoni.",
+        "A halt names the app whose work stops.": "Waqfien isemmi l-app li x-xogħol tagħha jieqaf.",
+        "A halt carries a reason.": "Waqfien għandu raġuni.",
+        "The selectielijst file holds no rows": "Il-fajl selectielijst ma fih l-ebda ringiela",
+        "The selectielijst CSV has no header row": "Is-CSV selectielijst m'għandux ringiela tal-intestatura",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Importazzjoni selectielijst issemmi l-verżjoni tagħha, biex ir-ringieli li tikteb ikunu jistgħu jingħarfu minn dawk li diġà hemm"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

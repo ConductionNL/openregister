@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Upprunaskráin inniheldur engan lista af hlutum. Sendu JSON-fylki eða hlut með fylkinu \"results\".",
         "A register is required to preview an import.": "Skrá þarf til að forskoða innflutning.",
         "A schema is required to preview an import.": "Skema þarf til að forskoða innflutning.",
-        "The record file cannot be read.": "Ekki er hægt að lesa færsluskrána."
+        "The record file cannot be read.": "Ekki er hægt að lesa færsluskrána.",
+        "Parameter \"from\" must not be after \"to\".": "Færibreytan \"from\" má ekki vera á eftir \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity verður að vera \"runner\" eða \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Festingar verða að vera JSON-hlutur frá auðkenni skrefs til atriða.",
+        "A halt needs an actor, and there is no session.": "Stöðvun þarf geranda, og það er engin seta.",
+        "Releasing a halt needs an actor, and there is no session.": "Að aflétta stöðvun þarf geranda, og það er engin seta.",
+        "A halt names the app whose work stops.": "Stöðvun nefnir forritið sem hættir störfum.",
+        "A halt carries a reason.": "Stöðvun hefur ástæðu.",
+        "The selectielijst file holds no rows": "Selectielijst-skráin inniheldur engar raðir",
+        "The selectielijst CSV has no header row": "Selectielijst-CSV-skráin hefur enga fyrirsagnarröð",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Selectielijst-innflutningur nefnir útgáfu sína, svo hægt sé að greina raðirnar sem hann skrifar frá þeim sem fyrir eru"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

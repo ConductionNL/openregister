@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Die Quelldatei enthält keine Liste von Objekten. Übergeben Sie ein JSON-Array oder ein Objekt mit einem Array \"results\".",
         "A register is required to preview an import.": "Für die Vorschau eines Imports wird ein Register benötigt.",
         "A schema is required to preview an import.": "Für die Vorschau eines Imports wird ein Schema benötigt.",
-        "The record file cannot be read.": "Die Datensatzdatei kann nicht gelesen werden."
+        "The record file cannot be read.": "Die Datensatzdatei kann nicht gelesen werden.",
+        "Parameter \"from\" must not be after \"to\".": "Der Parameter \"from\" darf nicht nach \"to\" liegen.",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity muss \"runner\" oder \"owner\" sein.",
+        "Pins must be a JSON object of step id to items.": "Pins müssen ein JSON-Objekt von Schritt-ID zu Elementen sein.",
+        "A halt needs an actor, and there is no session.": "Ein Stopp braucht einen Handelnden, und es gibt keine Sitzung.",
+        "Releasing a halt needs an actor, and there is no session.": "Das Aufheben eines Stopps braucht einen Handelnden, und es gibt keine Sitzung.",
+        "A halt names the app whose work stops.": "Ein Stopp nennt die App, deren Arbeit anhält.",
+        "A halt carries a reason.": "Ein Stopp braucht einen Grund.",
+        "The selectielijst file holds no rows": "Die Selectielijst-Datei enthält keine Zeilen",
+        "The selectielijst CSV has no header row": "Die Selectielijst-CSV hat keine Kopfzeile",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Ein Selectielijst-Import nennt seine Version, damit sich die geschriebenen Zeilen von den vorhandenen unterscheiden lassen"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

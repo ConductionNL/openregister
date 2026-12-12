@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "De Quellfichier enthält keng Lëscht vun Objeten. Gitt en JSON-Array oder en Objet mat engem Array \"results\" un.",
         "A register is required to preview an import.": "Fir d'Virschau vun engem Import gëtt e Register gebraucht.",
         "A schema is required to preview an import.": "Fir d'Virschau vun engem Import gëtt e Schema gebraucht.",
-        "The record file cannot be read.": "De Rekordfichier kann net gelies ginn."
+        "The record file cannot be read.": "De Rekordfichier kann net gelies ginn.",
+        "Parameter \"from\" must not be after \"to\".": "De Parameter \"from\" däerf net no \"to\" leien.",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity muss \"runner\" oder \"owner\" sinn.",
+        "Pins must be a JSON object of step id to items.": "Pins mussen e JSON-Objet vu Schrëtt-ID op Elementer sinn.",
+        "A halt needs an actor, and there is no session.": "E Stopp brauch een, deen handelt, an et gëtt keng Sessioun.",
+        "Releasing a halt needs an actor, and there is no session.": "Fir e Stopp opzehiewen brauch een, deen handelt, an et gëtt keng Sessioun.",
+        "A halt names the app whose work stops.": "E Stopp nennt d'App, där hir Aarbecht ophält.",
+        "A halt carries a reason.": "E Stopp huet e Grond.",
+        "The selectielijst file holds no rows": "De Selectielijst-Fichier enthält keng Zeilen",
+        "The selectielijst CSV has no header row": "De Selectielijst-CSV huet keng Kappzeil",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "E Selectielijst-Import nennt seng Versioun, sou datt d'Zeilen, déi en schreift, vun deenen ënnerscheet kënne ginn, déi scho do sinn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

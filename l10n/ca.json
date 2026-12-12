@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "El fitxer d'origen no conté cap llista d'objectes. Envieu un array JSON, o un objecte amb un array \"results\".",
         "A register is required to preview an import.": "Cal un registre per previsualitzar una importació.",
         "A schema is required to preview an import.": "Cal un esquema per previsualitzar una importació.",
-        "The record file cannot be read.": "El fitxer de registres no es pot llegir."
+        "The record file cannot be read.": "El fitxer de registres no es pot llegir.",
+        "Parameter \"from\" must not be after \"to\".": "El paràmetre \"from\" no pot ser posterior a \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity ha de ser \"runner\" o \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Els pins han de ser un objecte JSON d'ID de pas a elements.",
+        "A halt needs an actor, and there is no session.": "Una aturada necessita un actor, i no hi ha cap sessió.",
+        "Releasing a halt needs an actor, and there is no session.": "Aixecar una aturada necessita un actor, i no hi ha cap sessió.",
+        "A halt names the app whose work stops.": "Una aturada anomena l'aplicació la feina de la qual s'atura.",
+        "A halt carries a reason.": "Una aturada porta un motiu.",
+        "The selectielijst file holds no rows": "El fitxer selectielijst no conté cap fila",
+        "The selectielijst CSV has no header row": "El CSV selectielijst no té cap fila de capçalera",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Una importació selectielijst indica la seva versió, perquè les files que escriu es distingeixin de les que ja hi són"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

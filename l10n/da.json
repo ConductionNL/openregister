@@ -4204,7 +4204,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Kildefilen indeholder ingen liste af objekter. Send et JSON-array eller et objekt med et array \"results\".",
         "A register is required to preview an import.": "Der kræves et register for at se et eksempel på en import.",
         "A schema is required to preview an import.": "Der kræves et skema for at se et eksempel på en import.",
-        "The record file cannot be read.": "Postfilen kan ikke læses."
+        "The record file cannot be read.": "Postfilen kan ikke læses.",
+        "Parameter \"from\" must not be after \"to\".": "Parameteren \"from\" må ikke ligge efter \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity skal være \"runner\" eller \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Pins skal være et JSON-objekt fra trin-id til elementer.",
+        "A halt needs an actor, and there is no session.": "Et stop kræver en aktør, og der er ingen session.",
+        "Releasing a halt needs an actor, and there is no session.": "Ophævelse af et stop kræver en aktør, og der er ingen session.",
+        "A halt names the app whose work stops.": "Et stop nævner den app, hvis arbejde standser.",
+        "A halt carries a reason.": "Et stop har en begrundelse.",
+        "The selectielijst file holds no rows": "Selectielijst-filen indeholder ingen rækker",
+        "The selectielijst CSV has no header row": "Selectielijst-CSV'en har ingen overskriftsrække",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "En selectielijst-import angiver sin version, så de rækker, den skriver, kan skelnes fra dem, der allerede findes"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

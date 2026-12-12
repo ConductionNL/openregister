@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Зыходны файл не змяшчае спісу аб'ектаў. Перадайце масіў JSON або аб'ект з масівам \"results\".",
         "A register is required to preview an import.": "Для папярэдняга прагляду імпарту патрэбны рэестр.",
         "A schema is required to preview an import.": "Для папярэдняга прагляду імпарту патрэбна схема.",
-        "The record file cannot be read.": "Не ўдаецца прачытаць файл запісаў."
+        "The record file cannot be read.": "Не ўдаецца прачытаць файл запісаў.",
+        "Parameter \"from\" must not be after \"to\".": "Параметр \"from\" не можа быць пазней за \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity павінен быць \"runner\" або \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Замацаванні павінны быць аб'ектам JSON з ID кроку на элементы.",
+        "A halt needs an actor, and there is no session.": "Для прыпынку патрэбны выканаўца, а сеанса няма.",
+        "Releasing a halt needs an actor, and there is no session.": "Для зняцця прыпынку патрэбны выканаўца, а сеанса няма.",
+        "A halt names the app whose work stops.": "Прыпынак называе праграму, праца якой спыняецца.",
+        "A halt carries a reason.": "Прыпынак мае прычыну.",
+        "The selectielijst file holds no rows": "Файл selectielijst не змяшчае радкоў",
+        "The selectielijst CSV has no header row": "У CSV selectielijst няма радка загалоўкаў",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Імпарт selectielijst указвае сваю версію, каб запісаныя ім радкі можна было адрозніць ад ужо наяўных"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

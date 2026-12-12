@@ -4210,7 +4210,17 @@
         "The source file holds no list of objects. Pass a JSON array, or an object with a \"results\" array.": "Zdrojový soubor neobsahuje seznam objektů. Předejte pole JSON nebo objekt s polem \"results\".",
         "A register is required to preview an import.": "K náhledu importu je potřeba registr.",
         "A schema is required to preview an import.": "K náhledu importu je potřeba schéma.",
-        "The record file cannot be read.": "Soubor záznamů nelze přečíst."
+        "The record file cannot be read.": "Soubor záznamů nelze přečíst.",
+        "Parameter \"from\" must not be after \"to\".": "Parametr \"from\" nesmí být po \"to\".",
+        "credentialIdentity must be \"runner\" or \"owner\".": "credentialIdentity musí být \"runner\" nebo \"owner\".",
+        "Pins must be a JSON object of step id to items.": "Připnutí musí být objekt JSON z ID kroku na položky.",
+        "A halt needs an actor, and there is no session.": "Zastavení potřebuje původce, a žádná relace neexistuje.",
+        "Releasing a halt needs an actor, and there is no session.": "Zrušení zastavení potřebuje původce, a žádná relace neexistuje.",
+        "A halt names the app whose work stops.": "Zastavení uvádí aplikaci, jejíž práce se zastavuje.",
+        "A halt carries a reason.": "Zastavení má důvod.",
+        "The selectielijst file holds no rows": "Soubor selectielijst neobsahuje žádné řádky",
+        "The selectielijst CSV has no header row": "CSV selectielijst nemá řádek záhlaví",
+        "A selectielijst import names the version it is, so the rows it writes can be told from the ones already here": "Import selectielijst uvádí svou verzi, aby se řádky, které zapíše, daly odlišit od již existujících"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {
