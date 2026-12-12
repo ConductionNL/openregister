@@ -270,9 +270,9 @@ class TaskVerbActionTest extends TestCase {
 
 		$this->assertSame([
 			['https://x/complete?outcome=approved', 'POST'],
-			['https://x/open', 'GET'],
-			['https://x/legacy', 'GET'],
-			['https://x/evil', 'GET'],
+			['https://x/open', 'WEB'],
+			['https://x/legacy', 'WEB'],
+			['https://x/evil', 'WEB'],
 		], $links);
 	}
 }

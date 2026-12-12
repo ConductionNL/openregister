@@ -188,18 +188,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		$sourceTimestamp = (int)($ncFile['mtime'] ?? time());
-
-		// Check if chunks are up-to-date.
-		$isUpToDate = $this->isSourceUpToDate(
-			stamp: new SourceStamp(sourceType: 'file', sourceId: $fileId, timestamp: $sourceTimestamp),
-			forceReExtract: $options->forceReExtract
-		);
-		if ($options->forceReExtract === false && $isUpToDate === true) {
-			// File is up-to-date and all chunks are still valid.
-			$this->analysis->logger->debug(
-				message: '[TextExtractionService] File already processed and up-to-date',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId]
-			);
+		$stamp = new SourceStamp(sourceType: 'file', sourceId: $fileId, timestamp: $sourceTimestamp);
+		if ($this->isFileUpToDate(stamp: $stamp, forceReExtract: $options->forceReExtract) === true) {
 			return;
 		}
 
@@ -213,27 +203,44 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		// An archive is indexed member by member (REQ-AMS-002), or reported
 		// when its type is not opened (REQ-AMS-003).
-		$mimeType = (string)($ncFile['mimetype'] ?? '');
-		if ($this->readers->archives?->handles(mimeType: $mimeType) === true) {
-			$this->indexArchive(
-				source: new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant'),
-				sourceTimestamp: $sourceTimestamp,
-				entityTypes: $options->entityTypes,
-				policyContext: $options->policyContext
-			);
+		$source = new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant');
+		if ($this->readers->archives?->handles(mimeType: (string)($ncFile['mimetype'] ?? '')) === true) {
+			$this->indexArchive(source: $source, sourceTimestamp: $sourceTimestamp, options: $options);
 			return;
 		}
 
 		// Extract and sanitize the source text payload (includes language metadata).
-		$payload = $this->extractSourceText(
-			source: new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant')
-		);
 		$this->indexFilePayload(
-			text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp),
+			text: new SourceText(payload: $this->extractSourceText(source: $source), sourceTimestamp: $sourceTimestamp),
 			entityTypes: $options->entityTypes,
 			policyContext: $options->policyContext
 		);
 	}//end extractFile()
+
+	/**
+	 * Whether the file's chunks are up to date and still valid, so extraction is skipped.
+	 *
+	 * @param SourceStamp $stamp          The file and its mtime.
+	 * @param bool        $forceReExtract Whether up-to-date chunks are ignored.
+	 *
+	 * @return bool True when the file is skipped.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isFileUpToDate(SourceStamp $stamp, bool $forceReExtract): bool {
+		$isUpToDate = $this->isSourceUpToDate(stamp: $stamp, forceReExtract: $forceReExtract);
+		if ($forceReExtract === true || $isUpToDate === false) {
+			return false;
+		}
+
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] File already processed and up-to-date',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $stamp->sourceId]
+		);
+		return true;
+	}//end isFileUpToDate()
 
 	/**
 	 * The extraction ceiling the file settings state; the default when they cannot be read.
@@ -357,10 +364,9 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * stored under the archive file with `positionReference.member` set to the
 	 * member path, and the archive report kept on the metadata chunk.
 	 *
-	 * @param ExtractionSource $source          The archive file.
-	 * @param int              $sourceTimestamp The file's mtime.
-	 * @param array|null       $entityTypes     Entity types to detect, null for all.
-	 * @param array            $policyContext   The redaction policy context, for entity recognition.
+	 * @param ExtractionSource      $source          The archive file.
+	 * @param int                   $sourceTimestamp The file's mtime.
+	 * @param FileExtractionOptions $options         The entity types to detect and the redaction policy context.
 	 *
 	 * @return void
 	 *
@@ -368,15 +374,60 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, ?array $entityTypes, array $policyContext=[]): void {
+	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, FileExtractionOptions $options): void {
+		$extraction = $this->archiveExtraction(source: $source);
+		[$chunks, $texts] = $this->archiveMemberChunks(source: $source, extraction: $extraction);
+
+		$payload = $this->archivePayload(source: $source, text: implode("\n\n", $texts));
+		$payload['archive'] = $extraction->report();
+		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp), chunks: $chunks);
+		$this->sources->storage->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
+
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Archive indexed',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'fileId' => $source->sourceId, 'status' => $extraction->status(),
+				'members' => count($extraction->texts()), 'unread' => count($extraction->unread()), 'chunkCount' => count($chunks),
+			]
+		);
+
+		if ($chunks !== []) {
+			$this->extractFileEntities(fileId: $source->sourceId, entityTypes: $options->entityTypes, policyContext: $options->policyContext);
+		}
+	}//end indexArchive()
+
+	/**
+	 * Open the archive when its type is opened; otherwise an empty, unsupported extraction that reports it.
+	 *
+	 * @param ExtractionSource $source The archive file.
+	 *
+	 * @return ArchiveExtraction The members read, and the report.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 */
+	private function archiveExtraction(ExtractionSource $source): ArchiveExtraction {
 		$ncFile = $source->sourceMeta;
 		$mimeType = (string)($ncFile['mimetype'] ?? '');
-		$extraction = new ArchiveExtraction(archiveType: $mimeType, supported: false);
-		if ($this->readers->archives?->opens(mimeType: $mimeType) === true) {
-			$file = $this->resolveFileNode(fileId: $source->sourceId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
-			$extraction = $this->readers->archives->extractFile(file: $file);
+		if ($this->readers->archives?->opens(mimeType: $mimeType) !== true) {
+			return new ArchiveExtraction(archiveType: $mimeType, supported: false);
 		}
 
+		$file = $this->resolveFileNode(fileId: $source->sourceId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
+		return $this->readers->archives->extractFile(file: $file);
+	}//end archiveExtraction()
+
+	/**
+	 * Chunk each readable member on its own, numbered across the archive, with
+	 * `positionReference.member` set to the member path.
+	 *
+	 * @param ExtractionSource  $source     The archive file.
+	 * @param ArchiveExtraction $extraction The members read.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The chunks, and each member's text.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	private function archiveMemberChunks(ExtractionSource $source, ArchiveExtraction $extraction): array {
 		$chunks = [];
 		$texts = [];
 		foreach ($extraction->texts() as $member) {
@@ -393,23 +444,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			}
 		}
 
-		$payload = $this->archivePayload(source: $source, text: implode("\n\n", $texts));
-		$payload['archive'] = $extraction->report();
-		$this->persistChunksForSource(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp), chunks: $chunks);
-		$this->sources->storage->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
-
-		$this->analysis->logger->debug(
-			message: '[TextExtractionService] Archive indexed',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'fileId' => $source->sourceId, 'status' => $extraction->status(),
-				'members' => count($extraction->texts()), 'unread' => count($extraction->unread()), 'chunkCount' => count($chunks),
-			]
-		);
-
-		if ($chunks !== []) {
-			$this->extractFileEntities(fileId: $source->sourceId, entityTypes: $entityTypes, policyContext: $policyContext);
-		}
-	}//end indexArchive()
+		return [$chunks, $texts];
+	}//end archiveMemberChunks()
 
 	/**
 	 * The payload of an archive: its members' text joined, or an empty text
@@ -453,19 +489,12 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		try {
 			// Get entity recognition settings.
 			$fileSettings = $this->analysis->settingsService->getFileSettingsOnly();
-			$entityMethod = $fileSettings['entityRecognitionMethod'] ?? 'hybrid';
-			$entityEnabled = $fileSettings['entityRecognitionEnabled'] ?? false;
-
-			if ($entityEnabled === false) {
-				$this->analysis->logger->debug(
-					message: '[TextExtractionService] Entity recognition disabled, skipping',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId]
-				);
+			if ($this->entityRecognitionEnabled(fileSettings: $fileSettings, fileId: $fileId) === false) {
 				return false;
 			}
 
 			// No confidence_threshold: the handler reads the organisation's setting at request time.
-			$entityOptions = ['method' => $entityMethod];
+			$entityOptions = ['method' => $fileSettings['entityRecognitionMethod'] ?? 'hybrid'];
 			if ($entityTypes !== null) {
 				$entityOptions['entity_types'] = array_values($entityTypes);
 			}
@@ -475,22 +504,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 				$entityOptions['policyContext'] = $policyContext;
 			}
 
-			$entityResult = $this->analysis->entityHandler->processSourceChunks(
-				sourceType: 'file',
-				sourceId: $fileId,
-				options: $entityOptions
-			);
-
-			$this->analysis->logger->debug(
-				message: '[TextExtractionService] Entity extraction complete',
-				context: [
-					'file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'entities_found' => $entityResult['entities_found'],
-					'relations_created' => $entityResult['relations_created'],
-				]
-			);
-
-			// Compute and persist risk level based on detected entities.
-			$this->updateFileRiskLevel(fileId: $fileId);
+			$this->recogniseFileEntities(fileId: $fileId, entityOptions: $entityOptions);
 		} catch (Exception $e) {
 			$this->analysis->logger->error(
 				message: '[TextExtractionService] Entity extraction failed',
@@ -500,6 +514,55 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return true;
 	}//end extractFileEntities()
+
+	/**
+	 * Whether the file settings enable entity recognition; logs the skip when they do not.
+	 *
+	 * @param array<string, mixed> $fileSettings The file settings.
+	 * @param int                  $fileId       The file id.
+	 *
+	 * @return bool
+	 */
+	private function entityRecognitionEnabled(array $fileSettings, int $fileId): bool {
+		if (($fileSettings['entityRecognitionEnabled'] ?? false) !== false) {
+			return true;
+		}
+
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Entity recognition disabled, skipping',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId]
+		);
+		return false;
+	}//end entityRecognitionEnabled()
+
+	/**
+	 * Run entity recognition over a file's stored chunks, then update its risk level.
+	 *
+	 * @param int                  $fileId        The file id.
+	 * @param array<string, mixed> $entityOptions The recognition method, entity types and policy context.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When recognition fails.
+	 */
+	private function recogniseFileEntities(int $fileId, array $entityOptions): void {
+		$entityResult = $this->analysis->entityHandler->processSourceChunks(
+			sourceType: 'file',
+			sourceId: $fileId,
+			options: $entityOptions
+		);
+
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Entity extraction complete',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'entities_found' => $entityResult['entities_found'],
+				'relations_created' => $entityResult['relations_created'],
+			]
+		);
+
+		// Compute and persist risk level based on detected entities.
+		$this->updateFileRiskLevel(fileId: $fileId);
+	}//end recogniseFileEntities()
 
 	/**
 	 * Compute and store a file's risk level from its detected entities; a failure is logged as a warning.
