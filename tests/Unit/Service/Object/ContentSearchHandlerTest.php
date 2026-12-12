@@ -26,6 +26,7 @@ use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
+use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
@@ -469,8 +470,7 @@ class ContentSearchHandlerTest extends TestCase {
 
 		$this->handler->widen(
 			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), activeOrgUuid: 'org-1'),
-			_rbac: false,
-			_multitenancy: false
+			access: new AccessFlags(rbac: false, multitenancy: false)
 		);
 	}//end testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging()
 
@@ -916,6 +916,34 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
 		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'b'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
-		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), _rbac: false);
+		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)), access: new AccessFlags(rbac: false, multitenancy: true));
 	}//end testTheCandidateMemoIsKeyedOnTermAndGuardFlags()
+
+	/**
+	 * Without access flags both guards apply to the owner lookup; given flags
+	 * reach the lookup unchanged.
+	 */
+	public function testTheAccessFlagsReachTheOwnerLookup(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'score' => 0.8, 'chunk_text' => 'x', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+
+		$asked = [];
+		$this->objectMapper->method('find')->willReturnCallback(
+			function (int|string $identifier, mixed $register, mixed $schema, bool $deleted, bool $rbac, bool $multitenancy) use (&$asked): ObjectEntity {
+				$asked[] = [$rbac, $multitenancy];
+				return $this->makeObject((int)$identifier);
+			}
+		);
+
+		$this->handler->widen(widening: new ContentSearchWidening(query: ['_search' => 'a'], page: new MetadataArmPage(results: [], total: 0, limit: 5)));
+		$this->handler->widen(
+			widening: new ContentSearchWidening(query: ['_search' => 'b'], page: new MetadataArmPage(results: [], total: 0, limit: 5)),
+			access: new AccessFlags(rbac: false, multitenancy: true)
+		);
+
+		$this->assertSame([[true, true], [false, true]], $asked);
+	}//end testTheAccessFlagsReachTheOwnerLookup()
 }//end class

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TaskInboxFilter
  * @uses \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
+ * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
@@ -84,12 +86,8 @@ class FlowProgressServiceTest extends TestCase {
 		return $flow;
 	}
 
-	private static function from(): DateTime {
-		return new DateTime('2026-08-01T00:00:00+00:00');
-	}
-
-	private static function to(): DateTime {
-		return new DateTime('2026-10-30T00:00:00+00:00');
+	private static function period(): FlowProgressPeriod {
+		return new FlowProgressPeriod(from: '2026-08-01T00:00:00+00:00', to: '2026-10-30T00:00:00+00:00', now: new DateTime('2026-10-30T00:00:00+00:00'));
 	}
 
 	/**
@@ -105,7 +103,7 @@ class FlowProgressServiceTest extends TestCase {
 			static fn (TaskInboxCriteria $criteria): array => $criteria->overdueAt === null ? ['legal-review' => 2] : ['legal-review' => 1]
 		);
 
-		$report = $this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to());
+		$report = $this->service()->forFlow(flow: $this->permitFlow(), period: self::period());
 
 		$this->assertSame('flow-1', $report['flow']);
 		$this->assertSame(['total' => 3, 'byStatus' => ['completed' => 1, 'suspended' => 2]], $report['runs']);
@@ -117,6 +115,10 @@ class FlowProgressServiceTest extends TestCase {
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&overdue=true&isTerminal=false', $legal['tasksHref']);
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=false', $legal['openTasksHref']);
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=true', $legal['doneTasksHref']);
+		$this->assertSame(
+			['nodeId', 'name', 'type', 'kind', 'open', 'done', 'overdue', 'averageTaskSeconds', 'executions', 'failed', 'averageDurationMs', 'tasksHref', 'openTasksHref', 'doneTasksHref'],
+			array_keys($legal)
+		);
 		$this->assertSame([3, 3600.0], [$intake['done'], $intake['averageTaskSeconds']]);
 		$this->assertSame(['Notify applicant', 'automatic', 1, 0, 120.0], [$notify['name'], $notify['kind'], $notify['executions'], $notify['failed'], $notify['averageDurationMs']]);
 	}
@@ -141,7 +143,7 @@ class FlowProgressServiceTest extends TestCase {
 			}
 		);
 
-		$this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to());
+		$this->service()->forFlow(flow: $this->permitFlow(), period: self::period());
 
 		$this->assertSame(
 			[[true, 'all', 'flow-1', false, false, 'org-a'], [true, 'all', 'flow-1', false, true, 'org-a']],
@@ -159,7 +161,7 @@ class FlowProgressServiceTest extends TestCase {
 		]);
 		$this->steps->method('lastFinishedByRun')->willReturn(['run-1' => new DateTime('2026-09-01T11:00:00+00:00')]);
 
-		$report = $this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to());
+		$report = $this->service()->forFlow(flow: $this->permitFlow(), period: self::period());
 
 		$this->assertSame(['averageSeconds' => 3600.0, 'measured' => 1, 'durationUnknown' => 1], $report['duration']);
 	}
@@ -168,7 +170,7 @@ class FlowProgressServiceTest extends TestCase {
 		$this->runs->method('completedRunStartsInWindow')->willReturn([]);
 		$this->steps->method('lastFinishedByRun')->willReturn([]);
 
-		$report = $this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to());
+		$report = $this->service()->forFlow(flow: $this->permitFlow(), period: self::period());
 
 		$this->assertSame(['averageSeconds' => null, 'measured' => 0, 'durationUnknown' => 0], $report['duration']);
 		$this->assertSame(['total' => 0, 'byStatus' => []], $report['runs']);
@@ -180,7 +182,7 @@ class FlowProgressServiceTest extends TestCase {
 	public function testARemovedNodeKeepsItsRow(): void {
 		$this->steps->method('aggregatesByNode')->willReturn(['old-step' => ['executions' => 4, 'failed' => 4, 'averageMs' => null]]);
 
-		$steps = $this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to())['steps'];
+		$steps = $this->service()->forFlow(flow: $this->permitFlow(), period: self::period())['steps'];
 
 		$this->assertSame(['intake', 'legal-review', 'notify', 'old-step'], array_column($steps, 'nodeId'));
 		$this->assertSame(['old-step', null, 'automatic', 4], [$steps[3]['name'], $steps[3]['type'], $steps[3]['kind'], $steps[3]['failed']]);
@@ -192,7 +194,7 @@ class FlowProgressServiceTest extends TestCase {
 	public function testTheReportCarriesNoContent(): void {
 		$this->tasks->method('countInboxByNode')->willReturn(['legal-review' => 1]);
 
-		$report = $this->service()->forFlow(flow: $this->permitFlow(), from: self::from(), to: self::to());
+		$report = $this->service()->forFlow(flow: $this->permitFlow(), period: self::period());
 		$keys = array_keys($report['steps'][1]);
 
 		foreach (['title', 'assignee', 'subject', 'description'] as $content) {
@@ -212,7 +214,7 @@ class FlowProgressServiceTest extends TestCase {
 			}
 		);
 
-		$rows = $this->service()->forFlows(flows: $flows, from: self::from(), to: self::to());
+		$rows = $this->service()->forFlows(flows: $flows, period: self::period());
 
 		$this->assertSame(
 			[
@@ -227,6 +229,6 @@ class FlowProgressServiceTest extends TestCase {
 		$this->runs->expects($this->never())->method('countByStatusInWindow');
 		$this->tasks->expects($this->never())->method('countInboxByFlow');
 
-		$this->assertSame([], $this->service()->forFlows(flows: [], from: self::from(), to: self::to()));
+		$this->assertSame([], $this->service()->forFlows(flows: [], period: self::period()));
 	}
 }
