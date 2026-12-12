@@ -332,6 +332,58 @@ class FileSearchControllerTest extends TestCase {
 	}
 
 	/**
+	 * Characterisation: without weights from the service, the response echoes the
+	 * requested weights, the request carries them, and the keys keep their order.
+	 */
+	public function testHybridSearchFallsBackToTheRequestedWeights(): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['query', '', 'fallback'],
+				['limit', 10, 4],
+				['keyword_weight', 0.5, '0.9'],
+				['semantic_weight', 0.5, '0.1'],
+			]);
+
+		$serviceResponse = $this->makeHybridServiceResponse(2);
+		unset($serviceResponse['weights'], $serviceResponse['search_time_ms']);
+
+		$this->chunkMapper->expects($this->once())->method('searchByKeyword')
+			->with(new KeywordChunkSearch(query: 'fallback', limit: 4 * HybridSearchRequest::CANDIDATE_FACTOR, filters: ['source_type' => 'file']))
+			->willReturn([['entity_id' => 'k']]);
+		$this->vectorService->expects($this->once())->method('hybridSearch')
+			->with(new HybridSearchRequest(query: 'fallback', keywordResults: [['entity_id' => 'k']], limit: 4, weights: ['keyword' => 0.9, 'vector' => 0.1]))
+			->willReturn($serviceResponse);
+
+		$data = $this->controller->hybridSearch()->getData();
+
+		$this->assertSame(['success', 'query', 'results', 'total', 'search_time_ms', 'source_breakdown', 'weights', 'search_type'], array_keys($data));
+		$this->assertSame(['keyword' => 0.9, 'vector' => 0.1], $data['weights']);
+		$this->assertNull($data['search_time_ms']);
+		$this->assertSame(2, $data['total']);
+	}
+
+	/**
+	 * Characterisation: a failing search is logged and answered 500 with the reason.
+	 */
+	public function testSemanticSearchFailureAnswers500(): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['query', '', 'boom'],
+				['limit', 10, 10],
+			]);
+		$this->vectorService->method('semanticSearch')->willThrowException(new \RuntimeException('index offline'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[FileSearchController] Semantic search failed',
+			$this->callback(fn (array $context): bool => array_keys($context) === ['file', 'line', 'error'] && $context['error'] === 'index offline')
+		);
+
+		$result = $this->controller->semanticSearch();
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertSame(['success' => false, 'message' => 'Semantic search failed: index offline'], $result->getData());
+	}
+
+	/**
 	 * A read scope that keeps every hit: these tests are about the response shape, not the scope.
 	 *
 	 * @return \OCA\OpenRegister\Files\Service\File\FileReadScope
