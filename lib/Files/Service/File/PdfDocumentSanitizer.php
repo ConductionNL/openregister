@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
