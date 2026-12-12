@@ -105,6 +105,48 @@ class TriggerCalendarNodeTest extends TestCase {
 	}//end testTheDeclaration()
 
 	/**
+	 * The config form, field by field: its keys, labels, help texts and required flags.
+	 *
+	 * @return void
+	 */
+	public function testTheConfigForm(): void {
+		$this->assertSame(
+			[
+				['key' => 'register', 'label' => 'Register', 'type' => 'text', 'required' => true],
+				['key' => 'schema', 'label' => 'Schema', 'type' => 'text', 'required' => true],
+				[
+					'key' => 'dateProperty',
+					'label' => 'Date property',
+					'type' => 'text',
+					'help' => 'A property of the schema with the format date or date-time.',
+					'required' => true,
+				],
+				[
+					'key' => 'offset',
+					'label' => 'Offset',
+					'type' => 'text',
+					'help' => 'An ISO 8601 duration from the date: "-P30D" is thirty days before, "P1W" a week after, "P0D" the date itself.',
+					'required' => true,
+				],
+				[
+					'key' => 'workingCalendar',
+					'label' => 'Working calendar',
+					'type' => 'text',
+					'help' => 'Optional: count the offset in this calendar\'s working time.',
+				],
+				[
+					'key' => 'runAs',
+					'label' => 'Run as user',
+					'type' => 'text',
+					'help' => 'The account the runs act as. Nobody is present when a date comes due, and the flow\'s author is never used in its place.',
+					'required' => true,
+				],
+			],
+			$this->node()->configForm()
+		);
+	}//end testTheConfigForm()
+
+	/**
 	 * Valid configs pass: a date, a date-time, a positive offset, a working calendar.
 	 *
 	 * @return void
