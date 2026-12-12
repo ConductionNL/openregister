@@ -23,6 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use Exception;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
@@ -113,8 +119,8 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 		);
 
 		$handler = $this->handler(settings: $service, logger: $logger, trails: $trails);
-		$handler->logSearchTrail(['_search' => 'a'], 1, 1, 0.5);
-		$handler->logSearchTrail(['_search' => 'b'], 2, 2, 0.5, 'async');
+		$handler->logSearchTrail(['_search' => 'a'], new SearchMeasurement(1, 1, 0.5));
+		$handler->logSearchTrail(['_search' => 'b'], new SearchMeasurement(2, 2, 0.5, 'async'));
 
 		$this->assertSame(1, $handler->flushSearchTrails());
 	}//end testAFailedTrailIsWarnedAboutAndNotCounted()
@@ -130,11 +136,20 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	 */
 	private function handler(SettingsService $settings, LoggerInterface $logger, ?SearchTrailService $trails = null): SearchQueryHandler {
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$this->createMock(SchemaMapper::class),
-			$settings,
-			$logger,
-			$trails ?? $this->createMock(SearchTrailService::class)
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $this->createMock(SchemaMapper::class)
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class)
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $settings,
+					searchTrailService: $trails ?? $this->createMock(SearchTrailService::class),
+					logger: $logger
+				)
+			)
 		);
 	}//end handler()
 }//end class

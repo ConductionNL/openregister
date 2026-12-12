@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Object\RevertHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
@@ -315,8 +316,8 @@ class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 			}
 		);
 		$searchQueryHandler->method('logSearchTrail')->willReturnCallback(
-			function (array $_query, int $_resultCount, int $_totalResults, float $_executionTime, string $_executionType = 'sync'): void {
-				$this->calls[] = ['trail' => $_query, 'count' => $_resultCount, 'total' => $_totalResults, 'type' => $_executionType, 'timeIsNonNegative' => $_executionTime >= 0];
+			function (array $_query, SearchMeasurement $_measured): void {
+				$this->calls[] = ['trail' => $_query, 'count' => $_measured->resultCount, 'total' => $_measured->totalResults, 'type' => $_measured->executionType, 'timeIsNonNegative' => $_measured->responseTime >= 0];
 			}
 		);
 
