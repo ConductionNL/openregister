@@ -1,0 +1,151 @@
+<?php
+
+/**
+ * MagicMapper answers which register tables hold a schema from the listed magic tables.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-schema-scoped-table-resolution-does-not-scan-the-whole-catalog
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
+
+use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
+use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
+use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
+use OCP\IConfig;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
+use OCP\IUserManager;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
+
+/**
+ * @covers \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ */
+final class MagicMapperSchemaPairsTest extends TestCase {
+
+	/**
+	 * Only the tables named for the schema come back, one pair per register, and no query runs.
+	 *
+	 * @return void
+	 */
+	public function testThePairsOfASchemaComeFromTheListedTables(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->never())->method('prepare');
+		$mapper = $this->mapper(db: $db);
+		$this->listTables(mapper: $mapper, tables: ['openregister_table_1_10', 'openregister_table_2_10', 'openregister_table_3_11', 'openregister_other']);
+
+		$this->assertSame(
+			[['registerId' => 1, 'schemaId' => 10], ['registerId' => 2, 'schemaId' => 10]],
+			$mapper->getRegisterSchemaPairsForSchema(10)
+		);
+	}//end testThePairsOfASchemaComeFromTheListedTables()
+
+	/**
+	 * A schema no listed table holds has no pairs.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutATableHasNoPairs(): void {
+		$mapper = $this->mapper(db: $this->createMock(IDBConnection::class));
+		$this->listTables(mapper: $mapper, tables: ['openregister_table_1_10']);
+
+		$this->assertSame([], $mapper->getRegisterSchemaPairsForSchema(99));
+	}//end testASchemaWithoutATableHasNoPairs()
+
+	/**
+	 * Serve the statistics handler this list of magic tables.
+	 *
+	 * @param MagicMapper   $mapper The mapper.
+	 * @param array<string> $tables The bare table names.
+	 *
+	 * @return void
+	 */
+	private function listTables(MagicMapper $mapper, array $tables): void {
+		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		(new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache'))->setValue($handler, $tables);
+	}//end listTables()
+
+	/**
+	 * A mapper over the given connection.
+	 *
+	 * @param IDBConnection $db The connection.
+	 *
+	 * @return MagicMapper
+	 */
+	private function mapper(IDBConnection $db): MagicMapper {
+		return new MagicMapper(
+			$db,
+			new MagicMapperLookups($this->createMock(SchemaMapper::class), $this->createMock(RegisterMapper::class), $this->container()),
+			new MagicMapperIdentity($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(IUserManager::class)),
+			new MagicMapperRuntime($this->createMock(IConfig::class), $this->createMock(IAppConfig::class), $this->createMock(IEventDispatcher::class), new NullLogger())
+		);
+	}//end mapper()
+
+	/**
+	 * A container serving the collaborators the mapper's handlers are built with.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function container(): ContainerInterface {
+		$served = [
+			DateTimeNormalizerInterface::class => $this->createMock(DateTimeNormalizer::class),
+			ConditionMatcher::class => $this->createMock(ConditionMatcher::class),
+			SchemaTypeConverterInterface::class => $this->createMock(SchemaTypeConverter::class),
+		];
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): ?object => ($served[$id] ?? null));
+
+		return $container;
+	}//end container()
+}//end class

@@ -8,7 +8,9 @@ use OCA\OpenRegister\Controller\ConsumersController;
 use OCA\OpenRegister\Controller\Support\ConsumersControllerServices;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -38,13 +40,20 @@ class ConsumersControllerTest extends TestCase {
 		$catalogue = $this->createMock(PermissionCatalogueInterface::class);
 		$catalogue->method('verbs')->willReturn(['read', 'update']);
 
+		// The controller reaches the catalogue and the validator through Core's ObjectGrants port.
+		$validator = new TokenGrantValidator($catalogue);
+		$grants = $this->createMock(ObjectGrantsInterface::class);
+		$grants->method('verbs')->willReturnCallback(static fn (): array => $catalogue->verbs());
+		$grants->method('tokenGrantRefusal')->willReturnCallback(
+			static fn (TokenGrantIssue $issue): ?string => $validator->refusalFor(issue: $issue)
+		);
+
 		$this->controller = new ConsumersController(
 			$this->request,
 			new ConsumersControllerServices(
 				$this->consumerMapper,
 				$l10n,
-				new TokenGrantValidator($catalogue),
-				$catalogue,
+				$grants,
 				$this->userSession()
 			)
 		);
