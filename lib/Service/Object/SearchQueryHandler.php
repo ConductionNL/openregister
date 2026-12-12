@@ -631,14 +631,23 @@ class SearchQueryHandler {
 	 * adds latency to the search itself. The trail is best-effort by
 	 * contract: buffered rows lost on a fatal are acceptable.
 	 *
-	 * @param array<string, mixed> $_query   Search query array.
-	 * @param SearchTrailOutcome   $_outcome The result counts, execution time and execution type.
+	 * @param array<string, mixed> $_query Search query array.
+	 * @param int $_resultCount Number of results returned.
+	 * @param int $_totalResults Total number of matching results.
+	 * @param float $_executionTime Execution time in milliseconds.
+	 * @param string $_executionType Type of execution (sync, async, optimized, etc.).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/search-trail-recording/spec.md
 	 */
-	public function logSearchTrail(array $_query, SearchTrailOutcome $_outcome): void {
+	public function logSearchTrail(
+		array $_query,
+		int $_resultCount,
+		int $_totalResults,
+		float $_executionTime,
+		string $_executionType = 'sync',
+	): void {
 		// Only record when trails are enabled. Reuses the memoized recording
 		// mode so the settings are read at most once per request instead of a
 		// second time here.
@@ -648,10 +657,10 @@ class SearchQueryHandler {
 
 		$this->searchTrailBuffer[] = [
 			'query' => $_query,
-			'resultCount' => $_outcome->resultCount,
-			'totalResults' => $_outcome->totalResults,
-			'responseTime' => $_outcome->executionTime,
-			'executionType' => $_outcome->executionType,
+			'resultCount' => $_resultCount,
+			'totalResults' => $_totalResults,
+			'responseTime' => $_executionTime,
+			'executionType' => $_executionType,
 		];
 
 		$this->deferTrailFlush();

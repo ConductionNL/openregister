@@ -34,6 +34,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator
  */
 final class AccessDeclarationChecksTest extends TestCase {
 
@@ -90,6 +93,17 @@ final class AccessDeclarationChecksTest extends TestCase {
 
 		$this->assertNull($this->refusal(fn () => $checks->checkDepartmentMatrix($this->schema(authorization: null))));
 	}//end testAbsentAnnotationsAreSkipped()
+
+	public function testAnUnknownHierarchyKeyIsLoggedAndTheHierarchyIsKept(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[OpenRegister.SchemaMapper] Ignored 1 unknown x-openregister-hierarchy key(s) on schema "zaak": Unknown key "property" was ignored.'
+		);
+		$schema = $this->schema(['up' => ['type' => 'string', '$ref' => 'uuid-1']], ['x-openregister-hierarchy' => ['parent' => 'up', 'property' => 'up']]);
+		$schema->setUuid('uuid-1');
+
+		$this->assertNull($this->refusal(fn () => (new AccessDeclarationChecks($logger))->checkHierarchy($schema)));
+	}//end testAnUnknownHierarchyKeyIsLoggedAndTheHierarchyIsKept()
 
 	public function testBreakGlassAndRelationshipGrantBlocksAreRefusedWithTheirKey(): void {
 		$checks = new AccessDeclarationChecks($this->createMock(LoggerInterface::class));

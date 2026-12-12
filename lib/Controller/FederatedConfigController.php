@@ -164,6 +164,9 @@ class FederatedConfigController extends Controller {
 	 * @return JSONResponse The bundle, 403 when the caller may not publish, or a 4xx.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bundle(): JSONResponse {
 		if ($this->access->canPublish(user: $this->userSession->getUser()) === false) {

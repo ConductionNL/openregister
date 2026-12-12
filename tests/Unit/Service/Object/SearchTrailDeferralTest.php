@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
-use OCA\OpenRegister\Service\Object\SearchTrailOutcome;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -115,7 +114,7 @@ class SearchTrailDeferralTest extends TestCase {
 		$this->assertSame('all', $this->handler->getEffectiveRecordingMode());
 
 		// logSearchTrail consults the same memoized mode — still one read.
-		$this->handler->logSearchTrail(['_search' => 'x'], new SearchTrailOutcome(1, 1, 1.0));
+		$this->handler->logSearchTrail(['_search' => 'x'], 1, 1, 1.0);
 	}//end testRecordingModeIsMemoizedAcrossCalls()
 
 	// ─── Deferral ────────────────────────────────────────────────────
@@ -131,7 +130,7 @@ class SearchTrailDeferralTest extends TestCase {
 
 		$this->searchTrailService->expects($this->never())->method('createSearchTrail');
 
-		$this->handler->logSearchTrail(['_search' => 'deferred'], new SearchTrailOutcome(5, 42, 12.5, 'database'));
+		$this->handler->logSearchTrail(['_search' => 'deferred'], 5, 42, 12.5, 'database');
 	}//end testLogSearchTrailDoesNotWriteSynchronously()
 
 	/**
@@ -148,7 +147,7 @@ class SearchTrailDeferralTest extends TestCase {
 			->with(['_search' => 'deferred'], new SearchMeasurement(5, 42, 12.5, 'database'))
 			->willReturn(new SearchTrail());
 
-		$this->handler->logSearchTrail(['_search' => 'deferred'], new SearchTrailOutcome(5, 42, 12.5, 'database'));
+		$this->handler->logSearchTrail(['_search' => 'deferred'], 5, 42, 12.5, 'database');
 
 		$this->assertSame(1, $this->handler->flushSearchTrails());
 	}//end testFlushPersistsBufferedEntries()
@@ -162,7 +161,7 @@ class SearchTrailDeferralTest extends TestCase {
 		$this->configureSettings();
 		$this->searchTrailService->method('createSearchTrail')->willReturn(new SearchTrail());
 
-		$this->handler->logSearchTrail(['_search' => 'once'], new SearchTrailOutcome(1, 1, 1.0));
+		$this->handler->logSearchTrail(['_search' => 'once'], 1, 1, 1.0);
 
 		$this->assertSame(1, $this->handler->flushSearchTrails());
 		$this->assertSame(0, $this->handler->flushSearchTrails());
@@ -181,9 +180,9 @@ class SearchTrailDeferralTest extends TestCase {
 			->method('createSearchTrail')
 			->willReturn(new SearchTrail());
 
-		$this->handler->logSearchTrail(['_search' => 'one'], new SearchTrailOutcome(1, 1, 1.0));
-		$this->handler->logSearchTrail(['_search' => 'two'], new SearchTrailOutcome(2, 2, 2.0));
-		$this->handler->logSearchTrail(['_search' => 'three'], new SearchTrailOutcome(3, 3, 3.0));
+		$this->handler->logSearchTrail(['_search' => 'one'], 1, 1, 1.0);
+		$this->handler->logSearchTrail(['_search' => 'two'], 2, 2, 2.0);
+		$this->handler->logSearchTrail(['_search' => 'three'], 3, 3, 3.0);
 
 		$this->assertSame(3, $this->handler->flushSearchTrails());
 	}//end testFlushPersistsAllBufferedEntries()
@@ -203,8 +202,8 @@ class SearchTrailDeferralTest extends TestCase {
 	public function testLogSearchTrailRegistersTheShutdownFlushExactlyOnce(): void {
 		$this->configureSettings();
 
-		$this->handler->logSearchTrail(['_search' => 'one'], new SearchTrailOutcome(1, 1, 1.0));
-		$this->handler->logSearchTrail(['_search' => 'two'], new SearchTrailOutcome(2, 2, 2.0));
+		$this->handler->logSearchTrail(['_search' => 'one'], 1, 1, 1.0);
+		$this->handler->logSearchTrail(['_search' => 'two'], 2, 2, 2.0);
 
 		$this->assertCount(1, ShutdownFunctionSpy::callbacks());
 	}//end testLogSearchTrailRegistersTheShutdownFlushExactlyOnce()
@@ -224,7 +223,7 @@ class SearchTrailDeferralTest extends TestCase {
 			->with(['_search' => 'deferred'], new SearchMeasurement(5, 42, 12.5, 'database'))
 			->willReturn(new SearchTrail());
 
-		$this->handler->logSearchTrail(['_search' => 'deferred'], new SearchTrailOutcome(5, 42, 12.5, 'database'));
+		$this->handler->logSearchTrail(['_search' => 'deferred'], 5, 42, 12.5, 'database');
 		$this->assertCount(1, ShutdownFunctionSpy::callbacks());
 
 		ShutdownFunctionSpy::runAll();
@@ -239,7 +238,7 @@ class SearchTrailDeferralTest extends TestCase {
 	public function testNoShutdownCallbackIsRegisteredWhenTrailsAreDisabled(): void {
 		$this->configureSettings(enabled: false);
 
-		$this->handler->logSearchTrail(['_search' => 'ignored'], new SearchTrailOutcome(1, 1, 1.0));
+		$this->handler->logSearchTrail(['_search' => 'ignored'], 1, 1, 1.0);
 
 		$this->assertSame([], ShutdownFunctionSpy::callbacks());
 	}//end testNoShutdownCallbackIsRegisteredWhenTrailsAreDisabled()
@@ -257,7 +256,7 @@ class SearchTrailDeferralTest extends TestCase {
 
 		$this->searchTrailService->expects($this->never())->method('createSearchTrail');
 
-		$this->handler->logSearchTrail(['_search' => 'ignored'], new SearchTrailOutcome(1, 1, 1.0));
+		$this->handler->logSearchTrail(['_search' => 'ignored'], 1, 1, 1.0);
 
 		$this->assertSame(0, $this->handler->flushSearchTrails());
 	}//end testDisabledTrailsBufferNothing()
@@ -280,7 +279,7 @@ class SearchTrailDeferralTest extends TestCase {
 			->method('warning')
 			->with($this->stringContains('Failed to record search trail'), $this->anything());
 
-		$this->handler->logSearchTrail(['_search' => 'lost'], new SearchTrailOutcome(1, 1, 1.0));
+		$this->handler->logSearchTrail(['_search' => 'lost'], 1, 1, 1.0);
 
 		$this->assertSame(0, $this->handler->flushSearchTrails());
 	}//end testFlushIsFailSoftPerEntry()

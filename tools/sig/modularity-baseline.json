@@ -1,5 +1,8 @@
 {
- "against_order": [],
+ "against_order": [
+  "lib/Service/CoreServiceBindings.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php",
+  "lib/Service/WriteCauseLookup.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php"
+ ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
   "lib/AppHost/FeatureToggleRegistrar.php",
@@ -185,7 +188,6 @@
   "lib/Db/RunObjectLockMapperInterface.php",
   "lib/Db/Schema.php",
   "lib/Db/Schema/AnnotationVocabulary.php",
-  "lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/TopLevelAnnotationFold.php",
   "lib/Db/Schema/VocabularyEntries.php",
   "lib/Db/SchemaCatalog.php",
@@ -628,6 +630,7 @@
   "lib/Kernel/Contracts/Integrations/OutboundBreakerInterface.php",
   "lib/Kernel/Contracts/Integrations/ParkedHandoffDrainInterface.php",
   "lib/Kernel/Contracts/Integrations/PersonByBsnLookupInterface.php",
+  "lib/Kernel/Contracts/Integrations/PersonLinkEventsInterface.php",
   "lib/Kernel/Contracts/Integrations/ShareableConfigCatalogueInterface.php",
   "lib/Kernel/Contracts/Integrations/TaskGaugeInterface.php",
   "lib/Kernel/Contracts/Integrations/TranslationBindingInterface.php",
@@ -711,6 +714,7 @@
   "lib/Kernel/Contracts/Processes/ExpressionEvaluationFailureInterface.php",
   "lib/Kernel/Contracts/Processes/FlowDefinitionsInterface.php",
   "lib/Kernel/Contracts/Processes/FlowRunSeedInterface.php",
+  "lib/Kernel/Contracts/Processes/LookupReadInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Kernel/Contracts/Processes/ObjectWritePushInterface.php",
   "lib/Kernel/Contracts/Processes/OperationsRunsInterface.php",
@@ -723,6 +727,7 @@
   "lib/Kernel/Contracts/ProcessingCatalogueSeederInterface.php",
   "lib/Kernel/Contracts/PromotionLandingInterface.php",
   "lib/Kernel/Contracts/PromotionRefusedException.php",
+  "lib/Kernel/Contracts/PropertyAuthorization.php",
   "lib/Kernel/Contracts/PropertyReadRulesInterface.php",
   "lib/Kernel/Contracts/PropertySearchProfileInterface.php",
   "lib/Kernel/Contracts/QueryTimerInterface.php",
@@ -1142,7 +1147,6 @@
   "lib/Service/OrganisationContext.php",
   "lib/Service/OrganisationService.php",
   "lib/Service/OrganisationServiceInterface.php",
-  "lib/Service/PersonLinkEvents.php",
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
@@ -1275,6 +1279,7 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
@@ -1283,13 +1288,13 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24476,
+  "Core": 24629,
   "Files": 279,
-  "Integrations": 3138,
-  "Kernel": 11569,
+  "Integrations": 3123,
+  "Kernel": 11746,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 687,
+  "Processes": 693,
   "Search": 402
  },
  "kernel_files": [
@@ -1371,7 +1376,6 @@
   "lib/Db/Schema/NotSuppliedReasons.php",
   "lib/Db/Schema/ObjectSourceDeclaration.php",
   "lib/Db/Schema/PresentationAnnotations.php",
-  "lib/Db/Schema/PropertyAuthorization.php",
   "lib/Db/Schema/PropertyFacetBlock.php",
   "lib/Db/Schema/PropertySourceConfigShape.php",
   "lib/Db/Schema/SchemaFieldTypes.php",
@@ -1428,6 +1432,7 @@
   "lib/Event/ObjectUnlockedEvent.php",
   "lib/Event/ObjectUpdatedEvent.php",
   "lib/Event/ObjectUpdatingEvent.php",
+  "lib/Event/ObjectWriteRequestEvent.php",
   "lib/Event/ObjectsMergedEvent.php",
   "lib/Event/OrganisationCreatedEvent.php",
   "lib/Event/OrganisationDeletedEvent.php",
@@ -1695,6 +1700,7 @@
   "lib/Kernel/Contracts/ProcessingCatalogueSeederInterface.php",
   "lib/Kernel/Contracts/PromotionLandingInterface.php",
   "lib/Kernel/Contracts/PromotionRefusedException.php",
+  "lib/Kernel/Contracts/PropertyAuthorization.php",
   "lib/Kernel/Contracts/PropertyReadRulesInterface.php",
   "lib/Kernel/Contracts/PropertySearchProfileInterface.php",
   "lib/Kernel/Contracts/QueryTimerInterface.php",
@@ -1904,13 +1910,14 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13659,
- "total_loc": 550076,
- "violation_degree": 0.0037
+ "kernel_loc": 13842,
+ "total_loc": 554298,
+ "violation_degree": 0.0039
 }

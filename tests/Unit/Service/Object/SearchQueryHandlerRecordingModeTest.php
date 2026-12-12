@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use Exception;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
-use OCA\OpenRegister\Service\Object\SearchTrailOutcome;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
@@ -114,8 +113,8 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 		);
 
 		$handler = $this->handler(settings: $service, logger: $logger, trails: $trails);
-		$handler->logSearchTrail(['_search' => 'a'], new SearchTrailOutcome(1, 1, 0.5));
-		$handler->logSearchTrail(['_search' => 'b'], new SearchTrailOutcome(2, 2, 0.5, 'async'));
+		$handler->logSearchTrail(['_search' => 'a'], 1, 1, 0.5);
+		$handler->logSearchTrail(['_search' => 'b'], 2, 2, 0.5, 'async');
 
 		$this->assertSame(1, $handler->flushSearchTrails());
 	}//end testAFailedTrailIsWarnedAboutAndNotCounted()

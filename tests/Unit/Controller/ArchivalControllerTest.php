@@ -767,4 +767,26 @@ class ArchivalControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 		$this->assertSame(0, $data['total']);
 	}
+
+	/**
+	 * The approve request's action, exclusions and reasons reach the approval choice; absent ones default.
+	 */
+	public function testApproveDestructionListPassesTheStatedChoiceAndDefaults(): void {
+		$this->setUpArchivist();
+
+		$object = new ObjectEntity();
+		$object->setObject(['status' => DestructionService::STATUS_IN_REVIEW]);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->request->method('getParams')->willReturn([]);
+
+		$this->destructionService->expects($this->once())->method('approvalChoice')
+			->with('approve_all', [], [])
+			->willReturn(new ApprovalChoice());
+		$this->destructionService->method('approveList')
+			->willReturn(['status' => DestructionService::STATUS_APPROVED]);
+
+		$response = $this->controller->approveDestructionList('dl-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
 }
