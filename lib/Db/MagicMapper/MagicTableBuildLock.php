@@ -69,33 +69,72 @@ final class MagicTableBuildLock {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function hold(string $table, callable $work): mixed {
-		// The prefix keeps two instances that share a database apart.
-		$name     = 'openregister_table_' . md5($this->sql->config->getSystemValueString('dbtableprefix', 'oc_') . $table);
-		$db       = $this->sql->db;
-		$provider = $db->getDatabaseProvider();
+		$provider = $this->sql->db->getDatabaseProvider();
 
 		if ($provider === IDBConnection::PLATFORM_POSTGRES) {
-			$db->executeQuery('SELECT pg_advisory_lock(hashtext(?))', [$name]);
-			try {
-				return $work();
-			} finally {
-				$db->executeQuery('SELECT pg_advisory_unlock(hashtext(?))', [$name]);
-			}
+			return $this->holdAdvisory(name: $this->lockName(table: $table), work: $work);
 		}
 
 		if ($provider === IDBConnection::PLATFORM_MYSQL || $provider === IDBConnection::PLATFORM_MARIADB) {
-			$got = $db->executeQuery('SELECT GET_LOCK(?, ?)', [$name, self::WAIT_SECONDS])->fetchOne();
-			if ((int)$got !== 1) {
-				throw new MagicTableBusyException('Another request is still building table ' . $table);
-			}
-
-			try {
-				return $work();
-			} finally {
-				$db->executeQuery('SELECT RELEASE_LOCK(?)', [$name]);
-			}
+			return $this->holdNamed(table: $table, work: $work);
 		}
 
 		return $work();
 	}//end hold()
+
+	/**
+	 * Run the work under a PostgreSQL advisory lock.
+	 *
+	 * @param string        $name The lock name.
+	 * @param callable(): T $work The build.
+	 *
+	 * @template T
+	 *
+	 * @return T What the work returns.
+	 */
+	private function holdAdvisory(string $name, callable $work): mixed {
+		$this->sql->db->executeQuery('SELECT pg_advisory_lock(hashtext(?))', [$name]);
+		try {
+			return $work();
+		} finally {
+			$this->sql->db->executeQuery('SELECT pg_advisory_unlock(hashtext(?))', [$name]);
+		}
+	}//end holdAdvisory()
+
+	/**
+	 * Run the work under a MySQL/MariaDB named lock, waiting at most WAIT_SECONDS.
+	 *
+	 * @param string        $table The table the lock is for.
+	 * @param callable(): T $work  The build.
+	 *
+	 * @template T
+	 *
+	 * @return T What the work returns.
+	 *
+	 * @throws MagicTableBusyException When the lock is not free within the wait.
+	 */
+	private function holdNamed(string $table, callable $work): mixed {
+		$name = $this->lockName(table: $table);
+		$got = $this->sql->db->executeQuery('SELECT GET_LOCK(?, ?)', [$name, self::WAIT_SECONDS])->fetchOne();
+		if ((int)$got !== 1) {
+			throw new MagicTableBusyException('Another request is still building table ' . $table);
+		}
+
+		try {
+			return $work();
+		} finally {
+			$this->sql->db->executeQuery('SELECT RELEASE_LOCK(?)', [$name]);
+		}
+	}//end holdNamed()
+
+	/**
+	 * The lock name for a table; the prefix keeps two instances that share a database apart.
+	 *
+	 * @param string $table The table name, without prefix.
+	 *
+	 * @return string The lock name.
+	 */
+	private function lockName(string $table): string {
+		return 'openregister_table_' . md5($this->sql->config->getSystemValueString('dbtableprefix', 'oc_') . $table);
+	}//end lockName()
 }//end class

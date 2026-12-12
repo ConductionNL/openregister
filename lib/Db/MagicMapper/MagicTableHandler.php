@@ -242,6 +242,19 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
 		}
 
+		return $this->createTable(target: $target);
+	}//end buildTable()
+
+	/**
+	 * Create the table, or use it when another process created it first.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 *
+	 * @return bool True when the table is ready to use.
+	 *
+	 * @throws Exception If table creation fails for another reason
+	 */
+	private function createTable(MagicTableTarget $target): bool {
 		try {
 			return $this->magicMapper->createTableForRegisterSchema(register: $target->register, schema: $target->schema);
 		} catch (Exception $e) {
@@ -254,7 +267,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			$this->forgetTableState(target: $target);
 			return $this->handleExistingTable(target: $target);
 		}//end try
-	}//end buildTable()
+	}//end createTable()
 
 	/**
 	 * Drop what this process remembers about the table, so the next check reads the database.

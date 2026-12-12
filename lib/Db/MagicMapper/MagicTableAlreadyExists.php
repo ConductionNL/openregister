@@ -51,10 +51,17 @@ final class MagicTableAlreadyExists {
 			return true;
 		}
 
-		if ($state !== '23505') {
-			return false;
-		}
+		return $state === '23505' && self::isPostgresTypeClash(failure: $failure) === true;
+	}//end isCause()
 
+	/**
+	 * Whether the chain names PostgreSQL's row type index, which a concurrent CREATE TABLE trips.
+	 *
+	 * @param Throwable $failure The failure.
+	 *
+	 * @return bool True when a cause names pg_type_typname_nsp_index.
+	 */
+	private static function isPostgresTypeClash(Throwable $failure): bool {
 		for ($cause = $failure; $cause !== null; $cause = $cause->getPrevious()) {
 			if (str_contains($cause->getMessage(), 'pg_type_typname_nsp_index') === true) {
 				return true;
@@ -62,5 +69,5 @@ final class MagicTableAlreadyExists {
 		}
 
 		return false;
-	}//end isCause()
+	}//end isPostgresTypeClash()
 }//end class

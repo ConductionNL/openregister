@@ -90,8 +90,19 @@ final class WriteFailureAnswer {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $exception]
 		);
 
+		return $this->failedSave(database: $database);
+	}//end respond()
+
+	/**
+	 * The answer to a save the database refused: 503 when retrying helps, 409 for a constraint, else 500.
+	 *
+	 * @param \Exception $database The database error in the failure's chain.
+	 *
+	 * @return JSONResponse The 503, 409 or 500.
+	 */
+	private function failedSave(\Exception $database): JSONResponse {
 		$state = DatabaseErrorChain::sqlState(failure: $database);
-		if (in_array($state, self::TRANSIENT_STATES, true) === true || self::inChain(failure: $database, class: RetryableException::class) === true) {
+		if (self::isTransient(database: $database, state: $state) === true) {
 			return $this->busy();
 		}
 
@@ -102,7 +113,19 @@ final class WriteFailureAnswer {
 		}
 
 		return new JSONResponse(data: ['error' => $constraint->getMessage()], statusCode: $status);
-	}//end respond()
+	}//end failedSave()
+
+	/**
+	 * Whether the failure succeeds when retried: a deadlock, lock wait, serialization failure or timeout.
+	 *
+	 * @param Throwable   $database The database error.
+	 * @param string|null $state    Its SQLSTATE.
+	 *
+	 * @return bool True when a retry can succeed.
+	 */
+	private static function isTransient(Throwable $database, ?string $state): bool {
+		return in_array($state, self::TRANSIENT_STATES, true) === true || self::inChain(failure: $database, class: RetryableException::class) === true;
+	}//end isTransient()
 
 	/**
 	 * The 503 of a failure that succeeds when retried.
