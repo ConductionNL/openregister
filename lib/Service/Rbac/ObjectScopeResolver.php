@@ -61,12 +61,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\UnconditionalAdmissionInterface;
 use OCP\IGroupManager;
 
 /**
  * Resolves the effective object scope and emits the matching SQL predicate.
  */
-class ObjectScopeResolver implements ObjectScopeResolverInterface {
+class ObjectScopeResolver implements ObjectScopeResolverInterface, UnconditionalAdmissionInterface {
 
 	/**
 	 * The administrator group that bypasses every RBAC decision.
