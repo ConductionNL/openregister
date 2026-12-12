@@ -45,15 +45,36 @@ def urlof(req):
     u=req.get('url')
     if isinstance(u,dict): u=u.get('raw') or '/'+'/'.join(u.get('path',[]))
     return u or ''
+# Route files are committed on the state branch (cov/routes/<app>.routes.json) so they cannot be lost again
+# (the 10 Dec ones lived in an untracked out/ folder). Missing, or REGEN_ROUTES=1 / --regen-routes: regenerate
+# from the clone (routes2.php for appinfo/routes.php, plus #[ApiRoute]/#[FrontpageRoute] attribute routes),
+# deduplicated on (verb, url with /api/v1 folded into /api), first declaration wins (router order) and keeps its declared url.
+ROUTES_DIR=os.environ.get('COV_ROUTES_DIR') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','routes'))
+REGEN='--regen-routes' in sys.argv or os.environ.get('REGEN_ROUTES')=='1'
+def gen_routes(d):
+    raw=[]
+    if os.path.exists(d+'/appinfo/routes.php'):
+        p=subprocess.run(['php',os.path.join(os.path.dirname(os.path.abspath(__file__)),'routes2.php'),d],capture_output=True,text=True,
+            env=dict(os.environ,OR_DIR=os.environ.get('OR_DIR',ROOT+'/openregister')))
+        if p.returncode!=0: raise SystemExit('routes2.php failed for %s: %s'%(d,p.stderr[-500:]))
+        raw=json.loads(p.stdout)
+    raw+=attr_routes(d)
+    routes=[]; seen=set()
+    for x in raw:
+        u=re.sub(r'/api/v1(/|$)',r'/api\1',x['url']).rstrip('/') or '/'
+        if (x['verb'].upper(),u) in seen: continue
+        # keep the declared url: a route declared only as /api/v1/X is not served as /api/X, so folding it
+        # would make a request to /api/v1/X miss it (or hit a catch-all instead)
+        seen.add((x['verb'].upper(),u)); x['url']=x['url'].rstrip('/') or '/'; routes.append(x)
+    return routes
+def load_routes(d,app):
+    rj=os.path.join(ROUTES_DIR,'%s.routes.json'%app)
+    if os.path.exists(rj) and not REGEN: return json.load(open(rj))
+    routes=gen_routes(d); os.makedirs(ROUTES_DIR,exist_ok=True)
+    json.dump(routes,open(rj,'w'),indent=0,sort_keys=True); open(rj,'a').write('\n')
+    return routes
 def newman(d,id_,app):
-    rj=ROOT+'/out/%s.routes.json'%app
-    if os.path.exists(rj): routes=json.load(open(rj))
-    else:
-        routes=[]; seen=set()
-        for x in attr_routes(d):
-            u=re.sub(r'/api/v1(/|$)',r'/api\1',x['url']).rstrip('/') or '/'
-            if (x['verb'],u) in seen: continue
-            seen.add((x['verb'],u)); x['url']=u; routes.append(x)
+    routes=load_routes(d,app)
     def rx(r):
         req=r.get('req') or {}
         if isinstance(req,list): req={}
@@ -115,7 +136,7 @@ def newman(d,id_,app):
       'api_routes_hit_ci_run_collection':len([r for r in api if k(r) in hit_ci]),'all_routes_hit_any':len([r for r in routes if k(r) in hit_any]),
       'requests':dict(reqs),'newman_enabled':rep.get('newman_enabled'),'collection_path':cpath,'collections':ncoll,'collections_run_in_ci':nci,
       'requests_in_ci_run_collections':nreq_ci,'scaffold_only_collections':scaffold,'top_uncovered_api_controllers':[[a,b] for a,b in miss.most_common(6)],
-      '_miss_all':[[a,b] for a,b in miss.most_common()]}
+      '_miss_all':[[a,b] for a,b in miss.most_common()],'_miss_routes':sorted(r['verb']+' '+r['url']+' '+r['name'] for r in api if k(r) not in hit_ci)}
 def playwright(d,app):
     p=subprocess.run([sys.executable,L+'/check_e2e_coverage.py',d,'--mode','report'],capture_output=True,text=True)
     j=json.loads(p.stdout); t=j['totals']
@@ -127,7 +148,8 @@ def playwright(d,app):
       '_uncov_specs':[[a,b] for a,b in specs.most_common()],'_thin_specs':[[a,b] for a,b in thin.most_common()]}
 if __name__=='__main__':
     res=[]
-    for a in (sys.argv[1:] or APPS):
+    os.makedirs(ROOT+'/out',exist_ok=True)
+    for a in ([x for x in sys.argv[1:] if not x.startswith('--')] or APPS):
         d=ROOT+'/'+a; id_=appid(d)
         sha=subprocess.run(['git','-C',d,'rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()
         res.append({'app':a,'id':id_,'phpunit':phpunit(d),'newman':newman(d,id_,a),'playwright':playwright(d,a),'branch':BR.get(a,'development'),'sha':sha})

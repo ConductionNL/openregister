@@ -1,0 +1,410 @@
+[
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "publicBoard#show",
+"req": {
+"anchor": "[A-Za-z0-9]+"
+},
+"url": "/public/{anchor}",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "settings#updateUser",
+"req": {},
+"url": "/api/settings/user",
+"verb": "POST"
+},
+{
+"name": "mailIntake#test",
+"req": {},
+"url": "/api/settings/mail-intake/test",
+"verb": "POST"
+},
+{
+"name": "retentionSettings#index",
+"req": {},
+"url": "/api/settings/retention",
+"verb": "GET"
+},
+{
+"name": "retentionSettings#update",
+"req": {},
+"url": "/api/settings/retention",
+"verb": "PUT"
+},
+{
+"name": "project#checkCreatePolicy",
+"req": {},
+"url": "/api/projects/check-create-policy",
+"verb": "GET"
+},
+{
+"name": "project#keyAvailable",
+"req": {},
+"url": "/api/projects/key-available",
+"verb": "GET"
+},
+{
+"name": "project#create",
+"req": {},
+"url": "/api/projects",
+"verb": "POST"
+},
+{
+"name": "project#leaveProject",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/leave",
+"verb": "POST"
+},
+{
+"name": "projectAction#deleteProject",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}",
+"verb": "DELETE"
+},
+{
+"name": "projectAction#shipRelease",
+"req": {
+"releaseId": "[^/]+"
+},
+"url": "/api/releases/{releaseId}/ship",
+"verb": "POST"
+},
+{
+"name": "projectAction#deleteTaskTree",
+"req": {
+"taskId": "[^/]+"
+},
+"url": "/api/tasks/{taskId}",
+"verb": "DELETE"
+},
+{
+"name": "projectAction#movePhase",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/phases/move",
+"verb": "POST"
+},
+{
+"name": "projectAction#schedule",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/schedule",
+"verb": "POST"
+},
+{
+"name": "projectAction#addAction",
+"req": {
+"entryId": "[^/]+"
+},
+"url": "/api/log-entries/{entryId}/actions",
+"verb": "POST"
+},
+{
+"name": "boardOrder#orderTasks",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/tasks/order",
+"verb": "POST"
+},
+{
+"name": "boardOrder#orderColumns",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/columns/order",
+"verb": "POST"
+},
+{
+"name": "boardOrder#removeColumn",
+"req": {
+"columnId": "[^/]+"
+},
+"url": "/api/columns/{columnId}/remove",
+"verb": "POST"
+},
+{
+"name": "projectAction#duplicateTask",
+"req": {
+"taskId": "[^/]+"
+},
+"url": "/api/tasks/{taskId}/duplicate",
+"verb": "POST"
+},
+{
+"name": "label#index",
+"req": {},
+"url": "/api/labels",
+"verb": "GET"
+},
+{
+"name": "label#destroy",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/labels/{id}",
+"verb": "DELETE"
+},
+{
+"name": "dependency#create",
+"req": {},
+"url": "/api/dependencies",
+"verb": "POST"
+},
+{
+"name": "dependency#destroy",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/dependencies/{id}",
+"verb": "DELETE"
+},
+{
+"name": "projectImport#preview",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/import/msproject/preview",
+"verb": "POST"
+},
+{
+"name": "projectImport#import",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/import/msproject",
+"verb": "POST"
+},
+{
+"name": "boardImport#tools",
+"req": {},
+"url": "/api/import/boards",
+"verb": "GET"
+},
+{
+"name": "boardImport#import",
+"req": {
+"tool": "[a-z0-9-]+"
+},
+"url": "/api/import/boards/{tool}",
+"verb": "POST"
+},
+{
+"name": "projectCopy#copy",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/copy",
+"verb": "POST"
+},
+{
+"name": "projectExport#create",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/projects/{id}/export",
+"verb": "POST"
+},
+{
+"name": "caseHandover#status",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/case-handover",
+"verb": "GET"
+},
+{
+"name": "caseHandover#handOver",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/case-handover",
+"verb": "POST"
+},
+{
+"name": "timeline#forProject",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/timeline",
+"verb": "GET"
+},
+{
+"name": "timeline#forProjects",
+"req": {},
+"url": "/api/timeline",
+"verb": "GET"
+},
+{
+"name": "flow#forProject",
+"req": {
+"projectId": "[^/]+"
+},
+"url": "/api/projects/{projectId}/flow",
+"verb": "GET"
+},
+{
+"name": "flow#forPortfolio",
+"req": {
+"portfolioId": "[^/]+"
+},
+"url": "/api/portfolios/{portfolioId}/flow",
+"verb": "GET"
+},
+{
+"name": "timetable#sessions",
+"req": {},
+"url": "/api/timetable/sessions",
+"verb": "GET"
+},
+{
+"name": "timetable#upsert",
+"req": {},
+"url": "/api/timetable/sessions/upsert",
+"verb": "POST"
+},
+{
+"name": "timetable#publish",
+"req": {},
+"url": "/api/timetable/sessions/publish",
+"verb": "POST"
+},
+{
+"name": "timetableInput#upload",
+"req": {},
+"url": "/api/timetable/input/upload",
+"verb": "POST"
+},
+{
+"name": "timetableScenario#generate",
+"req": {},
+"url": "/api/timetable/scenarios/{id}/generate",
+"verb": "POST"
+},
+{
+"name": "timetableScenario#importCurrent",
+"req": {},
+"url": "/api/timetable/scenarios/{id}/import",
+"verb": "POST"
+},
+{
+"name": "timetableScenario#publishDrafts",
+"req": {},
+"url": "/api/timetable/scenarios/{id}/publish-drafts",
+"verb": "POST"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

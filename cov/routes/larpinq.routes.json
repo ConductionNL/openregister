@@ -1,0 +1,378 @@
+[
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "portalCharacter#create",
+"req": {},
+"url": "/api/portal/characters",
+"verb": "POST"
+},
+{
+"name": "characters#downloadPdf",
+"req": {},
+"url": "/characters/{id}/download/{template}",
+"verb": "GET"
+},
+{
+"name": "characters#pdfTemplates",
+"req": {},
+"url": "/api/pdf/templates",
+"verb": "GET"
+},
+{
+"name": "events#downloadRunsheet",
+"req": {},
+"url": "/events/{id}/runsheet/{template}",
+"verb": "GET"
+},
+{
+"name": "events#runsheetAccess",
+"req": {},
+"url": "/api/events/runsheet-access",
+"verb": "GET"
+},
+{
+"name": "events#roster",
+"req": {},
+"url": "/api/events/{id}/roster",
+"verb": "GET"
+},
+{
+"name": "events#recordAttendance",
+"req": {},
+"url": "/api/events/{id}/attendance",
+"verb": "POST"
+},
+{
+"name": "casting#proposal",
+"req": {},
+"url": "/api/events/{id}/casting/proposal",
+"verb": "GET"
+},
+{
+"name": "casting#confirm",
+"req": {},
+"url": "/api/events/{id}/casting/confirm",
+"verb": "POST"
+},
+{
+"name": "events#checkinByCode",
+"req": {},
+"url": "/api/events/{id}/checkin-code",
+"verb": "POST"
+},
+{
+"name": "eventMessages#preview",
+"req": {},
+"url": "/api/events/{id}/messages/preview",
+"verb": "GET"
+},
+{
+"name": "eventMessages#create",
+"req": {},
+"url": "/api/events/{id}/messages",
+"verb": "POST"
+},
+{
+"name": "eventMessages#send",
+"req": {},
+"url": "/api/events/{id}/messages/{messageId}/send",
+"verb": "POST"
+},
+{
+"name": "xpAwards#access",
+"req": {},
+"url": "/api/xp-awards/access",
+"verb": "GET"
+},
+{
+"name": "xpAwards#roster",
+"req": {},
+"url": "/api/events/{id}/xp-award-roster",
+"verb": "GET"
+},
+{
+"name": "xpAwards#award",
+"req": {},
+"url": "/api/events/{id}/xp-awards",
+"verb": "POST"
+},
+{
+"name": "characters#gameMasterAccess",
+"req": {},
+"url": "/api/characters/game-master-access",
+"verb": "GET"
+},
+{
+"name": "eventFeedback#summary",
+"req": {},
+"url": "/api/events/{id}/feedback",
+"verb": "GET"
+},
+{
+"name": "characters#requirementReport",
+"req": {},
+"url": "/api/characters/{id}/requirement-report",
+"verb": "GET"
+},
+{
+"name": "characterPurchases#buy",
+"req": {},
+"url": "/api/characters/{id}/purchases",
+"verb": "POST"
+},
+{
+"name": "characterResubmission#resubmit",
+"req": {},
+"url": "/api/characters/{id}/resubmit",
+"verb": "POST"
+},
+{
+"name": "characterStats#show",
+"req": {},
+"url": "/api/characters/{id}/stats",
+"verb": "GET"
+},
+{
+"name": "playerAttendance#index",
+"req": {},
+"url": "/api/players/{id}/attendance",
+"verb": "GET"
+},
+{
+"name": "registrationChoices#offer",
+"req": {},
+"url": "/api/registrations/{id}/offer",
+"verb": "GET"
+},
+{
+"name": "registrationChoices#counts",
+"req": {},
+"url": "/api/events/{id}/choices",
+"verb": "GET"
+},
+{
+"name": "registrationPayments#access",
+"req": {},
+"url": "/api/payments/access",
+"verb": "GET"
+},
+{
+"name": "registrationPayments#request",
+"req": {},
+"url": "/api/registrations/{id}/payment-request",
+"verb": "POST"
+},
+{
+"name": "registrationChanges#changes",
+"req": {},
+"url": "/api/registrations/{id}/changes",
+"verb": "GET"
+},
+{
+"name": "registrationChanges#cancel",
+"req": {},
+"url": "/api/registrations/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "registrationChanges#addParticipant",
+"req": {},
+"url": "/api/registrations/{id}/participants",
+"verb": "POST"
+},
+{
+"name": "registrationChanges#offerTransfer",
+"req": {},
+"url": "/api/registrations/{id}/transfer",
+"verb": "POST"
+},
+{
+"name": "registrationChanges#acceptTransfer",
+"req": {},
+"url": "/api/registrations/{id}/transfer/accept",
+"verb": "POST"
+},
+{
+"name": "registrationChanges#withdrawTransfer",
+"req": {},
+"url": "/api/registrations/{id}/transfer/withdraw",
+"verb": "POST"
+},
+{
+"name": "characterBuilds#access",
+"req": {},
+"url": "/api/builds/apply-access",
+"verb": "GET"
+},
+{
+"name": "characterBuilds#report",
+"req": {},
+"url": "/api/builds/{id}/report",
+"verb": "GET"
+},
+{
+"name": "worlds#access",
+"req": {},
+"url": "/api/worlds/copy-access",
+"verb": "GET"
+},
+{
+"name": "worlds#preview",
+"req": {},
+"url": "/api/worlds/{id}/copy",
+"verb": "GET"
+},
+{
+"name": "worlds#copy",
+"req": {},
+"url": "/api/worlds/{id}/copy",
+"verb": "POST"
+},
+{
+"name": "staffInvites#create",
+"req": {},
+"url": "/api/staff-invites",
+"verb": "POST"
+},
+{
+"name": "staffInvites#inspect",
+"req": {},
+"url": "/api/staff-invites/inspect",
+"verb": "POST"
+},
+{
+"name": "staffInvites#redeem",
+"req": {},
+"url": "/api/staff-invites/redeem",
+"verb": "POST"
+},
+{
+"name": "staffInvites#revoke",
+"req": {},
+"url": "/api/staff-invites/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "staffInvites#team",
+"req": {},
+"url": "/api/staff",
+"verb": "GET"
+},
+{
+"name": "staffInvites#removeMember",
+"req": {},
+"url": "/api/staff/{role}/members/{uid}",
+"verb": "DELETE"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#reimport",
+"req": {},
+"url": "/api/settings/reimport",
+"verb": "POST"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "setup#runAction",
+"req": {},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

@@ -1,0 +1,790 @@
+[
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#action",
+"req": {},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "catalog#tokenSets",
+"req": {},
+"url": "/api/token-sets",
+"verb": "GET"
+},
+{
+"name": "catalog#deprecations",
+"req": {},
+"url": "/api/token-deprecations",
+"verb": "GET"
+},
+{
+"name": "assistantMark#show",
+"req": {},
+"url": "/api/assistant-mark",
+"verb": "GET"
+},
+{
+"name": "documentStyle#show",
+"req": {},
+"url": "/api/document-style",
+"verb": "GET"
+},
+{
+"name": "darkLogo#asset",
+"req": {},
+"url": "/api/dark-logo",
+"verb": "GET"
+},
+{
+"name": "documentStyle#asset",
+"req": {},
+"url": "/api/document-style/{kind}",
+"verb": "GET"
+},
+{
+"name": "appBrand#logo",
+"req": {},
+"url": "/api/app-brands/{appId}/logo/{size}",
+"verb": "GET"
+},
+{
+"name": "workspaceIcon#show",
+"req": {},
+"url": "/api/workspace-icons/{kind}",
+"verb": "GET"
+},
+{
+"name": "tokenReference#show",
+"req": {},
+"url": "/api/token-sets/{id}/reference",
+"verb": "GET"
+},
+{
+"name": "contrast#evaluate",
+"req": {},
+"url": "/api/contrast/evaluate",
+"verb": "POST"
+},
+{
+"name": "shellToken#show",
+"req": {},
+"url": "/api/shell-tokens",
+"verb": "GET"
+},
+{
+"name": "settings#getAvailableTokenSets",
+"req": {},
+"url": "/settings/tokensets",
+"verb": "GET"
+},
+{
+"name": "settings#setTokenSet",
+"req": {},
+"url": "/settings/tokenset",
+"verb": "POST"
+},
+{
+"name": "settings#setCoreThemingFollows",
+"req": {},
+"url": "/settings/core-theming-follows",
+"verb": "POST"
+},
+{
+"name": "settings#applyCoreTheming",
+"req": {},
+"url": "/settings/core-theming-apply",
+"verb": "POST"
+},
+{
+"name": "scheduledSwitch#index",
+"req": {},
+"url": "/settings/scheduled-switches",
+"verb": "GET"
+},
+{
+"name": "scheduledSwitch#create",
+"req": {},
+"url": "/settings/scheduled-switches",
+"verb": "POST"
+},
+{
+"name": "scheduledSwitch#cancel",
+"req": {},
+"url": "/settings/scheduled-switches/{id}",
+"verb": "DELETE"
+},
+{
+"name": "settings#setSloganSetting",
+"req": {},
+"url": "/settings/slogan",
+"verb": "POST"
+},
+{
+"name": "layout#save",
+"req": {},
+"url": "/settings/layout",
+"verb": "POST"
+},
+{
+"name": "settings#setPrimaryDrivesComponentsSetting",
+"req": {},
+"url": "/settings/primary-drives-components",
+"verb": "POST"
+},
+{
+"name": "settings#setSaveConfirmSettings",
+"req": {},
+"url": "/settings/save-confirmations",
+"verb": "POST"
+},
+{
+"name": "settings#getThemingValues",
+"req": {},
+"url": "/settings/theming",
+"verb": "GET"
+},
+{
+"name": "settings#updateThemingValues",
+"req": {},
+"url": "/settings/theming",
+"verb": "POST"
+},
+{
+"name": "settings#getAppTheming",
+"req": {},
+"url": "/settings/app-theming",
+"verb": "GET"
+},
+{
+"name": "settings#setAppTheming",
+"req": {},
+"url": "/settings/app-theming",
+"verb": "POST"
+},
+{
+"name": "appBrand#index",
+"req": {},
+"url": "/settings/app-brands",
+"verb": "GET"
+},
+{
+"name": "appBrand#save",
+"req": {},
+"url": "/settings/app-brands/{appId}",
+"verb": "POST"
+},
+{
+"name": "appBrand#remove",
+"req": {},
+"url": "/settings/app-brands/{appId}",
+"verb": "DELETE"
+},
+{
+"name": "appBrand#uploadLogo",
+"req": {},
+"url": "/settings/app-brands/{appId}/logo/{size}",
+"verb": "POST"
+},
+{
+"name": "appMenuOrder#save",
+"req": {},
+"url": "/app-menu/order",
+"verb": "POST"
+},
+{
+"name": "appMenuPins#save",
+"req": {},
+"url": "/app-menu/pins",
+"verb": "POST"
+},
+{
+"name": "appMenuSettings#show",
+"req": {},
+"url": "/app-menu/settings",
+"verb": "GET"
+},
+{
+"name": "appMenuSettings#save",
+"req": {},
+"url": "/app-menu/settings",
+"verb": "POST"
+},
+{
+"name": "appMenuSettings#reset",
+"req": {},
+"url": "/app-menu/settings",
+"verb": "DELETE"
+},
+{
+"name": "appMenuSettings#saveDefaults",
+"req": {},
+"url": "/app-menu/defaults",
+"verb": "POST"
+},
+{
+"name": "appMenuSettings#resetDefaults",
+"req": {},
+"url": "/app-menu/defaults",
+"verb": "DELETE"
+},
+{
+"name": "appMenuSettings#uploadIcon",
+"req": {},
+"url": "/app-menu/icons",
+"verb": "POST"
+},
+{
+"name": "appMenuSettings#icon",
+"req": {},
+"url": "/app-menu/icons/{id}",
+"verb": "GET"
+},
+{
+"name": "preferences#show",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#update",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "workspaceIcon#index",
+"req": {},
+"url": "/settings/workspace-icons",
+"verb": "GET"
+},
+{
+"name": "workspaceIcon#upload",
+"req": {},
+"url": "/settings/workspace-icons/{kind}",
+"verb": "POST"
+},
+{
+"name": "workspaceIcon#remove",
+"req": {},
+"url": "/settings/workspace-icons/{kind}",
+"verb": "DELETE"
+},
+{
+"name": "settings#getUpstreamFreshness",
+"req": {},
+"url": "/settings/upstream-freshness",
+"verb": "GET"
+},
+{
+"name": "settings#setUpstreamFreshness",
+"req": {},
+"url": "/settings/upstream-freshness",
+"verb": "POST"
+},
+{
+"name": "settings#dismissUpstreamNotice",
+"req": {},
+"url": "/settings/upstream-freshness/dismiss",
+"verb": "POST"
+},
+{
+"name": "gallery#index",
+"req": {},
+"url": "/settings/gallery",
+"verb": "GET"
+},
+{
+"name": "gallery#setEnabled",
+"req": {},
+"url": "/settings/gallery",
+"verb": "POST"
+},
+{
+"name": "gallery#install",
+"req": {},
+"url": "/settings/gallery/{id}/install",
+"verb": "POST"
+},
+{
+"name": "ownComponent#list",
+"req": {},
+"url": "/settings/playground/components",
+"verb": "GET"
+},
+{
+"name": "ownComponent#save",
+"req": {},
+"url": "/settings/playground/components",
+"verb": "POST"
+},
+{
+"name": "ownComponent#delete",
+"req": {},
+"url": "/settings/playground/components/{slug}",
+"verb": "DELETE"
+},
+{
+"name": "ownToken#list",
+"req": {},
+"url": "/settings/tokens/own",
+"verb": "GET"
+},
+{
+"name": "ownToken#create",
+"req": {},
+"url": "/settings/tokens/own",
+"verb": "POST"
+},
+{
+"name": "ownToken#update",
+"req": {},
+"url": "/settings/tokens/own/{name}",
+"verb": "PUT"
+},
+{
+"name": "ownToken#delete",
+"req": {},
+"url": "/settings/tokens/own/{name}",
+"verb": "DELETE"
+},
+{
+"name": "tokenDeprecation#list",
+"req": {},
+"url": "/settings/tokens/deprecations",
+"verb": "GET"
+},
+{
+"name": "tokenDeprecation#save",
+"req": {},
+"url": "/settings/tokens/deprecations",
+"verb": "POST"
+},
+{
+"name": "tokenDeprecation#adopt",
+"req": {},
+"url": "/settings/tokens/deprecations/adopt",
+"verb": "POST"
+},
+{
+"name": "tokenDeprecation#delete",
+"req": {},
+"url": "/settings/tokens/deprecations/{token}",
+"verb": "DELETE"
+},
+{
+"name": "overrides#getOverrides",
+"req": {},
+"url": "/settings/overrides",
+"verb": "GET"
+},
+{
+"name": "overrides#setOverrides",
+"req": {},
+"url": "/settings/overrides",
+"verb": "POST"
+},
+{
+"name": "customCss#getCustomCss",
+"req": {},
+"url": "/settings/custom-css",
+"verb": "GET"
+},
+{
+"name": "customCss#setCustomCss",
+"req": {},
+"url": "/settings/custom-css",
+"verb": "POST"
+},
+{
+"name": "overrides#exportOverrides",
+"req": {},
+"url": "/settings/overrides/export",
+"verb": "GET"
+},
+{
+"name": "overrides#importOverrides",
+"req": {},
+"url": "/settings/overrides/import",
+"verb": "POST"
+},
+{
+"name": "settings#getTokenSetPreview",
+"req": {},
+"url": "/settings/tokenset-preview/{tokenSetId}",
+"verb": "GET"
+},
+{
+"name": "layer#getStylesheets",
+"req": {},
+"url": "/settings/tokenset-stylesheets/{tokenSetId}",
+"verb": "GET"
+},
+{
+"name": "customTokenSet#upload",
+"req": {},
+"url": "/settings/tokensets/upload",
+"verb": "POST"
+},
+{
+"name": "brandForm#inputs",
+"req": {},
+"url": "/settings/tokensets/from-colours",
+"verb": "GET"
+},
+{
+"name": "brandForm#create",
+"req": {},
+"url": "/settings/tokensets/from-colours",
+"verb": "POST"
+},
+{
+"name": "customTokenSet#list",
+"req": {},
+"url": "/settings/tokensets/custom",
+"verb": "GET"
+},
+{
+"name": "tokenSource#list",
+"req": {},
+"url": "/settings/tokensets/sources",
+"verb": "GET"
+},
+{
+"name": "tokenSource#update",
+"req": {},
+"url": "/settings/tokensets/sources/{sourceId}",
+"verb": "POST"
+},
+{
+"name": "dtcgExport#export",
+"req": {},
+"url": "/settings/tokensets/{id}/dtcg",
+"verb": "GET"
+},
+{
+"name": "loginGrid#show",
+"req": {},
+"url": "/settings/login-grid/{id}",
+"verb": "GET"
+},
+{
+"name": "loginGrid#update",
+"req": {},
+"url": "/settings/login-grid/{id}",
+"verb": "PUT"
+},
+{
+"name": "loginGrid#destroy",
+"req": {},
+"url": "/settings/login-grid/{id}",
+"verb": "DELETE"
+},
+{
+"name": "tokenSetLicence#index",
+"req": {},
+"url": "/settings/tokensets/licences",
+"verb": "GET"
+},
+{
+"name": "tokenSetLicence#show",
+"req": {},
+"url": "/settings/tokensets/{id}/licence",
+"verb": "GET"
+},
+{
+"name": "tokenSetLicence#confirm",
+"req": {},
+"url": "/settings/tokensets/{id}/licence/confirmation",
+"verb": "POST"
+},
+{
+"name": "tokenSetLicence#withdraw",
+"req": {},
+"url": "/settings/tokensets/{id}/licence/confirmation",
+"verb": "DELETE"
+},
+{
+"name": "openProjectSetFile#export",
+"req": {},
+"url": "/settings/tokensets/{id}/set-file",
+"verb": "GET"
+},
+{
+"name": "customTokenSet#export",
+"req": {},
+"url": "/settings/tokensets/custom/{id}/export",
+"verb": "GET"
+},
+{
+"name": "customTokenSet#delete",
+"req": {},
+"url": "/settings/tokensets/custom/{id}",
+"verb": "DELETE"
+},
+{
+"name": "settings#complianceReport",
+"req": {},
+"url": "/settings/compliance-report",
+"verb": "GET"
+},
+{
+"name": "font#upload",
+"req": {},
+"url": "/settings/fonts/upload",
+"verb": "POST"
+},
+{
+"name": "font#list",
+"req": {},
+"url": "/settings/fonts",
+"verb": "GET"
+},
+{
+"name": "font#library",
+"req": {},
+"url": "/settings/fonts/library",
+"verb": "GET"
+},
+{
+"name": "font#assignLibrary",
+"req": {},
+"url": "/settings/fonts/library",
+"verb": "POST"
+},
+{
+"name": "font#unassignLibrary",
+"req": {},
+"url": "/settings/fonts/library/{role}",
+"verb": "DELETE"
+},
+{
+"name": "font#delete",
+"req": {},
+"url": "/settings/fonts/{id}",
+"verb": "DELETE"
+},
+{
+"name": "font#serve",
+"req": {},
+"url": "/fonts/{id}.woff2",
+"verb": "GET"
+},
+{
+"name": "font#css",
+"req": {},
+"url": "/fonts/css",
+"verb": "GET"
+},
+{
+"name": "icon#show",
+"req": {},
+"url": "/icons/{name}",
+"verb": "GET"
+},
+{
+"name": "runtimeFile#serve",
+"req": {
+"name": ".+"
+},
+"url": "/runtime/{name}",
+"verb": "GET"
+},
+{
+"name": "audit#list",
+"req": {},
+"url": "/settings/audit",
+"verb": "GET"
+},
+{
+"name": "audit#export",
+"req": {},
+"url": "/settings/audit/export",
+"verb": "GET"
+},
+{
+"name": "audit#versions",
+"req": {},
+"url": "/settings/versions",
+"verb": "GET"
+},
+{
+"name": "audit#previewVersion",
+"req": {},
+"url": "/settings/versions/{id}/preview",
+"verb": "POST"
+},
+{
+"name": "audit#restoreVersion",
+"req": {},
+"url": "/settings/versions/{id}/restore",
+"verb": "POST"
+},
+{
+"name": "settings#getEmailTheming",
+"req": {},
+"url": "/settings/email-theming",
+"verb": "GET"
+},
+{
+"name": "settings#setEmailTheming",
+"req": {},
+"url": "/settings/email-theming",
+"verb": "POST"
+},
+{
+"name": "settings#getDarkVariants",
+"req": {},
+"url": "/settings/dark-variants",
+"verb": "GET"
+},
+{
+"name": "settings#setDarkVariants",
+"req": {},
+"url": "/settings/dark-variants",
+"verb": "POST"
+},
+{
+"name": "settings#getMarianneEnabled",
+"req": {},
+"url": "/settings/marianne",
+"verb": "GET"
+},
+{
+"name": "settings#setMarianneEnabled",
+"req": {},
+"url": "/settings/marianne",
+"verb": "POST"
+},
+{
+"name": "configBundle#export",
+"req": {},
+"url": "/settings/config/export",
+"verb": "GET"
+},
+{
+"name": "configBundle#import",
+"req": {},
+"url": "/settings/config/import",
+"verb": "POST"
+},
+{
+"name": "configSource#status",
+"req": {},
+"url": "/settings/config-source",
+"verb": "GET"
+},
+{
+"name": "preview#start",
+"req": {},
+"url": "/settings/preview",
+"verb": "POST"
+},
+{
+"name": "preview#discard",
+"req": {},
+"url": "/settings/preview",
+"verb": "DELETE"
+},
+{
+"name": "preview#publish",
+"req": {},
+"url": "/settings/preview/publish",
+"verb": "POST"
+},
+{
+"name": "settings#getGroupTheming",
+"req": {},
+"url": "/settings/group-theming",
+"verb": "GET"
+},
+{
+"name": "settings#setGroupTheming",
+"req": {},
+"url": "/settings/group-theming",
+"verb": "POST"
+},
+{
+"name": "assistantMark#settings",
+"req": {},
+"url": "/settings/assistant-mark",
+"verb": "GET"
+},
+{
+"name": "assistantMark#save",
+"req": {},
+"url": "/settings/assistant-mark",
+"verb": "POST"
+},
+{
+"name": "myGroups#index",
+"req": {},
+"url": "/api/my-groups/house-style",
+"verb": "GET"
+},
+{
+"name": "myGroups#update",
+"req": {},
+"url": "/api/my-groups/{group}/house-style",
+"verb": "POST"
+},
+{
+"name": "documentStyle#settings",
+"req": {},
+"url": "/settings/document-style",
+"verb": "GET"
+},
+{
+"name": "documentStyle#saveFooter",
+"req": {},
+"url": "/settings/document-style",
+"verb": "POST"
+},
+{
+"name": "documentStyle#upload",
+"req": {},
+"url": "/settings/document-style/{kind}",
+"verb": "POST"
+},
+{
+"name": "documentStyle#remove",
+"req": {},
+"url": "/settings/document-style/{kind}",
+"verb": "DELETE"
+},
+{
+"name": "darkLogo#save",
+"req": {},
+"url": "/settings/dark-logo",
+"verb": "POST"
+},
+{
+"name": "darkLogo#upload",
+"req": {},
+"url": "/settings/dark-logo/file",
+"verb": "POST"
+}
+]

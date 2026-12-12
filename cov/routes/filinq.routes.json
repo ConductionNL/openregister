@@ -1,0 +1,2186 @@
+[
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#integrityScanLast",
+"req": {},
+"url": "/api/settings/integrity-scan",
+"verb": "GET"
+},
+{
+"name": "settings#integrityScanStart",
+"req": {},
+"url": "/api/settings/integrity-scan",
+"verb": "POST"
+},
+{
+"name": "consent#index",
+"req": {},
+"url": "/api/consents",
+"verb": "GET"
+},
+{
+"name": "consent#create",
+"req": {},
+"url": "/api/consents",
+"verb": "POST"
+},
+{
+"name": "consent#show",
+"req": {},
+"url": "/api/consents/{id}",
+"verb": "GET"
+},
+{
+"name": "consent#update",
+"req": {},
+"url": "/api/consents/{id}",
+"verb": "PUT"
+},
+{
+"name": "consent#byDocument",
+"req": {},
+"url": "/api/consents/document/{documentId}",
+"verb": "GET"
+},
+{
+"name": "metadata#enrich",
+"req": {},
+"url": "/api/metadata/enrich",
+"verb": "POST"
+},
+{
+"name": "validation#validate",
+"req": {},
+"url": "/api/validation/validate",
+"verb": "POST"
+},
+{
+"name": "conformance#status",
+"req": {},
+"url": "/api/validation/conformance-status",
+"verb": "GET"
+},
+{
+"name": "conformance#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/validation/conformance/{fileId}",
+"verb": "GET"
+},
+{
+"name": "conformance#check",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/validation/conformance/{fileId}",
+"verb": "POST"
+},
+{
+"name": "accessibilityConformance#check",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/validation/accessibility/{fileId}",
+"verb": "POST"
+},
+{
+"name": "accessibilityConformance#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/validation/accessibility/{fileId}",
+"verb": "GET"
+},
+{
+"name": "accessibilityConformance#regenerate",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/validation/accessibility/{fileId}/regenerate",
+"verb": "POST"
+},
+{
+"name": "comparison#compare",
+"req": {},
+"url": "/api/comparison/compare",
+"verb": "POST"
+},
+{
+"name": "version#index",
+"req": {},
+"url": "/api/documents/{fileId}/versions",
+"verb": "GET"
+},
+{
+"name": "version#download",
+"req": {},
+"url": "/api/documents/{fileId}/versions/{versionTimestamp}/download",
+"verb": "GET"
+},
+{
+"name": "version#restore",
+"req": {},
+"url": "/api/documents/{fileId}/versions/{versionTimestamp}/restore",
+"verb": "POST"
+},
+{
+"name": "pdfPassword#remove",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/documents/{fileId}/remove-password",
+"verb": "POST"
+},
+{
+"name": "pdfPassword#removeForIntake",
+"req": {},
+"url": "/api/intake/documents/{uuid}/remove-password",
+"verb": "POST"
+},
+{
+"name": "finalDocument#show",
+"req": {},
+"url": "/api/documents/{fileId}/final",
+"verb": "GET"
+},
+{
+"name": "finalDocument#finalise",
+"req": {},
+"url": "/api/documents/{fileId}/final",
+"verb": "POST"
+},
+{
+"name": "finalDocument#correct",
+"req": {},
+"url": "/api/documents/{fileId}/final/correction",
+"verb": "POST"
+},
+{
+"name": "finalDocument#unfreeze",
+"req": {},
+"url": "/api/documents/{fileId}/final",
+"verb": "DELETE"
+},
+{
+"name": "finalDocument#declareRule",
+"req": {},
+"url": "/api/document-finality-rules",
+"verb": "POST"
+},
+{
+"name": "finalDocument#applyStateChange",
+"req": {},
+"url": "/api/document-finality-rules/apply",
+"verb": "POST"
+},
+{
+"name": "intake#index",
+"req": {},
+"url": "/api/intake/documents",
+"verb": "GET"
+},
+{
+"name": "intake#assign",
+"req": {},
+"url": "/api/intake/documents/{uuid}/assign",
+"verb": "POST"
+},
+{
+"name": "intake#reject",
+"req": {},
+"url": "/api/intake/documents/{uuid}/reject",
+"verb": "POST"
+},
+{
+"name": "intake#changeDeadline",
+"req": {},
+"url": "/api/intake/documents/{uuid}/deadline",
+"verb": "POST"
+},
+{
+"name": "intake#detached",
+"req": {},
+"url": "/api/intake/detached",
+"verb": "GET"
+},
+{
+"name": "intake#detach",
+"req": {},
+"url": "/api/intake/documents/detach",
+"verb": "POST"
+},
+{
+"name": "intake#decideParty",
+"req": {},
+"url": "/api/intake/party-decisions",
+"verb": "POST"
+},
+{
+"name": "intake#decideRegistry",
+"req": {},
+"url": "/api/intake/documents/{uuid}/registry-decisions",
+"verb": "POST"
+},
+{
+"name": "intake#declareRouting",
+"req": {},
+"url": "/api/intake/routing-rules",
+"verb": "POST"
+},
+{
+"name": "caseDocuments#files",
+"req": {},
+"url": "/api/case-documents/files",
+"verb": "GET"
+},
+{
+"name": "caseDocuments#linkDomain",
+"req": {},
+"url": "/api/case-documents/{uuid}/domains",
+"verb": "POST"
+},
+{
+"name": "caseDocuments#unlinkDomain",
+"req": {},
+"url": "/api/case-documents/{uuid}/domains",
+"verb": "DELETE"
+},
+{
+"name": "caseDocuments#mine",
+"req": {},
+"url": "/api/case-documents/mine",
+"verb": "GET"
+},
+{
+"name": "documentCopy#copy",
+"req": {},
+"url": "/api/case-documents/copy",
+"verb": "POST"
+},
+{
+"name": "documentRelease#release",
+"req": {},
+"url": "/api/case-documents/{uuid}/releases",
+"verb": "POST"
+},
+{
+"name": "documentRelease#withdraw",
+"req": {},
+"url": "/api/document-releases/{releaseId}",
+"verb": "DELETE"
+},
+{
+"name": "waitingWork#index",
+"req": {},
+"url": "/api/documents/waiting",
+"verb": "GET"
+},
+{
+"name": "formDocument#checkReference",
+"req": {},
+"url": "/api/forms/document-reference",
+"verb": "POST"
+},
+{
+"name": "formDocument#submit",
+"req": {},
+"url": "/api/forms/submissions",
+"verb": "POST"
+},
+{
+"name": "caseDocuments#searchFiles",
+"req": {},
+"url": "/api/documents/content-search",
+"verb": "POST"
+},
+{
+"name": "personalDataReport#index",
+"req": {},
+"url": "/api/reports/personal-data",
+"verb": "GET"
+},
+{
+"name": "documentAudit#index",
+"req": {},
+"url": "/api/documents/{fileId}/audit",
+"verb": "GET"
+},
+{
+"name": "documentText#read",
+"req": {},
+"url": "/api/documents/{fileId}/text",
+"verb": "GET"
+},
+{
+"name": "documentAudit#opened",
+"req": {},
+"url": "/api/documents/{fileId}/opened",
+"verb": "POST"
+},
+{
+"name": "caseDocuments#uploadPolicy",
+"req": {},
+"url": "/api/case-documents/upload-policy",
+"verb": "GET"
+},
+{
+"name": "postRegister#openPost",
+"req": {},
+"url": "/api/post-register/open",
+"verb": "GET"
+},
+{
+"name": "postRegister#answers",
+"req": {},
+"url": "/api/post-register/answers",
+"verb": "GET"
+},
+{
+"name": "postRegister#series",
+"req": {},
+"url": "/api/post-register/series",
+"verb": "GET"
+},
+{
+"name": "documentProduction#layoutVersions",
+"req": {},
+"url": "/api/page-layouts",
+"verb": "GET"
+},
+{
+"name": "documentProduction#editLayout",
+"req": {},
+"url": "/api/page-layouts",
+"verb": "POST"
+},
+{
+"name": "documentProduction#createLayout",
+"req": {},
+"url": "/api/page-layouts/new",
+"verb": "POST"
+},
+{
+"name": "documentProduction#archivePreflight",
+"req": {},
+"url": "/api/case-archive/preflight",
+"verb": "GET"
+},
+{
+"name": "documentProduction#archiveManifest",
+"req": {},
+"url": "/api/case-archive/manifest",
+"verb": "POST"
+},
+{
+"name": "documentShare#create",
+"req": {},
+"url": "/api/shares",
+"verb": "POST"
+},
+{
+"name": "documentShare#preflight",
+"req": {},
+"url": "/api/shares/preflight",
+"verb": "POST"
+},
+{
+"name": "documentShare#revoke",
+"req": {},
+"url": "/api/shares/{id}",
+"verb": "DELETE"
+},
+{
+"name": "documentProduction#runPeriodic",
+"req": {},
+"url": "/api/periodic-documents/run",
+"verb": "POST"
+},
+{
+"name": "documentProduction#dueForReview",
+"req": {},
+"url": "/api/documents/due-for-review",
+"verb": "GET"
+},
+{
+"name": "documentProduction#markReviewed",
+"req": {},
+"url": "/api/documents/{uuid}/reviewed",
+"verb": "POST"
+},
+{
+"name": "merge#create",
+"req": {},
+"url": "/api/merge",
+"verb": "POST"
+},
+{
+"name": "merge#show",
+"req": {},
+"url": "/api/merge/{id}",
+"verb": "GET"
+},
+{
+"name": "scanIntake#separators",
+"req": {},
+"url": "/api/scan/separators",
+"verb": "POST"
+},
+{
+"name": "scanIntake#listProfiles",
+"req": {},
+"url": "/api/scan/profiles",
+"verb": "GET"
+},
+{
+"name": "scanIntake#declareProfiles",
+"req": {},
+"url": "/api/scan/profiles",
+"verb": "POST"
+},
+{
+"name": "scanIntake#split",
+"req": {},
+"url": "/api/scan/batches/{fileId}/split",
+"verb": "POST"
+},
+{
+"name": "digitisation#boxes",
+"req": {},
+"url": "/api/digitisation/projects/{id}/boxes",
+"verb": "GET"
+},
+{
+"name": "digitisation#separators",
+"req": {},
+"url": "/api/digitisation/projects/{id}/separators",
+"verb": "GET"
+},
+{
+"name": "digitisation#importOriginals",
+"req": {},
+"url": "/api/digitisation/projects/{id}/originals/import",
+"verb": "POST"
+},
+{
+"name": "digitisation#check",
+"req": {},
+"url": "/api/digitisation/originals/{id}/check",
+"verb": "POST"
+},
+{
+"name": "documentReview#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/review/{fileId}",
+"verb": "GET"
+},
+{
+"name": "documentReview#check",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/review/{fileId}/check",
+"verb": "POST"
+},
+{
+"name": "documentReview#uncheck",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/review/{fileId}/check",
+"verb": "DELETE"
+},
+{
+"name": "redactionOutput#checkedStatus",
+"req": {},
+"url": "/api/redaction/documents/checked",
+"verb": "GET"
+},
+{
+"name": "redactionOutput#markChecked",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/redaction/documents/{fileId}/checked",
+"verb": "POST"
+},
+{
+"name": "redactionOutput#composeList",
+"req": {},
+"url": "/api/redaction/publication-list",
+"verb": "POST"
+},
+{
+"name": "redactionOutput#agreement",
+"req": {},
+"url": "/api/redaction/agreement",
+"verb": "GET"
+},
+{
+"name": "redactionOutput#acceptAgreement",
+"req": {},
+"url": "/api/redaction/agreement/accept",
+"verb": "POST"
+},
+{
+"name": "anonymization#files",
+"req": {},
+"url": "/api/anonymization/files",
+"verb": "GET"
+},
+{
+"name": "anonymization#upload",
+"req": {},
+"url": "/api/anonymization/upload",
+"verb": "POST"
+},
+{
+"name": "anonymization#extract",
+"req": {},
+"url": "/api/anonymization/extract/{fileId}",
+"verb": "POST"
+},
+{
+"name": "anonymization#anonymize",
+"req": {},
+"url": "/api/anonymization/anonymize/{fileId}",
+"verb": "POST"
+},
+{
+"name": "anonymization#updateRelation",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/anonymization/relations/{id}",
+"verb": "PATCH"
+},
+{
+"name": "scopeRedaction#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/anonymization/scope/{fileId}",
+"verb": "GET"
+},
+{
+"name": "scopeRedaction#decide",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/anonymization/scope/{fileId}",
+"verb": "POST"
+},
+{
+"name": "scopeRedaction#commit",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/anonymization/scope/{fileId}/commit",
+"verb": "POST"
+},
+{
+"name": "emlPreview#preview",
+"req": {},
+"url": "/api/anonymization/eml-preview/{fileId}",
+"verb": "GET"
+},
+{
+"name": "dossier#generateGrondslagenSummary",
+"req": {},
+"url": "/api/anonymization/dossier/{dossierId}/grondslagen-pdf",
+"verb": "POST"
+},
+{
+"name": "dossierManagement#index",
+"req": {},
+"url": "/api/dossiers",
+"verb": "GET"
+},
+{
+"name": "dossierManagement#create",
+"req": {},
+"url": "/api/dossiers",
+"verb": "POST"
+},
+{
+"name": "dossierManagement#show",
+"req": {},
+"url": "/api/dossiers/{dossierId}",
+"verb": "GET"
+},
+{
+"name": "dossierManagement#rename",
+"req": {},
+"url": "/api/dossiers/{dossierId}/name",
+"verb": "PUT"
+},
+{
+"name": "dossierManagement#transition",
+"req": {},
+"url": "/api/dossiers/{dossierId}/status",
+"verb": "PUT"
+},
+{
+"name": "dossierManagement#linkDocument",
+"req": {},
+"url": "/api/dossiers/{dossierId}/documents",
+"verb": "POST"
+},
+{
+"name": "dossierManagement#removeDocument",
+"req": {},
+"url": "/api/dossiers/{dossierId}/documents/{fileId}",
+"verb": "DELETE"
+},
+{
+"name": "dossierManagement#removalMode",
+"req": {},
+"url": "/api/dossiers/{dossierId}/documents/{fileId}/removal-mode",
+"verb": "GET"
+},
+{
+"name": "batchAnonymization#folderBatch",
+"req": {},
+"url": "/api/anonymization/batch/folder",
+"verb": "POST"
+},
+{
+"name": "batchAnonymization#batchUpload",
+"req": {},
+"url": "/api/anonymization/batch/upload",
+"verb": "POST"
+},
+{
+"name": "batchAnonymization#batchExtract",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/extract",
+"verb": "POST"
+},
+{
+"name": "batchAnonymization#batchStatus",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/status",
+"verb": "GET"
+},
+{
+"name": "batchAnonymization#batchEntities",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/entities",
+"verb": "GET"
+},
+{
+"name": "batchAnonymization#batchAnonymize",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/anonymize",
+"verb": "POST"
+},
+{
+"name": "batchAnonymization#batchReport",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/report",
+"verb": "GET"
+},
+{
+"name": "batchLifecycle#cancel",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/cancel",
+"verb": "POST"
+},
+{
+"name": "batchLifecycle#resume",
+"req": {},
+"url": "/api/anonymization/batch/{batchId}/resume",
+"verb": "POST"
+},
+{
+"name": "batchAnonymization#getProfiles",
+"req": {},
+"url": "/api/anonymization/profiles",
+"verb": "GET"
+},
+{
+"name": "batchAnonymization#updateProfiles",
+"req": {},
+"url": "/api/anonymization/profiles",
+"verb": "PUT"
+},
+{
+"name": "policy#indexProhibitions",
+"req": {},
+"url": "/api/policy/prohibitions",
+"verb": "GET"
+},
+{
+"name": "policy#createProhibition",
+"req": {},
+"url": "/api/policy/prohibitions",
+"verb": "POST"
+},
+{
+"name": "policy#showProhibition",
+"req": {},
+"url": "/api/policy/prohibitions/{id}",
+"verb": "GET"
+},
+{
+"name": "policy#updateProhibition",
+"req": {},
+"url": "/api/policy/prohibitions/{id}",
+"verb": "PUT"
+},
+{
+"name": "policy#deleteProhibition",
+"req": {},
+"url": "/api/policy/prohibitions/{id}",
+"verb": "DELETE"
+},
+{
+"name": "standingConsent#index",
+"req": {},
+"url": "/api/policy/standing-consents",
+"verb": "GET"
+},
+{
+"name": "standingConsent#create",
+"req": {},
+"url": "/api/policy/standing-consents",
+"verb": "POST"
+},
+{
+"name": "standingConsent#show",
+"req": {},
+"url": "/api/policy/standing-consents/{id}",
+"verb": "GET"
+},
+{
+"name": "standingConsent#update",
+"req": {},
+"url": "/api/policy/standing-consents/{id}",
+"verb": "PUT"
+},
+{
+"name": "standingConsent#destroy",
+"req": {},
+"url": "/api/policy/standing-consents/{id}",
+"verb": "DELETE"
+},
+{
+"name": "customDictionary#index",
+"req": {},
+"url": "/api/custom-dictionaries",
+"verb": "GET"
+},
+{
+"name": "customDictionaryCapabilities#show",
+"req": {},
+"url": "/api/custom-dictionaries/capabilities",
+"verb": "GET"
+},
+{
+"name": "officeCapabilities#show",
+"req": {},
+"url": "/api/office/capabilities",
+"verb": "GET"
+},
+{
+"name": "customDictionary#create",
+"req": {},
+"url": "/api/custom-dictionaries",
+"verb": "POST"
+},
+{
+"name": "customDictionary#show",
+"req": {},
+"url": "/api/custom-dictionaries/{id}",
+"verb": "GET"
+},
+{
+"name": "customDictionary#update",
+"req": {},
+"url": "/api/custom-dictionaries/{id}",
+"verb": "PUT"
+},
+{
+"name": "customDictionary#destroy",
+"req": {},
+"url": "/api/custom-dictionaries/{id}",
+"verb": "DELETE"
+},
+{
+"name": "customDictionary#indexTerms",
+"req": {},
+"url": "/api/custom-dictionaries/{id}/terms",
+"verb": "GET"
+},
+{
+"name": "customDictionary#createTerm",
+"req": {},
+"url": "/api/custom-dictionaries/{id}/terms",
+"verb": "POST"
+},
+{
+"name": "customDictionary#deleteTerm",
+"req": {},
+"url": "/api/custom-dictionaries/{id}/terms/{termId}",
+"verb": "DELETE"
+},
+{
+"name": "customDictionary#import",
+"req": {},
+"url": "/api/custom-dictionaries/{id}/import",
+"verb": "POST"
+},
+{
+"name": "pdf#render",
+"req": {},
+"url": "/api/pdf/render",
+"verb": "POST"
+},
+{
+"name": "pdf#renderPdfA",
+"req": {},
+"url": "/api/pdf/render-pdfa",
+"verb": "POST"
+},
+{
+"name": "pdfa3Conversion#convert",
+"req": {},
+"url": "/api/pdfa3/convert",
+"verb": "POST"
+},
+{
+"name": "print#preview",
+"req": {},
+"url": "/api/print/preview",
+"verb": "POST"
+},
+{
+"name": "print#downloadPdfA",
+"req": {},
+"url": "/api/print/pdf-a",
+"verb": "POST"
+},
+{
+"name": "ocr#index",
+"req": {},
+"url": "/api/ocr",
+"verb": "GET"
+},
+{
+"name": "ocr#run",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/ocr/{fileId}",
+"verb": "POST"
+},
+{
+"name": "ocr#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/ocr/{fileId}",
+"verb": "GET"
+},
+{
+"name": "pseudonymisation#status",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/pseudonymisation/status/{fileId}",
+"verb": "GET"
+},
+{
+"name": "pseudonymisation#restore",
+"req": {},
+"url": "/api/pseudonymisation/{linkId}/restore",
+"verb": "POST"
+},
+{
+"name": "contract#renew",
+"req": {},
+"url": "/api/contracts/{id}/renew",
+"verb": "POST"
+},
+{
+"name": "contract#terminate",
+"req": {},
+"url": "/api/contracts/{id}/terminate",
+"verb": "POST"
+},
+{
+"name": "contract#suggest",
+"req": {},
+"url": "/api/contracts/{id}/suggestions",
+"verb": "POST"
+},
+{
+"name": "contract#decideSuggestion",
+"req": {
+"index": "\\d+"
+},
+"url": "/api/contracts/{id}/suggestions/{index}",
+"verb": "PUT"
+},
+{
+"name": "contract#linkSigning",
+"req": {},
+"url": "/api/contracts/{id}/signing",
+"verb": "POST"
+},
+{
+"name": "contract#parties",
+"req": {},
+"url": "/api/contracts/{id}/parties",
+"verb": "GET"
+},
+{
+"name": "sanitization#sanitize",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/sanitization/{fileId}",
+"verb": "POST"
+},
+{
+"name": "sanitization#status",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/sanitization/{fileId}",
+"verb": "GET"
+},
+{
+"name": "emailIngestion#index",
+"req": {},
+"url": "/api/email-ingestion",
+"verb": "GET"
+},
+{
+"name": "emailIngestion#scan",
+"req": {},
+"url": "/api/email-ingestion/scan",
+"verb": "POST"
+},
+{
+"name": "emailIngestion#settings",
+"req": {},
+"url": "/api/email-ingestion/settings",
+"verb": "GET"
+},
+{
+"name": "emailIngestion#updateSettings",
+"req": {},
+"url": "/api/email-ingestion/settings",
+"verb": "PUT"
+},
+{
+"name": "emailIngestion#retry",
+"req": {},
+"url": "/api/email-ingestion/{uuid}/convert",
+"verb": "POST"
+},
+{
+"name": "mailArchiveImport#settings",
+"req": {},
+"url": "/api/mail-archive-imports/settings",
+"verb": "GET"
+},
+{
+"name": "mailArchiveImport#updateSettings",
+"req": {},
+"url": "/api/mail-archive-imports/settings",
+"verb": "PUT"
+},
+{
+"name": "mailArchiveImport#index",
+"req": {},
+"url": "/api/mail-archive-imports",
+"verb": "GET"
+},
+{
+"name": "mailArchiveImport#create",
+"req": {},
+"url": "/api/mail-archive-imports",
+"verb": "POST"
+},
+{
+"name": "mailArchiveImport#show",
+"req": {},
+"url": "/api/mail-archive-imports/{uuid}",
+"verb": "GET"
+},
+{
+"name": "mailArchiveImport#start",
+"req": {},
+"url": "/api/mail-archive-imports/{uuid}/start",
+"verb": "POST"
+},
+{
+"name": "mailArchiveImport#cancel",
+"req": {},
+"url": "/api/mail-archive-imports/{uuid}/cancel",
+"verb": "POST"
+},
+{
+"name": "wizard#index",
+"req": {},
+"url": "/api/wizards",
+"verb": "GET"
+},
+{
+"name": "wizard#create",
+"req": {},
+"url": "/api/wizards",
+"verb": "POST"
+},
+{
+"name": "wizard#show",
+"req": {},
+"url": "/api/wizards/{id}",
+"verb": "GET"
+},
+{
+"name": "wizard#update",
+"req": {},
+"url": "/api/wizards/{id}",
+"verb": "PUT"
+},
+{
+"name": "wizard#destroy",
+"req": {},
+"url": "/api/wizards/{id}",
+"verb": "DELETE"
+},
+{
+"name": "wizard#prefill",
+"req": {},
+"url": "/api/wizards/{id}/prefill",
+"verb": "POST"
+},
+{
+"name": "wizard#forTemplate",
+"req": {},
+"url": "/api/templates/{id}/wizard",
+"verb": "GET"
+},
+{
+"name": "classification#pending",
+"req": {},
+"url": "/api/classification/pending",
+"verb": "GET"
+},
+{
+"name": "classification#confirm",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/classification/{fileId}/confirm",
+"verb": "POST"
+},
+{
+"name": "classification#reject",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/classification/{fileId}/reject",
+"verb": "POST"
+},
+{
+"name": "classification#show",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/classification/{fileId}",
+"verb": "GET"
+},
+{
+"name": "mdto#status",
+"req": {},
+"url": "/api/mdto/{id}",
+"verb": "GET"
+},
+{
+"name": "mdto#export",
+"req": {},
+"url": "/api/mdto/{id}/export",
+"verb": "GET"
+},
+{
+"name": "mdto#transfer",
+"req": {},
+"url": "/api/mdto/{id}/transfer",
+"verb": "POST"
+},
+{
+"name": "legalHoldCase#index",
+"req": {},
+"url": "/api/legal-holds",
+"verb": "GET"
+},
+{
+"name": "legalHoldCase#create",
+"req": {},
+"url": "/api/legal-holds",
+"verb": "POST"
+},
+{
+"name": "legalHoldCase#status",
+"req": {},
+"url": "/api/legal-holds/status/{objectId}",
+"verb": "GET"
+},
+{
+"name": "legalHoldCase#show",
+"req": {},
+"url": "/api/legal-holds/{id}",
+"verb": "GET"
+},
+{
+"name": "legalHoldCase#addScope",
+"req": {},
+"url": "/api/legal-holds/{id}/scope",
+"verb": "POST"
+},
+{
+"name": "legalHoldCase#retry",
+"req": {},
+"url": "/api/legal-holds/{id}/retry",
+"verb": "POST"
+},
+{
+"name": "legalHoldCase#release",
+"req": {},
+"url": "/api/legal-holds/{id}/release",
+"verb": "POST"
+},
+{
+"name": "entitySearch#access",
+"req": {},
+"url": "/api/entity-search/access",
+"verb": "GET"
+},
+{
+"name": "entitySearch#index",
+"req": {},
+"url": "/api/entity-search",
+"verb": "GET"
+},
+{
+"name": "entitySearch#show",
+"req": {},
+"url": "/api/entity-search/{entityUuid}",
+"verb": "GET"
+},
+{
+"name": "subjectErasure#index",
+"req": {},
+"url": "/api/subject-erasures",
+"verb": "GET"
+},
+{
+"name": "subjectErasure#create",
+"req": {},
+"url": "/api/subject-erasures",
+"verb": "POST"
+},
+{
+"name": "subjectErasure#show",
+"req": {},
+"url": "/api/subject-erasures/{id}",
+"verb": "GET"
+},
+{
+"name": "subjectErasure#preview",
+"req": {},
+"url": "/api/subject-erasures/{id}/preview",
+"verb": "POST"
+},
+{
+"name": "subjectErasure#exclude",
+"req": {},
+"url": "/api/subject-erasures/{id}/exclusions",
+"verb": "PUT"
+},
+{
+"name": "subjectErasure#run",
+"req": {},
+"url": "/api/subject-erasures/{id}/run",
+"verb": "POST"
+},
+{
+"name": "subjectErasure#certificate",
+"req": {},
+"url": "/api/subject-erasures/{id}/certificate",
+"verb": "GET"
+},
+{
+"name": "printJob#index",
+"req": {},
+"url": "/api/print/jobs",
+"verb": "GET"
+},
+{
+"name": "printJob#create",
+"req": {},
+"url": "/api/print/jobs",
+"verb": "POST"
+},
+{
+"name": "printJob#batch",
+"req": {},
+"url": "/api/print/batch",
+"verb": "POST"
+},
+{
+"name": "printJob#show",
+"req": {},
+"url": "/api/print/jobs/{id}",
+"verb": "GET"
+},
+{
+"name": "printJob#download",
+"req": {},
+"url": "/api/print/jobs/{id}/download",
+"verb": "GET"
+},
+{
+"name": "printJob#updateStatus",
+"req": {},
+"url": "/api/print/jobs/{id}/status",
+"verb": "PUT"
+},
+{
+"name": "publication#index",
+"req": {},
+"url": "/api/publications",
+"verb": "GET"
+},
+{
+"name": "publication#create",
+"req": {},
+"url": "/api/publications",
+"verb": "POST"
+},
+{
+"name": "publication#categories",
+"req": {},
+"url": "/api/publications/categories",
+"verb": "GET"
+},
+{
+"name": "publication#active",
+"req": {},
+"url": "/api/publications/active",
+"verb": "GET"
+},
+{
+"name": "publication#bulkMetadata",
+"req": {},
+"url": "/api/publications/metadata",
+"verb": "PUT"
+},
+{
+"name": "publication#show",
+"req": {},
+"url": "/api/publications/{id}",
+"verb": "GET"
+},
+{
+"name": "publication#readiness",
+"req": {},
+"url": "/api/publications/{id}/readiness",
+"verb": "POST"
+},
+{
+"name": "publication#metadata",
+"req": {},
+"url": "/api/publications/{id}/metadata",
+"verb": "PUT"
+},
+{
+"name": "publication#handoff",
+"req": {},
+"url": "/api/publications/{id}/handoff",
+"verb": "POST"
+},
+{
+"name": "publication#withdraw",
+"req": {},
+"url": "/api/publications/{id}/withdraw",
+"verb": "POST"
+},
+{
+"name": "publication#destructionDate",
+"req": {},
+"url": "/api/publications/{id}/destruction-date",
+"verb": "POST"
+},
+{
+"name": "publication#download",
+"req": {},
+"url": "/api/publications/{id}/download",
+"verb": "GET"
+},
+{
+"name": "document#generate",
+"req": {},
+"url": "/api/documents/generate",
+"verb": "POST"
+},
+{
+"name": "format#instance",
+"req": {},
+"url": "/api/documents/formats",
+"verb": "GET"
+},
+{
+"name": "format#template",
+"req": {},
+"url": "/api/templates/{id}/formats",
+"verb": "GET"
+},
+{
+"name": "document#preview",
+"req": {},
+"url": "/api/documents/generate/preview",
+"verb": "POST"
+},
+{
+"name": "document#mergePreview",
+"req": {},
+"url": "/api/documents/generate/merge-preview",
+"verb": "POST"
+},
+{
+"name": "document#generateBulk",
+"req": {},
+"url": "/api/documents/generate/bulk",
+"verb": "POST"
+},
+{
+"name": "document#jobStatus",
+"req": {},
+"url": "/api/documents/jobs/{jobId}",
+"verb": "GET"
+},
+{
+"name": "documentDraft#create",
+"req": {},
+"url": "/api/documents/drafts",
+"verb": "POST"
+},
+{
+"name": "documentDraft#finish",
+"req": {},
+"url": "/api/documents/drafts/{id}/finish",
+"verb": "POST"
+},
+{
+"name": "reportRender#render",
+"req": {},
+"url": "/api/v1/documents/render",
+"verb": "POST"
+},
+{
+"name": "reportRender#renderBatch",
+"req": {},
+"url": "/api/v1/documents/render/batch",
+"verb": "POST"
+},
+{
+"name": "correspondence#generate",
+"req": {},
+"url": "/api/correspondence/generate",
+"verb": "POST"
+},
+{
+"name": "correspondence#generateBatch",
+"req": {},
+"url": "/api/correspondence/generate/batch",
+"verb": "POST"
+},
+{
+"name": "correspondence#send",
+"req": {},
+"url": "/api/correspondence/send",
+"verb": "POST"
+},
+{
+"name": "correspondence#sendPreview",
+"req": {},
+"url": "/api/correspondence/send/preview",
+"verb": "POST"
+},
+{
+"name": "correspondence#jobStatus",
+"req": {},
+"url": "/api/correspondence/jobs/{jobId}",
+"verb": "GET"
+},
+{
+"name": "templates#index",
+"req": {},
+"url": "/api/templates",
+"verb": "GET"
+},
+{
+"name": "templates#forObject",
+"req": {},
+"url": "/api/templates/for-object",
+"verb": "GET"
+},
+{
+"name": "templateEngines#index",
+"req": {},
+"url": "/api/templates/engines",
+"verb": "GET"
+},
+{
+"name": "templates#create",
+"req": {},
+"url": "/api/templates",
+"verb": "POST"
+},
+{
+"name": "officeTemplates#create",
+"req": {},
+"url": "/api/templates/office",
+"verb": "POST"
+},
+{
+"name": "templateImports#create",
+"req": {},
+"url": "/api/templates/import",
+"verb": "POST"
+},
+{
+"name": "templateImports#show",
+"req": {},
+"url": "/api/templates/import/{jobId}",
+"verb": "GET"
+},
+{
+"name": "templatePreview#preview",
+"req": {},
+"url": "/api/templates/preview",
+"verb": "POST"
+},
+{
+"name": "templates#show",
+"req": {},
+"url": "/api/templates/{id}",
+"verb": "GET"
+},
+{
+"name": "templates#update",
+"req": {},
+"url": "/api/templates/{id}",
+"verb": "PUT"
+},
+{
+"name": "templates#destroy",
+"req": {},
+"url": "/api/templates/{id}",
+"verb": "DELETE"
+},
+{
+"name": "templateVersions#versions",
+"req": {},
+"url": "/api/templates/{id}/versions",
+"verb": "GET"
+},
+{
+"name": "templateVersions#diffVersions",
+"req": {},
+"url": "/api/templates/{id}/versions/diff",
+"verb": "GET"
+},
+{
+"name": "templateVersions#restoreVersion",
+"req": {},
+"url": "/api/templates/{id}/versions/{versionId}/restore",
+"verb": "POST"
+},
+{
+"name": "templatePreview#previewTemplate",
+"req": {},
+"url": "/api/templates/{id}/preview",
+"verb": "POST"
+},
+{
+"name": "templates#publish",
+"req": {},
+"url": "/api/templates/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "templates#duplicate",
+"req": {},
+"url": "/api/templates/{id}/duplicate",
+"verb": "POST"
+},
+{
+"name": "templates#lock",
+"req": {},
+"url": "/api/templates/{id}/lock",
+"verb": "POST"
+},
+{
+"name": "templates#unlock",
+"req": {},
+"url": "/api/templates/{id}/lock",
+"verb": "DELETE"
+},
+{
+"name": "officeTemplates#newSource",
+"req": {},
+"url": "/api/templates/{id}/office",
+"verb": "POST"
+},
+{
+"name": "officeTemplates#source",
+"req": {},
+"url": "/api/templates/{id}/office/source",
+"verb": "GET"
+},
+{
+"name": "officeTemplates#preview",
+"req": {},
+"url": "/api/templates/{id}/office/preview",
+"verb": "GET"
+},
+{
+"name": "officeTemplates#preview",
+"req": {},
+"url": "/api/templates/{id}/office/preview",
+"verb": "POST"
+},
+{
+"name": "officeTemplates#fieldMap",
+"req": {},
+"url": "/api/templates/{id}/field-map",
+"verb": "PUT"
+},
+{
+"name": "textFragments#index",
+"req": {},
+"url": "/api/text-fragments",
+"verb": "GET"
+},
+{
+"name": "textFragments#create",
+"req": {},
+"url": "/api/text-fragments",
+"verb": "POST"
+},
+{
+"name": "textFragments#show",
+"req": {},
+"url": "/api/text-fragments/{id}",
+"verb": "GET"
+},
+{
+"name": "textFragments#update",
+"req": {},
+"url": "/api/text-fragments/{id}",
+"verb": "PUT"
+},
+{
+"name": "textFragments#destroy",
+"req": {},
+"url": "/api/text-fragments/{id}",
+"verb": "DELETE"
+},
+{
+"name": "waarmerkSettings#show",
+"req": {},
+"url": "/api/waarmerk/settings",
+"verb": "GET"
+},
+{
+"name": "waarmerkSettings#update",
+"req": {},
+"url": "/api/waarmerk/settings",
+"verb": "PUT"
+},
+{
+"name": "waarmerkSettings#testSeal",
+"req": {},
+"url": "/api/waarmerk/settings/test",
+"verb": "POST"
+},
+{
+"name": "waarmerkVerify#verify",
+"req": {},
+"url": "/api/waarmerk/verify",
+"verb": "POST"
+},
+{
+"name": "publicVerification#page",
+"req": {
+"token": "[0-9a-f]{32}"
+},
+"url": "/verify/{token}",
+"verb": "GET"
+},
+{
+"name": "waarmerkVerify#verifyPage",
+"req": {},
+"url": "/verify/{code}",
+"verb": "GET"
+},
+{
+"name": "waarmerk#seal",
+"req": {},
+"url": "/api/waarmerk/seal",
+"verb": "POST"
+},
+{
+"name": "waarmerk#certify",
+"req": {},
+"url": "/api/waarmerk/anonymization/{linkId}",
+"verb": "POST"
+},
+{
+"name": "waarmerk#index",
+"req": {},
+"url": "/api/waarmerk",
+"verb": "GET"
+},
+{
+"name": "waarmerk#show",
+"req": {},
+"url": "/api/waarmerk/{id}",
+"verb": "GET"
+},
+{
+"name": "waarmerk#revoke",
+"req": {},
+"url": "/api/waarmerk/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "signingEvidence#download",
+"req": {},
+"url": "/api/signing/{id}/evidence",
+"verb": "GET"
+},
+{
+"name": "signingEvidence#copy",
+"req": {},
+"url": "/api/signing/{id}/evidence/copy",
+"verb": "POST"
+},
+{
+"name": "signing#createRequest",
+"req": {},
+"url": "/api/signing/requests",
+"verb": "POST"
+},
+{
+"name": "signing#listRequests",
+"req": {},
+"url": "/api/signing/requests",
+"verb": "GET"
+},
+{
+"name": "signing#showRequest",
+"req": {},
+"url": "/api/signing/requests/{id}",
+"verb": "GET"
+},
+{
+"name": "signing#cancelRequest",
+"req": {},
+"url": "/api/signing/requests/{id}",
+"verb": "DELETE"
+},
+{
+"name": "signing#sign",
+"req": {},
+"url": "/api/signing/requests/{id}/sign",
+"verb": "POST"
+},
+{
+"name": "signing#decline",
+"req": {},
+"url": "/api/signing/requests/{id}/decline",
+"verb": "POST"
+},
+{
+"name": "signing#accept",
+"req": {},
+"url": "/api/signing/requests/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "signing#bulkSign",
+"req": {},
+"url": "/api/signing/bulk",
+"verb": "POST"
+},
+{
+"name": "signing#verify",
+"req": {},
+"url": "/api/signing/verify/{fileId}",
+"verb": "GET"
+},
+{
+"name": "publicVerification#verify",
+"req": {},
+"url": "/api/verify/{token}",
+"verb": "GET"
+},
+{
+"name": "signing#getAudit",
+"req": {},
+"url": "/api/signing/requests/{id}/audit",
+"verb": "GET"
+},
+{
+"name": "bulkSigning#index",
+"req": {},
+"url": "/api/signing/batches",
+"verb": "GET"
+},
+{
+"name": "bulkSigning#create",
+"req": {},
+"url": "/api/signing/batches",
+"verb": "POST"
+},
+{
+"name": "bulkSigning#show",
+"req": {},
+"url": "/api/signing/batches/{id}",
+"verb": "GET"
+},
+{
+"name": "bulkSigning#confirm",
+"req": {},
+"url": "/api/signing/batches/{id}/confirm",
+"verb": "POST"
+},
+{
+"name": "bulkSigning#cancel",
+"req": {},
+"url": "/api/signing/batches/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "signingEnvelope#index",
+"req": {},
+"url": "/api/signing/envelopes",
+"verb": "GET"
+},
+{
+"name": "signingEnvelope#create",
+"req": {},
+"url": "/api/signing/envelopes",
+"verb": "POST"
+},
+{
+"name": "signingEnvelope#show",
+"req": {},
+"url": "/api/signing/envelopes/{id}",
+"verb": "GET"
+},
+{
+"name": "signingEnvelope#signAll",
+"req": {},
+"url": "/api/signing/envelopes/{id}/sign",
+"verb": "POST"
+},
+{
+"name": "signingEnvelope#cancel",
+"req": {},
+"url": "/api/signing/envelopes/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "signerIdentity#start",
+"req": {},
+"url": "/api/signing/requests/{id}/identity",
+"verb": "POST"
+},
+{
+"name": "signerIdentity#callback",
+"req": {},
+"url": "/api/signing/identity/callback",
+"verb": "GET"
+},
+{
+"name": "organisationSettings#index",
+"req": {},
+"url": "/api/organisation-settings",
+"verb": "GET"
+},
+{
+"name": "organisationSettings#update",
+"req": {},
+"url": "/api/organisation-settings",
+"verb": "PUT"
+},
+{
+"name": "signerIdentitySettings#index",
+"req": {},
+"url": "/api/settings/signer-identity",
+"verb": "GET"
+},
+{
+"name": "signerIdentitySettings#update",
+"req": {},
+"url": "/api/settings/signer-identity",
+"verb": "PUT"
+},
+{
+"name": "signingSourcesSettings#index",
+"req": {},
+"url": "/api/settings/signing-sources",
+"verb": "GET"
+},
+{
+"name": "grounds#index",
+"req": {},
+"url": "/api/grounds",
+"verb": "GET"
+},
+{
+"name": "detectionProviderSettings#index",
+"req": {},
+"url": "/api/detection-provider/settings",
+"verb": "GET"
+},
+{
+"name": "detectionProviderSettings#update",
+"req": {},
+"url": "/api/detection-provider/settings",
+"verb": "PUT"
+},
+{
+"name": "detectionProviderSettings#test",
+"req": {},
+"url": "/api/detection-provider/test",
+"verb": "POST"
+},
+{
+"name": "caseSystemDelivery#index",
+"req": {},
+"url": "/api/bridge/case-system",
+"verb": "GET"
+},
+{
+"name": "caseSystemDelivery#saveDestination",
+"req": {},
+"url": "/api/bridge/destinations",
+"verb": "POST"
+},
+{
+"name": "caseSystemDelivery#retry",
+"req": {},
+"url": "/api/bridge/deliveries/{id}/retry",
+"verb": "POST"
+},
+{
+"name": "caseSystemFileStatus#index",
+"req": {},
+"url": "/api/bridge/case-system/files",
+"verb": "GET"
+},
+{
+"name": "signingFolder#folder",
+"req": {},
+"url": "/api/signing/folder",
+"verb": "GET"
+},
+{
+"name": "signingFolder#signFolder",
+"req": {},
+"url": "/api/signing/folder/sign",
+"verb": "POST"
+},
+{
+"name": "signingFolder#mandates",
+"req": {},
+"url": "/api/signing/mandates",
+"verb": "GET"
+},
+{
+"name": "signingFolder#declareMandate",
+"req": {},
+"url": "/api/signing/mandates",
+"verb": "POST"
+},
+{
+"name": "signingFolder#withdrawMandate",
+"req": {},
+"url": "/api/signing/mandates/{typeApp}/{typeSchema}",
+"verb": "DELETE"
+},
+{
+"name": "signingFolder#delegations",
+"req": {},
+"url": "/api/signing/delegations",
+"verb": "GET"
+},
+{
+"name": "signingFolder#declareDelegation",
+"req": {},
+"url": "/api/signing/delegations",
+"verb": "POST"
+},
+{
+"name": "signingFolder#withdrawDelegation",
+"req": {},
+"url": "/api/signing/delegations/{id}",
+"verb": "DELETE"
+},
+{
+"name": "portalSigningReceiver#signDocument",
+"req": {},
+"url": "/api/portal/signing/sign",
+"verb": "POST"
+},
+{
+"name": "portalSigningReceiver#declineDocument",
+"req": {},
+"url": "/api/portal/signing/decline",
+"verb": "POST"
+},
+{
+"name": "portalSigningReceiver#acceptDocument",
+"req": {},
+"url": "/api/portal/signing/accept",
+"verb": "POST"
+},
+{
+"name": "portalSigningReceiver#viewDocument",
+"req": {},
+"url": "/api/portal/signing/viewDocument",
+"verb": "GET"
+},
+{
+"name": "fieldFill#fields",
+"req": {},
+"url": "/api/extraction/fields",
+"verb": "POST"
+},
+{
+"name": "fieldFill#status",
+"req": {},
+"url": "/api/extraction/fields/status",
+"verb": "GET"
+},
+{
+"name": "fieldFill#setEnabled",
+"req": {},
+"url": "/api/extraction/fields/status",
+"verb": "PUT"
+},
+{
+"name": "fieldFill#decide",
+"req": {},
+"url": "/api/extraction/fields/{id}/decide",
+"verb": "POST"
+},
+{
+"name": "fieldFill#profiles",
+"req": {},
+"url": "/api/extraction/field-profiles",
+"verb": "GET"
+},
+{
+"name": "fieldFill#saveProfile",
+"req": {},
+"url": "/api/extraction/field-profiles",
+"verb": "POST"
+},
+{
+"name": "fieldFill#saveProfile",
+"req": {},
+"url": "/api/extraction/field-profiles/{id}",
+"verb": "PUT"
+},
+{
+"name": "extraction#financial",
+"req": {},
+"url": "/api/extraction/financial",
+"verb": "POST"
+},
+{
+"name": "extraction#capture",
+"req": {},
+"url": "/api/extraction/capture",
+"verb": "POST"
+},
+{
+"name": "extraction#corrections",
+"req": {},
+"url": "/api/extraction/{id}/corrections",
+"verb": "POST"
+},
+{
+"name": "glAccountSuggestion#suggestAccount",
+"req": {},
+"url": "/api/extraction/{id}/suggest-account",
+"verb": "POST"
+},
+{
+"name": "anonymiserWarning#dismiss",
+"req": {},
+"url": "/api/admin/anonymiser-warning/dismiss",
+"verb": "POST"
+},
+{
+"name": "anonymiserWarning#reset",
+"req": {},
+"url": "/api/admin/anonymiser-warning/reset",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "caseSystemDelivery#sources",
+"req": {},
+"url": "/api/bridge/sources",
+"verb": "GET"
+},
+{
+"name": "bridge#externalDocuments",
+"req": {},
+"url": "/api/bridge/external-documents",
+"verb": "GET"
+},
+{
+"name": "bridge#badges",
+"req": {},
+"url": "/api/bridge/badges",
+"verb": "GET"
+},
+{
+"name": "bridge#attach",
+"req": {},
+"url": "/api/bridge/dossiers/{dossierId}/attach",
+"verb": "POST"
+},
+{
+"name": "bridge#release",
+"req": {},
+"url": "/api/bridge/external-documents/{id}/release",
+"verb": "POST"
+},
+{
+"name": "bridge#retry",
+"req": {},
+"url": "/api/bridge/external-documents/{id}/retry",
+"verb": "POST"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

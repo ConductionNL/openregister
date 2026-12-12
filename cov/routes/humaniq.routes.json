@@ -1,0 +1,722 @@
+[
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "expenseCategory#index",
+"req": {},
+"url": "/api/expense-categories",
+"verb": "GET"
+},
+{
+"name": "expenseCategory#update",
+"req": {},
+"url": "/api/expense-categories",
+"verb": "PUT"
+},
+{
+"name": "signInSettings#show",
+"req": {},
+"url": "/api/settings/sign-in",
+"verb": "GET"
+},
+{
+"name": "signInSettings#update",
+"req": {},
+"url": "/api/settings/sign-in",
+"verb": "PUT"
+},
+{
+"name": "page#index",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "page#manifest",
+"req": {},
+"url": "/api/manifest",
+"verb": "GET"
+},
+{
+"name": "document#generate",
+"req": {},
+"url": "/api/documents/generate",
+"verb": "POST"
+},
+{
+"name": "annualStatementBatch#queueJaaropgaven",
+"req": {},
+"url": "/api/documents/jaaropgaven",
+"verb": "POST"
+},
+{
+"name": "attendanceClock#clockIn",
+"req": {},
+"url": "/api/attendance/clock-in",
+"verb": "POST"
+},
+{
+"name": "attendanceClock#clockOut",
+"req": {},
+"url": "/api/attendance/clock-out",
+"verb": "POST"
+},
+{
+"name": "attendanceClock#today",
+"req": {},
+"url": "/api/attendance/today",
+"verb": "GET"
+},
+{
+"name": "complianceCheck#check",
+"req": {},
+"url": "/api/compliance/check",
+"verb": "GET"
+},
+{
+"name": "documentSigning#requestSignature",
+"req": {},
+"url": "/api/documents/{id}/request-signature",
+"verb": "POST"
+},
+{
+"name": "payTransparency#report",
+"req": {},
+"url": "/api/reports/pay-transparency",
+"verb": "GET"
+},
+{
+"name": "payTransparency#export",
+"req": {},
+"url": "/api/reports/pay-transparency/export",
+"verb": "POST"
+},
+{
+"name": "payroll#calculate",
+"req": {},
+"url": "/api/payroll/calculate",
+"verb": "POST"
+},
+{
+"name": "payrollCheck#check",
+"req": {},
+"url": "/api/payroll/check",
+"verb": "POST"
+},
+{
+"name": "payrollHandoff#compile",
+"req": {},
+"url": "/api/payroll/handoffs/compile",
+"verb": "POST"
+},
+{
+"name": "payrollHandoff#checkIntake",
+"req": {},
+"url": "/api/payroll/handoffs/check-intake",
+"verb": "POST"
+},
+{
+"name": "thirdPartyReport#assemble",
+"req": {},
+"url": "/api/third-party/reports/assemble",
+"verb": "POST"
+},
+{
+"name": "thirdPartyReport#statements",
+"req": {},
+"url": "/api/third-party/reports/{reportId}/statements",
+"verb": "POST"
+},
+{
+"name": "loonaangifteMessage#render",
+"req": {},
+"url": "/api/loonaangifte/filings/{filingId}/message",
+"verb": "POST"
+},
+{
+"name": "loonaangifteMessage#correction",
+"req": {},
+"url": "/api/loonaangifte/filings/{filingId}/correction",
+"verb": "POST"
+},
+{
+"name": "payroll#mutations",
+"req": {},
+"url": "/api/payroll/mutations",
+"verb": "POST"
+},
+{
+"name": "payroll#proforma",
+"req": {},
+"url": "/api/payroll/proforma",
+"verb": "POST"
+},
+{
+"name": "payroll#dgaStatus",
+"req": {},
+"url": "/api/payroll/dga-status",
+"verb": "GET"
+},
+{
+"name": "payroll#adjust",
+"req": {},
+"url": "/api/payroll/adjust",
+"verb": "POST"
+},
+{
+"name": "payroll#wkrAssess",
+"req": {},
+"url": "/api/payroll/wkr-assess",
+"verb": "POST"
+},
+{
+"name": "jurisdictionPack#upload",
+"req": {},
+"url": "/api/payroll/packs",
+"verb": "POST"
+},
+{
+"name": "jurisdictionPack#index",
+"req": {},
+"url": "/api/payroll/packs",
+"verb": "GET"
+},
+{
+"name": "jurisdictionPack#resolution",
+"req": {},
+"url": "/api/payroll/packs/resolution",
+"verb": "GET"
+},
+{
+"name": "jurisdictionPack#deactivate",
+"req": {},
+"url": "/api/payroll/packs/{id}/deactivate",
+"verb": "POST"
+},
+{
+"name": "roster#check",
+"req": {},
+"url": "/api/roster/check",
+"verb": "POST"
+},
+{
+"name": "roster#leave",
+"req": {},
+"url": "/api/roster/{rosterId}/leave",
+"verb": "GET"
+},
+{
+"name": "leaveSchedule#schedule",
+"req": {},
+"url": "/api/leave/schedule",
+"verb": "GET"
+},
+{
+"name": "leaveSchedule#coverage",
+"req": {},
+"url": "/api/leave/coverage",
+"verb": "GET"
+},
+{
+"name": "formation#occupancy",
+"req": {},
+"url": "/api/formation/occupancy",
+"verb": "GET"
+},
+{
+"name": "formationBudget#budget",
+"req": {},
+"url": "/api/formation/budget",
+"verb": "GET"
+},
+{
+"name": "formationBudget#compare",
+"req": {},
+"url": "/api/formation/compare",
+"verb": "GET"
+},
+{
+"name": "employeeHistory#history",
+"req": {},
+"url": "/api/employees/{id}/history",
+"verb": "GET"
+},
+{
+"name": "dossier#status",
+"req": {},
+"url": "/api/employees/{id}/dossier-status",
+"verb": "GET"
+},
+{
+"name": "flexContract#onCallAverages",
+"req": {},
+"url": "/api/contracts/on-call-averages",
+"verb": "GET"
+},
+{
+"name": "flexContract#chain",
+"req": {},
+"url": "/api/contracts/{id}/chain",
+"verb": "GET"
+},
+{
+"name": "deployment#orgUnit",
+"req": {},
+"url": "/api/deployment/org-units/{id}",
+"verb": "GET"
+},
+{
+"name": "deployment#iptoExport",
+"req": {},
+"url": "/api/deployment/ipto-export",
+"verb": "POST"
+},
+{
+"name": "orgChart#chart",
+"req": {},
+"url": "/api/org/chart",
+"verb": "GET"
+},
+{
+"name": "dossier#incomplete",
+"req": {},
+"url": "/api/dossier/incomplete",
+"verb": "GET"
+},
+{
+"name": "approvals#index",
+"req": {},
+"url": "/api/approvals",
+"verb": "GET"
+},
+{
+"name": "offboarding#exitReasons",
+"req": {},
+"url": "/api/offboarding/exit-reasons",
+"verb": "GET"
+},
+{
+"name": "offboarding#revokeAccess",
+"req": {},
+"url": "/api/offboarding/{id}/revoke-access",
+"verb": "POST"
+},
+{
+"name": "offboarding#transitionPayment",
+"req": {},
+"url": "/api/offboarding/{id}/transition-payment",
+"verb": "POST"
+},
+{
+"name": "recruiting#evaluationSummary",
+"req": {},
+"url": "/api/applications/{id}/evaluation-summary",
+"verb": "GET"
+},
+{
+"name": "applicationCv#readCv",
+"req": {},
+"url": "/api/applications/{id}/read-cv",
+"verb": "POST"
+},
+{
+"name": "onboardingDocument#readDocument",
+"req": {},
+"url": "/api/onboarding/{id}/read-document",
+"verb": "POST"
+},
+{
+"name": "onboardingDocument#contractFromDocument",
+"req": {},
+"url": "/api/onboarding/{id}/contract-from-document",
+"verb": "POST"
+},
+{
+"name": "recruiting#matches",
+"req": {},
+"url": "/api/vacancies/{id}/matches",
+"verb": "GET"
+},
+{
+"name": "hire#matches",
+"req": {},
+"url": "/api/applications/{id}/hire-matches",
+"verb": "GET"
+},
+{
+"name": "hire#hire",
+"req": {},
+"url": "/api/applications/{id}/hire",
+"verb": "POST"
+},
+{
+"name": "announcement#mine",
+"req": {},
+"url": "/api/announcements/mine",
+"verb": "GET"
+},
+{
+"name": "announcement#confirmations",
+"req": {},
+"url": "/api/announcements/confirmations",
+"verb": "GET"
+},
+{
+"name": "announcement#confirm",
+"req": {},
+"url": "/api/announcements/{announcementId}/confirm",
+"verb": "POST"
+},
+{
+"name": "employeeHistory#employments",
+"req": {},
+"url": "/api/employees/{id}/employments",
+"verb": "GET"
+},
+{
+"name": "learning#people",
+"req": {},
+"url": "/api/learning/people",
+"verb": "GET"
+},
+{
+"name": "agenda#agenda",
+"req": {},
+"url": "/api/agenda",
+"verb": "GET"
+},
+{
+"name": "agenda#availability",
+"req": {},
+"url": "/api/availability",
+"verb": "GET"
+},
+{
+"name": "agenda#capacity",
+"req": {},
+"url": "/api/capacity",
+"verb": "GET"
+},
+{
+"name": "comp#effectuate",
+"req": {},
+"url": "/api/comp/effectuate",
+"verb": "POST"
+},
+{
+"name": "compCycle#proposeCollective",
+"req": {},
+"url": "/api/comp/cycles/propose",
+"verb": "POST"
+},
+{
+"name": "compCycle#approveCycle",
+"req": {},
+"url": "/api/comp/cycles/approve",
+"verb": "POST"
+},
+{
+"name": "compCycle#effectuateCycle",
+"req": {},
+"url": "/api/comp/cycles/effectuate",
+"verb": "POST"
+},
+{
+"name": "compCycle#budget",
+"req": {},
+"url": "/api/comp/cycles/budget",
+"verb": "GET"
+},
+{
+"name": "uwvNotification#generate",
+"req": {},
+"url": "/api/sick-leave/{id}/uwv-notification",
+"verb": "POST"
+},
+{
+"name": "administration#setActive",
+"req": {},
+"url": "/api/administration/active",
+"verb": "POST"
+},
+{
+"name": "administration#context",
+"req": {},
+"url": "/api/administration/context",
+"verb": "GET"
+},
+{
+"name": "leave#settle",
+"req": {},
+"url": "/api/leave/settle",
+"verb": "POST"
+},
+{
+"name": "leaveCost#cost",
+"req": {},
+"url": "/api/leave/requests/{id}/cost",
+"verb": "GET"
+},
+{
+"name": "loonbeslag#activate",
+"req": {},
+"url": "/api/loonbeslag/activate",
+"verb": "POST"
+},
+{
+"name": "loonbeslag#settle",
+"req": {},
+"url": "/api/loonbeslag/settle",
+"verb": "POST"
+},
+{
+"name": "loonbeslag#withdraw",
+"req": {},
+"url": "/api/loonbeslag/withdraw",
+"verb": "POST"
+},
+{
+"name": "avgDsr#export",
+"req": {},
+"url": "/api/dsr/export",
+"verb": "POST"
+},
+{
+"name": "avgDsr#erasePreview",
+"req": {},
+"url": "/api/dsr/erase-preview",
+"verb": "POST"
+},
+{
+"name": "avgDsr#eraseConfirm",
+"req": {},
+"url": "/api/dsr/erase-confirm",
+"verb": "POST"
+},
+{
+"name": "avgDsr#rectify",
+"req": {},
+"url": "/api/dsr/rectify",
+"verb": "POST"
+},
+{
+"name": "expense#extractReceipt",
+"req": {},
+"url": "/api/expenses/extract-receipt",
+"verb": "POST"
+},
+{
+"name": "expenseVat#overview",
+"req": {},
+"url": "/api/expenses/vat",
+"verb": "GET"
+},
+{
+"name": "offer#requestSignature",
+"req": {},
+"url": "/api/offer/request-signature",
+"verb": "POST"
+},
+{
+"name": "interview#sync",
+"req": {},
+"url": "/api/interviews/sync",
+"verb": "POST"
+},
+{
+"name": "employerCostRate#show",
+"req": {},
+"url": "/api/employees/cost-rate",
+"verb": "POST"
+},
+{
+"name": "analytics#trends",
+"req": {},
+"url": "/api/analytics/trends",
+"verb": "GET"
+},
+{
+"name": "analytics#obligations",
+"req": {},
+"url": "/api/analytics/obligations",
+"verb": "GET"
+},
+{
+"name": "analytics#billableShare",
+"req": {},
+"url": "/api/analytics/billable-share",
+"verb": "GET"
+},
+{
+"name": "analytics#billableSharePeople",
+"req": {},
+"url": "/api/analytics/billable-share/people",
+"verb": "GET"
+},
+{
+"name": "departmentFigures#units",
+"req": {},
+"url": "/api/analytics/units",
+"verb": "GET"
+},
+{
+"name": "departmentFigures#myUnits",
+"req": {},
+"url": "/api/analytics/my-units",
+"verb": "GET"
+},
+{
+"name": "departmentFigures#unitFigures",
+"req": {},
+"url": "/api/analytics/unit-figures",
+"verb": "GET"
+},
+{
+"name": "travel#routeDistance",
+"req": {},
+"url": "/api/travel/route-distance",
+"verb": "POST"
+},
+{
+"name": "registerPrefill#brpAvailable",
+"req": {},
+"url": "/api/prefill/brp-available",
+"verb": "GET"
+},
+{
+"name": "registerPrefill#vehicle",
+"req": {},
+"url": "/api/prefill/vehicle/{assetId}",
+"verb": "POST"
+},
+{
+"name": "registerPrefill#employee",
+"req": {},
+"url": "/api/prefill/employee/{employeeId}",
+"verb": "POST"
+},
+{
+"name": "travel#wpmReport",
+"req": {},
+"url": "/api/travel/wpm-report",
+"verb": "POST"
+},
+{
+"name": "timeEntry#estimate",
+"req": {},
+"url": "/api/time-entries/estimate",
+"verb": "GET"
+},
+{
+"name": "timeEntry#summary",
+"req": {},
+"url": "/api/time-entries/summary",
+"verb": "GET"
+},
+{
+"name": "objectHours#week",
+"req": {},
+"url": "/api/time-entries/week",
+"verb": "GET"
+},
+{
+"name": "timesheetWeek#week",
+"req": {},
+"url": "/api/timesheets/week",
+"verb": "GET"
+},
+{
+"name": "timeEntry#timer",
+"req": {},
+"url": "/api/time-entries/timer",
+"verb": "GET"
+},
+{
+"name": "timeEntry#startTimer",
+"req": {},
+"url": "/api/time-entries/timer/start",
+"verb": "POST"
+},
+{
+"name": "timeEntry#stopTimer",
+"req": {},
+"url": "/api/time-entries/timer/stop",
+"verb": "POST"
+},
+{
+"name": "survey#open",
+"req": {},
+"url": "/api/surveys/{id}/open",
+"verb": "POST"
+},
+{
+"name": "survey#respond",
+"req": {},
+"url": "/api/surveys/{id}/responses",
+"verb": "POST"
+},
+{
+"name": "survey#results",
+"req": {},
+"url": "/api/surveys/results",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "pwa#manifest",
+"req": {},
+"url": "/manifest.webmanifest",
+"verb": "GET"
+},
+{
+"name": "pwa#serviceWorker",
+"req": {},
+"url": "/service-worker.js",
+"verb": "GET"
+},
+{
+"name": "page#catchAll",
+"req": {
+"path": ".+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

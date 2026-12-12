@@ -1,0 +1,2152 @@
+[
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "manifest#index",
+"req": {},
+"url": "/api/manifest",
+"verb": "GET"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "adminHealth#show",
+"req": {},
+"url": "/api/admin/health",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#getConfig",
+"req": {},
+"url": "/api/store/config",
+"verb": "GET"
+},
+{
+"name": "store#updateConfig",
+"req": {},
+"url": "/api/store/config",
+"verb": "PUT"
+},
+{
+"name": "weatherSettings#show",
+"req": {},
+"url": "/api/admin/weather-provider",
+"verb": "GET"
+},
+{
+"name": "weatherSettings#update",
+"req": {},
+"url": "/api/admin/weather-provider",
+"verb": "PUT"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9\\-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#update",
+"req": {
+"slug": "[a-z0-9][a-z0-9\\-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/update",
+"verb": "POST"
+},
+{
+"name": "store#publishable",
+"req": {},
+"url": "/api/store/publishable",
+"verb": "GET"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "analyticsOptOut#show",
+"req": {},
+"url": "/api/analytics/me",
+"verb": "GET"
+},
+{
+"name": "analyticsOptOut#update",
+"req": {},
+"url": "/api/analytics/me",
+"verb": "PUT"
+},
+{
+"name": "summaryMail#show",
+"req": {},
+"url": "/api/summary-mail/me",
+"verb": "GET"
+},
+{
+"name": "summaryMail#update",
+"req": {},
+"url": "/api/summary-mail/me",
+"verb": "PUT"
+},
+{
+"name": "page#index",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "adminPage#show",
+"req": {
+"tab": "[a-z0-9\\-]+"
+},
+"url": "/admin/{tab}",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#list",
+"req": {},
+"url": "/api/dashboards",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#visible",
+"req": {},
+"url": "/api/dashboards/visible",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#setActiveDashboard",
+"req": {},
+"url": "/api/dashboards/active",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#setDefaultDashboard",
+"req": {},
+"url": "/api/dashboards/default",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#getDefaultDashboard",
+"req": {},
+"url": "/api/dashboards/default",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#fork",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/fork",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#publish",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/publish",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#unpublish",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/unpublish",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#schedule",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/schedule",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#cancelSchedule",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/schedule",
+"verb": "DELETE"
+},
+{
+"name": "dashboardTranslationApi#list",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/translations",
+"verb": "GET"
+},
+{
+"name": "dashboardTranslationApi#create",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/translations",
+"verb": "POST"
+},
+{
+"name": "dashboardTranslationApi#update",
+"req": {
+"lang": "[A-Za-z0-9_\\-]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/translations/{lang}",
+"verb": "PUT"
+},
+{
+"name": "dashboardTranslationApi#destroy",
+"req": {
+"lang": "[A-Za-z0-9_\\-]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/translations/{lang}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardTranslationApi#setPrimary",
+"req": {
+"lang": "[A-Za-z0-9_\\-]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/translations/{lang}/set-primary",
+"verb": "POST"
+},
+{
+"name": "dashboardTranslationApi#resolved",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/resolved",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#viewEvent",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/view-event",
+"verb": "POST"
+},
+{
+"name": "tileAnalytics#recordClick",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/tile-click/{placementId}",
+"verb": "POST"
+},
+{
+"name": "tileAnalytics#config",
+"req": {},
+"url": "/api/tile-analytics/config",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#tree",
+"req": {},
+"url": "/api/dashboards/tree",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#byPath",
+"req": {
+"path": ".+"
+},
+"url": "/api/dashboards/by-path/{path}",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#listGroup",
+"req": {
+"groupId": "[^/]+"
+},
+"url": "/api/dashboards/group/{groupId}",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#createGroup",
+"req": {
+"groupId": "[^/]+"
+},
+"url": "/api/dashboards/group/{groupId}",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#setGroupDefault",
+"req": {
+"groupId": "[^/]+"
+},
+"url": "/api/dashboards/group/{groupId}/default",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#getGroup",
+"req": {
+"groupId": "[^/]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/group/{groupId}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#updateGroup",
+"req": {
+"groupId": "[^/]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/group/{groupId}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "dashboardApi#deleteGroup",
+"req": {
+"groupId": "[^/]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/group/{groupId}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardApi#getActive",
+"req": {},
+"url": "/api/dashboard",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#create",
+"req": {},
+"url": "/api/dashboard",
+"verb": "POST"
+},
+{
+"name": "dashboardApi#show",
+"req": {},
+"url": "/api/dashboard/{id}",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#update",
+"req": {},
+"url": "/api/dashboard/{id}",
+"verb": "PUT"
+},
+{
+"name": "dashboardApi#delete",
+"req": {},
+"url": "/api/dashboard/{id}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardApi#activate",
+"req": {},
+"url": "/api/dashboard/{id}/activate",
+"verb": "POST"
+},
+{
+"name": "dashboardLockApi#forceRelease",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/lock/force-release",
+"verb": "POST"
+},
+{
+"name": "dashboardLockApi#acquire",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/lock",
+"verb": "POST"
+},
+{
+"name": "dashboardLockApi#heartbeat",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/lock",
+"verb": "PUT"
+},
+{
+"name": "dashboardLockApi#release",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/lock",
+"verb": "DELETE"
+},
+{
+"name": "dashboardLockApi#get",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/lock",
+"verb": "GET"
+},
+{
+"name": "dashboardPresenceApi#join",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/presence",
+"verb": "POST"
+},
+{
+"name": "dashboardPresenceApi#leave",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/presence",
+"verb": "DELETE"
+},
+{
+"name": "publicShare#create",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/public-share",
+"verb": "POST"
+},
+{
+"name": "publicShare#index",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/public-shares",
+"verb": "GET"
+},
+{
+"name": "publicShare#destroy",
+"req": {
+"id": "\\d+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/public-shares/{id}",
+"verb": "DELETE"
+},
+{
+"name": "publicShare#show",
+"req": {
+"token": "[A-Za-z0-9]+"
+},
+"url": "/s/{token}/data",
+"verb": "GET"
+},
+{
+"name": "publicShare#unlock",
+"req": {
+"token": "[A-Za-z0-9]+"
+},
+"url": "/s/{token}/unlock",
+"verb": "POST"
+},
+{
+"name": "publicWidget#share",
+"req": {
+"placementId": "\\d+",
+"token": "[A-Za-z0-9]+"
+},
+"url": "/s/{token}/placements/{placementId}",
+"verb": "GET"
+},
+{
+"name": "page#publicShare",
+"req": {
+"token": "[A-Za-z0-9]+"
+},
+"url": "/s/{token}",
+"verb": "GET"
+},
+{
+"name": "page#start",
+"req": {},
+"url": "/start",
+"verb": "GET"
+},
+{
+"name": "kiosk#index",
+"req": {},
+"url": "/api/kiosk/playlists",
+"verb": "GET"
+},
+{
+"name": "kiosk#create",
+"req": {},
+"url": "/api/kiosk/playlists",
+"verb": "POST"
+},
+{
+"name": "kiosk#update",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/kiosk/playlists/{id}",
+"verb": "PUT"
+},
+{
+"name": "kiosk#destroy",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/kiosk/playlists/{id}",
+"verb": "DELETE"
+},
+{
+"name": "screenLink#show",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/screen-link",
+"verb": "GET"
+},
+{
+"name": "screenLink#create",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/screen-link",
+"verb": "POST"
+},
+{
+"name": "screenLink#destroy",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/screen-link",
+"verb": "DELETE"
+},
+{
+"name": "kiosk#render",
+"req": {
+"token": "[A-Za-z0-9]+"
+},
+"url": "/kiosk/{token}",
+"verb": "GET"
+},
+{
+"name": "kiosk#renderEntry",
+"req": {
+"token": "[A-Za-z0-9]+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/kiosk/{token}/dashboards/{uuid}",
+"verb": "GET"
+},
+{
+"name": "publicWidget#kiosk",
+"req": {
+"placementId": "\\d+",
+"token": "[A-Za-z0-9]+"
+},
+"url": "/kiosk/{token}/placements/{placementId}",
+"verb": "GET"
+},
+{
+"name": "dashboardShareApi#index",
+"req": {},
+"url": "/api/dashboard/{id}/shares",
+"verb": "GET"
+},
+{
+"name": "dashboardShareApi#create",
+"req": {},
+"url": "/api/dashboard/{id}/shares",
+"verb": "POST"
+},
+{
+"name": "dashboardShareApi#replace",
+"req": {},
+"url": "/api/dashboard/{id}/shares",
+"verb": "PUT"
+},
+{
+"name": "dashboardShareApi#destroy",
+"req": {},
+"url": "/api/dashboard/share/{shareId}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardShareApi#searchSharees",
+"req": {},
+"url": "/api/sharees",
+"verb": "GET"
+},
+{
+"name": "dashboardShareApi#revokeForRecipient",
+"req": {
+"shareType": "[^/]+",
+"shareWith": "[^/]+"
+},
+"url": "/api/sharees/{shareType}/{shareWith}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardReactionApi#getReactorsByEmoji",
+"req": {
+"emoji": ".+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/reactions/{emoji}/users",
+"verb": "GET"
+},
+{
+"name": "dashboardReactionApi#removeReaction",
+"req": {
+"emoji": ".+",
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/reactions/{emoji}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardReactionApi#getReactions",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/reactions",
+"verb": "GET"
+},
+{
+"name": "dashboardReactionApi#addReaction",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/reactions",
+"verb": "POST"
+},
+{
+"name": "favouriteDashboardApi#star",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/favourite",
+"verb": "POST"
+},
+{
+"name": "favouriteDashboardApi#unstar",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/favourite",
+"verb": "DELETE"
+},
+{
+"name": "personalLayerApi#show",
+"req": {
+"dashboardId": "\\d+"
+},
+"url": "/api/dashboards/{dashboardId}/personal-layer",
+"verb": "GET"
+},
+{
+"name": "personalLayerApi#save",
+"req": {
+"dashboardId": "\\d+"
+},
+"url": "/api/dashboards/{dashboardId}/personal-layer",
+"verb": "PUT"
+},
+{
+"name": "personalLayerApi#reset",
+"req": {
+"dashboardId": "\\d+"
+},
+"url": "/api/dashboards/{dashboardId}/personal-layer",
+"verb": "DELETE"
+},
+{
+"name": "hiddenWidgetsApi#index",
+"req": {},
+"url": "/api/personal-layer/hidden",
+"verb": "GET"
+},
+{
+"name": "hiddenWidgetsApi#showAgain",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/personal-layer/hidden/{placementId}",
+"verb": "DELETE"
+},
+{
+"name": "hiddenWidgetsApi#showAll",
+"req": {},
+"url": "/api/personal-layer/hidden",
+"verb": "DELETE"
+},
+{
+"name": "announcement#index",
+"req": {},
+"url": "/api/announcements",
+"verb": "GET"
+},
+{
+"name": "announcement#create",
+"req": {},
+"url": "/api/announcements",
+"verb": "POST"
+},
+{
+"name": "announcement#reach",
+"req": {},
+"url": "/api/announcements/reach",
+"verb": "GET"
+},
+{
+"name": "announcement#manage",
+"req": {},
+"url": "/api/announcements/manage",
+"verb": "GET"
+},
+{
+"name": "announcementGroups#index",
+"req": {},
+"url": "/api/announcements/groups",
+"verb": "GET"
+},
+{
+"name": "announcementDelegation#index",
+"req": {},
+"url": "/api/announcements/delegation",
+"verb": "GET"
+},
+{
+"name": "announcementRead#state",
+"req": {},
+"url": "/api/announcements/read-state",
+"verb": "GET"
+},
+{
+"name": "announcementRead#seen",
+"req": {},
+"url": "/api/announcements/seen",
+"verb": "POST"
+},
+{
+"name": "announcementRead#counts",
+"req": {},
+"url": "/api/announcements/receipt-counts",
+"verb": "GET"
+},
+{
+"name": "announcement#follow",
+"req": {},
+"url": "/api/announcements/follows",
+"verb": "POST"
+},
+{
+"name": "announcement#unfollow",
+"req": {},
+"url": "/api/announcements/follows/{category}",
+"verb": "DELETE"
+},
+{
+"name": "announcement#show",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}",
+"verb": "GET"
+},
+{
+"name": "announcement#update",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "announcement#destroy",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "announcement#publish",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/publish",
+"verb": "POST"
+},
+{
+"name": "announcement#comments",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/comments",
+"verb": "GET"
+},
+{
+"name": "announcement#comment",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/comments",
+"verb": "POST"
+},
+{
+"name": "announcement#like",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/like",
+"verb": "POST"
+},
+{
+"name": "announcementRead#confirm",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/read",
+"verb": "POST"
+},
+{
+"name": "announcementRead#receipts",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/receipts",
+"verb": "GET"
+},
+{
+"name": "announcementRead#confirmVia",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/confirm",
+"verb": "POST"
+},
+{
+"name": "announcementManager#remind",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/remind",
+"verb": "POST"
+},
+{
+"name": "announcement#unlike",
+"req": {
+"uuid": "[0-9a-f\\-]{36}"
+},
+"url": "/api/announcements/{uuid}/like",
+"verb": "DELETE"
+},
+{
+"name": "reportApi#index",
+"req": {},
+"url": "/api/reports",
+"verb": "GET"
+},
+{
+"name": "reportApi#run",
+"req": {
+"reportId": "[a-z0-9-]+"
+},
+"url": "/api/reports/{reportId}",
+"verb": "GET"
+},
+{
+"name": "reportApi#save",
+"req": {
+"reportId": "[a-z0-9-]+"
+},
+"url": "/api/reports/{reportId}/dashboard",
+"verb": "POST"
+},
+{
+"name": "acknowledgement#reportCsv",
+"req": {
+"announcementKey": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/acknowledgements/report/{announcementKey}/csv",
+"verb": "GET"
+},
+{
+"name": "acknowledgement#report",
+"req": {
+"announcementKey": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/acknowledgements/report/{announcementKey}",
+"verb": "GET"
+},
+{
+"name": "announcementManager#widgets",
+"req": {},
+"url": "/api/acknowledgements/widgets",
+"verb": "GET"
+},
+{
+"name": "acknowledgement#pending",
+"req": {},
+"url": "/api/acknowledgements/pending",
+"verb": "GET"
+},
+{
+"name": "acknowledgement#acknowledge",
+"req": {},
+"url": "/api/acknowledgements",
+"verb": "POST"
+},
+{
+"name": "dashboardVersionApi#listVersions",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/versions",
+"verb": "GET"
+},
+{
+"name": "dashboardVersionApi#createVersion",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/versions",
+"verb": "POST"
+},
+{
+"name": "dashboardVersionApi#fetchVersion",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+",
+"versionNumber": "\\d+"
+},
+"url": "/api/dashboards/{uuid}/versions/{versionNumber}",
+"verb": "GET"
+},
+{
+"name": "dashboardVersionApi#restoreVersion",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+",
+"versionNumber": "\\d+"
+},
+"url": "/api/dashboards/{uuid}/versions/{versionNumber}/restore",
+"verb": "POST"
+},
+{
+"name": "widgetApi#listAvailable",
+"req": {},
+"url": "/api/widgets",
+"verb": "GET"
+},
+{
+"name": "widgetApi#getItems",
+"req": {},
+"url": "/api/widgets/items",
+"verb": "GET"
+},
+{
+"name": "widgetApi#newsItems",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/widgets/news/{placementId}/items",
+"verb": "GET"
+},
+{
+"name": "widgetApi#addWidget",
+"req": {},
+"url": "/api/dashboard/{dashboardId}/widgets",
+"verb": "POST"
+},
+{
+"name": "widgetApi#addTile",
+"req": {},
+"url": "/api/dashboard/{dashboardId}/tile",
+"verb": "POST"
+},
+{
+"name": "bookmarkImport#import",
+"req": {},
+"url": "/api/dashboard/{dashboardId}/tiles/import",
+"verb": "POST"
+},
+{
+"name": "widgetApi#calendarEvents",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/widgets/calendar/{placementId}/events",
+"verb": "GET"
+},
+{
+"name": "widgetApi#calendars",
+"req": {},
+"url": "/api/widgets/calendar/calendars",
+"verb": "GET"
+},
+{
+"name": "videoParse#parse",
+"req": {},
+"url": "/api/widgets/video/parse",
+"verb": "POST"
+},
+{
+"name": "videoWidget#file",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/widgets/video/{placementId}/file",
+"verb": "GET"
+},
+{
+"name": "widgetApi#updatePlacement",
+"req": {},
+"url": "/api/widgets/{placementId}",
+"verb": "PUT"
+},
+{
+"name": "widgetApi#removePlacement",
+"req": {},
+"url": "/api/widgets/{placementId}",
+"verb": "DELETE"
+},
+{
+"name": "tileApi#index",
+"req": {},
+"url": "/api/tiles",
+"verb": "GET"
+},
+{
+"name": "tileApi#discover",
+"req": {},
+"url": "/api/tiles/discover",
+"verb": "GET"
+},
+{
+"name": "tileApi#foundServices",
+"req": {},
+"url": "/api/tiles/found-services",
+"verb": "GET"
+},
+{
+"name": "tileApi#create",
+"req": {},
+"url": "/api/tiles",
+"verb": "POST"
+},
+{
+"name": "tileApi#update",
+"req": {},
+"url": "/api/tiles/{id}",
+"verb": "PUT"
+},
+{
+"name": "tileApi#destroy",
+"req": {},
+"url": "/api/tiles/{id}",
+"verb": "DELETE"
+},
+{
+"name": "tileLaunch#rdp",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/tiles/{placementId}/rdp",
+"verb": "GET"
+},
+{
+"name": "ruleApi#getRules",
+"req": {},
+"url": "/api/widgets/{placementId}/rules",
+"verb": "GET"
+},
+{
+"name": "ruleApi#addRule",
+"req": {},
+"url": "/api/widgets/{placementId}/rules",
+"verb": "POST"
+},
+{
+"name": "ruleApi#updateRule",
+"req": {},
+"url": "/api/rules/{ruleId}",
+"verb": "PUT"
+},
+{
+"name": "ruleApi#deleteRule",
+"req": {},
+"url": "/api/rules/{ruleId}",
+"verb": "DELETE"
+},
+{
+"name": "visibilityPreview#preview",
+"req": {},
+"url": "/api/visibility/preview",
+"verb": "POST"
+},
+{
+"name": "visibilityGroups#index",
+"req": {},
+"url": "/api/visibility/groups",
+"verb": "GET"
+},
+{
+"name": "roleFeaturePermissionApi#listPermissions",
+"req": {},
+"url": "/api/role-feature-permissions",
+"verb": "GET"
+},
+{
+"name": "roleFeaturePermissionApi#savePermission",
+"req": {},
+"url": "/api/role-feature-permissions",
+"verb": "POST"
+},
+{
+"name": "roleFeaturePermissionApi#deletePermission",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/role-feature-permissions/{id}",
+"verb": "DELETE"
+},
+{
+"name": "roleFeaturePermissionApi#listLayoutDefaults",
+"req": {},
+"url": "/api/role-layout-defaults",
+"verb": "GET"
+},
+{
+"name": "roleFeaturePermissionApi#saveLayoutDefault",
+"req": {},
+"url": "/api/role-layout-defaults",
+"verb": "POST"
+},
+{
+"name": "roleFeaturePermissionApi#deleteLayoutDefault",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/role-layout-defaults/{id}",
+"verb": "DELETE"
+},
+{
+"name": "file#createFile",
+"req": {},
+"url": "/api/files/create",
+"verb": "POST"
+},
+{
+"name": "officeTiles#list",
+"req": {},
+"url": "/api/office-tiles",
+"verb": "GET"
+},
+{
+"name": "officeTiles#create",
+"req": {},
+"url": "/api/office-tiles/create",
+"verb": "POST"
+},
+{
+"name": "filesWidget#contents",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/widgets/files/{placementId}/contents",
+"verb": "GET"
+},
+{
+"name": "filesWidget#upload",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/widgets/files/{placementId}/upload",
+"verb": "POST"
+},
+{
+"name": "filesWidget#destroy",
+"req": {
+"fileId": "\\d+",
+"placementId": "\\d+"
+},
+"url": "/api/widgets/files/{placementId}/files/{fileId}",
+"verb": "DELETE"
+},
+{
+"name": "resource#upload",
+"req": {},
+"url": "/api/resources",
+"verb": "POST"
+},
+{
+"name": "resource#uploadMultipart",
+"req": {},
+"url": "/api/resources/upload",
+"verb": "POST"
+},
+{
+"name": "resourceServe#listResources",
+"req": {},
+"url": "/api/resources",
+"verb": "GET"
+},
+{
+"name": "resourceServe#getResource",
+"req": {
+"filename": "[^/]+"
+},
+"url": "/resource/{filename}",
+"verb": "GET"
+},
+{
+"name": "template#gallery",
+"req": {},
+"url": "/api/templates/gallery",
+"verb": "GET"
+},
+{
+"name": "adminShippedTemplate#index",
+"req": {},
+"url": "/api/admin/templates/shipped",
+"verb": "GET"
+},
+{
+"name": "adminShippedTemplate#install",
+"req": {
+"id": "[a-z0-9\\-]+"
+},
+"url": "/api/admin/templates/shipped/{id}/install",
+"verb": "POST"
+},
+{
+"name": "adminShippedTemplate#update",
+"req": {
+"id": "[a-z0-9\\-]+"
+},
+"url": "/api/admin/templates/shipped/{id}/update",
+"verb": "POST"
+},
+{
+"name": "admin#listTemplates",
+"req": {},
+"url": "/api/admin/templates",
+"verb": "GET"
+},
+{
+"name": "admin#createTemplate",
+"req": {},
+"url": "/api/admin/templates",
+"verb": "POST"
+},
+{
+"name": "admin#uploadTemplatePreviewImage",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/admin/templates/{uuid}/preview-image",
+"verb": "POST"
+},
+{
+"name": "admin#resyncTemplate",
+"req": {},
+"url": "/api/admin/templates/{id}/resync",
+"verb": "POST"
+},
+{
+"name": "admin#getTemplate",
+"req": {},
+"url": "/api/admin/templates/{id}",
+"verb": "GET"
+},
+{
+"name": "admin#updateTemplate",
+"req": {},
+"url": "/api/admin/templates/{id}",
+"verb": "PUT"
+},
+{
+"name": "admin#deleteTemplate",
+"req": {},
+"url": "/api/admin/templates/{id}",
+"verb": "DELETE"
+},
+{
+"name": "activityReport#report",
+"req": {},
+"url": "/api/activity-report",
+"verb": "GET"
+},
+{
+"name": "activityReport#export",
+"req": {},
+"url": "/api/activity-report/export",
+"verb": "GET"
+},
+{
+"name": "activityReport#policy",
+"req": {},
+"url": "/api/admin/activity-reporting",
+"verb": "GET"
+},
+{
+"name": "activityReport#updatePolicy",
+"req": {},
+"url": "/api/admin/activity-reporting",
+"verb": "PUT"
+},
+{
+"name": "colleagueActivity#index",
+"req": {},
+"url": "/api/colleague-activity",
+"verb": "GET"
+},
+{
+"name": "workPackages#index",
+"req": {},
+"url": "/api/work-packages",
+"verb": "GET"
+},
+{
+"name": "storageReport#report",
+"req": {},
+"url": "/api/admin/storage-report",
+"verb": "GET"
+},
+{
+"name": "storageReport#export",
+"req": {},
+"url": "/api/admin/storage-report/export",
+"verb": "GET"
+},
+{
+"name": "statusReport#draft",
+"req": {},
+"url": "/api/status-reports/draft",
+"verb": "POST"
+},
+{
+"name": "statusReport#keep",
+"req": {},
+"url": "/api/status-reports",
+"verb": "POST"
+},
+{
+"name": "admin#getSettings",
+"req": {},
+"url": "/api/admin/settings",
+"verb": "GET"
+},
+{
+"name": "admin#updateSettings",
+"req": {},
+"url": "/api/admin/settings",
+"verb": "PUT"
+},
+{
+"name": "sharingPolicy#update",
+"req": {},
+"url": "/api/admin/sharing-policy",
+"verb": "PUT"
+},
+{
+"name": "sharingPolicy#updateLeaverHandover",
+"req": {},
+"url": "/api/admin/leaver-handover",
+"verb": "PUT"
+},
+{
+"name": "adminWidgetRules#index",
+"req": {},
+"url": "/api/admin/widgets/with-rules",
+"verb": "GET"
+},
+{
+"name": "actionMatrix#getMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "GET"
+},
+{
+"name": "actionMatrix#setMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "PUT"
+},
+{
+"name": "admin#getFooterSettings",
+"req": {},
+"url": "/api/admin/footer-settings",
+"verb": "GET"
+},
+{
+"name": "admin#updateFooterSettings",
+"req": {},
+"url": "/api/admin/footer-settings",
+"verb": "PUT"
+},
+{
+"name": "adminSettings#showCustomCss",
+"req": {},
+"url": "/api/admin/custom-css",
+"verb": "GET"
+},
+{
+"name": "adminSettings#updateCustomCss",
+"req": {},
+"url": "/api/admin/custom-css",
+"verb": "PUT"
+},
+{
+"name": "adminSettings#updateDashboardCustomCss",
+"req": {},
+"url": "/api/admin/custom-css/dashboards/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "adminSettings#listGroups",
+"req": {},
+"url": "/api/admin/groups",
+"verb": "GET"
+},
+{
+"name": "adminSettings#updateGroupOrder",
+"req": {},
+"url": "/api/admin/groups",
+"verb": "POST"
+},
+{
+"name": "publicStart#show",
+"req": {},
+"url": "/api/admin/public-start",
+"verb": "GET"
+},
+{
+"name": "publicStart#update",
+"req": {},
+"url": "/api/admin/public-start",
+"verb": "PUT"
+},
+{
+"name": "imageHost#show",
+"req": {},
+"url": "/api/admin/image-hosts",
+"verb": "GET"
+},
+{
+"name": "imageHost#update",
+"req": {},
+"url": "/api/admin/image-hosts",
+"verb": "PUT"
+},
+{
+"name": "allowedSites#show",
+"req": {},
+"url": "/api/admin/allowed-sites",
+"verb": "GET"
+},
+{
+"name": "allowedSites#update",
+"req": {},
+"url": "/api/admin/allowed-sites",
+"verb": "PUT"
+},
+{
+"name": "discoverableServices#show",
+"req": {},
+"url": "/api/admin/discoverable-services",
+"verb": "GET"
+},
+{
+"name": "discoverableServices#update",
+"req": {},
+"url": "/api/admin/discoverable-services",
+"verb": "PUT"
+},
+{
+"name": "admin#export",
+"req": {},
+"url": "/api/admin/export",
+"verb": "POST"
+},
+{
+"name": "admin#import",
+"req": {},
+"url": "/api/admin/import",
+"verb": "POST"
+},
+{
+"name": "peopleWidget#getUsers",
+"req": {},
+"url": "/api/people",
+"verb": "GET"
+},
+{
+"name": "newColleagues#getNew",
+"req": {},
+"url": "/api/people/new",
+"verb": "GET"
+},
+{
+"name": "adminSettings#listSearchShortcuts",
+"req": {},
+"url": "/api/admin/search-shortcuts",
+"verb": "GET"
+},
+{
+"name": "adminSettings#saveSearchShortcuts",
+"req": {},
+"url": "/api/admin/search-shortcuts",
+"verb": "PUT"
+},
+{
+"name": "catalogue#index",
+"req": {},
+"url": "/api/catalogue",
+"verb": "GET"
+},
+{
+"name": "catalogue#request",
+"req": {},
+"url": "/api/catalogue/requests",
+"verb": "POST"
+},
+{
+"name": "widgetProposal#assistant",
+"req": {},
+"url": "/api/widget-picker/assistant",
+"verb": "GET"
+},
+{
+"name": "widgetProposal#propose",
+"req": {},
+"url": "/api/widget-picker/proposal",
+"verb": "POST"
+},
+{
+"name": "adminCatalogue#index",
+"req": {},
+"url": "/api/admin/catalogue",
+"verb": "GET"
+},
+{
+"name": "adminCatalogue#create",
+"req": {},
+"url": "/api/admin/catalogue",
+"verb": "POST"
+},
+{
+"name": "adminCatalogue#setManagerGroup",
+"req": {},
+"url": "/api/admin/catalogue/settings",
+"verb": "PUT"
+},
+{
+"name": "adminCatalogue#approve",
+"req": {},
+"url": "/api/admin/catalogue/requests/{uuid}/approve",
+"verb": "POST"
+},
+{
+"name": "adminCatalogue#decline",
+"req": {},
+"url": "/api/admin/catalogue/requests/{uuid}/decline",
+"verb": "POST"
+},
+{
+"name": "adminCatalogue#update",
+"req": {},
+"url": "/api/admin/catalogue/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "adminCatalogue#destroy",
+"req": {},
+"url": "/api/admin/catalogue/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "profileFields#getOwn",
+"req": {},
+"url": "/api/profile-fields/me",
+"verb": "GET"
+},
+{
+"name": "profileFields#saveOwn",
+"req": {},
+"url": "/api/profile-fields/me",
+"verb": "PUT"
+},
+{
+"name": "profileFields#getDefinitions",
+"req": {},
+"url": "/api/profile-fields/definitions",
+"verb": "GET"
+},
+{
+"name": "profileFields#saveDefinitions",
+"req": {},
+"url": "/api/profile-fields/definitions",
+"verb": "PUT"
+},
+{
+"name": "admin#getWizardState",
+"req": {},
+"url": "/api/admin/setup-wizard/state",
+"verb": "GET"
+},
+{
+"name": "admin#completeWizard",
+"req": {},
+"url": "/api/admin/setup-wizard/complete",
+"verb": "POST"
+},
+{
+"name": "confluenceImport#dryRun",
+"req": {},
+"url": "/api/admin/import/confluence/dry-run",
+"verb": "POST"
+},
+{
+"name": "confluenceImport#import",
+"req": {},
+"url": "/api/admin/import/confluence",
+"verb": "POST"
+},
+{
+"name": "admin#listRoles",
+"req": {},
+"url": "/api/admin/roles",
+"verb": "GET"
+},
+{
+"name": "admin#createRole",
+"req": {},
+"url": "/api/admin/roles",
+"verb": "POST"
+},
+{
+"name": "admin#deleteRole",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/admin/roles/{id}",
+"verb": "DELETE"
+},
+{
+"name": "admin#getMyRole",
+"req": {},
+"url": "/api/me/role",
+"verb": "GET"
+},
+{
+"name": "metadataAdmin#listFields",
+"req": {},
+"url": "/api/admin/metadata-fields",
+"verb": "GET"
+},
+{
+"name": "metadataAdmin#createField",
+"req": {},
+"url": "/api/admin/metadata-fields",
+"verb": "POST"
+},
+{
+"name": "metadataAdmin#getField",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/admin/metadata-fields/{id}",
+"verb": "GET"
+},
+{
+"name": "metadataAdmin#updateField",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/admin/metadata-fields/{id}",
+"verb": "PUT"
+},
+{
+"name": "metadataAdmin#deleteField",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/admin/metadata-fields/{id}",
+"verb": "DELETE"
+},
+{
+"name": "dashboardMetadata#fields",
+"req": {},
+"url": "/api/metadata-fields",
+"verb": "GET"
+},
+{
+"name": "dashboardMetadata#getMetadata",
+"req": {},
+"url": "/api/dashboards/{uuid}/metadata",
+"verb": "GET"
+},
+{
+"name": "dashboardMetadata#setMetadata",
+"req": {},
+"url": "/api/dashboards/{uuid}/metadata",
+"verb": "PUT"
+},
+{
+"name": "analytics#topDashboards",
+"req": {},
+"url": "/api/admin/analytics/dashboards/top",
+"verb": "GET"
+},
+{
+"name": "analytics#instanceSummary",
+"req": {},
+"url": "/api/admin/analytics/summary",
+"verb": "GET"
+},
+{
+"name": "analytics#exportCsv",
+"req": {},
+"url": "/api/admin/analytics/export",
+"verb": "GET"
+},
+{
+"name": "analytics#retention",
+"req": {},
+"url": "/api/admin/analytics/retention",
+"verb": "GET"
+},
+{
+"name": "analytics#updateRetention",
+"req": {},
+"url": "/api/admin/analytics/retention",
+"verb": "PUT"
+},
+{
+"name": "analytics#dashboardDetail",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/admin/analytics/dashboards/{uuid}",
+"verb": "GET"
+},
+{
+"name": "tileAnalytics#topTiles",
+"req": {},
+"url": "/api/admin/analytics/tiles/top",
+"verb": "GET"
+},
+{
+"name": "tileAnalytics#exportCsv",
+"req": {},
+"url": "/api/admin/analytics/tiles/export",
+"verb": "GET"
+},
+{
+"name": "tileAnalytics#dashboardBreakdown",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/admin/analytics/tiles/by-dashboard/{uuid}",
+"verb": "GET"
+},
+{
+"name": "admin#refreshFeedsNow",
+"req": {},
+"url": "/api/admin/feeds/refresh-now",
+"verb": "POST"
+},
+{
+"name": "adminCleanup#scan",
+"req": {},
+"url": "/api/admin/cleanup/scan",
+"verb": "GET"
+},
+{
+"name": "adminCleanup#purge",
+"req": {},
+"url": "/api/admin/cleanup/purge",
+"verb": "POST"
+},
+{
+"name": "embed#render",
+"req": {},
+"url": "/embed/{subjectType}/{subjectId}",
+"verb": "GET"
+},
+{
+"name": "embed#data",
+"req": {},
+"url": "/embed/{subjectType}/{subjectId}/data",
+"verb": "GET"
+},
+{
+"name": "embedSdk#bundle",
+"req": {},
+"url": "/embed-sdk/{file}",
+"verb": "GET"
+},
+{
+"name": "embedTokenApi#index",
+"req": {},
+"url": "/api/embed-tokens",
+"verb": "GET"
+},
+{
+"name": "embedTokenApi#create",
+"req": {},
+"url": "/api/embed-tokens",
+"verb": "POST"
+},
+{
+"name": "embedTokenApi#telemetry",
+"req": {},
+"url": "/api/embed-settings/telemetry",
+"verb": "GET"
+},
+{
+"name": "embedTokenApi#setTelemetry",
+"req": {},
+"url": "/api/embed-settings/telemetry",
+"verb": "PUT"
+},
+{
+"name": "embedTokenApi#show",
+"req": {},
+"url": "/api/embed-tokens/{id}",
+"verb": "GET"
+},
+{
+"name": "embedTokenApi#update",
+"req": {},
+"url": "/api/embed-tokens/{id}",
+"verb": "PUT"
+},
+{
+"name": "embedTokenApi#revoke",
+"req": {},
+"url": "/api/embed-tokens/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "embedTokenApi#unrevoke",
+"req": {},
+"url": "/api/embed-tokens/{id}/unrevoke",
+"verb": "POST"
+},
+{
+"name": "embedTokenApi#reissue",
+"req": {},
+"url": "/api/embed-tokens/{id}/re-issue",
+"verb": "POST"
+},
+{
+"name": "embedTokenApi#purgeCache",
+"req": {},
+"url": "/api/embed-tokens/{id}/purge-cache",
+"verb": "POST"
+},
+{
+"name": "embedTokenApi#usage",
+"req": {},
+"url": "/api/embed-tokens/{id}/usage",
+"verb": "GET"
+},
+{
+"name": "tenantThemeApi#index",
+"req": {},
+"url": "/api/tenant-themes",
+"verb": "GET"
+},
+{
+"name": "tenantThemeApi#create",
+"req": {},
+"url": "/api/tenant-themes",
+"verb": "POST"
+},
+{
+"name": "tenantThemeApi#update",
+"req": {},
+"url": "/api/tenant-themes/{id}",
+"verb": "PUT"
+},
+{
+"name": "tenantThemeApi#destroy",
+"req": {},
+"url": "/api/tenant-themes/{id}",
+"verb": "DELETE"
+},
+{
+"name": "adminOrgNavigation#getOrgNavigation",
+"req": {},
+"url": "/api/admin/org-navigation",
+"verb": "GET"
+},
+{
+"name": "adminOrgNavigation#updateOrgNavigation",
+"req": {},
+"url": "/api/admin/org-navigation",
+"verb": "PUT"
+},
+{
+"name": "adminBulk#bulkDelete",
+"req": {},
+"url": "/api/admin/dashboards/bulk-delete",
+"verb": "POST"
+},
+{
+"name": "adminBulk#bulkMove",
+"req": {},
+"url": "/api/admin/dashboards/bulk-move",
+"verb": "POST"
+},
+{
+"name": "adminBulk#bulkStatus",
+"req": {},
+"url": "/api/admin/dashboards/bulk-status",
+"verb": "POST"
+},
+{
+"name": "adminBulk#bulkReindex",
+"req": {},
+"url": "/api/admin/dashboards/bulk-reindex",
+"verb": "POST"
+},
+{
+"name": "adminDemoShowcases#index",
+"req": {},
+"url": "/api/admin/demo-showcases",
+"verb": "GET"
+},
+{
+"name": "adminDemoShowcases#install",
+"req": {
+"id": "[a-z0-9\\-]+"
+},
+"url": "/api/admin/demo-showcases/{id}/install",
+"verb": "POST"
+},
+{
+"name": "adminDemoShowcases#destroy",
+"req": {
+"id": "[a-z0-9\\-]+"
+},
+"url": "/api/admin/demo-showcases/{id}",
+"verb": "DELETE"
+},
+{
+"name": "attention#sources",
+"req": {},
+"url": "/api/attention/sources",
+"verb": "GET"
+},
+{
+"name": "weather#show",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/weather/{placementId}",
+"verb": "GET"
+},
+{
+"name": "liveTile#connectorStatus",
+"req": {},
+"url": "/api/livetile/connector/status",
+"verb": "GET"
+},
+{
+"name": "liveTile#validateSource",
+"req": {},
+"url": "/api/livetile/validate-source",
+"verb": "POST"
+},
+{
+"name": "liveTile#show",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/livetile/{placementId}",
+"verb": "GET"
+},
+{
+"name": "iframe#validateUrl",
+"req": {},
+"url": "/api/iframe/validate-url",
+"verb": "POST"
+},
+{
+"name": "iframe#checkFramable",
+"req": {},
+"url": "/api/iframe/framable",
+"verb": "POST"
+},
+{
+"name": "scheduledExport#index",
+"req": {},
+"url": "/api/exports",
+"verb": "GET"
+},
+{
+"name": "scheduledExport#create",
+"req": {},
+"url": "/api/exports",
+"verb": "POST"
+},
+{
+"name": "scheduledExport#show",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}",
+"verb": "GET"
+},
+{
+"name": "scheduledExport#update",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}",
+"verb": "PATCH"
+},
+{
+"name": "scheduledExport#destroy",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}",
+"verb": "DELETE"
+},
+{
+"name": "scheduledExport#run",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}/run",
+"verb": "POST"
+},
+{
+"name": "scheduledExport#preview",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}/preview",
+"verb": "POST"
+},
+{
+"name": "scheduledExport#runs",
+"req": {
+"id": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}/runs",
+"verb": "GET"
+},
+{
+"name": "scheduledExport#showRun",
+"req": {
+"id": "[A-Za-z0-9\\-]+",
+"runId": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}/runs/{runId}",
+"verb": "GET"
+},
+{
+"name": "scheduledExport#retry",
+"req": {
+"id": "[A-Za-z0-9\\-]+",
+"runId": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/exports/{id}/runs/{runId}/retry",
+"verb": "POST"
+},
+{
+"name": "healthPing#validate",
+"req": {},
+"url": "/api/health-ping/validate",
+"verb": "POST"
+},
+{
+"name": "healthPing#show",
+"req": {
+"placementId": "\\d+"
+},
+"url": "/api/health-ping/{placementId}",
+"verb": "GET"
+},
+{
+"name": "filterEventReport#report",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/filter-events/report",
+"verb": "GET"
+},
+{
+"name": "dashboardApi#computePath",
+"req": {
+"uuid": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/dashboards/{uuid}/path",
+"verb": "GET"
+},
+{
+"name": "page#deepLink",
+"req": {
+"deepLink": "(?!(?:api|resource)(?:/|$)).+"
+},
+"url": "/{deepLink}",
+"verb": "GET"
+}
+]

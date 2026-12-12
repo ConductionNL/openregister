@@ -1,0 +1,2 @@
+- 2026-12-12T11:57:05Z perf-humaniq-n1 START profile what humaniq adds per objects-API request (lease perf-humaniq-profile)
+- 2026-12-12T12:10:46Z perf-humaniq-n1 START manager-stamp-lookups branch app-lane/perf-humaniq-n1/manager-stamp-lookups (ManagerAccessStampListener reads every Employee, OrgUnit and OrgAssignment on each Employee create/update; most of humaniq's create cost, measured locally)
