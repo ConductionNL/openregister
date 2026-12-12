@@ -195,12 +195,25 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 			return $this->readLatestBreakingSince(schemaId: $schemaId, since: $since);
 		}
 
-		if ($newest === null || $newest->getCreated() === null || $newest->getCreated() < $since) {
+		if ($newest === null || self::createdSince(entry: $newest, since: $since) === false) {
 			return null;
 		}
 
 		return $newest;
 	}//end findLatestBreakingSince()
+
+	/**
+	 * Whether an entry was created at or after a moment.
+	 *
+	 * @param SchemaChangelog $entry The entry.
+	 * @param DateTime        $since The moment.
+	 *
+	 * @return bool True when its creation is known and not before $since.
+	 */
+	private static function createdSince(SchemaChangelog $entry, DateTime $since): bool {
+		$created = $entry->getCreated();
+		return $created !== null && $created >= $since;
+	}//end createdSince()
 
 	/**
 	 * A schema's newest breaking entry, kept across requests.
@@ -222,24 +235,13 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 		}
 
 		try {
-			$kept = $this->newestBreaking->get((string)$schemaId);
-			if ($kept === self::NONE) {
-				return null;
-			}
-
-			if (is_string($kept) === true) {
-				$entry = unserialize($kept, ['allowed_classes' => [SchemaChangelog::class, DateTime::class, \DateTimeImmutable::class]]);
-				if ($entry instanceof SchemaChangelog) {
-					return $entry;
-				}
+			$hit = self::decodeKept(kept: $this->newestBreaking->get((string)$schemaId));
+			if ($hit !== false) {
+				return $hit;
 			}
 
 			$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
-			$kept  = self::NONE;
-			if ($entry !== null) {
-				$kept = serialize($entry);
-			}
-
+			$kept  = ($entry === null) ? self::NONE : serialize($entry);
 			$this->newestBreaking->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
 
 			return $entry;
@@ -247,6 +249,30 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 			return false;
 		}
 	}//end newestBreaking()
+
+	/**
+	 * Decode a kept newest breaking entry.
+	 *
+	 * @param mixed $kept The cached value.
+	 *
+	 * @return SchemaChangelog|null|false The entry, null for a kept 'none', false for a miss.
+	 */
+	private static function decodeKept(mixed $kept): SchemaChangelog|null|false {
+		if ($kept === self::NONE) {
+			return null;
+		}
+
+		if (is_string($kept) === false) {
+			return false;
+		}
+
+		$entry = unserialize($kept, ['allowed_classes' => [SchemaChangelog::class, DateTime::class, \DateTimeImmutable::class]]);
+		if ($entry instanceof SchemaChangelog) {
+			return $entry;
+		}
+
+		return false;
+	}//end decodeKept()
 
 	/**
 	 * Forget the kept newest breaking entry of an entry's schema.

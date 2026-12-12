@@ -283,23 +283,11 @@ final class MagicTableIndexer {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createEqualityIndex(MagicTableIndexRun $run, array $propertyConfig): void {
-		$name    = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
-		$isText  = $this->isTextProperty(propertyConfig: $propertyConfig);
-		$isMySql = $run->isPostgres === false && $this->isSqlite() === false;
-
-		$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
-		if ($run->isPostgres === true && $isText === true) {
-			$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} USING HASH ({$run->quotedColumn})";
-		}
-
-		if ($isMySql === true) {
-			$column = $run->quotedColumn;
-			if ($isText === true) {
-				$column .= '('.self::TEXT_PREFIX_LENGTH.')';
-			}
-
-			$sql = "CREATE INDEX {$name} ON {$run->fullTableName} ({$column})";
-		}
+		$sql = $this->equalityIndexSql(
+			run: $run,
+			name: $run->columnIndexName(suffix: self::EQUALITY_SUFFIX),
+			isText: $this->isTextProperty(propertyConfig: $propertyConfig)
+		);
 
 		try {
 			$this->db->executeStatement($sql);
@@ -311,6 +299,33 @@ final class MagicTableIndexer {
 			);
 		}
 	}//end createEqualityIndex()
+
+	/**
+	 * The CREATE INDEX statement of an equality index, per platform.
+	 *
+	 * @param MagicTableIndexRun $run    The index-creation pass, positioned on the column.
+	 * @param string             $name   The index name.
+	 * @param bool               $isText Whether the column holds text.
+	 *
+	 * @return string The statement.
+	 */
+	private function equalityIndexSql(MagicTableIndexRun $run, string $name, bool $isText): string {
+		if ($run->isPostgres === true) {
+			$using = ($isText === true) ? 'USING HASH ' : '';
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} {$using}({$run->quotedColumn})";
+		}
+
+		if ($this->isSqlite() === true) {
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
+		}
+
+		$column = $run->quotedColumn;
+		if ($isText === true) {
+			$column .= '('.self::TEXT_PREFIX_LENGTH.')';
+		}
+
+		return "CREATE INDEX {$name} ON {$run->fullTableName} ({$column})";
+	}//end equalityIndexSql()
 
 	/**
 	 * Whether the connection is SQLite.
@@ -381,21 +396,36 @@ final class MagicTableIndexer {
 
 		$indexes = [];
 		foreach ($declared as $entry) {
-			if (is_array($entry) === false) {
-				continue;
+			$names = self::declaredIndex(entry: $entry, properties: $properties);
+			if ($names !== null) {
+				$indexes[] = $names;
 			}
-
-			$defined = static fn (mixed $name): bool => is_string($name) === true && is_array($properties[$name] ?? null) === true;
-			$names   = array_values(array_unique(array_filter($entry, $defined)));
-			if (count($names) < 2 || count($names) !== count($entry)) {
-				continue;
-			}
-
-			$indexes[] = $names;
 		}
 
 		return $indexes;
 	}//end compositeIndexColumns()
+
+	/**
+	 * One declared composite index, when it names at least two defined properties and nothing else.
+	 *
+	 * @param mixed $entry      The declared entry.
+	 * @param array $properties The schema's properties.
+	 *
+	 * @return list<string>|null The property names, or null to skip the entry.
+	 */
+	private static function declaredIndex(mixed $entry, array $properties): ?array {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$defined = static fn (mixed $name): bool => is_string($name) === true && is_array($properties[$name] ?? null) === true;
+		$names   = array_values(array_unique(array_filter($entry, $defined)));
+		if (count($names) < 2 || count($names) !== count($entry)) {
+			return null;
+		}
+
+		return $names;
+	}//end declaredIndex()
 
 	/**
 	 * Create the PostgreSQL-only indexes: the GIN index on `_relations` for
