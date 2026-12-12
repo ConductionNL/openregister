@@ -5354,6 +5354,7 @@ Service/Flow/FlowNamingDocuments.php,,Service,,,,,Processes
 Search/Service/ViewNamingDocuments.php,,Search,,,,,Search
 Service/Import/BaseImportPlanner.php,,Service,,,,,Configuration
 Service/Import/NocoDbConnection.php,,Service,,,,,Configuration
+Service/Import/NocoDbAccess.php,,Service,,,,,Configuration
 Service/Authorization/PermissionMatrixExport.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixExporter.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixProvenance.php,,Service,,,,,Core

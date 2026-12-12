@@ -245,6 +245,29 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 	}//end testOnlyAnExactValueOrAListHoldingItMatches()
 
 	/**
+	 * A list matches on its own items only: a nested list holding the id does not count,
+	 * and a scalar item matches by its string form.
+	 *
+	 * @return void
+	 */
+	public function testAListMatchesOnItsOwnItemsOnly(): void {
+		$this->schemas->method('findAll')->willReturn([$this->schema(id: 7, config: ['x-openregister-processing' => ['subjectIdFields' => ['learnerId' => 'learners']]])]);
+		$this->registers->method('getAllRegisterIdsWithSchema')->willReturn([1]);
+		$this->answer(
+			[
+				'1/7/learners' => [
+					$this->object('nested', ['learners' => [[self::LEARNER]]]),
+					$this->object('number', ['learners' => [null, 42]]),
+					$this->object('empty', ['learners' => []]),
+				],
+			]
+		);
+
+		$this->assertSame([], $this->index()->discover(query: new SubjectQuery(subjectId: self::LEARNER)));
+		$this->assertSame(['uuid:number'], array_keys($this->index()->discover(query: new SubjectQuery(subjectId: '42'))));
+	}//end testAListMatchesOnItsOwnItemsOnly()
+
+	/**
 	 * A partial id finds nothing through a declared field, even in ilike mode.
 	 *
 	 * @return void

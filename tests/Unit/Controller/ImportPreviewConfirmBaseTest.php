@@ -115,6 +115,26 @@ final class ImportPreviewConfirmBaseTest extends TestCase {
 		$this->assertSame(['id' => 4, 'state' => 'running'], $response->getData());
 	}
 
+	public function testChangesAlreadyDecodedAreQueuedAsIs(): void {
+		$changes = ['schemas' => ['taken' => ['title' => 'Taken']]];
+		$this->baseRun->expects($this->once())->method('queue')
+			->with('beheer', 'baserow', '/tmp/php2', $changes)
+			->willReturn(['id' => 5]);
+
+		$response = $this->controller('beheer', true, ['tmp_name' => '/tmp/php2'], ['proposal' => $changes])->confirmBase();
+
+		$this->assertSame(202, $response->getStatus());
+	}
+
+	public function testAnUploadWithoutATemporaryPathIsNoFile(): void {
+		$this->baseRun->expects($this->never())->method('queue');
+
+		$response = $this->controller('beheer', true, ['tmp_name' => ''])->confirmBase();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('No file uploaded', $response->getData()['error']);
+	}
+
 	public function testUnreadableChangesOrAnUnreadableBaseAre400(): void {
 		$this->assertSame(400, $this->controller('beheer', true, ['tmp_name' => '/tmp/x'], ['proposal' => '{nope'])->confirmBase()->getStatus());
 

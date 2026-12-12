@@ -252,6 +252,52 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(7, $response->getData()['id']);
 	}
 
+	public function testARetryNamesItsCauseRunAndAFirstLoadNamesNone(): void {
+		$this->signIn('root', true);
+		$this->upload = ['tmp_name' => '/dev/null', 'name' => 'personen.csv'];
+		$this->params = ['register' => 'migratie', 'retryOf' => '3'];
+		$this->registerMapper->method('find')->willReturn($this->lockedRegister());
+
+		$original = new ImportPreview();
+		$original->setId(3);
+		$original->setUuid('run-3');
+		$original->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($original);
+
+		$preview = new ImportPreview();
+		$preview->setId(8);
+		$preview->setState(ImportPreview::STATE_PREVIEWED);
+		$asked = [];
+		$this->service->method('preview')->willReturnCallback(
+			function (array $params) use (&$asked, $preview): ImportPreview {
+				$asked[] = $params;
+				return $preview;
+			}
+		);
+
+		$this->controller()->create();
+		$this->params = ['register' => 'migratie'];
+		$this->controller()->create();
+
+		$this->assertSame(
+			['register', 'schema', 'filePath', 'sourceName', 'format', 'policy', 'matchKey', 'packSlug', 'causeRun'],
+			array_keys($asked[0])
+		);
+		$this->assertSame('run-3', $asked[0]['causeRun']);
+		$this->assertSame('/dev/null', $asked[0]['filePath']);
+		$this->assertArrayNotHasKey('causeRun', $asked[1]);
+	}
+
+	public function testARetryNamingNoRunIdIsRefused(): void {
+		$this->signIn('root', true);
+		$this->upload = ['tmp_name' => '/dev/null', 'name' => 'personen.csv'];
+		$this->params = ['register' => 'migratie', 'retryOf' => 'run-3'];
+		$this->registerMapper->method('find')->willReturn($this->lockedRegister());
+		$this->service->expects($this->never())->method('preview');
+
+		$this->assertSame(400, $this->controller()->create()->getStatus());
+	}
+
 	public function testSomeoneElsesPreviewReadsAsMissingRatherThanForbidden(): void {
 		$this->signIn('alice');
 
