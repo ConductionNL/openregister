@@ -99,6 +99,13 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private array $tableRows = [];
 
 	/**
+	 * Extra rows the catalogue (information_schema) answers besides the magic tables.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $extraCatalogueRows = [];
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -128,6 +135,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->liveRegisterIds = [];
 		$this->liveSchemaIds = [];
 		$this->tableRows = [];
+		$this->extraCatalogueRows = [];
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
@@ -241,7 +249,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			function ($params = null) use ($sql, $statementIndex): IResult {
 				if (str_contains($sql, 'information_schema') === true) {
 					return $this->makeResult(
-						rows: array_map(fn (string $t): array => ['table_name' => $t], $this->existingTables)
+						rows: [...array_map(fn (string $t): array => ['table_name' => $t], $this->existingTables), ...$this->extraCatalogueRows]
 					);
 				}
 
@@ -865,6 +873,36 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		);
 		$this->assertSame(0, $this->magicTableSelects, 'no full-row fetch should have happened');
 	}//end testOrphanedTablesAreSkipped()
+
+	/**
+	 * A catalogue row without a table name, or whose name only looks like a
+	 * magic table (a LIKE match the `openregister_table_{register}_{schema}`
+	 * shape refuses), is not scanned; the real table still is.
+	 *
+	 * @return void
+	 */
+	public function testCatalogueRowsThatAreNotMagicTablesAreSkipped(): void {
+		$this->givenLiveTable(
+			registerId: 1,
+			schemaId: 2,
+			rows: [$this->row(id: 1, uuid: 'uuid-1', slug: 'slug-1', uri: 'uri-1')]
+		);
+		$this->extraCatalogueRows = [
+			['other_column' => 'oc_openregister_table_1_3'],
+			['table_name' => 'oc_openregister_table_1_2_backup'],
+			['table_name' => 'oc_openregister_table_x_2'],
+		];
+
+		$found = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-1'));
+
+		$this->assertSame('uuid-1', $found['object']->getUuid());
+		$locates = $this->unionQueries();
+		$this->assertCount(1, $locates);
+		$this->assertStringContainsString('openregister_table_1_2', $locates[0]);
+		$this->assertStringNotContainsString('openregister_table_1_3', $locates[0]);
+		$this->assertStringNotContainsString('_backup', $locates[0]);
+		$this->assertStringNotContainsString('openregister_table_x_2', $locates[0]);
+	}//end testCatalogueRowsThatAreNotMagicTablesAreSkipped()
 
 	/**
 	 * THE FIX. The scan no longer issues one query per magic table: it probes
