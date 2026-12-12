@@ -1,4 +1,3 @@
-holder=ovf-c1
-started=2026-12-12T16:34:31Z
-branch=app-lane/ovf-c1/planninq-default-view
-expires_epoch=1797096871
+holder=released
+released=2026-12-12T16:40:30Z
+expires_epoch=0
