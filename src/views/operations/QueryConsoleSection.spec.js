@@ -64,6 +64,9 @@ describe('queryConsoleTable', () => {
 		expect(firstList({ zaken: { groups: [{ key: 'open', value: 1 }], edges: [{ node: { id: 'a' } }] } })).toEqual([{ id: 'a' }])
 		expect(firstList({ total: 3 })).toBeNull()
 		expect(firstList(null)).toBeNull()
+		expect(firstList('text')).toBeNull()
+		expect(firstList({ total: 3, none: null, objects: { edges: [null, 'raw', { id: 4 }, { node: { id: 5 } }] } })).toEqual([null, 'raw', { id: 4 }, { id: 5 }])
+		expect(firstList({ meta: { count: 1 }, items: [{ id: 6 }] })).toEqual([{ id: 6 }])
 	})
 
 	it('flattens to dotted paths and writes a list as its JSON', () => {
