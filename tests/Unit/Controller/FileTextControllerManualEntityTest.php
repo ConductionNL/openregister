@@ -242,6 +242,54 @@ class FileTextControllerManualEntityTest extends TestCase {
 	}//end testMissingTypeReturns400()
 
 	/**
+	 * Both `value` and `type` missing → the hint names `value`, the first required field.
+	 *
+	 * @return void
+	 */
+	public function testMissingValueAndTypeNamesValue(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: []);
+
+		$response = $this->controller->addManualEntity(fileId: 42);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('value', $response->getData()['field']);
+
+	}//end testMissingValueAndTypeNamesValue()
+
+	/**
+	 * The request log carries the file, type, matching flags, value length and actor.
+	 *
+	 * @return void
+	 */
+	public function testRequestLogCarriesTheRequestShape(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: ['value' => 'Jan', 'type' => 'PERSON', 'wholeWord' => false]);
+
+		$logged = [];
+		$this->logger->method('info')->willReturnCallback(
+			callback: function (string $message, array $context) use (&$logged): void {
+				if ($message === '[FileTextController] addManualEntity request') {
+					$logged = $context;
+				}
+			}
+		);
+		$this->manualEntityService->method('addManualEntity')->willThrowException(
+			exception: new ManualEntityException(reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED, message: 'x')
+		);
+
+		$this->controller->addManualEntity(fileId: 42);
+
+		$this->assertSame(42, $logged['fileId']);
+		$this->assertSame('PERSON', $logged['type']);
+		$this->assertFalse($logged['wholeWord']);
+		$this->assertTrue($logged['caseSensitive']);
+		$this->assertSame(3, $logged['valueLength']);
+		$this->assertSame('op1', $logged['actor']);
+
+	}//end testRequestLogCarriesTheRequestShape()
+
+	/**
 	 * ADR-005: the request log MUST NOT contain the operator-supplied
 	 * `value`. Confirm via spy on the logger.
 	 *

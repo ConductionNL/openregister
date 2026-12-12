@@ -41,6 +41,7 @@ class DocumentBytePathTest extends TestCase {
 	 */
 	private const ALLOWED = [
 		'Service/Configuration/ConfigurationServiceRegistrar.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
+		'Middleware/Support/LeanBoot.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
 	];
 
 	/**
