@@ -49,6 +49,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
  */
 class McpClientNodeTest extends TestCase {
 
@@ -243,4 +244,18 @@ class McpClientNodeTest extends TestCase {
 		$keys = array_column($this->node->configForm(), 'key');
 		$this->assertSame($this->node->configKeys(), $keys);
 	}//end testTheFormDescribesEveryKeyItReads()
+
+	public function testTheFormFieldsKeepTheirLabelsTypesHelpAndRequiredFlags(): void {
+		$expected = [
+			['key' => 'serverUrl', 'label' => 'MCP server address', 'type' => 'text', 'required' => true, 'help' => 'The address of the server\'s MCP endpoint, starting with https://.'],
+			['key' => 'toolName', 'label' => 'Tool', 'type' => 'text', 'required' => true, 'help' => 'The name of the tool to call. May use {{ field }} from the item.'],
+			['key' => 'arguments', 'label' => 'Arguments', 'type' => 'textarea', 'help' => 'The tool\'s arguments as a JSON object. Values may use {{ field }} from the item.'],
+			['key' => 'credentialId', 'label' => 'Credential', 'type' => 'text', 'help' => 'The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.'],
+			['key' => 'resultKey', 'label' => 'Result field', 'type' => 'text', 'help' => 'The field on the item that receives the answer. Defaults to mcp.'],
+			['key' => 'continueOnToolError', 'label' => 'Keep going when the tool reports an error', 'type' => 'boolean', 'help' => 'When on, an error the tool reports is added to the item instead of failing it.'],
+		];
+
+		// Field order is the form's order; the order of the keys inside a field is not part of the contract.
+		$this->assertEquals($expected, $this->node->configForm());
+	}//end testTheFormFieldsKeepTheirLabelsTypesHelpAndRequiredFlags()
 }//end class
